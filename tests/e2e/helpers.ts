@@ -9,6 +9,7 @@ export async function resetCasebookStorage(page: Page) {
     localStorage.removeItem('casebook-companion-v1');
     localStorage.removeItem('casebook-auth-v1');
     localStorage.removeItem('casebook-visited');
+    localStorage.removeItem('casebook-prefs-v1');
     localStorage.setItem('casebook-tone', 'junior');
     // Pre-dismiss the first-visit onboarding tour (casey-onboarding.js) —
     // an "empty progress" reset here is meant to give every other test a

@@ -1,5 +1,5 @@
 /**
- * casey-companion-prefs.js — Casey settings panel: tier, intensity, progress.
+ * casey-companion-prefs.js — Casey settings panel: tier, intensity, progress, voice, motion, file export.
  */
 (function initCaseyCompanionPrefs() {
   'use strict';
@@ -131,25 +131,108 @@
     el.textContent = done + ' of ' + total + ' live cases completed';
   }
 
-  // Real prefers-reduced-motion disclosure (design-backlog idea #40) — reads
-  // the same OS-level media query casebook-preferences.js already applies as
-  // the `casebook--reduce-motion` class on <html>, so this panel reports
-  // that real live state rather than a Casey-specific toggle.
-  var mqReducedMotion = window.matchMedia
-    ? window.matchMedia('(prefers-reduced-motion: reduce)')
-    : null;
+  var prefs = window.CasebookPrefs;
+  // Progress and settings only: Pro and sign-in keys must never come from a file.
+  var EXPORT_KEYS = ['casebook-companion-v1', 'casebook-tone', 'casebook-prefs-v1', 'casebook-interview-v1', 'casebook-visited', 'hub-onboarding-tour', 'theme'];
 
   function updateMotionStatus(root) {
     var el = root.querySelector('[data-casey-panel-motion-status]');
-    if (!el) return;
-    if (!mqReducedMotion) {
-      el.textContent = 'Your browser doesn’t report a motion preference.';
-      return;
-    }
-    el.textContent = mqReducedMotion.matches
-      ? 'Reduced motion is on, matching your system setting. Casey’s animations are toned down.'
-      : 'Reduced motion is off, matching your system setting. Casey’s animations play in full.';
+    if (!el || !prefs) return;
+    var system = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefs.get('motion') === 'reduce') el.textContent = 'Casey’s animations are toned down on this site, whatever your system says.';
+    else el.textContent = system
+      ? 'Your system asks for reduced motion, so Casey’s animations are toned down.'
+      : 'Your system allows motion, so Casey’s animations play in full.';
   }
+
+  function syncPrefControls(root) {
+    if (!prefs) return;
+    var p = prefs.all();
+    root.querySelectorAll('[data-casebook-pref]').forEach(function (el) {
+      var k = el.getAttribute('data-casebook-pref');
+      var on = el.hasAttribute('data-value') ? String(p[k]) === el.getAttribute('data-value') : p[k] === true;
+      el.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+    updateMotionStatus(root);
+  }
+
+  function bindPrefControls(root) {
+    if (!prefs) return;
+    root.querySelectorAll('[data-casebook-pref]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        var k = el.getAttribute('data-casebook-pref');
+        var v = el.getAttribute('data-value');
+        if (v === null) prefs.set(k, !prefs.get(k));
+        else prefs.set(k, k === 'speed' ? parseFloat(v) : v);
+      });
+    });
+  }
+
+  function fileStatus(root, text) {
+    var el = root.querySelector('[data-casebook-file-status]');
+    if (el) el.textContent = text;
+  }
+
+  function exportProgress(root) {
+    var data = {};
+    EXPORT_KEYS.forEach(function (k) {
+      try {
+        var v = localStorage.getItem(k);
+        if (v !== null) data[k] = v;
+      } catch (e) { /* ignore */ }
+    });
+    var day = new Date().toISOString().slice(0, 10);
+    var blob = new Blob([JSON.stringify({ app: 'frontendcasebook', version: 1, savedAt: new Date().toISOString(), data: data }, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'casebook-progress-' + day + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    fileStatus(root, 'Saved. Load this file on your other device.');
+  }
+
+  function parseProgressFile(text) {
+    var file = JSON.parse(text);
+    if (!file || file.app !== 'frontendcasebook' || file.version !== 1 || typeof file.data !== 'object' || !file.data) {
+      throw new Error('not a Casebook progress file');
+    }
+    var out = {};
+    EXPORT_KEYS.forEach(function (k) {
+      var v = file.data[k];
+      if (typeof v !== 'string' || v.length > 100000) return;
+      if (/-v1$/.test(k)) JSON.parse(v);
+      out[k] = v;
+    });
+    if (!Object.keys(out).length) throw new Error('empty');
+    return { data: out, savedAt: typeof file.savedAt === 'string' ? file.savedAt.slice(0, 10) : '' };
+  }
+
+  function importProgress(root, input) {
+    var f = input.files && input.files[0];
+    input.value = '';
+    if (!f) return;
+    if (f.size > 500000) { fileStatus(root, 'That file is too large to be a progress file.'); return; }
+    f.text().then(function (text) {
+      var parsed;
+      try { parsed = parseProgressFile(text); } catch (e) {
+        fileStatus(root, 'That isn’t a Casebook progress file.');
+        return;
+      }
+      if (!window.confirm('Replace the progress on this device with the file' + (parsed.savedAt ? ' saved on ' + parsed.savedAt : '') + '?')) return;
+      try {
+        EXPORT_KEYS.forEach(function (k) { localStorage.removeItem(k); });
+        Object.keys(parsed.data).forEach(function (k) { localStorage.setItem(k, parsed.data[k]); });
+      } catch (e) {
+        fileStatus(root, 'This browser blocked saving. Check that site storage is allowed.');
+        return;
+      }
+      window.location.reload();
+    });
+  }
+
+  window.CasebookProgressFile = { parse: parseProgressFile, keys: EXPORT_KEYS };
 
   function bindPanel(root) {
     if (!root || root.dataset.caseyPanelBound === '1') return;
@@ -178,6 +261,16 @@
         updatePanelAvatar(root, window.CasebookTone ? window.CasebookTone.getTone() : currentTier, val);
       });
     });
+
+    bindPrefControls(root);
+    var exportBtn = root.querySelector('[data-casebook-export]');
+    var importBtn = root.querySelector('[data-casebook-import]');
+    var importInput = root.querySelector('[data-casebook-import-input]');
+    if (exportBtn) exportBtn.addEventListener('click', function () { exportProgress(root); });
+    if (importBtn && importInput) {
+      importBtn.addEventListener('click', function () { importInput.click(); });
+      importInput.addEventListener('change', function () { importProgress(root, importInput); });
+    }
 
     var resetBtn = root.querySelector('[data-casey-reset]');
     if (resetBtn) {
@@ -208,7 +301,7 @@
     updatePanelLabels(root, tier);
     updatePanelAvatar(root, tier, intensity);
     updateProgress(root);
-    updateMotionStatus(root);
+    syncPrefControls(root);
     var list = root.querySelector('[data-casey-milestones]');
     if (list) list.innerHTML = milestoneRows(state);
     root.querySelectorAll('[data-casey-panel-tier]').forEach(function (btn) {
@@ -235,11 +328,9 @@
     document.querySelectorAll('[data-casey-prefs-root]').forEach(refreshPanel);
   });
 
-  if (mqReducedMotion) {
-    mqReducedMotion.addEventListener('change', function () {
-      document.querySelectorAll('[data-casey-prefs-root]').forEach(updateMotionStatus);
-    });
-  }
+  document.addEventListener('casebook-prefs-change', function () {
+    document.querySelectorAll('[data-casey-prefs-root]').forEach(syncPrefControls);
+  });
 
   function wireCaseyPrefsPopover() {
     var btn = document.getElementById('casebook-prefs-btn');
