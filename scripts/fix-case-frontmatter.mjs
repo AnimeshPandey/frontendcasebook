@@ -99,7 +99,7 @@ function buildFrontmatter(fm) {
     }
   }
   lines.push(
-    `ogImage: ${fm.ogImage || `https://anmshpndy.com/brand/cases/${fm.slug}-og.png`}`
+    `ogImage: ${fm.ogImage || `https://frontendcasebook.com/brand/cases/${fm.slug}-og.png`}`
   );
   lines.push('---');
   return lines.join('\n');

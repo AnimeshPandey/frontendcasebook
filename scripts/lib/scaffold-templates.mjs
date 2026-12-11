@@ -111,7 +111,7 @@ demoType: ${demoType}
 principle: ${principle}
 schemaType: Article
 relatedCases: []
-ogImage: https://anmshpndy.com/brand/cases/${slug}-og.png
+ogImage: https://frontendcasebook.com/brand/cases/${slug}-og.png
 ---`;
 
   const demoButtons =
