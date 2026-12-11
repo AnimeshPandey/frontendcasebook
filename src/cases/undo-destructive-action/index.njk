@@ -1,0 +1,190 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Undo Instead of \"Are You Sure?\""
+description: "A confirmation on every delete trains people to click Yes without reading, so it fails on the one delete that mattered. Deleting immediately and offering Undo protects better and costs half the clicks, if the data model supports it."
+slug: undo-destructive-action
+track: patterns-ux
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Safety
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/undo-destructive-action-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The dialog everyone clicks without reading</h2>
+  <div class="tone-junior">
+    <p>
+      An app asks "Are you sure you want to delete this?" every time you delete anything. The first few times, you read it. By the twentieth time, your hand clicks "Yes" before your eyes reach the question, because the answer has always been yes.
+    </p>
+    <p>
+      Then one day you click the trash icon on the wrong row. The dialog appears, your hand does what it always does, and the file is gone. The safety check ran and didn't help. There's no way to get the file back.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A confirmation dialog charges every user an extra click on every action to guard against a rare mistake, and the guard weakens with use. When the same question always gets the same answer, people stop reading it. Jakob Nielsen's summary: if you warn people too much, they stop paying attention.
+    </p>
+    <p>
+      Undo flips the cost. The action happens at once, and recovery is one click away for the person who actually made a mistake.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The UI half of undo is a toast with a button. The other half is a system that can reverse the operation: a soft delete, a delayed commit or a compensating action. That half decides whether you can offer undo at all, and it's why a team that wants to "just add an undo toast" often discovers the delete endpoint is a hard <code>DELETE</code> with cascading foreign keys.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Make mistakes cheap instead of asking twice</h2>
+  <div class="tone-junior">
+    <p>
+      With undo, clicking Delete deletes right away. A small message appears at the bottom of the screen, "Deleted Q3 report. Undo", for a few seconds. If you meant it, you do nothing. If you didn't, you click Undo and the file comes back exactly where it was.
+    </p>
+    <p>
+      Most people delete things on purpose, so most people never see a question. The one person who made a mistake gets a way back.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Aza Raskin made this argument in 2007 in "Never Use a Warning When You Mean Undo": a warning interrupts and protects nothing once it becomes habit, while undo doesn't interrupt and still works when the user is on autopilot.
+    </p>
+    <p>
+      Keep a confirmation where undo is impossible: sending a message, charging a card, deleting an account, or anything that notifies other people. Even then, make it specific. "Delete 3 files" on the button beats "OK", because the user has to read the label to press it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Accessibility guidance agrees. WCAG 2.2 success criterion 3.3.4 requires that actions which delete user data be reversible, checked or confirmed, and reversible comes first in its list. Undo meets the criterion without the interruption.
+    </p>
+    <p>
+      Some "irreversible" actions can be made reversible by delaying them. Gmail's Undo Send doesn't recall a sent email. It holds the message for a cancellation period of 5 to 30 seconds and only sends it once that window closes.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The deleted section nobody could restore</h2>
+  <div class="tone-junior">
+    <p>
+      Editors on a content site built pages from blocks, and each block had a delete icon with an "Are you sure?" dialog. Editors deleted dozens of blocks a day while rearranging pages. One editor deleted the pricing table from the main pricing page instead of an empty block beside it, clicked Yes out of habit, and published.
+    </p>
+    <p>
+      Getting it back meant a support ticket and a database restore, which took most of a day. The page went without its pricing table the whole time.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The team removed the dialog. Deleting a block now hides it immediately and shows "Block deleted. Undo" for eight seconds. Deleted blocks also go to a "Recently deleted" panel for 30 days. Editors stopped filing restore tickets, because they could restore blocks themselves.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The first version used a delayed commit: hide the block in the UI, and send the <code>DELETE</code> request only when the eight-second timer ended. Editors who deleted a block and closed the tab within eight seconds found the block back the next day, because the request never went out.
+    </p>
+    <p>
+      The team switched to deleting on the server immediately as a soft delete (setting a <code>deleted_at</code> column), with Undo calling a restore endpoint. That also made undo work across tabs and devices, and a nightly job purges rows older than 30 days.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">An "Are you sure?" dialog on every delete costs two clicks each time and gets clicked through by habit, with no way back (broken) vs. deleting in one click with an Undo toast and a recently deleted list behind it (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Delete the three drafts, then make a mistake</h2>
+  <div class="tone-junior">
+    <p>In each mode, delete the three files marked "draft". Then delete "Q3 report" as if by accident and try to get it back.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Compare the click counter after the three drafts. Then compare recovery: the confirm mode has none, and the undo mode has the toast and, after it expires, the recently deleted list.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The undo mode models a soft delete: items get a <code>deletedAt</code> time instead of being removed. The toast timer pauses while it's hovered or focused, and Undo puts the item back at its original position and moves focus to it.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A file list where every delete asks for confirmation and is permanent (broken) versus one where delete is immediate with an Undo toast and a recently deleted list (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="undo-destructive-action">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo compares deleting files with a confirmation each time against deleting immediately with an Undo option.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Are you sure?
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Undo
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Undo</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:320px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>An undo toast everyone can actually use</h2>
+  <div class="tone-junior">
+    <p>
+      Give the toast enough time: five seconds is the bare minimum, and eight to ten is kinder. Pause the countdown while the pointer is over it or it has keyboard focus. And keep a slower path behind it, such as a "Recently deleted" list, so someone who looks away for ten seconds still has a way back.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Put the toast in a <code>role="status"</code> region so screen readers announce "Q3 report deleted" without moving focus. Don't move focus to the toast: the user may be deleting several items in a row. Do make Undo reachable by keyboard, and consider Ctrl+Z (Cmd+Z on a Mac) while the toast is showing. After an undo, move focus to the restored item, otherwise keyboard users are left on a button that no longer exists.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Design the server side first. A soft delete makes restore a single update and works across tabs. Bulk deletes should share one operation ID so a single Undo restores all 200 items, not one. Side effects need the same treatment: if deleting a shared document emails collaborators, hold those notifications in an outbox until the undo window closes, or the email tells people about a deletion that was undone.
+    </p>
+    <p>
+      If you must use a delayed commit instead, flush pending deletes on <code>pagehide</code> with <code>navigator.sendBeacon</code>, and accept that a crashed tab still loses them.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A question asked on every delete gets answered by habit, so it fails when it matters. Delete in one click and offer Undo, and keep confirmations for things that truly can't be undone.</div>
+        <div class="tone-mid">Undo protects people on autopilot and costs nothing for everyone else. Announce the toast with role="status", pause it on hover and focus, keep a recently deleted list behind it, and make confirmations you keep specific.</div>
+        <div class="tone-staff">Undo is a data-model decision first: soft delete with a restore endpoint, one operation ID per bulk action, and side effects held until the window closes. WCAG 3.3.4 accepts reversible as an alternative to confirmed.</div>
+      </li>
+    </ul>
+  </div>
+</section>

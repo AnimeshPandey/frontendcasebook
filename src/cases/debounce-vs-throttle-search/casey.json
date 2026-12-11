@@ -1,0 +1,103 @@
+{
+  "slug": "debounce-vs-throttle-search",
+  "hints": [
+    {
+      "chapter": "hook",
+      "junior": "Eleven characters, eleven requests. And the slowest one can arrive last and show results for \"react hoo\".",
+      "mid": "Two separate bugs: request volume scales with keystrokes, and response order follows latency, not send order.",
+      "staff": "Debounce asks whether input has settled; throttle asks whether time has passed. Neither touches response ordering."
+    },
+    {
+      "chapter": "concept",
+      "junior": "Debounce restarts a timer on every key and fires once you pause. Throttle fires on a steady clock while you type.",
+      "mid": "At 40 words per minute there's about 300 ms between characters, so a 300 ms debounce can fire mid-word for slower typists.",
+      "staff": "Lodash's throttle is a debounce with maxWait equal to wait. A debounce with a larger maxWait gives long queries interim results."
+    },
+    {
+      "chapter": "story-1",
+      "junior": "The debounce cut the API bill but the wrong-results complaint came back a week later.",
+      "mid": "Pausing mid-query sends two debounced requests. A slow broad query landing after a fast narrow one overwrites the right results.",
+      "staff": "A cancelled fetch rejects with AbortError. Filter it out or every cancellation shows up as \"Search failed\"."
+    },
+    {
+      "chapter": "demo",
+      "junior": "Press \"Type it for me\" in the every-keystroke mode and watch the \"Results for\" line turn red at the end.",
+      "mid": "Queries with a length divisible by three are slow on purpose, so \"react hoo\" always beats \"react hooks\" to the finish.",
+      "staff": "Pause half a second mid-word in the fixed mode: two requests go out, the first is aborted, and the result still matches."
+    },
+    {
+      "chapter": "fe-depth",
+      "junior": "Add cancellation first. Extra requests cost money; wrong results cost trust.",
+      "mid": "A debounced function created in the render body gets a new timer every render. Create it once and cancel it on unmount.",
+      "staff": "For local filtering, useDeferredValue beats a fixed delay: fast devices update instantly and slow ones stay responsive."
+    }
+  ],
+  "anecdotes": [],
+  "voice": {
+    "enabled": true,
+    "sections": [
+      {
+        "chapter": "hook",
+        "junior": "This case is about a search box that asks the server on every keystroke. Typing react hooks sends eleven requests, and if an older one is slow, it can arrive last and show results for something you already typed past.",
+        "mid": "Searching on every input event costs you twice. The number of requests grows with every character, and slow responses can land after newer ones and overwrite the right results.",
+        "staff": "Debounce and throttle answer different questions, and neither one fixes the response race, which is the bug people actually notice."
+      },
+      {
+        "chapter": "concept",
+        "junior": "Debounce waits until you stop typing for a moment, then searches once. Throttle searches at a steady pace while you type, say once every three hundred milliseconds.",
+        "mid": "Debounce suits search, because you want the result for the finished query. Throttle suits things like scrolling and dragging, where regular updates during the motion matter.",
+        "staff": "Throttle is really a debounce with a maximum wait. Giving a search debounce a longer maximum wait shows results for long queries while they are still being typed."
+      },
+      {
+        "chapter": "demo",
+        "junior": "Press type it for me in each mode. Watch how many requests go out, and check whether the results match what is in the box.",
+        "mid": "Some queries are slow on purpose here, so with the every keystroke mode, an older query always wins the race.",
+        "staff": "The fixed mode does two jobs: it debounces to cut the requests, and it aborts the previous request so an old answer can never land."
+      },
+      {
+        "chapter": "takeaway",
+        "junior": "Searching on every keystroke sends too many requests and can show the wrong results. Debounce the input, and cancel the previous request each time.",
+        "mid": "Use debounce for search and throttle for continuous signals, and always pair them with an abort controller, because neither one fixes ordering.",
+        "staff": "Treat volume and ordering as separate problems, keep abort errors out of your error messages, and skip the delay entirely when the filtering is local."
+      }
+    ]
+  },
+  "actions": [
+    {
+      "chapter": "demo",
+      "junior": [
+        { "label": "Try every keystroke", "target": "[data-demo-state=broken]" },
+        { "label": "Try debounce + abort", "target": "[data-demo-state=fixed]" }
+      ],
+      "mid": [
+        { "label": "Per keystroke", "target": "[data-demo-state=broken]" },
+        { "label": "Debounced", "target": "[data-demo-state=fixed]" }
+      ],
+      "staff": [
+        { "label": "Unbounded", "target": "[data-demo-state=broken]" },
+        { "label": "Debounce + abort", "target": "[data-demo-state=fixed]" }
+      ]
+    },
+    {
+      "chapter": "hook",
+      "junior": [{ "label": "Jump to demo", "target": "[data-chapter=demo]" }],
+      "mid": [{ "label": "Skip to demo", "target": "[data-chapter=demo]" }],
+      "staff": [{ "label": "Demo chapter", "target": "[data-chapter=demo]" }]
+    },
+    {
+      "chapter": "takeaway",
+      "junior": [
+        { "label": "Back to all cases", "href": "/" },
+        { "label": "Reading library", "href": "/library/" }
+      ],
+      "mid": [
+        { "label": "Hub", "href": "/" },
+        { "label": "Library", "href": "/library/" }
+      ],
+      "staff": [
+        { "label": "Case hub", "href": "/" },
+        { "label": "War stories", "href": "/library/" }
+      ]
+    }
+  ]
+}

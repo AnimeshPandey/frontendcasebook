@@ -1,0 +1,190 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Debounce vs Throttle in Search"
+description: "A search box that fires a request on every keystroke sends a dozen requests per query and can show results for a query the user already typed past. Debounce cuts the requests; cancelling stale ones fixes the wrong results."
+slug: debounce-vs-throttle-search
+track: networking
+readMin: 10
+flagship: false
+demoType: animation
+principle: Input
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/debounce-vs-throttle-search-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Eleven requests for one search, and the wrong answer wins</h2>
+  <div class="tone-junior">
+    <p>
+      You type "react hooks" into a search box. That's eleven characters, so a search box that asks the server on every keystroke sends eleven requests: "r", "re", "rea", and so on. The server does eleven times the work for one search.
+    </p>
+    <p>
+      It gets worse. The requests don't come back in the order they were sent. If the request for "react hoo" is slow and the one for "react hooks" is fast, the slow one arrives last, and the page shows results for "react hoo" while the box says "react hooks".
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Firing on every <code>input</code> event has two separate costs. One is volume: requests scale with characters typed, not with searches made. The other is ordering: network latency varies per request, so responses race, and the last one to arrive wins whether or not it matches the current input. Rate limiting fixes the first. Only cancellation or a staleness check fixes the second.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Debounce and throttle are often treated as interchangeable "make it fire less" helpers. They answer different questions. Debounce asks "has the input settled?" and throttle asks "has enough time passed?". For a search box the user wants the answer to what they finished typing, which is a debounce question. Neither helper does anything about response ordering, which is the bug users actually notice.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Wait for a pause, or fire on a clock</h2>
+  <div class="tone-junior">
+    <p>
+      <strong>Debounce</strong> waits. Every keystroke restarts a short timer, say 300 milliseconds. The search only runs when the timer finishes, which means the user stopped typing for 300 ms. Type a whole word quickly and you get one request.
+    </p>
+    <p>
+      <strong>Throttle</strong> keeps a steady pace. It runs the search at most once every 300 ms while the user is typing, plus once at the end. Type for two seconds and you get about seven requests, spread evenly.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Debounce fits search because the request you want is the one for the settled query. Throttle fits continuous signals where intermediate values matter, such as scroll position, drag coordinates or window size, because you want regular updates during the motion, not one at the end.
+    </p>
+    <p>
+      The delay is a guess about typing speed. A typist at 40 words per minute averages around 300 ms between characters, so a 300 ms debounce can fire mid-word for them. Values between 200 and 400 ms are common. Measure your own users' pauses before you settle on one.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The two are closer than they look. Lodash implements <code>throttle(fn, wait)</code> as <code>debounce(fn, wait, { leading: true, trailing: true, maxWait: wait })</code>. <code>maxWait</code> caps how long a debounce can keep postponing, which turns it into a throttle under continuous input.
+    </p>
+    <p>
+      That gives you a useful hybrid for search: a 250 ms debounce with a 1000 ms <code>maxWait</code> shows results for a long query while it's still being typed, without the per-keystroke cost.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The debounce that halved the bill and kept the bug</h2>
+  <div class="tone-junior">
+    <p>
+      A support team searched 40,000 past tickets through a box that hit a paid search API on every keystroke. The monthly API bill had grown faster than the team, and agents complained that results sometimes didn't match what they typed.
+    </p>
+    <p>
+      A developer added a 300 ms debounce. The bill dropped sharply, because an average search went from about twelve requests to one or two. Everyone assumed the wrong-results complaint was fixed too. A week later it came back.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The complaint came from agents who paused mid-query. Typing "refund dup", pausing to think, then finishing "licate" sent two debounced requests. The first was a broad, slow query. The second was narrow and fast. The slow one landed last and overwrote the right results.
+    </p>
+    <p>
+      The real fix was one more line of logic: abort the previous request when a new one starts. With <code>AbortController</code>, the browser cancels the old fetch, so its response never reaches the code that renders results.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Aborting on the client doesn't stop the work on the server, which has usually already received the request. It does stop the stale render, and it frees the connection. On HTTP/1.1, where browsers allow only six connections per origin, abandoned slow requests can queue newer ones behind them.
+    </p>
+    <p>
+      The team also had to handle the abort itself. A cancelled <code>fetch</code> rejects with an <code>AbortError</code>, and their generic error handler showed "Search failed" for every cancelled request until they filtered that case out.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A request per keystroke sends eleven requests for "react hooks" and lets a slow, stale response overwrite the results (broken) vs. a 300 ms debounce plus aborting the previous request sends one and always shows results for what's in the box (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Same keystrokes, two search boxes</h2>
+  <div class="tone-junior">
+    <p>Press "Type it for me" in each mode, or type yourself. Watch the request counter, and compare the "Results for" line with what's in the box when it settles.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The fake server is slow for queries whose length is a multiple of three, so with auto-type "react hoo" always arrives after "react hooks". The timeline shows where throttle and debounce would have fired for the same keystrokes.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The fixed mode does two separate things: a 300 ms trailing debounce for volume and an <code>AbortController</code> per request for ordering. Pause for half a second mid-word to see the abort count rise while the result still matches.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A search box that sends a request on every keystroke and shows stale results (broken) versus one that debounces input and aborts outdated requests (fixed), with a timeline comparing throttle and debounce"
+           data-required="true"
+           data-demo-type="animation"
+           data-demo-slug="debounce-vs-throttle-search">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo runs a simulated search that either sends a request on every keystroke or debounces input and cancels outdated requests.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Every keystroke
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Debounce + abort
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Debounce + abort</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:300px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Cancel first, then tune the delay</h2>
+  <div class="tone-junior">
+    <p>
+      If you only add one thing, make it cancellation, because wrong results are worse than extra requests. Create an <code>AbortController</code> for each search, pass its <code>signal</code> to <code>fetch</code>, and call <code>abort()</code> on the previous one before starting the next. Then add the debounce to cut the request count.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In React, a debounced function created inside the component body is recreated on every render, and each copy has its own timer, so nothing gets debounced. Create it once with <code>useMemo</code> or <code>useRef</code>, and cancel its pending timer in the effect cleanup so a search doesn't fire after the component unmounts. If you use a data library such as TanStack Query, put the debounced value in the query key and pass the <code>signal</code> it hands your query function on to <code>fetch</code>. Results are cached per key, so a stale response can't show under a newer query, and the signal lets the library cancel the request once nothing is using it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      If the list is filtered locally rather than on a server, you may not need a debounce at all. A fixed delay makes every keystroke wait, even on a fast machine. <code>useDeferredValue</code> lets React render the input immediately and the filtered list when it can, so a fast device updates at once and a slow one stays responsive.
+    </p>
+    <p>
+      For server search, decide the empty-query behavior explicitly. Clearing the box should abort any request in flight and clear the results right away, without waiting for the debounce. Otherwise a slow response can repopulate a list the user just emptied.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Searching on every keystroke sends a request per character, and slow responses can arrive last and show results for an old query. Debounce cuts the requests; aborting the previous request keeps the results right.</div>
+        <div class="tone-mid">Debounce waits for typing to settle, throttle fires on a fixed clock. Use debounce for search and throttle for continuous signals, and pair either one with AbortController, because neither fixes response ordering.</div>
+        <div class="tone-staff">Throttle is debounce with maxWait, which makes a debounce-plus-maxWait hybrid a good fit for long queries. Treat ordering and volume as separate problems, filter AbortError out of error UI, and prefer useDeferredValue for local filtering.</div>
+      </li>
+    </ul>
+  </div>
+</section>

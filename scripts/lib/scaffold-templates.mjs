@@ -100,7 +100,7 @@ export function buildIndexNjk(entry) {
   const { slug, title, track, readMin, flagship, demoType, principle } = entry;
   const frontMatter = `---
 layout: layouts/case-layout.njk
-permalink: false # DO NOT change by hand — flip only via confirm-publish.py at real publish time
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
 title: "${title}"
 description: "TODO(${slug}): one-sentence description for SEO/social."
 slug: ${slug}
