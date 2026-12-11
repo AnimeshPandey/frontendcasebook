@@ -81,3 +81,11 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Ping IndexNow (Bing, Yandex, Seznam, Naver)
+        continue-on-error: true
+        run: |
+          sleep 30
+          urls=$(curl -fsSL https://frontendcasebook.com/sitemap.xml | grep -oE '<loc>[^<]+' | sed 's/<loc>//' | jq -R . | jq -sc .)
+          jq -nc --argjson u "$urls" '{host:"frontendcasebook.com",key:"1f59019b8442a437558b7b02ec8632c6",keyLocation:"https://frontendcasebook.com/1f59019b8442a437558b7b02ec8632c6.txt",urlList:$u}' \
+            | curl -sS -o /dev/null -w 'IndexNow HTTP %{http_code}\n' -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' --data-binary @-
