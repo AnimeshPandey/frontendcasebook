@@ -1,6 +1,7 @@
 const fs = require('fs');
 const syntaxHighlight = require('@11ty/eleventy-plugin-syntaxhighlight');
 const { addHeadingIds, toc, readingMinutes } = require('./lib/article-headings');
+const { stripBalancedToneBlocks, caseMarkdown } = require('./lib/case-markdown');
 const path = require('path');
 const nunjucks = require('nunjucks');
 const site = require('./src/_data/site.json');
@@ -150,48 +151,6 @@ libraryEntries.forEach((entry) => {
    visibility client-side; counting all three would overcount by ~3x
    relative to what a reader on one tone actually reads). All 31 cases
    currently set defaultTone: "junior". */
-function stripBalancedToneBlocks(html, tonesToStrip) {
-  let result = html;
-  tonesToStrip.forEach((tone) => {
-    const marker = `class="tone-${tone}"`;
-    let searchFrom = 0;
-    for (;;) {
-      const markerIdx = result.indexOf(marker, searchFrom);
-      if (markerIdx === -1) break;
-      const divStart = result.lastIndexOf('<div', markerIdx);
-      if (divStart === -1) {
-        searchFrom = markerIdx + marker.length;
-        continue;
-      }
-      // Walk forward counting <div>/</div> depth to find the true matching
-      // close, rather than a naive non-greedy regex that would stop at the
-      // first </div> even if this tone block contains a nested <div>.
-      let depth = 0;
-      let pos = divStart;
-      let closeEnd = -1;
-      while (pos < result.length) {
-        const nextOpen = result.indexOf('<div', pos);
-        const nextClose = result.indexOf('</div>', pos);
-        if (nextClose === -1) break;
-        if (nextOpen !== -1 && nextOpen < nextClose) {
-          depth += 1;
-          pos = nextOpen + 4;
-        } else {
-          depth -= 1;
-          pos = nextClose + 6;
-          if (depth === 0) {
-            closeEnd = pos;
-            break;
-          }
-        }
-      }
-      if (closeEnd === -1) break;
-      result = result.slice(0, divStart) + result.slice(closeEnd);
-      searchFrom = divStart;
-    }
-  });
-  return result;
-}
 
 function countRealWords(rawTemplateSource) {
   const text = String(rawTemplateSource || '')
@@ -353,6 +312,12 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addFilter('toc', toc);
   eleventyConfig.addFilter('readingMinutes', readingMinutes);
   eleventyConfig.addFilter('isoDate', (d) => new Date(d).toISOString());
+  eleventyConfig.addFilter('caseMarkdown', (c) =>
+    caseMarkdown(fs.readFileSync(path.join(__dirname, 'src/cases', c.slug, 'index.njk'), 'utf8'), c.defaultTone || 'junior')
+  );
+  eleventyConfig.addFilter('markdownSource', (inputPath) =>
+    fs.readFileSync(inputPath, 'utf8').replace(/^---[\s\S]*?---\s*/, '')
+  );
 
   eleventyConfig.addCollection('liveCases', () =>
     manifest.cases.filter((c) => c.status === 'live')

@@ -15,16 +15,22 @@ A companion named Casey (a kitten) guides users through each case at their chose
 ## Interactive Case Studies ({{ collections.liveCases | length }} live)
 
 {% for case in collections.liveCases %}
-- [{{ case.title }}]({{ site.url }}{{ case.slug }}/) — Track: {{ case.track | trackLabel }}. Principle: {{ case.principle }}.{% if case.flagship %} (Flagship case){% endif %}
+- [{{ case.title | safe }}]({{ site.url }}{{ case.slug }}/) — Track: {{ case.track | trackLabel }}. Principle: {{ case.principle | safe }}.{{ ' (Flagship case)' if case.flagship }}
 {% endfor %}
 
 {% if collections.writing | length %}## Writing
 
 {% for post in collections.writing %}
-- [{{ post.data.title }}]({{ site.url }}{{ post.data.slug }}/){% if post.data.description %} — {{ post.data.description }}{% endif %}
+- [{{ post.data.title | safe }}]({{ site.url }}{{ post.data.slug }}/){{ (' — ' + post.data.description) | safe if post.data.description }}
 {% endfor %}
 
-{% endif %}## Reading Library
+{% endif %}## Machine-readable versions
+
+- Every case above also has a Markdown version of its default reading level at its URL plus `index.md` (for example {{ site.url }}{{ collections.liveCases[0].slug }}/index.md).
+- [llms-full.txt]({{ site.url }}llms-full.txt) — every live case and post as Markdown in one file
+- [feed.json]({{ site.url }}feed.json) — JSON Feed 1.1 of cases and posts; [feed.xml]({{ site.url }}feed.xml) — RSS
+
+## Reading Library
 
 779 real-world engineering articles from companies like Airbnb, Shopify, Meta, Google, Atlassian, and 150+ others — indexed and filterable at {{ site.url }}library/
 
