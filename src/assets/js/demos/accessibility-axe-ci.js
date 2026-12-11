@@ -21,7 +21,7 @@ function listHtml(items) {
 
 function setupBroken(vp) {
   vp.innerHTML = `
-    <div style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✗ Fail on any axe violation — no baseline</div>
+    <div style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✗ Fail on any axe violation. No baseline</div>
     <div style="border:1px solid var(--casebook-border);border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:12px;background:var(--casebook-surface-2);">
       <strong>This PR changed:</strong> checkout button onClick handler (no markup changes)
     </div>
@@ -37,7 +37,7 @@ function setupBroken(vp) {
     lines.length = 0;
     push(`[axe.run()] ${KNOWN.length} violations found: ${listHtml(KNOWN)}`);
     push('[CI policy] fail if violations.length > 0');
-    push(`RESULT: ✗ BUILD FAILED — ${KNOWN.length} violation(s), none of them touched by this PR`);
+    push(`RESULT: ✗ BUILD FAILED, ${KNOWN.length} violation(s), none of them touched by this PR`);
   });
   vp.querySelector('#cbk-axe-reset').addEventListener('click', () => {
     lines.length = 0;
@@ -47,7 +47,7 @@ function setupBroken(vp) {
 
 function setupFixed(vp) {
   vp.innerHTML = `
-    <div style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✓ Baseline diff — fail only on new violations</div>
+    <div style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✓ Baseline diff. Fail only on new violations</div>
     <div style="border:1px solid var(--casebook-border);border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:12px;background:var(--casebook-surface-2);">
       <strong>.axe-baseline.json:</strong><br>${listHtml(KNOWN)}
     </div>
@@ -68,9 +68,9 @@ function setupFixed(vp) {
     const newOnes = found.filter((v) => !KNOWN.some((k) => k.id === v.id && k.target === v.target));
     push(`[diff vs baseline] ${newOnes.length} new, ${found.length - newOnes.length} known (tracked)`);
     if (newOnes.length) {
-      push(`RESULT: ✗ BUILD FAILED — new violation(s) this PR introduced: ${listHtml(newOnes)}`);
+      push(`RESULT: ✗ BUILD FAILED. New violation(s) this PR introduced: ${listHtml(newOnes)}`);
     } else {
-      push('RESULT: ✓ BUILD PASSED — no new violations introduced by this PR');
+      push('RESULT: ✓ BUILD PASSED. No new violations introduced by this PR');
     }
   }
 

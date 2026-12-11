@@ -24,20 +24,20 @@ function articleMarkup(withBannerNow) {
         <div id="cbk-ffl-banner-slot"></div>
         <h4 style="margin:0 0 6px;font-size:14px;">Q3 Release Notes</h4>
         <p id="cbk-ffl-para" style="margin:0;font-size:12.5px;line-height:1.6;color:var(--casebook-ink-muted);">
-          This section is what the reader is looking at. If a banner is inserted above it later, this paragraph — and everything below it — moves down by exactly the banner's height.
+          This section is what the reader is looking at. If a banner is inserted above it later, this paragraph, and everything below it, moves down by exactly the banner's height.
         </p>
       </div>
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;">
         <button id="cbk-ffl-run" type="button" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-bg);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">
           Simulate page load
         </button>
-        <span id="cbk-ffl-status" style="font-size:11.5px;color:var(--casebook-ink-faint);">${withBannerNow ? 'Flag resolved before paint — 0px shift' : 'Click to run'}</span>
+        <span id="cbk-ffl-status" style="font-size:11.5px;color:var(--casebook-ink-faint);">${withBannerNow ? 'Flag resolved before paint: 0px shift' : 'Click to run'}</span>
       </div>
     </div>`;
 }
 
 const BANNER_HTML = `<div id="cbk-ffl-banner" style="background:color-mix(in srgb, var(--casebook-accent) 18%, var(--casebook-surface-2));border:1px solid var(--casebook-accent);border-radius:6px;padding:8px 10px;margin-bottom:10px;font-size:11.5px;">
-  🎉 New pricing is here — <strong>see what changed</strong>
+  🎉 New pricing is here: <strong>see what changed</strong>
 </div>`;
 
 function setupBroken(vp) {
@@ -51,14 +51,14 @@ function setupBroken(vp) {
   btn.addEventListener('click', () => {
     // Reset to the pre-flag layout every run.
     slot.innerHTML = '';
-    status.textContent = 'Painted default layout — fetching flag…';
+    status.textContent = 'Painted default layout: fetching flag…';
     const before = para.getBoundingClientRect().top;
 
     const insert = () => {
       slot.innerHTML = BANNER_HTML;
       const after = para.getBoundingClientRect().top;
       const shift = Math.round(after - before);
-      status.textContent = `Flag arrived after paint — layout shifted ${shift}px under the reader`;
+      status.textContent = `Flag arrived after paint: layout shifted ${shift}px under the reader`;
       status.style.color = '#c0392b';
       const banner = vp.querySelector('#cbk-ffl-banner');
       if (banner && !PRM) {
@@ -84,7 +84,7 @@ function setupFixed(vp) {
   slot.innerHTML = BANNER_HTML;
 
   btn.addEventListener('click', () => {
-    status.textContent = 'Flag resolved before paint — 0px shift';
+    status.textContent = 'Flag resolved before paint: 0px shift';
     status.style.color = 'var(--casebook-ink-faint)';
   });
 }

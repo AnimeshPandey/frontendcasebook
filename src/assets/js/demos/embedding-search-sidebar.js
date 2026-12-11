@@ -56,7 +56,7 @@ function renderBroken(vp) {
       setTimeout(() => {
         if (myId !== requestId) return;
         const ms = Math.round(performance.now() - start);
-        status.textContent = `Round trip complete — ${ms}ms network + server time`;
+        status.textContent = `Round trip complete: ${ms}ms network + server time`;
         results.innerHTML = resultsHtml(matchDocs(query), ms);
       }, roundTrip);
     }, PRM ? 0 : 250);
@@ -91,7 +91,7 @@ function renderFixed(vp) {
   const increment = 100 / (loadDuration / step || 1);
 
   function finishLoad() {
-    loadStatus.textContent = 'Model loaded — searching locally now.';
+    loadStatus.textContent = 'Model loaded: searching locally now.';
     setTimeout(() => {
       loadWrap.hidden = true;
       searchWrap.hidden = false;
@@ -128,7 +128,7 @@ function renderFixed(vp) {
       }
       const found = matchDocs(query);
       const ms = Math.max(1, Math.round(performance.now() - start));
-      status.textContent = `Local search complete — ${ms}ms, no network call`;
+      status.textContent = `Local search complete: ${ms}ms, no network call`;
       results.innerHTML = resultsHtml(found, ms);
     });
   }

@@ -2,7 +2,7 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const SOURCE_LINES = [
   { code: 'function formatPrice(cents) {', kind: 'ctx' },
-  { code: '  if (cents == null) return —;', kind: 'removed' },
+  { code: '  if (cents == null) return, ;', kind: 'removed' },
   { code: '  return $(cents / 100).toFixed(2);', kind: 'ctx' },
   { code: '}', kind: 'ctx' },
 ];
@@ -10,7 +10,7 @@ const SOURCE_LINES = [
 function renderBroken(vp) {
   vp.innerHTML = `
     <p style="font-size:12px;color:var(--casebook-ink-faint);margin:0 0 10px;">
-      Suggestion applied straight to the file — no diff, no confirmation.
+      Suggestion applied straight to the file: no diff, no confirmation.
     </p>
     <pre style="font-size:12px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;padding:10px;margin:0 0 12px;overflow-x:auto;"><code>function formatPrice(cents) {
   return ${(cents / 100).toFixed(2)};
@@ -45,7 +45,7 @@ function renderFixed(vp) {
   function render() {
     vp.innerHTML = `
       <p style="font-size:12px;color:var(--casebook-ink-faint);margin:0 0 10px;">
-        Suggestion proposes a diff — nothing merges until you decide.
+        Suggestion proposes a diff: nothing merges until you decide.
       </p>
       ${renderDiff()}
       <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;">
@@ -53,7 +53,7 @@ function renderFixed(vp) {
         <button id="cbk-diff-accept" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-bg);border:none;border-radius:6px;font-size:12px;cursor:pointer;" ${decided ? 'disabled' : ''}>Accept</button>
       </div>
       <div id="cbk-diff-result" style="font-size:13px;padding:8px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;min-height:20px;">
-        ${decided === 'accepted' ? 'Accepted — guard removed. Price while loading: <strong style="color:var(--casebook-critical,#b23b3b);">$undefined</strong>' : decided === 'rejected' ? 'Rejected — guard kept. Price while loading: <strong>—</strong>' : 'Waiting for a decision…'}
+        ${decided === 'accepted' ? 'Accepted: guard removed. Price while loading: <strong style="color:var(--casebook-critical,#b23b3b);">$undefined</strong>' : decided === 'rejected' ? 'Rejected: guard kept. Price while loading: <strong>—</strong>' : 'Waiting for a decision…'}
       </div>
     `;
     vp.querySelector('#cbk-diff-accept').addEventListener('click', () => { decided = 'accepted'; render(); });

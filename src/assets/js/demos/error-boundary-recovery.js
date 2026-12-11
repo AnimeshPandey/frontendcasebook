@@ -25,7 +25,7 @@ function fallbackPanel({ withRetry, retryHandlerId }) {
       <p style="font-size:13px;font-weight:600;color:var(--casebook-critical, #b23b3b);margin:0 0 6px;">⚠ Something went wrong.</p>
       ${withRetry
         ? `<button id="${retryHandlerId}" style="padding:6px 12px;background:var(--casebook-accent);color:var(--casebook-bg);border:none;border-radius:6px;font-size:12px;cursor:pointer;">Try again</button>`
-        : `<p style="font-size:12px;color:var(--casebook-ink-muted);margin:0;">No reset wired up — reload the page to see this widget again.</p>`}
+        : `<p style="font-size:12px;color:var(--casebook-ink-muted);margin:0;">No reset wired up. Reload the page to see this widget again.</p>`}
     </div>`;
 }
 
@@ -39,13 +39,13 @@ function renderBroken(vp) {
 
   function render() {
     vp.innerHTML = `
-      <p style="font-size:12px;color:var(--casebook-ink-faint);margin:0 0 10px;">No reset path — once caught, this stays caught.</p>
+      <p style="font-size:12px;color:var(--casebook-ink-faint);margin:0 0 10px;">No reset path. Once caught, this stays caught.</p>
       ${crashed ? fallbackPanel({ withRetry: true, retryHandlerId: 'ebr-broken-retry' }) : widgetPanel(new Date().toLocaleTimeString())}
       <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
         <button id="ebr-broken-crash" style="padding:6px 12px;background:var(--casebook-surface);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;">Push malformed update</button>
         <button id="ebr-broken-fix" style="padding:6px 12px;background:var(--casebook-surface);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;">Push valid update</button>
       </div>
-      <p id="ebr-broken-note" style="font-size:11px;color:var(--casebook-ink-faint);margin-top:8px;min-height:14px;">${stuckClicks > 0 ? `Clicked Try again ${stuckClicks} time(s) — still stuck, nothing was wired to reset the boundary.` : ''}</p>
+      <p id="ebr-broken-note" style="font-size:11px;color:var(--casebook-ink-faint);margin-top:8px;min-height:14px;">${stuckClicks > 0 ? `Clicked Try again ${stuckClicks} time(s): still stuck, nothing was wired to reset the boundary.` : ''}</p>
     `;
     vp.querySelector('#ebr-broken-crash').addEventListener('click', () => {
       dataValid = false;
@@ -54,7 +54,7 @@ function renderBroken(vp) {
     });
     vp.querySelector('#ebr-broken-fix').addEventListener('click', () => {
       dataValid = true; // underlying condition is fine again...
-      render(); // ...but crashed stays true regardless — no reset path reads dataValid
+      render(); // ...but crashed stays true regardless: no reset path reads dataValid
     });
     const retryBtn = vp.querySelector('#ebr-broken-retry');
     if (retryBtn) {
@@ -74,7 +74,7 @@ function renderFixed(vp) {
 
   function render() {
     vp.innerHTML = `
-      <p style="font-size:12px;color:var(--casebook-ink-faint);margin:0 0 10px;">Reset on retry — Try again attempts a genuine fresh mount.</p>
+      <p style="font-size:12px;color:var(--casebook-ink-faint);margin:0 0 10px;">Reset on retry, Try again attempts a genuine fresh mount.</p>
       ${crashed ? fallbackPanel({ withRetry: true, retryHandlerId: 'ebr-fixed-retry' }) : widgetPanel(new Date().toLocaleTimeString())}
       <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
         <button id="ebr-fixed-crash" style="padding:6px 12px;background:var(--casebook-surface);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;">Push malformed update</button>

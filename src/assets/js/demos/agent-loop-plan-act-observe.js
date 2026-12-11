@@ -53,13 +53,13 @@ function wait(ms) {
 function renderBroken(vp) {
   vp.innerHTML = `
     <div style="padding:14px 16px;">
-      <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 8px;">✗ One model call, one execution, no check — the loop never closes.</p>
+      <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 8px;">✗ One model call, one execution, no check. The loop never closes.</p>
       ${stageHtml({
         top: { label: 'MODEL CALL', pos: 'top' },
         right: { label: 'EXECUTE', pos: 'right' },
         left: { label: 'OBSERVE', pos: 'left', disabled: true },
       }, 'top')}
-      <p id="alpo-broken-status" style="font-size:12px;color:var(--casebook-ink-muted);min-height:38px;margin:0 0 10px;">Ready — task: "restart the payments service."</p>
+      <p id="alpo-broken-status" style="font-size:12px;color:var(--casebook-ink-muted);min-height:38px;margin:0 0 10px;">Ready, task: "restart the payments service."</p>
       <button id="alpo-broken-run" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-bg);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">▶ Run agent</button>
     </div>`;
 
@@ -70,7 +70,7 @@ function renderBroken(vp) {
     btn.disabled = true;
     setActive(vp, 'top', false); setActive(vp, 'right', false);
     moveDot(vp, 'top');
-    status.textContent = 'Model call: "restart-service.sh payments" (wrong container — never checked).';
+    status.textContent = 'Model call: "restart-service.sh payments" (wrong container. Never checked).';
     await wait(300);
     setActive(vp, 'top', true);
     await wait(500);
@@ -80,7 +80,7 @@ function renderBroken(vp) {
     setActive(vp, 'right', true);
     status.textContent = 'Executing… command exits 0.';
     await wait(600);
-    status.innerHTML = 'Reported: <strong>"Done."</strong> <span style="color:#B2555D;">Payments is still down — nothing ever observed the real result.</span>';
+    status.innerHTML = 'Reported: <strong>"Done."</strong> <span style="color:#B2555D;">Payments is still down. Nothing ever observed the real result.</span>';
     btn.disabled = false;
   });
 }
@@ -94,7 +94,7 @@ function renderFixed(vp) {
         right: { label: 'ACT', pos: 'right' },
         left: { label: 'OBSERVE', pos: 'left' },
       }, 'top')}
-      <p id="alpo-fixed-status" style="font-size:12px;color:var(--casebook-ink-muted);min-height:38px;margin:0 0 10px;">Ready — task: "restart the payments service."</p>
+      <p id="alpo-fixed-status" style="font-size:12px;color:var(--casebook-ink-muted);min-height:38px;margin:0 0 10px;">Ready, task: "restart the payments service."</p>
       <button id="alpo-fixed-run" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-bg);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">▶ Run loop</button>
     </div>`;
 
@@ -104,10 +104,10 @@ function renderFixed(vp) {
   const cycle = [
     { pos: 'top', node: 'top', text: 'Plan: restart the payments service.' },
     { pos: 'right', node: 'right', text: 'Act: run restart-service.sh payments.' },
-    { pos: 'left', node: 'left', text: 'Observe: exit 0, but health check still failing — wrong container.' },
+    { pos: 'left', node: 'left', text: 'Observe: exit 0, but health check still failing. Wrong container.' },
     { pos: 'top', node: 'top', text: 'Plan (replanned): target the correct container this time.' },
     { pos: 'right', node: 'right', text: 'Act: run restart-service.sh payments --container=prod-2.' },
-    { pos: 'left', node: 'left', text: 'Observe: health check passing — service healthy.' },
+    { pos: 'left', node: 'left', text: 'Observe: health check passing. Service healthy.' },
   ];
 
   btn.addEventListener('click', async () => {
@@ -123,7 +123,7 @@ function renderFixed(vp) {
     }
 
     ['top', 'right', 'left'].forEach((k) => setActive(vp, k, false));
-    status.innerHTML = '<strong style="color:var(--casebook-accent);">Task complete</strong> — verified against a real observation, not the first guess.';
+    status.innerHTML = '<strong style="color:var(--casebook-accent);">Task complete</strong>. Verified against a real observation, not the first guess.';
     btn.disabled = false;
   });
 }

@@ -41,7 +41,7 @@ function renderBar(track, label, startMs, endMs, totalScale) {
 
 function setupBroken(vp) {
   vp.innerHTML = shell(
-    '✗ Sequential — fetchSettings does not start until fetchUser resolves',
+    '✗ Sequential: fetchSettings does not start until fetchUser resolves',
     'const user = await fetchUser();      // waits\nconst settings = await fetchSettings(); // starts only after user resolves'
   );
   const track = vp.querySelector('#cbk-async-track');
@@ -66,14 +66,14 @@ function setupBroken(vp) {
     const scale = totalMs;
     renderBar(track, 'fetchUser', userStart, userEnd, scale);
     renderBar(track, 'fetchSettings', settingsStart, settingsEnd, scale);
-    total.textContent = `Total: ${Math.round(totalMs)}ms (measured) — roughly USER + SETTINGS added together`;
+    total.textContent = `Total: ${Math.round(totalMs)}ms (measured). Roughly USER + SETTINGS added together`;
     btn.disabled = false;
   });
 }
 
 function setupFixed(vp) {
   vp.innerHTML = shell(
-    '✓ Concurrent — both calls start in the same tick',
+    '✓ Concurrent: both calls start in the same tick',
     'const [user, settings] = await Promise.all([\n  fetchUser(),\n  fetchSettings(),\n]); // both start immediately'
   );
   const track = vp.querySelector('#cbk-async-track');
@@ -96,7 +96,7 @@ function setupFixed(vp) {
     const scale = totalMs;
     renderBar(track, 'fetchUser', userStart, userEnd, scale);
     renderBar(track, 'fetchSettings', settingsStart, settingsEnd, scale);
-    total.textContent = `Total: ${Math.round(totalMs)}ms (measured) — roughly max(USER, SETTINGS), not the sum`;
+    total.textContent = `Total: ${Math.round(totalMs)}ms (measured). Roughly max(USER, SETTINGS), not the sum`;
     btn.disabled = false;
   });
 }

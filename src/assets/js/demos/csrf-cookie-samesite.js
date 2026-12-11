@@ -24,7 +24,7 @@ function shell(bannerText, bannerGood, endpointDesc) {
 
 function setupBroken(vp) {
   vp.innerHTML = shell(
-    'GET /settings/revoke-session — no SameSite attribute set',
+    'GET /settings/revoke-session: no SameSite attribute set',
     false,
     'GET /settings/revoke-session?id=42 (Cookie: session=abc123; no SameSite)'
   );
@@ -36,9 +36,9 @@ function setupBroken(vp) {
     lines.length = 0;
     push('[attacker page] <a href="https://victim.example/settings/revoke-session?id=42">');
     push('[victim browser] top-level navigation to victim.example (GET, "safe" method)');
-    push('[victim browser] cookie session=abc123 attached — no SameSite restriction applies');
+    push('[victim browser] cookie session=abc123 attached: no SameSite restriction applies');
     push('[victim server] GET handler mutates state: session #42 revoked');
-    push('RESULT: ✗ attack succeeded — a cross-site link revoked a real session');
+    push('RESULT: ✗ attack succeeded. A cross-site link revoked a real session');
   });
   vp.querySelector('#cbk-csrf-reset').addEventListener('click', () => {
     lines.length = 0;
@@ -50,7 +50,7 @@ function setupFixed(vp) {
   vp.innerHTML = shell(
     'POST-only endpoint, SameSite=Lax cookie, server-checked CSRF token',
     true,
-    'POST /settings/revoke-session (Cookie: session=abc123; SameSite=Lax) — requires X-CSRF-Token'
+    'POST /settings/revoke-session (Cookie: session=abc123; SameSite=Lax). Requires X-CSRF-Token'
   );
   const log = vp.querySelector('#cbk-csrf-log');
   const lines = [];
@@ -59,12 +59,12 @@ function setupFixed(vp) {
   vp.querySelector('#cbk-csrf-attack').addEventListener('click', () => {
     lines.length = 0;
     push('[attacker page] <a href="https://victim.example/settings/revoke-session?id=42">');
-    push('[victim server] GET on this route: 405 Method Not Allowed — mutation moved to POST');
+    push('[victim server] GET on this route: 405 Method Not Allowed. Mutation moved to POST');
     push('[attacker page] fallback: hidden auto-submitting <form method="POST" action="...">');
-    push('[victim browser] cross-site POST — SameSite=Lax cookie is withheld (not a top-level GET)');
-    push('[victim server] request arrives with no session cookie — 401 Unauthorized');
-    push('[victim server] even with a cookie, missing X-CSRF-Token — request would be rejected anyway');
-    push('RESULT: ✓ attack blocked twice over — GET can\'t mutate, and cross-site POST has no cookie or token');
+    push('[victim browser] cross-site POST: SameSite=Lax cookie is withheld (not a top-level GET)');
+    push('[victim server] request arrives with no session cookie: 401 Unauthorized');
+    push('[victim server] even with a cookie, missing X-CSRF-Token: request would be rejected anyway');
+    push('RESULT: ✓ attack blocked twice over, GET can\'t mutate, and cross-site POST has no cookie or token');
   });
   vp.querySelector('#cbk-csrf-reset').addEventListener('click', () => {
     lines.length = 0;

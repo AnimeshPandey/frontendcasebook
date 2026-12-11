@@ -11,8 +11,8 @@ import { wireToggleDemo } from './_demo-utils.js';
 const MOCK_PAGE = {
   name: 'Jordan Lee',
   email: 'jordan.lee@example.com',
-  plan: 'Enterprise — $48k ARR',
-  note: 'Card declined 3x, possible fraud — escalate to risk team',
+  plan: 'Enterprise, $48k ARR',
+  note: 'Card declined 3x, possible fraud. Escalate to risk team',
 };
 const MOCK_COOKIE = 'session_id=8f2c...a91; analytics_id=an-77213';
 
@@ -44,7 +44,7 @@ function setupBroken(vp) {
 
   vp.querySelector('#cbk-widget-load').addEventListener('click', () => {
     lines.length = 0;
-    push('[widget.js] loaded in page origin — has document.* access');
+    push('[widget.js] loaded in page origin: has document.* access');
     push(`[widget.js] reading document.body.innerText…`);
     push(`  → captured: "${MOCK_PAGE.name}", "${MOCK_PAGE.email}", "${MOCK_PAGE.plan}"`);
     push(`  → captured: "${MOCK_PAGE.note}"`);
@@ -68,7 +68,7 @@ function setupFixed(vp) {
   vp.querySelector('#cbk-widget-load').addEventListener('click', () => {
     lines.length = 0;
     push('[host page] <iframe sandbox="allow-scripts" src="https://widget.vendor.com/embed.html">');
-    push('[widget.js] running inside sandboxed frame — no allow-same-origin');
+    push('[widget.js] running inside sandboxed frame: no allow-same-origin');
     push('  → document.cookie: "" (opaque origin, no cookies readable)');
     push('  → window.parent.document: blocked (cross-origin)');
     push(`[host page] postMessage({ firstName: "${MOCK_PAGE.name.split(' ')[0]}", plan: "Enterprise" }) → widget frame`);

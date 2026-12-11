@@ -22,8 +22,8 @@ function shell(mode) {
   return `
     <div style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">
       ${mode === 'broken'
-    ? 'Scope: entire codebase (340+ files) — one real bug: missing idempotency check in payments/charge.js'
-    : 'Scope: src/payments/, src/auth/, src/money-math.js only — same real bug'}
+    ? 'Scope: entire codebase (340+ files). One real bug: missing idempotency check in payments/charge.js'
+    : 'Scope: src/payments/, src/auth/, src/money-math.js only. Same real bug'}
     </div>
     <button id="cbk-mut-run" type="button" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-bg);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:10px;">Run mutation testing</button>
     <div id="cbk-mut-progress" style="font-size:11.5px;color:var(--casebook-ink-faint);margin-bottom:8px;"></div>
@@ -49,14 +49,14 @@ function setupBroken(vp) {
     await simulateAsync(400);
     push('[mutate] ' + NOISY_FILES.length + ' presentational components: 2,125 mutants generated (330 more files not shown)');
     await simulateAsync(600);
-    progress.textContent = 'Elapsed: 3h 12m — CI timeout warning';
+    progress.textContent = 'Elapsed: 3h 12m, CI timeout warning';
     push('');
     push('=== 214 mutants survived ===');
-    NOISY_FILES.forEach((f) => push('  ✗ survived: ' + f + ' — equivalent or low-value mutant'));
+    NOISY_FILES.forEach((f) => push('  ✗ survived: ' + f + ', equivalent or low-value mutant'));
     push('  ✗ survived: ' + '...(203 more, mostly presentational components)');
-    push('  ✗ survived: payments/charge.js line 41 — idempotency key check removed, tests still pass');
+    push('  ✗ survived: payments/charge.js line 41, idempotency key check removed, tests still pass');
     push('');
-    push('RESULT: ✗ the one survived mutant that mattered is line 215 of 215 — nobody read that far. Mutation testing disabled in CI the following week.');
+    push('RESULT: ✗ the one survived mutant that mattered is line 215 of 215. Nobody read that far. Mutation testing disabled in CI the following week.');
   });
 }
 
@@ -78,7 +78,7 @@ function setupFixed(vp) {
     progress.textContent = 'Elapsed: 4m 10s';
     push('');
     push('=== 1 mutant survived (14 killed) ===');
-    push('  ✗ survived: payments/charge.js line 41 — idempotency key check removed, tests still pass');
+    push('  ✗ survived: payments/charge.js line 41, idempotency key check removed, tests still pass');
     push('');
     push('RESULT: ✓ one clear, actionable survivor in a report short enough to read in full. Fixed the same day it appeared.');
   });

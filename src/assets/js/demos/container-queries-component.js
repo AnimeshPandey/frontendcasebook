@@ -84,8 +84,8 @@ function wire(vp, mode) {
     if (label) label.textContent = w + 'px';
     if (status) {
       status.textContent = mode === 'media'
-        ? 'This card’s CSS uses @media (min-width: 300px) — that checks the page’s viewport, not this box, so the layout never changes here.'
-        : 'This card’s CSS uses @container cbk-cq (min-width: 300px) — that checks this box’s own width, so it restacks once you cross 300px.';
+        ? 'This card’s CSS uses @media (min-width: 300px). That checks the page’s viewport, not this box, so the layout never changes here.'
+        : 'This card’s CSS uses @container cbk-cq (min-width: 300px). That checks this box’s own width, so it restacks once you cross 300px.';
     }
   }
 

@@ -25,7 +25,7 @@ function template() {
         <div id="cvb-middle" style="${BOX_STYLE(1)}" data-box="Middle">
           Middle
           <div id="cvb-inner" style="${BOX_STYLE(2)}" data-box="Inner">
-            Inner — click me
+            Inner: click me
           </div>
         </div>
       </div>

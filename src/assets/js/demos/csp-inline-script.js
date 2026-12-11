@@ -15,11 +15,11 @@ function shell(policyLine, ownResult, ownGood, attackerResult, attackerGood) {
       Policy: ${policyLine}
     </div>
     <div style="border:1px solid var(--casebook-border);border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:12px;background:var(--casebook-surface-2);">
-      <strong>Your inline script</strong> — <code>&lt;script&gt;initDropdown()&lt;/script&gt;</code><br>
+      <strong>Your inline script</strong>: <code>&lt;script&gt;initDropdown()&lt;/script&gt;</code><br>
       <span style="color:${ownGood ? 'var(--casebook-accent)' : 'inherit'};">${ownGood ? '✓' : '✗'} ${ownResult}</span>
     </div>
     <div style="border:1px solid var(--casebook-border);border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:12px;background:var(--casebook-surface-2);">
-      <strong>Attacker-injected script</strong> — <code>&lt;script&gt;stealCookies()&lt;/script&gt;</code><br>
+      <strong>Attacker-injected script</strong>: <code>&lt;script&gt;stealCookies()&lt;/script&gt;</code><br>
       <span style="color:${attackerGood ? 'var(--casebook-accent)' : 'inherit'};">${attackerGood ? '✓' : '✗'} ${attackerResult}</span>
     </div>
   `;
@@ -28,9 +28,9 @@ function shell(policyLine, ownResult, ownGood, attackerResult, attackerGood) {
 function setupBroken(vp) {
   vp.innerHTML = shell(
     "script-src 'self'",
-    'Blocked — no nonce, no src attribute, CSP refuses it just like the attacker’s',
+    'Blocked: no nonce, no src attribute, CSP refuses it just like the attacker’s',
     false,
-    'Blocked — same policy, same reason, but this one was supposed to be blocked',
+    'Blocked: same policy, same reason, but this one was supposed to be blocked',
     true
   );
 }
@@ -38,9 +38,9 @@ function setupBroken(vp) {
 function setupFixed(vp) {
   vp.innerHTML = shell(
     "script-src 'self' 'nonce-8f3a1c'",
-    'Allowed — tag carries nonce="8f3a1c", matches the policy’s nonce for this response',
+    'Allowed: tag carries nonce="8f3a1c", matches the policy’s nonce for this response',
     true,
-    'Blocked — attacker’s injected tag has no nonce attribute, and can’t predict this response’s random value',
+    'Blocked: attacker’s injected tag has no nonce attribute, and can’t predict this response’s random value',
     true
   );
 }

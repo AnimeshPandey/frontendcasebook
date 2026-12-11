@@ -35,16 +35,16 @@ function simulateAutofill(vp, { emailAutocomplete, passwordAutocomplete }) {
 
   if (emailAutocomplete === 'email') {
     email.value = SAVED.email;
-    results.push('✓ Email field — recognized via autocomplete="email", filled.');
+    results.push('✓ Email field: recognized via autocomplete="email", filled.');
   } else {
-    results.push('✗ Email field — no (or generic) autocomplete value, purpose unclear, skipped.');
+    results.push('✗ Email field: no (or generic) autocomplete value, purpose unclear, skipped.');
   }
 
   if (passwordAutocomplete === 'current-password') {
     password.value = SAVED.password;
-    results.push('✓ Password field — recognized via autocomplete="current-password", filled.');
+    results.push('✓ Password field: recognized via autocomplete="current-password", filled.');
   } else {
-    results.push('✗ Password field — no (or generic) autocomplete value, refused to guess, skipped.');
+    results.push('✗ Password field: no (or generic) autocomplete value, refused to guess, skipped.');
   }
 
   return results;

@@ -64,7 +64,7 @@ function setupBroken(vp) {
     <div style="font-size:12px;margin:0 0 10px;">${heartbeatMarkup()}</div>
     <div style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✗ Building the CSV synchronously on the main thread</div>
     <button id="cbk-csv-run" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-bg);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:10px;">Export rows to CSV</button>
-    <div id="cbk-csv-log" style="font-size:11.5px;font-family:var(--casebook-mono, monospace);color:var(--casebook-ink-faint);padding:8px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;min-height:90px;white-space:pre-line;">Click "Export rows to CSV" — watch the heartbeat above while it runs.</div>
+    <div id="cbk-csv-log" style="font-size:11.5px;font-family:var(--casebook-mono, monospace);color:var(--casebook-ink-faint);padding:8px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;min-height:90px;white-space:pre-line;">Click "Export rows to CSV". Watch the heartbeat above while it runs.</div>
   `;
   const log = vp.querySelector('#cbk-csv-log');
   const btn = vp.querySelector('#cbk-csv-run');
@@ -83,7 +83,7 @@ function setupBroken(vp) {
       log.textContent =
         `Built ${rows.toLocaleString()} CSV rows in ${Math.round(elapsed)}ms.\n` +
         `Heartbeat ticks during export: ${ticks} (expected ~${expected} if the main thread were free).\n` +
-        (ticks === 0 ? 'The main thread was fully blocked — nothing else could run.' : '');
+        (ticks === 0 ? 'The main thread was fully blocked: nothing else could run.' : '');
       btn.disabled = false;
     });
   });
@@ -95,7 +95,7 @@ function setupFixed(vp) {
     <div style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✓ Building the CSV inside a Web Worker</div>
     <button id="cbk-csv-run" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-bg);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:10px;">Export rows to CSV</button>
     <button id="cbk-csv-cancel" style="padding:7px 14px;background:var(--casebook-surface-2);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:10px;margin-left:8px;" disabled>Cancel export</button>
-    <div id="cbk-csv-log" style="font-size:11.5px;font-family:var(--casebook-mono, monospace);color:var(--casebook-ink-faint);padding:8px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;min-height:90px;white-space:pre-line;">Click "Export rows to CSV" — watch the heartbeat above while it runs.</div>
+    <div id="cbk-csv-log" style="font-size:11.5px;font-family:var(--casebook-mono, monospace);color:var(--casebook-ink-faint);padding:8px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;min-height:90px;white-space:pre-line;">Click "Export rows to CSV". Watch the heartbeat above while it runs.</div>
   `;
   const log = vp.querySelector('#cbk-csv-log');
   const runBtn = vp.querySelector('#cbk-csv-run');
@@ -130,7 +130,7 @@ function setupFixed(vp) {
         const ticks = heartbeatAfter - heartbeatBefore;
         const expected = Math.round(elapsed / HEARTBEAT_MS);
         log.textContent =
-          `[worker] done — ${rows.toLocaleString()} CSV rows in ${Math.round(elapsed)}ms.\n` +
+          `[worker] done: ${rows.toLocaleString()} CSV rows in ${Math.round(elapsed)}ms.\n` +
           `Heartbeat ticks during export: ${ticks} (expected ~${expected}).\n` +
           (ticks > 0 ? 'The main thread stayed responsive the whole time.' : '');
         cleanup();
@@ -140,7 +140,7 @@ function setupFixed(vp) {
   });
 
   cancelBtn.addEventListener('click', () => {
-    log.textContent += '\n[main] worker.terminate() called — export cancelled.';
+    log.textContent += '\n[main] worker.terminate() called: export cancelled.';
     cleanup();
   });
 

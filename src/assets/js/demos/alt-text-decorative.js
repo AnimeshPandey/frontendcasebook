@@ -35,9 +35,9 @@ function setupBroken(vp) {
   vp.querySelector('#cbk-alt-run').addEventListener('click', () => {
     lines.length = 0;
     push('[screen reader] entering page, reading top to bottom…');
-    push('[banner] no alt attribute — falling back to filename');
+    push('[banner] no alt attribute: falling back to filename');
     push('  announced: "Image, hero-banner-final-v3 dot j p g"');
-    push('[chart] alt="" — marked as decorative, skipping');
+    push('[chart] alt="": marked as decorative, skipping');
     push('  announced: (nothing)');
     push('RESULT: ✗ decorative graphic announced as noise, real chart data never reaches the user');
   });
@@ -56,9 +56,9 @@ function setupFixed(vp) {
   vp.querySelector('#cbk-alt-run').addEventListener('click', () => {
     lines.length = 0;
     push('[screen reader] entering page, reading top to bottom…');
-    push('[banner] alt="" — marked as decorative, skipping');
+    push('[banner] alt="": marked as decorative, skipping');
     push('  announced: (nothing)');
-    push('[chart] alt="Bar chart: Q3 revenue grew 18%…" — real content');
+    push('[chart] alt="Bar chart: Q3 revenue grew 18%…". Real content');
     push('  announced: "Bar chart. Q3 revenue grew 18% year over year, driven by enterprise plan upgrades."');
     push('RESULT: ✓ decorative noise silenced, real chart data reaches the user');
   });

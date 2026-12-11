@@ -11,7 +11,7 @@
  * byte-transfer accounting it drives are modeled on the real HTTP protocol.
  */
 
-const BODY_SIZE = 2400; // bytes — simulated JSON payload size
+const BODY_SIZE = 2400; // bytes: simulated JSON payload size
 
 function setup(vp, conditional) {
   let etag = null;
@@ -50,15 +50,15 @@ function setup(vp, conditional) {
 
     if (!conditional) {
       line(`GET /api/summary`);
-      line(`  → 200 OK — ${BODY_SIZE} B body`);
+      line(`  → 200 OK: ${BODY_SIZE} B body`);
       totalBytes += BODY_SIZE;
     } else if (etag && etag === currentEtag) {
       line(`GET /api/summary`);
       line(`  If-None-Match: ${etag}`);
-      line(`  → 304 Not Modified — 0 B body`);
+      line(`  → 304 Not Modified: 0 B body`);
     } else {
       line(`GET /api/summary${etag ? `\n  If-None-Match: ${etag}` : ''}`);
-      line(`  → 200 OK — ETag: ${currentEtag} — ${BODY_SIZE} B body`);
+      line(`  → 200 OK, ETag: ${currentEtag}, ${BODY_SIZE} B body`);
       totalBytes += BODY_SIZE;
     }
     etag = currentEtag;

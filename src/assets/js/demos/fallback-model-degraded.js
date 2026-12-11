@@ -92,7 +92,7 @@ async function runFixed(panel, runBtn) {
   panel.innerHTML = `
     <p style="margin:0 0 8px;color:#c0392b;">⚠️ Couldn't generate a summary (${lastError.message}). Retries exhausted.</p>
     <div style="border:1px dashed var(--casebook-border);border-radius:6px;padding:10px;margin-bottom:8px;">
-      <div style="font-size:11px;color:var(--casebook-ink-faint);margin-bottom:4px;">Fallback — raw notes:</div>
+      <div style="font-size:11px;color:var(--casebook-ink-faint);margin-bottom:4px;">Fallback. Raw notes:</div>
       <div>${NOTES}</div>
     </div>
     <button id="cbk-fmd-retry" type="button" style="padding:6px 12px;background:var(--casebook-surface-2);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;">Retry</button>

@@ -36,7 +36,7 @@ export function initDemo(root) {
         }
       } else {
         if (deployed && visitCount > 1) {
-          push(`Visit ${visitCount}: GET ${currentFile} → 200 (SERVED FROM CACHE — this is the OLD code, deploy already happened)`);
+          push(`Visit ${visitCount}: GET ${currentFile} → 200 (SERVED FROM CACHE. This is the OLD code, deploy already happened)`);
         } else {
           push(`Visit ${visitCount}: GET ${currentFile} → 200 (network, cache window still short)`);
         }
@@ -47,9 +47,9 @@ export function initDemo(root) {
       deployed = true;
       if (hashed) {
         currentFile = 'app.9c21be.js';
-        push(`— Deploy shipped — new hashed filename: ${currentFile} —`);
+        push(`, Deploy shipped, new hashed filename: ${currentFile}, `);
       } else {
-        push(`— Deploy shipped — filename unchanged (${currentFile}), old copy may still be cached —`);
+        push(`, Deploy shipped, filename unchanged (${currentFile}), old copy may still be cached: `);
       }
     });
   }

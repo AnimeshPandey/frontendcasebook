@@ -20,7 +20,7 @@ function renderBroken(vp) {
     log.style.color = 'var(--casebook-critical, #b23b3b)';
     log.textContent =
       `Proposing: ${PROPOSED_ACTION.tool}(${PROPOSED_ACTION.params.flag}: ${PROPOSED_ACTION.params.from} → ${PROPOSED_ACTION.params.to})\n` +
-      `EXECUTED IMMEDIATELY — no review step. Live now.`;
+      `EXECUTED IMMEDIATELY: no review step. Live now.`;
   });
 }
 
@@ -40,8 +40,8 @@ function renderFixed(vp) {
       <div id="cbk-appr-log2" style="font-size:12px;font-family:var(--casebook-mono, monospace);padding:8px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;min-height:70px;white-space:pre-line;">
         ${state === 'idle' ? 'Click to have the agent propose an action.' : ''}
         ${state === 'pending' ? `PENDING APPROVAL:\n${PROPOSED_ACTION.tool}(${PROPOSED_ACTION.params.flag}: ${PROPOSED_ACTION.params.from} → ${PROPOSED_ACTION.params.to})\nNot executed yet.` : ''}
-        ${state === 'approved' ? `Approved — ${PROPOSED_ACTION.tool}(${PROPOSED_ACTION.params.flag}: ${PROPOSED_ACTION.params.from} → ${PROPOSED_ACTION.params.to}) executed now.` : ''}
-        ${state === 'rejected' ? 'Rejected — action cancelled, nothing executed.' : ''}
+        ${state === 'approved' ? `Approved: ${PROPOSED_ACTION.tool}(${PROPOSED_ACTION.params.flag}: ${PROPOSED_ACTION.params.from} → ${PROPOSED_ACTION.params.to}) executed now.` : ''}
+        ${state === 'rejected' ? 'Rejected: action cancelled, nothing executed.' : ''}
       </div>
     `;
     vp.querySelector('#cbk-appr-propose2').addEventListener('click', () => { state = 'pending'; render(); });

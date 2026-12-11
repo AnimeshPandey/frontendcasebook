@@ -65,18 +65,18 @@ function setupBroken(vp) {
     await simulateAsync(500);
     const states = BLANKET_TESTS.map((t) => t === 'E2E: checkout happy path' ? 'fail' : (Math.random() < 0.25 ? 'flaky' : 'pass'));
     list.innerHTML = BLANKET_TESTS.map((t, i) => row(t, states[i] === 'flaky' ? 'fail' : states[i])).join('');
-    push('[ci] 3 tests failed on first run — auto-retrying failed tests (standard policy for this suite)...');
+    push('[ci] 3 tests failed on first run: auto-retrying failed tests (standard policy for this suite)...');
     await simulateAsync(500);
     // On retry: the real checkout bug fails again (deterministic), flaky ones pass.
     list.innerHTML = BLANKET_TESTS.map((t, i) => {
       if (t === 'E2E: checkout happy path') return row(t, 'fail');
       return row(t, 'pass');
     }).join('');
-    push('[ci] retry: 2 of 3 previously-failed tests passed (flake) — 1 still failing: "checkout happy path"');
+    push('[ci] retry: 2 of 3 previously-failed tests passed (flake), 1 still failing: "checkout happy path"');
     await simulateAsync(400);
     push('[ci] retrying "checkout happy path" one more time (same retry policy applies to every test)...');
     await simulateAsync(500);
-    push('[ci] ✓ "checkout happy path" passed on retry 2 — merge unblocked');
+    push('[ci] ✓ "checkout happy path" passed on retry 2: merge unblocked');
     push('RESULT: ✗ the real payment-provider regression looked identical to routine flake and got retried into a green build.');
   });
 }
@@ -94,8 +94,8 @@ function setupFixed(vp) {
     push('[ci] running 1 E2E smoke: guest checkout...');
     await simulateAsync(600);
     list.innerHTML = row('E2E smoke: guest checkout', 'fail');
-    push('[ci] ✗ "guest checkout" failed — payment provider step did not complete');
-    push('[ci] no retry policy on this test — a failure here blocks the merge and pages on-call');
+    push('[ci] ✗ "guest checkout" failed: payment provider step did not complete');
+    push('[ci] no retry policy on this test: a failure here blocks the merge and pages on-call');
     push('RESULT: ✓ the same regression was caught before it reached production, on the one test built to catch exactly this.');
   });
 }

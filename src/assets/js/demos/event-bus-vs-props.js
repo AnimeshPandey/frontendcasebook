@@ -36,7 +36,7 @@ function setupBroken(vp) {
     push('No file imports another. No call stack connects them.');
     push('Add console.trace() to all 11 emitters. Reproduce live.');
     push('...45 minutes later: CouponPanel and ShippingEstimator both');
-    push('emit within the same tick — second one silently wins.');
+    push('emit within the same tick: second one silently wins.');
     push('RESULT: found it, but only by instrumenting every suspect.');
   });
 }
@@ -52,9 +52,9 @@ function setupFixed(vp) {
 
   vp.querySelector('#cbk-ebp-trace').addEventListener('click', () => {
     lines.length = 0;
-    push('<Cart total={cartTotal} /> — "go to definition" on cartTotal');
+    push('<Cart total={cartTotal} />: "go to definition" on cartTotal');
     push('→ lands in CartTotalStore.compute(), the one write path.');
-    push('compute() reads coupon, shipping, and tax as arguments —');
+    push('compute() reads coupon, shipping, and tax as arguments: ');
     push('no other file can set the total directly, only this function.');
     push('Read compute(): shipping recalculation ran after coupon');
     push('recalculation using a stale coupon value. One function,');

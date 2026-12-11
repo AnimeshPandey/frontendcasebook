@@ -24,12 +24,12 @@ ogImage: https://frontendcasebook.com/brand/cases/feature-flag-ui-flicker-og.png
   </div>
   <div class="tone-mid">
     <p>
-      This isn't a bug in the flag SDK, it's a sequencing problem: first paint happens before the flag resolves, because resolving the flag means waiting on a network response, and there's no way to know its value before that response lands. Any UI gated on the flag genuinely has two states across the page's lifetime, the "default" pre-flag render and the "resolved" post-flag render, and the transition between them is a real, user-visible layout event, not an implementation detail that disappears once the flag settles.
+      The flag SDK works as designed. The problem is sequencing: first paint happens before the flag resolves, because resolving the flag means waiting on a network response, and there's no way to know its value before that response lands. Any UI gated on the flag genuinely has two states across the page's lifetime, the "default" pre-flag render and the "resolved" post-flag render, and the transition between them is a real, user-visible layout event, not an implementation detail that disappears once the flag settles.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      The flicker isn't really about the flag being slow, it's about the coupling between when the flag resolves and when the UI has already committed to a layout. A flag that resolves in 50ms still causes a visible shift if the browser has already painted and a reader's eyes have already landed on the pre-flag layout. The fix space is entirely about that coupling: either resolve the flag before the client renders anything, or make the pre-flag and post-flag layouts identical enough that resolving the flag doesn't move anything at all.
+      The flicker comes from the coupling between when the flag resolves and when the UI has already committed to a layout. A flag that resolves in 50ms still causes a visible shift if the browser has already painted and a reader's eyes have already landed on the pre-flag layout. The fix space is entirely about that coupling: either resolve the flag before the client renders anything, or make the pre-flag and post-flag layouts identical enough that resolving the flag doesn't move anything at all.
     </p>
   </div>
 </section>
@@ -91,7 +91,7 @@ ogImage: https://frontendcasebook.com/brand/cases/feature-flag-ui-flicker-og.png
     <p>Broken mode paints the default layout first, waits to simulate an async flag fetch, then inserts the banner and measures how far the content below it moved. Fixed mode resolves the flag before paint, so the banner and the rest of the layout render together in one pass.</p>
   </div>
   <div class="tone-staff">
-    <p>The measured shift in broken mode isn't a fixed number, it's the actual height of the inserted banner, read from the DOM after insertion, the same way a real Cumulative Layout Shift score is computed from actual element movement rather than an assumed constant.</p>
+    <p>The measured shift in broken mode is the actual height of the inserted banner, read from the DOM after insertion, the same way a real Cumulative Layout Shift score is computed from actual element movement rather than an assumed constant.</p>
   </div>
 
   <section class="case-demo"
