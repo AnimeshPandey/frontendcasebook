@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Query Like a User, Not a DOM Tourist"
+description: "A test that finds the Delete button by its CSS class fails when someone renames the class and passes when the button turns into an unlabelled div. Query by role and accessible name, the way people and screen readers find it."
+slug: testing-library-user-first
+track: testing-quality
+readMin: 10
+flagship: false
+demoType: code-only
+principle: RTL
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/testing-library-user-first-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Red on a rename, green on a real bug</h2>
+  <div class="tone-junior">
+    <p>
+      A team renamed some CSS classes and dozens of tests failed, though nothing had changed for users. A month later someone turned the Delete button into a styled <code>&lt;div&gt;</code>. Every test passed, and keyboard users could no longer delete anything.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Both outcomes came from the same habit: finding elements by how the markup happens to be built, with <code>container.querySelector('.btn-danger')</code> or a test ID. Those tests check the DOM's structure. They don't check what a person can see, reach and use.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Tests coupled to implementation cost you twice. False alarms on refactors teach people to update tests without reading them, and missed regressions mean a green build says nothing about the things users notice. Querying the way users find things removes both failure modes at once.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Find it the way a person would</h2>
+  <div class="tone-junior">
+    <p>
+      People don't look for <code>.btn-danger</code>. They look for a button that says "Delete". Testing Library's guiding principle is that tests should resemble the way your software is used, and its queries are built for that: <code>getByRole('button', { name: /delete/i })</code> finds a button whose name is "Delete".
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The docs give a priority order. <code>getByRole</code> comes first for nearly everything, then <code>getByLabelText</code> for form fields, then <code>getByText</code>. <code>getByTestId</code> comes last, for cases where nothing a user can see or hear identifies the element, such as dynamic text.
+    </p>
+    <p>
+      The <code>name</code> option matches the accessible name, which is what a screen reader announces. So the query fails exactly when the button loses its role or its name, both of which are real bugs.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Interact the same way. <code>fireEvent</code> dispatches a single DOM event. <code>user-event</code> simulates the whole interaction, with the extra events and checks a real browser goes through. A keyboard test, <code>await user.tab()</code> then <code>await user.keyboard('{Enter}')</code>, fails on a <code>&lt;div&gt;</code> that only listens for clicks.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Two days of fixing tests, zero bugs found</h2>
+  <div class="tone-junior">
+    <p>
+      A shop's checkout had good test coverage, all of it written with class selectors and test IDs. When the team moved to a new design system, the class names changed and more than sixty tests failed. Two days of updating selectors later, they hadn't found a single real bug.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Soon after, the "Place order" button was rebuilt as a <code>&lt;div&gt;</code> with an <code>onClick</code> so it could hold a price breakdown. The tests still found it by test ID and clicked it, so they passed. A customer who used the keyboard reported that they couldn't place an order.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The team rewrote the checkout tests with <code>getByRole</code> and <code>getByLabelText</code>, and added <code>eslint-plugin-testing-library</code> with its <code>no-node-access</code> and <code>no-container</code> rules, so new tests couldn't drift back to <code>querySelector</code>. The next design system update changed no tests.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A test that finds the Delete button by CSS class and misjudges renames and regressions (broken) vs. a test that finds it by role and accessible name and fails only when users would be affected (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Run both tests against four versions</h2>
+  <div class="tone-junior">
+    <p>Press "Run both tests". Each row is a different version of the same Delete button, and each test either passes or fails.</p>
+  </div>
+  <div class="tone-mid">
+    <p>A test is right when it passes on versions that work for users and fails on versions that don't. Look for the false alarm and the missed bugs.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The role query here is a small version of <code>getByRole</code>: it accepts <code>&lt;button&gt;</code> or <code>role="button"</code> and computes the name from <code>aria-label</code>, <code>aria-labelledby</code> or text, skipping <code>aria-hidden</code> content.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Code comparison: a test that finds a Delete button by CSS class versus one that finds it by role and accessible name, with a runner that checks both against four versions of the button"
+           data-required="true"
+           data-demo-type="code-only"
+           data-demo-slug="testing-library-user-first">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo runs a CSS-selector test and a role-based test against four versions of a Delete button and compares their verdicts.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:160px;">
+        <pre class="case-demo__code"><code>// Broken: finds the button the way the CSS does
+const { container } = render(&lt;OrderCard onDelete={onDelete} /&gt;);
+fireEvent.click(container.querySelector('.btn-danger'));
+expect(onDelete).toHaveBeenCalled();
+
+// Fixed: finds it the way a person or screen reader does
+const user = userEvent.setup();
+render(&lt;OrderCard onDelete={onDelete} /&gt;);
+await user.click(screen.getByRole('button', { name: /delete/i }));
+expect(onDelete).toHaveBeenCalled();</code></pre>
+        <div data-runner></div>
+      </div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>When the query can't find it, listen</h2>
+  <div class="tone-junior">
+    <p>
+      If <code>getByRole</code> can't find your element, the test is often telling you the UI isn't accessible: a <code>&lt;div&gt;</code> with a click handler, an input without a label, an icon button with no name. Fix the markup, not the query.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Pick the query by intent. <code>getBy*</code> when the element must be there, <code>findBy*</code> when it appears after something async, and <code>queryBy*</code> only to assert that something is absent. Query through <code>screen</code> rather than the <code>container</code> that <code>render</code> returns.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      <code>getByRole</code> does real work to decide what's visible and how each element is named, and the docs note it can be slow on large DOM trees. If a suite gets slow, the docs suggest <code>hidden: true</code> to skip the visibility checks, or <code>getByLabelText</code> and <code>getByText</code> for hot paths. Don't fall back to test IDs: they're invisible to users, so they verify nothing about what users get.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Find elements in tests the way people do, by role and visible name, for example getByRole('button', { name: /delete/i }). Class names and test IDs change when nothing is wrong and stay the same when something is.</div>
+        <div class="tone-mid">Follow Testing Library's query priority: role, label, text, and test IDs last. Use user-event over fireEvent, and treat a role query that can't find an element as an accessibility bug.</div>
+        <div class="tone-staff">Implementation-coupled tests cause false alarms and missed regressions. Enforce user-first queries with eslint-plugin-testing-library, and tune slow role queries with hidden: true rather than test IDs.</div>
+      </li>
+    </ul>
+  </div>
+</section>

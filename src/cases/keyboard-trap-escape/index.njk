@@ -1,0 +1,184 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Escape Closes, Tab Cycles"
+description: "A code box that turns every Tab into two spaces traps keyboard users inside it, which WCAG 2.1.2 forbids. Indent on Tab if you must, but give an Escape-then-Tab way out and say so on screen."
+slug: keyboard-trap-escape
+track: accessibility
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Keyboard
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/keyboard-trap-escape-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Tab, Tab, Tab, still in the code box</h2>
+  <div class="tone-junior">
+    <p>
+      A form has a box for pasting code, then a Save button. You press Tab to get to Save, and the box inserts two spaces instead. You press it again: two more spaces.
+    </p>
+    <p>
+      With a mouse you'd never notice. With only a keyboard, the rest of the form is now out of reach.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      That's a <strong>keyboard trap</strong>, and WCAG 2.1.2, a Level A criterion, forbids it. If keyboard focus can move into a component, it must be able to move out using only the keyboard. If leaving needs anything more than Tab, the arrow keys or another standard exit, users must be told how.
+    </p>
+    <p>
+      Using Tab for indentation in a code editor is reasonable. Using it with no way out isn't.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      There are two opposite keyboard contracts. A modal dialog must keep Tab inside and close on Escape, because the page behind it is unavailable. Everything else must let Tab leave. Most keyboard bugs are one contract applied where the other belongs: an editor or menu that traps like a modal, or a modal that leaks focus to the page behind it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Take over Tab only with a way out</h2>
+  <div class="tone-junior">
+    <p>
+      Tab moves to the next control and Shift+Tab to the previous one. A component may take over Tab only if it gives you another way out, and tells you what that way is.
+    </p>
+    <p>
+      Escape is the standard way to say "let me out". It closes dialogs and menus, and in a code box it should hand Tab back to the page.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Code editors have settled on a pattern. Tab indents while you type, and Escape puts the editor in a state where the very next Tab leaves it. CodeMirror does exactly that: Escape, then Tab, moves focus out. VS Code offers a toggle instead, Ctrl+M on Windows and Linux or Ctrl+Shift+M on macOS, and shows "Tab moves focus" in the status bar while it's on.
+    </p>
+    <p>
+      Whichever you pick, write it on screen next to the editor. WCAG requires that users are told about any non-standard way out.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      In code, the editor handles <code>keydown</code> for Tab only while it's in indent mode. Escape sets a flag. The next Tab sees the flag and isn't handled, so there's no <code>preventDefault()</code> and the browser moves focus. Any other key clears the flag.
+    </p>
+    <p>
+      Connect the instruction to the editor with <code>aria-describedby</code>, so screen readers announce it when focus arrives. Shift+Tab should mirror Tab: outdent in indent mode, and move focus backwards after Escape.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>"I had to reload the page to get out"</h2>
+  <div class="tone-junior">
+    <p>
+      A documentation site had a "Try it" playground under each example: a code box and a Run button. A screen reader user wrote in to say that once they were in the code box, they couldn't reach Run, or anything else. Reloading the page was the only way out.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The code box handled Tab by inserting two spaces and calling <code>preventDefault()</code> on every Tab, with or without Shift. The team added Escape-then-Tab, a visible line under the box ("Tab indents. Press Esc, then Tab, to leave the editor."), the same text through <code>aria-describedby</code>, and Ctrl+Enter to run the code without leaving at all.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      An audit that followed found two more traps. A comment editor used Tab to indent list items, with no exit. And a date picker cycled focus within its own grid as if it were a modal, though it was an inline widget on the page. The team added a keyboard-only check to their release list: Tab in, Tab out, Shift+Tab back and Escape, for every interactive component.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A code box that turns every Tab into spaces so focus can never leave (broken) vs. a code box that indents on Tab, releases focus after Escape and says so on screen (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Try to reach Save with the keyboard</h2>
+  <div class="tone-junior">
+    <p>Click into the Name field, then use only Tab and Shift+Tab to reach Save. Try it in both modes. You need a physical keyboard for this one.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The readout follows focus and counts the Tabs the code box swallowed. In the fixed mode, press Esc inside the box and then Tab.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The fixed mode only calls <code>preventDefault()</code> on Tab when no Escape came just before it, and the hint is wired to the textarea with <code>aria-describedby</code>.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A code box that captures every Tab so keyboard focus can't leave it (broken) versus one that indents on Tab but lets focus leave after Escape, with an on-screen instruction (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="keyboard-trap-escape">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo compares a code box that traps the Tab key with one that lets keyboard users leave after pressing Escape.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Tab always indents
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Esc, then Tab leaves
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Esc, then Tab leaves</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:340px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Traps you meant, and traps you didn't</h2>
+  <div class="tone-junior">
+    <p>
+      Test every component with the keyboard alone: Tab in, Tab out, Shift+Tab back, and Escape. If you have to reach for the mouse, it's a bug, even if no one has reported it yet.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In a modal the trap is the point. A native <code>&lt;dialog&gt;</code> opened with <code>showModal()</code> makes the page behind it inert, so Tab moves between the dialog's controls and the browser's own UI but never into the page. For a custom modal, set the <code>inert</code> attribute on the rest of the page rather than wrapping focus by hand.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Accidental traps hide in embedded content: maps, video players and editors in iframes that swallow keys, a global <code>keydown</code> handler that calls <code>preventDefault()</code> too broadly, and widgets that manage their own focus with roving <code>tabindex</code> but forget an exit.
+    </p>
+    <p>
+      For a third-party embed you can't fix, put a skip link before it ("Skip past the map") so keyboard users never have to enter it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Keyboard users must always be able to leave a component with the keyboard. If a code box uses Tab to indent, let Escape and then Tab move focus out, and write that next to the box.</div>
+        <div class="tone-mid">WCAG 2.1.2 forbids keyboard traps and requires a stated exit for anything non-standard. Follow CodeMirror's Escape-then-Tab or VS Code's toggle, and wire the hint with aria-describedby.</div>
+        <div class="tone-staff">Modals trap on purpose, with inert on the page behind; everything else must let Tab leave. Check embeds and global key handlers for accidental traps, and add skip links around third-party widgets you can't fix.</div>
+      </li>
+    </ul>
+  </div>
+</section>

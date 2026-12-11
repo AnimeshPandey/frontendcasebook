@@ -1,0 +1,183 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "100vh on Mobile (Address Bar)"
+description: "On a phone, 100vh is the viewport with the browser's toolbars hidden, so a full-height checkout hides its Pay button behind them on load. svh, lvh and dvh let you choose which viewport each element should fit."
+slug: viewport-units-mobile
+track: css-layout
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Viewport units
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/viewport-units-mobile-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The Pay button is behind the toolbar</h2>
+  <div class="tone-junior">
+    <p>
+      A checkout screen fills the window with <code>height: 100vh</code>, and the Pay button sits at the bottom. On a laptop it's perfect. On a phone, the Pay button is hidden behind the browser's toolbar, and people scroll up and down looking for it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Mobile browsers show toolbars, such as the address bar and tab bar, that shrink away as you scroll. <code>100vh</code> is the height with those toolbars retracted, the largest the viewport gets. When the page first loads, the toolbars are showing, so <code>100vh</code> is taller than what you can see and the bottom of the element is covered.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      <code>vh</code> stays fixed while the toolbars move, which keeps layouts stable during a scroll and is exactly why it's too tall on load. The small, large and dynamic viewport units make that trade-off explicit, so you choose per element instead of fighting one unit's compromise with JavaScript.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Three viewports, three units</h2>
+  <div class="tone-junior">
+    <ul>
+      <li><code>svh</code>: the small viewport, with the toolbars showing.</li>
+      <li><code>lvh</code>: the large viewport, with the toolbars hidden. This is what <code>vh</code> means on phones.</li>
+      <li><code>dvh</code>: the dynamic viewport, whichever of the two is true right now.</li>
+    </ul>
+    <p>
+      For a full-height screen with a button at the bottom, <code>100dvh</code> keeps the button in view whether the toolbars are showing or not.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>Choose per element:</p>
+    <ul>
+      <li>App shells and full-screen flows with controls at the bottom: <code>dvh</code>.</li>
+      <li>A hero or first screen that shouldn't resize while someone scrolls: <code>svh</code>, which always fits even with the toolbars showing.</li>
+      <li>Decorative backgrounds that should never leave a gap: <code>lvh</code>.</li>
+    </ul>
+    <p>
+      They shipped in Safari 15.4, Firefox 101 and Chrome 108, and have been Baseline widely available since June 2025. For older browsers, write the fallback first: <code>min-height: 100vh; min-height: 100dvh;</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      <code>dvh</code> changes as the toolbars expand and collapse, and everything sized with it lays out again, so content can move while the user scrolls. Use it where staying in view matters more than staying still.
+    </p>
+    <p>
+      None of these units account for the on-screen keyboard by default. The keyboard resizes the visual viewport, not the layout viewport. Adding <code>interactive-widget=resizes-content</code> to the viewport meta tag asks the browser to resize the layout viewport too, so a bottom bar moves above the keyboard. Check support for that key, and use the <code>visualViewport</code> API where it isn't available.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Checkouts that converted worse on phones</h2>
+  <div class="tone-junior">
+    <p>
+      A food delivery site's checkout was a full-screen panel, <code>height: 100vh</code>, with "Place order" pinned to the bottom. Completed orders on phones were noticeably lower than on desktop. Session recordings showed people scrolling up and down, then leaving.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      With the browser's toolbar showing on load, the panel was taller than the visible area, and its bottom edge, "Place order" included, was out of view. The button appeared only after a scroll retracted the toolbar, and a screen that looks complete doesn't invite scrolling. Nobody on the team had seen it, because they tested in desktop browsers.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The fix was three small changes. The panel became <code>min-height: 100vh; min-height: 100dvh</code>. The order bar got <code>padding-bottom: env(safe-area-inset-bottom)</code>, with <code>viewport-fit=cover</code> in the viewport meta tag, to clear the iPhone's home indicator. And an old script that set a <code>--vh</code> custom property from <code>window.innerHeight</code> on every resize was deleted, along with the layout work it caused.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A checkout sized with 100vh whose Pay button hides behind the phone's toolbar on load (broken) vs. the same checkout sized with 100dvh so the button stays in view as the toolbar shows and hides (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Show and hide the toolbar</h2>
+  <div class="tone-junior">
+    <p>The phone below is a simulation. In each mode, look for the Pay button, then press "Scroll the page" to hide the toolbar the way a real phone does.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Below the phone, "Your browser right now" measures <code>100vh</code>, <code>100svh</code>, <code>100lvh</code> and <code>100dvh</code> in the browser you're using. On a desktop they're all equal. Open this page on a phone to see them differ.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The simulated large viewport is 520 px and the toolbar is 64 px, so the small viewport is 456 px. In the broken mode the checkout is always 520 px; in the fixed mode it follows the dynamic viewport.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A simulated phone where a checkout sized with 100vh hides its Pay button behind the browser toolbar (broken) versus one sized with 100dvh that keeps it visible (fixed), plus live measurements of the viewport units in your own browser"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="viewport-units-mobile">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo simulates a phone's collapsing toolbar over a checkout sized with 100vh or 100dvh, and measures the viewport units in your browser.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            height: 100vh
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            height: 100dvh
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: height: 100dvh</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:640px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Testing what desktop can't show you</h2>
+  <div class="tone-junior">
+    <p>
+      Desktop browsers have no collapsing toolbars, so all three units are equal there, including in DevTools device mode, which doesn't simulate the toolbars. Check full-height screens on a real phone, in both Safari and Chrome.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Watch the keyboard too. On a form near the bottom of a <code>dvh</code> screen, the keyboard can still cover the field or the submit button. Test it with <code>interactive-widget=resizes-content</code>, or listen for <code>visualViewport</code> resize events and scroll the focused field into view.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      If your codebase sets a <code>--vh</code> custom property from <code>window.innerHeight</code>, it's a workaround from before these units existed. It runs JavaScript on every resize, triggers layout, and can briefly show the wrong height on load. Replace it with the CSS units and a <code>vh</code> fallback.
+    </p>
+    <p>
+      For devices with rounded corners and home indicators, pair the units with <code>env(safe-area-inset-*)</code> padding and <code>viewport-fit=cover</code>, or bottom controls will sit under the indicator.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">On phones, 100vh is taller than the screen when the page loads, because it assumes the browser's toolbars are hidden. Use 100dvh for full-height screens with a button at the bottom, and test on a real phone.</div>
+        <div class="tone-mid">Use dvh for app shells with bottom controls, svh for heroes that shouldn't resize while scrolling, and lvh for backgrounds. Write a vh fallback first, and check the keyboard with interactive-widget or visualViewport.</div>
+        <div class="tone-staff">vh trades visibility for stability; the new units let you choose per element. Delete innerHeight-based --vh scripts, and add safe-area insets with viewport-fit=cover for home indicators.</div>
+      </li>
+    </ul>
+  </div>
+</section>

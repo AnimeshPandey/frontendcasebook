@@ -1,0 +1,181 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "innerHTML and the XSS Trap"
+description: "innerHTML won't run an inserted script tag, which feels safe, but it will run an image's onerror handler. Set text with textContent, sanitize real rich text with an allowlist, and let Trusted Types refuse plain strings at HTML sinks."
+slug: xss-innerhtml-trap
+track: security
+readMin: 10
+flagship: false
+demoType: code-only
+principle: XSS
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/xss-innerhtml-trap-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>One line, and every visitor runs a stranger's code</h2>
+  <div class="tone-junior">
+    <p>
+      A comment box shows a preview with your display name in bold. Someone sets their display name to an image tag with a broken <code>src</code> and an <code>onerror</code> attribute. Now everyone who opens their comment runs the code inside that attribute.
+    </p>
+    <p>
+      The cause was one line: <code>preview.innerHTML = name</code>.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>innerHTML</code> parses its string as HTML. A <code>&lt;script&gt;</code> tag inserted that way never runs, which makes it look safe in a quick test. Event handler attributes do run: an image that fails to load fires <code>onerror</code>, and the attacker's code runs with your page's permissions.
+    </p>
+    <p>
+      This is DOM-based cross-site scripting (XSS). The dangerous step happens in the browser, so your server can store and return the name perfectly correctly and still be part of the attack.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The bug class is "string into an HTML sink": <code>innerHTML</code>, <code>outerHTML</code>, <code>insertAdjacentHTML</code>, <code>document.write</code>, <code>dangerouslySetInnerHTML</code>, <code>v-html</code>, and URL sinks such as <code>href</code> and <code>location</code>. Audit the sinks, not the inputs: there are far fewer of them, and every input eventually reaches one.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Text is text, HTML is a decision</h2>
+  <div class="tone-junior">
+    <p>
+      If you're showing text, set <code>textContent</code>. The browser then shows <code>&lt;img …&gt;</code> as those literal characters instead of building an image. Most code that "displays what the user typed" only ever needs text.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      When you really do need the user's HTML, such as output from a rich text editor or rendered Markdown, run it through an allowlist sanitizer like DOMPurify right before inserting it. It keeps tags like <code>&lt;b&gt;</code>, lists and links, and removes scripts, event handler attributes and <code>javascript:</code> URLs.
+    </p>
+    <p>
+      Don't write your own escaping with a few <code>.replace()</code> calls. HTML parsing has enough corner cases that hand-rolled filters miss some, and sanitizing in the browser that will parse the result avoids differences between parsers.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Trusted Types make the browser enforce this. With the CSP directive <code>require-trusted-types-for 'script'</code>, assigning a plain string to <code>innerHTML</code> throws. Only <code>TrustedHTML</code> objects created by a policy you wrote are accepted, so every sink goes through code you can review. Trusted Types has been Baseline since February 2026. Roll it out in report-only mode first to find every sink.
+    </p>
+    <p>
+      The Sanitizer API's <code>setHTML()</code> will build safe insertion into the platform, but it doesn't work in every major browser yet.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The display name that edited accounts</h2>
+  <div class="tone-junior">
+    <p>
+      A support dashboard showed each customer's display name at the top of their ticket, using <code>innerHTML</code> so names with emoji images looked right. A customer set their name to an image tag with an <code>onerror</code> handler. The first support agent to open that ticket ran the customer's code in their own browser, signed in as staff.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The API had done nothing wrong: a display name is data, and it returned the data as stored. The bug was the sink. The fix used <code>textContent</code> for the name, and DOMPurify for the ticket body, which really was rich text from an editor.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The session cookie was <code>HttpOnly</code>, so the script couldn't read it. It didn't need to: running on the dashboard's own origin, it could call the dashboard's API as the agent, cookie attached, and change a customer's email address. Afterwards the team turned on Trusted Types in report-only mode, found the remaining <code>innerHTML</code> sinks from the reports, moved each one to <code>textContent</code> or a sanitizing policy, and then enforced it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A display name written into the page with innerHTML so an image's onerror handler runs (broken) vs. the same name set with textContent and shown as plain characters (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Render the same name two ways</h2>
+  <div class="tone-junior">
+    <p>Pick a display name and press Render. The left box uses <code>innerHTML</code>, the right box uses <code>textContent</code>.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Try the script tag too: it doesn't run through <code>innerHTML</code>, which is exactly why quick tests miss this bug. The image's <code>onerror</code> does run.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Each box is a sandboxed iframe with no access to this page or its cookies. Code that runs inside reports back with <code>postMessage</code>, which is how the result line knows.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Code comparison: writing a display name with innerHTML versus textContent, with a runner that renders a chosen name both ways inside sandboxed frames and reports whether any code ran"
+           data-required="true"
+           data-demo-type="code-only"
+           data-demo-slug="xss-innerhtml-trap">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo renders a display name with innerHTML and with textContent inside sandboxed frames and reports whether any injected code ran.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:160px;">
+        <pre class="case-demo__code"><code>// Broken: the browser parses the user's text as HTML
+preview.innerHTML = `&lt;b&gt;${name}&lt;/b&gt; wrote: ${comment}`;
+
+// Fixed: build the elements, then set text
+const who = document.createElement('b');
+who.textContent = name;
+preview.replaceChildren(who, ' wrote: ', comment);
+
+// When the user's HTML is the point (rich text), sanitize it first
+preview.innerHTML = DOMPurify.sanitize(ticketBodyHtml);</code></pre>
+        <div data-runner></div>
+      </div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Sinks hide in frameworks and URLs</h2>
+  <div class="tone-junior">
+    <p>
+      React escapes everything you put in JSX braces, so <code>&lt;p&gt;{name}&lt;/p&gt;</code> is safe. The escape hatch has a name chosen to make you stop: <code>dangerouslySetInnerHTML</code>. Treat every use of it as something that needs a security review.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      URLs are sinks too. An <code>href</code> built from user input can be a <code>javascript:</code> URL that runs when clicked. Parse it with <code>new URL()</code> and allow only the schemes you expect, usually <code>http:</code>, <code>https:</code> and <code>mailto:</code>. The same goes for <code>location.href = value</code> and <code>window.open(value)</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Layer the defenses. A strict Content Security Policy with nonces or hashes blocks inline event handlers even if markup gets in. Trusted Types block string assignment at the sinks. An allowlist sanitizer handles the rich text you do want. <code>HttpOnly</code> cookies limit what a script can steal, but not what it can do while the page is open.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Use textContent to show anything a user typed. innerHTML turns their text into page code, and an image's onerror handler runs even though an inserted script tag doesn't.</div>
+        <div class="tone-mid">Sanitize real rich text with an allowlist library like DOMPurify right before inserting it, never with hand-written replaces. Check URL schemes before putting user input in href, location or window.open.</div>
+        <div class="tone-staff">Audit sinks, not inputs. Enforce Trusted Types after a report-only rollout, add a nonce-based CSP, and remember HttpOnly limits theft but not what an injected script can do as the user.</div>
+      </li>
+    </ul>
+  </div>
+</section>

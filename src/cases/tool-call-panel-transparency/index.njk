@@ -1,0 +1,169 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Tool-Call Panels Users Trust"
+description: "An AI assistant that shows only \"Thinking…\" and then says \"Done, I've refunded your order\" leaves people unsure what it did. Show each tool call with its inputs and result, show retries, and ask before anything that moves money or can't be undone."
+slug: tool-call-panel-transparency
+track: ai-frontend-integration
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Transparency
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/tool-call-panel-transparency-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>"Done, I've refunded your order"</h2>
+  <div class="tone-junior">
+    <p>
+      A customer asks a shop's assistant whether their damaged order can be refunded. A spinner says "Thinking…" for a few seconds, then: "Done! I've refunded $64.00." The customer only wanted to ask. They'd have preferred a replacement, and now they're not sure what else it did.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Behind the spinner, the assistant looked up the order, checked the refund policy (which timed out once and was retried) and called a refund tool. All of that was hidden. The only visible part was the result, including one the customer never agreed to.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      An assistant with tools is no longer just answering. It is acting on someone's behalf. The interface has to show the actions as they happen and ask before the ones with consequences, or people can't tell what they're responsible for. The Model Context Protocol spec says the same: applications should show clear visual indicators when tools are invoked and present confirmation prompts, so a human can deny a call.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Show the steps, ask before the side effects</h2>
+  <div class="tone-junior">
+    <p>
+      Show each step as a short line: "Looked up order 4821", "Checked the refund policy". Each line shows whether it's running, done or failed, and opens to show the details. When the assistant wants to do something that changes things, like issuing a refund, it stops and asks, with Approve and Deny buttons.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Chat SDKs already model this. The AI SDK delivers each tool call as a part of the message with a state: <code>input-streaming</code> while the arguments arrive, <code>input-available</code> when the call is ready, <code>output-available</code> or <code>output-error</code> when it ends, and <code>approval-requested</code> and <code>output-denied</code> for tools that need permission. Render every state, not just the final text.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Sort tools by their effect. Read-only tools run and show their results. Reversible writes run, then offer undo. Anything that moves money, sends a message or deletes data waits for approval, and the approval card shows the exact arguments: "Refund $64.00 to Visa ending 4242", not "Run issue_refund?".
+    </p>
+    <p>
+      The approval has to be enforced where the tool runs. A button the server never checks is decoration.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>"Did it actually do it?"</h2>
+  <div class="tone-junior">
+    <p>
+      A shop gave its support assistant a refund tool so it could handle simple cases on its own. Soon the most common support ticket was about the assistant itself: "Did it actually refund me?" and "I didn't ask for a refund."
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The team replaced the spinner with a steps panel. Each tool call showed a one-line summary, a status and a disclosure with its inputs and output. A retry showed as "Policy service didn't answer, trying again" inside the same step instead of a red error that then quietly vanished. The refund tool now stopped at an approval card showing the amount and the card it would go back to.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Two backend changes made the panel trustworthy. The refund endpoint required an approval token tied to the exact tool call and amount, so a changed amount needed a new approval. And each call carried an idempotency key based on its tool call ID, so a dropped connection followed by a retry couldn't refund twice.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">An assistant that shows only a spinner and then announces a refund it issued on its own (broken) vs. one that lists each tool call with inputs, results and retries and waits for approval before refunding (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Ask the assistant about a refund</h2>
+  <div class="tone-junior">
+    <p>The assistant below is simulated. In each mode, press "Ask about a refund" and watch what you get to see while it works.</p>
+  </div>
+  <div class="tone-mid">
+    <p>In the fixed mode, open a step to see its inputs and output. The policy check fails once and retries inside the same step.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The refund step waits in an approval state. Deny it and the assistant has to say no refund was issued; approve it and the call runs with the arguments you saw.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A simulated support assistant that shows only a spinner and then issues a refund on its own (broken) versus one that shows each tool call, its retries and an approval step before refunding (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="tool-call-panel-transparency">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo compares an assistant that hides its tool calls behind a spinner with one that shows each call and asks before issuing a refund.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Spinner only
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Steps and approval
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Steps and approval</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:420px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Readable, announced and safe to retry</h2>
+  <div class="tone-junior">
+    <p>
+      Don't show raw JSON to everyone. Write each step as a sentence a customer would understand, and put the inputs and output behind a disclosure for people who want them. Nielsen Norman Group's guidance is that waits over about 10 seconds need more than a spinner, and a list of steps is a natural progress indicator.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Use a <code>&lt;details&gt;</code> element for each step so it's keyboard accessible for free. Announce step changes through one polite live region ("Checking the refund policy", "Approval needed"), not every streamed token, which would flood a screen reader. Don't move focus to the approval card on its own; announce it and keep the buttons in the reading order.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Save the step log with the conversation, so a reload shows what the assistant did, not only what it said. Tie each approval to the tool call ID and its arguments, and ask again if the model changes them. Google's People + AI Guidebook calls this trust calibration: people should be able to see enough to know when to rely on the system and when to use their own judgement.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Show what an assistant is doing as a list of plain steps, and make it ask before anything that changes something, like a refund. A spinner followed by "Done" leaves people unsure what happened.</div>
+        <div class="tone-mid">Render every tool-call state your SDK gives you, including errors, retries and approvals. Use details elements for the inputs and outputs and one polite live region for step changes.</div>
+        <div class="tone-staff">Classify tools by effect, show exact arguments on approval cards, and enforce approval and idempotency on the server. Persist the step log so the record of actions survives a reload.</div>
+      </li>
+    </ul>
+  </div>
+</section>
