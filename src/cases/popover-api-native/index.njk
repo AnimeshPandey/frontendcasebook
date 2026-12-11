@@ -1,0 +1,193 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Popover API vs Div Hacks"
+description: "A hand-rolled row menu gets clipped by overflow: hidden, ignores Escape and lets two menus open at once. The popover attribute gives you the top layer, light dismiss, one menu at a time and focus return without a line of JavaScript."
+slug: popover-api-native
+track: browser-dom
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Popover
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/popover-api-native-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Every fix to the menu was another listener</h2>
+  <div class="tone-junior">
+    <p>
+      You add a "⋯" button to each row of a document list. Clicking it shows a small menu: a <code>div</code> you show and hide with a bit of state. It works on your screen.
+    </p>
+    <p>
+      Then the reports come in. On the last row, the menu is cut off at the bottom of the card, so Delete can't be clicked. Escape doesn't close it. And two menus can be open at the same time.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A menu that behaves properly needs a lot: it must escape <code>overflow: hidden</code> and stacking contexts, close on a click outside, close on Escape, close the other menus, return focus to its button and report its state to screen readers. Hand-rolled, that's a portal and four or five listeners.
+    </p>
+    <p>
+      The <code>popover</code> attribute, plus a button with <code>popovertarget</code>, is the browser's own version of all of it, and it has been Baseline since January 2025.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Popover gives you behavior, not semantics, and it isn't modal. It's the primitive under menus, listboxes, toasts and tooltips, but each of those still needs its role and keyboard model from you. Knowing exactly which part the browser now does, and which part you still own, is the real skill here.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Two attributes, and the browser does the rest</h2>
+  <div class="tone-junior">
+    <p>
+      Put <code>popover</code> on the menu and <code>popovertarget="its-id"</code> on the button. Clicking the button opens and closes the menu. Clicking anywhere else, or pressing Escape, closes it. Opening another menu closes the first.
+    </p>
+    <p>
+      The open menu is drawn in the <strong>top layer</strong>, a layer above the whole page. No parent can clip it with <code>overflow: hidden</code>, and no <code>z-index</code> can cover it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>There are three kinds of popover:</p>
+    <ul>
+      <li><code>popover</code> or <code>popover="auto"</code>: closes on a click outside or Escape, and only one is open at a time, except for nested ones. Use it for menus and pickers.</li>
+      <li><code>popover="manual"</code>: only closes when you tell it to, and any number can be open. Use it for toasts.</li>
+      <li><code>popover="hint"</code>: for tooltips. It closes other hints but leaves an open auto popover alone. Where it's unsupported it falls back to <code>manual</code>.</li>
+    </ul>
+    <p>
+      When a button opens a popover through <code>popovertarget</code>, the browser also puts the popover next in the Tab order after the button, exposes the button's expanded or collapsed state to assistive tech, and, if focus was inside the popover when it closes, sends focus back to where it was before.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The top layer is not a portal. The open popover stays where you put it in the DOM, so it inherits custom properties and fonts from its parent and its events bubble through its real ancestors. Only its painting moves.
+    </p>
+    <p>
+      Positioning is yours. The default styles make a popover <code>position: fixed</code> and centered on screen with <code>inset: 0; margin: auto</code>. CSS anchor positioning ties it to its button, and the invoking button already counts as its implicit anchor. Where anchor positioning isn't supported, a few lines of JavaScript on the <code>toggle</code> event do the same. And it isn't modal: nothing behind it becomes inert and focus isn't trapped. For that, use <code>&lt;dialog&gt;</code> with <code>showModal()</code>.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>"I can't delete the last document"</h2>
+  <div class="tone-junior">
+    <p>
+      A team's document list sat in a card with rounded corners, which needed <code>overflow: hidden</code>. Each row had a "⋯" menu with Rename, Duplicate and Delete. A support ticket said the last document in the list couldn't be deleted. It could, but the Delete item was below the card's bottom edge, where the card cut it off.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The first fix flipped the menu upward when it was near the bottom of the card. That worked until the list became scrollable. The second fix rendered every menu into a portal at the end of <code>&lt;body&gt;</code>, which then needed its own click-outside listener, an Escape handler, focus return, closing the other menus and repositioning on scroll. The menu component grew to about 180 lines.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The third fix replaced the portal with <code>popover</code> and <code>popovertarget</code>, and most of the 180 lines went. What stayed was positioning: anchor positioning where supported, and a small <code>toggle</code> handler elsewhere.
+    </p>
+    <p>
+      One new bug arrived. A popover is <code>position: fixed</code>, so in the scrollable list an open menu stayed put while its row scrolled away. Anchor positioning follows the anchor, so it only affected the fallback, and the fix was to close the menu when the list scrolled.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A row menu built from a div, clipped by its card and open twice at once (broken) vs. the same menu as a popover in the top layer, with light dismiss and focus return (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Open the last row's menu, then press Escape</h2>
+  <div class="tone-junior">
+    <p>In each mode, open the menu on the last row. Then open two menus one after the other, and press Escape.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The log checks whether Delete can actually be clicked where it's drawn, using <code>document.elementFromPoint</code>, and counts how many menus are open.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The popover mode has no click handlers for opening, closing or dismissing. Positioning uses anchor positioning when the browser supports it, and a few lines on the <code>toggle</code> event when it doesn't.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Row action menus built from divs, clipped by their card and able to open twice (broken), versus the same menus as popovers in the top layer with light dismiss, one at a time and focus return (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="popover-api-native">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo compares row action menus built from divs with the same menus built with the popover attribute.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Div menus
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Popover menus
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Popover menus</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:330px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>What the browser doesn't do for you</h2>
+  <div class="tone-junior">
+    <p>
+      <code>popover</code> doesn't give the menu a role. For a short list of actions, plain buttons inside the popover are fine, and screen readers announce them correctly. Don't add <code>role="menu"</code> unless you also build arrow-key navigation, because screen reader users will expect it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Animating a popover takes three pieces, because it switches between <code>display: none</code> and shown. Use <code>@starting-style</code> for the entry. For the exit, add <code>display</code> and <code>overlay</code> to the transition with <code>transition-behavior: allow-discrete</code>, so it stays visible and in the top layer while it fades.
+    </p>
+    <p>
+      Use the <code>beforetoggle</code> event to render heavy contents only when the popover is about to open.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Nesting works through the popover stack. A popover inside another popover, or opened by a button inside one, keeps its parent open, which is what submenus need. Toasts are <code>manual</code> popovers, since light dismiss would make them disappear on the next click.
+    </p>
+    <p>
+      The newer <code>commandfor</code> and <code>command</code> attributes generalize <code>popovertarget</code> to dialogs and other commands. Check browser support before relying on them, and keep <code>popovertarget</code> where you need the widest reach.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Put popover on the menu and popovertarget on its button. The browser closes it on a click outside or Escape, keeps one open at a time, and draws it above everything so nothing clips it.</div>
+        <div class="tone-mid">Use auto popovers for menus, manual for toasts and hint for tooltips. With popovertarget you also get Tab order, expanded state and focus return. Positioning is still your job, with anchor positioning or a small toggle handler.</div>
+        <div class="tone-staff">The top layer changes painting, not the DOM, so styles and events stay normal. Popover gives behavior, not roles or modality: add semantics yourself, and use dialog with showModal when the page behind must become inert.</div>
+      </li>
+    </ul>
+  </div>
+</section>

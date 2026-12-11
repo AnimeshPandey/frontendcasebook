@@ -1,0 +1,154 @@
+{
+  "slug": "optimistic-ui-feels-instant",
+  "hints": [
+    {
+      "chapter": "hook",
+      "junior": "Nothing is broken. Every tap just waits a second for permission.",
+      "mid": "Around 0.1 seconds feels instant. Around 1 second, people notice the wait.",
+      "staff": "Optimistic UI is a small consistency protocol, and each skipped step is a way to lie."
+    },
+    {
+      "chapter": "concept",
+      "junior": "Show it now, send it in the background, and put it back if the server says no.",
+      "mid": "Cheap, reversible and predictable: be optimistic. Payments and server-computed results: wait.",
+      "staff": "Confirmed state plus pending changes is what you show. Never lose track of the confirmed part."
+    },
+    {
+      "chapter": "story-1",
+      "junior": "A slow Send button made people tap twice, and threads filled with duplicates.",
+      "mid": "Show the message at once with a clock icon, and keep the text if sending fails.",
+      "staff": "A client-generated ID made a second tap harmless and let the confirmation replace the message in place."
+    },
+    {
+      "chapter": "demo",
+      "junior": "Compare the tap-to-star time in both modes, then make a request fail.",
+      "mid": "The Server column is the truth. Watch the screen run ahead and then catch up.",
+      "staff": "Tap one star five times fast. The server still ends on your last tap."
+    },
+    {
+      "chapter": "fe-depth",
+      "junior": "A star that silently un-stars itself looks like a bug. Say what happened.",
+      "mid": "role=\"status\" announces the rollback without moving focus.",
+      "staff": "Idempotency keys turn retries and double taps into the same request."
+    }
+  ],
+  "anecdotes": [],
+  "voice": {
+    "enabled": true,
+    "sections": [
+      {
+        "chapter": "hook",
+        "junior": "This case is about a star button that shows a spinner for a second before it fills in. Nothing is broken, but every tap feels like waiting for permission.",
+        "mid": "Waiting for the server makes every action as slow as the network. A tenth of a second feels instant, and a full second is long enough to notice and lose your flow.",
+        "staff": "Optimistic interfaces need a small protocol: apply the change, remember the confirmed state, reconcile with the server, and handle answers that arrive late or out of order."
+      },
+      {
+        "chapter": "concept",
+        "junior": "Show the result straight away, as if the server already agreed, and send the request in the background. If the server refuses, put things back and say so.",
+        "mid": "Be optimistic about actions that almost always work and are easy to reverse, like stars and toggles. Wait for the server on payments and on results only the server can produce.",
+        "staff": "Show the confirmed state plus pending changes. Send the state the user wants rather than a toggle, and keep one request in flight per item so answers can't arrive in the wrong order."
+      },
+      {
+        "chapter": "demo",
+        "junior": "Star a few messages in each mode and compare how long the star takes to change. Then tick fail the next request and star one more.",
+        "mid": "The server column shows what is actually saved. In the optimistic mode the screen runs ahead of the server, then catches up or rolls back.",
+        "staff": "Tap one star several times quickly. The optimistic mode sends your latest choice when each request settles, so the server ends on your last tap."
+      },
+      {
+        "chapter": "takeaway",
+        "junior": "For actions that almost always work, show the result at once. If the server refuses, undo the change and say so where it happened.",
+        "mid": "Pick optimistic updates for cheap, reversible actions, announce rollbacks politely, and keep the list steady when the server's version arrives.",
+        "staff": "Keep confirmed and pending state apart, send desired state, one request per item at a time, and use idempotency keys for anything that creates records."
+      }
+    ]
+  },
+  "actions": [
+    {
+      "chapter": "demo",
+      "junior": [
+        {
+          "label": "Spinner first",
+          "target": "[data-demo-state=broken]"
+        },
+        {
+          "label": "Instant star",
+          "target": "[data-demo-state=fixed]"
+        }
+      ],
+      "mid": [
+        {
+          "label": "Pessimistic",
+          "target": "[data-demo-state=broken]"
+        },
+        {
+          "label": "Optimistic",
+          "target": "[data-demo-state=fixed]"
+        }
+      ],
+      "staff": [
+        {
+          "label": "Server first",
+          "target": "[data-demo-state=broken]"
+        },
+        {
+          "label": "Reconcile later",
+          "target": "[data-demo-state=fixed]"
+        }
+      ]
+    },
+    {
+      "chapter": "hook",
+      "junior": [
+        {
+          "label": "Jump to demo",
+          "target": "[data-chapter=demo]"
+        }
+      ],
+      "mid": [
+        {
+          "label": "Skip to demo",
+          "target": "[data-chapter=demo]"
+        }
+      ],
+      "staff": [
+        {
+          "label": "Demo chapter",
+          "target": "[data-chapter=demo]"
+        }
+      ]
+    },
+    {
+      "chapter": "takeaway",
+      "junior": [
+        {
+          "label": "Back to all cases",
+          "href": "/"
+        },
+        {
+          "label": "Reading library",
+          "href": "/library/"
+        }
+      ],
+      "mid": [
+        {
+          "label": "Hub",
+          "href": "/"
+        },
+        {
+          "label": "Library",
+          "href": "/library/"
+        }
+      ],
+      "staff": [
+        {
+          "label": "Case hub",
+          "href": "/"
+        },
+        {
+          "label": "War stories",
+          "href": "/library/"
+        }
+      ]
+    }
+  ]
+}
