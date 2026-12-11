@@ -1,7 +1,7 @@
 # The Frontend Casebook
 
 Growth.Design-style scrollable case studies for frontend engineers.  
-Live at **[anmshpndy.com/cases/](https://anmshpndy.com/cases/)**.
+Live at **[frontendcasebook.com](https://frontendcasebook.com/)**.
 
 ## Stack
 

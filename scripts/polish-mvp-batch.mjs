@@ -120,7 +120,7 @@ function parseFrontmatter(src) {
 }
 
 function ensureOgImage(rawFm, slug) {
-  const og = `ogImage: https://anmshpndy.com/brand/cases/${slug}-og.png`;
+  const og = `ogImage: https://frontendcasebook.com/brand/cases/${slug}-og.png`;
   let inner = rawFm;
   if (inner.includes('ogImage:')) {
     inner = inner.replace(/ogImage:.*/, og);

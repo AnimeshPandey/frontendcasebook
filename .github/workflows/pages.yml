@@ -1,0 +1,75 @@
+name: Build, test and deploy
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # the build reads per-file last-commit dates from git log
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - run: npm ci --omit=dev
+
+      - run: npm run build
+
+      - name: Live case pages exist
+        run: node scripts/assert-live-cases.mjs
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Stamp build id
+        run: |
+          set -euo pipefail
+          BUILD_ID="${GITHUB_SHA:0:7}"
+          BUILD_TIME="$(date -u +"%Y-%m-%d %H:%M UTC")"
+          find _site -type f \( -name '*.html' -o -name '*.js' \) -print0 \
+            | xargs -0 sed -i "s|__AP_BUILD_ID__|${BUILD_ID}|g; s|__AP_BUILD_TIME__|${BUILD_TIME}|g"
+
+      - name: Minify shared CSS and JS
+        run: |
+          set -euo pipefail
+          cd _site
+          for f in assets/theme.css assets/styles/foundation.css assets/platform/chrome.css assets/platform/prefs-chrome.css assets/platform/shell.css assets/styles/components/button.css; do
+            npx --yes clean-css-cli@5 -o "$f" "$f"
+          done
+          for f in assets/nav.js; do
+            npx --yes terser@5 "$f" -o "$f" --compress --mangle
+          done
+
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
+        with:
+          path: _site
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

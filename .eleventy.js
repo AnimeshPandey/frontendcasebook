@@ -282,7 +282,6 @@ module.exports = function (eleventyConfig) {
   const nunjucksEnvironment = nunjucks.configure(
     [
       path.join(__dirname, 'src/_includes'),
-      path.join(__dirname, '../site/src/_includes'),
     ],
     {
       autoescape: true,
@@ -294,6 +293,7 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.setLibrary('njk', nunjucksEnvironment);
   /* ── Passthrough ── */
   eleventyConfig.addPassthroughCopy('src/assets');
+  eleventyConfig.addPassthroughCopy({ public: '/' });
   eleventyConfig.addPassthroughCopy({ 'lib/casebook-auth-core.js': 'assets/js/casebook-auth-core.js' });
   eleventyConfig.addPassthroughCopy({ 'src/cases/**/images': 'cases' });
   eleventyConfig.addPassthroughCopy('src/cases/**/casey.json');
@@ -388,7 +388,7 @@ module.exports = function (eleventyConfig) {
       includes: '_includes',
       data: '_data',
     },
-    pathPrefix: site.pathPrefix || '/cases/',
+    pathPrefix: site.pathPrefix || '/',
     htmlTemplateEngine: 'njk',
     dataTemplateEngine: 'njk',
     markdownTemplateEngine: 'njk',

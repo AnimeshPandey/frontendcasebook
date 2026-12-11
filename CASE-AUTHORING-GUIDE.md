@@ -60,7 +60,7 @@ demoType: code-only        # must match manifest — see "The demo" below
 principle: Performance
 schemaType: Article
 relatedCases: []
-ogImage: https://anmshpndy.com/brand/cases/<slug>-og.png
+ogImage: https://frontendcasebook.com/brand/cases/<slug>-og.png
 ```
 
 ## The 3-tier tone system
