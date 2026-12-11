@@ -46,7 +46,7 @@
       if (doneCounts[t] > topCount) { topCount = doneCounts[t]; topTrack = t; }
     });
     if (!topTrack || !hasUnread[topTrack]) return null;
-    return topTrack.replace(/-/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+    return topTrack.split('-').map(function (w) { return { css: 'CSS', ux: 'UX', ai: 'AI', dom: 'DOM', cwv: 'CWV', javascript: 'JavaScript' }[w] || w.charAt(0).toUpperCase() + w.slice(1); }).join(' ');
   }
 
   function tryReviewDueGreeting() {

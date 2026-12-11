@@ -299,6 +299,7 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy('src/cases/**/casey.json');
 
   /* ── Global data ── */
+  eleventyConfig.addFilter('trackLabel', trackLabel);
   eleventyConfig.addGlobalData('tracksProgress', tracksProgress);
   eleventyConfig.addGlobalData('tracksProgressTotals', tracksProgressTotals);
   eleventyConfig.addGlobalData('caseReadingStats', caseReadingStats);

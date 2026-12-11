@@ -1,14 +1,21 @@
 import { test, expect } from '@playwright/test';
 import { resetCasebookStorageForOnboarding, waitForCaseyCompanion } from './helpers';
 
-test.describe('Casey first-visit onboarding tour', () => {
+test.describe('Casey hub tour', () => {
   test.beforeEach(async ({ page }) => {
     await resetCasebookStorageForOnboarding(page);
-  });
-
-  test('shows for a genuine first visit, focuses the card, and Tab cycles only Skip/Next', async ({ page }) => {
     await page.goto('/');
     await waitForCaseyCompanion(page);
+  });
+
+  test('does not open on its own, even on a first visit', async ({ page }) => {
+    await page.waitForTimeout(900);
+    await expect(page.locator('.casey-onboarding__overlay')).toHaveCount(0);
+    await expect(page.locator('[data-casey-tour]')).toBeVisible();
+  });
+
+  test('opens from the hub button, focuses the card, and Tab cycles only Skip/Next', async ({ page }) => {
+    await page.click('[data-casey-tour]');
     const card = page.locator('.casey-onboarding__card');
     await expect(card).toBeVisible();
     await expect(card).toBeFocused();
@@ -18,14 +25,11 @@ test.describe('Casey first-visit onboarding tour', () => {
     await page.keyboard.press('Tab');
     await expect(page.locator('.casey-onboarding__next')).toBeFocused();
     await page.keyboard.press('Tab');
-    await expect(page.locator('.casey-onboarding__skip')).toBeFocused(); // wraps, doesn't escape the trap
+    await expect(page.locator('.casey-onboarding__skip')).toBeFocused();
   });
 
-  test('advancing through all steps ends with "Start exploring" and dismisses on click', async ({ page }) => {
-    await page.goto('/');
-    await waitForCaseyCompanion(page);
-    await expect(page.locator('.casey-onboarding__overlay')).toBeVisible();
-
+  test('advancing through all steps ends with "Start exploring" and closes', async ({ page }) => {
+    await page.click('[data-casey-tour]');
     let guard = 0;
     while ((await page.locator('.casey-onboarding__next').innerText()) !== 'Start exploring' && guard < 10) {
       await page.click('.casey-onboarding__next');
@@ -33,63 +37,14 @@ test.describe('Casey first-visit onboarding tour', () => {
     }
     await page.click('.casey-onboarding__next');
     await expect(page.locator('.casey-onboarding__overlay')).toHaveCount(0);
-
-    const dismissed = await page.evaluate(() => JSON.parse(localStorage.getItem('casebook-companion-v1')!).dismissedTips);
-    expect(dismissed).toContain('hub-onboarding-tour');
+    await expect(page.locator('[data-casey-tour]')).toBeFocused();
   });
 
-  test('Escape dismisses and persists across a reload', async ({ page }) => {
-    await page.goto('/');
-    await waitForCaseyCompanion(page);
-    await expect(page.locator('.casey-onboarding__overlay')).toBeVisible();
+  test('Escape closes it and the button can reopen it', async ({ page }) => {
+    await page.click('[data-casey-tour]');
     await page.keyboard.press('Escape');
     await expect(page.locator('.casey-onboarding__overlay')).toHaveCount(0);
-
-    await page.reload({ waitUntil: 'networkidle' });
-    await page.waitForTimeout(900);
-    await expect(page.locator('.casey-onboarding__overlay')).toHaveCount(0);
-  });
-
-  test('does not show for a returning visitor with real progress', async ({ page }) => {
-    await page.goto('/');
-    await waitForCaseyCompanion(page);
-    await page.evaluate(() => {
-      localStorage.setItem(
-        'casebook-companion-v1',
-        JSON.stringify({
-          v: 1, tone: 'junior', visitedHub: true,
-          casesStarted: [], casesCompleted: ['skeleton-screens-perceived-speed'],
-          libraryOpened: false, lastSlug: null,
-          lastVisitAt: new Date().toISOString(), previousVisitAt: new Date().toISOString(),
-          milestones: [], dismissedTips: [], caseyIntensity: 'full',
-          caseProgress: { 'skeleton-screens-perceived-speed': { completedAt: new Date().toISOString() } },
-          confettiSeenSlugs: [],
-        })
-      );
-    });
-    await page.reload({ waitUntil: 'networkidle' });
-    await page.waitForTimeout(900);
-    await expect(page.locator('.casey-onboarding__overlay')).toHaveCount(0);
-  });
-
-  test('does not show on first visit when guide intensity is off', async ({ page }) => {
-    await page.goto('/');
-    await waitForCaseyCompanion(page);
-    await page.evaluate(() => {
-      localStorage.setItem(
-        'casebook-companion-v1',
-        JSON.stringify({
-          v: 1, tone: 'junior', visitedHub: false,
-          casesStarted: [], casesCompleted: [],
-          libraryOpened: false, lastSlug: null,
-          lastVisitAt: null, previousVisitAt: null,
-          milestones: [], dismissedTips: [], caseyIntensity: 'off',
-          caseProgress: {}, confettiSeenSlugs: [],
-        })
-      );
-    });
-    await page.reload({ waitUntil: 'networkidle' });
-    await page.waitForTimeout(900);
-    await expect(page.locator('.casey-onboarding__overlay')).toHaveCount(0);
+    await page.click('[data-casey-tour]');
+    await expect(page.locator('.casey-onboarding__overlay')).toBeVisible();
   });
 });

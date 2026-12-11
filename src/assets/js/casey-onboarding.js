@@ -14,21 +14,6 @@
   var TIP_KEY = 'hub-onboarding-tour';
   var state = window.CaseyCompanion.getState ? window.CaseyCompanion.getState() : null;
   if (!state) return;
-  if (state.dismissedTips && state.dismissedTips.indexOf(TIP_KEY) !== -1) return;
-
-  // Genuinely first-time only — same check casey-guide.js's getProgress()
-  // uses for firstVisit, inlined here rather than depending on that
-  // module being loaded (it isn't guaranteed on every page this script
-  // could theoretically run on).
-  var isFirstVisit = !state.caseProgress || Object.keys(state.caseProgress).length === 0;
-  if (!isFirstVisit) return;
-
-  // A quiet/off intensity means the reader has already told Casey to be
-  // less present — an unsolicited multi-step overlay on the very first
-  // page they see would directly contradict that, even though they can't
-  // have set the preference yet on THIS visit (it could carry over from
-  // an earlier session that only visited /about/ or /search/ first).
-  if (window.CaseyCompanion.shouldShowCaseyBehavior && !window.CaseyCompanion.shouldShowCaseyBehavior('bubble')) return;
 
   var STEPS = [
     {
@@ -141,6 +126,7 @@
   }
 
   function start() {
+    if (overlay) return;
     lastFocused = document.activeElement;
     overlay = document.createElement('div');
     overlay.className = 'casey-onboarding__overlay';
@@ -149,7 +135,8 @@
     render();
   }
 
-  // Let the hub's own init (avatar pose, greeting) settle first so the
-  // tour doesn't visually compete with it on first paint.
-  setTimeout(start, 600);
+  document.querySelectorAll('[data-casey-tour]').forEach(function (btn) {
+    btn.hidden = false;
+    btn.addEventListener('click', start);
+  });
 }());

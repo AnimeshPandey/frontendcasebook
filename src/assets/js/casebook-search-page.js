@@ -53,7 +53,7 @@
 
     var text;
     if (topTrack && unreadByTrack[topTrack]) {
-      var trackLabelText = topTrack.replace(/-/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+      var trackLabelText = topTrack.split('-').map(function (w) { return { css: 'CSS', ux: 'UX', ai: 'AI', dom: 'DOM', cwv: 'CWV', javascript: 'JavaScript' }[w] || w.charAt(0).toUpperCase() + w.slice(1); }).join(' ');
       text = caseyLine('search.trackAffinity', { track: trackLabelText, title: unreadByTrack[topTrack].title });
     }
     if (!text) text = caseyLine('search.idle');
@@ -84,7 +84,7 @@
 
   function trackLabel(track) {
     if (!track) return '';
-    return track.replace(/-/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+    return track.split('-').map(function (w) { return { css: 'CSS', ux: 'UX', ai: 'AI', dom: 'DOM', cwv: 'CWV', javascript: 'JavaScript' }[w] || w.charAt(0).toUpperCase() + w.slice(1); }).join(' ');
   }
 
   function resultItemHTML(doc) {
