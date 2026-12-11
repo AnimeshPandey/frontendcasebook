@@ -1915,6 +1915,11 @@
     if (!main || document.querySelector('[data-casey-companies]')) return null;
 
     var tier = readTier();
+    var emptyImg = document.querySelector('#companies-empty .hub-empty__img');
+    if (emptyImg) {
+      emptyImg.closest('.hub-empty__avatar').dataset.caseyTier = tier;
+      emptyImg.src = (document.documentElement.dataset.assetBase || '/assets/casey/') + tier + '/curious.png';
+    }
     var line = lineAt('companies.mini', tier);
     if (!line) return null;
 

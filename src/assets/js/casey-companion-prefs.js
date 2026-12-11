@@ -265,6 +265,12 @@
       window.CasebookTone ? window.CasebookTone.getTone() : 'junior',
       state.caseyIntensity || 'full'
     );
+    // Badges are fetched only when the panel opens; warm them so they never paint blank.
+    var warm = function () {
+      var base = (document.documentElement.dataset.assetBase || '/assets/casey/').replace(/\/?$/, '/');
+      ['first-case', 'five-cases', 'streak', 'interview'].forEach(function (s) { new Image().src = base + 'brand/milestones/' + s + '.svg'; });
+    };
+    if (window.requestIdleCallback) requestIdleCallback(warm); else setTimeout(warm, 1500);
   }
 
   if (document.readyState === 'loading') {
