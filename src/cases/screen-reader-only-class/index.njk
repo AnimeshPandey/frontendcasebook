@@ -1,0 +1,166 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "sr-only Without Hiding Focus"
+description: "The sr-only class hides content visually and keeps it for screen readers. Put it on a link, a native checkbox behind a custom switch, or a file input behind a styled label, and keyboard focus lands on something nobody can see. Reveal it on focus, or draw the focus ring on its visible stand-in."
+slug: screen-reader-only-class
+track: accessibility
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Utilities
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/screen-reader-only-class-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Where did the focus go?</h2>
+  <div class="tone-junior">
+    <p>
+      A settings page had pretty toggle switches and a "Choose a photo" button. A keyboard user pressed Tab and the focus ring vanished. Three more Tabs, still nothing. Then it reappeared on the Save button. In between, they had no idea which control they were on.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Each switch was a native checkbox with the <code>sr-only</code> class, followed by a styled <code>span</code>. The photo button was a <code>label</code> for an <code>sr-only</code> file input. Focus went to the hidden inputs, exactly as it should. Nobody had given the visible stand-ins a focus style.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The pattern itself was right: real inputs keep the keyboard support and the screen reader semantics, and the custom visuals are just paint. The missing piece was one selector per control, the kind of thing a design review of static mockups never shows.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Hidden from eyes, not from focus</h2>
+  <div class="tone-junior">
+    <p>
+      <code>sr-only</code> (also called <code>visually-hidden</code>) squeezes an element into a 1-pixel box that's clipped away, so you can't see it but a screen reader still reads it. <code>display: none</code> is different: it hides the element from everyone, screen readers included. Use <code>sr-only</code> for text like "Delete invoice 42" on an icon-only button.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The A11Y Project says it plainly: if the class is on a natively focusable element, such as a link, button or input, it must become visible when it gets keyboard focus. Otherwise a sighted keyboard user loses track of where they are. That's WCAG 2.4.7 Focus Visible (Level AA).
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      There are two fixes, depending on what the hidden element is for. A skip link should unhide itself on focus: Bootstrap ships <code>.visually-hidden-focusable</code> for this, and Tailwind pairs <code>sr-only</code> with <code>focus:not-sr-only</code>. A hidden input behind a custom control should stay hidden, and its visible stand-in should draw the ring instead, with <code>input:focus-visible + .track</code>.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>A design system's switch, used everywhere</h2>
+  <div class="tone-junior">
+    <p>
+      The switch came from the company's design system, so every settings page in every product had it. An accessibility audit found the same problem on all of them: no focus indicator on switches, custom checkboxes, radio cards or the file picker.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The fix was a few lines in the design system's CSS: <code>input:focus-visible + .track</code> for switches, the same for checkbox and radio visuals, and <code>input[type=file]:focus-visible + label</code> for the picker, all using the system's focus ring token. One release fixed every product.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They also added a test to the component library: tab to each form control in a rendered story and assert that some element in it has a non-<code>none</code> outline. It caught a later regression, when a CSS reset added <code>*:focus { outline: none }</code> to one product's global styles.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A skip link, switches and a file picker built on sr-only elements with no visible focus, so Tab seems to disappear (broken) vs. a skip link that appears on focus and stand-ins that draw the focus ring (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Tab through the form</h2>
+  <div class="tone-junior">
+    <p>Press "Start here", then Tab through the form, watching for the focus ring. The list below the form records each stop and whether you could see it. You need a physical keyboard.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Press Space on a switch to toggle it: the hidden checkbox still works. In the fixed mode, the first Tab shows a "Skip to Save" link.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The check counts focus as visible when the focused element is bigger than the 1-pixel box and has an outline, or when the element right after it has one. Both modes use the same <code>sr-only</code> class.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A settings form whose skip link, switches and file picker use sr-only elements without any visible focus (broken) versus one where the skip link appears on focus and the visible controls draw a focus ring (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="screen-reader-only-class">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo records whether keyboard focus is visible on a form built with sr-only inputs and links.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Focus hidden
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Focus shown
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Focus shown</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:440px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Pick the right kind of hidden</h2>
+  <div class="tone-junior">
+    <p>
+      Use <code>sr-only</code> for text, never to hide a control from sighted users. If a control shouldn't be used at all, remove it or disable it. If it should only appear on focus, use the focusable variant of the class.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      When you hide a native input behind custom visuals, put the visual right after the input in the HTML so <code>input:focus-visible + .visual</code> can reach it, and style <code>:checked</code> and <code>:disabled</code> the same way. Copy a tested class, such as the A11Y Project's, Tailwind's <code>sr-only</code> or Bootstrap's <code>visually-hidden</code>, rather than writing your own: each line in it is there for a reason.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Never put <code>aria-hidden="true"</code> on something focusable, the opposite mistake: a screen reader then lands on a control it's been told doesn't exist. And watch global resets. One <code>*:focus { outline: none }</code> undoes every focus style in the product, so if you must remove default rings, do it with <code>:focus:not(:focus-visible)</code>.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">sr-only hides things from eyes, not from the keyboard. If a hidden element can take focus, people need to see where focus went.</div>
+        <div class="tone-mid">Skip links should appear on focus. Hidden inputs behind custom controls should pass the focus ring to the visible control with input:focus-visible + .visual.</div>
+        <div class="tone-staff">Fix it once in the design system, test focus visibility per control, and guard against global outline resets.</div>
+      </li>
+    </ul>
+  </div>
+</section>
