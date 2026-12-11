@@ -1,0 +1,174 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "When React.memo Makes Things Worse"
+description: "React.memo with an inline object or arrow-function prop compares on every render and never skips one. A custom comparison that ignores a callback skips renders and leaves the child calling a stale handler. Keep props stable, compare every prop, or restructure."
+slug: memo-when-it-lies
+track: react
+readMin: 10
+flagship: false
+demoType: code-only
+principle: memo
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/memo-when-it-lies-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Memoized, and slower</h2>
+  <div class="tone-junior">
+    <p>
+      An order list felt slow, so someone wrapped each row in <code>React.memo</code>. Nothing improved. The React DevTools Profiler showed every row still rendering on every keystroke in the search box.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Each row got <code>style=&#123;&#123; padding: 8 &#125;&#125;</code> and <code>onOpen={() =&gt; open(order.id, filters)}</code>. Both are new objects on every render of the list, and <code>memo</code> compares props with <code>Object.is</code>, so the comparison always fails. The rows paid for the comparison and then rendered anyway.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The next "fix" made it worse in a different way: a custom comparison, <code>(prev, next) =&gt; prev.order.id === next.order.id</code>. Renders dropped, the profile looked great, and a week later opening a row applied the filters from a minute ago. The comparison skipped renders the row actually needed.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>memo is a bet that props didn't change</h2>
+  <div class="tone-junior">
+    <p>
+      <code>memo</code> lets React skip re-rendering a component when its props are the same as last time. "The same" means the same value for strings and numbers, but for objects and functions it means the very same object. <code>{}</code> written twice makes two different objects.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The React docs say <code>memo</code> is completely useless if the props are always different, such as an object or function created during render. So <code>memo</code> usually comes with <code>useMemo</code> and <code>useCallback</code> in the parent, or constants moved out of the component. One prop that's new every render is enough to defeat it.
+    </p>
+    <p>
+      It's also only worth it when a component re-renders often with the same props and rendering it is expensive. If there's no visible lag, the docs say <code>memo</code> is unnecessary.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A custom <code>arePropsEqual</code> is where <code>memo</code> can stop being an optimisation and become a bug. The docs are blunt: compare every prop, including functions. Functions close over the parent's props and state, and if you skip a render because only the callback changed, the child keeps calling the old callback with the old state.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The row that remembered old filters</h2>
+  <div class="tone-junior">
+    <p>
+      An internal dashboard listed a few thousand orders, with filters above the list. Clicking a row opened the order with the current filters applied to its history. People started reporting that the history sometimes showed the wrong date range.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The row component used <code>memo</code> with a custom comparison that only checked <code>order.id</code> and <code>order.status</code>, added to stop rows re-rendering when filters changed. But <code>onOpen</code> was created in the parent and read the current filters. Rows that hadn't re-rendered since the filters changed held an <code>onOpen</code> that still saw the old ones.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The team deleted the custom comparison. They moved the filters into a ref read at click time, made <code>onOpen</code> stable with <code>useCallback</code>, and kept plain <code>memo</code>. Rows re-rendered only when their order changed, and the handler was always current. Later, turning on React Compiler let them delete most of the manual memoization.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A memoized row given inline object and function props so it re-renders anyway, or a custom comparison that hides a changed callback (broken) vs. stable props with plain memo, so it skips only when nothing changed (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Count the skips, then click the row</h2>
+  <div class="tone-junior">
+    <p>Press "Run". A parent renders five times, changing its filter each time, and passes props to a row in four different ways. The table counts how often the row actually skipped rendering.</p>
+  </div>
+  <div class="tone-mid">
+    <p>After the five renders, the demo "clicks" the row. Look at which filter the click handler sees in each version.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The runner is a tiny model of <code>memo</code>: props are compared with <code>Object.is</code> (or the custom function), and a skipped row keeps the props from its last render, handlers included.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Code comparison: React.memo with inline props, with a custom comparison that ignores a callback, and with stable props, with a runner that counts skipped renders and checks which state the click handler sees"
+           data-required="true"
+           data-demo-type="code-only"
+           data-demo-slug="memo-when-it-lies">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo models React.memo with inline props, a custom comparison and stable props, and counts skipped renders and stale handlers.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:160px;">
+        <pre class="case-demo__code"><code>// Broken: never skips. Both props are new on every render
+&lt;Row order={order} style=&#123;&#123; padding: 8 &#125;&#125; onOpen={() =&gt; open(order.id, filters)} /&gt;
+
+// Broken differently: skips, but onOpen goes stale
+const Row = memo(RowView, (prev, next) =&gt; prev.order.id === next.order.id);
+
+// Fixed: stable props, default comparison
+const rowStyle = { padding: 8 };                    // module scope
+const filtersRef = useRef(filters);
+filtersRef.current = filters;
+const onOpen = useCallback((id) =&gt; open(id, filtersRef.current), []);
+&lt;Row order={order} style={rowStyle} onOpen={onOpen} /&gt;</code></pre>
+        <div data-runner></div>
+      </div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Measure, restructure, then memoize</h2>
+  <div class="tone-junior">
+    <p>
+      Before adding <code>memo</code>, open the React DevTools Profiler and record the slow interaction. Find the component that takes the time and check why it rendered. Memoize that one, not every component.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Often a change of structure beats <code>memo</code>. Keep state close to where it's used, so typing in a search box re-renders the box and not the whole page. Pass slow parts as <code>children</code> to a component that owns the changing state: the parent's JSX is created once, so React can skip it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Avoid deep equality in <code>arePropsEqual</code>: it can freeze the page once someone grows the data. With React Compiler enabled, React memoizes components and values for you at build time, and the docs say you typically don't need <code>React.memo</code> anymore. Remaining hand-written comparisons are then the main place stale-closure bugs can hide, so review them first.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">React.memo only skips a render when every prop is the same as last time. An object or arrow function written inline is new on every render, so memo never skips.</div>
+        <div class="tone-mid">Pair memo with stable props (constants, useMemo, useCallback), and only where the Profiler shows an expensive component re-rendering with the same props. Restructuring state often helps more.</div>
+        <div class="tone-staff">A custom comparison must check every prop, functions included, or the child keeps stale handlers. No deep equality, and with React Compiler, most manual memo can go.</div>
+      </li>
+    </ul>
+  </div>
+</section>

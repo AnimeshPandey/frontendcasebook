@@ -1,0 +1,166 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "aspect-ratio for Media Layout"
+description: "Images without width and height, and video embeds sized by script, take no space until they load, so the text and buttons below them jump. Give media its shape up front with width and height attributes or CSS aspect-ratio."
+slug: aspect-ratio-media
+track: css-layout
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Aspect ratio
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/aspect-ratio-media-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The button moved as I tapped it</h2>
+  <div class="tone-junior">
+    <p>
+      You open a travel article on your phone and start reading. The photo loads and the paragraph jumps down. A video loads and it jumps again. You go to tap "Book this trip" just as a row of thumbnails arrives, and you tap an ad instead.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Every jump has the same cause. The browser didn't know how tall the media would be, so it laid the page out with zero height for it and had to move everything below once the real size arrived. That movement is what the Cumulative Layout Shift (CLS) metric measures.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      For responsive media you rarely know the final pixel size, because it depends on the column width. You do know the <em>shape</em>. If the browser knows the width-to-height ratio, it can reserve the right height as soon as it knows the width, before a single byte of the image arrives.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Tell the browser the shape</h2>
+  <div class="tone-junior">
+    <p>
+      For images, add <code>width</code> and <code>height</code> attributes with the image's real size, like <code>&lt;img src="tram.jpg" width="1200" height="800"&gt;</code>, and keep <code>height: auto</code> in your CSS. The image still shrinks to fit the column, but the browser now reserves a 3:2 box for it while it loads.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      For everything else, use the CSS <code>aspect-ratio</code> property, which has worked in all major browsers since 2021. A video embed becomes <code>width: 100%; aspect-ratio: 16 / 9</code>. A grid of thumbnails from mixed sources becomes <code>aspect-ratio: 1; object-fit: cover</code>, so every tile is square and the photos are cropped to fit.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The two are connected. For an image with <code>width</code> and <code>height</code> attributes, the browser computes a preferred aspect ratio from them, and <code>aspect-ratio: auto</code> lets a replaced element use its own natural ratio once it loads. <code>aspect-ratio: auto 3 / 2</code> means "3:2 until loaded, then the real ratio". This replaces the old <code>padding-top: 56.25%</code> wrapper hack for embeds.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>A redesign that made CLS worse</h2>
+  <div class="tone-junior">
+    <p>
+      A travel blog moved to a new responsive theme. The articles looked better, but Search Console started reporting poor CLS on mobile for almost every article page.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The new theme's image component dropped the <code>width</code> and <code>height</code> attributes, because the CMS stored sizes separately and nobody passed them through. Embedded videos were sized by the provider's script after it loaded. Each article had a hero image, two or three inline photos and usually a video, so the text moved four or five times on a slow connection.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The fix was in two places. The image component read the stored dimensions and rendered them as attributes. The embed component wrapped every iframe in a box with <code>aspect-ratio: 16 / 9</code> and gave the iframe <code>width: 100%; height: 100%</code>, so the provider's script no longer controlled the height. Mobile CLS for article pages moved into the "good" range in the next month of field data.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">An article whose photo, video and thumbnails have no reserved space so the button below jumps as each loads (broken) vs. the same article with width and height attributes and aspect-ratio boxes so nothing moves (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Load the page and watch the button</h2>
+  <div class="tone-junior">
+    <p>Press "Load the page" in each mode, and keep your eye on the "Book this trip" button. The readout says how far it moved.</p>
+  </div>
+  <div class="tone-mid">
+    <p>In browsers that report layout shifts (Chromium-based ones), the demo also adds up the layout-shift score for the shifts inside it.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The media arrives within half a second of your click, on purpose: shifts right after an input don't count toward CLS, so this demo doesn't damage the page's own score.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="An article whose image, video embed and thumbnails take no space until loaded so the content below jumps (broken) versus the same article with reserved aspect ratios so nothing moves (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="aspect-ratio-media">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo loads an image, a video embed and thumbnails with and without reserved aspect ratios and measures how far the content below them moves.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            No reserved space
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            aspect-ratio reserved
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: aspect-ratio reserved</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:680px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Shapes for responsive images, embeds and art direction</h2>
+  <div class="tone-junior">
+    <p>
+      Don't remove <code>width</code> and <code>height</code> because the image is responsive. Keep the attributes and add <code>max-width: 100%; height: auto</code> in CSS. The attributes set the shape, the CSS sets the size.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      With <code>srcset</code>, every candidate should have the same ratio, so one pair of attributes covers them all. With <code>&lt;picture&gt;</code> and different crops per breakpoint, put <code>width</code> and <code>height</code> on each <code>&lt;source&gt;</code>, which browsers support for exactly this case. Lighthouse flags images missing explicit dimensions.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Reserve space for anything that arrives late: ad slots with a <code>min-height</code> for the most common size, embeds in fixed-ratio boxes, and content loaded on scroll with a placeholder the same size. When the true size is unknown, such as a user's uploaded photo, store its dimensions at upload time so the page can render them later. A skeleton only helps if it's the same size as what replaces it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Media without a known shape takes no space until it loads, so everything below it jumps. Put width and height attributes on every image and keep height: auto in CSS.</div>
+        <div class="tone-mid">Use aspect-ratio for embeds and fixed-shape tiles, with object-fit: cover for mixed sources. Give each picture source its own width and height when the crop changes.</div>
+        <div class="tone-staff">Store media dimensions at upload, render them as attributes, and reserve space for ads and late content. aspect-ratio replaces the padding-top hack, and auto with a ratio covers unknown images.</div>
+      </li>
+    </ul>
+  </div>
+</section>

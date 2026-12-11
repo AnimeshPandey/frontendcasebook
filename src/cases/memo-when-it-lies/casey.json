@@ -1,0 +1,142 @@
+{
+  "slug": "memo-when-it-lies",
+  "hints": [
+    {
+      "chapter": "hook",
+      "junior": "Wrapped in memo, rendered anyway.",
+      "mid": "Object.is({}, {}) is false. Every render, every row.",
+      "staff": "The custom compare made the profile pretty and the data wrong."
+    },
+    {
+      "chapter": "concept",
+      "junior": "Same props means the very same object, not one that looks alike.",
+      "mid": "One always-new prop defeats memo for the whole component.",
+      "staff": "arePropsEqual must compare functions too, or handlers go stale."
+    },
+    {
+      "chapter": "story-1",
+      "junior": "Wrong date range, only sometimes. Classic stale closure.",
+      "mid": "Rows skipped since the filter change kept the old onOpen.",
+      "staff": "Ref for the filters, stable callback, plain memo."
+    },
+    {
+      "chapter": "demo",
+      "junior": "Run it and read the skipped column.",
+      "mid": "Then check which filter each click handler saw.",
+      "staff": "A skipped row keeps its last props, handlers included."
+    },
+    {
+      "chapter": "fe-depth",
+      "junior": "Profile first. Memoize the slow one, not all of them.",
+      "mid": "Pass slow parts as children and they won't re-render.",
+      "staff": "With React Compiler, audit the hand-written comparisons first."
+    }
+  ],
+  "anecdotes": [],
+  "voice": {
+    "enabled": true,
+    "sections": [
+      {
+        "chapter": "hook",
+        "junior": "This case is about wrapping slow list rows in react memo, and finding that they still render on every keystroke.",
+        "mid": "Each row got an inline style object and an arrow function. Both are new on every render, so memo's comparison always fails and the row renders anyway.",
+        "staff": "The next fix compared only the order ID. Renders dropped, and later rows started opening with filters from a minute ago."
+      },
+      {
+        "chapter": "concept",
+        "junior": "Memo skips a render when the props are the same as last time. For objects and functions, same means the very same object, not one that looks alike.",
+        "mid": "React's docs say memo is useless when props are always different. Pair it with stable props, and only where the component is expensive and often re-renders unchanged.",
+        "staff": "A custom comparison has to check every prop, functions included. Otherwise the child keeps calling an old handler that sees old state."
+      },
+      {
+        "chapter": "demo",
+        "junior": "Press run. A parent renders five times with a new filter each time, and the table counts how often the row skipped rendering.",
+        "mid": "After the renders, the demo clicks the row. Check which filter the click handler sees in each version.",
+        "staff": "The runner models memo's prop check. A skipped row keeps the props from its last render, including its handlers."
+      },
+      {
+        "chapter": "takeaway",
+        "junior": "Memo only skips when every prop is the same as last time. Inline objects and arrow functions are new every render.",
+        "mid": "Use memo with stable props, and only where the profiler shows a real cost. Moving state closer often helps more.",
+        "staff": "Custom comparisons must check every prop. Avoid deep equality, and with the React compiler, most manual memo can go."
+      }
+    ]
+  },
+  "actions": [
+    {
+      "chapter": "demo",
+      "junior": [
+        {
+          "label": "Run it",
+          "target": "[data-run]"
+        }
+      ],
+      "mid": [
+        {
+          "label": "Go to the runner",
+          "target": "[data-run]"
+        }
+      ],
+      "staff": [
+        {
+          "label": "Runner",
+          "target": "[data-run]"
+        }
+      ]
+    },
+    {
+      "chapter": "hook",
+      "junior": [
+        {
+          "label": "Jump to demo",
+          "target": "[data-chapter=demo]"
+        }
+      ],
+      "mid": [
+        {
+          "label": "Skip to demo",
+          "target": "[data-chapter=demo]"
+        }
+      ],
+      "staff": [
+        {
+          "label": "Demo chapter",
+          "target": "[data-chapter=demo]"
+        }
+      ]
+    },
+    {
+      "chapter": "takeaway",
+      "junior": [
+        {
+          "label": "Back to all cases",
+          "href": "/"
+        },
+        {
+          "label": "Reading library",
+          "href": "/library/"
+        }
+      ],
+      "mid": [
+        {
+          "label": "Hub",
+          "href": "/"
+        },
+        {
+          "label": "Library",
+          "href": "/library/"
+        }
+      ],
+      "staff": [
+        {
+          "label": "Case hub",
+          "href": "/"
+        },
+        {
+          "label": "War stories",
+          "href": "/library/"
+        }
+      ]
+    }
+  ]
+}
