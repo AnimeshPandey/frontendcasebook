@@ -17,6 +17,7 @@ const REQUIRED = [
   'writing/index.html',
   'sitemap.xml',
   'llms.txt',
+  'llms-full.txt',
   'companies/index.html',
 ];
 
