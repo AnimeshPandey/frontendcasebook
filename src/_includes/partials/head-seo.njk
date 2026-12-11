@@ -1,5 +1,5 @@
 {# ── head-seo.njk ── meta, canonical, OG, JSON-LD ── #}
-{% set pageTitle = title + ' · ' + site.name if title else site.name %}
+{% if title and title != site.name %}{% set pageTitle = title + ' · ' + site.name %}{% else %}{% set pageTitle = site.name + ' · ' + site.tagline | replace('.', '') %}{% endif %}
 {% set pageDesc = description if description else site.subtitle %}
 {% set pageCanonical = site.url + (slug + '/' if slug else '') %}
 {% set pageOgImage = ogImage if ogImage else site.origin + '/brand/themes/casey-share-premium.png' %}
@@ -165,7 +165,7 @@
     {
       "@type": "ListItem",
       "position": 2,
-      "name": "{{ track | replace('-', ' ') | title if track else 'Case studies' }}",
+      "name": "{{ track | trackLabel if track else 'Case studies' }}",
       "item": "{{ site.url }}"
     },
     {
