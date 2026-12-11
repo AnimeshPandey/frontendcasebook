@@ -90,8 +90,12 @@ const css = readFileSync(CSS, 'utf8');
 if (!/--casey-bounce-px/.test(css) || !/casey-bounce-once[\s\S]*--casey-bounce-px/.test(css)) {
   errors.push('@keyframes casey-bounce-once must use var(--casey-bounce-px)');
 }
-if (!/casey-avatar-frame__img--incoming/.test(css)) {
-  errors.push('Missing CSS for pose crossfade incoming layer');
+if (/__img--incoming/.test(css + companion) || !/probe\.decode/.test(companion)) {
+  errors.push('Pose swaps must decode the next pose, then cut (a crossfade shows the page through Casey)');
+}
+for (const name of ['casey-pose-enter', 'casey-tier-fade']) {
+  const m = css.match(new RegExp(`@keyframes ${name}\\s*\\{(?:[^{}]*\\{[^{}]*\\})*[^{}]*\\}`));
+  if (!m || /opacity/.test(m[0])) errors.push(`@keyframes ${name} must animate transform only (fading shows the page through Casey)`);
 }
 if (!/onPrefersReducedMotionChange/.test(companion)) {
   errors.push('Missing prefers-reduced-motion change listener helper');

@@ -233,17 +233,10 @@
 
   function primaryImgInFrame(frame) {
     if (!frame) return null;
-    var primary = frame.querySelector('img.casey-avatar-frame__img:not(.casey-avatar-frame__img--incoming)');
+    var primary = frame.querySelector('img.casey-avatar-frame__img');
     if (primary) return primary;
     var imgs = frame.querySelectorAll('img');
     return imgs.length ? imgs[0] : null;
-  }
-
-  function clearIncomingLayers(frame, keep) {
-    if (!frame) return;
-    frame.querySelectorAll('img.casey-avatar-frame__img--incoming').forEach(function (el) {
-      if (el !== keep) el.remove();
-    });
   }
 
   function prefersReducedMotion() {
@@ -276,7 +269,6 @@
     var token = (frameSwapToken[frameId] || 0) + 1;
     frameSwapToken[frameId] = token;
     var prm = prefersReducedMotion();
-    var allowCrossfade = !prm && opts.crossfade !== false && opts.tierFade !== true;
 
     function sameUrl(a, b) {
       try {
@@ -289,12 +281,6 @@
 
     function finishPrimary() {
       if (opts.alt) img.alt = opts.alt;
-      img.classList.remove(
-        'casey-avatar-fade-swap',
-        'casey-avatar-frame__img--out',
-        'casey-avatar-frame__img--visible'
-      );
-      img.style.opacity = '';
       if (opts.enter && !prm) {
         img.classList.remove('casey-pose-enter');
         void img.offsetWidth;
@@ -311,84 +297,19 @@
 
     function commitHard() {
       if (frameSwapToken[frameId] !== token) return;
-      clearIncomingLayers(frame, null);
       if (img.src && sameUrl(img.src, url)) {
         finishPrimary();
         return;
       }
       img.src = url;
-      if (img.decode) img.decode().catch(function () {});
       finishPrimary();
     }
 
-    function commitCrossfade() {
-      if (frameSwapToken[frameId] !== token) return;
-      if (!img.src || sameUrl(img.src, url)) {
-        finishPrimary();
-        return;
-      }
-      clearIncomingLayers(frame, null);
-      var incoming = document.createElement('img');
-      incoming.className = img.className
-        .replace(/\bcasey-avatar-frame__img--incoming\b/g, '')
-        .trim();
-      if (incoming.className.indexOf('casey-avatar-frame__img') === -1) {
-        incoming.className += ' casey-avatar-frame__img';
-      }
-      incoming.classList.add(
-        'casey-avatar-frame__img--incoming',
-        'casey-avatar-fade-swap'
-      );
-      incoming.width = img.width || 52;
-      incoming.height = img.height || 52;
-      incoming.alt = '';
-      incoming.setAttribute('aria-hidden', 'true');
-      incoming.style.opacity = '0';
-      incoming.src = url;
-      frame.appendChild(incoming);
 
-      function swap() {
-        if (frameSwapToken[frameId] !== token) {
-          incoming.remove();
-          return;
-        }
-        img.classList.add('casey-avatar-fade-swap', 'casey-avatar-frame__img--out');
-        incoming.classList.add('casey-avatar-frame__img--visible');
-        img.style.opacity = '0';
-        incoming.style.opacity = '1';
-        setTimeout(function () {
-          if (frameSwapToken[frameId] !== token) {
-            incoming.remove();
-            return;
-          }
-          img.src = url;
-          img.style.opacity = '';
-          finishPrimary();
-          incoming.remove();
-        }, 230);
-      }
-
-      if (incoming.decode) {
-        incoming.decode().then(swap).catch(swap);
-      } else {
-        incoming.onload = swap;
-        incoming.onerror = commitHard;
-      }
-    }
-
-    function commit() {
-      if (allowCrossfade) commitCrossfade();
-      else commitHard();
-    }
-
-    if (opts.preload === false) {
-      commit();
-      return;
-    }
     var probe = new Image();
-    probe.onload = commit;
-    probe.onerror = commitHard;
     probe.src = url;
+    if (probe.decode) probe.decode().then(commitHard, commitHard);
+    else probe.onload = probe.onerror = commitHard;
   }
 
   function setManyPoses(imgs, assetBase, ext, tier, pose, opts) {
@@ -630,8 +551,7 @@
     run();
   }
 
-  function chapterPose(chapterId, hasHint, prm) {
-    if (prm) return 'sleep';
+  function chapterPose(chapterId, hasHint) {
     if (CHAPTER_POSES[chapterId]) return CHAPTER_POSES[chapterId];
     if (hasHint) return 'perk';
     return 'idle';
@@ -919,8 +839,8 @@
     function restartCoachMotion() {
       clearBlinkTimers();
       avatars.forEach(function (img) { img.classList.remove('casey-breathing'); });
-      if (intensityOff || prm) {
-        setPose('sleep', { force: true, crossfade: false });
+      if (intensityOff) {
+        setPose('sleep', { force: true });
         return;
       }
       loadInteractions(assetBase).then(function (cfg) {
@@ -932,15 +852,15 @@
           function () { return currentTone; },
           cards,
           function () {
-            if (!currentChapter) return prm ? 'sleep' : 'idle';
+            if (!currentChapter) return 'idle';
             var hint = getHint(caseyData, currentChapter, currentTone);
-            return chapterPose(currentChapter, !!hint, prm);
+            return chapterPose(currentChapter, !!hint);
           }
         );
       });
       if (currentChapter) {
         var hint = getHint(caseyData, currentChapter, currentTone);
-        setPose(chapterPose(currentChapter, !!hint, prm), { force: true });
+        setPose(chapterPose(currentChapter, !!hint), { force: true });
       } else {
         setPose('idle', { force: true });
       }
@@ -966,7 +886,7 @@
       clearTimeout(demoIdleTimer);
 
       var hint = getHint(caseyData, chapterId, currentTone);
-      var pose = chapterPose(chapterId, !!hint, prm);
+      var pose = chapterPose(chapterId, !!hint);
       preloadPose(assetBase, assetExt, currentTone, pose);
       if (chapterId === 'demo' && !prm) {
         preloadPose(assetBase, assetExt, currentTone, 'support');
@@ -1038,6 +958,7 @@
             if (state.casesCompleted.length !== m.count) return;
             setPose('celebrate', { force: true });
             avatars.forEach(function (img) { img.classList.add('casey-bounce-once'); });
+            setTimeout(function () { avatars.forEach(function (img) { img.classList.remove('casey-bounce-once'); }); }, 600);
             var mLine = lineAt(m.linePath, currentTone);
             if (mLine) setBubble(mLine, true);
             flashConfetti(document.querySelector('.casebook-case'), null);
@@ -1078,7 +999,7 @@
           setTimeout(function () {
             if (!currentChapter) return;
             var hint = getHint(caseyData, currentChapter, currentTone);
-            setPose(chapterPose(currentChapter, !!hint, prm), { force: true, preload: false });
+            setPose(chapterPose(currentChapter, !!hint), { force: true, preload: false });
           }, 520);
         }
       }, 48000 + Math.random() * 12000);
@@ -1148,8 +1069,8 @@
       cards.forEach(function (card) { card.dataset.caseyTier = newTone; });
       var hint = currentChapter ? getHint(caseyData, currentChapter, newTone) : null;
       var restorePose = currentChapter
-        ? chapterPose(currentChapter, !!hint, prm)
-        : (prm ? 'sleep' : 'idle');
+        ? chapterPose(currentChapter, !!hint)
+        : ('idle');
       var tipKey = 'tone-switch-discover';
       var st = loadState();
       var firstToneSwitch = st.dismissedTips.indexOf(tipKey) === -1;
@@ -1177,7 +1098,7 @@
     });
 
     document.addEventListener('casebook-color-change', function () {
-      setPose(prm ? 'sleep' : (currentChapter === 'demo' ? 'point' : 'idle'), { force: true });
+      setPose(currentChapter === 'demo' ? 'point' : 'idle', { force: true });
     });
 
     function bindDemoFocus() {
@@ -1227,7 +1148,7 @@
       actionContainers.forEach(function (c) { c.hidden = true; });
     } else {
       if (dock) dock.hidden = false;
-      setPose(prm ? 'sleep' : 'idle');
+      setPose('idle');
       var initLine = voiceLineForChapter(caseyData, 'hook', currentTone);
       if (initLine) setBubble(initLine);
     }
@@ -1244,9 +1165,9 @@
         function () { return currentTone; },
         cards,
         function () {
-          if (!currentChapter) return prm ? 'sleep' : 'idle';
+          if (!currentChapter) return 'idle';
           var hint = getHint(caseyData, currentChapter, currentTone);
-          return chapterPose(currentChapter, !!hint, prm);
+          return chapterPose(currentChapter, !!hint);
         }
       );
     });
@@ -1507,7 +1428,6 @@
 
     function hubBasePose() {
       if (getIntensity() === 'off') return 'sleep';
-      if (prm) return 'sleep';
       return 'present';
     }
 
