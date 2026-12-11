@@ -16,13 +16,13 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 
-ROOT = Path(__file__).resolve().parents[2]  # repo root (worktree)
-CASEY = ROOT / "cases" / "src" / "assets" / "casey"
+ROOT = Path(__file__).resolve().parents[1]
+CASEY = ROOT / "src" / "assets" / "casey"
 JUNIOR = CASEY / "junior"
 BRAND_OUT = CASEY / "brand"
-PORTFOLIO_BRAND = ROOT / "brand"
+PORTFOLIO_BRAND = ROOT / "public" / "brand"
 
 
 def ensure_rgba(img: Image.Image) -> Image.Image:
@@ -127,13 +127,18 @@ def write_chrome() -> None:
     # Soft sage circle behind face for PWA / apple-touch
     for size, name in ((192, "icon-192.png"), (512, "icon-512.png"), (180, "apple-touch.png")):
         canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-        draw = ImageDraw.Draw(canvas)
+        circle = Image.new("L", (size, size), 0)
         pad = int(size * 0.04)
-        draw.ellipse([pad, pad, size - pad - 1, size - pad - 1], fill=(124, 168, 151, 255))
+        ImageDraw.Draw(circle).ellipse([pad, pad, size - pad - 1, size - pad - 1], fill=255)
+        canvas.paste((124, 168, 151, 255), (0, 0), circle)
         scaled = face.resize((int(size * 0.86), int(size * 0.86)), Image.Resampling.LANCZOS)
         ox = (size - scaled.width) // 2
         oy = (size - scaled.height) // 2 + int(size * 0.02)
-        canvas.paste(scaled, (ox, oy), scaled)
+        canvas.alpha_composite(scaled, (ox, oy))
+        canvas.putalpha(ImageChops.multiply(canvas.getchannel("A"), circle))
+        if name == "apple-touch.png":
+            # iOS paints transparent icon pixels black.
+            canvas = Image.alpha_composite(Image.new("RGBA", (size, size), (250, 250, 248, 255)), canvas).convert("RGB")
         canvas.save(out / name, "PNG", optimize=True)
         print(f"  chrome/{name}")
 

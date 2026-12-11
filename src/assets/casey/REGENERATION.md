@@ -216,6 +216,7 @@ node tests/static/assert-casey-floor-matte.mjs
 | Checkerboard visible in product | Baked checker or bad alpha | `assert-casey-no-checker.mjs` — regen transparent; re-run transparency |
 | White stage under feet | Studio floor in export | `assert-casey-floor-matte.mjs` + `validate-casey-src.py` — regen with no floor |
 | Install skips pose | Missing `CASEY_SRC` file | Name must be `casey-{tier}-{pose}.png` |
+| Background shows through feet, legs, tail or neck | Matte keyed white fur out through an outline gap | `assert-casey-sealed.mjs` — `fix-casey-transparency.py` seals on install; for existing art run `python3 scripts/fix-casey-transparency.py --seal`, then re-run the brand pack, `casey-images.py webp` and `casey-images.py og-cases` |
 
 Do **not** weaken thresholds to greenwash a bad export.
 
