@@ -1,0 +1,184 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Four Rules of `this` (Without Memorizing)"
+description: "An autosave class passed this.schedule to addEventListener. Inside it, this was the form, the save call threw, and drafts silently stopped saving. You don't need to memorise this: look at the call, and ask four questions in order."
+slug: this-four-rules
+track: javascript
+readMin: 10
+flagship: false
+demoType: code-only
+principle: Binding
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/this-four-rules-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The drafts that never saved</h2>
+  <div class="tone-junior">
+    <p>
+      A release-notes editor saved drafts automatically: 600 milliseconds after you stopped typing, it sent the text to the server. A writer spent an hour on notes, closed the tab, and came back to an empty editor.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Nothing looked wrong while typing. The error tracker had one new entry, thousands of times: <code>TypeError: this.save is not a function</code>. It came from a timer, so no button or form showed an error.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The <code>Autosave</code> class registered <code>form.addEventListener('input', this.schedule)</code>. That passes the function, not the object. When the browser called it, <code>this</code> was the form element, and the form has no <code>save</code> method.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Look at the call, not the definition</h2>
+  <div class="tone-junior">
+    <p>
+      MDN puts it simply: the value of <code>this</code> depends on how a function is called, not how it's defined. The same method gives a different <code>this</code> depending on who calls it and how.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Ask four questions about the call, in order. Was it called with <code>new</code>? Then it's the new object. With <code>call</code>, <code>apply</code> or <code>bind</code>? Then it's what you passed. With a dot, like <code>draft.save()</code>? Then it's the object before the dot. Otherwise it's <code>undefined</code> in modules and classes, which are always strict.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Two exceptions finish the picture. Arrow functions have no <code>this</code> of their own and use the one around them. And when you hand a function to someone else, they choose: MDN notes DOM listeners get the element, and timers call it on the global object, which is why its setTimeout page shows the same <code>TypeError</code>.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Keep the instance, whoever calls it</h2>
+  <div class="tone-junior">
+    <p>
+      The fix was one line: <code>schedule</code> became an arrow function class field, <code>schedule = () =&gt; { … }</code>. An arrow keeps the <code>this</code> from where it was created, which is the instance.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>this.schedule.bind(this)</code> in the constructor works too. The team picked the class field because it can't be forgotten in one place and remembered in another, and because the same method also had to work as a timer callback.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They added a lint rule for unbound methods passed as callbacks, and a test that types into the editor and waits for a save. The bug had survived review because <code>this.schedule</code> reads like it belongs to the instance. It only does when you call it with the dot.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A method passed as a listener, so this is the form and saving throws (broken) vs. an arrow class field that keeps the instance, so drafts save (fixed), plus every way of calling a function and what this becomes</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Run the calls, then type a draft</h2>
+  <div class="tone-junior">
+    <p>Press "Type a draft into both editors", or type yourself, and wait a moment. Only one of them saves.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Then press "Run each call and show this". Every row runs a real call in your browser and reports what <code>this</code> was.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The red rows are where a method lost its instance: a plain call, a DOM listener and a timer. The editor's error is caught and shown here; in production it was an uncaught error in a timer.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Code comparison: an autosave method passed as an event listener versus an arrow class field, with a runner that types into both editors and runs eight kinds of call to show what this becomes"
+           data-required="true"
+           data-demo-type="code-only"
+           data-demo-slug="this-four-rules">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo runs real function calls and two autosave editors to show what this becomes.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:160px;">
+        <pre class="case-demo__code"><code>// Broken: the DOM calls schedule with this = the form
+class Autosave {
+  constructor(form) {
+    this.form = form;
+    form.addEventListener('input', this.schedule);
+  }
+  schedule() {
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() =&gt; this.save(), 600);  // this.save is not a function
+  }
+  save() { /* send the draft */ }
+}
+
+// Fixed: an arrow class field keeps the instance
+class Autosave {
+  constructor(form) {
+    this.form = form;
+    form.addEventListener('input', this.schedule);
+  }
+  schedule = () =&gt; {
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() =&gt; this.save(), 600);
+  };
+  save() { /* send the draft */ }
+}</code></pre>
+        <div data-runner></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      When you pass a method somewhere, to a listener, a timer, a promise or an array method, assume it loses its object. Pass an arrow, <code>() =&gt; draft.save()</code>, or a bound function instead.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Keep a reference to bound listeners if you'll remove them: <code>removeEventListener</code> needs the same function, and <code>this.schedule.bind(this)</code> makes a new one each time. Class fields and an <code>AbortController</code> signal both avoid that trap.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Arrows aren't free everywhere. Arrow class fields are created per instance, not shared on the prototype, and arrows can't be rebound with <code>call</code> or <code>bind</code>. For libraries that call your function with a meaningful <code>this</code>, like some event APIs, use a normal function on purpose.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior"><code>this</code> comes from how a function is called, not where it was written.</div>
+        <div class="tone-mid">Ask in order: new, call/apply/bind, a dot, otherwise undefined. Arrows use the this around them.</div>
+        <div class="tone-staff">A method handed to a listener or timer loses its object. Pass an arrow or a bound function.</div>
+      </li>
+    </ul>
+  </div>
+</section>

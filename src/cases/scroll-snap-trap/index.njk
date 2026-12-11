@@ -1,0 +1,166 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Scroll Snap Without Trapping Users"
+description: "A plan page snapped every section heading to the top with mandatory scroll snap. On phones the Terms ran longer than the screen, and the line with the $49 early-exit fee could never be scrolled into view. Proximity snapping on whole sections keeps the polish and lets people read everything."
+slug: scroll-snap-trap
+track: css-layout
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Scroll snap
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/scroll-snap-trap-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The fee you couldn't scroll to</h2>
+  <div class="tone-junior">
+    <p>
+      A subscription signup showed plan details in a panel with three parts: Overview, Terms and Support. To make it feel polished, each heading snapped neatly to the top of the panel as you scrolled.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A customer disputed a $49 early-exit fee and said it was never shown. The team checked: it was there, in the Terms. But on a phone, any scroll past the Terms heading either sprang back to it or jumped to Support. The fee line sat in between and never came fully into view.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The CSS was two lines: <code>scroll-snap-type: y mandatory</code> on the panel and <code>scroll-snap-align: start</code> on each heading. It looked right on a desktop, where the Terms fit. Nobody had tested a section longer than the screen.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Mandatory means it must stop on a snap point</h2>
+  <div class="tone-junior">
+    <p>
+      Scroll snap makes scrolling come to rest at chosen points. With <code>mandatory</code>, MDN says the scroll container must snap to a snap position whenever it isn't being scrolled. If the only snap points are headings, those are the only places scrolling can stop.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      With <code>proximity</code>, the container may snap, and the browser decides based on how far you scrolled. Near a snap point it settles there; in the middle of long content it leaves you where you stopped.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The CSS Scroll Snap spec warns about exactly this: the browser handles snapped elements larger than the scroll container, but if authors put mandatory snapping on non-adjacent siblings, the content in between can become inaccessible when it's longer than the screen. Headings are non-adjacent snap points.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Snap whole sections, and only nearby</h2>
+  <div class="tone-junior">
+    <p>
+      The panel switched to <code>scroll-snap-type: y proximity</code>. Scrolling still settles neatly near the start of each part, and you can stop anywhere inside the Terms to read them.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The snap points moved from the headings to the sections themselves. Each section now covers its own content, so there are no gaps between snap areas where content can hide.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The team kept <code>mandatory</code> for one place: a carousel of same-sized cards, where every card fits the viewport. Their rule became "mandatory only when every snap area fits the screen at every size; proximity everywhere else".
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Mandatory snapping on headings, so lines in a long section can never stop on screen (broken) vs. proximity snapping on whole sections, so every line can be read (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Try to read the early-exit fee</h2>
+  <div class="tone-junior">
+    <p>Scroll the panel yourself in each mode and try to read line 8, the early-exit fee.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Or press "Try to stop on every line". The demo scrolls to every position, records where the panel comes to rest, and marks lines that were never fully visible.</p>
+  </div>
+  <div class="tone-staff">
+    <p>This is your browser's real scroll snapping, not a simulation. On a phone the Terms wrap onto more lines, so more of them become unreachable.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A plan details panel with mandatory scroll snapping on headings, where lines of a long Terms section can never be scrolled into view (broken), versus proximity snapping on whole sections (fixed), measured in your browser"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="scroll-snap-trap">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo measures which lines of a scroll-snapping panel can be scrolled into view.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Mandatory, on headings
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Proximity, on sections
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Proximity, on sections</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:420px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Test snapping with the longest real content, on the smallest screen, with large text. Content that fits today can grow with translations, user settings or a new paragraph from legal.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Put snap points on elements that together cover all the content, not on headings or dividers. If a fixed header overlaps the top, use <code>scroll-padding-top</code> on the container rather than moving the snap points.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Use <code>scroll-snap-stop: always</code> sparingly: it stops a fast swipe from skipping past an item, which is useful in a carousel and frustrating in a long page. Treat mandatory snapping as a layout guarantee you have to keep at every size.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Mandatory snapping only lets scrolling stop on snap points. Content between them can become unreachable.</div>
+        <div class="tone-mid">Snap whole sections, not headings, and prefer proximity for content of unknown length.</div>
+        <div class="tone-staff">Keep mandatory for snap areas that fit the screen at every size, and test with the longest content.</div>
+      </li>
+    </ul>
+  </div>
+</section>

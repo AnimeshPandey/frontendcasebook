@@ -1,0 +1,166 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Cursor Pagination vs Offset"
+description: "An activity feed loaded more with ?offset=16. New events pushed old ones down, so people saw three events twice, and a deletion pulled them up, so one event was never shown at all. A cursor asks for what comes after the last item you have, which stays correct while the list changes."
+slug: pagination-cursor
+track: networking
+readMin: 10
+flagship: false
+demoType: toggle
+principle: API design
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/pagination-cursor-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Shown twice, and one never shown</h2>
+  <div class="tone-junior">
+    <p>
+      A team workspace had an activity feed: who edited, shared or commented on what, newest first, with a "Load more" button at the bottom. On a busy afternoon, people noticed the same three events appearing twice in a row.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Duplicates looked sloppy. The worse problem was invisible: during an access review, an admin scrolled the feed for changes to a project and one event was simply not there. It existed on the server. The feed had skipped it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The feed asked for pages by position: <code>?offset=8&amp;limit=8</code>, then <code>offset=16</code>. Every new event at the top pushed older ones down a position, so the next page repeated items. Every deleted event pulled them up, so the next page jumped over one.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Position changes, identity doesn't</h2>
+  <div class="tone-junior">
+    <p>
+      Offset pagination means "skip the first N items and give me the next few". That's fine for a list that never changes. In a live feed, the first N items aren't the same N items you already have.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Slack's engineering blog describes the same thing: with frequent writes, the page window becomes unreliable and can skip or repeat results. Cursor pagination asks a different question: "give me the items after this one". The cursor names an item, so new items above it don't move it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Markus Winand's "no offset" article adds the database side: with an offset, the database still has to read and sort the skipped rows before throwing them away, so deep pages get slower. A cursor, or keyset, query can use an index to start right after the last row.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Ask for what comes after the last item</h2>
+  <div class="tone-junior">
+    <p>
+      The feed's API changed to <code>GET /events?after=evt_53&amp;limit=8</code>. Each response includes the cursor for the next page, and "Load more" sends it back.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      New events no longer leak into older pages. The client shows a "3 new events" pill at the top instead, fetched with the cursor in the other direction. Deleted events just stop appearing; they can't shift anything.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The cursor is opaque to the client: an encoded sort key plus the id as a tie-breaker, since two events can share a timestamp. The client never builds or parses it. Stripe's API works the same way, with <code>starting_after</code> and <code>ending_before</code> taking an object id.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">"Load more" with an offset, which repeats events after new ones arrive and skips one after a deletion (broken) vs. "Load more" with a cursor after the last event, which stays correct while the list changes (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Read the feed while it changes</h2>
+  <div class="tone-junior">
+    <p>Press "Read the feed while it changes" in each mode. It loads a page, 3 new events arrive, it loads more, someone deletes an event you've seen, and it loads more again.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Watch the request line above the feed. Repeated events are marked "shown again", and events that were skipped are listed in red at the end.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The server is simulated in this page, but the arithmetic is exactly what an offset query does. You can also use the buttons one at a time, in any order.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="An activity feed that loads more with an offset and repeats or skips events while the list changes (broken) versus one that loads the items after a cursor (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="pagination-cursor">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo pages through a simulated activity feed that changes between requests, with offset and with cursor pagination.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Offset pages
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Cursor pages
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Cursor pages</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:460px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Use offsets when the list is fixed for the session or when people need to jump to page 7. Use cursors for feeds, logs, chat and anything that changes while people read it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Data libraries handle the plumbing. TanStack Query's infinite queries take a <code>getNextPageParam</code> function, which returns the cursor from the last page, or <code>undefined</code> when there's nothing more. Still dedupe by id when merging pages, in case the server's ordering isn't strict.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A cursor needs a stable, unique sort order, so sort by timestamp and then id. Decide what a cursor means after its item is deleted (keyset cursors keep working, because they compare values rather than look the row up), and give cursors an expiry if they encode filters that can change.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">An offset counts positions, and positions move when the list changes.</div>
+        <div class="tone-mid">Ask for the items after the last one you have. New and deleted items can't shift a cursor.</div>
+        <div class="tone-staff">Sort by a stable, unique key, keep cursors opaque, and dedupe by id when merging pages.</div>
+      </li>
+    </ul>
+  </div>
+</section>
