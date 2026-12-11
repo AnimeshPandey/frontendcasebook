@@ -222,56 +222,77 @@ def write_lottie_idle() -> None:
         print(f"  {out.relative_to(ROOT)}")
 
 
-def write_case_og_images(slugs: list[str] | None = None) -> None:
-    """Per-case OG PNGs at portfolio brand/cases/{slug}-og.png."""
-    brand_cases = ROOT.parent / "brand" / "cases"
-    brand_cases.mkdir(parents=True, exist_ok=True)
-    cases_dir = ROOT / "src" / "cases"
-    if slugs is None:
-        slugs = [p.name for p in cases_dir.iterdir() if p.is_dir() and (p / "index.njk").is_file()]
+TRACK_LABEL_OVERRIDES = {"css": "CSS", "ux": "UX", "ai": "AI", "dom": "DOM", "cwv": "CWV", "javascript": "JavaScript"}
+OG = {"bg": "#FAF8F4", "ink": "#1C1714", "ink2": "#5C4F47", "accent": "#994828", "sage": "#D3E8DF"}
 
+
+def _font(path: str, size: int, index: int = 0) -> ImageFont.FreeTypeFont:
     try:
-        title_font = ImageFont.truetype("/System/Library/Fonts/Supplemental/Arial Bold.ttf", 36)
-        sub_font = ImageFont.truetype("/System/Library/Fonts/Supplemental/Arial.ttf", 20)
+        return ImageFont.truetype(path, size, index=index)
     except OSError:
-        title_font = ImageFont.load_default()
-        sub_font = title_font
+        return ImageFont.load_default(size)
 
-    for slug in slugs:
-        njk = cases_dir / slug / "index.njk"
-        if not njk.is_file():
-            continue
-        text = njk.read_text(encoding="utf-8")
-        title_m = re.search(r'^title:\s*["\']?(.+?)["\']?\s*$', text, re.M)
-        title = title_m.group(1) if title_m else slug.replace("-", " ")
 
-        w, h = 1200, 630
-        bg = Image.new("RGB", (w, h), "#0c1210")
-        draw = ImageDraw.Draw(bg)
-        for y in range(h):
-            t = y / h
-            draw.line([(0, y), (w, y)], fill=(int(12 + t * 8), int(18 + t * 28), int(16 + t * 20)))
+def _wrap(draw: ImageDraw.ImageDraw, text: str, font, width: int) -> list[str]:
+    lines, line = [], ""
+    for word in text.split():
+        trial = f"{line} {word}".strip()
+        if draw.textlength(trial, font=font) <= width or not line:
+            line = trial
+        else:
+            lines.append(line)
+            line = word
+    return lines + [line]
 
-        mascot = CASEY / "junior" / "present.png"
-        if not mascot.is_file():
-            mascot = CASEY / "junior" / "idle.png"
-        if mascot.is_file():
-            m = ensure_rgba(Image.open(mascot))
-            th = 280
-            m = m.resize((int(m.width * th / m.height), th), Image.Resampling.LANCZOS)
-            bg_rgba = bg.convert("RGBA")
-            bg_rgba.paste(m, (48, (h - th) // 2), m)
-            bg = bg_rgba.convert("RGB")
 
-        draw = ImageDraw.Draw(bg)
-        draw.text((400, 220), "The Frontend Casebook", fill="#9BB5A8", font=sub_font)
-        # wrap long titles
-        draw.text((400, 260), title[:60], fill="#FAFAF8", font=title_font)
-        draw.rectangle([(400, 340), (1100, 344)], fill="#5E8F72")
+def write_case_og_images(slugs: list[str] | None = None) -> None:
+    """1200x630 share cards at public/brand/cases/{slug}-og.png, in the site's light theme."""
+    out_dir = ROOT / "public" / "brand" / "cases"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    manifest = json.loads((ROOT / "src/_data/manifest.json").read_text(encoding="utf-8"))
+    cases = [c for c in manifest["cases"] if c["status"] in ("live", "authored")]
+    if slugs:
+        cases = [c for c in cases if c["slug"] in slugs]
 
-        out = brand_cases / f"{slug}-og.png"
-        bg.save(out, "PNG", optimize=True)
-        print(f"  {out.relative_to(ROOT.parent)}")
+    serif = "/System/Library/Fonts/Supplemental/Georgia Bold.ttf"
+    sans = "/System/Library/Fonts/Avenir Next.ttc"
+    kicker_font = _font(sans, 26, index=2)
+    meta_font = _font(sans, 26, index=5)
+    mascot = ensure_rgba(Image.open(CASEY / "junior" / "present.png"))
+    mascot = mascot.resize((440, 440), Image.Resampling.LANCZOS)
+
+    for case in cases:
+        w, h, left, text_w = 1200, 630, 80, 580
+        img = Image.new("RGB", (w, h), OG["bg"])
+        draw = ImageDraw.Draw(img)
+        draw.ellipse([(700, 95), (1160, 555)], fill=OG["sage"])
+        img.paste(mascot, (710, 150), mascot)
+
+        size = 68
+        while True:
+            title_font = _font(serif, size)
+            lines = _wrap(draw, case["title"], title_font, text_w)
+            if len(lines) <= 3 or size <= 44:
+                break
+            size -= 4
+        line_h = int(size * 1.18)
+        block_h = 26 + 34 + line_h * len(lines) + 24 + 26
+        y = (h - block_h) // 2 - 10
+
+        draw.rectangle([(left, y - 26), (left + 56, y - 20)], fill=OG["accent"])
+        draw.text((left, y), "The Frontend Casebook", fill=OG["accent"], font=kicker_font)
+        y += 26 + 34
+        for line in lines:
+            draw.text((left, y), line, fill=OG["ink"], font=title_font)
+            y += line_h
+        track = " ".join(TRACK_LABEL_OVERRIDES.get(p, p.capitalize()) for p in case["track"].split("-"))
+        meta = f"{track} · Pro case" if case.get("tier") == "pro" else f"{track} case"
+        draw.text((left, y + 24), meta, fill=OG["ink2"], font=meta_font)
+        draw.text((left, h - 70), "frontendcasebook.com", fill=OG["ink2"], font=meta_font)
+
+        out = out_dir / f"{case['slug']}-og.png"
+        img.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG).save(out, "PNG", optimize=True)
+        print(f"  {out.relative_to(ROOT)}")
 
 
 def main() -> None:
@@ -295,13 +316,7 @@ def main() -> None:
         write_lottie_idle()
     if cmd in ("all", "og-cases"):
         print("Per-case OG images…")
-        mvp_path = ROOT / "src" / "_data" / "mvp-references.json"
-        slugs = None
-        if mvp_path.is_file():
-            import json
-
-            slugs = list(json.loads(mvp_path.read_text(encoding="utf-8")).keys())
-        write_case_og_images(slugs)
+        write_case_og_images([a for a in sys.argv[2:] if not a.startswith("--")] or None)
 
 
 if __name__ == "__main__":
