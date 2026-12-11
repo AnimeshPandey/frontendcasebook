@@ -1,0 +1,166 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Peak-End Rule in Loading UX"
+description: "A report generator raced its progress bar to 99% and then sat there for four seconds, before swapping in the result without a word. People called it slow and broken. Same wait, rebuilt around the peak-end rule: no stalls at the worst moment, and a clear finish people remember."
+slug: peak-end-loading-states
+track: psychology-perception
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Peak-end rule
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/peak-end-loading-states-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Stuck at 99%</h2>
+  <div class="tone-junior">
+    <p>
+      A finance tool built quarterly reports on demand. Its progress bar shot to 99% in about a second, then stopped there for four more. When the report finally appeared, it replaced the loading panel in one jump, with no message.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Support tickets said the reports were "very slow" and "sometimes freeze". The whole thing took under six seconds. Some people refreshed at 99% and started again, which made it take twelve.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The backend team made the slow join 15% faster and nobody noticed. What people remembered wasn't the average speed. It was the worst moment, staring at a bar that wouldn't move, and an ending that felt like nothing.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>People remember the peak and the end</h2>
+  <div class="tone-junior">
+    <p>
+      The peak-end rule says we judge an experience mostly by how it felt at its most intense moment and at its end, not by the total or the average. Laws of UX puts it in one line: people judge an experience largely on its peak and its end.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      NN/g describes the study behind it, by Daniel Kahneman and Barbara Fredrickson. People held a hand in cold water for 60 seconds, and in another round for 60 seconds plus 30 more in slightly warmer water. Asked to repeat one, 80% chose the longer round, because it ended better.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      For a wait, the peak is usually a stall: progress that stops with no explanation. The end is the hand-off to the result. You can't always shorten the wait, but you can choose what its worst moment and its last moment look like.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Remove the stall, design the finish</h2>
+  <div class="tone-junior">
+    <p>
+      The fake bar went. In its place, a list of the real steps: fetching data, joining rows, drawing charts. Each one ticks off when it's done, and the bar moves with them instead of racing ahead.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The slow step got its own detail: "410,000 of 1,200,000 rows. This is the longest step, about 4 seconds." Nothing on screen sits still for more than a moment, and the one long part is explained before people wonder.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The ending became a moment: "Report ready. 3 things changed since last quarter", then the report, with focus moved to its heading so keyboard and screen reader users land there. The total time didn't change. The tickets stopped.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A bar that races to 99% and stalls, then swaps in the result without a word (broken) vs. real steps with live detail on the slow one, and a clear "Report ready" finish with a summary (fixed), for the same total wait</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Same wait, two memories</h2>
+  <div class="tone-junior">
+    <p>Generate the report in each mode, then say how the wait felt. Both take the same 5.6 seconds.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Watch the "Longest time with nothing moving". That's the peak of the broken version: over four seconds at 99%.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The stall metric records the longest gap between visible changes to the loading panel. Your ratings are kept only in this page, so you can compare them side by side.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A report that loads behind a progress bar stuck at 99 percent and then swaps in the result (broken) versus step-by-step progress with a clear finish (fixed), both taking the same time, with a rating of how each wait felt"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="peak-end-loading-states">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo runs the same report wait with a stalled progress bar and with step-by-step progress, and asks how each felt.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Stalled bar
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Step by step
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Step by step</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:420px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Show real stages instead of a guessed percentage when you can. Say why a step is slow while it's happening. NN/g's article on progress indicators recommends text that explains why the user is waiting, such as "Loading comments…".
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      If the server can report progress, stream it, for example with server-sent events. If it can't, move the bar with elapsed time against a realistic estimate, and slow it down as it approaches the end rather than parking it at 99%.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Design the last second on purpose: a confirmation, what's new, and focus placed on the result. The same applies to errors: if a long job fails, end with what was kept and one clear next step, because that ending is the part people will remember.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">People remember the worst moment and the end of a wait, not its length.</div>
+        <div class="tone-mid">Replace stalls with real steps and say why the slow one is slow.</div>
+        <div class="tone-staff">Design the finish: confirm, summarise, and put focus on the result.</div>
+      </li>
+    </ul>
+  </div>
+</section>

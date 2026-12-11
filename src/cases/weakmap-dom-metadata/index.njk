@@ -1,0 +1,178 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "WeakMap for DOM Metadata (Safely)"
+description: "A data grid kept each row's tooltip in a Map keyed by the row element. Every re-render added rows and never removed entries, so removed rows stayed in memory until the tab crashed. A WeakMap holds its keys weakly: when a row leaves the page, its metadata can go with it."
+slug: weakmap-dom-metadata
+track: javascript
+readMin: 10
+flagship: false
+demoType: code-only
+principle: Memory
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/weakmap-dom-metadata-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The grid that never let go</h2>
+  <div class="tone-junior">
+    <p>
+      An operations dashboard showed a live data grid that re-rendered its rows every few seconds. Each row had a tooltip, and the tooltip objects were stored in a <code>Map</code> keyed by the row's element. After an afternoon open on a wall screen, the tab used over a gigabyte of memory and then crashed.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A heap snapshot showed thousands of detached <code>&lt;tr&gt;</code> elements: rows that were no longer in the page but still in memory. Every one of them was a key in the tooltip <code>Map</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Nobody had written a leak on purpose. The code set an entry when a row was created and never deleted it when the row was removed, because removal happened inside the grid library, out of sight of the tooltip code.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Strong keys and weak keys</h2>
+  <div class="tone-junior">
+    <p>
+      A <code>Map</code> holds its keys strongly. While the map exists, every element used as a key stays in memory, along with the value stored for it, even after the element is removed from the page.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A <code>WeakMap</code> doesn't. MDN describes it as a map that does not create strong references to its keys: an element's presence as a key doesn't stop it from being garbage collected, and once it is, its value can be collected too, as long as nothing else refers to it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The trade-off is that a <code>WeakMap</code> can't be listed. There's no <code>size</code> and no iteration, because the answer would depend on when garbage collection ran. If you need to walk every entry, you need a <code>Map</code> and explicit cleanup.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>One word changed</h2>
+  <div class="tone-junior">
+    <p>
+      The fix was <code>new WeakMap()</code> instead of <code>new Map()</code>. The tooltip code only ever looked up a tooltip for an element it already had, on hover, so it never needed to list them.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      After the change, memory rose and fell with garbage collection instead of climbing. A heap snapshot taken an hour later showed detached rows only briefly, between a re-render and the next collection.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The team also looked for other places that held elements: event listeners on <code>window</code> that closed over a row, arrays of "selected" elements, observers never disconnected. A <code>WeakMap</code> only helps if it's the last thing holding the element.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Row metadata in a Map keyed by element, which keeps every removed row and its data alive (broken) vs. a WeakMap, which lets removed rows and their metadata be collected (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Re-render, then count what's still held</h2>
+  <div class="tone-junior">
+    <p>Press "Re-render both lists 10 times". Each list has 400 rows, and every row gets a metadata object with a small buffer attached.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The Map side counts exactly what it still holds, including rows that are no longer in the page. The WeakMap side can't be counted, which is the point.</p>
+  </div>
+  <div class="tone-staff">
+    <p>"Removed rows collected" comes from a <code>FinalizationRegistry</code>. The engine decides when that runs, so the WeakMap number may lag or stay at 0 for a while. The Map number can't move at all.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Code comparison: element metadata stored in a Map versus a WeakMap, with a runner that re-renders two lists and counts what each map still holds"
+           data-required="true"
+           data-demo-type="code-only"
+           data-demo-slug="weakmap-dom-metadata">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo re-renders two lists whose row metadata lives in a Map and a WeakMap, and counts what each one keeps.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:160px;">
+        <pre class="case-demo__code"><code>// Broken: the Map keeps every row it has ever seen
+const tooltips = new Map();
+
+function renderRows(rows) {
+  grid.replaceChildren(...rows.map((row) =&gt; {
+    const el = document.createElement('tr');
+    tooltips.set(el, createTooltip(el, row));   // never deleted
+    return el;
+  }));
+}
+// 10 re-renders of 400 rows: 4,000 entries, 3,600 of them for removed rows
+
+// Fixed: removed rows, and their tooltips, can be garbage collected
+const tooltips = new WeakMap();
+
+grid.addEventListener('pointerover', (e) =&gt; {
+  const row = e.target.closest('tr');
+  if (row) tooltips.get(row)?.show();
+});</code></pre>
+        <div data-runner></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Use a <code>WeakMap</code> when you attach data to an element you don't own the lifetime of: tooltips, drag state, measurements, third-party widget instances. Use a <code>Map</code> when you need to list or count entries, and delete them when elements are removed.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      To find leaks like this, take a heap snapshot in Chrome DevTools and look for detached DOM nodes, then follow the retainers to see what's holding them. Compare two snapshots taken a few re-renders apart: anything that grows on every render is a suspect.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Don't build features on <code>FinalizationRegistry</code> or <code>WeakRef</code> timing. MDN advises avoiding <code>FinalizationRegistry</code> where possible, because when and whether collection happens is up to the engine. In a framework, prefer component state or refs, which are released with the component.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A Map keyed by elements keeps removed elements alive. A WeakMap doesn't.</div>
+        <div class="tone-mid">Use a WeakMap for per-element data you only look up, and a Map only when you'll delete entries yourself.</div>
+        <div class="tone-staff">A WeakMap can't be listed, and collection timing is the engine's call, so never build behaviour on it.</div>
+      </li>
+    </ul>
+  </div>
+</section>
