@@ -1,0 +1,142 @@
+{
+  "slug": "xss-innerhtml-trap",
+  "hints": [
+    {
+      "chapter": "hook",
+      "junior": "One innerHTML line turned a display name into code every visitor ran.",
+      "mid": "Inserted script tags don't run. onerror attributes do. Quick tests pick the wrong one.",
+      "staff": "Audit sinks, not inputs. There are fewer of them."
+    },
+    {
+      "chapter": "concept",
+      "junior": "Showing text? textContent. Every time.",
+      "mid": "Rich text gets an allowlist sanitizer right before insertion, never hand-written replaces.",
+      "staff": "Trusted Types make innerHTML throw on plain strings, and they've been Baseline since February 2026."
+    },
+    {
+      "chapter": "story-1",
+      "junior": "The first agent to open the ticket ran the customer's code as staff.",
+      "mid": "The API returned the name correctly. The sink was the bug.",
+      "staff": "HttpOnly hid the cookie. The script used the session anyway, through the dashboard's own API."
+    },
+    {
+      "chapter": "demo",
+      "junior": "Render the image name, then the plain name, and compare the two boxes.",
+      "mid": "Try the script tag: it doesn't run, which is why quick tests miss this.",
+      "staff": "Each box is a sandboxed iframe, so the payload can't reach this page."
+    },
+    {
+      "chapter": "fe-depth",
+      "junior": "JSX braces escape for you. dangerouslySetInnerHTML is named to make you stop.",
+      "mid": "Check the URL scheme before user input goes into href or location.",
+      "staff": "CSP nonces, Trusted Types and a sanitizer each catch what the others miss."
+    }
+  ],
+  "anecdotes": [],
+  "voice": {
+    "enabled": true,
+    "sections": [
+      {
+        "chapter": "hook",
+        "junior": "This case is about one line of code that let a stranger's display name run as code for every visitor. The line set inner HTML instead of plain text.",
+        "mid": "Inner HTML treats its string as markup. A script tag inserted that way never runs, which looks safe, but an image's error handler does run.",
+        "staff": "The bug class is a string flowing into an HTML sink. Audit the sinks rather than the inputs, because there are far fewer of them."
+      },
+      {
+        "chapter": "concept",
+        "junior": "If you're showing text, set text content. The browser then shows the characters exactly as typed, instead of building elements from them.",
+        "mid": "When you truly need the user's HTML, sanitize it with an allowlist library just before inserting it. Don't write your own filter.",
+        "staff": "Trusted types make the browser reject plain strings at HTML sinks, so every insertion goes through a policy you can review. Roll it out in report only mode first."
+      },
+      {
+        "chapter": "demo",
+        "junior": "Pick a display name and press render. The left box uses inner HTML and the right box uses text content.",
+        "mid": "Try the script tag as well. It doesn't run through inner HTML, which is exactly why quick tests miss this bug.",
+        "staff": "Each box is a sandboxed frame with no access to this page. Code that runs inside reports back with a message, which is how the result line knows."
+      },
+      {
+        "chapter": "takeaway",
+        "junior": "Show anything a user typed with text content. Inner HTML turns their text into code on your page.",
+        "mid": "Sanitize real rich text with an allowlist library, and check link schemes before putting user input into a link.",
+        "staff": "Enforce trusted types, add a strict content security policy, and remember that an injected script can still act as the user even when it can't read the cookie."
+      }
+    ]
+  },
+  "actions": [
+    {
+      "chapter": "demo",
+      "junior": [
+        {
+          "label": "Jump to Render",
+          "target": "[data-render]"
+        }
+      ],
+      "mid": [
+        {
+          "label": "Go to the runner",
+          "target": "[data-render]"
+        }
+      ],
+      "staff": [
+        {
+          "label": "Runner",
+          "target": "[data-render]"
+        }
+      ]
+    },
+    {
+      "chapter": "hook",
+      "junior": [
+        {
+          "label": "Jump to demo",
+          "target": "[data-chapter=demo]"
+        }
+      ],
+      "mid": [
+        {
+          "label": "Skip to demo",
+          "target": "[data-chapter=demo]"
+        }
+      ],
+      "staff": [
+        {
+          "label": "Demo chapter",
+          "target": "[data-chapter=demo]"
+        }
+      ]
+    },
+    {
+      "chapter": "takeaway",
+      "junior": [
+        {
+          "label": "Back to all cases",
+          "href": "/"
+        },
+        {
+          "label": "Reading library",
+          "href": "/library/"
+        }
+      ],
+      "mid": [
+        {
+          "label": "Hub",
+          "href": "/"
+        },
+        {
+          "label": "Library",
+          "href": "/library/"
+        }
+      ],
+      "staff": [
+        {
+          "label": "Case hub",
+          "href": "/"
+        },
+        {
+          "label": "War stories",
+          "href": "/library/"
+        }
+      ]
+    }
+  ]
+}
