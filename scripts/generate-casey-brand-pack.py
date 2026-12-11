@@ -30,21 +30,23 @@ def ensure_rgba(img: Image.Image) -> Image.Image:
 
 
 def face_crop(pose: str, size: int = 128) -> Image.Image:
-    src = JUNIOR / f"{pose}.png"
-    img = ensure_rgba(Image.open(src))
+    img = ensure_rgba(Image.open(JUNIOR / f"{pose}.png"))
     w, h = img.size
-    # Casey faces sit in the upper-central region of the framed pose
-    left = int(w * 0.18)
-    top = int(h * 0.02)
-    right = int(w * 0.82)
-    bottom = int(h * 0.62)
-    crop = img.crop((left, top, right, bottom))
-    # Pad to square
-    cw, ch = crop.size
-    side = max(cw, ch)
-    canvas = Image.new("RGBA", (side, side), (0, 0, 0, 0))
-    canvas.paste(crop, ((side - cw) // 2, (side - ch) // 2), crop)
-    return canvas.resize((size, size), Image.Resampling.LANCZOS)
+    px = img.load()
+    iris = [(x, y) for y in range(h) for x in range(w) if px[x, y][3] > 200 and px[x, y][2] > 150 and px[x, y][2] - px[x, y][0] > 70]
+    if iris:
+        xs, ys, k = sorted(p[0] for p in iris), sorted(p[1] for p in iris), len(iris) // 50
+        xs, ys = xs[k:len(xs) - k], ys[k:len(ys) - k]
+        side = int((xs[-1] - xs[0]) * 2.3)
+        cx, cy = (xs[0] + xs[-1]) // 2, (ys[0] + ys[-1]) // 2
+        box = (cx - side // 2, cy - int(side * 0.58), cx + side - side // 2, cy + int(side * 0.42))
+    else:
+        # Eyes closed: use the whole figure.
+        x0, y0, x1, y1 = img.getbbox()
+        side = max(x1 - x0, y1 - y0)
+        cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
+        box = (cx - side // 2, cy - side // 2, cx + side - side // 2, cy + side - side // 2)
+    return img.crop(box).resize((size, size), Image.Resampling.LANCZOS)
 
 
 def write_reactions() -> None:
