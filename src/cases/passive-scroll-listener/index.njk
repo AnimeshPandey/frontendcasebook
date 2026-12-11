@@ -1,0 +1,169 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "passive: true and Scroll Jank"
+description: "A touchstart or wheel listener on a scrolling element makes the browser wait for it before scrolling, in case it calls preventDefault. A slow handler means every swipe starts late. Mark listeners passive, use touch-action when you need to block a gesture, and keep the handler cheap."
+slug: passive-scroll-listener
+track: browser-dom
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Listeners
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/passive-scroll-listener-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Every swipe started late</h2>
+  <div class="tone-junior">
+    <p>
+      A news site's story feed felt sticky on phones. You swiped, nothing moved for a moment, then the list caught up. Once it was moving it scrolled fine. It only stuck at the start of each swipe.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The team's own tracking code had added <code>touchstart</code> and <code>wheel</code> listeners to the scrolling feed to record which stories were on screen when a scroll began. The handler measured every card, which took about 200 ms on a slow phone. The listener wasn't marked passive, so the browser waited for it before starting every scroll.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Nobody felt it on a laptop, where the same handler took a few milliseconds. Lighthouse had been reporting non-passive listeners on the page for months, in a list nobody read. The fix was one option in one call, but the handler's cost was a second problem the option doesn't solve.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>The browser waits in case you cancel</h2>
+  <div class="tone-junior">
+    <p>
+      A listener for <code>touchstart</code>, <code>touchmove</code> or <code>wheel</code> can call <code>preventDefault()</code> to stop the page from scrolling. So before scrolling, the browser has to run your listener and see whether it cancels. If your listener takes 200 ms, the scroll starts 200 ms late, even if it never cancels anything.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>addEventListener('touchstart', fn, { passive: true })</code> is a promise that you won't call <code>preventDefault()</code>. The browser can start scrolling straight away and run your listener alongside. If a passive listener calls <code>preventDefault()</code> anyway, it has no effect and the browser may log a warning.
+    </p>
+    <p>
+      The DOM spec makes <code>passive</code> default to <code>true</code> for <code>wheel</code>, <code>mousewheel</code>, <code>touchstart</code> and <code>touchmove</code> listeners on <code>window</code>, <code>document</code>, <code>&lt;html&gt;</code> and <code>&lt;body&gt;</code>. On any other element, such as a scrolling panel, a carousel or a chat log, the default is still <code>false</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The <code>scroll</code> event can't be cancelled, so <code>passive</code> makes no difference to scroll listeners. Chrome moved touch listeners on the root targets to passive by default in Chrome 56, and wheel listeners in Chrome 73. What's left is listeners on inner scrollers, and code that passes <code>{ passive: false }</code> explicitly.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Scroll depth tracking that slowed the scroll</h2>
+  <div class="tone-junior">
+    <p>
+      The homepage feed was its own scrolling panel next to a sticky sidebar. To learn how far people read, the team added listeners to that panel that recorded the visible stories each time someone started scrolling. User feedback started calling mobile scrolling "heavy". There were no errors anywhere.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the Performance panel with CPU throttling, each swipe started with a long task from the tracking handler: <code>getBoundingClientRect()</code> on every card, then a JSON payload built on the spot. Adding <code>{ passive: true }</code> removed the delay at the start of each swipe in one line.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The long task was still there, now blocking taps and the next frame instead of the scroll. So they replaced the measuring with an <code>IntersectionObserver</code>, which reports which cards are visible without measuring them in an input handler, and sent the report when the page was hidden. The scroll listener shrank to recording a timestamp.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A non-passive touch and wheel listener with a slow handler, so each scroll waits for it to finish (broken) vs. the same listener marked passive, so the browser scrolls straight away (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Feel the start of the scroll</h2>
+  <div class="tone-junior">
+    <p>Scroll the feed with a mouse wheel, trackpad or finger. Every time you start a new scroll, its listener runs 200 ms of work. Try both modes and pay attention to how quickly the list starts moving.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The counters show how many times the browser had to wait for the listener before scrolling. In the passive mode that number stays at zero.</p>
+  </div>
+  <div class="tone-staff">
+    <p>A wait is counted when the listener isn't passive and the event is cancelable, which is when the browser has to hold the scroll. The 200 ms handler runs in both modes. Passive only takes it off the scroll's critical path.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A scrolling feed with a slow touch and wheel listener that is not passive, so each scroll waits for it (broken) versus the same listener marked passive, so scrolling starts at once (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="passive-scroll-listener">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo attaches a slow touch and wheel listener to a scrolling feed, with and without passive: true, and counts how often the scroll had to wait.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            passive: false
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            passive: true
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: passive: true</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:420px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Passive by default, touch-action when you must block</h2>
+  <div class="tone-junior">
+    <p>
+      Pass <code>{ passive: true }</code> to every <code>touchstart</code>, <code>touchmove</code> and <code>wheel</code> listener that doesn't call <code>preventDefault()</code>. Don't rely on the default: it's only passive on the page's root targets.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      If you need to stop a gesture, tell the browser with CSS first. <code>touch-action: pan-y</code> on a sideways carousel lets the browser handle vertical scrolling and leaves horizontal swipes to your code, and <code>touch-action: none</code> suits a drawing canvas. MDN recommends setting <code>touch-action</code> even when you call <code>preventDefault()</code>, because the browser reads it before any listener runs. Zooming a map with the wheel genuinely needs a non-passive listener: keep it on the map element only, and keep it short.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Passive fixes the waiting, not the cost. A 200 ms handler still blocks the main thread, delaying the next frame and any tap in that window. Keep input handlers to a timestamp or a flag, and do the work elsewhere: an <code>IntersectionObserver</code> for visibility, or <code>requestAnimationFrame</code> to batch reads. Lighthouse's passive-listener audit flags touch and wheel listeners that never call <code>preventDefault()</code>, but only from the page's own host, so a slow third-party listener won't show up there.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">The browser waits for a touch or wheel listener before scrolling, in case it cancels. Mark it passive and the scroll starts straight away.</div>
+        <div class="tone-mid">Passive is only the default on window, document, html and body. Set it yourself on inner scrollers, and use touch-action when you need to block a gesture.</div>
+        <div class="tone-staff">Passive removes the wait but not the work. Keep input handlers tiny and move measuring to IntersectionObserver or requestAnimationFrame.</div>
+      </li>
+    </ul>
+  </div>
+</section>

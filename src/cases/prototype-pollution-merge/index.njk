@@ -1,0 +1,189 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Prototype Pollution in deep merge"
+description: "A recursive merge that follows whatever key it's given walks from __proto__ or constructor.prototype straight into Object.prototype, and every object in the page inherits the attacker's values. Merge own keys only, skip the dangerous ones, and don't deep-merge untrusted JSON at all when picking fields will do."
+slug: prototype-pollution-merge
+track: security
+readMin: 10
+flagship: false
+demoType: code-only
+principle: Objects
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/prototype-pollution-merge-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>A shared link that changed every object</h2>
+  <div class="tone-junior">
+    <p>
+      A dashboard let people share a view: the filters and columns were saved as JSON in the link. Opening the link merged that JSON into the default view settings. A security researcher sent a link that, once opened, made comments on the page render raw HTML.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The link's JSON was <code>{"__proto__": {"allowRawHtml": true}}</code>. The app's <code>deepMerge</code> walked into the key <code>__proto__</code>, which on a normal object leads to <code>Object.prototype</code>, and set <code>allowRawHtml</code> there. Every object in the page now inherited it, including the comment renderer's options, which had never set it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Nothing in the merge looked unsafe. It was the textbook recursive merge from a utilities file, written years earlier for trusted config. The danger came from reusing it on a link anyone could craft, and from a renderer that read a flag it never set itself.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Every object shares one prototype</h2>
+  <div class="tone-junior">
+    <p>
+      When you read a property an object doesn't have, JavaScript looks in its prototype, and for plain objects that's <code>Object.prototype</code>. Add a property there and every plain object in the page seems to have it. That's prototype pollution: an attacker gets your code to write to a shared prototype.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>JSON.parse('{"__proto__": {...}}')</code> creates an ordinary property named <code>__proto__</code>. It's harmless until a merge copies it: <code>target["__proto__"]</code> on a normal object returns <code>Object.prototype</code>, and the merge happily recurses into it. <code>{"constructor": {"prototype": {...}}}</code> reaches the same place, because <code>target.constructor</code> is <code>Object</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      This isn't hypothetical in libraries. lodash before 4.17.12 could be polluted through <code>defaultsDeep</code> with the <code>constructor.prototype</code> path (CVE-2019-10744), and jQuery before 3.4.0 through <code>jQuery.extend(true, {}, ...)</code> with an enumerable <code>__proto__</code> (CVE-2019-11358). The second half of an attack is a "gadget": code that reads a property it didn't set, like a renderer option or a <code>fetch()</code> init field.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Blocking __proto__ wasn't enough</h2>
+  <div class="tone-junior">
+    <p>
+      The first patch added one line to the merge: skip the key <code>__proto__</code>. The researcher replied the same day with <code>{"constructor": {"prototype": {"allowRawHtml": true}}}</code>, which worked just as well.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The second patch fixed the merge properly: loop over <code>Object.keys()</code> so only the source's own keys are copied, skip <code>__proto__</code>, <code>constructor</code> and <code>prototype</code>, and only recurse into a key the target owns itself. The renderer's options got a null prototype, so a polluted <code>Object.prototype</code> could no longer change them.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The real fix removed the merge from that path. The shared view only ever needed four fields, so the link handler now reads those four, checks their types and ignores everything else. Untrusted JSON never touches a generic merge again, and a lint rule flags new calls to the merge helper with data from the URL or storage.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A recursive merge that follows __proto__ and constructor.prototype into Object.prototype, so every object inherits the payload (broken) vs. a merge over own keys that skips dangerous keys, or no merge at all for untrusted input (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Run three merges on the same payload</h2>
+  <div class="tone-junior">
+    <p>Pick a payload and press "Merge". Each merge runs in its own sandboxed frame, so this page stays clean. The table shows whether a brand-new object came out with <code>isAdmin</code> set.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Try the <code>constructor.prototype</code> payload on the middle row, the merge that only blocks <code>__proto__</code>.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Each frame is a separate realm with its own <code>Object.prototype</code>. The frame parses your JSON, merges it into <code>{ theme: "light" }</code>, then lists the keys that appeared on <code>Object.prototype</code>. You can edit the JSON.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Code comparison: a naive recursive merge, one that blocks only __proto__, and a safe merge over own keys, with a runner that applies JSON payloads in sandboxed frames and reports whether Object.prototype was polluted"
+           data-required="true"
+           data-demo-type="code-only"
+           data-demo-slug="prototype-pollution-merge">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo runs three merge functions on JSON payloads in sandboxed frames and reports whether Object.prototype was polluted.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:160px;">
+        <pre class="case-demo__code"><code>// Broken: follows any key, including "__proto__" and "constructor"
+function merge(target, source) {
+  for (const key in source) {
+    const value = source[key];
+    if (value &amp;&amp; typeof value === 'object') {
+      if (!(key in target)) target[key] = {};
+      merge(target[key], value);    // target["__proto__"] is Object.prototype
+    } else {
+      target[key] = value;
+    }
+  }
+  return target;
+}
+
+// Fixed: own keys only, dangerous keys skipped, recurse only into own objects
+const BLOCKED = new Set(['__proto__', 'constructor', 'prototype']);
+const isObj = (v) =&gt; v !== null &amp;&amp; typeof v === 'object' &amp;&amp; !Array.isArray(v);
+function safeMerge(target, source) {
+  for (const key of Object.keys(source)) {
+    if (BLOCKED.has(key)) continue;
+    const value = source[key];
+    if (isObj(value)) {
+      if (!Object.hasOwn(target, key) || !isObj(target[key])) target[key] = {};
+      safeMerge(target[key], value);
+    } else {
+      target[key] = value;
+    }
+  }
+  return target;
+}</code></pre>
+        <div data-runner></div>
+      </div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Don't merge what you can pick</h2>
+  <div class="tone-junior">
+    <p>
+      Treat JSON from a URL, <code>localStorage</code>, <code>postMessage</code> or an API you don't control as untrusted. If you only need a few fields, read those fields and check their types. That's shorter than a safe merge and can't be polluted.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      If you do need a generic merge, copy own keys only and skip <code>__proto__</code>, <code>constructor</code> and <code>prototype</code>. For data keyed by user input, use a <code>Map</code>, or an object made with <code>{ __proto__: null }</code> or <code>Object.create(null)</code>, which has no prototype to inherit from. MDN notes that object spread doesn't trigger the <code>__proto__</code> setter, while <code>Object.assign()</code> does and can change the target's prototype.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Defend the gadgets too. Give security-relevant option objects a null prototype, or read flags with <code>Object.hasOwn()</code>, so a polluted <code>Object.prototype</code> can't switch them on. In Node.js, <code>--disable-proto=delete</code> removes the <code>__proto__</code> accessor, though MDN points out <code>constructor.prototype</code> stays reachable. <code>Object.freeze(Object.prototype)</code> blocks pollution outright, but test it first: some older libraries add to built-in prototypes.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A naive deep merge can follow "__proto__" into Object.prototype, and then every object in the page has the attacker's values.</div>
+        <div class="tone-mid">Copy own keys only, skip __proto__, constructor and prototype, and prefer picking known fields over merging untrusted JSON.</div>
+        <div class="tone-staff">Blocking __proto__ alone misses constructor.prototype. Give security-relevant options a null prototype so pollution can't reach them.</div>
+      </li>
+    </ul>
+  </div>
+</section>

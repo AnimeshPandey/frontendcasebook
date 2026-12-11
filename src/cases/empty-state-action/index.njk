@@ -1,0 +1,166 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Empty States With One Clear Action"
+description: "\"No data\" means three different things: nothing created yet, a search with no matches, or filters that hide everything. Each needs its own message and one action that gets the user back to something useful, announced to screen readers as a status message."
+slug: empty-state-action
+track: patterns-ux
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Empty states
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/empty-state-action-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>"No data", three different problems</h2>
+  <div class="tone-junior">
+    <p>
+      A project tool showed the same grey "No data" whenever a list was empty. New users saw it on day one and didn't know what to do. Existing users saw it after a search and thought their projects had been deleted. Support got tickets for both.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The empty list had three causes: the account had no projects yet, the search matched nothing, or saved filters hid everything. One component handled all three with one message and no button. The user had to work out which case they were in, and then how to get out of it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The first redesign went the other way: the new-account screen got five equal buttons, from "Import" to "Watch tour". Clicks spread across all five and fewer people created a project than before. More choices on an empty screen didn't make the next step clearer.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Say why it's empty, then offer the way back</h2>
+  <div class="tone-junior">
+    <p>
+      An empty screen should answer two questions: why is there nothing here, and what can I do about it? NN/g's guidance is that a totally empty state leaves people wondering whether the system is still loading, failed, or was given the wrong filters.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Design systems split empty states by cause. Carbon separates "no data" states, like first use, from "user action" states, like a search with no results. First use explains what the space is for and offers the way to add the first item. No results names the search or filters that caused it and offers to clear them.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      One primary action is the point. Atlassian's empty state guidance says to include a relevant call to action and not too many of them. And the empty state is a status change: WCAG 4.1.3 Status Messages (Level AA) uses "No results returned" as an example of a message screen reader users should hear without focus moving.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>One component, three states</h2>
+  <div class="tone-junior">
+    <p>
+      The team replaced the generic message with three versions. A new account saw "No projects yet", one sentence on what projects are for, and a single "Create a project" button. Importing moved to a quiet line underneath.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A search with no matches now repeated the search term and offered "Clear search". Filters that hid everything listed the active filters by name and offered "Clear filters". Tickets about "deleted" projects stopped, because the screen now said why the list was empty.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The list component stopped deciding what "empty" means. It got a required <code>reason</code> prop (<code>first-use</code>, <code>no-match</code> or <code>filtered</code>) from the page that knows the query and filters, and each reason had its own copy and action. A <code>role="status"</code> region announced the result count, including zero.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A grey "No data" for every empty list, or five equal buttons on a new account (broken) vs. a message for each cause with one action that gets the user back to a useful list, announced as a status (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Get back to a list</h2>
+  <div class="tone-junior">
+    <p>Pick a scenario, then try to get back to a list of projects. The counter shows how many steps it took. Do it in both modes.</p>
+  </div>
+  <div class="tone-mid">
+    <p>In the broken mode, the search and filter scenarios give no hint about what's wrong. You have to notice the search box or the filters yourself.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The "Screen reader hears" box shows what the fixed mode's <code>role="status"</code> region announces. The broken mode has no status region, so the list changes silently.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A project list whose empty states all say No data, with five equal buttons for new accounts (broken) versus a message for each cause with one action that restores a list, announced as a status (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="empty-state-action">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo compares a generic No data empty state with empty states that explain the cause and offer one action.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Generic "No data"
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            One clear action
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: One clear action</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:420px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>The page knows why it's empty</h2>
+  <div class="tone-junior">
+    <p>
+      Write the empty state for each cause. Use plain words that say what's missing ("No projects yet", not "No data"), and a button label that says what it does ("Clear filters", not "Reset" or "OK").
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A list component can't tell first use from a filtered-out list, because it only sees an empty array. Pass the reason in from the page, which knows the query, the filters and whether the account has any items at all. Keep an error state separate too: "Couldn't load projects" with "Try again" is a different message from "No projects".
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Announce result changes, including zero, through a <code>role="status"</code> region that's already in the page before its text changes. After a clear-filters action, keep focus somewhere sensible, such as the first result or the filter control, rather than letting it fall to the page body when the button disappears.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">An empty screen should say why it's empty and offer one way forward. "No data" does neither.</div>
+        <div class="tone-mid">First use, no search matches and filtered-out lists need different messages and actions. Pass the reason in from the page.</div>
+        <div class="tone-staff">One primary action, not five. Announce zero results as a status message, and keep focus in place when the action's button disappears.</div>
+      </li>
+    </ul>
+  </div>
+</section>

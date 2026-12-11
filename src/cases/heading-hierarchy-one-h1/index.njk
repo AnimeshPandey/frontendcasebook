@@ -1,0 +1,166 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "One h1, Logical Headings"
+description: "Screen reader users find their way by jumping between headings. Section titles styled as divs, a second h1 for the logo and levels picked for their font size leave that list empty or misleading. One h1, h2 for sections, h3 inside them, and CSS for size."
+slug: heading-hierarchy-one-h1
+track: accessibility
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Semantics
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/heading-hierarchy-one-h1-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The page that looked organised</h2>
+  <div class="tone-junior">
+    <p>
+      An install guide had big bold section titles, a clear sidebar and a page title at the top. A screen reader user opened the list of headings on the page and found two items: the company logo and the page title. None of the sections were there.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The section titles were <code>&lt;div class="title"&gt;</code>. They looked like headings, so nobody noticed in review. The logo was an <code>&lt;h1&gt;</code> in the site header, so the page had two of them, and the sidebar used <code>&lt;h4&gt;</code> because that was the size someone wanted.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The automated scan flagged only the skipped level, as a best practice. No rule in it could see that the real section titles weren't headings at all. That part shows up when someone checks the heading list a screen reader builds, which takes a minute and catches more than the scan did.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Headings are the page's table of contents</h2>
+  <div class="tone-junior">
+    <p>
+      Screen readers can list every heading on a page and jump straight to one, often with a single key. In WebAIM's 2024 survey, 71.6% of screen reader users said navigating by headings is the first thing they do to find information on a long page. A heading only counts if it's marked up as one: <code>&lt;h1&gt;</code> to <code>&lt;h6&gt;</code>.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The level is structure, not size. MDN recommends one <code>&lt;h1&gt;</code> that describes the page, like its <code>&lt;title&gt;</code>. Sections get <code>&lt;h2&gt;</code>, parts of a section get <code>&lt;h3&gt;</code>, and CSS sets how big each one looks. The W3C tutorial says not to jump from <code>&lt;h2&gt;</code> straight to <code>&lt;h4&gt;</code>, but going back up from <code>&lt;h4&gt;</code> to <code>&lt;h2&gt;</code> to start a new section is fine.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      WCAG 1.3.1 Info and Relationships (Level A) asks that structure shown visually is also available in code, so a styled <code>div</code> standing in for a section title is the real failure. Skipped levels and a missing <code>h1</code> are best-practice rules in axe, and one <code>h1</code> per page is MDN's advice. None of them is a WCAG failure on its own. The outline algorithm that would have let every <code>&lt;section&gt;</code> start with its own <code>&lt;h1&gt;</code> was never built by browsers and is gone from the HTML spec.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Two headings for a whole guide</h2>
+  <div class="tone-junior">
+    <p>
+      A documentation site moved to a new component library. Its <code>Title</code> component rendered a styled <code>div</code>, and every docs page used it for section titles. Visually nothing changed. The headings list a screen reader showed went from a dozen entries per page to two.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The fix was a required <code>level</code> prop on <code>Title</code>, rendering a real heading element, with the visual size as a separate <code>size</code> prop. The site header's logo became a plain link, so the page title was the only <code>h1</code>. Sidebar widgets became <code>h2</code> with a smaller size.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      To stop it coming back, the team added a test that renders each page template and checks its heading list: exactly one <code>h1</code>, no level increasing by more than one, no empty headings. A small script over <code>querySelectorAll('h1, h2, h3, h4, h5, h6')</code> did more for them than the axe rules alone, because it also asserted the expected section titles were in the list.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Section titles styled as divs, a logo h1 and an h4 chosen for its size, so the headings list is short and confusing (broken) vs. one h1, h2 sections and h3 subsections styled with CSS, so the list matches what you see (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Same page, different headings list</h2>
+  <div class="tone-junior">
+    <p>Both versions of this docs page look the same. Under the page is the headings list a screen reader would build from its markup. Switch modes and compare the lists.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Click a heading in the list to jump to it, the way a screen reader user would. In the broken mode, try to jump to "Configure".</p>
+  </div>
+  <div class="tone-staff">
+    <p>The list is read from the live markup with <code>querySelectorAll('h1, h2, h3, h4, h5, h6')</code>, The skipped-level warning matches axe's <code>heading-order</code> rule. The other two come from MDN's one-<code>h1</code> advice and a count of bold titles that aren't headings.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A docs page whose section titles are styled divs, with a logo h1 and an h4 in the sidebar (broken) versus one with one h1 and nested h2 and h3 headings (fixed), with the headings list a screen reader would show"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="heading-hierarchy-one-h1">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo shows the headings list a screen reader builds for a page with styled divs as titles and one with real nested headings.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Styled divs
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Real headings
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Real headings</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:560px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Level from structure, size from CSS</h2>
+  <div class="tone-junior">
+    <p>
+      Pick the heading level by asking "what is this a part of?", never "how big should it be?". If a design calls for a small <code>h2</code>, write <code>&lt;h2 class="small"&gt;</code>. And if bold text isn't the title of a section, like a "Tip:" label, it shouldn't be a heading at all.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In a component library, a heading component that doesn't know where it will be used can't pick its level. Take the level as a prop, or let the parent pass it down through context, and keep the visual size a separate prop. Cards in a grid under an <code>h2</code> usually want <code>h3</code> titles.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Test what users get, not just the rules. axe catches a missing <code>h1</code> and skipped levels, but not a section title that isn't a heading. A short script that lists the headings, or a pass with a screen reader's headings list, catches both. Only use <code>role="heading"</code> with <code>aria-level</code> when you can't change the element, such as in third-party markup.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Screen reader users often move around a page by its headings. A title only counts if it's an h1 to h6 element, not a bold div.</div>
+        <div class="tone-mid">One h1 for the page, h2 for sections, h3 inside them. Choose the level by structure and set the size with CSS.</div>
+        <div class="tone-staff">Styled divs as section titles fail WCAG 1.3.1. Skipped levels and extra h1s are best-practice issues. Test the headings list, not just the axe score.</div>
+      </li>
+    </ul>
+  </div>
+</section>

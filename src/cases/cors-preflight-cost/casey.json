@@ -1,0 +1,142 @@
+{
+  "slug": "cors-preflight-cost",
+  "hints": [
+    {
+      "chapter": "hook",
+      "junior": "Half the API traffic was OPTIONS.",
+      "mid": "One header default doubled the round trips.",
+      "staff": "Five seconds of cache, on URLs that never repeat."
+    },
+    {
+      "chapter": "concept",
+      "junior": "The browser asks permission before some cross-origin calls.",
+      "mid": "Authorization or JSON Content-Type means a preflight.",
+      "staff": "The cache key includes the URL. IDs in paths defeat it."
+    },
+    {
+      "chapter": "story-1",
+      "junior": "Dropping Content-Type on GETs saved no round trips on its own.",
+      "mid": "Max-Age helps repeat calls, not the first load.",
+      "staff": "Same origin through the CDN removed them all."
+    },
+    {
+      "chapter": "demo",
+      "junior": "Orange is permission. Blue is the data.",
+      "mid": "Load again in each mode and compare.",
+      "staff": "The fixed first load still pays. That's the point."
+    },
+    {
+      "chapter": "fe-depth",
+      "junior": "Every custom header on a cross-origin call has a price.",
+      "mid": "Stable URLs, Max-Age, no cache busters.",
+      "staff": "Cookies skip preflights but bring CSRF along."
+    }
+  ],
+  "anecdotes": [],
+  "voice": {
+    "enabled": true,
+    "sections": [
+      {
+        "chapter": "hook",
+        "junior": "This case is about a dashboard that loaded slowly on phones because the browser sent an extra options request before almost every API call.",
+        "mid": "Each request carried an authorization header and a JSON content type, even on gets. Either one makes the browser ask permission first.",
+        "staff": "The server never sent access control max age, so each answer lasted five seconds, and a timestamp made every URL new anyway."
+      },
+      {
+        "chapter": "concept",
+        "junior": "Before some cross-origin calls, the browser sends an options request asking if it may send the real one. That's a whole extra round trip.",
+        "mid": "Only requests that look like a plain form submission skip it. Authorization, custom headers or a JSON content type all trigger a preflight.",
+        "staff": "Access control max age lets the browser reuse the answer. The default is five seconds, browsers cap it, and each URL is cached on its own."
+      },
+      {
+        "chapter": "demo",
+        "junior": "Press load dashboard. Orange is the preflight and blue is the real request.",
+        "mid": "Then load again thirty seconds later in each mode and see which one reuses its preflight answers.",
+        "staff": "Even in the fixed mode, the first load pays for every preflight, because caching can't help the first request to a URL."
+      },
+      {
+        "chapter": "takeaway",
+        "junior": "Authorization or JSON headers on a cross-origin call mean an extra request first.",
+        "mid": "Drop headers you don't need, send access control max age, and keep URLs stable.",
+        "staff": "Only a same-origin API removes preflights completely."
+      }
+    ]
+  },
+  "actions": [
+    {
+      "chapter": "demo",
+      "junior": [
+        {
+          "label": "Load it",
+          "target": "[data-load]"
+        }
+      ],
+      "mid": [
+        {
+          "label": "Go to the waterfall",
+          "target": "[data-load]"
+        }
+      ],
+      "staff": [
+        {
+          "label": "Waterfall",
+          "target": "[data-load]"
+        }
+      ]
+    },
+    {
+      "chapter": "hook",
+      "junior": [
+        {
+          "label": "Jump to demo",
+          "target": "[data-chapter=demo]"
+        }
+      ],
+      "mid": [
+        {
+          "label": "Skip to demo",
+          "target": "[data-chapter=demo]"
+        }
+      ],
+      "staff": [
+        {
+          "label": "Demo chapter",
+          "target": "[data-chapter=demo]"
+        }
+      ]
+    },
+    {
+      "chapter": "takeaway",
+      "junior": [
+        {
+          "label": "Back to all cases",
+          "href": "/"
+        },
+        {
+          "label": "Reading library",
+          "href": "/library/"
+        }
+      ],
+      "mid": [
+        {
+          "label": "Hub",
+          "href": "/"
+        },
+        {
+          "label": "Library",
+          "href": "/library/"
+        }
+      ],
+      "staff": [
+        {
+          "label": "Case hub",
+          "href": "/"
+        },
+        {
+          "label": "War stories",
+          "href": "/library/"
+        }
+      ]
+    }
+  ]
+}
