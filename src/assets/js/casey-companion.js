@@ -847,7 +847,6 @@
     var explainCycle = null; // { chapter, tones: [...], idx } — reset on chapter change
     var dock = document.getElementById('casey-dock');
     var scrollRoot = document.querySelector('.case-scroll');
-    var coachAsides = document.querySelectorAll('.casey-coach:not(.casey-coach--dock-bottom)');
     var intensityOff = getIntensity() === 'off';
     var focusPoseTimer = null;
 
@@ -1209,15 +1208,12 @@
 
     function updateCoachCompact() {
       if (!shouldShowCaseyBehavior('bubble') || !scrollRoot) return;
-      var compact = scrollRoot.scrollTop > 120;
-      if (dock) dock.classList.toggle('casey-coach--compact', compact);
-      coachAsides.forEach(function (el) {
-        el.classList.toggle('casey-coach--compact', compact);
-      });
+      // The window scrolls, not .case-scroll; only the phone dock compacts.
+      if (dock) dock.classList.toggle('casey-coach--compact', window.scrollY > 120);
     }
 
     if (scrollRoot) {
-      scrollRoot.addEventListener('scroll', updateCoachCompact, { passive: true });
+      window.addEventListener('scroll', updateCoachCompact, { passive: true });
       updateCoachCompact();
     }
 
