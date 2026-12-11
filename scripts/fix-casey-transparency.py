@@ -9,7 +9,7 @@ import sys
 from collections import deque
 from pathlib import Path
 
-from PIL import Image, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
 CASEY = ROOT / "src/assets/casey"
@@ -243,11 +243,37 @@ def polish(im: Image.Image) -> Image.Image:
     return im.filter(ImageFilter.UnsharpMask(radius=1.2, percent=90, threshold=3))
 
 
+def seal_interior(im: Image.Image, r: int = 3) -> Image.Image:
+    # The matte steps key white fur out through outline gaps; refill what the closed outline encloses.
+    im = im.convert("RGBA")
+    w, h = im.size
+    alpha = im.getchannel("A")
+    k = 2 * r + 1
+    closed = alpha.point(lambda v: 255 if v >= 128 else 0).filter(ImageFilter.MaxFilter(k)).filter(ImageFilter.MinFilter(k))
+    pad = Image.new("L", (w + 2, h + 2), 0)
+    pad.paste(closed, (1, 1))
+    ImageDraw.floodfill(pad, (0, 0), 128)
+    inside = pad.crop((1, 1, w + 1, h + 1)).point(lambda v: 0 if v == 128 else 255).filter(ImageFilter.MinFilter(3))
+    holes = ImageChops.multiply(inside, alpha.point(lambda v: 255 if v < 255 else 0))
+    fur = CHARACTER_SWATCHES[0] + (255,)
+    out = Image.composite(Image.alpha_composite(Image.new("RGBA", im.size, fur), im), im, holes)
+    near = ImageChops.multiply(holes.filter(ImageFilter.MaxFilter(5)), inside).load()
+    px = out.load()
+    for y in range(h):
+        for x in range(w):
+            if near[x, y]:
+                cr, cg, cb, _ = px[x, y]
+                if max(cr, cg, cb) - min(cr, cg, cb) < 28 and cr + cg + cb >= 480:
+                    px[x, y] = fur
+    return out
+
+
 def process_file(path: Path, tol: int, trim: bool, sharpen: bool, normalize: bool) -> dict:
     before = Image.open(path)
     im = flood_background_to_alpha(before, tol=tol)
     im = remove_studio_floor(im)
     im = remove_bottom_stage(im)
+    im = seal_interior(im)
     if trim:
         im = trim_transparent(im, pad=10)
     if normalize and should_normalize(path):
@@ -280,7 +306,27 @@ def iter_pngs() -> list[Path]:
     return sorted(out)
 
 
+def seal_existing() -> None:
+    paths = [p for t in ("junior", "mid", "staff") for p in sorted((CASEY / t).glob("*.png"))]
+    paths += [CASEY / "hub/casey-empty.png", *sorted((CASEY / "style-anchor").rglob("*.png"))]
+    for p in paths:
+        seal_interior(Image.open(p)).save(p, "PNG", optimize=True)
+        print(f"  sealed {p.relative_to(ROOT)}")
+
+
 def main() -> None:
+    if "--seal" in sys.argv:
+        seal_existing()
+    else:
+        process_all()
+    for tier in ("junior", "mid", "staff"):
+        idle = CASEY / tier / "idle.png"
+        lottie_img = CASEY / "lottie" / tier / "images" / "idle.png"
+        if idle.is_file() and lottie_img.parent.is_dir():
+            Image.open(idle).save(lottie_img, "PNG", optimize=True)
+
+
+def process_all() -> None:
     tol = 20
     do_trim = True
     do_sharpen = True
@@ -297,14 +343,6 @@ def main() -> None:
         print(f"  [{mark}] {stats['path']} {stats['size']} α{stats['alpha']} {stats['transparent_pct']}% transparent")
         if not ok:
             bad.append(stats)
-
-    # Lottie tier idle copies
-    for tier in ("junior", "mid", "staff"):
-        idle = CASEY / tier / "idle.png"
-        lottie_img = CASEY / "lottie" / tier / "images" / "idle.png"
-        if idle.is_file() and lottie_img.parent.is_dir():
-            lottie_img.parent.mkdir(parents=True, exist_ok=True)
-            Image.open(idle).save(lottie_img, "PNG", optimize=True)
 
     if bad:
         print(f"\n{len(bad)} files may need manual QA or re-generation.")
