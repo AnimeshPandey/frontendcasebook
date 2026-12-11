@@ -59,8 +59,8 @@ ${shimmer}
     viewport.innerHTML = state === 'broken' ? brokenHTML() : skeletonHTML();
     if (stateLabel) {
       stateLabel.textContent = state === 'broken'
-        ? 'Showing: Broken (spinner) — poor perceived performance'
-        : 'Showing: Fixed (skeleton) — layout-stable, faster feel';
+        ? 'Showing: Broken (spinner), poor perceived performance'
+        : 'Showing: Fixed (skeleton), layout-stable, faster feel';
     }
     if (brokenBtn) brokenBtn.setAttribute('aria-pressed', state === 'broken' ? 'true' : 'false');
     if (fixedBtn)  fixedBtn.setAttribute('aria-pressed',  state === 'fixed'  ? 'true' : 'false');

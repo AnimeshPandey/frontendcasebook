@@ -27,7 +27,7 @@ export function initDemo(root) {
 
     vp.innerHTML = `<div style="padding:14px 16px;">
 <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">
-  ${useAbort ? '✓ AbortController — only latest request updates UI' : '✗ No cancel — any request can overwrite the UI'}
+  ${useAbort ? '✓ AbortController, only latest request updates UI' : '✗ No cancel, any request can overwrite the UI'}
 </p>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
   ${USERS.map(u => `<button class="cbk-load-user" data-uid="${u.id}" style="padding:5px 12px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;color:var(--casebook-ink-muted);">Load ${u.name.split(' ')[0]}</button>`).join('')}

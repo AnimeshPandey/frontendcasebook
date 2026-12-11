@@ -14,7 +14,7 @@ export function initDemo(root) {
     const server = `&lt;button class="btn dark"&gt;\n  Theme toggle\n&lt;/button&gt;`;
     const client = `&lt;button class="btn"&gt;\n  Theme toggle\n&lt;/button&gt;`;
     vp.innerHTML = `<div style="padding:14px 16px;">
-<p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">Server and client render different markup — hydration mismatch.</p>
+<p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">Server and client render different markup: hydration mismatch.</p>
 <div style="display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
   ${codeBox('Server HTML', server, false)}
   ${codeBox('Client renders', client, true)}
@@ -32,7 +32,7 @@ export function initDemo(root) {
   function renderFixed(vp) {
     const both = `&lt;button class="btn dark"&gt;\n  Theme toggle\n&lt;/button&gt;`;
     vp.innerHTML = `<div style="padding:14px 16px;">
-<p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">Server and client render identical markup — hydration succeeds.</p>
+<p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">Server and client render identical markup: hydration succeeds.</p>
 <div style="display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
   ${codeBox('Server HTML', both, false)}
   ${codeBox('Client renders', both, false)}
@@ -42,7 +42,7 @@ export function initDemo(root) {
 </div>`;
     vp.querySelector('#cbk-hydrate').addEventListener('click', () => {
       vp.querySelector('#cbk-result').innerHTML = `<div style="padding:8px 12px;background:color-mix(in srgb,#0a5 8%,var(--casebook-surface-2));border:1px solid #0a5;border-radius:6px;font-size:12px;color:var(--casebook-ink);">
-  ✓ Hydration successful — React attaches event listeners to existing DOM without re-rendering.
+  ✓ Hydration successful: React attaches event listeners to existing DOM without re-rendering.
 </div>`;
     });
   }

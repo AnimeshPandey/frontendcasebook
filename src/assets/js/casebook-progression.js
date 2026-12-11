@@ -62,7 +62,7 @@
     document.querySelectorAll('[data-casebook-progress-meta]').forEach(function (meta) {
       meta.textContent =
         done + ' of ' + total + ' live cases completed' +
-        (done >= 5 ? ' — past tourist mode.' : done >= 1 ? ' — nice start.' : '');
+        (done >= 5 ? ': past tourist mode.' : done >= 1 ? ': nice start.' : '');
     });
 
     document.querySelectorAll('[data-casebook-progress-count]').forEach(function (el) {
@@ -107,7 +107,7 @@
     section.classList.add('case-continue--completed');
     var lead = section.querySelector('[data-case-continue-lead]');
     if (lead) {
-      lead.textContent = 'Case complete — jump to the next one while the pattern is fresh.';
+      lead.textContent = 'Case complete: jump to the next one while the pattern is fresh.';
     }
     var nextBtn = section.querySelector('[data-case-continue-next]');
     if (nextBtn) nextBtn.classList.add('case-continue__btn--pulse');

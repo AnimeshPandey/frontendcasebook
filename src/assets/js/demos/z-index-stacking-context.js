@@ -21,7 +21,7 @@ export function initDemo(root) {
     <strong>Card B</strong><br><span style="font-size:11px;color:var(--casebook-ink-faint);">z-index: 1</span>
   </div>
 </div>
-<p style="font-size:11px;color:var(--casebook-accent);margin:6px 16px 0;">Tooltip disappears behind Card B — z-index can't escape the stacking context created by transform.</p>
+<p style="font-size:11px;color:var(--casebook-accent);margin:6px 16px 0;">Tooltip disappears behind Card B: z-index can't escape the stacking context created by transform.</p>
 </div>`;
   }
 
@@ -33,7 +33,7 @@ export function initDemo(root) {
 .cbk-zi-portal{position:absolute;top:26px;left:30px;background:var(--casebook-accent);color:var(--casebook-bg);font-size:11px;padding:4px 8px;border-radius:4px;white-space:nowrap;z-index:10;}
 </style>
 <div style="padding:14px 16px;">
-<p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">Tooltip rendered at root level (portal) — no stacking context traps it.</p>
+<p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">Tooltip rendered at root level (portal). No stacking context traps it.</p>
 <div class="cbk-zi-scene2" style="position:relative;">
   <div class="cbk-zi-card2">
     <strong>Card A</strong><br><span style="font-size:11px;color:var(--casebook-ink-faint);">no transform</span>
@@ -41,7 +41,7 @@ export function initDemo(root) {
   <div class="cbk-zi-card2">
     <strong>Card B</strong>
   </div>
-  <div class="cbk-zi-portal">Tooltip z-index:10 — appears above both cards ↗</div>
+  <div class="cbk-zi-portal">Tooltip z-index:10, above both cards ↗</div>
 </div>
 <p style="font-size:11px;color:var(--casebook-ink-faint);margin:6px 16px 0;">Fix: remove transform, or use <code style="font-size:11px;">isolation: isolate</code>, or portal the tooltip to document.body.</p>
 </div>`;

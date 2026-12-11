@@ -16,7 +16,7 @@
 
   var core = window.CasebookAuthCore;
   if (!core) {
-    console.warn('[casebook-auth] CasebookAuthCore missing — load casebook-auth-core.js first');
+    console.warn('[casebook-auth] CasebookAuthCore missing: load casebook-auth-core.js first');
     return;
   }
 
@@ -139,13 +139,13 @@
       var note = '';
       if (completed >= 5) {
         pose = 'celebrate';
-        note = completed + ' cases completed — nice streak.';
+        note = completed + ' cases completed: nice streak.';
       } else if (completed >= 1) {
         pose = 'proud';
         note = completed + ' case' + (completed === 1 ? '' : 's') + ' under your belt.';
       } else {
         pose = 'wave';
-        note = 'Signed in — pick a case on the hub to get started.';
+        note = 'Signed in: pick a case on the hub to get started.';
       }
       img.src = assetBase + 'junior/' + pose + '.png';
       img.alt = pose === 'celebrate' || pose === 'proud' ? 'Casey celebrating your progress' : 'Casey waving hello';
@@ -197,14 +197,14 @@
           if (data.success) {
             form.hidden = true;
             successEl.hidden = false;
-            successEl.textContent = 'Check your email — link sent to ' + email;
+            successEl.textContent = 'Check your email: link sent to ' + email;
           } else {
             errorEl.hidden = false;
             /* design-backlog idea #43: the server's own `data.error` is shown
                whenever present; this is only the last-resort case where the
                API reported failure without a reason. A bare "Something went
                wrong" is the exact anti-pattern this site's own
-               cognitive-load-error-recovery case argues against — vague,
+               cognitive-load-error-recovery case argues against: vague,
                unfalsifiable, no path forward. Say what didn't happen and
                name the retry, same as the network-error fallback below. */
             errorEl.textContent = data.error || "Couldn't send the sign-in link. Try again.";

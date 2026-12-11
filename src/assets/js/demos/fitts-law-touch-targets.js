@@ -14,7 +14,7 @@ ${ACTIONS.map(a => `<button style="${btnStyle}" title="${a}">${a}</button>`).joi
 
   function renderBroken(vp) {
     vp.innerHTML = `<div style="padding:16px;">
-<p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 12px;">20px targets — try tapping precisely on mobile</p>
+<p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 12px;">20px targets: try tapping precisely on mobile</p>
 ${makeRow('20px', false)}
 <p style="font-size:11px;color:var(--casebook-ink-faint);margin:12px 0 0;">WCAG 2.5.5 requires ≥44×44px. These fail.</p>
 </div>`;
@@ -22,7 +22,7 @@ ${makeRow('20px', false)}
 
   function renderFixed(vp) {
     vp.innerHTML = `<div style="padding:16px;">
-<p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 12px;">44px targets — comfortable tap area on any device</p>
+<p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 12px;">44px targets: comfortable tap area on any device</p>
 ${makeRow('44px', true)}
 <p style="font-size:11px;color:var(--casebook-ink-faint);margin:12px 0 0;">Same visual intent, much larger hit area via padding.</p>
 </div>`;

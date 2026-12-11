@@ -35,7 +35,7 @@
       if (isActive && btn.dataset.minutes) minutesForTone = btn.dataset.minutes;
     });
     /* [data-casey-panel-tier] buttons use role="radio" + aria-checked (set by
-       casey-companion-prefs.js's refreshPanel/bindPanel) — aria-pressed is not
+       casey-companion-prefs.js's refreshPanel/bindPanel): aria-pressed is not
        an allowed attribute on role="radio" per the ARIA spec, so this radiogroup
        is intentionally excluded here. */
 

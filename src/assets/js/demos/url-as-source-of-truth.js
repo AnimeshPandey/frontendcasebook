@@ -36,7 +36,7 @@ ${filtered.map(i => `<div style="padding:6px 10px;background:var(--casebook-surf
 
     vp.innerHTML = `<div style="padding:14px 16px;">
 <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 8px;">
-  ${useURL ? '✓ Filter state in URL — refresh keeps your selection' : '✗ JS state only — refresh resets filter'}
+  ${useURL ? '✓ Filter state in URL, refresh keeps your selection' : '✗ JS state only, refresh resets filter'}
 </p>
 <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;">
   ${TRACKS.map(t => `<button class="cbk-track-btn" data-track="${t}" style="padding:5px 10px;border:1px solid var(--casebook-border);border-radius:6px;font-size:11px;cursor:pointer;min-height:32px;">${t}</button>`).join('')}

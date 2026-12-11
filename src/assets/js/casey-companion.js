@@ -844,7 +844,7 @@
     var avatars = document.querySelectorAll('[data-casey-avatar]');
     var actionContainers = document.querySelectorAll('.casey-coach__actions');
     var explainBtns = document.querySelectorAll('.casey-coach__explain');
-    var explainCycle = null; // { chapter, tones: [...], idx } — reset on chapter change
+    var explainCycle = null; // { chapter, tones: [...], idx }, reset on chapter change
     var dock = document.getElementById('casey-dock');
     var scrollRoot = document.querySelector('.case-scroll');
     var intensityOff = getIntensity() === 'off';
@@ -894,7 +894,7 @@
         btn.classList.toggle('casey-coach__explain--active', !backToOriginal);
         btn.setAttribute(
           'aria-label',
-          backToOriginal ? 'Explain differently' : 'Explained at the ' + tone + ' level — tap to cycle'
+          backToOriginal ? 'Explain differently' : 'Explained at the ' + tone + ' level. Tap to cycle'
         );
       });
     }
@@ -1638,7 +1638,7 @@
           var suggestLine = lineAt('hub.clickSuggest', currentTier, { title: next.title });
           setGreetingText(
             suggestLine ||
-              ('Try “' + next.title + '” next — tap the button below when you’re ready.')
+              ('Try “' + next.title + '” next: tap the button below when you’re ready.')
           );
           // Pulse the primary CTA when we recommended something concrete
           if (actionsEl) {
@@ -1852,7 +1852,7 @@
       if (emptyImg && d.track) {
         setImgPose(emptyImg, assetBase, assetExt, currentTier, d.count === 0 ? 'curious' : 'nod', {
           preload: false,
-          alt: 'Casey — filter',
+          alt: 'Casey filtering',
         });
       }
       var emptyMsg = document.querySelector('#hub-grid-empty .hub-empty__msg');

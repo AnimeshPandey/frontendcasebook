@@ -43,7 +43,7 @@ export function initDemo(root) {
 
       if (tokensUsed > TOTAL * 0.95) {
         const warn = vp.querySelector('#cbk-warn');
-        if (warn) { warn.style.display = 'block'; warn.textContent = '✗ Context limit exceeded — request will fail.'; }
+        if (warn) { warn.style.display = 'block'; warn.textContent = '✗ Context limit exceeded: request will fail.'; }
       }
     }
 
@@ -51,7 +51,7 @@ export function initDemo(root) {
 
     vp.innerHTML = `<div style="padding:14px 16px;">
 <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 8px;">
-  ${curated ? '✓ Curated context — targeted files only (~5% of codebase)' : '✗ File dump — entire codebase in context on every turn'}
+  ${curated ? '✓ Curated context, targeted files only (~5% of codebase)' : '✗ File dump, entire codebase in context on every turn'}
 </p>
 <div id="cbk-meter">${meterHTML(tokensUsed, TOTAL, 'Context window')}</div>
 <div id="cbk-msgs" style="display:flex;flex-direction:column;gap:4px;max-height:120px;overflow-y:auto;margin-bottom:8px;"></div>

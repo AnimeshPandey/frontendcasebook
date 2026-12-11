@@ -2,8 +2,8 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 export function initDemo(root) {
   function setup(vp, useRef) {
-    let stateRef = { count: 0 };  // mutable ref — always current
-    let closureCount = 0;         // captured at handler creation — stale
+    let stateRef = { count: 0 };  // mutable ref, always current
+    let closureCount = 0;         // captured at handler creation: stale
     let log = [];
 
     function draw() {
@@ -15,7 +15,7 @@ export function initDemo(root) {
 
     vp.innerHTML = `<div style="padding:14px 16px;">
 <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 12px;">
-  ${useRef ? '✓ Functional update — always reads current count' : '✗ Stale closure — captures initial 0'}
+  ${useRef ? '✓ Functional update, always reads current count' : '✗ Stale closure, captures initial 0'}
 </p>
 <div style="display:flex;align-items:center;gap:16px;margin-bottom:14px;">
   <div style="text-align:center;">

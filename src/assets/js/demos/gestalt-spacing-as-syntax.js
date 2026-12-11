@@ -20,14 +20,14 @@ function formHTML(labelGap, groupGap) {
 export function initDemo(root) {
   function renderBroken(vp) {
     vp.innerHTML = `<div style="padding:16px;">
-<p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">Equal spacing — 16px everywhere. Which label belongs to which field?</p>
+<p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">Equal spacing: 16px everywhere. Which label belongs to which field?</p>
 ${formHTML(16, 16)}
 </div>`;
   }
 
   function renderFixed(vp) {
     vp.innerHTML = `<div style="padding:16px;">
-<p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">Ratio spacing — 4px label↔field, 24px between groups. Grouping is obvious.</p>
+<p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">Ratio spacing: 4px label↔field, 24px between groups. Grouping is obvious.</p>
 ${formHTML(4, 24)}
 </div>`;
   }

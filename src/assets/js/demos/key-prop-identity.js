@@ -50,7 +50,7 @@ export function initDemo(root) {
 
     vp.innerHTML = `<div style="padding:14px 16px;">
 <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">
-  ${useStableKey ? '✓ Stable ID key — only moved items flash' : '✗ Index key — all items flash on every sort'}
+  ${useStableKey ? '✓ Stable ID key, only moved items flash' : '✗ Index key, all items flash on every sort'}
 </p>
 <div id="cbk-list">${listHTML(order)}</div>
 <button id="cbk-sort" style="margin-top:10px;padding:6px 16px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;color:var(--casebook-ink-muted);">Sort A→Z</button>

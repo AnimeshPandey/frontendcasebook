@@ -30,7 +30,7 @@ export function initDemo(root) {
       ${badgeHTML(true)}
     </div>
   </div>
-  <p style="font-size:11px;color:var(--casebook-accent);margin:12px 0 0;">Motion plays unconditionally — can cause vestibular issues.</p>
+  <p style="font-size:11px;color:var(--casebook-accent);margin:12px 0 0;">Motion plays unconditionally, which can cause vestibular issues.</p>
 </div>`;
   }
 
@@ -49,7 +49,7 @@ export function initDemo(root) {
       ${badgeHTML(!simPRM)}
     </div>
   </div>
-  <p style="font-size:11px;color:var(--casebook-ink-faint);">${simPRM ? '✓ Animations suppressed — static fallbacks shown.' : 'Animations active — OS reduce-motion not set.'}</p>`;
+  <p style="font-size:11px;color:var(--casebook-ink-faint);">${simPRM ? '✓ Animations suppressed, static fallbacks shown.' : 'Animations active, OS reduce-motion not set.'}</p>`;
     }
 
     vp.innerHTML = `

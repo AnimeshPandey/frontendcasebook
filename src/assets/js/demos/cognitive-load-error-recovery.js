@@ -59,7 +59,7 @@ export function initDemo(root) {
       const sum = vp.querySelector('#cbk-summary');
       if (errCount) {
         sum.style.display = 'block';
-        sum.textContent = errCount + ' error' + (errCount > 1 ? 's' : '') + ' — see below';
+        sum.textContent = errCount + ' error' + (errCount > 1 ? 's' : '') + '. See below';
         firstErr && firstErr.focus();
       } else {
         sum.style.display = 'none';
