@@ -19,7 +19,7 @@ function card(tier) {
   const border = tier.popular ? '2px solid var(--casebook-accent)' : '1px solid var(--casebook-border)';
   return `
     <div style="flex:1;min-width:130px;border:${border};border-radius:10px;padding:14px;position:relative;background:var(--casebook-bg);">
-      ${tier.popular ? '<div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--casebook-accent);color:var(--casebook-bg);font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;">MOST POPULAR</div>' : ''}
+      ${tier.popular ? '<div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--casebook-accent);color:var(--casebook-bg);font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;">MOST POPULAR</div>' : ''}
       <div style="font-size:12.5px;font-weight:700;margin-bottom:4px;">${tier.name}</div>
       <div style="font-size:22px;font-weight:700;margin-bottom:8px;">$${tier.price}<span style="font-size:11px;font-weight:400;color:var(--casebook-ink-faint);">/mo</span></div>
       <ul style="margin:0;padding-left:16px;font-size:11.5px;color:var(--casebook-ink-faint);line-height:1.6;">

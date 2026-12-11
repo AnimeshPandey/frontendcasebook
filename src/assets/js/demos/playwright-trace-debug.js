@@ -39,7 +39,7 @@ function renderFixed(vp) {
           <div style="font-size:12px;color:var(--casebook-ink-muted);">Order summary — $84.20</div>
           <button style="margin-top:8px;padding:6px 12px;font-size:11px;border-radius:5px;border:none;background:var(--casebook-accent);color:var(--casebook-bg);">Place order</button>
         </div>
-        <div style="position:absolute;top:4px;right:6px;font-size:10px;color:#B2555D;">↖ click landed here, not on the button</div>
+        <div style="position:absolute;top:4px;right:6px;font-size:11px;color:#B2555D;">↖ click landed here, not on the button</div>
       </div>
       <p style="margin:10px 0 0;color:var(--casebook-ink-muted);">Root cause: the consent banner rendered on top of the order button and ate the click. Never appears in the log line.</p>`,
     net: `

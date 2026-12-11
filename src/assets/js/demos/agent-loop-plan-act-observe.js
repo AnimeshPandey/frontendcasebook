@@ -10,7 +10,7 @@ const NODE_POS = {
 
 function stageHtml(nodes, dotStart) {
   const nodeDivs = Object.entries(nodes).map(([key, n]) => `
-    <div class="alpo-node" id="alpo-node-${key}" style="position:absolute;left:${NODE_POS[n.pos].left};top:${NODE_POS[n.pos].top};transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;border:2px solid var(--casebook-border);background:var(--casebook-surface-2);display:flex;align-items:center;justify-content:center;text-align:center;font-size:10px;font-weight:700;letter-spacing:.03em;color:var(--casebook-ink-muted);transition:border-color 220ms,color 220ms,box-shadow 220ms;${n.disabled ? 'opacity:.4;border-style:dashed;' : ''}">${n.label}</div>`).join('');
+    <div class="alpo-node" id="alpo-node-${key}" style="position:absolute;left:${NODE_POS[n.pos].left};top:${NODE_POS[n.pos].top};transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;border:2px solid var(--casebook-border);background:var(--casebook-surface-2);display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;font-weight:700;letter-spacing:.03em;color:var(--casebook-ink-muted);transition:border-color 220ms,color 220ms,box-shadow 220ms;${n.disabled ? 'opacity:.4;border-style:dashed;' : ''}">${n.label}</div>`).join('');
 
   const dotPos = NODE_POS[dotStart];
   return `

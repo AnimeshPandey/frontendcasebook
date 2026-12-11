@@ -66,15 +66,15 @@ function shell() {
 function cardHtml(name, sig, touched) {
   const border = touched ? 'var(--casebook-accent)' : 'var(--casebook-border)';
   const badge = touched
-    ? '<span style="font-size:10px;font-weight:700;color:var(--casebook-accent);">✏️ edited</span>'
-    : '<span style="font-size:10px;color:var(--casebook-ink-faint);">— unchanged —</span>';
+    ? '<span style="font-size:11px;font-weight:700;color:var(--casebook-accent);">✏️ edited</span>'
+    : '<span style="font-size:11px;color:var(--casebook-ink-faint);">— unchanged —</span>';
   return `
     <div style="border:1px solid ${border};border-radius:8px;padding:8px 10px;background:var(--casebook-bg);transition:border-color .2s;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
         <strong style="font-size:12px;">${name}.jsx</strong>
         ${badge}
       </div>
-      <pre style="margin:0;font-size:10.5px;line-height:1.4;font-family:var(--casebook-mono, monospace);color:var(--casebook-ink-faint);white-space:pre-wrap;">${sig}</pre>
+      <pre style="margin:0;font-size:11px;line-height:1.4;font-family:var(--casebook-mono, monospace);color:var(--casebook-ink-faint);white-space:pre-wrap;">${sig}</pre>
     </div>
   `;
 }

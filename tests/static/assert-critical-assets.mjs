@@ -19,6 +19,7 @@ const ASSETS = [
   'assets/css/hub-filters.css',
   'assets/css/casey-motion.css',
   'assets/css/casebook-progression.css',
+  'assets/css/casebook-touch.css',
   'assets/casey/junior/present.png',
   'assets/casey/junior/wave.png',
 ];

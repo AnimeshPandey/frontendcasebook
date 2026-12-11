@@ -74,7 +74,7 @@ function setupFixed(vp) {
     overlay.style.alignItems = 'center';
     overlay.style.justifyContent = 'center';
     overlay.innerHTML = revealed
-      ? `<span style="font-size:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--casebook-ink-faint);text-align:center;padding:4px;">frame blocked — empty</span>`
+      ? `<span style="font-size:11px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--casebook-ink-faint);text-align:center;padding:4px;">frame blocked — empty</span>`
       : '';
   }
   reveal.addEventListener('change', paintOverlay);
