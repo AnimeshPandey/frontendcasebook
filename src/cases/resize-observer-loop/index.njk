@@ -1,0 +1,166 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "ResizeObserver Loop Limit"
+description: "Error monitoring filled with \"ResizeObserver loop completed with undelivered notifications\" and the team filtered it out. Meanwhile the sidebar collapsed on every load, because the observer wrote back a width measured in a different box. Read in the callback, write elsewhere, and match the box you measure."
+slug: resize-observer-loop
+track: browser-dom
+readMin: 10
+flagship: false
+demoType: toggle
+principle: RO
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/resize-observer-loop-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The error everyone filters out</h2>
+  <div class="tone-junior">
+    <p>
+      A project tool let people drag its sidebar to the width they liked and remembered it. Then support tickets arrived: "the sidebar collapses every time I open the app". It opened at the saved width and shrank to its minimum a moment later.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The error tracker had been reporting the same message thousands of times a day: "ResizeObserver loop completed with undelivered notifications". A forum answer called it harmless, so the team had added it to the ignore list months earlier.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The message was the bug report. A <code>ResizeObserver</code> callback was writing the sidebar's width back onto the sidebar, using a measurement from a different box than the one <code>width</code> sets. Each write made it 24 pixels narrower, and the narrower size triggered the callback again.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>An observer that changes what it observes</h2>
+  <div class="tone-junior">
+    <p>
+      A <code>ResizeObserver</code> calls your function when an element changes size. If that function changes the size of the same element, it has to be called again. That's a loop, and the browser has to decide when to stop it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      MDN describes the rule: within one frame, the browser only delivers new notifications for elements deeper in the DOM than the ones it just processed. Anything else waits for the next frame, and the browser fires an <code>error</code> event on <code>window</code> with that well-known message. MDN adds that this prevents the browser locking up, not the loop itself.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The width drifted because of the box model. <code>entry.contentRect</code> is the content box, without padding, and MDN now lists it as a legacy property. With <code>box-sizing: border-box</code>, <code>style.width</code> sets the border box. Writing one into the other loses the padding on every pass.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Read in the observer, write somewhere else</h2>
+  <div class="tone-junior">
+    <p>
+      The fix removed the write. The observer now only reads the width and saves the number. The sidebar's width is set in exactly two places: when the app loads the saved value, and when the person drags the handle.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The read uses <code>entry.borderBoxSize[0].inlineSize</code>, the same box that <code>style.width</code> sets under <code>border-box</code>. If the code ever writes that number back, it writes the same size it measured, and nothing changes.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The message came off the ignore list and became a test failure. Someone had already tried wrapping the write in <code>requestAnimationFrame</code>, which made the error disappear: the write happened one frame later, the loop kept running, and the sidebar still collapsed.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">An observer that writes the sidebar's content-box width back as its border-box width, shrinking it every frame and firing loop errors (broken) vs. an observer that only reads the border-box size and saves it (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Reload the app and watch the sidebar</h2>
+  <div class="tone-junior">
+    <p>Press "Reload the app" in each mode, or drag the sidebar width. Compare "Width you chose" with "Width on screen".</p>
+  </div>
+  <div class="tone-mid">
+    <p>In the broken mode, tick "Silence the error with requestAnimationFrame". The error count stays at 0 and the sidebar still shrinks.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The loop errors are real: the page listens for the browser's <code>error</code> event on <code>window</code> and counts the ResizeObserver ones. The sidebar has 12 px of padding on each side, so each pass loses 24 px until it hits its 110 px minimum.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A sidebar whose ResizeObserver writes its content-box width back as its border-box width and shrinks it to the minimum (broken) versus an observer that only reads the border-box size (fixed), with real loop errors counted"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="resize-observer-loop">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo runs a real ResizeObserver on a sidebar, with and without writing the measured width back.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Write back contentRect
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Read only, border box
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Read only, border box</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:400px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Treat the loop message as a bug, not noise. Find which observer changes the size of the element it watches, or of an ancestor, and move that change out of the callback.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      When a callback has to write, compare first and skip writes that don't change anything. Read <code>borderBoxSize</code> or <code>contentBoxSize</code> to match how the element is sized, instead of the legacy <code>contentRect</code>. For layouts that switch at a width, a container query often removes the need for the observer at all.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Watch for breakpoint flip-flops: a callback that switches layout at a width, where the new layout changes that width back across the line. web.dev's introduction explains the depth rule that defers these to the next frame. A guard such as hysteresis, or measuring the parent instead, breaks the cycle.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">The ResizeObserver loop message means an observer is changing what it watches.</div>
+        <div class="tone-mid">Read in the callback and write elsewhere. If you must write, match the box you measured and skip no-op writes.</div>
+        <div class="tone-staff">requestAnimationFrame hides the error but keeps the loop. Fix the cycle, then stop ignoring the message.</div>
+      </li>
+    </ul>
+  </div>
+</section>
