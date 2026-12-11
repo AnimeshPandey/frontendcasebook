@@ -1,0 +1,166 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "th scope for Data Tables"
+description: "A pricing table whose headers were bold td cells looked fine and read as a list of bare values: \"No\", \"Yes\", \"Unlimited\". Use th with scope=\"col\" and scope=\"row\" and a caption so every cell is announced with the headers it belongs to."
+slug: table-headers-scope
+track: accessibility
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Tables
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/table-headers-scope-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>"No." No what?</h2>
+  <div class="tone-junior">
+    <p>
+      A pricing page had a plan comparison table: features down the side, plans across the top. A blind customer moved through it with a screen reader and heard "No", "No", "Yes", "Unlimited", with no idea which plan or feature each word belonged to. They emailed support to ask whether the Team plan had single sign-on.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The table came from the CMS. Its header row and first column were ordinary <code>&lt;td&gt;</code> cells made bold with CSS. Visually they were headers. To assistive technology, every cell was the same kind of cell, so there was nothing to announce alongside the values.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Data tables are one of the few places where HTML gives screen reader users a real navigation model: move by row or column and hear the headers that apply. That model only works when the headers are marked up as headers. Bold text doesn't count.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Headers are markup, not styling</h2>
+  <div class="tone-junior">
+    <p>
+      Use <code>&lt;th&gt;</code> for header cells and <code>&lt;td&gt;</code> for data. WebAIM explains why: sighted users link a value to its headers by looking, so screen reader users need that link in the markup. With it, they hear the column and row headers as they move cell by cell.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The W3C tables tutorial says to give each <code>th</code> a <code>scope</code> when a table has headers in both the top row and the first column: <code>scope="col"</code> for a header that applies down its column, <code>scope="row"</code> for one that applies across its row. WCAG technique H63 describes the same pattern. Add a <code>&lt;caption&gt;</code> so the table has a name, which works like a heading for it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      <code>scope</code> covers simple two-axis tables. When a cell needs three or more headers, or headers change partway through the table, the W3C's multi-level tutorial uses <code>id</code> on each header and a <code>headers</code> attribute on each data cell listing them. Often the better fix is to split the table into simpler ones.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Fixing the template, not the page</h2>
+  <div class="tone-junior">
+    <p>
+      The team changed the CMS table block: the first row became <code>&lt;thead&gt;</code> with <code>&lt;th scope="col"&gt;</code>, and the first cell of each body row became <code>&lt;th scope="row"&gt;</code>. Editors got a "table title" field that fills the <code>&lt;caption&gt;</code>.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The bold styling moved onto <code>th</code>, so nothing changed visually. With a screen reader, moving to the Team column on the single sign-on row now announced the row and column headers before "No". The support email never came again.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They also stopped one regression before it shipped. A mobile layout restyled the table with <code>display: block</code> to stack the cells. Changing a table's CSS display can remove its table semantics in some browsers, so the stacked version got explicit ARIA table roles, following Adrian Roselli's testing notes.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Header row and first column as bold td cells, so each value is announced alone and the table has no name (broken) vs. th with scope="col" and scope="row" plus a caption, so each value comes with its headers (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Move through the table</h2>
+  <div class="tone-junior">
+    <p>Click any cell, or focus the table and use the arrow keys, like a screen reader's table commands. The box shows what can be announced for that cell.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Both tables look the same. In the broken one, every cell stands alone. In the fixed one, each value comes with its feature and plan.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The announcement is computed from the markup, pairing each cell with the <code>th</code> elements whose <code>scope</code> covers it. Real screen readers word it differently and may only repeat the header that changed.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A plan comparison table whose headers are bold td cells, so each value is announced alone (broken) versus one with th scope col and row and a caption, so each value is announced with its headers (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="table-headers-scope">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo shows a plan comparison table with and without th scope, and what can be announced for each cell.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Bold td cells
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            th with scope
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: th with scope</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:360px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Tables in components</h2>
+  <div class="tone-junior">
+    <p>
+      If your table component takes a list of columns, render their labels as <code>&lt;th scope="col"&gt;</code>, and let one column be marked as the row header so its cells render as <code>&lt;th scope="row"&gt;</code>. Then every table built with it gets this right without anyone remembering.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Don't use a table for layout, and don't build a data table out of <code>div</code>s with CSS grid unless you add the ARIA table roles back. A sortable header should be a <code>th</code> containing a button, with <code>aria-sort</code> on the <code>th</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Test with a real screen reader's table commands, such as Ctrl+Alt+arrow keys in NVDA or JAWS, and check the browser's accessibility tree: header cells should appear as column and row headers. Automated checkers such as axe can flag some table header problems, but only listening tells you the table makes sense.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Bold td cells look like headers but aren't. Use th, so values are announced with their headers.</div>
+        <div class="tone-mid">Add scope="col" or scope="row" to each th when a table has headers on both axes, and give the table a caption.</div>
+        <div class="tone-staff">Build this into the table component, use headers and id only for complex tables, and test with table navigation.</div>
+      </li>
+    </ul>
+  </div>
+</section>

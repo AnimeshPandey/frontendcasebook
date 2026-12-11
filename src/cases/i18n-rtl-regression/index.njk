@@ -1,0 +1,166 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "RTL Layout Regressions Nobody Caught in CI"
+description: "An inbox row built with margin-left, text-align: left and a fixed back arrow looked right in English and broke in Arabic, and an Arabic name made a count jump sides in English. Use logical properties, mirror directional icons, isolate user text with bdi, and screenshot RTL in CI."
+slug: i18n-rtl-regression
+track: advanced-frontend
+readMin: 10
+flagship: false
+demoType: toggle
+principle: i18n
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/i18n-rtl-regression-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Green in CI, broken in Arabic</h2>
+  <div class="tone-junior">
+    <p>
+      A messaging app launched in Arabic. Every check in CI was green. On launch day, Arabic users saw names squashed against avatars, timestamps stuck in the middle of rows, and a back arrow pointing the wrong way. Nobody on the team read Arabic, and every automated screenshot was taken in English.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The components were written with physical CSS: <code>margin-right</code> on the avatar, <code>margin-left: auto</code> on the timestamp, <code>text-align: left</code> on the preview. Setting <code>dir="rtl"</code> flipped the flex rows, but those properties still pointed at the physical left and right, which were now the wrong sides.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      English had a quieter bug too. A notification read "<span dir="rtl" lang="ar">سارة</span>: 3 new files", and the 3 jumped to the other side of the Arabic name. That's the Unicode bidirectional algorithm working as designed on text the app didn't isolate.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Start and end, not left and right</h2>
+  <div class="tone-junior">
+    <p>
+      In right-to-left languages such as Arabic and Hebrew, a line starts on the right. CSS logical properties describe layout by start and end instead of left and right: <code>margin-inline-end</code> instead of <code>margin-right</code>, <code>text-align: start</code> instead of <code>left</code>. They follow the text direction automatically.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The W3C's internationalization guidance is direct: put <code>dir="rtl"</code> on the <code>html</code> element for a right-to-left page, never set the base direction with CSS, and use start and end values for margins, padding and alignment. Icons that show direction, like back and forward arrows, need to be mirrored too. Symmetric icons don't.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      User-generated text needs isolating. MDN describes <code>&lt;bdi&gt;</code> as telling the bidirectional algorithm to treat its contents separately from the text around it, which is exactly what inserted names need. Without it, digits and punctuation next to a right-to-left name can join that name's direction and move.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Making RTL part of the build</h2>
+  <div class="tone-junior">
+    <p>
+      The team swapped physical properties for logical ones in the shared components, mirrored the back arrow with a <code>[dir="rtl"]</code> rule, and wrapped every inserted name in <code>&lt;bdi&gt;</code>. In English, nothing visibly changed. In Arabic, the layout finally matched the design.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      To stop it coming back, they added a lint rule (the <code>stylelint-use-logical</code> plugin) that flags <code>margin-left</code> and friends, with an allow comment for the rare place where physical direction is genuinely meant, such as a chart axis.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      CI got a second screenshot run with the Arabic locale, which made the app set <code>dir="rtl"</code>. Playwright can emulate a locale per test. The RTL screenshots catch layout mirroring, which no amount of English-only testing will.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">margin-right, margin-left: auto, text-align: left and an unmirrored arrow that break in RTL, plus an unisolated name that moves a count in LTR (broken) vs. logical properties, a mirrored arrow and bdi around user text (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>One component, two directions</h2>
+  <div class="tone-junior">
+    <p>The same inbox row in English and Arabic. Under each one, the checks measure the real layout. Compare the two modes.</p>
+  </div>
+  <div class="tone-mid">
+    <p>In the broken mode, English looks fine except for the notification line, and Arabic fails four checks. The CSS each mode uses is printed under the panes.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Gaps and edges come from <code>getBoundingClientRect</code>. The number check compares where the "3" and the name actually render, after the browser has applied the bidirectional algorithm.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="An inbox row in English and Arabic built with physical CSS, an unmirrored arrow and an unisolated name (broken) versus logical properties, a mirrored arrow and bdi (fixed), with measured layout checks"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="i18n-rtl-regression">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo renders an inbox row in English and Arabic with physical or logical CSS and measures the layout in each direction.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            left and right
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            start and end
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: start and end</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:420px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>What else flips</h2>
+  <div class="tone-junior">
+    <p>
+      Logical properties cover margins, padding, borders, border radius, <code>inset-inline-start</code> for positioning, and <code>text-align: start</code>. Flexbox and grid already follow direction. Transforms and absolute <code>left</code> and <code>right</code> values don't, so check sliders, carousels and progress bars.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Not every icon flips. The RTL Styling guide by Ahmad Shadeed notes that symmetric icons stay as they are, and that icons for objects held in the right hand don't flip either. Media playback controls are a well-known exception too. Decide per icon and keep the list in your design system.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      For user text whose direction you don't know, <code>&lt;bdi&gt;</code> or <code>dir="auto"</code> on the element isolates it. Format numbers, dates and lists with <code>Intl</code> APIs rather than string concatenation, because word order changes between languages as well as direction.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Write start and end instead of left and right: margin-inline-end, text-align: start. They follow the text direction.</div>
+        <div class="tone-mid">Set dir on the html element, mirror directional icons, and wrap inserted names in bdi so nearby numbers stay put.</div>
+        <div class="tone-staff">Lint for physical properties and run screenshot tests in an RTL locale. English-only CI can't see these bugs.</div>
+      </li>
+    </ul>
+  </div>
+</section>

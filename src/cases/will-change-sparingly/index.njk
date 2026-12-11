@@ -1,0 +1,166 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "will-change: Use Sparingly"
+description: "will-change: transform, opacity left on every product card kept them all ready for an animation that had already finished: more layer memory, and a stacking context per card that hid a menu under the next row. Set will-change just before the change and remove it afterwards."
+slug: will-change-sparingly
+track: animation-motion
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Hints
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/will-change-sparingly-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>A hint that never switched off</h2>
+  <div class="tone-junior">
+    <p>
+      A shop's product grid faded its cards in when the page loaded. To make that smoother, someone added <code>will-change: transform, opacity</code> to the card styles. The entrance did look smooth. Two weeks later, the "More" menu on each card started opening underneath the cards in the next row.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The entrance animation lasted 400 ms. The <code>will-change</code> stayed on every card for the whole visit, telling the browser that hundreds of cards were always about to move. On cheaper Android phones, scrolling the long grid got worse, not better.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      <code>will-change</code> isn't a speed switch. It asks the browser to prepare for a change, and preparing costs memory and changes how the element is painted. Used everywhere and forever, it buys nothing and has side effects.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>What the hint actually does</h2>
+  <div class="tone-junior">
+    <p>
+      <code>will-change</code> tells the browser which properties of an element are about to change, so it can get ready ahead of time. For <code>transform</code> and <code>opacity</code>, getting ready usually means giving the element its own layer, which costs memory for every pixel it covers.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      MDN's guidance is unusually blunt: don't apply it to too many elements, use it sparingly, switch it on and off with script before and after the change, and treat it as a last resort for an existing performance problem, not a precaution. Leaving it in a stylesheet makes the browser keep its optimisations much longer than it otherwise would.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The CSS Will Change spec adds a side effect: if a property would create a stacking context when set, naming it in <code>will-change</code> creates one immediately. So <code>will-change: transform</code> on a card makes it a stacking context even when it isn't transformed, and a high <code>z-index</code> inside it can no longer rise above a later card.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Only while it moves</h2>
+  <div class="tone-junior">
+    <p>
+      The team removed <code>will-change</code> from the stylesheet. The entrance now sets it from script one frame before the cards start moving, and removes it from each card when that card's <code>transitionend</code> fires. At rest, no card has it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The menu bug disappeared with it: without a stacking context on every card, the menu's <code>z-index</code> lifted it above the following rows again. They checked the result in the DevTools Layers panel, which lists each layer with a memory estimate.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They also tried the entrance with no <code>will-change</code> at all. It looked the same, because animating <code>transform</code> and <code>opacity</code> is already cheap. That matches MDN's advice: add the hint only when you've measured a problem it fixes.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">will-change: transform, opacity on every card in the stylesheet, so every card stays promoted and becomes a stacking context that traps the menu (broken) vs. will-change set by script before the entrance and removed on transitionend (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Twelve cards and one menu</h2>
+  <div class="tone-junior">
+    <p>The first card's "More" menu is open. In the broken mode, the card below covers its last item. Press "Replay the entrance" in both modes and watch the counters.</p>
+  </div>
+  <div class="tone-mid">
+    <p>In the fixed mode, the count of cards with <code>will-change</code> rises to 12 during the entrance and drops back to 0 when it ends. In the broken mode it never drops. Even the fixed mode covers the menu during the entrance: the side effects last exactly as long as the hint.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The menu check uses <code>elementFromPoint</code> on the "Delete" item. The memory figure is an estimate: width × height × 4 bytes × device pixel ratio squared per card. Browsers can merge or skip layers, so treat it as an order of magnitude.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A product grid with will-change on every card in the stylesheet, which keeps them promoted and hides a menu under the next row (broken) versus will-change set by script only during the entrance (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="will-change-sparingly">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo compares a product grid with will-change always on and with will-change set only during an entrance animation, and checks whether a menu stays visible.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Always on
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Only while moving
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Only while moving</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:440px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>When it earns its place</h2>
+  <div class="tone-junior">
+    <p>
+      A good use: an element you know is about to animate, such as a drawer on hover of its handle, with the hint removed once the animation ends. A bad use: <code>* { will-change: transform; }</code>, or the same rule on every list item "for performance".
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The web.dev guide on compositor-only properties says to promote moving elements, and to avoid overusing promotion because layers need memory and management. The old <code>transform: translateZ(0)</code> hack promotes for good and has the same costs, so the same rule applies.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Remember the other side effects. Like a real transform, <code>will-change: transform</code> makes the element the containing block for fixed-position descendants, so a fixed toast or tooltip inside it gets positioned against the card instead of the viewport. Render overlays in the top layer with <code>&lt;dialog&gt;</code> or <code>popover</code>, or outside the card.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">will-change asks the browser to prepare, and preparing costs memory. Don't put it on everything.</div>
+        <div class="tone-mid">Set it from script just before a change and remove it afterwards. Use it only to fix a problem you've measured.</div>
+        <div class="tone-staff">It creates a stacking context and a containing block for fixed descendants, even before anything changes.</div>
+      </li>
+    </ul>
+  </div>
+</section>
