@@ -671,7 +671,7 @@
               if (String(chip.target).indexOf('demo') !== -1) {
                 setManyPoses(
                   document.querySelectorAll('[data-casey-avatar]'),
-                  document.documentElement.dataset.assetBase || '/cases/assets/casey/',
+                  document.documentElement.dataset.assetBase || '/assets/casey/',
                   'png',
                   readTier(),
                   'point',
@@ -827,9 +827,9 @@
 
     var html = document.documentElement;
     var prm = prefersReducedMotion();
-    var assetBase = html.dataset.assetBase || '/cases/assets/casey/';
+    var assetBase = html.dataset.assetBase || '/assets/casey/';
     var assetExt = 'png';
-    var pathPrefix = html.dataset.pathPrefix || '/cases/';
+    var pathPrefix = html.dataset.pathPrefix || '/';
 
     var currentTone = readTier();
     var currentChapter = null;
@@ -1265,9 +1265,9 @@
 
     var hubData = opts.hubData || {};
     var prm = prefersReducedMotion();
-    var assetBase = document.documentElement.dataset.assetBase || '/cases/assets/casey/';
+    var assetBase = document.documentElement.dataset.assetBase || '/assets/casey/';
     var assetExt = 'png';
-    var pathPrefix = document.documentElement.dataset.pathPrefix || '/cases/';
+    var pathPrefix = document.documentElement.dataset.pathPrefix || '/';
 
     var avatar = hubEl.querySelector('[data-casey-hub-avatar]');
     var greetingEl = document.getElementById('casey-hub-greeting');
@@ -1462,7 +1462,7 @@
       if (dataActions.length) {
         dataActions.forEach(function (a) {
           var href = a.href || '';
-          if (href.indexOf('/cases/') === 0) href = href.replace(/^\/cases\//, pathPrefix);
+          if (href.indexOf('/') === 0) href = href.replace(/^\/cases\//, pathPrefix);
           else if (href.charAt(0) === '/' && pathPrefix !== '/') {
             /* keep root-relative as-is for #subscribe etc. */
           }
@@ -1884,7 +1884,7 @@
     if (!root) return null;
 
     var data = opts.libraryData || {};
-    var assetBase = document.documentElement.dataset.assetBase || '/cases/assets/casey/';
+    var assetBase = document.documentElement.dataset.assetBase || '/assets/casey/';
     var assetExt = 'png';
     var prm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var avatar = root.querySelector('[data-casey-library-avatar]');
@@ -1974,7 +1974,7 @@
     bubble.setAttribute('aria-label', 'Casey introduction');
     bubble.innerHTML =
       '<img class="casey-about-bubble__img" src="' +
-      (document.documentElement.dataset.assetBase || '/cases/assets/casey/') +
+      (document.documentElement.dataset.assetBase || '/assets/casey/') +
       tier + '/present.png" width="64" height="64" alt="" />' +
       '<p class="casey-about-bubble__text"></p>' +
       '<button type="button" class="casey-about-bubble__dismiss">Got it</button>';
@@ -2005,7 +2005,7 @@
     strip.setAttribute('data-casey-companies', 'true');
     strip.innerHTML =
       '<img src="' +
-      (document.documentElement.dataset.assetBase || '/cases/assets/casey/') +
+      (document.documentElement.dataset.assetBase || '/assets/casey/') +
       tier + '/read.png" width="48" height="48" alt="" class="casey-companies-mini__img" />' +
       '<p class="casey-companies-mini__line"></p>';
     strip.querySelector('.casey-companies-mini__line').textContent = line;
@@ -2028,7 +2028,7 @@
     var libAvatar = document.querySelector('[data-casey-library-avatar]');
     if (libAvatar) {
       var tier = readTier();
-      var assetBase = document.documentElement.dataset.assetBase || '/cases/assets/casey/';
+      var assetBase = document.documentElement.dataset.assetBase || '/assets/casey/';
       var libPose = intensity === 'off' ? 'sleep' : 'read';
       setImgPose(libAvatar, assetBase, 'png', tier, libPose, { preload: false });
       if (intensity === 'off') libAvatar.classList.remove('casey-breathing');
@@ -2038,7 +2038,7 @@
   window.CaseyCompanion = {
     init: function (opts) {
       opts = opts || {};
-      var assetBase = document.documentElement.dataset.assetBase || '/cases/assets/casey/';
+      var assetBase = document.documentElement.dataset.assetBase || '/assets/casey/';
       readCompanionLines();
       var p = loadInteractions(assetBase);
       var surface = opts.surface;

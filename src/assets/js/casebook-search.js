@@ -9,7 +9,7 @@
 (function initCasebookSearch() {
   'use strict';
 
-  var INDEX_URL = '/cases/assets/search-index.json';
+  var INDEX_URL = '/assets/search-index.json';
   var indexPromise = null;
 
   function loadIndex() {

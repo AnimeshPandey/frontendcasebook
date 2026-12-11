@@ -89,7 +89,7 @@ for (const c of live) {
     }
   }
 
-  const hrefIdx = hubHtml.indexOf(`href="/cases/${c.slug}/"`);
+  const hrefIdx = hubHtml.indexOf(`href="/${c.slug}/"`);
   if (hrefIdx === -1) {
     errors.push(`${c.slug}: not found on hub grid`);
     continue;

@@ -37,7 +37,7 @@ function buildCaseEntries(manifest) {
     principle: c.principle,
     tier: c.tier,
     status: c.status,
-    url: c.status === 'live' ? `/cases/${c.slug}/` : null,
+    url: c.status === 'live' ? `/${c.slug}/` : null,
   }));
 }
 

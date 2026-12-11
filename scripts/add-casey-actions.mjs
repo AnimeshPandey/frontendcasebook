@@ -8,7 +8,7 @@ import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const casesDir = path.join(__dirname, '../src/cases');
-const pathPrefix = '/cases/';
+const pathPrefix = '/';
 
 const DEMO_ACTIONS = {
   chapter: 'demo',

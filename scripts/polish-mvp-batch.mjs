@@ -167,7 +167,7 @@ function polishCasey(slug, related, track) {
 
   if (related.length) {
     const rel = related[0];
-    const relHref = `/cases/${rel.slug}/`;
+    const relHref = `/${rel.slug}/`;
     const takeaway = data.actions.find((a) => a.chapter === 'takeaway');
     const chip = { label: `Next: ${rel.title}`, href: relHref };
     if (takeaway) {
@@ -179,7 +179,7 @@ function polishCasey(slug, related, track) {
     }
   }
 
-  const libChip = { label: 'War stories library', href: '/cases/library/' };
+  const libChip = { label: 'War stories library', href: '/library/' };
   const completed = data.actions.find((a) => a.chapter === 'takeaway');
   if (completed) {
     for (const tone of ['junior', 'mid', 'staff']) {
