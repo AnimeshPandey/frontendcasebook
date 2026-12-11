@@ -21,7 +21,8 @@ test.describe('Casey voice playback', () => {
     await expect(voiceBtn).toHaveAttribute('aria-pressed', 'true');
     await expect(voiceBtn).toHaveAttribute('aria-label', 'Stop Casey voice');
 
-    expect(audioRequests).toHaveLength(1);
+    // Request events reach the test process asynchronously; poll instead of reading once.
+    await expect.poll(() => audioRequests.length).toBe(1);
     expect(audioRequests[0]).toContain('key-prop-identity/hook-junior.mp3');
   });
 
@@ -84,7 +85,7 @@ test.describe('Casey voice playback', () => {
     await expect(allBtn).toHaveAttribute('aria-pressed', 'true');
     await expect(allBtn).toHaveAttribute('aria-label', 'Stop listening to whole case');
 
-    expect(audioRequests[0]).toContain('key-prop-identity/hook-junior.mp3');
+    await expect.poll(() => audioRequests[0] ?? '').toContain('key-prop-identity/hook-junior.mp3');
   });
 
   test('stopping "listen to whole case" mid-sequence prevents the next chapter from starting', async ({ page }) => {
