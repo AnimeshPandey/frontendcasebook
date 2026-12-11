@@ -3,10 +3,16 @@ permalink: /sitemap.xml
 eleventyExcludeFromCollections: true
 ---
 <?xml version="1.0" encoding="utf-8"?>
+{%- set latest = '' -%}
+{%- for case in collections.liveCases -%}
+  {%- set lm = (caseLastUpdated[case.slug] or case.publishedAt or '') | truncate(10, false, '') -%}
+  {%- if lm > latest %}{% set latest = lm %}{% endif -%}
+{%- endfor -%}
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>{{ site.url }}</loc>
+    <lastmod>{{ latest }}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -22,8 +28,14 @@ eleventyExcludeFromCollections: true
   </url>
   <url>
     <loc>{{ site.url }}whats-new/</loc>
+    <lastmod>{{ latest }}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>{{ site.url }}links/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
   </url>
   {% if collections.writing | length %}
   <url>
