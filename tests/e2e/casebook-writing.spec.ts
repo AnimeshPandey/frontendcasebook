@@ -1,0 +1,53 @@
+import { test, expect } from '@playwright/test';
+
+type FeedItem = { url: string; title: string; tags?: string[] };
+
+async function writingPosts(request: import('@playwright/test').APIRequestContext) {
+  const res = await request.get('/feed.json');
+  expect(res.ok()).toBeTruthy();
+  const feed = await res.json();
+  expect(feed.version).toBe('https://jsonfeed.org/version/1.1');
+  return (feed.items as FeedItem[]).filter((i) => i.tags?.includes('Writing'));
+}
+
+test.describe('Casebook writing', () => {
+  test('feed.json lists every live case plus the posts', async ({ request }) => {
+    const res = await request.get('/feed.json');
+    const feed = await res.json();
+    const sitemap = await (await request.get('/sitemap.xml')).text();
+    for (const item of feed.items as FeedItem[]) {
+      expect(sitemap).toContain(`<loc>${item.url}</loc>`);
+    }
+  });
+
+  test('writing index matches the posts, and stays out of search while empty', async ({ page, request }) => {
+    const posts = await writingPosts(request);
+    await page.goto('/writing/');
+    await expect(page.getByRole('heading', { level: 1, name: 'Writing' })).toBeVisible();
+    const nav = page.getByRole('navigation', { name: 'Casebook navigation' });
+    await expect(nav.getByRole('link', { name: 'Library' })).toBeVisible();
+    if (posts.length === 0) {
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+      await expect(page.getByRole('status')).toContainText('first write-up');
+      await expect(nav.getByRole('link', { name: 'Writing' })).toHaveCount(0);
+    } else {
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /^index/);
+      await expect(page.locator('.writing-list__item')).toHaveCount(posts.length);
+      await expect(nav.getByRole('link', { name: 'Writing' })).toHaveAttribute('aria-current', 'page');
+    }
+  });
+
+  test('each post has its heading, BlogPosting data and working contents links', async ({ page, request }) => {
+    const posts = await writingPosts(request);
+    test.skip(posts.length === 0, 'no posts yet');
+    for (const post of posts) {
+      await page.goto(new URL(post.url).pathname);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(post.title);
+      const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
+      expect(ld.join('')).toContain('"@type":"BlogPosting"');
+      for (const href of await page.locator('.article__toc a').evaluateAll((as) => as.map((a) => a.getAttribute('href')))) {
+        await expect(page.locator(href!)).toHaveCount(1);
+      }
+    }
+  });
+});

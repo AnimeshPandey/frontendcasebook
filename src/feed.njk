@@ -20,6 +20,17 @@ eleventyExcludeFromCollections: true
       <link>{{ site.url }}</link>
     </image>
     <atom:link href="{{ site.url }}feed.xml" rel="self" type="application/rss+xml" />
+    {% for post in collections.writing %}
+    <item>
+      <title>{{ post.data.title | escape }}</title>
+      <link>{{ site.url }}{{ post.data.slug }}/</link>
+      <guid isPermaLink="true">{{ site.url }}{{ post.data.slug }}/</guid>
+      <pubDate>{{ post.date | rssDate }}</pubDate>
+      <dc:creator>{{ site.author.name }}</dc:creator>
+      <category>Writing</category>
+      <description><![CDATA[{{ post.content | safe }}]]></description>
+    </item>
+    {% endfor %}
     {% for case in collections.liveCases %}
     <item>
       <title>{{ case.title | escape }}</title>
@@ -27,7 +38,7 @@ eleventyExcludeFromCollections: true
       <guid isPermaLink="true">{{ site.url }}{{ case.slug }}/</guid>
       <pubDate>{{ case.publishedAt | rssDate }}</pubDate>
       <dc:creator>{{ site.author.name }}</dc:creator>
-      <category>{{ case.track | replace('-', ' ') | title if case.track else 'Frontend' }}</category>
+      <category>{{ case.track | trackLabel if case.track else 'Frontend' }}</category>
       <description><![CDATA[
         <p><strong>{{ case.principle | escape }}</strong></p>
         <p>{{ case.title | escape }} — an interactive frontend engineering case study with broken/fixed demo, junior-to-staff tone switcher, and Casey AI guide.</p>

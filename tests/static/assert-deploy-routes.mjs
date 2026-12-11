@@ -13,6 +13,8 @@ const REQUIRED = [
   'account/index.html',
   'whats-new/index.html',
   'feed.xml',
+  'feed.json',
+  'writing/index.html',
   'sitemap.xml',
   'llms.txt',
   'companies/index.html',
