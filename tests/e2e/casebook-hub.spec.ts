@@ -14,7 +14,15 @@ test.describe('Casebook hub', () => {
     await expect(page.locator('#track-filter')).toBeVisible();
   });
 
+  test('progress strip stays hidden until a case is started', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('[data-casebook-hub-progress]')).toBeHidden();
+  });
+
   test('progress strip shows live total', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('casebook-companion-v1', JSON.stringify({ lastSlug: 'key-prop-identity' }));
+    });
     await page.goto('/');
     await expect(page.locator('[data-casebook-hub-progress]')).toBeVisible();
     await expect(page.locator('[data-casebook-progress-meta]')).toContainText(/live cases/i);
@@ -45,21 +53,13 @@ test.describe('Casebook hub', () => {
     await expect(visibleCards.first()).toBeVisible();
   });
 
-  test('track filter with no live cases shows empty only', async ({ page }) => {
+  test('tracks with no live cases are disabled until upcoming cases are shown', async ({ page }) => {
     await page.goto('/');
-    const options = await page.locator('#track-filter option').allTextContents();
-    let picked = '';
-    for (const opt of options) {
-      const m = opt.match(/\((\d+)\)\s*$/);
-      if (m && m[1] === '0') {
-        picked = await page.locator('#track-filter option', { hasText: opt }).getAttribute('value');
-        break;
-      }
-    }
-    test.skip(!picked, 'No zero-count track in current manifest');
-    await page.selectOption('#track-filter', picked!);
-    await expect(page.locator('#hub-grid-empty')).toBeVisible();
-    await expect(page.locator('#hub-grid')).toBeHidden();
+    const zero = page.locator('#track-filter option', { hasText: /\(0\)\s*$/ }).first();
+    test.skip(!(await zero.count()), 'No zero-count track in current manifest');
+    await expect(zero).toBeDisabled();
+    await page.locator('#hub-show-upcoming').click();
+    await expect(zero).toBeEnabled();
   });
 
   test('clear filter button appears when track selected', async ({ page }) => {

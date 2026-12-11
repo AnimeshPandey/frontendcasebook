@@ -73,14 +73,18 @@
       strip.hidden = false;
     });
 
+    document.querySelectorAll('[data-casebook-hub-progress]').forEach(function (el) {
+      el.hidden = !(done > 0 || state.lastSlug);
+    });
+
     var hint = document.querySelector('[data-casebook-progress-hint]');
     if (hint) {
       if (done === 0 && state.lastSlug) {
         hint.hidden = false;
-        hint.textContent = 'You have a case in progress — Casey will surface Continue on the hub.';
+        hint.textContent = 'You have a case in progress. Pick it up from Continue in Casey\'s card.';
       } else if (done > 0 && done < total) {
         hint.hidden = false;
-        hint.textContent = 'Keep your streak — finish takeaways to count a case complete.';
+        hint.textContent = 'Reach the key takeaways at the end of a case to count it complete.';
       } else if (done >= total) {
         hint.hidden = false;
         hint.textContent = 'You cleared every live case. Upcoming cases are in the hub filter.';

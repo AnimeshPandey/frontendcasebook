@@ -127,10 +127,6 @@ permalink: /index.html
                 {% if case.flagship %}
                   <span class="case-card__badge case-card__badge--flagship">★ Flagship</span>
                 {% endif %}
-                {% if case.mvpLaunch and isLive %}
-                  <span id="mvp-badge-desc-{{ case.slug }}" class="visually-hidden">MVP launch case with references, interactive demo, and Casey coach polish.</span>
-                  <span class="case-card__badge case-card__badge--mvp" title="MVP launch — references, demo, and Casey polish" aria-describedby="mvp-badge-desc-{{ case.slug }}">MVP</span>
-                {% endif %}
                 {% if case.tier == 'pro' %}
                   <span class="case-card__badge case-card__badge--pro" title="Pro depth — full access coming soon">🔒 Pro</span>
                 {% endif %}
@@ -243,6 +239,7 @@ permalink: /index.html
           if (upcomingCountEl) {
             upcomingCountEl.hidden = upcomingVisible;
           }
+          annotateTrackOptions();
           filter();
         });
       }
@@ -261,6 +258,7 @@ permalink: /index.html
       var n = liveByTrack[opt.value] || 0;
       var base = opt.textContent.replace(/\s*\(\d+\)\s*$/, '');
       opt.textContent = base + ' (' + n + ')';
+      opt.disabled = n === 0 && !upcomingVisible;
     });
   }
 
