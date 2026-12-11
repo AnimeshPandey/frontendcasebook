@@ -195,4 +195,4 @@ grounding material.
 
 After editing `voice.sections` text, regenerate the corresponding audio —
 see the "Casey voice" section in `../../README.md` and
-`generate-voice-audio.mjs`'s header comment.
+`generate-voice-kokoro.py`'s docstring.
