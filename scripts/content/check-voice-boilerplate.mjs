@@ -8,6 +8,7 @@
  * Usage:
  *   node check-voice-boilerplate.mjs                 (all live cases)
  *   node check-voice-boilerplate.mjs --json           (machine-readable)
+ *   node check-voice-boilerplate.mjs --slug=<slug>    (one case, any status)
  *
  * Exit code 1 if any live case has a flagged slot, 0 otherwise.
  */
@@ -22,7 +23,8 @@ const CASES_ROOT = resolve(__dir, '../..');
 function main() {
   const jsonMode = process.argv.includes('--json');
   const manifest = JSON.parse(readFileSync(resolve(CASES_ROOT, 'src/_data/manifest.json'), 'utf8'));
-  const liveSlugs = manifest.cases.filter((c) => c.status === 'live').map((c) => c.slug);
+  const slugArg = process.argv.find((a) => a.startsWith('--slug='))?.slice(7);
+  const liveSlugs = slugArg ? [slugArg] : manifest.cases.filter((c) => c.status === 'live').map((c) => c.slug);
 
   const results = [];
   for (const slug of liveSlugs) {

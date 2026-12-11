@@ -1,0 +1,103 @@
+{
+  "slug": "dialog-element-native",
+  "hints": [
+    {
+      "chapter": "hook",
+      "junior": "With a mouse the div modal feels locked. Press Tab and focus walks into links behind the overlay that you can't even see.",
+      "mid": "A div overlay blocks pointer events and nothing else: focus, Escape, the accessibility tree and focus return are all still your job.",
+      "staff": "Every engine has shipped showModal() since March 2022. Exit animation and scroll lock were the last reasons to hand-roll, and both have CSS answers now."
+    },
+    {
+      "chapter": "concept",
+      "junior": "showModal() does five jobs at once: draws on top, freezes the page behind, moves focus in, closes on Escape, and puts focus back.",
+      "mid": "The top layer sits above every z-index, so no ancestor can cover or clip it. Style the overlay with ::backdrop.",
+      "staff": "show() and the open attribute give you a non-modal dialog. In React, <dialog open={isOpen}> is the classic way to lose every modal behavior."
+    },
+    {
+      "chapter": "story-1",
+      "junior": "Two Tabs from the Revoke button, focus was on the next row's Rotate button, and Enter rotated another customer's key.",
+      "mid": "The focus-trap fix fought a date picker rendered in a portal. The native dialog needed that portal moved inside it instead.",
+      "staff": "showModal() doesn't lock page scroll. html:has(dialog:modal) { overflow: hidden } covers it in one rule."
+    },
+    {
+      "chapter": "demo",
+      "junior": "Use only the keyboard here. In the div version, keep pressing Tab and watch the focus line turn red.",
+      "mid": "Same focusin listener in both modes. With showModal() it never reports a target outside the dialog.",
+      "staff": "Cancel has autofocus. Without it the browser picks the first focusable element, often the destructive one."
+    },
+    {
+      "chapter": "fe-depth",
+      "junior": "Heading plus aria-labelledby, a method=dialog form for the buttons, and autofocus on the safe choice.",
+      "mid": "Escape closes the dialog behind your back. Set your isOpen state from the close event or the next open click does nothing.",
+      "staff": "jsdom has no showModal(). Assert dialog:modal, Tab containment and focus return in Playwright instead."
+    }
+  ],
+  "anecdotes": [],
+  "voice": {
+    "enabled": true,
+    "sections": [
+      {
+        "chapter": "hook",
+        "junior": "This case is about a delete confirmation built from a div and a dark overlay. It looks locked when you use a mouse. Press Tab, though, and focus wanders into links hidden behind the overlay, and Escape does nothing at all.",
+        "mid": "A div overlay only blocks the mouse. Keeping focus inside, closing on Escape, hiding the page from screen readers and putting focus back afterwards are all left to you, and the usual fixes bring new bugs of their own.",
+        "staff": "The native dialog element has worked in every major browser since early 2022. Opened as a modal, it handles the background, Escape and focus for you, which leaves very few reasons to build your own."
+      },
+      {
+        "chapter": "concept",
+        "junior": "When you open a dialog with show modal, the browser draws it on top of everything, freezes the page behind it, moves focus inside, closes it on Escape, and returns focus to the button that opened it.",
+        "mid": "A modal dialog lives in the top layer, above any z index, so nothing can cover or clip it. A form with method dialog closes it without any script and records which button was pressed.",
+        "staff": "Modal behavior comes from calling show modal. Setting the open attribute gives you a plain, non-modal dialog, which is exactly what you get if you write dialog open equals is open in React."
+      },
+      {
+        "chapter": "demo",
+        "junior": "Open the confirmation in each mode and use only the keyboard. Keep pressing Tab, watch where focus goes, then try Escape.",
+        "mid": "Both modes report focus with the same listener. With the div, Tab takes you behind the overlay. With the dialog, focus stays inside and Escape closes it.",
+        "staff": "Notice that Cancel gets focus first. Without autofocus, the browser would choose the first focusable element, which is often the destructive button."
+      },
+      {
+        "chapter": "takeaway",
+        "junior": "A dark overlay only stops the mouse. A dialog opened with show modal stops everything behind it, closes on Escape, and puts focus back where it started.",
+        "mid": "Use show modal, and listen for the close event, so your component's open state matches the browser's however the user leaves.",
+        "staff": "Modality comes from show modal, not the element. Add a scroll lock, animate the exit with discrete transitions, and test focus in a real browser."
+      }
+    ]
+  },
+  "actions": [
+    {
+      "chapter": "demo",
+      "junior": [
+        { "label": "Try the div overlay", "target": "[data-demo-state=broken]" },
+        { "label": "Try the native dialog", "target": "[data-demo-state=fixed]" }
+      ],
+      "mid": [
+        { "label": "Div overlay", "target": "[data-demo-state=broken]" },
+        { "label": "showModal()", "target": "[data-demo-state=fixed]" }
+      ],
+      "staff": [
+        { "label": "Hand-rolled", "target": "[data-demo-state=broken]" },
+        { "label": "Native", "target": "[data-demo-state=fixed]" }
+      ]
+    },
+    {
+      "chapter": "hook",
+      "junior": [{ "label": "Jump to demo", "target": "[data-chapter=demo]" }],
+      "mid": [{ "label": "Skip to demo", "target": "[data-chapter=demo]" }],
+      "staff": [{ "label": "Demo chapter", "target": "[data-chapter=demo]" }]
+    },
+    {
+      "chapter": "takeaway",
+      "junior": [
+        { "label": "Back to all cases", "href": "/" },
+        { "label": "Reading library", "href": "/library/" }
+      ],
+      "mid": [
+        { "label": "Hub", "href": "/" },
+        { "label": "Library", "href": "/library/" }
+      ],
+      "staff": [
+        { "label": "Case hub", "href": "/" },
+        { "label": "War stories", "href": "/library/" }
+      ]
+    }
+  ]
+}

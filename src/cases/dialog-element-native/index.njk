@@ -1,0 +1,190 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "dialog.showModal vs Custom Modals"
+description: "A div with a dark overlay looks like a modal but lets focus, Escape and screen readers wander into the page behind it. The native dialog element, opened with showModal(), handles all three."
+slug: dialog-element-native
+track: browser-dom
+readMin: 10
+flagship: false
+demoType: toggle
+principle: dialog
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/dialog-element-native-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The modal that only looked modal</h2>
+  <div class="tone-junior">
+    <p>
+      A team builds a "Delete project" confirmation the way many tutorials show: a <code>div</code> with <code>position: fixed</code>, a dark overlay behind it, and two buttons. With a mouse it works perfectly. You can't click anything behind the overlay, so it feels like the page is locked.
+    </p>
+    <p>
+      Then someone uses the keyboard. They press Tab, and focus walks straight out of the box into the sidebar links behind the overlay, links they can't see. Escape does nothing. A screen reader user hears the whole page behind the modal read out as if the modal weren't there.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A div overlay blocks the mouse and nothing else. Focus containment, closing on Escape, hiding the background from assistive tech and returning focus when it closes are all left to you. Most teams then add a focus-trap library, a keydown listener and an <code>aria-hidden</code> toggle on the app root, and each of those brings its own bugs.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Every major engine has supported <code>&lt;dialog&gt;</code> and <code>showModal()</code> since Safari 15.4 in March 2022. The browser now does the hard parts natively: top-layer rendering, an inert background, Escape handling and focus restoration. The reasons left to hand-roll a modal are narrow (exit animations and scroll locking), and both now have platform answers too.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>What showModal() gives you for free</h2>
+  <div class="tone-junior">
+    <p>
+      <code>&lt;dialog&gt;</code> is a built-in HTML element. When you open it with <code>dialog.showModal()</code>, the browser does five things at once. It draws the dialog above everything else on the page. It makes the rest of the page inert, so nothing behind it can be clicked, focused or read by a screen reader. It moves focus into the dialog. It closes the dialog when the user presses Escape. And when the dialog closes, it puts focus back on whatever opened it.
+    </p>
+    <p>
+      A custom div modal has to rebuild every one of those by hand, and it's easy to forget one.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The modal dialog renders in the <strong>top layer</strong>, a layer above the normal stacking order, so no <code>z-index</code> on any ancestor can cover it, and <code>overflow: hidden</code> on a parent can't clip it. The overlay is the <code>::backdrop</code> pseudo-element, styled like any other.
+    </p>
+    <p>
+      A <code>&lt;form method="dialog"&gt;</code> inside it closes the dialog on submit, with no JavaScript, and sets <code>dialog.returnValue</code> to the clicked button's <code>value</code>. Escape fires a <code>cancel</code> event, then <code>close</code>. Listen for <code>close</code> to know the outcome, whichever way the user left.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Modality belongs to how the dialog was opened, not to the element. <code>showModal()</code> gives you the top layer, the inert background and Escape. <code>show()</code>, or setting the <code>open</code> attribute directly, gives you a non-modal dialog with none of them.
+    </p>
+    <p>
+      That distinction is the most common migration bug. In React, <code>&lt;dialog open={isOpen}&gt;</code> renders a non-modal dialog that sits in normal flow, under your sticky header, with the page behind it fully interactive. You need a ref and an effect that calls <code>showModal()</code> and <code>close()</code>.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The keyboard user who revoked the wrong key</h2>
+  <div class="tone-junior">
+    <p>
+      An internal admin tool listed customers' API keys in a table. Each row had a "Rotate" button, which issues a new key immediately, and a "Revoke" button, which opened a div modal asking "Revoke this key?" QA tested it with a mouse and it passed.
+    </p>
+    <p>
+      A support engineer who works mostly from the keyboard opened the modal, pressed Tab twice to reach Cancel, and pressed Enter. Focus had never been inside the modal. It started on the Revoke button behind the overlay, and two Tabs later it was on the next row's Rotate button. Another customer's key was rotated, which broke their integration, and the modal was still on screen asking its question.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The first fix added a focus-trap package, an Escape listener on <code>document</code> and <code>aria-hidden="true"</code> on the app root while the modal was open. That brought its own bugs. The focus trap refused focus to an expiry-date picker that rendered in a portal outside the modal. The Escape listener closed the modal and an open dropdown inside it with one key press. And every route that opened a modal had to remember to toggle <code>aria-hidden</code> back.
+    </p>
+    <p>
+      Switching to <code>&lt;dialog&gt;</code> with <code>showModal()</code> removed the package and most of the wrapper. The date picker still needed one change: its portal now renders inside the dialog element instead of into <code>document.body</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Two gaps were left after the migration, and neither was obvious. First, <code>showModal()</code> doesn't stop the page behind from scrolling, so a long table still scrolled under the backdrop on trackpads. One CSS rule fixed it: <code>html:has(dialog:modal) { overflow: hidden; }</code>.
+    </p>
+    <p>
+      Second, the old modal faded out, and the new one vanished instantly, because closing sets <code>display: none</code> and that can't transition. The team used <code>@starting-style</code> for the entry and added <code>display</code> and <code>overlay</code> to the transition list with <code>transition-behavior: allow-discrete</code> for the exit. In browsers that don't support <code>overlay</code> yet, the dialog just closes without the fade.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A div overlay blocks the mouse but leaves Tab, Escape and screen readers loose in the page behind (broken) vs. dialog.showModal() makes the page inert, closes on Escape and returns focus to the trigger (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Open both, then put the mouse down</h2>
+  <div class="tone-junior">
+    <p>Open the delete confirmation in each mode and use only the keyboard. Press Tab several times and watch the "Focus is on" line inside the box. Then press Escape.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The div version tracks focus with a <code>focusin</code> listener on <code>document</code>, so you can see exactly where Tab sends you. In the dialog version the same listener never reports anything outside the box, and Escape fires <code>cancel</code> then <code>close</code>.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Note the initial focus. The dialog puts <code>autofocus</code> on Cancel, so a stray Enter can't delete anything. Without it, the browser focuses the first focusable element, which in many confirm dialogs is the destructive button.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A delete confirmation built as a div overlay (broken) versus a native dialog opened with showModal (fixed), with a live readout of where keyboard focus is"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="dialog-element-native">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo opens a delete confirmation built two ways, as a div overlay and as a native dialog, and shows where keyboard focus goes in each.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Div overlay
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Native dialog
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Native dialog</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:260px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Keeping your state and the browser's state in step</h2>
+  <div class="tone-junior">
+    <p>
+      Three habits cover most dialogs. Give the dialog a heading and point <code>aria-labelledby</code> at it, so screen readers announce what it's about. Use <code>&lt;form method="dialog"&gt;</code> for the buttons that close it. And put <code>autofocus</code> on the safe choice in a destructive confirm, so the first Enter press can't do damage.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The browser can close a dialog without asking you: Escape, a <code>method="dialog"</code> form, or a call to <code>close()</code> elsewhere. If your component keeps its own <code>isOpen</code> flag, it goes stale. The usual symptom: the user presses Escape, your state still says open, and the next click on the trigger sets the same value, so your effect doesn't run and the dialog never reopens. Listen for the <code>close</code> event and set your state to closed there.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Portals are the trap in a component library. Everything outside the open modal dialog is inert, including menus, date pickers and tooltips that render into <code>document.body</code>. Give your portal component a container prop and point it at the dialog while one is open.
+    </p>
+    <p>
+      Test this in a real browser. jsdom, which many unit test setups use, doesn't implement <code>showModal()</code>, so a component test either stubs it (and tests nothing about modality) or throws. A Playwright test can assert what matters: <code>dialog:modal</code> matches, Tab stays inside the dialog, Escape closes it, and focus returns to the trigger. Dialogs opened from inside a modal dialog stack in the top layer in the order they were opened, and only the topmost one is interactive.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A div with a dark overlay only blocks the mouse. Open a native dialog with showModal() and the browser blocks the page behind it, closes on Escape and puts focus back where it was.</div>
+        <div class="tone-mid">showModal() gives you the top layer, an inert background, Escape and focus return. Listen for the close event so your component's open state follows the browser's, whichever way the user left.</div>
+        <div class="tone-staff">Modality comes from showModal(), not from the element or its open attribute. Add a scroll lock with :has(dialog:modal), animate the exit with allow-discrete transitions, and verify focus behavior in a real browser, not jsdom.</div>
+      </li>
+    </ul>
+  </div>
+</section>

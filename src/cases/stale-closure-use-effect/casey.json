@@ -1,0 +1,103 @@
+{
+  "slug": "stale-closure-use-effect",
+  "hints": [
+    {
+      "chapter": "hook",
+      "junior": "The interval is still running every second. It just keeps setting the count to 1.",
+      "mid": "The callback computes 0 + 1 forever, and React skips the render because 1 equals 1, so the page looks frozen.",
+      "staff": "exhaustive-deps flags this every time. Ask whether the effect needs the latest value or needs to restart, then pick the fix."
+    },
+    {
+      "chapter": "concept",
+      "junior": "Each render is a fresh function call with its own count. A callback made in render 1 remembers render 1.",
+      "mid": "Listing count fixes the counter but rebuilds the interval every tick. Cheap here, costly for a socket.",
+      "staff": "Any callback registered once reads the scope it was born in: listeners, socket handlers, SDK callbacks, timeouts."
+    },
+    {
+      "chapter": "story-1",
+      "junior": "The Ctrl+Enter listener was created when draft was an empty string, so it sent empty strings.",
+      "mid": "Adding draft to the deps re-attached the listener on every keystroke. useEffectEvent attached it once and read the current draft.",
+      "staff": "One old eslint-disable comment hid the bug. Grepping for that comment turned up dozens more."
+    },
+    {
+      "chapter": "demo",
+      "junior": "Press Start in the broken mode and read the log: count = 0 on every tick.",
+      "mid": "The render counter stops at 2 in the broken mode. Setting the same value is a no-op.",
+      "staff": "This is a 40-line hooks model with React's Object.is bail-out, not React itself. The closure part is plain JavaScript."
+    },
+    {
+      "chapter": "fe-depth",
+      "junior": "Only updating state? setCount(c => c + 1) gets the current value from React, not from the closure.",
+      "mid": "Functional update, dependency, useEffectEvent, or a ref: choose by what the effect actually needs.",
+      "staff": "useEffectEvent is for effects only, not a stable-callback hook for props. Write refs in effects, never during render."
+    }
+  ],
+  "anecdotes": [],
+  "voice": {
+    "enabled": true,
+    "sections": [
+      {
+        "chapter": "hook",
+        "junior": "This case is about a seconds counter that goes from zero to one and then stops. The timer is still running. It just keeps setting the count to one, over and over.",
+        "mid": "The timer's callback was created on the first render, when the count was zero, so every tick it computes zero plus one. React sees the same value and skips the update, so the page looks stuck.",
+        "staff": "This is normal closure behavior meeting React's render model. The fix depends on whether the effect needs the latest value, or needs to restart when it changes."
+      },
+      {
+        "chapter": "concept",
+        "junior": "React calls your component again on every render, and each call has its own copy of the count. A function made during one render remembers that render's values, and that memory is called a closure.",
+        "mid": "The dependency array tells React which render's values an effect needs. An empty array means the first render's values are good enough forever, which is only true if the effect reads no state.",
+        "staff": "Any callback you register once reads the scope it was created in. React just makes it common, because components rerun all the time while subscriptions are meant to last."
+      },
+      {
+        "chapter": "demo",
+        "junior": "Press start in each mode and read the log. In the broken mode, the callback sees a count of zero on every single tick.",
+        "mid": "Watch the render counter as well. In the broken mode it stops at two, because setting the count to one when it is already one does nothing.",
+        "staff": "The demo runs a tiny model of hooks rather than React itself, but the closure behavior is ordinary JavaScript, so it matches exactly."
+      },
+      {
+        "chapter": "takeaway",
+        "junior": "A function made during a render remembers that render's values. If you only need to update state, pass a function to set count, and React will hand you the current value.",
+        "mid": "Pick the fix by intent: a functional update to change state, a dependency to restart the effect, or use effect event to read the latest value from a long lived subscription.",
+        "staff": "Stale closures are not unique to React. Treat a disabled dependency warning as an exception someone has to justify, and keep refs updated in effects, not during render."
+      }
+    ]
+  },
+  "actions": [
+    {
+      "chapter": "demo",
+      "junior": [
+        { "label": "Try the stale version", "target": "[data-demo-state=broken]" },
+        { "label": "Try the fixed version", "target": "[data-demo-state=fixed]" }
+      ],
+      "mid": [
+        { "label": "count + 1", "target": "[data-demo-state=broken]" },
+        { "label": "c => c + 1", "target": "[data-demo-state=fixed]" }
+      ],
+      "staff": [
+        { "label": "Stale closure", "target": "[data-demo-state=broken]" },
+        { "label": "Functional update", "target": "[data-demo-state=fixed]" }
+      ]
+    },
+    {
+      "chapter": "hook",
+      "junior": [{ "label": "Jump to demo", "target": "[data-chapter=demo]" }],
+      "mid": [{ "label": "Skip to demo", "target": "[data-chapter=demo]" }],
+      "staff": [{ "label": "Demo chapter", "target": "[data-chapter=demo]" }]
+    },
+    {
+      "chapter": "takeaway",
+      "junior": [
+        { "label": "Back to all cases", "href": "/" },
+        { "label": "Reading library", "href": "/library/" }
+      ],
+      "mid": [
+        { "label": "Hub", "href": "/" },
+        { "label": "Library", "href": "/library/" }
+      ],
+      "staff": [
+        { "label": "Case hub", "href": "/" },
+        { "label": "War stories", "href": "/library/" }
+      ]
+    }
+  ]
+}

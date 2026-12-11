@@ -1,0 +1,189 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Contrast Is Not Enough"
+description: "A red and a green status dot can each pass contrast against the background and still be impossible to tell apart. Color can support meaning, but a second cue such as text, an icon or a shape has to carry it."
+slug: color-contrast-not-alone
+track: accessibility
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Perception
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/color-contrast-not-alone-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Every dot passed the contrast check</h2>
+  <div class="tone-junior">
+    <p>
+      A team's CI dashboard showed each check as a colored dot: green for passed, red for failed, amber for flaky. The designer had checked the colors with a contrast tool, and every dot stood out clearly against the white background.
+    </p>
+    <p>
+      A developer with red-green color blindness merged a pull request with a failing test. To them, the red dot and the green dots looked the same. Nothing on the screen said "failed" in any way they could see.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A contrast ratio compares two colors' lightness. Checking each dot against the background tells you each dot is visible. It tells you nothing about whether red and green can be told apart from each other, and a red and a green of similar lightness have a ratio close to 1:1. Remove hue, and they're the same gray.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      WCAG covers this with a separate criterion, 1.4.1 Use of Color, at Level A, a lower bar than the AA contrast rules. Automated checkers handle contrast well and color-only meaning badly. axe's only rule for 1.4.1 looks at links inside text blocks. Status chips, form errors, chart series and selected states all need a person, or a deliberate test, to catch.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Lightness and hue are different signals</h2>
+  <div class="tone-junior">
+    <p>
+      Colors differ in two ways that matter here. <strong>Contrast</strong> is how much lighter or darker one color is than another. <strong>Hue</strong> is which color it is: red, green, blue. A contrast checker measures the first. Color blindness affects the second.
+    </p>
+    <p>
+      About 1 in 12 men and 1 in 200 women have some form of color vision deficiency, most often red-green. The fix is simple: never let color be the only way you show something. Add a word, an icon, a shape or an underline, and use color as a second signal on top.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Three WCAG criteria work together:
+    </p>
+    <ul>
+      <li><strong>1.4.1 Use of Color (A):</strong> color isn't the only visual means of conveying information, indicating an action or distinguishing an element.</li>
+      <li><strong>1.4.3 Contrast (Minimum) (AA):</strong> text needs 4.5:1 against its background, or 3:1 for large text.</li>
+      <li><strong>1.4.11 Non-text Contrast (AA):</strong> UI components and meaningful graphics need 3:1 against adjacent colors.</li>
+    </ul>
+    <p>
+      A status dot can pass 1.4.11 and still fail 1.4.1. Passing one says nothing about the other.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Inline links are the subtle case. A link in a paragraph that differs from the body text only by color passes 1.4.1 only if the link color has 3:1 contrast against the surrounding text and the link gets a non-color cue, such as an underline, on hover and focus (WCAG technique G183). Most brand palettes can't hit 3:1 between link and body text while both keep 4.5:1 against the background, which is why "just underline links" is the practical answer.
+    </p>
+    <p>
+      Forced-colors modes such as Windows High Contrast remove your colors entirely and replace them with the user's palette. Any state shown only by color disappears, even for users with typical color vision.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>One dashboard fixed, four more found</h2>
+  <div class="tone-junior">
+    <p>
+      After the bad merge, the team added a label and an icon to every check: "✓ Passed", "✕ Failed", "! Flaky". The colors stayed. Now the dots carried the meaning twice, once in color and once in text and shape, and nobody had to rely on telling red from green.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      An accessibility review then looked for the same pattern across the product and found four more. Form errors were shown only as a red border. The selected row in a table was only a pale blue background. A line chart told its series apart only by color, with a legend in the corner. And the required-field marker was a red asterisk that screen readers read as "star".
+    </p>
+    <p>
+      Each fix added a second cue: an error message with an icon under the field, a check mark and bold text on the selected row, labels at the end of each chart line plus different dash patterns, and the word "required" in the label.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A month later a user on Windows High Contrast reported that the settings tabs all looked the same. The selected tab was marked only by a background color, and forced colors replaced it. The team added a 3px bottom border in <code>currentColor</code> to the selected tab, which forced colors keeps, and checked the rest of the app with DevTools' forced-colors emulation.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Red, green and amber dots that each pass contrast but differ only by hue, and an error shown only as a red border (broken) vs. the same colors plus an icon and a text label on every status and a written error message (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>View it the way 1 in 12 men do</h2>
+  <div class="tone-junior">
+    <p>Switch "View as" to red-green color blindness or grayscale in each mode. Then try to name the failed check and find the field with an error.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The contrast line is computed live from the actual colors with the WCAG formula. Each status color clears 4:1 against white, and red against green is about 1.05:1.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The red-green view applies the Machado, Oliveira and Fernandes (2009) deuteranopia matrix through an SVG <code>feColorMatrix</code>, the same model Chrome DevTools uses for its emulation. It's a simulation, and real color vision varies widely from person to person.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="CI check statuses and a form error shown by color alone (broken) versus color plus icons and text labels (fixed), with a simulated color blindness and grayscale view"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="color-contrast-not-alone">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo shows check statuses and a form error by color alone and with added icons and text, with a simulated color blindness view.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Color only
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Color plus text and icons
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Color plus text and icons</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:320px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Build the second cue into the component</h2>
+  <div class="tone-junior">
+    <p>
+      A quick checklist. Statuses get an icon and a word. Form errors get a written message under the field, connected with <code>aria-describedby</code>, and <code>aria-invalid="true"</code> on the input. Links in body text get an underline. Selected items get a check mark, bold text or a border, not only a background color.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Test with the tools you already have. Chrome DevTools can emulate vision deficiencies (Rendering tab, "Emulate vision deficiencies") and forced colors. A quick grayscale check, <code>filter: grayscale(1)</code> on <code>html</code>, shows you every place where hue is doing all the work. If a screen still makes sense in gray, you're in good shape.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Make the second cue impossible to forget. A <code>StatusBadge</code> component whose TypeScript props require a <code>label</code> and derive the icon from the status can't be used color-only. Pair each semantic color token with an icon token in the design system so designers reach for both together.
+    </p>
+    <p>
+      For forced colors, prefer borders and outlines in <code>currentColor</code> or system colors over background-only states, and use <code>@media (forced-colors: active)</code> to restore anything the user's palette removes. SVG icons drawn with <code>fill="currentColor"</code> follow the forced palette automatically.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Good contrast against the background doesn't mean two colors can be told apart. Never let color be the only signal: add a word, an icon, a shape or an underline.</div>
+        <div class="tone-mid">Contrast (1.4.3 and 1.4.11) and use of color (1.4.1) are separate checks. Test with DevTools vision emulation and a grayscale filter, because automated tools catch contrast but rarely catch color-only meaning.</div>
+        <div class="tone-staff">Make the second cue structural: required label props, paired color and icon tokens, underlined inline links, and selected states drawn with borders in currentColor so they survive forced-colors modes.</div>
+      </li>
+    </ul>
+  </div>
+</section>

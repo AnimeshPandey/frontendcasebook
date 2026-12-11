@@ -1,0 +1,196 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Stale Closures in useEffect"
+description: "An effect with an empty dependency array keeps reading the values from the render that created it. A timer that sticks at 1 and a shortcut that sends an empty message are the same bug, and React gives you four ways out."
+slug: stale-closure-use-effect
+track: react
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Stale closure
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/stale-closure-use-effect-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>A counter that stops at 1</h2>
+  <div class="tone-junior">
+    <p>
+      You write a component that counts seconds. It starts a <code>setInterval</code> in a <code>useEffect</code>, and every second it calls <code>setCount(count + 1)</code>. You give the effect an empty dependency array, <code>[]</code>, because you only want one interval.
+    </p>
+    <p>
+      The counter goes from 0 to 1 and stays at 1. The interval is still running. It calls <code>setCount</code> every second. It just keeps setting the count to 1.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The interval callback was created during the first render, when <code>count</code> was 0. Every tick it computes <code>0 + 1</code>. Later renders have their own <code>count</code>, but the callback never sees them, because the effect with <code>[]</code> never runs again to create a new one. React then bails out of re-rendering because the new value equals the old one, so the page looks frozen.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      This is ordinary JavaScript closure behavior meeting React's render model. <code>react-hooks/exhaustive-deps</code> flags it every time, and it's also the lint rule most often silenced with an <code>eslint-disable</code> comment. The useful question is whether the effect needs to read the latest value or to restart when it changes. Each answer has a different fix.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Every render gets its own variables</h2>
+  <div class="tone-junior">
+    <p>
+      A React component is a function, and React calls it again on every render. Each call has its own <code>count</code>, the way each call of any function has its own local variables. A function created inside that render, such as your interval callback, remembers the variables from that render. That memory is called a <strong>closure</strong>.
+    </p>
+    <p>
+      With <code>[]</code> the effect runs once, after the first render, so the callback it creates remembers the first render's <code>count</code> forever.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The dependency array tells React which render's values an effect needs. When a listed value changes, React runs the cleanup and creates a fresh effect with fresh closures. <code>[]</code> means "the values from the first render are fine forever", which is true only if the effect reads no props or state at all.
+    </p>
+    <p>
+      Adding <code>count</code> to the array fixes the counter, but it tears down and recreates the interval every second. That works here. It's expensive when the effect opens a WebSocket or subscribes to a store.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Nothing here is React-specific. Any callback registered once (an <code>addEventListener</code> handler, a WebSocket <code>onmessage</code>, a third-party SDK callback, a <code>setTimeout</code>) reads the scope it was created in. React makes it common because components re-run constantly while subscriptions are meant to persist.
+    </p>
+    <p>
+      The fixes split on intent. If the callback only needs to change state, use a functional update. If it needs to read the latest value without reacting to it, use <code>useEffectEvent</code> (stable since React 19.2) or a ref. If the effect should restart when the value changes, list the value.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The shortcut that sent empty messages</h2>
+  <div class="tone-junior">
+    <p>
+      A chat app added Ctrl+Enter to send a message. The developer attached a <code>keydown</code> listener to <code>window</code> inside a <code>useEffect</code> with <code>[]</code>, so the listener wasn't added again on every keystroke. The handler called <code>send(draft)</code>.
+    </p>
+    <p>
+      Clicking the Send button worked. Pressing Ctrl+Enter sent an empty message every time. The listener had been created on the first render, when <code>draft</code> was an empty string, and that's the only <code>draft</code> it ever saw.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The first fix added <code>draft</code> to the dependency array. That worked, but it removed and re-added the <code>window</code> listener on every keystroke. A code reviewer pointed out that the same component also held a typing-indicator WebSocket subscription in an effect that read <code>draft</code>, and copying the fix there would reconnect the socket on each character.
+    </p>
+    <p>
+      They moved the handler's logic into <code>useEffectEvent</code>. The listener is attached once, and the event function always reads the current <code>draft</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The bug shipped because someone had silenced the lint rule with <code>// eslint-disable-next-line react-hooks/exhaustive-deps</code> on that effect months earlier, for a different reason. The team grepped the codebase for that comment and found 31 more. Most were the same pattern. A few were deliberate and correct, and those got a one-line comment saying why.
+    </p>
+    <p>
+      After that, the team treated a disable comment on that rule as needing a reviewer's sign-off, the same as a type assertion.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">An interval created in useEffect(…, []) reads the first render's count forever and sticks at 1 (broken) vs. a functional update setCount(c =&gt; c + 1) that never reads the stale value (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Watch the callback read an old render</h2>
+  <div class="tone-junior">
+    <p>Press Start in each mode. The log shows what the interval callback sees on each tick. In the broken mode it sees <code>count = 0</code> every single time.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Watch the render counter too. In the broken mode it stops at 2, because <code>setCount(1)</code> when the count is already 1 is a no-op and React skips the render.</p>
+  </div>
+  <div class="tone-staff">
+    <p>This runs a small hooks model of about 40 lines, not React itself, so it fits in the page. The closure behavior is plain JavaScript and identical in React. The model also copies React's bail-out on <code>Object.is</code>-equal state.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A seconds counter whose interval reads a stale count and sticks at 1 (broken) versus one that uses a functional state update and keeps counting (fixed), with a log of what the callback sees each tick"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="stale-closure-use-effect">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo runs a seconds counter two ways, with a stale closure and with a functional state update, and logs what the interval callback sees.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            setCount(count + 1)
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            setCount(c =&gt; c + 1)
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: setCount(c =&gt; c + 1)</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:280px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Pick the fix by what the effect needs</h2>
+  <div class="tone-junior">
+    <p>
+      Keep <code>eslint-plugin-react-hooks</code> on and read its warning instead of silencing it. When it says an effect is missing a dependency, the effect is reading a value that can go stale. Then ask: does the code only need to update state? Use <code>setCount(c =&gt; c + 1)</code>, which gets the current value from React instead of from the closure.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Four fixes, by intent:
+    </p>
+    <ul>
+      <li><strong>Functional update</strong> when the callback only computes new state from old state.</li>
+      <li><strong>List the dependency</strong> when the effect should restart for a new value, such as a new room ID to connect to.</li>
+      <li><strong><code>useEffectEvent</code></strong> when the effect should stay subscribed but read the latest props or state at the moment something happens.</li>
+      <li><strong>A ref</strong> on React versions before 19.2: write the latest value to <code>ref.current</code> in an effect and read it in the callback.</li>
+    </ul>
+  </div>
+  <div class="tone-staff">
+    <p>
+      <code>useEffectEvent</code> has rules that the lint plugin enforces: call the returned function only from inside effects, and don't pass it to other components or hooks. It isn't a general "stable callback" hook. A function you pass to a child as an <code>onSomething</code> prop still belongs in <code>useCallback</code> with honest dependencies.
+    </p>
+    <p>
+      The ref pattern has a timing edge. If you assign <code>ref.current = value</code> during render, a render React later throws away (in concurrent rendering) can leave the ref holding a value that never committed. Assign it in an effect or layout effect instead.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A function created in a render remembers that render's values. An effect with [] creates its callbacks once, so they read the first render's state forever. Use setCount(c =&gt; c + 1) when you only need to update state.</div>
+        <div class="tone-mid">Choose the fix by intent: a functional update to change state, a dependency to restart the effect, useEffectEvent to read the latest value from a long-lived subscription, and a ref on React before 19.2.</div>
+        <div class="tone-staff">Stale closures happen with any callback registered once, not only in React. Treat an exhaustive-deps disable comment as a reviewed exception, keep useEffectEvent inside effects, and update refs in effects rather than during render.</div>
+      </li>
+    </ul>
+  </div>
+</section>
