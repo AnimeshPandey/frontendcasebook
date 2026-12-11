@@ -1,0 +1,166 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Single Writer for Shared State"
+description: "A revenue chart's date range had three writers: the click handler, an effect that copied the URL back into state, and a saved-preference fetch. Quick clicks were overwritten by late echoes, and the page settled on a range nobody picked. Give each piece of state one owner; everyone else asks it."
+slug: single-writer-principle
+track: state-architecture
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Concurrency
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/single-writer-principle-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The range nobody picked</h2>
+  <div class="tone-junior">
+    <p>
+      A revenue page had buttons for the date range: 7 days, 30 days, 90 days, 12 months. The chosen range was kept in component state and also in the URL, so a link to the page opened on the same range.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      An analyst opened the page and quickly clicked 30 days, 90 days, then 12 months. The chart flickered through ranges, settled on 12 months, and then jumped to 90 days on its own. The numbers they copied into a report were for the wrong quarter.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Three pieces of code wrote the same value. The click handler set the state and updated the URL. An effect watched the URL and copied it back into the state. And a fetch of the user's saved preference, still in flight from page load, set the state when it arrived. Each write was correct on its own; together they raced.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>One owner for each piece of state</h2>
+  <div class="tone-junior">
+    <p>
+      The React docs call this having a "single source of truth": for each unique piece of state, you choose the component that owns it. That doesn't mean all state lives in one place, only that each piece has one specific holder.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Copying state from one place to another in an effect makes a second writer, and it runs late: after the render that caused it. The React docs show this with a toggle that notifies its parent from an effect, and recommend making every update inside the event handler that caused it, in a single pass.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Martin Thompson's "Single Writer Principle" makes the same point for servers: the biggest limit on scaling is multiple writers contending for the same data. One writer needs no locks and no merge rules. In a UI, the payoff is simpler: nothing can overwrite the owner, so there's nothing to race.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Writers became requests</h2>
+  <div class="tone-junior">
+    <p>
+      The range got one owner: a small store with a <code>pickRange</code> function. The buttons call it. Nothing else sets the range directly.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The owner writes the URL as a side effect, but never reads it back, except when the browser's Back or Forward button changes it. That removed the echo: a late URL update can no longer replace a newer click.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The saved preference became a request too. The owner applies it only if the user hasn't picked anything yet; otherwise it's dropped. The rule lives in one function, so it's written down and tested once, instead of being the accidental result of which write lands last.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Three writers for one date range, where late URL echoes and a saved preference overwrite the user's click (broken) vs. one owner that applies clicks and ignores a late default (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Load the page and click quickly</h2>
+  <div class="tone-junior">
+    <p>Press "Load the page and click quickly". It clicks 30 days, 90 days and 12 months while the saved preference is still loading. The log shows every write.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Compare "Ended on" with the last click, 12 months. You can also click the range buttons yourself; fast clicks show the echo.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The URL update takes 350 ms to land, like a router that commits in a transition, and the saved preference arrives at 600 ms. Every change of range counts as a data fetch.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A date range with three writers where late URL echoes and a saved preference overwrite the user's clicks (broken) versus one owner that ignores a late default (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="single-writer-principle">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo clicks through date ranges while other code also writes the range, with and without a single owner.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Three writers
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            One owner
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: One owner</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:470px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      To find extra writers, search for every call that sets the value. More than one place, or any <code>useEffect</code> that copies one state into another, is a sign the state has two owners.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      If the URL is the right owner, keep no copy at all: read the range from the URL on every render and change it only by navigating. If you need a faster local value while the URL catches up, make it the owner and treat the URL as an output.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Async writers, like a saved preference or a server push, should send requests to the owner instead of setting state. The owner decides with an explicit rule: newest user action wins, a default only fills an empty value, or a version number rejects stale results.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Give each piece of state one owner. Everything else asks the owner to change it.</div>
+        <div class="tone-mid">An effect that copies state back is a second writer that runs late.</div>
+        <div class="tone-staff">Put the rule for late async writes in the owner, so it's decided, not raced.</div>
+      </li>
+    </ul>
+  </div>
+</section>

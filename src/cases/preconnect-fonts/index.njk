@@ -1,0 +1,166 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "preconnect vs preload for Fonts"
+description: "A shop preconnected to its font host without crossorigin, so the hint only saved a DNS lookup, and the font file was still found late, inside the CSS. The headline stayed invisible for nearly two seconds on mobile. preconnect warms a connection; preload fetches the file. Fonts need crossorigin on both."
+slug: preconnect-fonts
+track: performance-cwv
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Resource hints
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/preconnect-fonts-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The hint that was in the wrong mode</h2>
+  <div class="tone-junior">
+    <p>
+      A clothing shop used a display font for its headlines, served from a font CDN. Someone had read that <code>&lt;link rel="preconnect"&gt;</code> speeds up third-party fonts, so the page had one, pointing at the host the font files came from.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      On a phone, the "Spring collection" headline stayed blank for almost two seconds, then appeared all at once. The performance panel showed the font file request starting late, after the CSS, and opening a fresh connection to a host the page had supposedly already connected to.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Two things were wrong. The preconnect had no <code>crossorigin</code> attribute, so the connection it warmed wasn't the kind the font request uses. And even a perfect preconnect only prepares a connection: the browser still couldn't request the font until it had downloaded the CSS and found the <code>@font-face</code> rule.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>preconnect warms a connection; preload fetches a file</h2>
+  <div class="tone-junior">
+    <p>
+      <code>preconnect</code> tells the browser to do the DNS lookup, TCP connection and TLS handshake to another site early. <code>preload</code> tells it to download a specific file now, before it would normally find out it needs it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Fonts are fetched in anonymous CORS mode. web.dev says that for resources loaded this way you must add <code>crossorigin</code> to the preconnect, and that without it the browser only performs the DNS lookup. MDN adds that a font preload needs <code>crossorigin</code> too, even on the same origin, so it matches the real request.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The bigger delay is discovery. A font URL lives inside a stylesheet, and the browser only requests it once the CSS has arrived and something on the page uses the font. The CSS Fonts spec recommends a 3 second block period for <code>font-display: block</code>, during which text using the font is drawn invisible.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Find the font first</h2>
+  <div class="tone-junior">
+    <p>
+      The team replaced the preconnect with a preload of the one font file the headline needs: <code>&lt;link rel="preload" href="…/display.woff2" as="font" type="font/woff2" crossorigin&gt;</code>. The file now starts downloading as soon as the browser reads the HTML head.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      They preloaded only that one file. Body text uses a different font with <code>font-display: swap</code>, so it shows in a fallback first and doesn't need to jump the queue. The headline became visible about half a second sooner on a mobile connection.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Later they moved the font and its CSS onto their own domain, which removed the extra connections altogether. web.dev notes the gain from self-hosting is less clear-cut in practice than on paper, so they measured before and after rather than assuming.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A preconnect without crossorigin and a font found only inside the CSS (broken) vs. a font preload with crossorigin, or a self-hosted font (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Replay the page load</h2>
+  <div class="tone-junior">
+    <p>Press "Replay the page load" and watch when the headline appears. The bars show when each request connects and downloads.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Change the network to see how round trips add up. In the fixed mode, tick "Self-host the font and CSS" to drop the third-party connections.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The timings are a simple model: a connection costs about three round trips and each download one more. Real pages add server time, bandwidth and priorities, so measure your own.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A request waterfall where a preconnect without crossorigin is wasted and the font is found late inside the CSS (broken) versus a font preload with crossorigin or a self-hosted font (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="preconnect-fonts">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo replays a page load with a font preconnect and with a font preload, and shows when the headline appears.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            preconnect, no crossorigin
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            preload with crossorigin
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: preload with crossorigin</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:520px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Add <code>crossorigin</code> to any preconnect or preload for fonts. Check the result in the Network panel: the font request should reuse the early connection and start before the CSS finishes.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Preload sparingly. web.dev warns that preloading takes bandwidth from other resources and ignores <code>unicode-range</code>, so preload the one or two files that render above the fold and let the rest load normally. Preloading a URL you don't use triggers a console warning.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Third-party font CSS can change its file URLs, which silently breaks a hard-coded preload. Self-hosting, or inlining the <code>@font-face</code> rules in the HTML, makes the font discoverable without a guess. Pick a <code>font-display</code> value on purpose: <code>optional</code> for body text if layout shift matters most, <code>swap</code> where the brand font must win.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">preconnect warms a connection; preload fetches a file. Fonts usually need the file early.</div>
+        <div class="tone-mid">Fonts load in anonymous CORS mode, so both hints need crossorigin.</div>
+        <div class="tone-staff">Preload only the fonts above the fold, and fix late discovery at the source when you can.</div>
+      </li>
+    </ul>
+  </div>
+</section>

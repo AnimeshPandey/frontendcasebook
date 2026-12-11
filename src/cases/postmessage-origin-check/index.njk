@@ -1,0 +1,181 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "postMessage: Always Check origin"
+description: "A store listened for postMessage from its help widget and acted on any message with the right type. An ad iframe and a page that opened the store in a popup could send the same messages, so one redirected shoppers to a fake login. Check origin and source, then check the message itself."
+slug: postmessage-origin-check
+track: security
+readMin: 10
+flagship: false
+demoType: code-only
+principle: Messaging
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/postmessage-origin-check-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The message that came from the wrong window</h2>
+  <div class="tone-junior">
+    <p>
+      An online store embedded a help widget in an iframe from its support provider. The widget talked to the store with <code>postMessage</code>: "make me taller", "open this help article", "the user is called Sam".
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      One day, some shoppers were sent from the checkout to a login page that looked like the store's but wasn't. Nothing on the store had been hacked. An ad iframe on the same page had sent <code>{ type: 'navigate', url: … }</code>, and the store's listener did what it was told.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The listener checked <code>event.data.type</code> and nothing else. It never asked who sent the message. Any window that can get a reference to yours, an iframe inside it or a page that opened it, can post to it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Anyone can send; you decide who to hear</h2>
+  <div class="tone-junior">
+    <p>
+      <code>postMessage</code> lets windows from different sites talk safely, as long as each side checks who it's talking to. MDN's security advice starts simply: if you don't expect messages from other sites, don't add a <code>message</code> listener at all.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      If you do, MDN says to always verify the sender using <code>event.origin</code>, and possibly <code>event.source</code>. It warns that any window, including one on an attacker's site, can send a message to any other window in the iframe hierarchy.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Checking the sender isn't enough on its own. MDN adds that you should still verify the message's syntax, because a bug in the trusted site could otherwise become a cross-site scripting hole in yours. And when you send, use an exact target origin, never <code>*</code>, since the other window may have navigated somewhere else.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Three checks before acting</h2>
+  <div class="tone-junior">
+    <p>
+      The listener's first line now compares <code>event.origin</code> with the help provider's exact origin, <code>https://help.northwind-support.com</code>. Messages from anywhere else are ignored.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      It also checks <code>event.source === helpFrame.contentWindow</code>, so only that one iframe counts, not some other page from the same provider. Then each message type is validated: a height must be a whole number between 100 and 800, and anything unknown is dropped.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The <code>navigate</code> message was removed: the widget now asks to open a help article by id, and the store builds the URL itself. Messages the store sends back use <code>postMessage(data, HELP_ORIGIN)</code> instead of <code>'*'</code>.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A message listener that acts on any message with a known type (broken) vs. one that checks origin, source and the message's shape before acting (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Deliver four messages to both listeners</h2>
+  <div class="tone-junior">
+    <p>Press "Deliver all four messages". Two come from the help widget, one from an ad iframe, one from a page that opened the store in a popup.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Compare what each listener did with each message. The fourth message comes from the trusted widget but has a bad value, which only shape checking catches.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Each message is dispatched as a real <code>MessageEvent</code> with the origin a browser would set and a real window as its source. The harmful actions are described, not performed.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Code comparison: a message listener with no origin check versus one that checks origin, source and message shape, with a runner that delivers four messages to both"
+           data-required="true"
+           data-demo-type="code-only"
+           data-demo-slug="postmessage-origin-check">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo delivers four messages to a listener with and without origin and shape checks.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:160px;">
+        <pre class="case-demo__code"><code>// Broken: acts on any window's message
+window.addEventListener('message', (event) =&gt; {
+  const msg = event.data;
+  if (msg.type === 'resize') widget.style.height = msg.height + 'px';
+  if (msg.type === 'navigate') location.href = msg.url;
+  if (msg.type === 'greet') banner.innerHTML = `Hi ${msg.name}`;
+});
+
+// Fixed: check who sent it, then check what it says
+const HELP_ORIGIN = 'https://help.northwind-support.com';
+
+window.addEventListener('message', (event) =&gt; {
+  if (event.origin !== HELP_ORIGIN) return;
+  if (event.source !== helpFrame.contentWindow) return;
+  const msg = event.data;
+  if (msg?.type === 'resize' &amp;&amp; Number.isInteger(msg.height)
+      &amp;&amp; msg.height &gt;= 100 &amp;&amp; msg.height &lt;= 800) {
+    widget.style.height = `${msg.height}px`;
+  }
+});
+
+helpFrame.contentWindow.postMessage({ type: 'theme', value: 'dark' }, HELP_ORIGIN);</code></pre>
+        <div data-runner></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Compare <code>event.origin</code> with an exact string. Checks like <code>origin.includes('northwind')</code> or <code>endsWith('northwind.com')</code> also match <code>northwind.com.evil.example</code> or <code>evilnorthwind.com</code>.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Treat message data like any other untrusted input: validate types and ranges, use <code>textContent</code> rather than <code>innerHTML</code>, and never pass a URL from a message straight to <code>location</code>. Send ids and build URLs yourself.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      For a long-lived conversation with one iframe, a <code>MessageChannel</code> handed over once, after the origin check, gives you a private port that other windows can't post to. Still validate what arrives on it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Any window can post a message to yours. Check event.origin against an exact string first.</div>
+        <div class="tone-mid">Check event.source too, then validate the message's shape before acting on it.</div>
+        <div class="tone-staff">Send with an exact target origin, never *, and prefer ids over URLs or HTML in messages.</div>
+      </li>
+    </ul>
+  </div>
+</section>
