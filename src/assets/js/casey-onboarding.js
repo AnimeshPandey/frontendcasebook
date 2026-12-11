@@ -58,7 +58,7 @@
   var lastFocused = null;
 
   function assetBase() {
-    return document.documentElement.dataset.assetBase || '/cases/assets/casey/';
+    return document.documentElement.dataset.assetBase || '/assets/casey/';
   }
 
   function tier() {

@@ -59,7 +59,7 @@
     if (!text) text = caseyLine('search.idle');
     if (!text) return;
 
-    var assetBase = (document.documentElement.dataset.assetBase || '/cases/assets/casey/').replace(/\/?$/, '/');
+    var assetBase = (document.documentElement.dataset.assetBase || '/assets/casey/').replace(/\/?$/, '/');
     var reactionSrc = assetBase + 'brand/reactions/curious.png';
     var poseSrc =
       assetBase +

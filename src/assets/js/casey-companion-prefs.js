@@ -70,7 +70,7 @@
       { id: 'hub-visit', label: 'Visited the hub', stamp: 'interview' },
     ];
     var ms = state.milestones || [];
-    var assetBase = (document.documentElement.dataset.assetBase || '/cases/assets/casey/').replace(/\/?$/, '/');
+    var assetBase = (document.documentElement.dataset.assetBase || '/assets/casey/').replace(/\/?$/, '/');
     return rows
       .map(function (r) {
         var done = ms.indexOf(r.id) !== -1;
@@ -100,7 +100,7 @@
   function updatePanelAvatar(root, tier, intensity) {
     var img = root.querySelector('[data-casey-panel-avatar]');
     if (!img || !window.CaseyCompanion || !window.CaseyCompanion.setImgPose) return;
-    var assetBase = document.documentElement.dataset.assetBase || '/cases/assets/casey/';
+    var assetBase = document.documentElement.dataset.assetBase || '/assets/casey/';
     window.CaseyCompanion.setImgPose(img, assetBase, 'png', tier, panelPose(intensity), {
       alt: 'Casey preview',
     });
@@ -196,7 +196,7 @@
   function syncTriggerAvatar(tier, intensity) {
     var img = document.querySelector('[data-casey-trigger-avatar]');
     if (!img || !window.CaseyCompanion || !window.CaseyCompanion.setImgPose) return;
-    var assetBase = document.documentElement.dataset.assetBase || '/cases/assets/casey/';
+    var assetBase = document.documentElement.dataset.assetBase || '/assets/casey/';
     var pose = intensity === 'off' ? 'sleep' : 'idle';
     window.CaseyCompanion.setImgPose(img, assetBase, 'png', tier, pose, { alt: '' });
   }

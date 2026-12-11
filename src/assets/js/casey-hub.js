@@ -89,7 +89,7 @@
     if (suggestion.pose && window.CaseyCompanion.setImgPose) {
       var avatar = document.querySelector('[data-casey-hub-avatar]');
       if (avatar) {
-        var assetBase = document.documentElement.dataset.assetBase || '/cases/assets/casey/';
+        var assetBase = document.documentElement.dataset.assetBase || '/assets/casey/';
         var tier =
           (document.documentElement.dataset.casebookTone) ||
           ((document.querySelector('[data-casey-tier]') || {}).dataset.caseyTier) ||

@@ -134,7 +134,7 @@
           completed = (st.casesCompleted || []).length;
         }
       } catch (e) { /* ignore */ }
-      var assetBase = (document.documentElement.dataset.assetBase || '/cases/assets/casey/').replace(/\/?$/, '/');
+      var assetBase = (document.documentElement.dataset.assetBase || '/assets/casey/').replace(/\/?$/, '/');
       var pose = 'present';
       var note = '';
       if (completed >= 5) {

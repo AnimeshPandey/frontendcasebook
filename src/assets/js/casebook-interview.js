@@ -21,7 +21,7 @@
   'use strict';
 
   var STORAGE_KEY = 'casebook-interview-v1';
-  var pathPrefix = document.documentElement.dataset.pathPrefix || '/cases/';
+  var pathPrefix = document.documentElement.dataset.pathPrefix || '/';
   var store = window.CasebookProgressStore || {
     get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set: function (k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } },
@@ -66,7 +66,7 @@
   }
 
   function caseyReactionUrl(reaction) {
-    var assetBase = document.documentElement.dataset.assetBase || '/cases/assets/casey/';
+    var assetBase = document.documentElement.dataset.assetBase || '/assets/casey/';
     return assetBase.replace(/\/?$/, '/') + 'brand/reactions/' + reaction + '.png';
   }
 
@@ -89,7 +89,7 @@
 
   function caseyPoseUrl(pose) {
     var tier = window.CaseyCompanion && window.CaseyCompanion.readTier ? window.CaseyCompanion.readTier() : 'junior';
-    var assetBase = document.documentElement.dataset.assetBase || '/cases/assets/casey/';
+    var assetBase = document.documentElement.dataset.assetBase || '/assets/casey/';
     return assetBase.replace(/\/?$/, '/') + tier + '/' + pose + '.png';
   }
 

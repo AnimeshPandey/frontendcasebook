@@ -29,7 +29,7 @@ jobs:
           node-version: '24'
           cache: npm
 
-      - run: npm ci --omit=dev
+      - run: npm ci
 
       - run: npm run build
 
@@ -38,6 +38,14 @@ jobs:
 
       - name: Unit tests
         run: npm test
+
+      - name: Static checks
+        run: npm run test:static
+
+      - name: End-to-end tests
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:e2e
 
       - name: Stamp build id
         run: |

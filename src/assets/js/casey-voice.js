@@ -107,7 +107,7 @@ function initCaseyVoice() {
 
   function audioUrlFor(chapter, tone) {
     if (!caseyData?.slug) return null;
-    const pathPrefix = document.documentElement.dataset.pathPrefix || '/cases/';
+    const pathPrefix = document.documentElement.dataset.pathPrefix || '/';
     return `${pathPrefix}assets/casey/voice/${caseyData.slug}/${chapter}-${tone}.mp3`;
   }
 
