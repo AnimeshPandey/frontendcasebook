@@ -1,0 +1,190 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Tool Schemas the UI Can Render"
+description: "A booking agent's tool schema, TypeScript type and UI were written separately, so a model's \"guests\": \"4\" made the covers total read 64 and an invented discount field reached the API. Define the tool once with Zod: the JSON Schema, the type and the runtime check all come from it."
+slug: tool-schema-validation-zod
+track: agent-architecture
+readMin: 10
+flagship: false
+demoType: code-only
+principle: Contract-first tools
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/tool-schema-validation-zod-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Tonight's covers: 64</h2>
+  <div class="tone-junior">
+    <p>
+      A restaurant added an AI assistant that books tables. When the model wanted to book, it called a <code>book_table</code> tool, and the app showed a confirmation card. One evening the host stand's screen said 64 people were booked. There were 10.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The model had sent <code>"guests": "4"</code>, a string. The app cast the arguments to its <code>Booking</code> type, which says <code>guests</code> is a number, and added it to the evening's total. Six plus the string "4" is "64" in JavaScript. TypeScript couldn't help: the data arrived at runtime, from a model.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The tool had three descriptions of the same thing: a hand-written JSON Schema sent to the model, a TypeScript type the UI trusted, and whatever the booking API accepted. They had drifted apart, and nothing checked the model's output against any of them.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>One schema, three jobs</h2>
+  <div class="tone-junior">
+    <p>
+      A model's tool arguments are input from outside your program, like a form submission. They are usually right, but not always. So check them at runtime before you show them or act on them, the same way you'd check a request body.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Zod lets one schema do three jobs. <code>z.toJSONSchema()</code> turns it into the JSON Schema the model sees as the tool's input schema. <code>z.infer</code> gives you the TypeScript type. <code>safeParse()</code> checks the real arguments at runtime and returns either the parsed data or a list of errors. They can't drift, because they're the same object.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The Model Context Protocol spec says servers must validate all tool inputs, and that clients should show tool inputs to the user before calling a server. Invalid input data is reported back as a tool result with <code>isError: true</code>, which the model can read and correct, instead of the app crashing or guessing.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The schema became the tool</h2>
+  <div class="tone-junior">
+    <p>
+      The team wrote a <code>Booking</code> schema: an ISO date, a time like 19:30, a whole number of guests from 1 to 12, and a name. The tool definition, the type and the check were all generated from it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Now bad arguments never reach the card. The model gets a short error such as "expected number, received string, at guests" and tries again, usually getting it right the second time. The user sees one correct confirmation instead of a wrong one.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Because the JSON Schema the model sees is generated from the same object, the model is asked for exactly the fields and types the app will check. And because Zod objects strip unknown keys by default, an invented <code>discountPct</code> field never reached the booking API. Without the schema, the app spread the arguments straight into the request.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Tool arguments cast to a TypeScript type and spread into the API call, so strings, missing fields and invented keys flow through (broken) vs. one Zod schema that generates the tool's JSON Schema and the type, and parses every call before the UI or API sees it (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Hand both handlers the same call</h2>
+  <div class="tone-junior">
+    <p>Pick an example of what a model might send, or edit the JSON yourself, then compare what each handler does with it.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The left handler casts and trusts. The right one parses first. Try the string, the vague date and the invented field.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The runner uses a small stand-in for <code>safeParse</code> with Zod-style messages, so the page loads no library. The code above is what you'd write with Zod itself.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Code comparison: tool arguments cast to a TypeScript type versus parsed with one Zod schema, with a runner that handles example tool calls both ways"
+           data-required="true"
+           data-demo-type="code-only"
+           data-demo-slug="tool-schema-validation-zod">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo handles example tool calls by trusting the arguments and by parsing them with a schema, and shows what reaches the UI and the API.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:160px;">
+        <pre class="case-demo__code"><code>// Broken: the model's schema and the UI's type are written separately
+const bookTable = {
+  name: 'book_table',
+  inputSchema: { type: 'object', properties: { date: { type: 'string' }, guests: { type: 'number' } } },
+};
+type Booking = { date: string; time: string; guests: number; name: string };
+
+function onToolCall(call) {
+  const args = call.arguments as Booking;   // nothing checks this
+  showConfirmation(args);
+  return bookingApi.create({ ...args });    // invented keys go straight through
+}
+
+// Fixed: one schema is the tool definition, the type and the runtime check
+const Booking = z.object({
+  date: z.iso.date(),
+  time: z.string().regex(/^\d{2}:\d{2}$/),
+  guests: z.number().int().min(1).max(12),
+  name: z.string().min(1),
+});
+type Booking = z.infer&lt;typeof Booking&gt;;
+const bookTable = { name: 'book_table', inputSchema: z.toJSONSchema(Booking) };
+
+function onToolCall(call) {
+  const parsed = Booking.safeParse(call.arguments);
+  if (!parsed.success) {
+    return { isError: true, content: [{ type: 'text', text: z.prettifyError(parsed.error) }] };
+  }
+  showConfirmation(parsed.data);            // unknown keys already stripped
+  return bookingApi.create(parsed.data);
+}</code></pre>
+        <div data-runner></div>
+      </div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Schemas the UI can use</h2>
+  <div class="tone-junior">
+    <p>
+      Treat every tool call like a form submission from a stranger: parse it, then use the parsed value, never the raw one. Show the user what's about to happen in a confirmation card built from the parsed data, especially for actions that cost money or can't be undone.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The same schema can drive the UI. Field names, limits and descriptions in the schema can generate the confirmation card or an edit form, so a user can correct "guests" before confirming. Use <code>z.strictObject()</code> instead of stripping when an unknown key should be treated as an error.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Validate on both sides of the boundary: the client before rendering, and the server before acting, because the client can be bypassed. Log rejected calls with the issue paths. A spike in one field's errors usually means the description or schema the model sees needs a clearer wording.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A model's tool arguments are outside input. Check them at runtime before showing or using them.</div>
+        <div class="tone-mid">Define each tool once with Zod, and generate the JSON Schema and the TypeScript type from it.</div>
+        <div class="tone-staff">Send validation errors back with isError so the model can retry, strip or reject unknown keys, and validate on the server too.</div>
+      </li>
+    </ul>
+  </div>
+</section>

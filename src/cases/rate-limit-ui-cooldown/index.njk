@@ -1,0 +1,166 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Rate Limit UX: Cooldowns Beat Error Toasts"
+description: "An AI writing tool answered every 429 with \"Something went wrong\", so users retried and stacked up more 429s and more toasts. Read Retry-After, queue the prompts, show a cooldown on the button, and send when the window opens. Same answers, no errors."
+slug: rate-limit-ui-cooldown
+track: ai-frontend-integration
+readMin: 10
+flagship: false
+demoType: animation
+principle: Reliability
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/rate-limit-ui-cooldown-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>"Something went wrong" was a lie</h2>
+  <div class="tone-junior">
+    <p>
+      An AI writing tool let people fire off prompts quickly: summarise, shorten, translate. The model API allowed a few requests per minute per user. Past that, every prompt failed with a red toast: "Something went wrong. Please try again." So people tried again, and got another toast.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Nothing had gone wrong. The API had answered <code>429 Too Many Requests</code> with a <code>Retry-After</code> header saying exactly how long to wait. The app threw that information away, showed a generic error, and let users retry into the same limit.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Rate limits are a normal state for AI features, not an exception: they're priced and metered per user. A UI that treats them as errors teaches users that the product is broken, and every impatient retry spends a request on a guaranteed failure.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>429 comes with instructions</h2>
+  <div class="tone-junior">
+    <p>
+      HTTP status <code>429</code> means you've sent too many requests in a given time. MDN notes the server may add a <code>Retry-After</code> header, which tells the client how long to wait before trying again. That's a countdown you can show the user.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      RFC 6585 defines 429 and says the response may include <code>Retry-After</code>. An IETF draft goes further with <code>RateLimit</code> and <code>RateLimit-Policy</code> header fields, so servers can advertise the quota and what's left of it, letting clients slow down before they hit the wall.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      For retries the client starts by itself, the AWS Architecture Blog's advice still holds: back off exponentially and add jitter, because plain backoff leaves clients retrying in clusters. When the server gives a <code>Retry-After</code>, honour that instead of guessing.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>A queue and a countdown</h2>
+  <div class="tone-junior">
+    <p>
+      The team changed one thing first: on a 429, the prompt stays in the list as "waiting" instead of failing, and the Send button shows "Queued. Sending in 4 s" with a bar that empties. No toast. When the time is up, the prompts go out one at a time.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Prompts typed during the cooldown join the queue instead of hitting the API. Users kept typing; they just saw their prompts wait their turn. Support tickets about "errors" in the writing tool stopped.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Requests that were certain to fail stopped being sent, which made the usage graphs honest again. A status message says once why the prompts are waiting, so screen reader users hear it without a per-second announcement, and with reduced motion the bar stays still and only the text updates.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Every 429 shown as "Something went wrong" while the user retries into the limit (broken) vs. Retry-After read, prompts queued, and a cooldown on the Send button until the window opens (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Send six prompts into a limit of three</h2>
+  <div class="tone-junior">
+    <p>Press "Send all 6 quickly" in each mode, or click Send yourself. The simulated API allows 3 requests every 6 seconds.</p>
+  </div>
+  <div class="tone-mid">
+    <p>In the broken mode, an impatient user presses Retry one second after each failure. Count the toasts and the wasted requests. The fixed mode answers all six in about the same time.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The limiter is a sliding window counting accepted requests, and each response takes 300 ms. <code>Retry-After</code> is the whole number of seconds until the oldest accepted request leaves the window.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A chat that shows an error toast for every 429 while the user retries (broken) versus one that reads Retry-After, queues prompts and shows a cooldown on the Send button (fixed), against a simulated rate limit"
+           data-required="true"
+           data-demo-type="animation"
+           data-demo-slug="rate-limit-ui-cooldown">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo sends prompts to a simulated rate-limited API and compares error toasts with a queued cooldown.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Error toasts
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Queue and cooldown
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Queue and cooldown</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:360px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Read <code>Retry-After</code> from the 429 response. It's usually a number of seconds, but it can also be a date. If it's missing, fall back to a short backoff. Keep the prompt the user typed; never make them type it again.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Put the queue in one place, such as your data layer, so every button that calls the model respects the same cooldown. If the API sends <code>RateLimit</code> headers, use the remaining quota to slow down before the first 429, and show it ("2 prompts left this minute") when it helps.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Keep errors for real errors. A 500, a timeout or a network failure still deserves an error state with a retry, ideally with exponential backoff and jitter. For a 429, the user hasn't done anything wrong and nothing is broken, so the UI should say "waiting", not "failed".
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A 429 isn't "something went wrong". It means wait, and Retry-After often says for how long.</div>
+        <div class="tone-mid">Queue prompts during the cooldown and show the countdown on the button, instead of error toasts and manual retries.</div>
+        <div class="tone-staff">Honour Retry-After, back off with jitter when you have to guess, and keep error states for real failures.</div>
+      </li>
+    </ul>
+  </div>
+</section>
