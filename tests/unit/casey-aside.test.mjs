@@ -1,0 +1,19 @@
+import { it } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'module';
+
+const require = createRequire(import.meta.url);
+const { caseyAside } = require('../../lib/casey-aside.js');
+const md = require('markdown-it')();
+
+it('renders one HTML line, keeping blank lines inside code', () => {
+  const html = caseyAside(md, 'Use **ids**.\n\n```js\na();\n\nb();\n```', 'gotcha');
+  assert.ok(!html.includes('\n'));
+  assert.match(html, /a\(\);&#10;&#10;b\(\);/);
+  assert.match(html, /reactions\/oops\.png/);
+  assert.match(html, /<strong>ids<\/strong>/);
+});
+
+it('rejects an unknown kind', () => {
+  assert.throws(() => caseyAside(md, 'x', 'hint'), /tip, gotcha or staff/);
+});

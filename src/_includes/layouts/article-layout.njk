@@ -49,6 +49,19 @@ layout: layouts/casebook-layout.njk
     </nav>
     {% endif %}
 
+    {% set demos = cases | liveCasesBySlug %}
+    <section class="casey-finish" aria-label="Try it live">
+      <img class="casey-reaction-chip__img" src="{{ ('/assets/casey/brand/reactions/' + ('point' if demos | length else 'proud') + '.png') | url }}" width="48" height="48" alt="" loading="lazy" decoding="async" />
+      <div class="casey-finish__body">
+        <p class="casey-finish__line">You made it to the end.{% if demos | length %} Now break it yourself:{% else %} Want to watch a pattern break? <a href="{{ '/' | url }}">Every case has a live demo.</a>{% endif %}</p>
+        {% if demos | length %}
+        <ul class="casey-finish__demos" role="list">
+          {% for c in demos %}<li><a href="{{ ('/' + c.slug + '/') | url }}">{{ c.title }}</a> <span>{{ c.principle }}</span></li>{% endfor %}
+        </ul>
+        {% endif %}
+      </div>
+    </section>
+
     {% include 'partials/subscribe-cta.njk' %}
     <p><a href="{{ '/writing/' | url }}">← All writing</a></p>
   </footer>

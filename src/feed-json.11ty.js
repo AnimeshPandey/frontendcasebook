@@ -9,7 +9,7 @@ module.exports = class {
       url: `${site.url}${p.data.slug}/`,
       title: p.data.title,
       summary: p.data.description,
-      content_html: p.content,
+      content_html: p.content.replaceAll('src="/', `src="${site.origin}/`),
       date_published: p.date.toISOString(),
       tags: ['Writing', ...(p.data.tags || [])],
     }));

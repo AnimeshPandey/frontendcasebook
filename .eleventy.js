@@ -19,6 +19,7 @@ const changelog = require('./src/_data/changelog.json');
 const mvpReferences = require('./src/_data/mvp-references.json');
 const { liveCases, liveCaseCount, caseNav, nextWave } = require('./lib/case-navigation');
 const { lastCommitDate } = require('./lib/git-dates');
+const { caseyAside } = require('./lib/casey-aside');
 
 /* Stamp each library entry with its real 1-based position in libraryEntries'
    canonical order, once, on the shared object — so the reading-card catalog
@@ -305,6 +306,13 @@ module.exports = function (eleventyConfig) {
 
   /* ── Collections ── */
   eleventyConfig.addPlugin(syntaxHighlight);
+  let md;
+  eleventyConfig.amendLibrary('md', (lib) => { md = lib; });
+  eleventyConfig.addPairedShortcode('casey', (content, kind) => caseyAside(md, content, kind));
+  eleventyConfig.addFilter('liveCasesBySlug', (slugs) =>
+    (slugs || []).map((s) => manifest.cases.find((c) => c.slug === s)).filter((c) => c && c.status === 'live')
+  );
+  eleventyConfig.addFilter('absoluteSrc', (html) => String(html || '').replaceAll('src="/', `src="${site.origin}/`));
   eleventyConfig.addCollection('writing', (api) =>
     api.getFilteredByGlob('./src/writing/*/index.md').sort((a, b) => b.date - a.date)
   );

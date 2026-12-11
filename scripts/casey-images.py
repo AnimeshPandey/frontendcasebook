@@ -4,10 +4,9 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import shutil
 from pathlib import Path
-
-import re
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -247,21 +246,38 @@ def _wrap(draw: ImageDraw.ImageDraw, text: str, font, width: int) -> list[str]:
 
 def write_case_og_images(slugs: list[str] | None = None) -> None:
     """1200x630 share cards at public/brand/cases/{slug}-og.png, in the site's light theme."""
-    out_dir = ROOT / "public" / "brand" / "cases"
-    out_dir.mkdir(parents=True, exist_ok=True)
     manifest = json.loads((ROOT / "src/_data/manifest.json").read_text(encoding="utf-8"))
     cases = [c for c in manifest["cases"] if c["status"] in ("live", "authored")]
     if slugs:
         cases = [c for c in cases if c["slug"] in slugs]
+    items = []
+    for case in cases:
+        track = " ".join(TRACK_LABEL_OVERRIDES.get(p, p.capitalize()) for p in case["track"].split("-"))
+        meta = f"{track} · Pro case" if case.get("tier") == "pro" else f"{track} case"
+        items.append((case["title"], meta, ROOT / "public/brand/cases" / f"{case['slug']}-og.png"))
+    _og_cards(items, "present")
 
+
+def write_post_og_images() -> None:
+    """Share and Substack cover cards for Writing posts at public/brand/writing/{slug}-og.png."""
+    items = []
+    for md in sorted((ROOT / "src/writing").glob("*/index.md")):
+        m = re.search(r"^title:\s*['\"]?(.+?)['\"]?\s*$", md.read_text(encoding="utf-8"), re.M)
+        if m:
+            items.append((m.group(1), "Write-up", ROOT / "public/brand/writing" / f"{md.parent.name}-og.png"))
+    _og_cards(items, "read")
+
+
+def _og_cards(items: list, pose: str) -> None:
     serif = "/System/Library/Fonts/Supplemental/Georgia Bold.ttf"
     sans = "/System/Library/Fonts/Avenir Next.ttc"
     kicker_font = _font(sans, 26, index=2)
     meta_font = _font(sans, 26, index=5)
-    mascot = ensure_rgba(Image.open(CASEY / "junior" / "present.png"))
+    mascot = ensure_rgba(Image.open(CASEY / "junior" / f"{pose}.png"))
     mascot = mascot.resize((440, 440), Image.Resampling.LANCZOS)
 
-    for case in cases:
+    for title, meta, out in items:
+        out.parent.mkdir(parents=True, exist_ok=True)
         w, h, left, text_w = 1200, 630, 80, 580
         img = Image.new("RGB", (w, h), OG["bg"])
         draw = ImageDraw.Draw(img)
@@ -271,7 +287,7 @@ def write_case_og_images(slugs: list[str] | None = None) -> None:
         size = 68
         while True:
             title_font = _font(serif, size)
-            lines = _wrap(draw, case["title"], title_font, text_w)
+            lines = _wrap(draw, title, title_font, text_w)
             if len(lines) <= 3 or size <= 44:
                 break
             size -= 4
@@ -285,12 +301,9 @@ def write_case_og_images(slugs: list[str] | None = None) -> None:
         for line in lines:
             draw.text((left, y), line, fill=OG["ink"], font=title_font)
             y += line_h
-        track = " ".join(TRACK_LABEL_OVERRIDES.get(p, p.capitalize()) for p in case["track"].split("-"))
-        meta = f"{track} · Pro case" if case.get("tier") == "pro" else f"{track} case"
         draw.text((left, y + 24), meta, fill=OG["ink2"], font=meta_font)
         draw.text((left, h - 70), "frontendcasebook.com", fill=OG["ink2"], font=meta_font)
 
-        out = out_dir / f"{case['slug']}-og.png"
         img.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG).save(out, "PNG", optimize=True)
         print(f"  {out.relative_to(ROOT)}")
 
@@ -314,6 +327,9 @@ def main() -> None:
     if cmd in ("all", "lottie"):
         print("Lottie idle loops…")
         write_lottie_idle()
+    if cmd in ("all", "og-posts"):
+        print("Writing post OG images…")
+        write_post_og_images()
     if cmd in ("all", "og-cases"):
         print("Per-case OG images…")
         write_case_og_images([a for a in sys.argv[2:] if not a.startswith("--")] or None)
