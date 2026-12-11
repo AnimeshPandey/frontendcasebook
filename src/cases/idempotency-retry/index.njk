@@ -1,0 +1,169 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Idempotent Retries on POST"
+description: "When a payment request times out, the server may already have charged the card, so a blind retry charges it twice. Send the same Idempotency-Key with every attempt of one action, and let the server return the original result."
+slug: idempotency-retry
+track: networking
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Reliability
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/idempotency-retry-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>One tap, two charges</h2>
+  <div class="tone-junior">
+    <p>
+      Someone on a train taps "Pay $42". The spinner runs, the signal drops, and the app quietly tries again. The second try works and shows "Order placed". Later their bank shows two charges for $42.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The first request wasn't lost. It reached the server and the order was created. Only the response got lost on the way back. From the app's side, a timeout looks the same whether the request never arrived or arrived and succeeded, so the retry created a second order.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Retries are necessary on real networks, and they are only safe for operations where doing it twice has the same effect as doing it once. That property is <strong>idempotency</strong>. <code>POST</code> doesn't have it by default, so the client and server have to add it together.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>One action, one key, any number of attempts</h2>
+  <div class="tone-junior">
+    <p>
+      HTTP defines <code>GET</code>, <code>PUT</code> and <code>DELETE</code> as idempotent: sending them twice is harmless. <code>POST</code>, which you use to create things like orders, isn't. The fix is to give each action a unique ID, called an <strong>idempotency key</strong>, and send it with every attempt. The server remembers keys it has seen and, for a repeat, returns the first result instead of doing the work again.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Create the key when the user starts the action, for example in the submit handler with <code>crypto.randomUUID()</code>, not inside the function that makes each network attempt. Retries, a second click and a resubmit after an error message all reuse it. A new key means a new order.
+    </p>
+    <p>
+      An IETF draft standardises the <code>Idempotency-Key</code> request header, and payment APIs such as Stripe already accept it. Both recommend a random UUID as the value.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The server side is where the guarantee lives. Store each key with a fingerprint of the request and its final response. A repeat with the same key and payload gets the stored response. The draft says a repeat that arrives while the first is still running should get <code>409 Conflict</code>, and a reused key with a different payload should get <code>422</code>. Stripe compares parameters the same way, and removes keys once they're at least 24 hours old.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Duplicate orders that only happened on mobile</h2>
+  <div class="tone-junior">
+    <p>
+      A food delivery company kept finding duplicate orders: same customer, same items, a few seconds apart. Almost all of them came from the mobile app, and from areas with weak signal.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The app's HTTP client was set to retry failed requests up to three times, including <code>POST</code>s. On a slow connection, the order endpoint often finished just after the client's 10-second timeout, so every retry created another order. Disabling the button while the request was pending didn't help, because the retries came from the client library, not from extra taps.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The fix had two halves. The app generated a key when the customer pressed "Place order" and sent it as <code>Idempotency-Key</code> on every attempt. The order service stored the key in the same database transaction as the order, with a unique constraint, so two concurrent attempts couldn't both insert. Duplicates stopped, and the retry policy could stay.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A checkout that retries a timed-out POST and creates a second order (broken) vs. one that sends the same Idempotency-Key on every attempt so the server returns the first order (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Lose a response and retry</h2>
+  <div class="tone-junior">
+    <p>Press "Place order" in each mode. The first response is lost on the way back, so the app retries. Then compare how many orders the server created.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Try clicking "Place order" twice quickly as well. The client log shows each attempt and the key it sent.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The fake server stores each key with its response and answers a repeat that arrives mid-processing with 409, as the IETF draft suggests.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A checkout whose retries after a lost response create duplicate orders (broken) versus one that sends the same idempotency key on every attempt so the server creates one order (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="idempotency-retry">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo simulates a lost response and a retry, and counts the orders a server creates with and without an idempotency key.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Blind retry
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Idempotency-Key
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Idempotency-Key</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:400px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Retry the right things, the right way</h2>
+  <div class="tone-junior">
+    <p>
+      Disable the button and show progress while an order is being placed, so people don't tap twice. That helps, but it isn't a guarantee: a reload, a second tab or an automatic retry can still send the request again. The key is what makes repeats safe.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Keep the key with the pending action, not in a variable that resets on re-render. If the page shows "Something went wrong, try again", the retry button should reuse the same key, because the first attempt may have succeeded. Make a new key only when the user changes what they're submitting, such as the cart or the amount.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Retry only what might succeed later: network errors, timeouts, <code>409</code> and <code>5xx</code>. Never retry other <code>4xx</code> responses automatically. Back off exponentially with jitter, so thousands of clients recovering from the same outage don't arrive in waves. The AWS Builders' Library calls retries "selfish": each one spends server time to raise its own chance of success.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A timeout doesn't mean the server did nothing. Give each action, like placing an order, a unique key and send it with every retry, so the server can recognise repeats.</div>
+        <div class="tone-mid">Create the key with crypto.randomUUID() when the user starts the action, reuse it for every retry and "try again", and send it as the Idempotency-Key header.</div>
+        <div class="tone-staff">Store keys with a request fingerprint and response in the same transaction as the work. Return 409 for in-flight repeats and 422 for changed payloads, and retry only transient failures with jittered backoff.</div>
+      </li>
+    </ul>
+  </div>
+</section>

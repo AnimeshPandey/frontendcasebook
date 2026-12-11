@@ -1,0 +1,175 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Skip Link on First Tab"
+description: "Without a working skip link, keyboard users Tab through the whole header and menu on every page before reaching the content. Make it the first thing Tab reaches, show it on focus, and land focus below the sticky header."
+slug: skip-link-first-tab
+track: accessibility
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Navigation
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/skip-link-first-tab-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Thirty Tabs before the headline</h2>
+  <div class="tone-junior">
+    <p>
+      Open a news article and press Tab. You go through the logo, every menu item, the search box, the sign-in link and the newsletter button before you reach the article. Then you open another article, and do it all again.
+    </p>
+    <p>
+      A <strong>skip link</strong> fixes this: a "Skip to main content" link that is the first thing Tab reaches and takes you straight to the article.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Many sites have one and it still doesn't work. A common cause is CSS that hides it with <code>display: none</code> so it "doesn't look ugly". That removes it from the keyboard order too, so the link exists in the HTML and nobody can ever reach it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      WCAG 2.4.1, Bypass Blocks, is Level A: there must be a way to skip content repeated on every page. Landmarks like <code>&lt;main&gt;</code> serve screen reader users, who can jump between them. Sighted keyboard users have no built-in landmark shortcut, so for them the skip link is the mechanism, and it has to actually work.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>First in line, visible when focused, lands in the right place</h2>
+  <div class="tone-junior">
+    <p>
+      A skip link is an ordinary link to the main content, like <code>&lt;a href="#main"&gt;Skip to main content&lt;/a&gt;</code>, placed before the header. You can hide it visually until it gets focus, as long as it appears the moment someone tabs to it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Three things make it work. It must be the first focusable element, before cookie banners and announcement bars. It must be hidden with a "visually hidden until focused" pattern, never <code>display: none</code> or the <code>hidden</code> attribute. And it must be visible when focused, above any sticky header.
+    </p>
+    <p>
+      W3C's technique for this notes that a link that's always visible is better still, because many keyboard users aren't using a screen reader.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      When you follow a link to <code>#main</code>, the browser scrolls the target into view, focuses it if it can take focus, and moves the "sequential focus navigation starting point" there, so the next Tab continues from the content. Add <code>tabindex="-1"</code> to <code>&lt;main&gt;</code> so focus actually lands on it and screen readers announce the move.
+    </p>
+    <p>
+      With a sticky header, add <code>scroll-margin-top</code> to the target (or <code>scroll-padding-top</code> to the scroller), so the start of the content isn't scrolled under the header.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The link was there, and nobody could reach it</h2>
+  <div class="tone-junior">
+    <p>
+      A travel booking site had a skip link in every page template. An accessibility audit still failed Bypass Blocks on every page. The tester pressed Tab once, and focus went to the logo.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A redesign had added <code>.skip-link { display: none; }</code> because the link flashed briefly on page load. The fix was the standard pattern: position the link off-screen until it has focus, then show it at the top of the page above the header. A cookie banner that had been inserted before it in the HTML was also moved after it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The retest found one more problem. The skip link now worked, but the header was sticky and 72 px tall, so after the jump the search form's heading sat underneath it, and the first focused field was half covered. That fails WCAG 2.4.11, Focus Not Obscured (Minimum). <code>scroll-margin-top: 80px</code> on <code>&lt;main&gt;</code> fixed it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A page whose skip link is hidden with display:none so Tab walks the whole header (broken) vs. a skip link that appears on the first Tab and moves focus to the content below the sticky header (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Reach the article with the keyboard</h2>
+  <div class="tone-junior">
+    <p>Press "Start here", then use Tab to reach the "Read the full story" link in the article. Try both modes and compare the count. You need a physical keyboard.</p>
+  </div>
+  <div class="tone-mid">
+    <p>In the fixed mode, the first Tab shows the skip link. Press Enter on it, then Tab once more.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The demo moves focus the way a real <code>#main</code> link does, without changing this page's URL. The article has <code>tabindex="-1"</code> and a scroll margin equal to the sticky header's height.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A small web page whose skip link is hidden with display none so the keyboard has to pass every header link (broken) versus one whose skip link appears on the first Tab and moves focus to the article (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="skip-link-first-tab">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo counts how many Tab presses it takes to reach an article with and without a working skip link.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Skip link hidden
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Skip link on first Tab
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Skip link on first Tab</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:380px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Test it with one key</h2>
+  <div class="tone-junior">
+    <p>
+      The test takes two seconds: load the page, press Tab once. You should see "Skip to main content". Press Enter, then Tab again, and focus should be in the content. Do this on every page template, not just the home page.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The usual CSS hides the link with <code>position: absolute</code> and a negative <code>top</code> or a <code>clip-path</code>, and brings it back with <code>:focus</code>. Give it a high <code>z-index</code> so a sticky header can't cover it, and a clear focus outline. If a site has one big search form, a second skip link, "Skip to search", can help. Two or three skip links are plenty; more becomes another block to Tab through.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Single-page apps break the model in a second place. A client-side route change doesn't reset focus, so the next Tab continues from wherever the clicked link was, often deep in the old page's nav. On route change, move focus to the new page's <code>&lt;h1&gt;</code> or <code>&lt;main&gt;</code> (with <code>tabindex="-1"</code>), and make sure every route renders the skip link's target.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Put a "Skip to main content" link first on every page, and make it appear when it gets focus. Test it by loading the page and pressing Tab once.</div>
+        <div class="tone-mid">Never hide a skip link with display: none or hidden; use a visually-hidden-until-focus pattern. Keep it before cookie banners, and above the sticky header when focused.</div>
+        <div class="tone-staff">Give main tabindex="-1" and a scroll margin for the sticky header, so focus lands visibly in the content. In single-page apps, also move focus to the new page on every route change.</div>
+      </li>
+    </ul>
+  </div>
+</section>

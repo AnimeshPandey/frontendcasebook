@@ -1,0 +1,142 @@
+{
+  "slug": "microtasks-before-render",
+  "hints": [
+    {
+      "chapter": "hook",
+      "junior": "The label changed in the DOM. It just never reached the screen.",
+      "mid": "Code after await on a resolved promise runs before any paint.",
+      "staff": "Asynchronous to your code, synchronous to the event loop."
+    },
+    {
+      "chapter": "concept",
+      "junior": "One task, every microtask, then maybe a frame.",
+      "mid": "rAF then setTimeout: the frame renders, then your code continues.",
+      "staff": "For a two-second job, the fix is a Web Worker, not a better await."
+    },
+    {
+      "chapter": "story-1",
+      "junior": "No feedback, so people clicked three more times.",
+      "mid": "One long task: label, microtask, 1.8 s of CSV, then a paint.",
+      "staff": "Rows in by postMessage, Blob out, progress in between."
+    },
+    {
+      "chapter": "demo",
+      "junior": "Watch the label: in some rows it never says Preparing.",
+      "mid": "The setTimeout row changes between runs. Frame timing decides.",
+      "staff": "A rAF flag set before the wait shows whether a frame began first."
+    },
+    {
+      "chapter": "fe-depth",
+      "junior": "The screen changes only when your code has finished.",
+      "mid": "A loop awaiting cached values never yields.",
+      "staff": "Long Animation Frames points at the script behind a slow frame."
+    }
+  ],
+  "anecdotes": [],
+  "voice": {
+    "enabled": true,
+    "sections": [
+      {
+        "chapter": "hook",
+        "junior": "This case is about a preparing label that never shows up, even though the code awaited a promise to let the page update.",
+        "mid": "Await pauses your function, but it doesn't give the browser a turn. Code after awaiting a resolved promise runs as a microtask, before anything is painted.",
+        "staff": "Asynchronous and letting the browser breathe are different things. Only ending the current task gives the browser a chance to render or handle input."
+      },
+      {
+        "chapter": "concept",
+        "junior": "The browser works in rounds. It runs one task, then every waiting microtask, and only then can it update the screen.",
+        "mid": "The microtask queue is drained completely, even when microtasks add more. To paint first, wait for an animation frame and then a timeout.",
+        "staff": "A plain timeout may or may not let a frame in, and scheduler yield doesn't promise a paint either. For a long job, the real fix is a web worker."
+      },
+      {
+        "chapter": "demo",
+        "junior": "Press run all three. Each approach sets a preparing label, waits in its own way, then blocks the page. Watch the label.",
+        "mid": "The table counts the runs where a frame started between the label change and the heavy work. Only then could the label be painted.",
+        "staff": "The timeout row varies with frame timing. That variation is exactly why it isn't a reliable way to show a change."
+      },
+      {
+        "chapter": "takeaway",
+        "junior": "The screen only updates when your code stops running. Awaiting a promise that's already done doesn't stop it.",
+        "mid": "Code after await runs before rendering. To paint first, wait for the next animation frame and then a timeout.",
+        "staff": "Async isn't yielding. Move long jobs to a worker, chunk what must stay on the main thread, and look for promise chains in long frames."
+      }
+    ]
+  },
+  "actions": [
+    {
+      "chapter": "demo",
+      "junior": [
+        {
+          "label": "Run the test",
+          "target": "[data-run]"
+        }
+      ],
+      "mid": [
+        {
+          "label": "Go to the runner",
+          "target": "[data-run]"
+        }
+      ],
+      "staff": [
+        {
+          "label": "Runner",
+          "target": "[data-run]"
+        }
+      ]
+    },
+    {
+      "chapter": "hook",
+      "junior": [
+        {
+          "label": "Jump to demo",
+          "target": "[data-chapter=demo]"
+        }
+      ],
+      "mid": [
+        {
+          "label": "Skip to demo",
+          "target": "[data-chapter=demo]"
+        }
+      ],
+      "staff": [
+        {
+          "label": "Demo chapter",
+          "target": "[data-chapter=demo]"
+        }
+      ]
+    },
+    {
+      "chapter": "takeaway",
+      "junior": [
+        {
+          "label": "Back to all cases",
+          "href": "/"
+        },
+        {
+          "label": "Reading library",
+          "href": "/library/"
+        }
+      ],
+      "mid": [
+        {
+          "label": "Hub",
+          "href": "/"
+        },
+        {
+          "label": "Library",
+          "href": "/library/"
+        }
+      ],
+      "staff": [
+        {
+          "label": "Case hub",
+          "href": "/"
+        },
+        {
+          "label": "War stories",
+          "href": "/library/"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "slug": "idempotency-retry",
+  "hints": [
+    {
+      "chapter": "hook",
+      "junior": "The first request worked. Only its answer got lost.",
+      "mid": "A timeout can't tell 'never arrived' from 'arrived and succeeded'.",
+      "staff": "Retries are only safe for idempotent operations, and POST isn't one."
+    },
+    {
+      "chapter": "concept",
+      "junior": "One action, one key, sent with every attempt.",
+      "mid": "Make the key in the submit handler, not in the retry loop.",
+      "staff": "409 while the first is running, 422 for a changed payload."
+    },
+    {
+      "chapter": "story-1",
+      "junior": "Same customer, same order, seconds apart, weak signal.",
+      "mid": "The client library retried POSTs. A disabled button couldn't stop that.",
+      "staff": "Key and order in one transaction, with a unique constraint."
+    },
+    {
+      "chapter": "demo",
+      "junior": "Place an order in each mode and count the server's orders.",
+      "mid": "Click twice quickly in the blind-retry mode.",
+      "staff": "Tick Slow server to see the 409 path."
+    },
+    {
+      "chapter": "fe-depth",
+      "junior": "A disabled button helps. The key is the guarantee.",
+      "mid": "'Try again' after an error reuses the same key.",
+      "staff": "Retry transient failures only, with jittered backoff."
+    }
+  ],
+  "anecdotes": [],
+  "voice": {
+    "enabled": true,
+    "sections": [
+      {
+        "chapter": "hook",
+        "junior": "This case is about tapping pay once and being charged twice, because the app retried a request that had already worked.",
+        "mid": "The first request reached the server and created the order. Only the response was lost, so the retry created a second order.",
+        "staff": "Retries are only safe when doing something twice has the same effect as doing it once. That's idempotency, and a post request doesn't have it by default."
+      },
+      {
+        "chapter": "concept",
+        "junior": "Give each action a unique ID, called an idempotency key, and send it with every attempt. The server remembers keys and returns the first result for a repeat.",
+        "mid": "Create the key when the user starts the action, not for each network attempt. Retries, double clicks and try again buttons all reuse it.",
+        "staff": "The server stores each key with a fingerprint of the request and its response. A repeat during processing gets a conflict, and a changed payload gets rejected."
+      },
+      {
+        "chapter": "demo",
+        "junior": "Press place order in each mode. The first response is lost, so the app retries. Then count the orders the server created.",
+        "mid": "Try clicking place order twice quickly as well. The client log shows each attempt and its key.",
+        "staff": "Tick slow server to see a retry arrive while the first attempt is still running, and get a conflict response instead of a new order."
+      },
+      {
+        "chapter": "takeaway",
+        "junior": "A timeout doesn't mean nothing happened. Send the same unique key with every retry of an action, so the server can spot repeats.",
+        "mid": "Create the key with random UUID when the user starts, reuse it for every retry, and send it in the idempotency key header.",
+        "staff": "Store keys in the same transaction as the work, and retry only transient failures, with backoff and jitter."
+      }
+    ]
+  },
+  "actions": [
+    {
+      "chapter": "demo",
+      "junior": [
+        {
+          "label": "Blind retry",
+          "target": "[data-demo-state=broken]"
+        },
+        {
+          "label": "With a key",
+          "target": "[data-demo-state=fixed]"
+        }
+      ],
+      "mid": [
+        {
+          "label": "No key",
+          "target": "[data-demo-state=broken]"
+        },
+        {
+          "label": "Idempotency-Key",
+          "target": "[data-demo-state=fixed]"
+        }
+      ],
+      "staff": [
+        {
+          "label": "At-least-once",
+          "target": "[data-demo-state=broken]"
+        },
+        {
+          "label": "Effectively once",
+          "target": "[data-demo-state=fixed]"
+        }
+      ]
+    },
+    {
+      "chapter": "hook",
+      "junior": [
+        {
+          "label": "Jump to demo",
+          "target": "[data-chapter=demo]"
+        }
+      ],
+      "mid": [
+        {
+          "label": "Skip to demo",
+          "target": "[data-chapter=demo]"
+        }
+      ],
+      "staff": [
+        {
+          "label": "Demo chapter",
+          "target": "[data-chapter=demo]"
+        }
+      ]
+    },
+    {
+      "chapter": "takeaway",
+      "junior": [
+        {
+          "label": "Back to all cases",
+          "href": "/"
+        },
+        {
+          "label": "Reading library",
+          "href": "/library/"
+        }
+      ],
+      "mid": [
+        {
+          "label": "Hub",
+          "href": "/"
+        },
+        {
+          "label": "Library",
+          "href": "/library/"
+        }
+      ],
+      "staff": [
+        {
+          "label": "Case hub",
+          "href": "/"
+        },
+        {
+          "label": "War stories",
+          "href": "/library/"
+        }
+      ]
+    }
+  ]
+}

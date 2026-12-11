@@ -1,0 +1,174 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Why microtasks run before paint"
+description: "Setting a \"Preparing…\" label and then awaiting a resolved promise doesn't let the browser paint it, because promise callbacks run before rendering. To show a change before heavy work, wait for the next frame, or move the work off the main thread."
+slug: microtasks-before-render
+track: javascript
+readMin: 10
+flagship: false
+demoType: code-only
+principle: Task sources
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/microtasks-before-render-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>"I awaited, so why didn't the label change?"</h2>
+  <div class="tone-junior">
+    <p>
+      An Export button should say "Preparing…" while a two-second job builds a file. The code sets the label, then does <code>await Promise.resolve()</code> "to let the UI update", then starts the job. The label never appears. The page looks frozen for two seconds, and people click Export again.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>await</code> pauses your function, but it doesn't hand control to the browser. When the awaited promise is already resolved, the rest of the function runs as a <strong>microtask</strong>, and microtasks run before the browser gets a chance to render. The label is changed in the DOM, but it's never painted before the job blocks the thread.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      "Async" and "lets the browser breathe" are different properties. A promise continuation is asynchronous to your code but synchronous to the event loop: it runs in the same turn, before rendering, input handling or any other task. Only ending the current task gives the browser a turn.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Task, all the microtasks, then maybe a frame</h2>
+  <div class="tone-junior">
+    <p>
+      The browser works in rounds. It runs one task, such as a click handler. Then it runs every waiting microtask: promise callbacks and the code after an <code>await</code>. Only after that can it update the screen. A screen update needs your JavaScript to stop running.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The microtask queue is drained completely. If a microtask queues another microtask, that one runs too, before the next task, and before any rendering. MDN warns that a chain of microtasks that keeps adding more can stop the event loop from moving on.
+    </p>
+    <p>
+      To make sure a change is painted before heavy work starts, wait for the next frame and then a task: <code>await new Promise(r =&gt; requestAnimationFrame(() =&gt; setTimeout(r, 0)))</code>. The <code>requestAnimationFrame</code> callback runs just before the next paint, and the <code>setTimeout</code> resumes your code after it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      <code>setTimeout(r, 0)</code> on its own ends the task, but the browser renders only when a frame is due, so the label may or may not be painted first. <code>scheduler.yield()</code> is better for breaking up long work, since it lets input in and keeps your place in line, but it isn't in every major browser yet, and it doesn't promise a paint either. The real fix for a two-second job is to not run it on the main thread: a Web Worker leaves the page free to paint and respond the whole time.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Three exports for one click</h2>
+  <div class="tone-junior">
+    <p>
+      An analytics dashboard had an "Export CSV" button for large reports. Support started seeing people with three or four copies of the same export. Nothing showed that the first click had worked, so people kept clicking.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The handler disabled the button, set its label to "Preparing…", awaited a resolved promise and then built the CSV synchronously. In the Performance panel, the click was one long task: the label change, the microtask and 1.8 seconds of CSV building, with no frame painted until the end. The extra clicks queued up behind it and ran as soon as it finished.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The first fix was a small <code>afterNextPaint()</code> helper between the label change and the work, so the disabled "Preparing…" button was painted immediately. The proper fix moved CSV building into a Web Worker, sending the rows in with <code>postMessage</code> and getting a <code>Blob</code> back. The page stayed responsive, and a progress count could update while the file was built.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A "Preparing…" label followed by await Promise.resolve() and heavy work, which never gets painted (broken) vs. the same label followed by waiting for the next frame, so it shows before the work starts (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Measure what each await lets through</h2>
+  <div class="tone-junior">
+    <p>Press "Run all three". Each approach sets a "Preparing…" label, waits in its own way, then blocks the page for 200 ms. Watch the label above the table.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The table counts the runs where a frame started between the label change and the heavy work. Only then can the label have been painted.</p>
+  </div>
+  <div class="tone-staff">
+    <p>A <code>requestAnimationFrame</code> callback set right after the label change records whether a frame began first. The <code>setTimeout</code> row varies with frame timing, which is the point.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Code comparison: awaiting a resolved promise versus waiting for the next frame before heavy work, with a runner that measures whether a frame was painted between a label change and the work"
+           data-required="true"
+           data-demo-type="code-only"
+           data-demo-slug="microtasks-before-render">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo measures whether a label change gets painted before blocking work when you await a resolved promise, a timeout, or the next frame.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:160px;">
+        <pre class="case-demo__code"><code>// Broken: the continuation is a microtask, so no frame can happen
+button.textContent = 'Preparing…';
+await Promise.resolve();
+buildCsv(rows); // blocks; the label is painted only after this
+
+// Fixed: let a frame render, then continue in a new task
+const afterNextPaint = () =&gt;
+  new Promise((resolve) =&gt; requestAnimationFrame(() =&gt; setTimeout(resolve, 0)));
+
+button.textContent = 'Preparing…';
+await afterNextPaint();
+buildCsv(rows); // better still: build it in a Web Worker</code></pre>
+        <div data-runner></div>
+      </div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Where microtasks hide</h2>
+  <div class="tone-junior">
+    <p>
+      A rule of thumb: the screen can only change when your code has finished running. <code>await</code> on something that's already done doesn't finish your code; it just moves the rest of it to the front of the queue.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Microtasks show up in more places than <code>.then()</code>. Code after every <code>await</code>, <code>queueMicrotask()</code> and <code>MutationObserver</code> callbacks all run as microtasks. A loop that awaits cached values, like <code>for (const id of ids) await cache.get(id)</code>, never yields to the browser if every value is already there, however long the loop is.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      In a trace, this looks like one long task with promise callbacks inside it and no frame until it ends. The Long Animation Frames API attributes slow frames to the scripts that caused them, which helps find these in the field. For work you can't move to a worker, break it into chunks and yield between them, and check that the result still responds to input.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">The screen only updates when your JavaScript stops running. Awaiting a promise that's already resolved doesn't stop it, so a "Preparing…" label won't show before heavy work that follows.</div>
+        <div class="tone-mid">Microtasks, including code after await, run before rendering, and the queue drains fully. To paint first, wait for requestAnimationFrame and then a setTimeout.</div>
+        <div class="tone-staff">Async isn't the same as yielding. Move long jobs to a Web Worker, chunk and yield what must stay on the main thread, and use Long Animation Frames to find promise chains that block paint.</div>
+      </li>
+    </ul>
+  </div>
+</section>
