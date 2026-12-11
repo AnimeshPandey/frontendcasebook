@@ -1,0 +1,166 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Toast Stacks That Don't Bury the UI"
+description: "Uploading twelve photos fired twelve toasts. They covered the Save button, a screen reader read all twelve, and the one failure vanished after four seconds. Group related events into one toast, cap the stack, keep it off primary actions, and leave failures where they happened."
+slug: toast-stack-limit
+track: patterns-ux
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Notifications
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/toast-stack-limit-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Twelve toasts for one action</h2>
+  <div class="tone-junior">
+    <p>
+      A design tool let people drop a folder of photos into a project. Each finished upload showed a toast: "photo-1.jpg uploaded", "photo-2.jpg uploaded", and so on. Twelve photos meant twelve toasts stacked up the right side of the screen, right over the Save button.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      One photo was too large. Its toast said so, between eleven success messages, and disappeared four seconds later like the rest. People found out it was missing days later, when a client asked where it went.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Every toast was also read aloud. A screen reader user heard twelve messages queue up for a single drag and drop. The toast component was fine. Calling it once per event was the problem.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A toast is a summary, not a log</h2>
+  <div class="tone-junior">
+    <p>
+      Toasts are for short, passing news: "Saved", "3 photos uploaded". When one action produces many events, show one toast for the action and update it, instead of one per event. Libraries cap the stack for a reason: Sonner shows 3 toasts at a time by default.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A toast disappears on a timer (4 seconds is Sonner's default), so anything the user must act on can't live only in a toast. WCAG 2.2.1 Timing Adjustable asks that users can turn off, adjust or extend time limits, and a failure that vanishes is exactly that kind of limit.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Toasts are usually announced through a live region, such as <code>role="status"</code>, which MDN describes as advisory information that isn't important enough to be an alert. Adrian Roselli points out that live regions read raw text, so buttons inside a toast are hard to reach. Put the action where the problem is.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>One toast per action, failures in the list</h2>
+  <div class="tone-junior">
+    <p>
+      The team made the upload show one toast that counts: "Uploading 7 of 12…", then "11 of 12 photos uploaded. 1 failed, see the list." The failed photo stayed in the file list in red with the reason, until the user removed it or tried again.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      They moved the toast region above the footer, so it never covers Save, and capped it at three with a "+2 more" note. Hovering the stack pauses the timers, so a toast someone is reading doesn't vanish under the pointer.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Only the final summary is announced. The running count updates on screen without being read out each time, so a screen reader user hears one sentence that includes the failure, instead of twelve.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">One toast per uploaded file, stacked over the Save button and all announced, with the failure gone after four seconds (broken) vs. one counting toast per upload, capped and kept above the footer, with the failure kept in the file list (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Upload twelve photos</h2>
+  <div class="tone-junior">
+    <p>Press "Upload 12 photos" in each mode. One photo is too large. Watch what covers the Save button.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Wait six seconds after the failure and check whether you can still tell which photo failed. In the fixed mode, hover the toast to pause it.</p>
+  </div>
+  <div class="tone-staff">
+    <p>"Live region updates" counts how many times the demo wrote to its polite live region. "Save button covered" uses <code>elementFromPoint</code> at the button's centre after every change to the stack.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Twelve uploads that each show a toast over the Save button (broken) versus one counting toast per upload, capped and placed above the footer, with the failure kept in the list (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="toast-stack-limit">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo uploads twelve simulated photos and compares one toast per file with one counting toast per upload.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            A toast per file
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            One toast per upload
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: One toast per upload</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:460px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Give each action one toast and update it as things progress. Libraries such as Sonner take an id: call the toast again with the same id and it updates the existing toast instead of adding one.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Pick the toast position with the page's main actions in mind. If Save, Send or a chat input lives bottom-right, put toasts somewhere else or above them. Errors the user must fix belong next to the thing that failed, and stay until it's fixed.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Rate-limit announcements at the source: one live region, written once per action. Pause timers on hover and focus, and give anything with an action a way to be reached by keyboard that doesn't depend on catching it in four seconds.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">One action, one toast. Update it instead of adding more.</div>
+        <div class="tone-mid">Cap the stack, keep it off primary buttons, and pause it on hover.</div>
+        <div class="tone-staff">Failures stay where they happened, and screen readers hear one summary, not every event.</div>
+      </li>
+    </ul>
+  </div>
+</section>
