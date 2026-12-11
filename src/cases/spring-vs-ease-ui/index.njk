@@ -1,0 +1,166 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Spring vs ease for UI Feedback"
+description: "A segmented control's sliding indicator used a 500 ms ease transition. Click a second option mid-move and the transition restarts from the slow start of its curve, so the indicator stalls. A spring keeps the speed it already has and flows to the new target."
+slug: spring-vs-ease-ui
+track: animation-motion
+readMin: 10
+flagship: false
+demoType: animation
+principle: Easing
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/spring-vs-ease-ui-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The indicator that stalled</h2>
+  <div class="tone-junior">
+    <p>
+      A dashboard had a Day, Week, Month switch with a white pill that slid under the selected option. It looked smooth in the design review. Real users clicked Week, changed their mind and clicked Month before the pill arrived, and the pill visibly stalled halfway, then sped up again.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The pill moved with <code>transition: transform 500ms ease</code>. Every click started a new 500 ms transition from wherever the pill happened to be. Nothing was wrong with any single animation. The problem only appeared when one animation interrupted another.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Interface feedback gets interrupted all the time: quick clicks, hover in and out, a drag released mid-flight. Curves with fixed durations are designed for one uninterrupted trip. Springs are designed around where the element is and how fast it's already moving, so they handle a change of mind without a seam.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Curves restart, springs carry on</h2>
+  <div class="tone-junior">
+    <p>
+      An easing curve such as <code>ease</code> describes one trip of a fixed length: start slowly, speed up, slow down. MDN lists <code>ease</code> as <code>cubic-bezier(0.25, 0.1, 0.25, 1)</code>, which begins gently. If you change the target halfway, the browser starts a brand new trip from the current spot, and that trip begins gently too. So a fast-moving pill suddenly slows down.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The CSS Transitions spec starts a new transition from the element's current animated value, but not from its current speed. Speed is thrown away on every change. The spec only has a special case for heading back to where a transition started: it shortens the reverse trip. Any other change of target gets the full duration and the full curve again.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A spring is a small physics simulation: a force pulls the element toward its target, and damping slows it down. Change the target and the force changes direction, but the element keeps the speed it had. Apple's "Designing Fluid Interfaces" talk describes springs by damping and response instead of duration, because an elastic motion should always be ready to go somewhere else.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Swapping the curve for a spring</h2>
+  <div class="tone-junior">
+    <p>
+      The team replaced the transition with a small spring loop in <code>requestAnimationFrame</code>: each frame, a force toward the selected option updates the pill's speed, and the speed updates its position. Click Week, then Month, and the pill simply continues on to Month.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      They tuned the spring to settle without bouncing, so it looked like the old motion when nobody interrupted it. Users who clicked once saw almost no difference. Users who changed their mind stopped seeing the stall.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Reduced motion was kept from the start: with <code>prefers-reduced-motion: reduce</code>, the pill jumps straight to the selected option. The spring code was moved into a shared helper for the other moving parts in the app, such as the sheet and the drawer, which get dragged and released mid-motion.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A 500 ms ease transition that restarts from its slow start on every click, so the indicator stalls mid-move (broken) vs. a spring that keeps its current speed and flows on to the new target (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Change your mind mid-move</h2>
+  <div class="tone-junior">
+    <p>Click Week, then Month quickly, before the white pill arrives. Or press "Change its mind mid-move" to do it for you. Watch the pill in both modes.</p>
+  </div>
+  <div class="tone-mid">
+    <p>"Sudden slowdowns" counts frames where the pill, still moving the same way, lost almost half its speed in one or two frames. That's the stall you can see.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The broken mode reads the pill's real animated position from the transition every frame. The fixed mode runs a spring with stiffness 170 and damping 26, which settles without bouncing.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A segmented control whose sliding indicator uses a 500 millisecond ease transition that stalls when the target changes mid-move (broken) versus a spring that keeps its speed and flows on to the new target (fixed)"
+           data-required="true"
+           data-demo-type="animation"
+           data-demo-slug="spring-vs-ease-ui">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo animates a segmented control indicator with a CSS ease transition and with a spring, and counts sudden slowdowns when the target changes mid-move.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            500 ms ease
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Spring
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Spring</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:280px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>When a curve is fine</h2>
+  <div class="tone-junior">
+    <p>
+      Easing curves are fine for motion that is rarely interrupted: a page fading in, a toast sliding up once. Use a spring for things people poke at repeatedly or drag: indicators, toggles, sheets, drawers and anything that follows a finger.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      CSS's <code>linear()</code> function can draw a spring-shaped curve, which is great for a one-off bounce. It's still a curve with a fixed duration, though, so on interruption it restarts like any other transition. To keep speed across changes you need a running simulation, from a library or a short <code>requestAnimationFrame</code> loop like the demo's.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Read your library's docs on this. Motion, for example, documents that a spring given a fixed <code>duration</code> starts from rest and ignores velocity, while one given <code>visualDuration</code> uses the speed of whatever it interrupts. Keep animating <code>transform</code> so the frames stay cheap, and respect <code>prefers-reduced-motion</code>.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A CSS transition restarts from the slow start of its curve whenever the target changes, so a moving element stalls.</div>
+        <div class="tone-mid">A spring keeps its current speed and changes direction smoothly. Use it for things people click repeatedly or drag.</div>
+        <div class="tone-staff">Duration-based springs and linear() curves still restart. Keep velocity, animate transform, and honour reduced motion.</div>
+      </li>
+    </ul>
+  </div>
+</section>

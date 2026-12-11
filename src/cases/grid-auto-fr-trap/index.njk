@@ -1,0 +1,166 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "CSS Grid fr Unit Traps"
+description: "1fr 1fr isn't always two equal columns: a bare fr has an automatic minimum, so a long URL widens its column or overflows the grid. auto-fill keeps empty tracks, and minmax(170px, 1fr) overflows narrow screens. Use minmax(0, 1fr), auto-fit and min(170px, 100%)."
+slug: grid-auto-fr-trap
+track: css-layout
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Grid
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/grid-auto-fr-trap-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Two equal columns that weren't</h2>
+  <div class="tone-junior">
+    <p>
+      A request log showed each request in two columns: the URL on the left, the status on the right, with <code>grid-template-columns: 1fr 1fr</code>. Most rows looked fine. Rows with a long export URL had a huge left column, a squashed right one, and on phones the whole grid scrolled sideways.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The same page had a pricing grid with <code>repeat(auto-fill, minmax(170px, 1fr))</code>. With three plans it filled the row. When a plan was retired and only two were left, they kept their size and left an empty gap on the right. On the narrowest phones, the cards stuck out of the page.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      All three problems come from defaults in how grid sizes tracks. Each one is a one-word or one-function fix, and each one only shows up with the wrong content or at the wrong width, which is why they reach production.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>fr shares leftover space, after minimums</h2>
+  <div class="tone-junior">
+    <p>
+      <code>fr</code> means "a share of the space left over". But a column can't shrink below its content's minimum size, which for text is its longest unbreakable word. A long URL with no spaces is one very long word, so its column grows to fit it and the other column gets what's left.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The grid spec says it directly: a flexible size outside <code>minmax()</code> implies an automatic minimum, so <code>1fr</code> is really <code>minmax(auto, 1fr)</code>. Writing <code>minmax(0, 1fr)</code> sets the minimum to zero, so the columns stay equal and the long content has to wrap or scroll inside its own column.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      For repeating tracks, MDN defines <code>auto-fit</code> as <code>auto-fill</code> with one difference: after items are placed, empty repeated tracks collapse, so the remaining items can grow into the space. And a fixed minimum like <code>170px</code> can't shrink below 170px, so a narrower container overflows. <code>min(170px, 100%)</code> caps it at the container's width.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Three fixes in one stylesheet</h2>
+  <div class="tone-junior">
+    <p>
+      The request log became <code>minmax(0, 1fr) minmax(0, 1fr)</code>, and the URL got <code>overflow-wrap: anywhere</code> so it could break across lines. The columns stayed equal no matter what the URL looked like.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The pricing grid switched to <code>auto-fit</code>, so two plans stretched to fill the row, and the minimum became <code>min(170px, 100%)</code>. On a 320px phone the cards now stacked at full width instead of sticking out.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The team added both patterns to their layout utilities, and a visual test that renders each grid with the longest real content they could find, at 320px and at desktop width. Most grid bugs are content bugs: the layout is fine until the data is unusual.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">1fr columns stretched by a long URL, auto-fill leaving empty tracks and a fixed minimum overflowing narrow screens (broken) vs. minmax(0, 1fr), auto-fit and min(170px, 100%) (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Drag the container width</h2>
+  <div class="tone-junior">
+    <p>Drag the slider to change how wide the container is. Read the numbers under each grid: are the two columns equal, and do the cards fill the row?</p>
+  </div>
+  <div class="tone-mid">
+    <p>Drag it all the way left in the broken mode. Both grids overflow, for different reasons.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Widths are measured from the rendered grid items. The CSS line above each grid is the only difference between the modes, plus <code>overflow-wrap</code> on the URL in the fixed mode.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A two-column grid with 1fr columns stretched by a long URL and a card grid using auto-fill with a fixed minimum (broken) versus minmax(0, 1fr), auto-fit and min(170px, 100%) (fixed), with a container width slider"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="grid-auto-fr-trap">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo measures column widths and overflow for grids using 1fr, minmax(0, 1fr), auto-fill and auto-fit at different container widths.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            1fr and auto-fill
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            minmax(0, 1fr) and auto-fit
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: minmax(0, 1fr) and auto-fit</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:400px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Pick the minimum on purpose</h2>
+  <div class="tone-junior">
+    <p>
+      When columns must stay equal, write <code>minmax(0, 1fr)</code>, or <code>repeat(3, minmax(0, 1fr))</code> for three. Then decide what long content does inside its column: wrap with <code>overflow-wrap: anywhere</code>, cut it off with <code>text-overflow: ellipsis</code>, or scroll it, as a code block should.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      For a card grid that should always fill the row, use <code>repeat(auto-fit, minmax(min(170px, 100%), 1fr))</code>. Use <code>auto-fill</code> when you want cards to keep the same size whatever their number, like a photo grid where a lone photo shouldn't stretch.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The automatic minimum is the same idea as <code>min-width: auto</code> on flex items, and has the same fix. Tables, <code>pre</code> blocks, images without a <code>max-width</code> and long words are the usual culprits. In DevTools, the grid overlay shows each track's size, which makes a stretched track easy to spot.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">1fr can't shrink below its content, so one long word can make "equal" columns unequal. Use minmax(0, 1fr) and let long text wrap.</div>
+        <div class="tone-mid">auto-fit collapses empty tracks so items fill the row, and auto-fill keeps them. Pick the one you mean.</div>
+        <div class="tone-staff">Fixed minimums overflow small screens. Cap them with min(170px, 100%), and test grids with your longest real content.</div>
+      </li>
+    </ul>
+  </div>
+</section>

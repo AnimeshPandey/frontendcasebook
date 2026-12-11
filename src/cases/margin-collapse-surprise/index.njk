@@ -1,0 +1,166 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Margin Collapse Surprises"
+description: "Vertical margins between blocks collapse to the larger one, and a first child's top margin can escape its parent entirely. Wrap the same components in a flex column and nothing collapses, so spacing changes. Give components padding or flow-root, and let the parent own the space between them."
+slug: margin-collapse-surprise
+track: css-layout
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Box model
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/margin-collapse-surprise-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The heading that stuck to the edge</h2>
+  <div class="tone-junior">
+    <p>
+      A pricing card had a heading with <code>margin-top: 20px</code>, so there should have been a gap between the card's top edge and the heading. There wasn't. The heading sat flush against the edge, and the 20 pixels showed up above the card instead, outside its background.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A month later, someone changed the page's wrapper to <code>display: flex; flex-direction: column</code> to push the footer down. Every card on the page suddenly had space above its heading, and the gaps between the cards doubled. Nobody had touched the cards.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Both changes came from one rule of normal block layout: margin collapsing. The cards were built assuming margins add up. In a block parent they collapse, and in a flex parent they don't. Components that set their own outside margins look different depending on where you put them.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Two margins, one gap</h2>
+  <div class="tone-junior">
+    <p>
+      When two vertical margins meet, they don't add up: you get the larger one. A paragraph with <code>margin-bottom: 16px</code> followed by a card with <code>margin-top: 24px</code> leaves a 24px gap, not 40px. This only happens to top and bottom margins, never left and right.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      MDN lists three cases: adjacent siblings, a parent and its first or last child with nothing in between, and empty blocks. The parent case is the surprising one. If a parent has no top border, no top padding and no inline content before its first child, the child's top margin collapses with the parent's and ends up outside it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Collapsing only happens in normal block layout. MDN notes that margins don't collapse in a flex or grid container, and creating a new block formatting context on a parent, for example with <code>display: flow-root</code>, stops its margins collapsing with its children's. Floats and absolutely positioned elements never collapse either.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Moving margins out of components</h2>
+  <div class="tone-junior">
+    <p>
+      The team's first fix was to add <code>padding-top: 1px</code> to the card. It worked, but nobody could say why a 1-pixel padding mattered, and the next person deleted it as a typo.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The real fix was a rule for the design system: components don't set outer margins. A card gets <code>padding</code> for the space inside it, and <code>display: flow-root</code> so nothing escapes. The space between components belongs to whatever lays them out.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Layouts got a <code>Stack</code> component: <code>.stack &gt; * + * { margin-block-start: var(--space) }</code> for content in normal flow, or <code>gap</code> when the stack is a flex or grid container. Because only one side of each pair gets a margin, there's nothing to collapse and the spacing is the same in either context.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Cards with their own outer margins, whose heading margin escapes and whose spacing changes under a flex parent (broken) vs. padded flow-root cards spaced by their parent, identical in block and flex (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Same cards, two parents</h2>
+  <div class="tone-junior">
+    <p>The same two cards are shown twice: once inside a normal block parent, once inside a flex column. Compare where the gaps appear, and read the measured gaps under each.</p>
+  </div>
+  <div class="tone-mid">
+    <p>In the broken mode, look at the "Starter" heading in the block column. Its top margin has escaped the card, so the heading touches the card's edge.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The numbers are measured from the rendered boxes with <code>getBoundingClientRect()</code>, and update if the columns resize. The CSS above the columns is the only difference between the modes.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Two cards with their own outer margins rendered in a block parent and a flex parent, with different spacing in each (broken) versus padded flow-root cards spaced by the parent, identical in both (fixed), with measured gaps"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="margin-collapse-surprise">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo measures the gaps between the same cards inside a block parent and a flex parent, with and without margin collapsing.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Margins on components
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Parent owns spacing
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Parent owns spacing</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:420px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Inside is padding, between is the parent's job</h2>
+  <div class="tone-junior">
+    <p>
+      Use <code>padding</code> for space inside a box with a background or border. Padding never collapses, so the gap stays where you put it. Use margin, or the parent's <code>gap</code>, for space between boxes.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Set margins on one side only, usually <code>margin-block-start</code> on everything after the first child. Two margins can't collapse into one if only one of them exists. In flex and grid containers, prefer <code>gap</code>: it only applies between items, never at the edges.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      When a margin "disappears" or "moves", check the computed box in DevTools: the margin is usually still there, collapsed into a parent's. <code>display: flow-root</code> is the explicit way to say "contain your children's margins", better than a stray <code>overflow: hidden</code> or a 1-pixel border, which also clip or change the look.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Vertical margins that touch collapse into the larger one. A first child's top margin can even end up outside its parent.</div>
+        <div class="tone-mid">Margins collapse in block layout but not in flex or grid, so components with outer margins change spacing when their parent changes.</div>
+        <div class="tone-staff">Padding and flow-root inside, parent-owned spacing between. Components shouldn't set their own outer margins.</div>
+      </li>
+    </ul>
+  </div>
+</section>

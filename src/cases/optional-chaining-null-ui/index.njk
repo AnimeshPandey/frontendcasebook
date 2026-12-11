@@ -1,0 +1,166 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Optional Chaining in UI Trees"
+description: "Sprinkling ?. and || through render code turns a renamed API field into a blank greeting that nobody reports, and a stock of 0 into \"Unknown\". Check the response's shape once at the boundary, use ?? for real defaults, and design the empty case instead of hiding it."
+slug: optional-chaining-null-ui
+track: javascript
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Null safety
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/optional-chaining-null-ui-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>"Hi ," and nobody noticed</h2>
+  <div class="tone-junior">
+    <p>
+      An order page greeted customers by name. One Tuesday it started saying "Hi ," with nothing after it. No error appeared in the console or in monitoring. A customer support agent spotted it three days later.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The backend had renamed <code>customer.name</code> to <code>customer.fullName</code>. The component read <code>order?.customer?.name || ''</code>, so the missing field quietly became an empty string. The optional chaining that was meant to prevent crashes also prevented anyone from finding out.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The same file showed "Unknown in stock" for items with a stock of 0, and "10% off" on orders with no discount, because <code>||</code> treats 0 as missing. Three bugs, one habit: handling absence everywhere instead of deciding once what the data must look like.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>?. stops crashes, and stops signals</h2>
+  <div class="tone-junior">
+    <p>
+      <code>a?.b</code> reads <code>b</code> only if <code>a</code> isn't <code>null</code> or <code>undefined</code>. Otherwise the whole expression gives <code>undefined</code> instead of throwing an error. That's useful when something may legitimately be missing. It's harmful when something should never be missing, because the bug turns into a blank space.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>||</code> and <code>??</code> both supply a fallback, but for different things. <code>x || fallback</code> uses the fallback for any falsy value, including <code>0</code> and <code>''</code>. <code>x ?? fallback</code> uses it only for <code>null</code> or <code>undefined</code>. MDN warns that <code>||</code> gives unexpected results when <code>0</code> or <code>''</code> are real values, like a stock count or a discount.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The underlying idea is "parse, don't validate", as Alexis King puts it: check input at the boundary between your program and the outside world, turn it into a shape you trust, and stop checking after that. Scattered <code>?.</code> in render code is a mild form of what that post calls shotgun parsing: validation spread through the code that uses the data.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>One parse function per response</h2>
+  <div class="tone-junior">
+    <p>
+      The team wrote <code>parseOrder()</code>, called right after the <code>fetch</code>. It checks every field the page needs and throws a clear error, such as "customer.name is missing", if the response doesn't match. Render code then reads <code>order.name</code> with no question marks.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A thrown parse error now shows an error state ("We couldn't load this order") and reaches monitoring with the exact field. The next renamed field was caught within minutes of the backend deploy, in staging, by an alert instead of a customer.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Fields that may genuinely be absent stayed nullable in the parsed type, such as a shipping address a new customer hasn't added yet, and each got designed UI: "No shipping address yet. Add one." The difference between "missing because of a bug" and "missing because that's allowed" became explicit in one place.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">?. and || through render code, so a renamed field renders blank and 0 becomes "Unknown" with nothing reported (broken) vs. one parse at the boundary that reports bad data, ?? for real defaults, and designed UI for allowed gaps (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Feed the card four responses</h2>
+  <div class="tone-junior">
+    <p>Pick an API response and see what the order card shows. The JSON above the card is exactly what the component received. Try all four in both modes.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The "Wrong on screen" box lists mistakes a customer would see. The "Errors reported" box is what your team would hear about.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The fixed mode runs <code>parseOrder()</code> first. A contract break throws and shows an error state. Allowed absences, such as a missing address, pass through as <code>null</code> and get their own UI.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="An order card that uses optional chaining and || everywhere, so bad or zero data renders wrong silently (broken) versus one that parses the response once, reports contract errors and handles zero and missing values on purpose (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="optional-chaining-null-ui">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo renders an order card from four API responses with and without parsing the response at the boundary.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            ?. and || everywhere
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Parse once, then trust
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Parse once, then trust</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:400px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Decide what can be missing</h2>
+  <div class="tone-junior">
+    <p>
+      Before writing <code>?.</code>, ask: is it normal for this to be missing? If yes, show something meaningful when it is. If no, don't hide it: let the check at the boundary catch it. And use <code>??</code> rather than <code>||</code> for defaults, unless you really want <code>0</code> and empty strings replaced too.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A schema library such as Zod or Valibot can write the parse function for you and give you the TypeScript type for free. In TypeScript, a field typed as non-optional after parsing makes stray <code>?.</code> on it look out of place, and lint rules such as typescript-eslint's <code>no-unnecessary-condition</code> can flag them.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Put a fallback where errors land. In React, an error boundary around the order card catches errors thrown during render. Errors from a parse that runs inside a <code>fetch</code> callback aren't caught by it, so surface those through your data layer's error state, and report both to monitoring with the field path.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">?. turns a missing value into undefined instead of an error. Use it where missing is normal, not to hide bugs.</div>
+        <div class="tone-mid">|| replaces 0 and empty strings too. Use ?? for defaults, and design what the UI shows when data is genuinely absent.</div>
+        <div class="tone-staff">Parse each response once at the boundary, report contract breaks with the field path, and keep render code free of guesswork.</div>
+      </li>
+    </ul>
+  </div>
+</section>
