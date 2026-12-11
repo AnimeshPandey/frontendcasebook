@@ -1,8 +1,8 @@
 /**
  * casey-voice.js — ES module. Opt-in TTS for current chapter + tier voice profile.
  *
- * Prefers a pre-generated audio file (Piper TTS, rendered at content-authoring
- * time via scripts/content/generate-voice-audio.mjs) over the browser's native
+ * Prefers a pre-generated audio file (Kokoro TTS, rendered at content-authoring
+ * time via scripts/content/generate-voice-kokoro.py) over the browser's native
  * speechSynthesis, which the visitor's OS/browser renders inconsistently — a
  * decent neural voice on some platforms, a harsh robotic fallback on others,
  * with no control from this project either way. Falls back to speechSynthesis

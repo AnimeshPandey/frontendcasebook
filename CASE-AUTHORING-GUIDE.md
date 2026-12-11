@@ -136,12 +136,13 @@ covers — check an existing live case's `casey.json` for the current chapter se
 than assuming every prose chapter needs a voice entry.
 
 **Audio generation is a separate, human-run step**, not part of authoring content.
-`voice.sections` text is the source; `scripts/content/generate-voice-audio.mjs`
-(header comment has full setup) turns it into
-`src/assets/casey/voice/<slug>/<chapter>-<tone>.mp3` via a local Piper TTS install
-— not wired into CI, only run for `status: "live"` cases by design. An idea-status
+`voice.sections` text is the source; `scripts/content/generate-voice-kokoro.py`
+(its docstring has the setup) turns it into
+`src/assets/casey/voice/<slug>/<chapter>-<tone>.mp3` with Kokoro (voice `af_heart`,
+mono 48 kbps). It isn't wired into CI. Run it for `live` and `authored` cases,
+for example `--status=authored --slug=<slug>` after promoting one. An idea-status
 case can and should have fully-written `voice.sections` text; it does not need
-generated audio until it's ready to go live (the voice button falls back to the
+generated audio until it's authored (the voice button falls back to the
 browser's own `speechSynthesis` when no MP3 exists, so nothing is broken in the
 meantime).
 
