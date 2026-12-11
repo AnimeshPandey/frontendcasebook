@@ -1,0 +1,166 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "SSE vs WebSocket for Live UI"
+description: "A deploy dashboard streamed its log over a WebSocket with a hand-written reconnect. After a Wi-Fi blip it came back without the lines it missed, including a migration warning. For one-way streams, EventSource reconnects on its own and sends Last-Event-ID, so a server with a short buffer can replay the gap."
+slug: sse-vs-websocket
+track: networking
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Streaming
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/sse-vs-websocket-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The warning that happened during the blip</h2>
+  <div class="tone-junior">
+    <p>
+      A deploy dashboard showed each release's log as it happened: build, tests, upload, traffic switching. It used a WebSocket. When an engineer's Wi-Fi dropped for a couple of seconds, the dashboard reconnected and carried on as if nothing had happened.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Except it had missed four lines. One of them said a database migration had locked the orders table for 41 seconds. The engineer watched the deploy finish "cleanly" and went to lunch. Customers couldn't check out for most of a minute.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The reconnect code opened a new socket and subscribed again. The server sent new messages from that moment. There was no notion of "where was I", because nobody had built one: WebSocket gives you a pipe, not a resumable stream.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>One direction needs less machinery</h2>
+  <div class="tone-junior">
+    <p>
+      A WebSocket is a two-way connection: the page and the server can both send messages at any time. Server-sent events (SSE), used through <code>EventSource</code>, go one way, from server to page, over ordinary HTTP. MDN suggests them for exactly this kind of feed, where the client doesn't need to send messages back.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      EventSource reconnects by itself. Each event can carry an <code>id:</code>, and the HTML spec says that on reconnect the browser sends the last one it saw in a <code>Last-Event-ID</code> header. The server can also send <code>retry:</code> to set how long the browser waits before reconnecting.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The browser only sends the id. Replaying what was missed is still the server's job: it has to keep recent events and resend everything after that id. With WebSocket you'd build the same thing, plus the reconnect loop and the message that says where to resume.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>EventSource for the log, WebSocket where it's two-way</h2>
+  <div class="tone-junior">
+    <p>
+      The team moved the deploy log to <code>new EventSource('/deploys/381/events')</code>. Every log line went out with an <code>id:</code>, and the server kept the last 500 lines of each deploy in memory.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Now a dropped connection shows "Reconnecting…", then the missed lines appear marked as replayed, in order. The hand-written retry loop and its exponential backoff were deleted.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They kept a WebSocket for the incident notes editor, where several people type at once and every keystroke goes up as well as down. The rule they wrote down: one-way feed, use SSE; both directions with low latency, use a WebSocket.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A WebSocket with a hand-written reconnect that resumes from "now" and loses lines sent during the drop (broken) vs. EventSource reconnecting with Last-Event-ID and the server replaying the gap (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Drop the connection mid-deploy</h2>
+  <div class="tone-junior">
+    <p>Press "Stream a deploy with a network drop" in each mode. The connection drops for 1.6 seconds partway through.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Read the log after it finishes. Lines that never arrived are shown in red at the end, using the server's own record of what it sent.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The server and the network are simulated in this page. The fixed mode follows the spec's behaviour: wait the <code>retry</code> time, reconnect with <code>Last-Event-ID</code>, and let the server replay from its buffer.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A deploy log streamed over a WebSocket with a hand-written reconnect that loses lines during a network drop (broken) versus EventSource reconnecting with Last-Event-ID and a server that replays the gap (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="sse-vs-websocket">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo streams a simulated deploy log through a network drop, with and without resuming from the last event id.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            WebSocket, resume from now
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            EventSource with Last-Event-ID
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: EventSource with Last-Event-ID</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:440px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Show the connection state. "Live", "Reconnecting…" and "Back, 4 missed updates loaded" tell people whether they're looking at the present. Listen for <code>error</code> on the EventSource and check <code>readyState</code> to know which one to show.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Serve SSE over HTTP/2. MDN notes that over HTTP/1.1 browsers allow only six connections per domain across all tabs, so a few open dashboards can starve the rest of the app. EventSource also takes only a URL and a <code>withCredentials</code> option, so plan authentication around cookies.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Choose by direction and by what you need to resume, not by habit. If you do use a WebSocket for a feed, give every message a sequence number and have the client send the last one it saw when it reconnects. MDN also notes WebSocket has no backpressure, so a fast feed can outrun a slow client.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">For a one-way feed, EventSource gives you reconnects for free.</div>
+        <div class="tone-mid">Send an id with every event. The browser sends the last one back as Last-Event-ID when it reconnects.</div>
+        <div class="tone-staff">The server still has to replay the gap, so keep a buffer. Use WebSocket when you need both directions.</div>
+      </li>
+    </ul>
+  </div>
+</section>

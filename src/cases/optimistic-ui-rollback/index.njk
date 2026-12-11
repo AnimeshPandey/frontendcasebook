@@ -1,0 +1,166 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Optimistic UI When the Server Says No"
+description: "A release checklist ticked tasks instantly and saved in the background. When the server refused one, the tick stayed, so the team shipped with release notes nobody had finished. useOptimistic derives what you see from the real state, rolls back on failure, and leaves room to say why."
+slug: optimistic-ui-rollback
+track: react
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Optimistic UI
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/optimistic-ui-rollback-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Ticked on screen, open on the server</h2>
+  <div class="tone-junior">
+    <p>
+      A team's release checklist ticked a task the moment you clicked it and saved in the background. It felt fast. On release day, the lead ticked all four tasks in a few seconds and pressed Ship.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      One save had failed: "Ship release notes" was locked because a colleague was still editing it. The server said no. The checkbox stayed ticked, no error appeared, and the release went out without notes. A page refresh would have shown the task as open.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The optimistic update was written as <code>setTasks(...)</code> before the request, with a <code>catch</code> that only logged. The UI owned a copy of the truth and never found out it was wrong.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Optimistic means "until we hear back"</h2>
+  <div class="tone-junior">
+    <p>
+      Optimistic UI shows the result of an action before the server confirms it. That's a bet that the request will succeed. Every bet needs a plan for losing: put the screen back the way it was, and tell the person what happened.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      React 19's <code>useOptimistic(value, reducer)</code> builds that plan in. The optimistic state is layered on top of the real <code>value</code> only while an Action is pending. The React docs spell out the failure case: if the Action throws, the Transition still ends and React renders with whatever <code>value</code> currently is, so the UI shows what it showed before.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The rollback is free because nothing overwrote the real state. What isn't free is the message: the docs say to catch the error to show it. And if several updates can race, <code>useActionState</code> queues calls and runs them one after another, which keeps a slow failure from undoing a newer success.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Show the bet, settle it, explain the loss</h2>
+  <div class="tone-junior">
+    <p>
+      The checklist now renders from <code>useOptimistic(tasks)</code>. A clicked task ticks at once, fades slightly and says "Saving…". When the save succeeds, the real list updates and the fade goes away.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      When it fails, the tick disappears on its own, and the task shows "Couldn't complete: locked by Priya while she edits it" with a "Try again" button. The Ship button stays disabled while any task is open on the server, not just on screen.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The team kept optimistic updates for cheap, reversible actions like ticking a box, and dropped them for shipping itself. Anything that can't be undone waits for the server, with a pending state instead.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A tick written straight into local state, which stays after the server refuses it (broken) vs. a tick layered on the real state while saving, rolled back on failure with the reason and a retry (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Tick everything before release</h2>
+  <div class="tone-junior">
+    <p>Press "Check off all four quickly" in each mode, or tick the boxes yourself. One task is locked by a colleague, so the server refuses it.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Compare "On screen" with "Server" once the saves finish. Then press "Priya finishes editing" and use "Try again" in the fixed mode.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The fixed mode follows the <code>useOptimistic</code> model: what you see is the server's state plus pending changes, and a failed change is simply dropped from the pending set.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A checklist that keeps an optimistic tick after the server refuses it (broken) versus one that layers ticks on the real state, rolls back on failure and explains why with a retry (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="optimistic-ui-rollback">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo ticks tasks optimistically against a simulated server that refuses one, with and without rollback.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Set state, hope
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Optimistic layer, roll back
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Optimistic layer, roll back</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:400px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Mark optimistic items as pending, with lower opacity or a "Saving…" label, so people can tell a promise from a fact. Never let a pending item be the input to something irreversible.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Keep the real data and the optimistic overlay separate. In React 19 that's <code>useOptimistic</code>; with a data library like TanStack Query, it's the mutation's <code>onMutate</code> snapshot and <code>onError</code> restore. Either way, show the server's reason next to the item, not in a toast that disappears.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Decide per action whether to be optimistic: how often it fails, how bad a wrong guess is, and whether it can be undone. For racing updates to the same item, queue them or tag each request so a stale response can't overwrite a newer one.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Optimistic UI is a bet. Plan for losing it: undo the change and say why.</div>
+        <div class="tone-mid">Layer optimistic state on the real state, as useOptimistic does, so a failure rolls back on its own.</div>
+        <div class="tone-staff">Show pending as pending, keep irreversible actions pessimistic, and stop stale responses winning races.</div>
+      </li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,166 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Subgrid for Design System Rows"
+description: "A pricing page had three plan cards whose prices and feature lists never lined up, because one plan name wrapped to two lines. Min-height hacks broke at the next breakpoint. grid-template-rows: subgrid lets every card share the parent grid's rows, so each row is as tall as its tallest card."
+slug: subgrid-alignment
+track: css-layout
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Subgrid
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/subgrid-alignment-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The prices that wouldn't line up</h2>
+  <div class="tone-junior">
+    <p>
+      A pricing page showed three plans side by side. The last one was called "Enterprise with dedicated support", which wrapped onto two lines. That pushed its price down, so the three prices sat at three different heights, and so did the feature lists under them.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The first fix was <code>min-height: 2.8em</code> on the plan names. It held until the cards got narrower at the next breakpoint and "Team" stayed on one line while the long name wrapped to three. The second fix measured the tallest title in JavaScript and set the others to match, which flashed on load.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Each card was its own layout, so nothing in CSS knew the cards were meant to share rows. Every fix was a way of copying a height from one card into another, after the fact.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Let the cards borrow the parent's rows</h2>
+  <div class="tone-junior">
+    <p>
+      CSS grid lines up its direct children, but the title and price inside each card are grandchildren, so the grid can't see them. <code>subgrid</code> fixes that. A card with <code>grid-template-rows: subgrid</code> uses the parent grid's rows instead of making its own.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Give the card <code>grid-row: span 5</code>, one row each for name, price, description, features and button, and <code>display: grid; grid-template-rows: subgrid</code>. Each row is now as tall as the tallest matching part across the cards in that line. MDN lists subgrid as Baseline, available across browsers since September 2023.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A subgridded dimension doesn't create implicit tracks, so the span has to match the number of children. Gaps are inherited from the parent, and the card can override them with its own <code>row-gap</code>. When cards wrap, auto-placement starts the next card on the next block of rows, so each visual line aligns on its own.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Five rows, shared</h2>
+  <div class="tone-junior">
+    <p>
+      The team deleted the <code>min-height</code> and the measuring script. The card list became a grid with <code>repeat(auto-fit, minmax(130px, 1fr))</code> columns, and each card spans five rows and takes them from the parent with <code>subgrid</code>.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Prices, descriptions, feature lists and buttons lined up at every width, including when a translator made one plan's name much longer. Nobody had to pick a magic height.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The parent's <code>row-gap</code> went to 0 and each card set its own, so the space between sections inside a card didn't double up with the space between wrapped lines. A margin on the cards handles the gap between lines.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Cards as separate flex columns, where a wrapping plan name pushes its price and feature list out of line (broken) vs. cards that span five parent rows with grid-template-rows: subgrid, so every section lines up (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Drag the width and watch the rows</h2>
+  <div class="tone-junior">
+    <p>Compare the two modes at full width: are the prices on one line? Then drag the width slider and watch the cards wrap.</p>
+  </div>
+  <div class="tone-mid">
+    <p>In the broken mode, buttons still line up because of <code>margin-top: auto</code>, which is why this bug is easy to miss. The middle of the cards is where it shows.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The panel below measures the top of each section in every card that shares a visual line and reports the largest difference.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Pricing cards laid out as separate flex columns whose prices and feature lists do not line up (broken) versus cards using grid-template-rows: subgrid so every section lines up (fixed), with a container width slider"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="subgrid-alignment">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo lays out three pricing cards with and without subgrid and measures whether their sections line up.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Flex columns
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Subgrid rows
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Subgrid rows</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:420px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Keep each card's children in the same order, with the same number of them. If one plan has no description, render an empty element in that slot instead of leaving it out, or the rows shift by one.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Subgrid also works for columns: a form where every field's label column lines up across nested groups is the classic case. Use <code>grid-template-columns: subgrid</code> on the nested group and give it <code>grid-column: span 2</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      In a design system, put the subgrid on the card component and let the list decide the columns. The card then needs to know how many rows it spans, which is part of its API, so document it next to the slot order.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Cards that are separate layouts can't line up their insides. Subgrid lets them share rows.</div>
+        <div class="tone-mid">Span one row per section and set grid-template-rows: subgrid. Drop min-height hacks.</div>
+        <div class="tone-staff">The span must match the number of children, and gaps come from the parent unless the card overrides them.</div>
+      </li>
+    </ul>
+  </div>
+</section>
