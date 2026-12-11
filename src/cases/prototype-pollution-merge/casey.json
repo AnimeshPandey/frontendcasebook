@@ -1,0 +1,142 @@
+{
+  "slug": "prototype-pollution-merge",
+  "hints": [
+    {
+      "chapter": "hook",
+      "junior": "One link, and every object changed.",
+      "mid": "__proto__ in a JSON key, then a naive merge.",
+      "staff": "The merge was fine for trusted config. The link wasn't trusted."
+    },
+    {
+      "chapter": "concept",
+      "junior": "Missing properties are looked up on the prototype.",
+      "mid": "constructor.prototype reaches the same place as __proto__.",
+      "staff": "Pollution needs a gadget: code reading a flag it never set."
+    },
+    {
+      "chapter": "story-1",
+      "junior": "The one-line patch lasted a day.",
+      "mid": "Own keys only, three keys blocked.",
+      "staff": "Picking four fields beat any merge."
+    },
+    {
+      "chapter": "demo",
+      "junior": "Each merge runs in its own frame. This page stays clean.",
+      "mid": "Try constructor.prototype on the middle row.",
+      "staff": "Edit the JSON. Find what gets through."
+    },
+    {
+      "chapter": "fe-depth",
+      "junior": "Untrusted JSON: pick fields, check types.",
+      "mid": "Map or a null prototype for user keys.",
+      "staff": "Defend the gadget: hasOwn or a null-prototype options object."
+    }
+  ],
+  "anecdotes": [],
+  "voice": {
+    "enabled": true,
+    "sections": [
+      {
+        "chapter": "hook",
+        "junior": "This case is about a shared dashboard link that made every object on the page inherit an attacker's settings.",
+        "mid": "The link's JSON had a key called proto. A recursive merge followed it into object dot prototype, and the comment renderer picked up a flag it never set.",
+        "staff": "The merge was written for trusted config years earlier. The problem was reusing it on data anyone could craft."
+      },
+      {
+        "chapter": "concept",
+        "junior": "When an object doesn't have a property, JavaScript checks its prototype. Change the shared prototype and every plain object seems to change.",
+        "mid": "JSON parse makes proto an ordinary key. A merge that copies it walks into object dot prototype. Constructor dot prototype gets there too.",
+        "staff": "Real libraries had this. Lodash's defaults deep and jQuery's deep extend were both fixed for prototype pollution."
+      },
+      {
+        "chapter": "demo",
+        "junior": "Pick a payload and press merge. Each merge runs in its own sandboxed frame.",
+        "mid": "Try the constructor prototype payload on the merge that only blocks proto.",
+        "staff": "The frame lists anything added to object dot prototype. You can edit the JSON yourself."
+      },
+      {
+        "chapter": "takeaway",
+        "junior": "A naive deep merge can write to the prototype every object shares.",
+        "mid": "Copy own keys only, skip the dangerous keys, and pick known fields from untrusted JSON.",
+        "staff": "Blocking proto alone isn't enough. Give security-relevant options a null prototype."
+      }
+    ]
+  },
+  "actions": [
+    {
+      "chapter": "demo",
+      "junior": [
+        {
+          "label": "Run the merges",
+          "target": "[data-run]"
+        }
+      ],
+      "mid": [
+        {
+          "label": "Go to the runner",
+          "target": "[data-run]"
+        }
+      ],
+      "staff": [
+        {
+          "label": "Runner",
+          "target": "[data-run]"
+        }
+      ]
+    },
+    {
+      "chapter": "hook",
+      "junior": [
+        {
+          "label": "Jump to demo",
+          "target": "[data-chapter=demo]"
+        }
+      ],
+      "mid": [
+        {
+          "label": "Skip to demo",
+          "target": "[data-chapter=demo]"
+        }
+      ],
+      "staff": [
+        {
+          "label": "Demo chapter",
+          "target": "[data-chapter=demo]"
+        }
+      ]
+    },
+    {
+      "chapter": "takeaway",
+      "junior": [
+        {
+          "label": "Back to all cases",
+          "href": "/"
+        },
+        {
+          "label": "Reading library",
+          "href": "/library/"
+        }
+      ],
+      "mid": [
+        {
+          "label": "Hub",
+          "href": "/"
+        },
+        {
+          "label": "Library",
+          "href": "/library/"
+        }
+      ],
+      "staff": [
+        {
+          "label": "Case hub",
+          "href": "/"
+        },
+        {
+          "label": "War stories",
+          "href": "/library/"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Why Your OPTIONS Request Matters"
+description: "A cross-origin GET with an Authorization or JSON Content-Type header sends an OPTIONS preflight first, adding a full round trip. Without Access-Control-Max-Age the answer is cached for 5 seconds, and only for that exact URL. Cache preflights, drop needless headers, or serve the API from the same origin."
+slug: cors-preflight-cost
+track: networking
+readMin: 10
+flagship: false
+demoType: toggle
+principle: CORS
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/cors-preflight-cost-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Twice the requests, half of them invisible</h2>
+  <div class="tone-junior">
+    <p>
+      A dashboard took noticeably longer to load on phones than on office Wi-Fi, even though each API response was small and fast. The server logs had the answer: before nearly every <code>GET</code>, the browser had sent an <code>OPTIONS</code> request to the same URL.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The app lived on <code>app.example.com</code> and called <code>api.example.com</code>. Every request carried an <code>Authorization</code> header and, thanks to a shared client default, <code>Content-Type: application/json</code>, even on <code>GET</code>s with no body. Either header makes the browser ask the API for permission first, which costs one extra round trip per request.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The server already answered preflights correctly, so nothing was broken. It just never sent <code>Access-Control-Max-Age</code>, so the browser kept each answer for 5 seconds. And a cache-busting <code>?_=</code> timestamp, added years earlier for an old browser bug, made every URL new, so no answer was ever reused anyway.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Permission first, then the request</h2>
+  <div class="tone-junior">
+    <p>
+      When a page calls an API on a different origin, the browser sometimes checks first. It sends an <code>OPTIONS</code> request, called a preflight, asking "may I send this method with these headers?". Only when the server says yes does it send the real request. On a connection with a 150 ms round trip, that's 150 ms more before any data arrives.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A request skips the preflight only if it looks like something a plain HTML form could already send: <code>GET</code>, <code>HEAD</code> or <code>POST</code>, only safelisted headers such as <code>Accept</code>, and a <code>Content-Type</code> of <code>text/plain</code>, <code>multipart/form-data</code> or <code>application/x-www-form-urlencoded</code>. <code>Authorization</code>, any custom <code>X-</code> header, or <code>Content-Type: application/json</code> all trigger one.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The server can let the browser reuse a preflight answer with <code>Access-Control-Max-Age</code>. Without it, the default is 5 seconds. Firefox caps it at 24 hours and Chromium at 2 hours. In the Fetch spec, each cache entry includes the request's URL, so the answer for <code>/orders/1</code> doesn't cover <code>/orders/2</code>, and browsers may drop entries early.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Three fixes, in order of reach</h2>
+  <div class="tone-junior">
+    <p>
+      The team started with the client. <code>GET</code> requests stopped sending <code>Content-Type</code>, since they have no body. That alone didn't remove a single preflight, because the <code>Authorization</code> header still needed one. It did stop the preflight from listing a header nobody needed.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Next, the API started sending <code>Access-Control-Max-Age: 7200</code>, and the cache-busting timestamp was removed in favour of proper <code>Cache-Control</code> headers. Repeat calls to the same URLs now skipped the preflight. The first load of the dashboard still paid for every one.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The lasting fix was routing <code>app.example.com/api/*</code> to the API through the CDN in front of the app. Same origin, so no CORS and no preflights at all, on the first load or any other. The direct <code>api.example.com</code> host stayed up for other clients, with its CORS settings unchanged.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Every cross-origin GET preceded by an OPTIONS preflight that's cached for 5 seconds on a URL that never repeats (broken) vs. preflights cached for two hours on stable URLs, so repeat loads skip them (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Count the round trips</h2>
+  <div class="tone-junior">
+    <p>Press "Load dashboard". Six API calls start together, and each bar shows how long it took. Orange is the preflight, blue is the real request.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Then press "Load again 30 s later" in each mode. Watch which mode reuses its preflight answers.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The demo models the browser's preflight cache: one entry per URL, kept for the <code>Access-Control-Max-Age</code> in the answer. Note the fixed mode's first load: caching can't help the first request to a URL.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A dashboard calling a cross-origin API where every request needs a preflight that is never reused (broken) versus one whose preflights are cached for two hours on stable URLs (fixed), shown as a request waterfall"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="cors-preflight-cost">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo draws the request waterfall for six cross-origin API calls with and without cached CORS preflights.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Preflight every time
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Cached preflights
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Cached preflights</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:400px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Avoid it, cache it, or remove the cross-origin hop</h2>
+  <div class="tone-junior">
+    <p>
+      Look at what your requests send. A <code>GET</code> has no body, so it doesn't need <code>Content-Type</code>. Custom headers like <code>X-Request-Id</code> are handy, but each one on a cross-origin call means a preflight. Send them only where they earn it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      When a preflight is unavoidable, have the server send <code>Access-Control-Max-Age</code>. Keep URLs stable so the answers can be reused: no random cache-busting parameters. Remember the cache is per URL, so APIs with an ID in the path get a new preflight for each ID.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The only way to remove preflights entirely is to make the call same-origin: serve the API under the app's own origin through a reverse proxy or CDN route. Switching from a bearer token to cookies also makes simple <code>GET</code>s skip the preflight, but brings cross-site request forgery into scope, so it's a security decision, not a performance tweak.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Cross-origin requests with headers like Authorization or a JSON Content-Type send an OPTIONS preflight first. That's an extra round trip before any data.</div>
+        <div class="tone-mid">Drop headers a request doesn't need, send Access-Control-Max-Age, and keep URLs stable so the answers get reused.</div>
+        <div class="tone-staff">The preflight cache is per URL and capped by browsers, so the first load always pays. Only a same-origin API removes preflights entirely.</div>
+      </li>
+    </ul>
+  </div>
+</section>

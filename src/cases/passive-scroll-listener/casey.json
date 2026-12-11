@@ -1,0 +1,142 @@
+{
+  "slug": "passive-scroll-listener",
+  "hints": [
+    {
+      "chapter": "hook",
+      "junior": "Stuck at the start, smooth after. That pattern has a name.",
+      "mid": "Not passive, so every scroll waited on it.",
+      "staff": "Passive fixed the wait. The handler's cost was a separate bug."
+    },
+    {
+      "chapter": "concept",
+      "junior": "The browser waits to see if you'll cancel the scroll.",
+      "mid": "Passive is only the default on the root targets.",
+      "staff": "Scroll events can't be cancelled. Passive does nothing there."
+    },
+    {
+      "chapter": "story-1",
+      "junior": "Heavy scrolling, no errors. Look at the listeners.",
+      "mid": "One option removed the delay.",
+      "staff": "Then IntersectionObserver removed the work."
+    },
+    {
+      "chapter": "demo",
+      "junior": "Scroll and feel when the list starts moving.",
+      "mid": "Watch the waits counter in each mode.",
+      "staff": "The 200 ms runs either way. Only the waiting changes."
+    },
+    {
+      "chapter": "fe-depth",
+      "junior": "Passive unless you really call preventDefault.",
+      "mid": "touch-action tells the browser before any listener runs.",
+      "staff": "Lighthouse ignores listeners from other hosts."
+    }
+  ],
+  "anecdotes": [],
+  "voice": {
+    "enabled": true,
+    "sections": [
+      {
+        "chapter": "hook",
+        "junior": "This case is about a story feed that stuck at the start of every swipe, then scrolled fine once it got going.",
+        "mid": "The team's tracking code listened for touch and wheel events on the feed and took about two hundred milliseconds. The listener wasn't passive, so every scroll waited for it.",
+        "staff": "On a laptop it took a few milliseconds, so nobody noticed. Marking it passive fixed the wait, but not the cost."
+      },
+      {
+        "chapter": "concept",
+        "junior": "A touch or wheel listener could cancel the scroll, so the browser waits for it to finish before scrolling.",
+        "mid": "Passive true promises you won't cancel, so the browser scrolls straight away. It's only passive by default on window, document, html and body.",
+        "staff": "The scroll event itself can't be cancelled, so passive makes no difference there. The trap left is listeners on inner scrollers."
+      },
+      {
+        "chapter": "demo",
+        "junior": "Scroll the feed with a wheel, trackpad or finger. Each new scroll runs two hundred milliseconds of work.",
+        "mid": "The counters show how often the scroll had to wait for the listener. In passive mode that stays at zero.",
+        "staff": "A wait is counted when the listener isn't passive and the event can be cancelled. The work runs in both modes."
+      },
+      {
+        "chapter": "takeaway",
+        "junior": "The browser waits for touch and wheel listeners before scrolling. Mark them passive.",
+        "mid": "Set passive yourself on inner scrollers, and use touch action when you need to block a gesture.",
+        "staff": "Passive removes the wait, not the work. Keep input handlers tiny."
+      }
+    ]
+  },
+  "actions": [
+    {
+      "chapter": "demo",
+      "junior": [
+        {
+          "label": "Scroll the feed",
+          "target": "[data-feed]"
+        }
+      ],
+      "mid": [
+        {
+          "label": "Go to the feed",
+          "target": "[data-feed]"
+        }
+      ],
+      "staff": [
+        {
+          "label": "Feed",
+          "target": "[data-feed]"
+        }
+      ]
+    },
+    {
+      "chapter": "hook",
+      "junior": [
+        {
+          "label": "Jump to demo",
+          "target": "[data-chapter=demo]"
+        }
+      ],
+      "mid": [
+        {
+          "label": "Skip to demo",
+          "target": "[data-chapter=demo]"
+        }
+      ],
+      "staff": [
+        {
+          "label": "Demo chapter",
+          "target": "[data-chapter=demo]"
+        }
+      ]
+    },
+    {
+      "chapter": "takeaway",
+      "junior": [
+        {
+          "label": "Back to all cases",
+          "href": "/"
+        },
+        {
+          "label": "Reading library",
+          "href": "/library/"
+        }
+      ],
+      "mid": [
+        {
+          "label": "Hub",
+          "href": "/"
+        },
+        {
+          "label": "Library",
+          "href": "/library/"
+        }
+      ],
+      "staff": [
+        {
+          "label": "Case hub",
+          "href": "/"
+        },
+        {
+          "label": "War stories",
+          "href": "/library/"
+        }
+      ]
+    }
+  ]
+}
