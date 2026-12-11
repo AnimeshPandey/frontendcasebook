@@ -116,9 +116,11 @@ def write_status() -> None:
         ("email-header", "wave", "#FAFAF8", "#E8F0EC", 600, 200),
     ]
     for name, pose, top, bottom, w, h in specs:
-        bg = scene_bg(w, h, top, bottom)
+        # Page scenes stay transparent so any theme shows through; mail clients need the backdrop.
+        email = name == "email-header"
+        bg = scene_bg(w, h, top, bottom) if email else Image.new("RGBA", (w, h))
         composed = paste_casey(bg, pose, height=int(h * 0.78))
-        composed.convert("RGB").save(out / f"{name}.png", "PNG", optimize=True)
+        (composed.convert("RGB") if email else composed).save(out / f"{name}.png", "PNG", optimize=True)
         print(f"  status/{name}.png")
 
 
