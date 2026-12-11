@@ -137,7 +137,12 @@
   function start() {
     if (overlay || starting) return;
     starting = true;
-    Promise.all(STEPS.map(function (s) { return decoded(assetBase() + tier() + '/' + s.pose + '.png'); })).then(function () {
+    function cancel(e) { if (e.key === 'Escape') starting = false; }
+    document.addEventListener('keydown', cancel, true);
+    var poses = Promise.all(STEPS.map(function (s) { return decoded(assetBase() + tier() + '/' + s.pose + '.png'); }));
+    Promise.race([poses, new Promise(function (r) { setTimeout(r, 600); })]).then(function () {
+      document.removeEventListener('keydown', cancel, true);
+      if (!starting) return;
       starting = false;
       open();
     });
