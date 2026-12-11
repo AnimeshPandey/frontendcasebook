@@ -125,7 +125,25 @@
     if (card && card.focus) card.focus();
   }
 
+  var starting = false;
+
+  function decoded(src) {
+    var im = new Image();
+    im.src = src;
+    return im.decode ? im.decode().catch(function () {}) : Promise.resolve();
+  }
+
+  // Each step re-renders the card; decoded poses keep Casey from blinking out between steps.
   function start() {
+    if (overlay || starting) return;
+    starting = true;
+    Promise.all(STEPS.map(function (s) { return decoded(assetBase() + tier() + '/' + s.pose + '.png'); })).then(function () {
+      starting = false;
+      open();
+    });
+  }
+
+  function open() {
     if (overlay) return;
     lastFocused = document.activeElement;
     overlay = document.createElement('div');

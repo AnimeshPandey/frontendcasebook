@@ -15,5 +15,6 @@ it('renders one HTML line, keeping blank lines inside code', () => {
 });
 
 it('rejects an unknown kind', () => {
-  assert.throws(() => caseyAside(md, 'x', 'hint'), /tip, gotcha or staff/);
+  assert.throws(() => caseyAside(md, 'x', 'hint'), /tldr, tip, gotcha or staff/);
+  assert.match(caseyAside(md, 'x', 'tldr'), /casey-aside--tldr.*In short/);
 });

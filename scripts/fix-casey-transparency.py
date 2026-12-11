@@ -258,6 +258,7 @@ def seal_interior(im: Image.Image, r: int = 3) -> Image.Image:
     fur = CHARACTER_SWATCHES[0] + (255,)
     out = Image.composite(Image.alpha_composite(Image.new("RGBA", im.size, fur), im), im, holes)
     near = ImageChops.multiply(holes.filter(ImageFilter.MaxFilter(5)), inside).load()
+    ext = pad.crop((1, 1, w + 1, h + 1)).load()
     px = out.load()
     for y in range(h):
         for x in range(w):
@@ -265,6 +266,11 @@ def seal_interior(im: Image.Image, r: int = 3) -> Image.Image:
                 cr, cg, cb, _ = px[x, y]
                 if max(cr, cg, cb) - min(cr, cg, cb) < 28 and cr + cg + cb >= 480:
                     px[x, y] = fur
+            elif ext[x, y] == 128:
+                cr, cg, cb, ca = px[x, y]
+                # White matte left outside the outline shows as specks on dark themes.
+                if ca and cr * 299 + cg * 587 + cb * 114 >= 170000:
+                    px[x, y] = (45, 42, 62, ca)
     return out
 
 

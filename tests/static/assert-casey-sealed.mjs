@@ -129,9 +129,14 @@ function enclosedHoles({ width: w, height: h, rgba }) {
     if (i < w * (h - 1)) push(i + w);
   }
   const nearExt = slide(slide(ext, w, h, 1, true, true), w, h, 1, true, false);
-  let n = 0;
-  for (let i = 0; i < w * h; i++) if (!nearExt[i] && rgba[i * 4 + 3] < 255) n++;
-  return n;
+  let holes = 0;
+  let fringe = 0;
+  for (let i = 0; i < w * h; i++) {
+    const [r, g, b, a] = rgba.subarray(i * 4, i * 4 + 4);
+    if (!nearExt[i] && a < 255) holes++;
+    if (ext[i] && a && r * 299 + g * 587 + b * 114 >= 170000) fringe++;
+  }
+  return { holes, fringe };
 }
 
 const files = ['junior', 'mid', 'staff'].flatMap((t) =>
@@ -143,11 +148,12 @@ const leaks = [];
 for (const rel of files) {
   const img = decodeRgba(path.join(CASEY_SRC, rel));
   if (!img) continue;
-  const n = enclosedHoles(img);
-  if (n > 0) leaks.push(`${rel}: ${n} see-through px inside the outline`);
+  const { holes, fringe } = enclosedHoles(img);
+  if (holes > 0) leaks.push(`${rel}: ${holes} see-through px inside the outline`);
+  if (fringe > 0) leaks.push(`${rel}: ${fringe} white matte px outside the outline`);
 }
 if (leaks.length) {
   console.error('assert-casey-sealed: FAIL\n  ' + leaks.join('\n  ') + '\n  Fix: python3 scripts/fix-casey-transparency.py --seal');
   process.exit(1);
 }
-console.log(`assert-casey-sealed: OK (${files.length} images, no see-through fur)`);
+console.log(`assert-casey-sealed: OK (${files.length} images, no see-through fur, no white fringe)`);

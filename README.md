@@ -37,7 +37,7 @@ In CI, the build runs automatically on push to `main`. The `_site/` output is me
 - **`src/_data/manifest.json`** — auto-generated master list of all 229 planned cases (check `stats` in that file, it drifts in prose — don't trust a number here). Only entries with `status: "live"` get permalinks, sitemap entries, and RSS items.
 - **`src/cases/<slug>/index.njk`** — one Nunjucks file per case; uses `case-layout.njk`
 - **`src/cases/<slug>/casey.json`** — tier-aware hints, anecdotes, and voice script for Casey
-- **`src/writing/<slug>/index.md`** — a Writing post (Markdown, `article-layout.njk`). Front matter `cases: [slug, …]` lists the live cases it extends; Casey links them at the end. Asides in Casey's voice: `{% casey "tip" %}…{% endcasey %}` (`tip`, `gotcha` or `staff`). Share and Substack cover card: `python3 scripts/casey-images.py og-posts`.
+- **`src/writing/<slug>/index.md`** — a Writing post (Markdown, `article-layout.njk`). Front matter `cases: [slug, …]` lists the live cases it extends; Casey links them at the end. Asides in Casey's voice: `{% casey "tip" %}…{% endcasey %}` (`tldr` for the opening summary, `tip`, `gotcha` or `staff`). Share and Substack cover card: `python3 scripts/casey-images.py og-posts`.
 
 ## Casey mascot assets
 
