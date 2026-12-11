@@ -1,0 +1,203 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Promise Chains That Swallow Errors"
+description: "An autosave badge said Saved for three days while the server returned 502. A missing return, an empty catch and a fetch that doesn't reject on HTTP errors turned every failure into a success."
+slug: promise-chain-errors
+track: javascript
+readMin: 10
+flagship: false
+demoType: code-only
+principle: Error propagation
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/promise-chain-errors-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>"Saved", said the badge. Nothing was saved.</h2>
+  <div class="tone-junior">
+    <p>
+      You click Save. A green "Saved" appears. You close the tab. The server had returned an error page, and nothing on screen said so.
+    </p>
+    <p>
+      The save code looked careful. It had a <code>.catch</code>. The problem is where errors in a promise chain actually go, and how easily they go nowhere.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The save function in this case has four mistakes in six lines: a <code>.then</code> that starts a promise without returning it, a <code>.catch(() =&gt; {})</code>, a success step placed after the catch, and the assumption that <code>fetch</code> rejects when the server returns an error. Each one alone can turn a failure into "Saved".
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      An error in a promise only travels along the chain you return. Anything that breaks the chain, such as a missing <code>return</code>, <code>forEach(async …)</code> or a fire-and-forget call, turns the error into an <code>unhandledrejection</code> in the console, while the code that started it carries on as a success.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Errors follow what you return</h2>
+  <div class="tone-junior">
+    <p>
+      A promise chain is a relay. Each <code>.then</code> receives the previous step's result and passes on what it returns. If a step throws, the chain skips forward to the next <code>.catch</code>.
+    </p>
+    <p>
+      But a step only passes on what it <strong>returns</strong>. If it starts another promise and doesn't return it, the chain doesn't wait for it, and if that promise fails, its error has nowhere to go.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <ul>
+      <li>Return every promise you start inside a <code>.then</code>.</li>
+      <li>Catch only where you can do something: show a message, retry or fall back. Otherwise let the error travel, or rethrow it.</li>
+      <li>Put the success UI in the same <code>try</code> as the work, never after a <code>.catch</code> that turns a failure into a normal value.</li>
+      <li><code>fetch</code> resolves for any HTTP response, including 404 and 502. It only rejects when the request fails, for example on a network error. Check <code>res.ok</code>.</li>
+      <li><code>.then(onSuccess, onError)</code> doesn't catch an error thrown inside <code>onSuccess</code>. A <code>.catch</code> after it does.</li>
+    </ul>
+  </div>
+  <div class="tone-staff">
+    <p>
+      <code>async</code>/<code>await</code> makes most of this structural, because an <code>await</code> inside <code>try</code> brings the rejection into the <code>catch</code>. Two traps remain.
+    </p>
+    <p>
+      <code>return fetchThing()</code> inside a <code>try</code> leaves the <code>try</code> before the promise settles, so its <code>catch</code> never sees the rejection. Write <code>return await</code> there. And <code>items.forEach(async (item) =&gt; …)</code> throws away every promise it creates. Use <code>for…of</code> with <code>await</code>, or <code>Promise.all</code> or <code>Promise.allSettled</code> over <code>items.map</code>. <code>Promise.all</code> rejects on the first failure but doesn't cancel the other requests.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Three days of "Saved"</h2>
+  <div class="tone-junior">
+    <p>
+      A notes app autosaved every few seconds and showed "Saved" in the corner. After a change to the server's request size limit, long notes started getting a 502 error page back. For three days the badge still said "Saved", and people who closed the tab lost their latest edits.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The console had the clue the whole time: "Uncaught (in promise)" with a <code>SyntaxError</code> about an unexpected <code>&lt;</code>. The 502 page was HTML, <code>res.json()</code> failed to parse it, and because that call wasn't returned, the rejection escaped the chain. The chain itself never failed, so the empty <code>.catch</code> did nothing and the next <code>.then</code> set the badge to "Saved".
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The fix had three parts. The save became an <code>async</code> function that checks <code>res.ok</code>, with the success badge inside the <code>try</code> and a "Couldn't save" state in the <code>catch</code>. Unsaved changes were kept in <code>localStorage</code> until a save succeeded. And a global <code>unhandledrejection</code> listener started reporting to the error tracker, which found two more floating promises in its first week.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A save chain with a floating promise and an empty catch that reports Saved after a 502 (broken) vs. an async save that checks res.ok and shows a failure state (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>The same failing save, through both versions</h2>
+  <div class="tone-junior">
+    <p>Read the two versions, then press Run. Both get exactly the same failing server response.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Try each server response. The network error and the 502 both end in "Saved" in the broken version, for different reasons.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The runner listens for <code>unhandledrejection</code> while it runs, so you can see which failures escaped the chain entirely.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Code comparison: a promise chain that reports Saved after a failed request, and an async version that reports the failure, with a runner that executes both against the same server response"
+           data-required="true"
+           data-demo-type="code-only"
+           data-demo-slug="promise-chain-errors">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo runs a broken and a fixed save function against the same simulated server response.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:160px;">
+        <pre class="case-demo__code"><code>// Broken: reports "Saved" after a failed request
+function save(draft) {
+  setStatus('Saving…');
+  fetch('/api/drafts', { method: 'POST', body: JSON.stringify(draft) })
+    .then((res) => {
+      res.json().then((data) => cache.set(data.id, data)); // 1. not returned: this promise floats
+    })
+    .catch(() => {})                 // 2. swallows the error, so the chain carries on
+    .then(() => setStatus('Saved')); // 3. runs after a failure too
+}                                    // 4. fetch resolves on a 502; only network errors reject
+
+// Fixed: the failure reaches the code that can tell the user
+async function save(draft) {
+  setStatus('Saving…');
+  try {
+    const res = await fetch('/api/drafts', { method: 'POST', body: JSON.stringify(draft) });
+    if (!res.ok) throw new Error(`Save failed: HTTP ${res.status}`);
+    const data = await res.json();
+    cache.set(data.id, data);
+    setStatus('Saved');
+  } catch (err) {
+    setStatus("Couldn't save. Your changes are still here.");
+    reportError(err);
+  }
+}</code></pre>
+        <div data-runner></div>
+      </div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Make escaped errors loud</h2>
+  <div class="tone-junior">
+    <p>
+      Open the console on your app and look for "Uncaught (in promise)". Each one is an error that escaped its chain, and the code that started it probably carried on as if everything worked.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Report escaped errors with <code>window.addEventListener('unhandledrejection', (e) =&gt; report(e.reason))</code>. Catch them before they ship with lint rules: <code>@typescript-eslint/no-floating-promises</code> flags promises that are neither awaited, returned nor handled.
+    </p>
+    <p>
+      Tests help too. Since Node 15, an unhandled rejection crashes the process by default, and Vitest fails the run when it sees one, unless someone turned on <code>dangerouslyIgnoreUnhandledErrors</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Catch at the boundary that owns the decision, such as a mutation's error handler or a component's error state, and let helpers throw. When you wrap an error to add context, keep the original: <code>throw new Error('Save failed', { cause: err })</code>.
+    </p>
+    <p>
+      When you do swallow on purpose, swallow narrowly. After <code>controller.abort()</code>, ignore errors whose <code>name</code> is <code>'AbortError'</code> and rethrow everything else. An empty <code>catch</code> hides the next real failure along with the expected one.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A promise chain only carries errors from promises you return. Return every promise, check res.ok because fetch doesn't reject on server errors, and show success only after the work actually succeeded.</div>
+        <div class="tone-mid">Catch where you can act, never with an empty handler. Keep success UI inside the try, report unhandledrejection, and turn on no-floating-promises so a missing return fails the lint step.</div>
+        <div class="tone-staff">Errors travel only along returned chains: return await inside try, no forEach(async), allSettled when partial failure is fine. Catch at the boundary that owns the decision, wrap with cause, and swallow only the specific error you expect.</div>
+      </li>
+    </ul>
+  </div>
+</section>

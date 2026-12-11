@@ -1,0 +1,188 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Dropdown Under the Modal"
+description: "A menu with z-index 9999 still renders under a card with z-index 2, because z-index only competes inside its own stacking context. A transform, an opacity or a will-change on an ancestor is usually what trapped it."
+slug: dropdown-z-index-war
+track: css-layout
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Stacking
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/dropdown-z-index-war-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>z-index: 9999, and it's still underneath</h2>
+  <div class="tone-junior">
+    <p>
+      You open a filter dropdown in a toolbar, and the bottom half of the menu disappears behind the card below it. So you give the menu <code>z-index: 9999</code>. Nothing changes. You try <code>99999</code>. Still underneath.
+    </p>
+    <p>
+      The number isn't too small. The menu is in a different competition from the card, and no number inside its competition can win this one.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>z-index</code> isn't a global ranking. It orders elements within one <strong>stacking context</strong>. Here the toolbar has a <code>transform</code>, which makes it a stacking context of its own. The menu's 9999 is compared only against other things inside the toolbar. In the page's context, the whole toolbar, menu included, paints as one layer at level 0, and the card at <code>z-index: 2</code> paints over all of it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The trap is that a stacking context can be created by properties nobody thinks of as layering. <code>transform</code>, <code>opacity</code> below 1, <code>filter</code>, <code>will-change</code>, <code>contain: paint</code> and <code>isolation</code> all create one. A performance tweak such as <code>translateZ(0)</code> or a fade-in animation quietly caps every descendant's <code>z-index</code>, and the bug shows up weeks later in a component nobody touched.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Stacking contexts are nested folders</h2>
+  <div class="tone-junior">
+    <p>
+      Think of a stacking context as a folder. <code>z-index</code> sorts the items inside a folder. The folder itself gets one position in its parent folder. A menu ranked 9999 inside a folder ranked 1 still sits below everything in a folder ranked 2, the same way the best file in the bottom drawer is still in the bottom drawer.
+    </p>
+    <p>
+      So the fix is never a bigger number. Either move the menu into the right folder, or change the folder's rank.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      An element creates a stacking context when it has, among others:
+    </p>
+    <ul>
+      <li><code>position</code> other than <code>static</code> with a <code>z-index</code> other than <code>auto</code>, or <code>position: fixed</code> or <code>sticky</code></li>
+      <li><code>opacity</code> below 1, or any <code>transform</code>, <code>filter</code>, <code>backdrop-filter</code>, <code>perspective</code>, <code>clip-path</code> or <code>mask</code></li>
+      <li><code>isolation: isolate</code>, <code>mix-blend-mode</code> other than <code>normal</code>, or <code>contain: paint</code></li>
+      <li><code>will-change</code> naming any of those properties</li>
+      <li>a flex or grid item with a <code>z-index</code> other than <code>auto</code>, even without <code>position</code></li>
+    </ul>
+  </div>
+  <div class="tone-staff">
+    <p>
+      There are three structural fixes, and they compose. Render overlays outside the trapped subtree, with a portal or the top layer (the Popover API and <code>&lt;dialog&gt;</code>). Define <code>z-index</code> only at the app root, from a small scale of named layers. And put <code>isolation: isolate</code> on components that use <code>z-index</code> internally, so their internal values can't leak out and compete with the page.
+    </p>
+    <p>
+      <code>isolation: isolate</code> is the underused one. It creates a stacking context without positioning or a <code>z-index</code>, so a card's badge at <code>z-index: 1</code> stays a card-internal detail.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The Safari fix that broke the filters</h2>
+  <div class="tone-junior">
+    <p>
+      A dashboard had a toolbar with a Filter dropdown, and summary cards below it that lift on hover. To stop the toolbar's icons flickering during a scroll animation in Safari, a developer added <code>transform: translateZ(0)</code> to the toolbar. The flicker stopped.
+    </p>
+    <p>
+      A week later a bug arrived: the Filter menu opened behind the summary cards. Someone raised its <code>z-index</code> to 9999, then 99999, then 2147483647, the largest 32-bit integer, where browsers stop counting. The menu stayed behind the cards the whole time.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The cause turned up by walking up from the menu in DevTools and checking each ancestor's Computed tab. The toolbar's transform made it a stacking context, with no <code>z-index</code> of its own, so it painted at level 0. The summary cards had <code>position: relative; z-index: 2</code> for their hover lift. Before the transform, the menu's <code>z-index</code> competed directly with the cards and won. After it, the menu could only compete with the toolbar's other children.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The team stopped fighting per component. They rendered every menu and tooltip into an overlay root at the end of <code>&lt;body&gt;</code>, defined five layers as CSS custom properties (<code>--z-sticky</code>, <code>--z-dropdown</code>, <code>--z-modal</code>, <code>--z-toast</code>, <code>--z-tooltip</code>), and added a Stylelint rule that only allows <code>z-index</code> values from those variables. The summary cards got <code>isolation: isolate</code> instead of their own <code>z-index</code>.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A menu with z-index 9999 trapped inside a toolbar stacking context at z-index 1 paints under a card at z-index 2 (broken) vs. the same menu rendered into an overlay layer above the content (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Open the menu, then read the stacking chain</h2>
+  <div class="tone-junior">
+    <p>Open the Filter menu in each mode. Then raise its z-index with the button and watch how little that does in the broken mode.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The readout under the demo walks up from the menu with <code>getComputedStyle</code> and lists every ancestor that creates a stacking context, and why. That list is the real answer to "why is it underneath".</p>
+  </div>
+  <div class="tone-staff">
+    <p>The fixed mode moves the menu node into an overlay root that's a sibling of the content and positions it from the trigger's <code>getBoundingClientRect()</code>, which is what a portal plus a positioning library does for you.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A filter menu trapped under a card by its toolbar's stacking context (broken) versus the same menu rendered into an overlay layer above the content (fixed), with a live list of the stacking contexts around the menu"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="dropdown-z-index-war">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo opens a dropdown menu that is trapped under a card by a stacking context, and the same menu rendered into an overlay layer.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Menu inside the toolbar
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Menu in an overlay layer
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Menu in an overlay layer</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:340px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Portals fix the layer and bring their own bugs</h2>
+  <div class="tone-junior">
+    <p>
+      When a layer looks wrong, don't touch <code>z-index</code> first. Inspect the element that's underneath, then click up through its parents in the Elements panel and check the Computed tab for any of the properties above. The first ancestor with one of them is the folder your element is stuck in.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A portal moves the menu's DOM node, so plan for what moves with it. Its position no longer follows the trigger, so you need to recompute it on scroll and resize (Floating UI handles this). CSS inherited from the toolbar, such as font size or theme variables, stops applying. And in React, events from a portal still bubble through the React tree to the component that rendered it, not through the DOM tree, so a click handler on the toolbar will still see clicks inside the menu.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The top layer removes the portal entirely. A <code>popover</code> element renders above every stacking context while staying where it is in the DOM, so inherited styles and event bubbling stay normal. CSS anchor positioning can then tie it to its trigger without JavaScript. Check browser support for anchor positioning before relying on it, and keep a JavaScript positioning fallback where it isn't available.
+    </p>
+    <p>
+      Whatever you choose, make the scale explicit. A handful of named layers defined at the root, enforced by a lint rule, turns "what z-index should this be" from a guess into a lookup.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">z-index only competes inside its stacking context, so a bigger number can't lift a menu out of a parent that's ranked lower. Find the ancestor that created the context, then move the menu or fix that ancestor.</div>
+        <div class="tone-mid">transform, opacity, filter, will-change, contain and isolation all create stacking contexts. Render menus into an overlay layer with a portal, and expect to handle positioning, inherited styles and React event bubbling yourself.</div>
+        <div class="tone-staff">Define layers once at the root with named variables and a lint rule, isolate components with isolation: isolate, and prefer the top layer with popover where you can, since it escapes every stacking context without moving the node.</div>
+      </li>
+    </ul>
+  </div>
+</section>

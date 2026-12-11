@@ -1,0 +1,103 @@
+{
+  "slug": "dropdown-z-index-war",
+  "hints": [
+    {
+      "chapter": "hook",
+      "junior": "If 9999 didn't work, 99999 won't either. The number was never the problem.",
+      "mid": "z-index ranks siblings inside one stacking context, never across contexts.",
+      "staff": "A translateZ(0) added for smoother scrolling can cap every z-index underneath it."
+    },
+    {
+      "chapter": "concept",
+      "junior": "A stacking context is a folder. z-index sorts inside the folder, and the folder has one rank in its parent.",
+      "mid": "transform, opacity under 1, filter, will-change and isolation all start a new stacking context.",
+      "staff": "isolation: isolate keeps a component's internal z-index values from competing with the page."
+    },
+    {
+      "chapter": "story-1",
+      "junior": "One Safari flicker fix, one week, three bigger z-index values, and the menu never moved.",
+      "mid": "Walking up the ancestors in DevTools found the transform in a minute.",
+      "staff": "An overlay root, five named layers and a lint rule ended the per-component fights."
+    },
+    {
+      "chapter": "demo",
+      "junior": "Open the menu in the broken mode, then keep raising its z-index. Nothing changes.",
+      "mid": "The list under the demo is computed from real styles, so it shows exactly which ancestor trapped the menu.",
+      "staff": "In the fixed mode the toolbar keeps its transform. Only the menu's DOM position changed."
+    },
+    {
+      "chapter": "fe-depth",
+      "junior": "Inspect the element that's underneath, then click up through its parents before touching z-index.",
+      "mid": "A portal fixes the layer but needs positioning on scroll and resize, and React events still bubble to the component that rendered it.",
+      "staff": "popover puts the menu in the top layer without moving it in the DOM, so styles and events stay normal."
+    }
+  ],
+  "anecdotes": [],
+  "voice": {
+    "enabled": true,
+    "sections": [
+      {
+        "chapter": "hook",
+        "junior": "This case is about a dropdown menu that opens behind the card below it, no matter how big you make its z index. The number was never too small. The menu is stuck in the wrong group.",
+        "mid": "Z index only ranks elements inside the same stacking context. Once the toolbar became its own context, the menu could only compete with the toolbar's other children, and the card outside always won.",
+        "staff": "The surprising part is what creates a stacking context. A transform, a fade, a filter or a will change hint added for performance can quietly cap every z index inside it."
+      },
+      {
+        "chapter": "concept",
+        "junior": "Think of a stacking context as a folder. Z index sorts things inside the folder, and the whole folder gets one position in its parent. A menu ranked first in the bottom folder is still in the bottom folder.",
+        "mid": "Positioned elements with a z index create a stacking context, and so do transforms, opacity below one, filters, isolation and will change. The fix is to move the menu out, or change the rank of the trapping ancestor.",
+        "staff": "Three fixes work together. Render overlays outside the trapped subtree, define layers once at the root with named values, and isolate components so their internal z index values stay internal."
+      },
+      {
+        "chapter": "demo",
+        "junior": "Open the filter menu in the broken mode and keep raising its z index. It stays under the cards every time. Then switch modes and open it again.",
+        "mid": "Read the list under the demo. It walks up from the menu and names every ancestor that creates a stacking context, and why.",
+        "staff": "The fixed mode doesn't remove the toolbar's transform. It moves the menu into an overlay layer above the content and positions it from the button's coordinates."
+      },
+      {
+        "chapter": "takeaway",
+        "junior": "When something renders underneath, a bigger z index won't help. Find the ancestor that made the stacking context, then move the menu or change that ancestor.",
+        "mid": "Transforms, opacity, filters and will change all create stacking contexts. Render menus into an overlay layer, and handle positioning and event bubbling yourself.",
+        "staff": "Name a few layers at the root, enforce them with a lint rule, isolate components, and use popover where you can, since the top layer escapes every stacking context."
+      }
+    ]
+  },
+  "actions": [
+    {
+      "chapter": "demo",
+      "junior": [
+        { "label": "Menu stuck under", "target": "[data-demo-state=broken]" },
+        { "label": "Menu on top", "target": "[data-demo-state=fixed]" }
+      ],
+      "mid": [
+        { "label": "Inside toolbar", "target": "[data-demo-state=broken]" },
+        { "label": "Overlay layer", "target": "[data-demo-state=fixed]" }
+      ],
+      "staff": [
+        { "label": "Trapped context", "target": "[data-demo-state=broken]" },
+        { "label": "Portal", "target": "[data-demo-state=fixed]" }
+      ]
+    },
+    {
+      "chapter": "hook",
+      "junior": [{ "label": "Jump to demo", "target": "[data-chapter=demo]" }],
+      "mid": [{ "label": "Skip to demo", "target": "[data-chapter=demo]" }],
+      "staff": [{ "label": "Demo chapter", "target": "[data-chapter=demo]" }]
+    },
+    {
+      "chapter": "takeaway",
+      "junior": [
+        { "label": "Back to all cases", "href": "/" },
+        { "label": "Reading library", "href": "/library/" }
+      ],
+      "mid": [
+        { "label": "Hub", "href": "/" },
+        { "label": "Library", "href": "/library/" }
+      ],
+      "staff": [
+        { "label": "Case hub", "href": "/" },
+        { "label": "War stories", "href": "/library/" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "slug": "inp-long-tasks",
+  "hints": [
+    {
+      "chapter": "hook",
+      "junior": "The click was handled at once. The screen just couldn't show it for 250 ms.",
+      "mid": "INP measures from the click to the next painted frame. Good is 200 ms or less.",
+      "staff": "A long task also delays every click that lands during it. That's input delay."
+    },
+    {
+      "chapter": "concept",
+      "junior": "One thread runs your code and draws the screen, never both at once.",
+      "mid": "Input delay, processing, presentation delay. Know which one is large before fixing anything.",
+      "staff": "scheduler.yield resumes ahead of queued tasks. setTimeout(0) goes to the back of the line."
+    },
+    {
+      "chapter": "story-1",
+      "junior": "Instant on every laptop, 380 ms on real phones.",
+      "mid": "4x CPU throttling in DevTools reproduced the field number.",
+      "staff": "Paint first, sort, render 24 cards, yield, render the rest, send analytics last."
+    },
+    {
+      "chapter": "demo",
+      "junior": "Watch the dot. It freezes whenever the main thread is busy.",
+      "mid": "Tick twice quickly in the broken mode and look at the input delay of the second click.",
+      "staff": "Same 250 ms of work in both modes. Only the yields differ."
+    },
+    {
+      "chapter": "fe-depth",
+      "junior": "Turn on CPU throttling before you decide something feels fast.",
+      "mid": "The web-vitals attribution build tells you which element and which phase.",
+      "staff": "startTransition makes a big React render interruptible by the next click."
+    }
+  ],
+  "anecdotes": [],
+  "voice": {
+    "enabled": true,
+    "sections": [
+      {
+        "chapter": "hook",
+        "junior": "This case is about a checkbox that takes a quarter of a second to show its tick. The click is handled straight away, but the screen can't update until the code finishes.",
+        "mid": "Interaction to next paint measures that pause, from a click to the next frame on screen. Good is two hundred milliseconds or less, and this click handler alone takes two hundred and fifty.",
+        "staff": "A long task also delays any click that arrives while it runs. The score reports close to the worst interaction of a visit, so one heavy handler can define a whole page."
+      },
+      {
+        "chapter": "concept",
+        "junior": "The browser's main thread does one thing at a time. While your code runs, nothing is drawn, so the user sees no response until you finish.",
+        "mid": "Each interaction has three parts: waiting for the thread, running your handlers, and drawing the next frame. Any task over fifty milliseconds counts as a long task.",
+        "staff": "Yield to the browser: show the change, let it paint, then continue in small chunks. Scheduler yield resumes your work ahead of other tasks, with set timeout as the fallback."
+      },
+      {
+        "chapter": "demo",
+        "junior": "Tick the checkbox in each mode and watch the moving dot. It is drawn by the main thread, so it freezes whenever the thread is busy.",
+        "mid": "The readout splits each click into input delay, processing and presentation delay, using the same browser data that the score is built from.",
+        "staff": "Both modes do exactly the same work. The fixed mode paints first, works in ten millisecond chunks, and drops a run when a newer click arrives."
+      },
+      {
+        "chapter": "takeaway",
+        "junior": "Show the user's change first, let the browser draw it, and only then do the heavy work. Test with a slowed down CPU.",
+        "mid": "Measure interactions from real visitors, find the slowest one and the phase that dominates it, and fix that first.",
+        "staff": "Paint first, yield between chunks, drop stale runs, and move work that doesn't need the page into a worker."
+      }
+    ]
+  },
+  "actions": [
+    {
+      "chapter": "demo",
+      "junior": [
+        {
+          "label": "Frozen page",
+          "target": "[data-demo-state=broken]"
+        },
+        {
+          "label": "Responsive page",
+          "target": "[data-demo-state=fixed]"
+        }
+      ],
+      "mid": [
+        {
+          "label": "One long task",
+          "target": "[data-demo-state=broken]"
+        },
+        {
+          "label": "Yielding",
+          "target": "[data-demo-state=fixed]"
+        }
+      ],
+      "staff": [
+        {
+          "label": "Blocking",
+          "target": "[data-demo-state=broken]"
+        },
+        {
+          "label": "scheduler.yield",
+          "target": "[data-demo-state=fixed]"
+        }
+      ]
+    },
+    {
+      "chapter": "hook",
+      "junior": [
+        {
+          "label": "Jump to demo",
+          "target": "[data-chapter=demo]"
+        }
+      ],
+      "mid": [
+        {
+          "label": "Skip to demo",
+          "target": "[data-chapter=demo]"
+        }
+      ],
+      "staff": [
+        {
+          "label": "Demo chapter",
+          "target": "[data-chapter=demo]"
+        }
+      ]
+    },
+    {
+      "chapter": "takeaway",
+      "junior": [
+        {
+          "label": "Back to all cases",
+          "href": "/"
+        },
+        {
+          "label": "Reading library",
+          "href": "/library/"
+        }
+      ],
+      "mid": [
+        {
+          "label": "Hub",
+          "href": "/"
+        },
+        {
+          "label": "Library",
+          "href": "/library/"
+        }
+      ],
+      "staff": [
+        {
+          "label": "Case hub",
+          "href": "/"
+        },
+        {
+          "label": "War stories",
+          "href": "/library/"
+        }
+      ]
+    }
+  ]
+}

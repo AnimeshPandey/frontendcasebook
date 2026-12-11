@@ -1,0 +1,184 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Optimistic UI and Perceived Speed"
+description: "Waiting for the server makes every tap as slow as the network. Showing the result at once and reconciling in the background feels instant, as long as you keep the confirmed state, roll back honestly and ignore late responses."
+slug: optimistic-ui-feels-instant
+track: psychology-perception
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Instant gratification
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/optimistic-ui-feels-instant-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Every tap waits for permission</h2>
+  <div class="tone-junior">
+    <p>
+      You tap the star on a message. A small spinner appears where the star was, and about a second later the star fills in. Tap another one, wait again.
+    </p>
+    <p>
+      Nothing is broken. But every tap feels like asking for permission, and on a slow connection the app feels slow everywhere.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Waiting for the server makes every action as slow as the network. Jakob Nielsen's response time limits put it plainly: around 0.1 seconds feels instant, and around 1 second is where people notice the delay and lose the feeling of working directly on their data.
+    </p>
+    <p>
+      Stars, likes and toggles almost always succeed. Waiting for confirmation makes everyone pay for the rare failure.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Optimistic UI is a small consistency protocol in the client: apply the change, remember the confirmed state, reconcile with the server's answer, and cope with answers that arrive late or out of order. Skipping any of those steps is how an optimistic UI ends up showing something the server never agreed to.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Show it now, confirm it later</h2>
+  <div class="tone-junior">
+    <p>
+      Show the result straight away, as if the server had already said yes, and send the request in the background. If the server says no, put things back the way they were and say what happened, right where it happened.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Good candidates are actions that nearly always succeed, are cheap to reverse, and whose result the client already knows: stars, likes, toggles, reordering, sending a chat message.
+    </p>
+    <p>
+      Poor candidates are payments and anything irreversible, actions that often fail validation, and results only the server can produce, such as a final price or a new record's ID you need for the next screen.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Keep the last state the server confirmed separate from what you show. What you show is the confirmed state plus pending changes. On success, the server's response becomes the new confirmed state. On failure, drop the pending change, which puts the confirmed state back on screen.
+    </p>
+    <p>
+      Responses can arrive out of order, so when someone taps the same item several times quickly, keep one request in flight for it. Remember the latest state they want, and when the current request settles, send that state if it differs from what the server confirmed. Send the state you want ("starred: true") rather than an instruction ("toggle"), so a repeated request can't flip it the wrong way. React's <code>useOptimistic</code> and TanStack Query's mutation callbacks, <code>onMutate</code> to snapshot and <code>onError</code> to roll back, are built around this shape.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The double-sent messages</h2>
+  <div class="tone-junior">
+    <p>
+      A team chat app only showed a message in the thread after the server had saved it. On mobile networks that took one or two seconds, so people thought Send hadn't worked and tapped it again. Threads filled up with duplicate messages.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The fix showed the message in the thread the moment Send was tapped, in a lighter color with a small clock icon until the server confirmed it. If sending failed, the message stayed in place with "Not sent. Tap to retry", and the text was never lost.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The duplicates needed a second fix. Each message got an ID generated on the client, and the server treated a repeated ID as the same message, the way an idempotency key works. A retry, or a second tap, couldn't create a second copy. When the confirmation arrived, the client matched it to the optimistic message by that ID and replaced it in the same position, so nothing jumped.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A star button that shows a spinner until the server answers (broken) vs. a star that fills instantly, reconciles in the background and rolls back with a message when the server refuses (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Star a few messages, then make one fail</h2>
+  <div class="tone-junior">
+    <p>Star a few messages in each mode and compare how long the star takes to change. Then tick "Fail the next request" and star one more.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The "Server" column shows what the fake server has actually saved. In the optimistic mode the screen runs ahead of it, then catches up, or rolls back when a request fails.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Each request takes a random time around the latency you pick. Tap one star several times quickly: the optimistic mode keeps one request in flight per message and sends your latest choice when it settles, so the server always ends up matching your last tap.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Star buttons that wait for the server with a spinner (broken) versus star buttons that update instantly and roll back with a message when the server refuses (fixed), with a fake server whose latency and failures you control"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="optimistic-ui-feels-instant">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo compares star buttons that wait for a simulated server with star buttons that update instantly and roll back on failure.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Wait for the server
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Optimistic
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Optimistic</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:320px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Rolling back honestly</h2>
+  <div class="tone-junior">
+    <p>
+      Never hide a failure. If you roll a change back, say so in words, near where it happened, and offer to try again. A star that silently un-stars itself looks like a bug, even when the code did exactly the right thing.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Put failure messages in a <code>role="status"</code> region so screen readers announce them without moving focus, and leave focus where the user was. Only mark pending items visibly when it matters to the user: a sent message needs its clock icon, a star doesn't.
+    </p>
+    <p>
+      When the server's version replaces an optimistic item, keep the same key and position so the list doesn't jump.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The server stays the source of truth. Another tab or device can change the same item, so refetch or listen for updates once a request settles. For actions that create things, send a client-generated idempotency key so retries can't duplicate them.
+    </p>
+    <p>
+      Optimistic updates also change error handling for offline use. Queue the mutations, show them as pending, and replay them in order when the connection returns, with the same rollback rules if the server rejects one.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">For actions that almost always work, show the result straight away and send the request in the background. If it fails, undo the change and say so clearly where it happened.</div>
+        <div class="tone-mid">Be optimistic about cheap, reversible, predictable actions, never about payments or server-computed results. Announce rollbacks with role="status", keep focus put, and keep keys stable when the server's version arrives.</div>
+        <div class="tone-staff">Keep confirmed state apart from pending changes, send desired state instead of toggles, keep one request in flight per item, refetch after settling, and use client-generated idempotency keys for anything that creates records.</div>
+      </li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,181 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "INP and the 200ms Long Task"
+description: "A checkbox that takes a quarter of a second to tick fails Interaction to Next Paint on its own. Paint the response first, then yield between chunks of work, and the same 250 ms of JavaScript stops blocking the screen."
+slug: inp-long-tasks
+track: performance-cwv
+readMin: 10
+flagship: false
+demoType: animation
+principle: INP
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/inp-long-tasks-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>A quarter second where nothing happens</h2>
+  <div class="tone-junior">
+    <p>
+      You tick "In stock only" on a product list. For a quarter of a second nothing happens: the box doesn't show its tick and the page doesn't respond. Then everything updates at once.
+    </p>
+    <p>
+      The feature works. It just feels broken, and people click again, which makes it worse.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      That pause is what <strong>Interaction to Next Paint</strong> (INP) measures: the time from a click, tap or key press to the next frame the browser paints. Good is 200 ms or less at the 75th percentile of visits. This page's click handler alone takes 250 ms.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A long task doesn't only delay its own interaction. Any click that lands while it runs has to wait for it to finish, and that wait counts as input delay. INP reports close to the worst interaction of a visit, so one heavy handler can set the score for a whole page.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>One thread, two jobs</h2>
+  <div class="tone-junior">
+    <p>
+      The browser's main thread does one thing at a time: run your JavaScript, or draw the screen. While your click handler runs, nothing is drawn. So the checkbox can't show its tick until your code is finished, even though the click was handled straight away.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>An interaction's latency has three parts:</p>
+    <ul>
+      <li><strong>Input delay</strong>: waiting for whatever task was already running when the user clicked.</li>
+      <li><strong>Processing</strong>: your event handlers.</li>
+      <li><strong>Presentation delay</strong>: style, layout and paint for the next frame.</li>
+    </ul>
+    <p>
+      Any task over 50 ms is a <strong>long task</strong>. INP takes the slowest interaction of a visit, ignoring one outlier for every 50 interactions, and the field value is the 75th percentile across visits: 200 ms or less is good, over 500 ms is poor. It replaced First Input Delay as a Core Web Vital on 12 March 2024.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The fix is to <strong>yield</strong>: do the part the user sees first, let the browser paint, then carry on. <code>scheduler.yield()</code> resumes your code ahead of other queued tasks. <code>setTimeout(0)</code> sends it to the back of the queue, behind anything else waiting. <code>scheduler.yield()</code> is in Chromium and Firefox but not Safari, so keep the <code>setTimeout</code> fallback.
+    </p>
+    <p>
+      Yield between chunks well under 50 ms, drop a run when a newer interaction supersedes it, and move work that doesn't need the DOM, such as parsing or sorting large data, to a worker.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Fast on every laptop, slow in the field</h2>
+  <div class="tone-junior">
+    <p>
+      A shop's category page had a Sort menu. On the team's laptops, sorting felt instant. In the field data from real visitors, INP on mobile was 380 ms, which counts as "needs improvement", and the Sort menu was the slowest interaction on the page.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The sort handler did three things in one go: sort 2,000 products, re-render every card, and send an analytics event with a large JSON payload. On a laptop that took about 90 ms. With DevTools CPU throttling at 4x, it took over 350 ms, which matched the field. The <code>web-vitals</code> attribution build confirmed it, naming the Sort menu as the interaction target and processing as the biggest phase.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The new handler updated the menu and showed a loading state on the grid, then yielded. It sorted, rendered the first 24 cards, yielded again and rendered the rest. Analytics moved after the paint. A run token dropped stale sorts when someone changed the order twice quickly. Mobile INP at the 75th percentile fell to 140 ms.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A filter checkbox whose click handler runs 250 ms of work in one task and freezes the page (broken) vs. the same work split into chunks with yields, after painting the checkbox first (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Tick the box and watch the dot</h2>
+  <div class="tone-junior">
+    <p>Tick the checkbox in each mode. The dot is moved by JavaScript on the main thread, so it freezes whenever the thread is busy. Then try ticking it twice quickly.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The readout uses the Event Timing API, the same data INP is built from, and splits each interaction into input delay, processing and presentation delay.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Both modes do the same 250 ms of work. The fixed mode shows the tick and a pending state, waits for the next paint with <code>requestAnimationFrame</code> and <code>setTimeout</code>, then works in 10 ms chunks with <code>scheduler.yield()</code> between them, or <code>setTimeout</code> where that's missing. A newer click drops the older run.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A filter checkbox whose click handler runs 250 milliseconds of work in one task (broken) versus the same work in small chunks with yields to the browser (fixed), with a main-thread animation and live interaction timings"
+           data-required="true"
+           data-demo-type="animation"
+           data-demo-slug="inp-long-tasks">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo runs 250 milliseconds of work on the main thread, either in one task or in small chunks, and measures how long each click takes to paint.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            One long task
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Yield between chunks
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Yield between chunks</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:300px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Finding the slow interaction</h2>
+  <div class="tone-junior">
+    <p>
+      Test on a slow phone, or in the DevTools Performance panel with CPU throttling at 4x or 6x. Something that feels instant on a laptop can take several times longer on a mid-range phone.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Measure in the field with the <code>web-vitals</code> library's <code>onINP</code>, using its attribution build. It reports the target element and the three phases, and in Chromium it includes Long Animation Frame entries that name the scripts that ran. The Event Timing API underneath rounds durations to 8 ms.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Look for the usual sources: a framework re-rendering a big tree in one go, third-party listeners on the same events, handlers that read layout right after writing styles, and a DOM so large that every style and layout pass is slow.
+    </p>
+    <p>
+      In React, <code>startTransition</code> marks an update as non-urgent so React can pause rendering it when the user does something else. <code>content-visibility: auto</code> skips rendering work for content that's off screen.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">While your JavaScript runs, the browser can't draw anything. Show the user's change first, then let the browser paint before doing the heavy work, and test with a slowed-down CPU.</div>
+        <div class="tone-mid">INP is input delay plus processing plus presentation delay, judged at the 75th percentile: 200 ms is good. Measure it in the field with web-vitals attribution and fix the slowest interaction first.</div>
+        <div class="tone-staff">Paint first, then yield between chunks with scheduler.yield and a setTimeout fallback. Drop stale runs, move non-DOM work to a worker, and use startTransition or content-visibility to keep rendering interruptible and small.</div>
+      </li>
+    </ul>
+  </div>
+</section>
