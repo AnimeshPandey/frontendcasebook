@@ -45,7 +45,7 @@ function render(viewport, minWidthZero) {
       </div>
     </div>
     <p style="font-size:11px;color:var(--casebook-ink-faint);margin:8px 0 0;">
-      ${minWidthZero ? 'Row stays within its container — the filename truncates.' : 'Row overflows its container — scroll to see the full width.'}
+      ${minWidthZero ? 'Row stays within its container, the filename truncates.' : 'Row overflows its container, scroll to see the full width.'}
     </p>
   `;
 }

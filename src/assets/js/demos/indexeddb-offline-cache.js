@@ -69,8 +69,8 @@ function shell(mode) {
   return `
     <div style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">
       ${mode === 'broken'
-    ? '✗ State lives only in a JS variable — nothing survives a reload.'
-    : '✓ Every load also writes into a real IndexedDB object store — reload reads that back first.'}
+    ? '✗ State lives only in a JS variable: nothing survives a reload.'
+    : '✓ Every load also writes into a real IndexedDB object store. Reload reads that back first.'}
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
       <button id="cbk-idb-load" type="button" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-bg);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">Load projects</button>
@@ -92,7 +92,7 @@ function renderList(vp, items) {
     return;
   }
   list.innerHTML = items
-    .map((p) => `<li style="padding:4px 0;border-bottom:1px solid var(--casebook-border);">${p.name} — <span style="color:var(--casebook-ink-faint);">${p.status}</span></li>`)
+    .map((p) => `<li style="padding:4px 0;border-bottom:1px solid var(--casebook-border);">${p.name}, <span style="color:var(--casebook-ink-faint);">${p.status}</span></li>`)
     .join('');
 }
 
@@ -109,7 +109,7 @@ function setupBroken(vp) {
     push('[fetch] GET /api/projects ...');
     await simulateAsync(400);
     if (offline.checked) {
-      push('RESULT: ✗ network request failed (offline) — no fallback, list stays empty');
+      push('RESULT: ✗ network request failed (offline). No fallback, list stays empty');
       return;
     }
     memory = SEED.slice();
@@ -122,7 +122,7 @@ function setupBroken(vp) {
     lines.length = 0;
     memory = [];
     renderList(vp, memory);
-    push('[reload] JS memory cleared — exactly like a real page reload — nothing left to show');
+    push('[reload] JS memory cleared, exactly like a real page reload, nothing left to show');
     fetchProjects();
   });
 }
@@ -141,7 +141,7 @@ function setupFixed(vp) {
     await simulateAsync(400);
     if (offline.checked) {
       push(background
-        ? 'RESULT: revalidation failed (offline) — cached data from IndexedDB stays on screen'
+        ? 'RESULT: revalidation failed (offline). Cached data from IndexedDB stays on screen'
         : 'RESULT: ✗ network failed (offline), nothing to fetch yet');
       return;
     }
@@ -161,7 +161,7 @@ function setupFixed(vp) {
     lines.length = 0;
     memory = [];
     renderList(vp, memory);
-    push('[reload] JS memory cleared — exactly like a real page reload');
+    push('[reload] JS memory cleared: exactly like a real page reload');
     try {
       const cached = await idbGetAll();
       if (cached.length) {
@@ -171,7 +171,7 @@ function setupFixed(vp) {
         push('[revalidate] fetching fresh data in the background ...');
         await loadFromNetwork(true);
       } else {
-        push('IndexedDB read model is empty — click "Load projects" first');
+        push('IndexedDB read model is empty: click "Load projects" first');
       }
     } catch (err) {
       push('IndexedDB read failed: ' + err.message);

@@ -92,7 +92,7 @@ function setup(vp, mode) {
   let ran = false;
   window.__cbkMrsPayloadRan = () => {
     ran = true;
-    banner.textContent = '⚠️ Payload executed — the img onload handler ran real JavaScript inside this page.';
+    banner.textContent = '⚠️ Payload executed: the img onload handler ran real JavaScript inside this page.';
     banner.style.background = '#c0392b';
     banner.style.color = '#fff';
     banner.style.borderColor = '#c0392b';
@@ -107,13 +107,13 @@ function setup(vp, mode) {
     renderTarget.innerHTML = rawHtml;
     // onload fires once the (valid, always-succeeding) image finishes loading.
     if (!ran) {
-      banner.textContent = 'Rendered — no script executed this pass (browser timing can vary); reset and try again.';
+      banner.textContent = 'Rendered: no script executed this pass (browser timing can vary); reset and try again.';
     }
   } else {
     banner.textContent = 'Sanitizing before render…';
     const safeHtml = sanitize(rawHtml);
     renderTarget.innerHTML = safeHtml;
-    banner.textContent = '✓ Sanitized — the img/onload payload was stripped before this HTML ever reached the DOM. Formatting (bold, blockquote) is intact.';
+    banner.textContent = '✓ Sanitized: the img/onload payload was stripped before this HTML ever reached the DOM. Formatting (bold, blockquote) is intact.';
     banner.style.background = 'var(--casebook-surface-2)';
     banner.style.color = 'var(--casebook-ink)';
     banner.style.borderColor = 'var(--casebook-border)';

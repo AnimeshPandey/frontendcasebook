@@ -32,7 +32,7 @@ function shell() {
         <button id="cbk-ftm-delete" type="button" style="padding:6px 12px;background:#c0392b;color:#fff;border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:34px;margin-left:8px;">Delete</button>
       </div>
 
-      <a id="cbk-ftm-page-link" href="#" style="display:inline-block;margin-top:12px;font-size:12px;color:var(--casebook-ink-faint);">Page link (still live behind the dialog — the next stop in tab order once the dialog's fields run out)</a>
+      <a id="cbk-ftm-page-link" href="#" style="display:inline-block;margin-top:12px;font-size:12px;color:var(--casebook-ink-faint);">Page link (still live behind the dialog. The next stop in tab order once the dialog's fields run out)</a>
     </div>
     <div id="cbk-ftm-log" style="margin-top:10px;font-size:11.5px;font-family:var(--casebook-mono, monospace);color:var(--casebook-ink-faint);padding:8px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;min-height:70px;white-space:pre-line;">Open the dialog, then Tab to the end of it.</div>
   `;
@@ -53,7 +53,7 @@ function wireCommon(vp) {
   function openDialog() {
     dialog.hidden = false;
     name.focus();
-    push('[open] dialog shown — focus moved to Name field');
+    push('[open] dialog shown: focus moved to Name field');
   }
 
   trigger.addEventListener('click', () => { lines.length = 0; openDialog(); });
@@ -68,7 +68,7 @@ function setupBroken(vp) {
 
   del.addEventListener('keydown', (e) => {
     if (e.key === 'Tab' && !e.shiftKey) {
-      push('[Tab on Delete] no handler intercepts — native tab order takes over');
+      push('[Tab on Delete] no handler intercepts: native tab order takes over');
     }
   });
   pageLink.addEventListener('focus', () => {
@@ -77,7 +77,7 @@ function setupBroken(vp) {
 
   function closeDialog() {
     dialog.hidden = true;
-    push('[close] dialog hidden — focus not explicitly returned');
+    push('[close] dialog hidden: focus not explicitly returned');
     setTimeout(() => {
       const where = document.activeElement === document.body ? '<body> (browser default)' : (document.activeElement && document.activeElement.tagName) || 'unknown';
       push('RESULT: ✗ focus landed on ' + where + ', not the trigger button');
@@ -101,11 +101,11 @@ function setupFixed(vp) {
     if (!e.shiftKey && document.activeElement === last) {
       e.preventDefault();
       first.focus();
-      push('[Tab on Delete] wrapped back to Name — focus stayed inside the dialog');
+      push('[Tab on Delete] wrapped back to Name: focus stayed inside the dialog');
     } else if (e.shiftKey && document.activeElement === first) {
       e.preventDefault();
       last.focus();
-      push('[Shift+Tab on Name] wrapped to Delete — focus stayed inside the dialog');
+      push('[Shift+Tab on Name] wrapped to Delete: focus stayed inside the dialog');
     }
   });
 

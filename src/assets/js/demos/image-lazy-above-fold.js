@@ -5,8 +5,8 @@ function setup(vp, eager) {
     <div style="padding:14px 16px;">
       <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 12px;">
         ${eager
-          ? '✓ Hero: loading="eager" fetchpriority="high" — starts immediately, scheduled first'
-          : '✗ Hero: loading="lazy" — fetch waits for layout + intersection check'}
+          ? '✓ Hero: loading="eager" fetchpriority="high". Starts immediately, scheduled first'
+          : '✗ Hero: loading="lazy". Fetch waits for layout + intersection check'}
       </p>
       <div style="margin-bottom:10px;">
         <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--casebook-ink-muted);margin-bottom:4px;">
@@ -69,7 +69,7 @@ function setup(vp, eager) {
 
     timers.push(setTimeout(() => {
       const lcpSeconds = ((HERO_START + HERO_DURATION) / 1000).toFixed(2);
-      heroTime.textContent = lcpSeconds + 's — LCP';
+      heroTime.textContent = lcpSeconds + 's: LCP';
       status.textContent = `LCP fires at ${lcpSeconds}s.`;
     }, (HERO_START + HERO_DURATION) * scale));
 

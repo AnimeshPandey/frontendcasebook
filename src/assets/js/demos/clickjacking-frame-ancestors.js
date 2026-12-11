@@ -48,7 +48,7 @@ function setupBroken(vp) {
     const hidden = overlay.querySelector('#cbk-cja-hidden');
     if (hidden) {
       hidden.addEventListener('click', () => {
-        log.textContent = '💥 Click landed on the hidden "Disable 2FA" button — not the visible decoy. 2FA disabled.';
+        log.textContent = '💥 Click landed on the hidden "Disable 2FA" button, not the visible decoy. 2FA disabled.';
         log.style.color = '#c0392b';
       });
     }
@@ -74,14 +74,14 @@ function setupFixed(vp) {
     overlay.style.alignItems = 'center';
     overlay.style.justifyContent = 'center';
     overlay.innerHTML = revealed
-      ? `<span style="font-size:11px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--casebook-ink-faint);text-align:center;padding:4px;">frame blocked — empty</span>`
+      ? `<span style="font-size:11px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--casebook-ink-faint);text-align:center;padding:4px;">frame blocked. Empty</span>`
       : '';
   }
   reveal.addEventListener('change', paintOverlay);
   paintOverlay();
 
   decoy.addEventListener('click', () => {
-    log.textContent = 'Decoy clicked — nothing else happened. Refused to display in a frame because an ancestor violates the following Content Security Policy directive: "frame-ancestors \'self\'".';
+    log.textContent = 'Decoy clicked: nothing else happened. Refused to display in a frame because an ancestor violates the following Content Security Policy directive: "frame-ancestors \'self\'".';
     log.style.color = 'var(--casebook-accent)';
   });
 }

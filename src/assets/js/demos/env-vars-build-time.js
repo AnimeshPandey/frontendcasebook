@@ -25,7 +25,7 @@ function shell(bodyHTML) {
   return `
     <div style="padding:6px 4px;">
       <div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:var(--casebook-ink-faint);margin-bottom:8px;">
-        Build ID: ${BUILD_ID} — dist/app.${BUILD_ID}.js (unchanged across deploys)
+        Build ID: ${BUILD_ID}, dist/app.${BUILD_ID}.js (unchanged across deploys)
       </div>
       ${bodyHTML}
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;">
@@ -49,7 +49,7 @@ function setupBroken(vp) {
       </div>
       <p style="font-size:11.5px;margin:0;color:${mismatch ? '#c0392b' : 'var(--casebook-ink-faint)'};font-weight:${mismatch ? '600' : '400'};">
         ${mismatch
-          ? `⚠️ Running in production, but this build still talks to ${bakedUrl} — wrong backend.`
+          ? `⚠️ Running in production, but this build still talks to ${bakedUrl}: wrong backend.`
           : `Currently talking to ${bakedUrl} (matches this environment by coincidence).`}
       </p>`);
     vp.querySelectorAll('.cbk-evb-env').forEach((btn) => {

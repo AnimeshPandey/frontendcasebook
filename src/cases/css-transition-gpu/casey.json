@@ -3,27 +3,27 @@
   "hints": [
     {
       "chapter": "hook",
-      "junior": "Nothing about the animation code changed — left just can't move without the browser recomputing layout and repainting, and both need the main thread the heavy work is occupying.",
+      "junior": "Nothing about the animation code changed: left just can't move without the browser recomputing layout and repainting, and both need the main thread the heavy work is occupying.",
       "mid": "Layout properties (width, height, top, left) force layout + paint + composite every frame; transform and opacity can skip straight to compositing.",
-      "staff": "Transform/opacity changes can be handled entirely by the compositor thread — structurally independent of the main thread, not just cheaper."
+      "staff": "Transform/opacity changes can be handled entirely by the compositor thread: structurally independent of the main thread, not just cheaper."
     },
     {
       "chapter": "demo",
-      "junior": "Click 'Block main thread' and watch closely — the left-animated box freezes for the block's duration, while the transform box keeps sliding.",
+      "junior": "Click 'Block main thread' and watch closely: the left-animated box freezes for the block's duration, while the transform box keeps sliding.",
       "mid": "Broken animates left with a CSS keyframe loop; fixed animates transform: translateX() with the same timing and distance. The block button runs a real synchronous busy-loop.",
-      "staff": "This is a live compositor-thread demonstration — the transform animation genuinely keeps progressing during the busy-loop because it never needed the blocked main thread to compute the next frame."
+      "staff": "This is a live compositor-thread demonstration: the transform animation genuinely keeps progressing during the busy-loop because it never needed the blocked main thread to compute the next frame."
     },
     {
       "chapter": "concept",
-      "junior": "Changing left means the browser doesn't know where anything ends up until it reruns layout — every frame, all three pipeline stages. Changing transform skips straight to the cheapest one, compositing.",
+      "junior": "Changing left means the browser doesn't know where anything ends up until it reruns layout: every frame, all three pipeline stages. Changing transform skips straight to the cheapest one, compositing.",
       "mid": "\"Stick to compositor-only properties\": express a slide as translate, a resize as scale, a fade as opacity, wherever the visual result allows it.",
-      "staff": "Because compositor animations don't need the main thread per frame, they keep running during a busy main thread — a layout-property animation has no such independence and simply loses frames under load."
+      "staff": "Because compositor animations don't need the main thread per frame, they keep running during a busy main thread: a layout-property animation has no such independence and simply loses frames under load."
     },
     {
       "chapter": "fe-depth",
-      "junior": "will-change: transform hints the browser to prepare a compositor layer ahead of time — a targeted tool, not a default to sprinkle everywhere.",
-      "mid": "Not every visual change has a compositor-only equivalent — an accordion genuinely pushing content down can't be faked with transform alone.",
-      "staff": "Some properties assumed to be 'layout' are actually paint-only (background-color, box-shadow) — cheaper than layout but still not compositor-only. Apply will-change via JS just before animating and remove it after."
+      "junior": "will-change: transform hints the browser to prepare a compositor layer ahead of time. A targeted tool, not a default to sprinkle everywhere.",
+      "mid": "Not every visual change has a compositor-only equivalent: an accordion genuinely pushing content down can't be faked with transform alone.",
+      "staff": "Some properties assumed to be 'layout' are actually paint-only (background-color, box-shadow): cheaper than layout but still not compositor-only. Apply will-change via JS just before animating and remove it after."
     }
   ],
   "anecdotes": [],
@@ -33,7 +33,7 @@
       {
         "chapter": "hook",
         "junior": "Today's case is about a progress bar that looked perfectly smooth on an idle page, and then visibly froze the moment the app actually had real work to do on the main thread.",
-        "mid": "Not every CSS property costs the same to animate — layout properties force the browser to redo layout and paint on every frame, while transform and opacity don't.",
+        "mid": "Not every CSS property costs the same to animate: layout properties force the browser to redo layout and paint on every frame, while transform and opacity don't.",
         "staff": "The sharper version is that transform and opacity changes can run entirely on a thread separate from the one running your JavaScript, which is why they can keep going even while that thread is fully blocked."
       },
       {

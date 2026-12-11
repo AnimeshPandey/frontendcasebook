@@ -17,9 +17,9 @@ function badge(label, active, color) {
 
 function panelHtml(kind) {
   return {
-    idle: '<div style="padding:8px;background:var(--casebook-surface-2);border-radius:6px;font-size:12px;color:var(--casebook-ink-faint);">Idle — form not yet submitted.</div>',
+    idle: '<div style="padding:8px;background:var(--casebook-surface-2);border-radius:6px;font-size:12px;color:var(--casebook-ink-faint);">Idle. Form not yet submitted.</div>',
     submitting: '<div style="padding:8px;background:var(--casebook-surface-2);border-radius:6px;font-size:12px;">⏳ Submitting…</div>',
-    error: '<div style="padding:8px;background:#B2555D;color:#fff;border-radius:6px;font-size:12px;">✕ Server error — try again</div>',
+    error: '<div style="padding:8px;background:#B2555D;color:#fff;border-radius:6px;font-size:12px;">✕ Server error. Try again</div>',
     success: '<div style="padding:8px;background:#3F7A5C;color:#fff;border-radius:6px;font-size:12px;">✓ Submitted successfully</div>',
   }[kind];
 }
@@ -29,7 +29,7 @@ function setupBroken(vp) {
 
   vp.innerHTML = `
     <div style="padding:14px 16px;">
-      <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 8px;">✗ Independent boolean flags — nothing clears the others</p>
+      <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 8px;">✗ Independent boolean flags. Nothing clears the others</p>
       <div id="cbk-fsm-badges" style="margin-bottom:8px;"></div>
       <div id="cbk-fsm-panel" style="min-height:70px;margin-bottom:10px;display:flex;flex-direction:column;gap:6px;"></div>
       ${controlsHtml()}
@@ -79,7 +79,7 @@ function setupFixed(vp) {
 
   vp.innerHTML = `
     <div style="padding:14px 16px;">
-      <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 8px;">✓ Explicit finite states — exactly one active at a time</p>
+      <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 8px;">✓ Explicit finite states. Exactly one active at a time</p>
       <p id="cbk-fsm-state" style="font-size:12px;font-weight:600;color:var(--casebook-ink);margin:0 0 8px;">State: idle</p>
       <div id="cbk-fsm-panel" style="min-height:70px;margin-bottom:10px;"></div>
       ${controlsHtml()}

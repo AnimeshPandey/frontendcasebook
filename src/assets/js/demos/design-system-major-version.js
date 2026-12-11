@@ -20,10 +20,10 @@ const ON_OLD_PROP = new Set(['Checkout', 'Billing', 'Admin', 'Onboarding', 'Prof
 function tileHTML(app, state) {
   // state: 'old' (shim/pre-cutover, fine) | 'broken' | 'migrated' | 'native'
   const styles = {
-    old:      { bg: 'var(--casebook-surface-2)', border: 'var(--casebook-border)', icon: '🟡', label: 'shim active — size="small" accepted' },
+    old:      { bg: 'var(--casebook-surface-2)', border: 'var(--casebook-border)', icon: '🟡', label: 'shim active: size="small" accepted' },
     broken:   { bg: 'color-mix(in srgb, red 12%, var(--casebook-surface-2))', border: '#c0392b', icon: '💥', label: 'TypeError: unsupported size="small"' },
-    migrated: { bg: 'color-mix(in srgb, var(--casebook-accent) 12%, var(--casebook-surface-2))', border: 'var(--casebook-accent)', icon: '✅', label: 'migrated — size="sm" natively' },
-    native:   { bg: 'color-mix(in srgb, var(--casebook-accent) 12%, var(--casebook-surface-2))', border: 'var(--casebook-accent)', icon: '✅', label: 'already v3-ready — size="sm"' },
+    migrated: { bg: 'color-mix(in srgb, var(--casebook-accent) 12%, var(--casebook-surface-2))', border: 'var(--casebook-accent)', icon: '✅', label: 'migrated: size="sm" natively' },
+    native:   { bg: 'color-mix(in srgb, var(--casebook-accent) 12%, var(--casebook-surface-2))', border: 'var(--casebook-accent)', icon: '✅', label: 'already v3-ready: size="sm"' },
   }[state];
   return `
     <div style="background:${styles.bg};border:1px solid ${styles.border};border-radius:6px;padding:8px 10px;font-size:11.5px;">
@@ -85,7 +85,7 @@ function setupFixed(vp) {
             ${done ? 'All apps migrated' : 'Run codemod on next app'}
           </button>
           <span style="font-size:11.5px;color:var(--casebook-ink-faint);">
-            Migrated: ${migratedCount}/${total} apps — shim usage: ${total - migratedCount}
+            Migrated: ${migratedCount}/${total} apps. Shim usage: ${total - migratedCount}
           </span>
         </div>
         ${grid(states)}

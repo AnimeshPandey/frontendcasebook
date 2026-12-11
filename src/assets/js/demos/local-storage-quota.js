@@ -16,7 +16,7 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
 const KEY = 'cbk-lsq-demo-entries';
-const SIMULATED_QUOTA = 260; // characters — stands in for the real ~5-10MB per-origin cap
+const SIMULATED_QUOTA = 260; // characters: stands in for the real ~5-10MB per-origin cap
 const ENTRY_TEXT = 'Draft note: "remember to follow up on the Q3 numbers..."';
 
 function readEntries() {
@@ -52,7 +52,7 @@ function shell() {
       <div id="cbk-lsq-bar" style="height:100%;width:0%;background:var(--casebook-accent);transition:width .2s;"></div>
     </div>
     <div id="cbk-lsq-status" style="font-size:11.5px;color:var(--casebook-ink-faint);margin-bottom:10px;">0 entries · Draft saved ✓</div>
-    <div id="cbk-lsq-log" style="font-size:11.5px;font-family:var(--casebook-mono, monospace);color:var(--casebook-ink-faint);padding:8px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;min-height:90px;white-space:pre-line;">Click "Add draft entry" — this demo uses a small simulated quota (${SIMULATED_QUOTA} chars) so you can hit it in a few clicks.</div>
+    <div id="cbk-lsq-log" style="font-size:11.5px;font-family:var(--casebook-mono, monospace);color:var(--casebook-ink-faint);padding:8px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;min-height:90px;white-space:pre-line;">Click "Add draft entry". This demo uses a small simulated quota (${SIMULATED_QUOTA} chars) so you can hit it in a few clicks.</div>
   `;
 }
 
@@ -76,7 +76,7 @@ function setup(vp, mode) {
 
   function addBroken() {
     if (dead) {
-      push('(autosave already crashed — clicks no longer save anything, exactly like production)');
+      push('(autosave already crashed: clicks no longer save anything, exactly like production)');
       return;
     }
     const next = [...entries, ENTRY_TEXT + ' #' + (entries.length + 1)];
@@ -92,9 +92,9 @@ function setup(vp, mode) {
       // uncaught exception would have looked like.
       dead = true;
       renderBar();
-      status.textContent = entries.length + ' entries · (autosave silently stopped — no error shown to the user)';
+      status.textContent = entries.length + ' entries · (autosave silently stopped: no error shown to the user)';
       push('Uncaught ' + err.name + ': ' + err.message);
-      push('RESULT: ✗ the handler threw before it could update the "Draft saved" UI — every click after this does nothing, silently.');
+      push('RESULT: ✗ the handler threw before it could update the "Draft saved" UI. Every click after this does nothing, silently.');
     }
   }
 
@@ -116,11 +116,11 @@ function setup(vp, mode) {
         entries = retry;
         renderBar();
         status.textContent = entries.length + ' entries · Draft saved ✓ (evicted oldest entry to make room)';
-        push('[evict] dropped oldest entry ("' + evicted.slice(0, 24) + '…"), retried — ' + sizeOf(entries) + '/' + SIMULATED_QUOTA + ' chars');
-        push('RESULT: ✓ autosave kept working — the user never sees a failed save.');
+        push('[evict] dropped oldest entry ("' + evicted.slice(0, 24) + '…"), retried: ' + sizeOf(entries) + '/' + SIMULATED_QUOTA + ' chars');
+        push('RESULT: ✓ autosave kept working. The user never sees a failed save.');
       } catch (err2) {
         status.textContent = entries.length + ' entries · Draft saved ✓ (storage full even after eviction)';
-        push('Still over quota after evicting one entry — falling back to in-memory for this write.');
+        push('Still over quota after evicting one entry: falling back to in-memory for this write.');
       }
     }
   }
@@ -135,7 +135,7 @@ function setup(vp, mode) {
     localStorage.removeItem(KEY);
     renderBar();
     status.textContent = '0 entries · Draft saved ✓';
-    log.textContent = 'Click "Add draft entry" — this demo uses a small simulated quota (' + SIMULATED_QUOTA + ' chars) so you can hit it in a few clicks.';
+    log.textContent = 'Click "Add draft entry": this demo uses a small simulated quota (' + SIMULATED_QUOTA + ' chars) so you can hit it in a few clicks.';
   });
 
   renderBar();

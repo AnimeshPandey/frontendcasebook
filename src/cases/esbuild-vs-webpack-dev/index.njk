@@ -1,8 +1,8 @@
 ---
 layout: layouts/case-layout.njk
-permalink: false # DO NOT change by hand — flip only via confirm-publish.py at real publish time
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
 title: "esbuild vs webpack for Dev Speed"
-description: "esbuild's dramatically faster dev rebuilds aren't just \"esbuild is faster\" — a native-compiled, few-pass, parallel architecture beats webpack's JS-based loader chain, with real tradeoffs in plugin maturity that are worth knowing before switching."
+description: "esbuild's dramatically faster dev rebuilds aren't just \"esbuild is faster\": a native-compiled, few-pass, parallel architecture beats webpack's JS-based loader chain, with real tradeoffs in plugin maturity that are worth knowing before switching."
 slug: esbuild-vs-webpack-dev
 track: build-tooling
 readMin: 10
@@ -24,7 +24,7 @@ ogImage: https://frontendcasebook.com/brand/cases/esbuild-vs-webpack-dev-og.png
   </div>
   <div class="tone-mid">
     <p>
-      The speed difference isn't a tuning problem in webpack's config, it's architectural. Webpack's pipeline runs each module through a loader chain, babel-loader, ts-loader, css-loader, whatever a project's stack needs, where each loader is a separate JS function invoked per module, on top of webpack's own JS-based module-graph resolution and plugin hook system, all executing in a single Node.js process, in a JIT-compiled language that has to warm up before it runs fast.
+      The speed difference is architectural rather than a webpack tuning problem. Webpack's pipeline runs each module through a loader chain, babel-loader, ts-loader, css-loader, whatever a project's stack needs, where each loader is a separate JS function invoked per module, on top of webpack's own JS-based module-graph resolution and plugin hook system, all executing in a single Node.js process, in a JIT-compiled language that has to warm up before it runs fast.
     </p>
   </div>
   <div class="tone-staff">
@@ -91,7 +91,7 @@ ogImage: https://frontendcasebook.com/brand/cases/esbuild-vs-webpack-dev-og.png
     <p>webpack mode processes modules one loader stage at a time in a single JS thread. esbuild mode fans the same modules out across simulated CPU cores and does its parse, transform, and print work in far fewer passes.</p>
   </div>
   <div class="tone-staff">
-    <p>Watch which stage each pipeline spends its time in — webpack's time is dominated by the loader-chain stage; esbuild's isn't dominated by any single stage, because there's no comparably expensive one to bottleneck on.</p>
+    <p>Watch which stage each pipeline spends its time in: webpack's time is dominated by the loader-chain stage; esbuild's isn't dominated by any single stage, because there's no comparably expensive one to bottleneck on.</p>
   </div>
 
   <section class="case-demo"
@@ -129,7 +129,7 @@ ogImage: https://frontendcasebook.com/brand/cases/esbuild-vs-webpack-dev-og.png
 
 {# ── Chapter: FE Depth ── #}
 <section class="case-chapter" data-chapter="fe-depth">
-  <h2>Speed isn't free — esbuild's plugin API is real but narrower</h2>
+  <h2>Speed isn't free: esbuild's plugin API is real but narrower</h2>
   <div class="tone-junior">
     <p>
       esbuild plugins only get two real extension points, <code>onResolve</code> and <code>onLoad</code>, hooking how a module is found and what content or loader is used for it. They can't reach into esbuild's own internal transform the way a webpack loader or Babel plugin can rewrite arbitrary JS, which rules out some tooling, certain codegen-heavy, macro-style plugins among them, that has no direct esbuild equivalent yet.
@@ -160,7 +160,7 @@ ogImage: https://frontendcasebook.com/brand/cases/esbuild-vs-webpack-dev-og.png
     <ul>
       <li>
         <div class="tone-junior">esbuild's dev rebuilds are dramatically faster than a typical webpack config because it's a different kind of program, native-compiled, minimal AST passes, real multi-core parallelism, not because webpack is misconfigured.</div>
-        <div class="tone-mid">The speed gap comes from architecture: no per-module loader chain, few passes over the AST, native code instead of JIT-warming JS — which is why tools like Vite use esbuild specifically for the dev-time transform step rather than trying to make webpack itself faster.</div>
+        <div class="tone-mid">The speed gap comes from architecture: no per-module loader chain, few passes over the AST, native code instead of JIT-warming JS, which is why tools like Vite use esbuild specifically for the dev-time transform step rather than trying to make webpack itself faster.</div>
         <div class="tone-staff">esbuild's plugin API is real but narrower than webpack's mature loader and plugin ecosystem, so most teams keep webpack or Rollup for production and use esbuild only where its speed matters most: the inner dev loop.</div>
       </li>
     </ul>

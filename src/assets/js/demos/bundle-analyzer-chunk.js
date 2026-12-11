@@ -16,7 +16,7 @@ function renderBroken(vp) {
   vp.innerHTML = `
     <div style="padding:14px 16px;">
       <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">
-        ✗ Raw gzipped size — no breakdown of what's inside
+        ✗ Raw gzipped size: no breakdown of what's inside
       </p>
       <div style="font-size:26px;font-weight:700;color:var(--casebook-ink);margin-bottom:4px;">
         main.js: ${TOTAL} KB <span style="font-size:13px;font-weight:400;color:var(--casebook-ink-faint);">gzipped</span>
@@ -39,10 +39,10 @@ function renderFixed(vp) {
   vp.innerHTML = `
     <div style="padding:14px 16px;">
       <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">
-        ✓ Treemap — box area = gzipped size. Click a box.
+        ✓ Treemap: box area = gzipped size. Click a box.
       </p>
       <div id="cbk-treemap" style="display:flex;gap:2px;margin-bottom:10px;border-radius:6px;overflow:hidden;">${rows}</div>
-      <p id="cbk-treemap-readout" style="font-size:12px;color:var(--casebook-ink-muted);min-height:34px;margin:0;">main.js total: ${TOTAL} KB gzipped — click the largest box.</p>
+      <p id="cbk-treemap-readout" style="font-size:12px;color:var(--casebook-ink-muted);min-height:34px;margin:0;">main.js total: ${TOTAL} KB gzipped. Click the largest box.</p>
     </div>`;
 
   const readout = vp.querySelector('#cbk-treemap-readout');
@@ -50,7 +50,7 @@ function renderFixed(vp) {
     btn.addEventListener('click', () => {
       const mod = MODULES.find((m) => m.name === btn.dataset.mod);
       const pct = Math.round((mod.kb / TOTAL) * 100);
-      readout.innerHTML = `<strong>${mod.name}</strong> — ${mod.kb} KB, ${pct}% of the bundle.${mod.kb === 178 ? ' This is the regression — the library bundled 200+ locales the app never uses.' : ''}`;
+      readout.innerHTML = `<strong>${mod.name}</strong>: ${mod.kb} KB, ${pct}% of the bundle.${mod.kb === 178 ? ' This is the regression: the library bundled 200+ locales the app never uses.' : ''}`;
     });
   });
 }

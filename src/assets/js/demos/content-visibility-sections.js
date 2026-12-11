@@ -6,7 +6,7 @@ const SECTION_TITLES = [
 ];
 
 const FILLER =
-  'Representative filler standing in for real documentation prose — the point of this demo ' +
+  'Representative filler standing in for real documentation prose: the point of this demo ' +
   'is the layout behavior around each section, not the copy itself.';
 
 const JUMP_TOLERANCE_PX = 20;
@@ -25,14 +25,14 @@ function setup(vp, useContain) {
     <div style="padding:14px 16px;">
       <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">
         ${useContain
-          ? '✓ content-visibility: auto + contain-intrinsic-size — reserved space, no jump'
-          : '✗ content-visibility: auto alone — off-screen sections collapse to near-zero height'}
+          ? '✓ content-visibility: auto + contain-intrinsic-size. Reserved space, no jump'
+          : '✗ content-visibility: auto alone, off-screen sections collapse to near-zero height'}
       </p>
       <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap;">
         <button id="cbk-cv-scroll" style="padding:6px 12px;background:var(--casebook-accent);color:var(--casebook-bg);border:none;border-radius:6px;font-size:11px;cursor:pointer;min-height:32px;">▶ Auto-scroll</button>
         <span id="cbk-cv-jumps" style="font-size:11px;color:var(--casebook-ink-faint);">Layout jumps detected: 0</span>
       </div>
-      <div id="cbk-cv-scroller" style="height:200px;overflow-y:auto;border:1px solid var(--casebook-border);border-radius:6px;background:var(--casebook-surface-2);" tabindex="0" aria-label="Scrollable 8-section mini page — content-visibility: auto applied to each section">${buildSections()}</div>
+      <div id="cbk-cv-scroller" style="height:200px;overflow-y:auto;border:1px solid var(--casebook-border);border-radius:6px;background:var(--casebook-surface-2);" tabindex="0" aria-label="Scrollable 8-section mini page, content-visibility: auto applied to each section">${buildSections()}</div>
     </div>`;
 
   const scroller = vp.querySelector('#cbk-cv-scroller');

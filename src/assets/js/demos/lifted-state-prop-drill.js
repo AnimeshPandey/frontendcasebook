@@ -67,7 +67,7 @@ function cardHtml(name, sig, touched) {
   const border = touched ? 'var(--casebook-accent)' : 'var(--casebook-border)';
   const badge = touched
     ? '<span style="font-size:11px;font-weight:700;color:var(--casebook-accent);">✏️ edited</span>'
-    : '<span style="font-size:11px;color:var(--casebook-ink-faint);">— unchanged —</span>';
+    : '<span style="font-size:11px;color:var(--casebook-ink-faint);">, unchanged, </span>';
   return `
     <div style="border:1px solid ${border};border-radius:8px;padding:8px 10px;background:var(--casebook-bg);transition:border-color .2s;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
@@ -97,7 +97,7 @@ function setup(vp, mode) {
       summaryEl.textContent = `${touchedCount} of ${CHAIN.length} files touched to ship this feature`;
       log.textContent = mode === 'broken'
         ? 'RESULT: the notification-count prop had to be threaded through every layout component just to reach UserBadge.'
-        : 'RESULT: Layout, Sidebar, and NavPanel never learned notificationCount exists — only the owner and the consumer changed.';
+        : 'RESULT: Layout, Sidebar, and NavPanel never learned notificationCount exists. Only the owner and the consumer changed.';
     } else {
       summaryEl.textContent = '';
       log.textContent = 'Click "Ship" to land the feature and see which components change.';

@@ -1,8 +1,8 @@
 ---
 layout: layouts/case-layout.njk
-permalink: false # DO NOT change by hand — flip only via confirm-publish.py at real publish time
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
 title: "Build-Time Env vs Runtime Config"
-description: "Env vars read at build time get inlined into the bundle as literal strings, so the same built artifact can't be promoted from staging to production without a rebuild — a config.json fetched at boot fixes that."
+description: "Env vars read at build time get inlined into the bundle as literal strings, so the same built artifact can't be promoted from staging to production without a rebuild: a config.json fetched at boot fixes that."
 slug: env-vars-build-time
 track: build-tooling
 readMin: 10
@@ -64,7 +64,7 @@ ogImage: https://frontendcasebook.com/brand/cases/env-vars-build-time-og.png
   </div>
   <div class="tone-mid">
     <p>
-      The team's mental model was "build once, promote the artifact", a standard and genuinely good practice for backend services with runtime env vars, but their frontend build baked the URL in as a literal string during the build step, so there wasn't actually one artifact being promoted, there were two different builds that happened to share a git commit. The fix wasn't a process change, sign off after building against prod-shaped config too, it was removing the env-var dependency from the build entirely.
+      The team's mental model was "build once, promote the artifact", a standard and genuinely good practice for backend services with runtime env vars, but their frontend build baked the URL in as a literal string during the build step, so there wasn't actually one artifact being promoted, there were two different builds that happened to share a git commit. The fix was removing the env-var dependency from the build entirely, rather than a process change such as signing off after building against prod-shaped config too.
     </p>
   </div>
   <div class="tone-staff">
@@ -88,10 +88,10 @@ ogImage: https://frontendcasebook.com/brand/cases/env-vars-build-time-og.png
     <p>Switch "Deployed to" between Staging and Production in each mode, and watch what happens to the API URL the bundle actually talks to. The Build ID never changes, it's the same bundle both times.</p>
   </div>
   <div class="tone-mid">
-    <p>Broken mode's API URL is a build-time constant baked into the bundle — switching environments only changes a label, not the actual value the code holds. Fixed mode fetches config.json for whichever environment is selected and updates the real value the app is using.</p>
+    <p>Broken mode's API URL is a build-time constant baked into the bundle: switching environments only changes a label, not the actual value the code holds. Fixed mode fetches config.json for whichever environment is selected and updates the real value the app is using.</p>
   </div>
   <div class="tone-staff">
-    <p>Watch the Build ID stay identical across every switch in both modes — the point isn't that the code differs, it's that in broken mode the same code produces the wrong backend for one of the two environments, and in fixed mode it doesn't.</p>
+    <p>Watch the Build ID stay identical across every switch in both modes: the code never differs: in broken mode the same code produces the wrong backend for one of the two environments, and in fixed mode it doesn't.</p>
   </div>
 
   <section class="case-demo"
@@ -159,7 +159,7 @@ ogImage: https://frontendcasebook.com/brand/cases/env-vars-build-time-og.png
     <h3>Key takeaways</h3>
     <ul>
       <li>
-        <div class="tone-junior">Env vars read at build time, Vite's import.meta.env, webpack's DefinePlugin, get inlined into the bundle permanently — the same build can't be promoted across staging and production without a rebuild.</div>
+        <div class="tone-junior">Env vars read at build time, Vite's import.meta.env, webpack's DefinePlugin, get inlined into the bundle permanently: the same build can't be promoted across staging and production without a rebuild.</div>
         <div class="tone-mid">A small config.json, or window-injected config, fetched at app boot lets one built artifact run correctly in any environment, because the environment-specific values live outside the bundle instead of inside it.</div>
         <div class="tone-staff">Runtime config has real costs: code that assumed synchronous access to env vars needs refactoring, and config.json needs to be fetched fresh every boot, never cached the way the rest of the build is.</div>
       </li>

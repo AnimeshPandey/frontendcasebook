@@ -14,7 +14,7 @@ function tree(html) {
 
 function setupBroken(vp) {
   vp.innerHTML = `
-    <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 8px;">✗ Grouped by technical layer — saved-searches' 4 files are split across 4 folders, interleaved with 2 other features</p>
+    <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 8px;">✗ Grouped by technical layer, saved-searches' 4 files are split across 4 folders, interleaved with 2 other features</p>
     ${tree(
 `src/
 ├── components/
@@ -40,7 +40,7 @@ function setupBroken(vp) {
 
 function setupFixed(vp) {
   vp.innerHTML = `
-    <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 8px;">✓ Grouped by feature — saved-searches' 4 files live together, deletable as one folder</p>
+    <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 8px;">✓ Grouped by feature, saved-searches' 4 files live together, deletable as one folder</p>
     ${tree(
 `src/
 ├── features/

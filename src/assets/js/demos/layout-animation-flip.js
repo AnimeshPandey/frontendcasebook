@@ -15,7 +15,7 @@ function shuffle(arr) {
 function renderList(vp, order, useFlip) {
   vp.innerHTML = `
     <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">
-      ${useFlip ? '✓ FLIP — animates only transform' : '✗ Direct top animation — forces layout every frame'}
+      ${useFlip ? '✓ FLIP, animates only transform' : '✗ Direct top animation, forces layout every frame'}
     </p>
     <button id="cbk-flip-shuffle" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-bg);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:12px;">Shuffle</button>
     <div id="cbk-flip-list" style="position:relative;height:${ITEM_COUNT * 34}px;"></div>

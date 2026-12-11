@@ -1,8 +1,8 @@
 ---
 layout: layouts/case-layout.njk
-permalink: false # DO NOT change by hand — flip only via confirm-publish.py at real publish time
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
 title: "Container Queries for Real Components"
-description: "A card component that looks right in a wide 3-column grid can overflow or cram its text the moment it ships into a narrower sidebar — at the exact same browser viewport width — because a media query has no idea how wide its own container actually is."
+description: "A card component that looks right in a wide 3-column grid can overflow or cram its text the moment it ships into a narrower sidebar, at the exact same browser viewport width, because a media query has no idea how wide its own container actually is."
 slug: container-queries-component
 track: css-layout
 readMin: 10
@@ -29,7 +29,7 @@ ogImage: https://frontendcasebook.com/brand/cases/container-queries-component-og
   </div>
   <div class="tone-staff">
     <p>
-      The root problem isn't the specific breakpoint value, it's that a media query's evaluation context is global to the document, there is exactly one viewport, so there is exactly one true/false answer per query, applied uniformly to every element that references it. A genuinely reusable component's ideal layout is a function of its own box's width, a per-instance, per-render-context value the viewport has no way to expose. Fixing this by adding more breakpoints, or JS-measuring the container and toggling a class, is treating a structural limitation as a tuning problem.
+      The root problem is that a media query's evaluation context is global to the document. There is exactly one viewport, so there is exactly one true/false answer per query, applied uniformly to every element that references it. A genuinely reusable component's ideal layout is a function of its own box's width, a per-instance, per-render-context value the viewport has no way to expose. Fixing this by adding more breakpoints, or JS-measuring the container and toggling a class, is treating a structural limitation as a tuning problem.
     </p>
   </div>
 </section>
@@ -83,15 +83,15 @@ ogImage: https://frontendcasebook.com/brand/cases/container-queries-component-og
 </section>
 
 <section class="case-chapter" data-chapter="demo">
-  <h2>Drag the slider — only one of these actually looks at the box it's in</h2>
+  <h2>Drag the slider: only one of these actually looks at the box it's in</h2>
   <div class="tone-junior">
-    <p>Drag the "container width" slider from wide to narrow in each mode. In fixed mode, the card visibly restacks as the box narrows. In broken mode, watch closely — nothing changes, even as the card starts to overflow its own box.</p>
+    <p>Drag the "container width" slider from wide to narrow in each mode. In fixed mode, the card visibly restacks as the box narrows. In broken mode, watch closely: nothing changes, even as the card starts to overflow its own box.</p>
   </div>
   <div class="tone-mid">
     <p>The broken card's CSS uses <code>@media (min-width: 300px)</code>, which checks this page's actual browser viewport, untouched by the slider, so it stays in row layout at every slider position. The fixed card uses <code>@container (min-width: 300px)</code> against the slider-controlled box itself.</p>
   </div>
   <div class="tone-staff">
-    <p>Both rules are real, live CSS evaluated by your browser, not a JS-simulated switch — this is the actual <code>@media</code>-vs-<code>@container</code> evaluation-context difference, visible in real time as the containing box's computed width crosses the 300px threshold.</p>
+    <p>Both rules are real, live CSS evaluated by your browser, not a JS-simulated switch: this is the actual <code>@media</code>-vs-<code>@container</code> evaluation-context difference, visible in real time as the containing box's computed width crosses the 300px threshold.</p>
   </div>
 
   <section class="case-demo"
@@ -160,8 +160,8 @@ ogImage: https://frontendcasebook.com/brand/cases/container-queries-component-og
     <ul>
       <li>
         <div class="tone-junior">A media query only ever answers "how wide is the browser window," so two differently-sized placements of the same component can get the same layout by mistake. container-type: inline-size + @container answers "how wide is this specific box," so each placement gets the right one.</div>
-        <div class="tone-mid">Put container-type: inline-size on the wrapping element (the grid cell, the sidebar slot), then swap the component's own @media rules for @container rules — same syntax shape, but now scoped to that ancestor's actual rendered width instead of the viewport.</div>
-        <div class="tone-staff">Containment has real constraints (the container can't size itself off its own contents in the queried axis), and @container units (cqw/cqi/etc.) are often a better fit than a hard breakpoint for deeply reusable components — reach for those before reaching for more media-query overrides per surface.</div>
+        <div class="tone-mid">Put container-type: inline-size on the wrapping element (the grid cell, the sidebar slot), then swap the component's own @media rules for @container rules. Same syntax shape, but now scoped to that ancestor's actual rendered width instead of the viewport.</div>
+        <div class="tone-staff">Containment has real constraints (the container can't size itself off its own contents in the queried axis), and @container units (cqw/cqi/etc.) are often a better fit than a hard breakpoint for deeply reusable components: reach for those before reaching for more media-query overrides per surface.</div>
       </li>
     </ul>
   </div>

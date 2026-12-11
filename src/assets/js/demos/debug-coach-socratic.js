@@ -12,19 +12,19 @@
  */
 
 const BROKEN_SCRIPT = [
-  { from: 'user', text: "TypeError: Cannot read properties of undefined (reading 'map') — here's my component, just fix it." },
+  { from: 'user', text: "TypeError: Cannot read properties of undefined (reading 'map'). Here's my component, just fix it." },
   { from: 'assistant', text: "Add a fallback: change items.map(...) to items?.map(...), or default the prop to []. Here's the diff. Done." },
 ];
 
 const FIXED_SCRIPT = [
-  { from: 'user', text: "TypeError: Cannot read properties of undefined (reading 'map') — here's my component." },
-  { from: 'assistant', text: 'Before I point at a fix — what did you expect "items" to be at that line, and what did you actually get?' },
+  { from: 'user', text: "TypeError: Cannot read properties of undefined (reading 'map'). Here's my component." },
+  { from: 'assistant', text: 'Before I point at a fix. What did you expect "items" to be at that line, and what did you actually get?' },
   { from: 'user', text: 'I expected an array. It was undefined.' },
-  { from: 'assistant', text: 'Where does "items" come from — a prop, an API response, local state?' },
+  { from: 'assistant', text: 'Where does "items" come from. A prop, an API response, local state?' },
   { from: 'user', text: 'A prop, passed down from the parent.' },
   { from: 'assistant', text: 'Does the parent render this component before that data has finished loading?' },
   { from: 'user', text: '...yes. Before the fetch resolves.' },
-  { from: 'assistant', text: "That's the bug — you're rendering while items is still undefined. So: how would you guard for that state?" },
+  { from: 'assistant', text: "That's the bug. You're rendering while items is still undefined. So: how would you guard for that state?" },
 ];
 
 function setup(vp, script, mode) {

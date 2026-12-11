@@ -46,7 +46,7 @@ function setup(vp, backoff) {
 
   vp.querySelector('#cbk-ws-disconnect').addEventListener('click', () => {
     if (!startedAt) startedAt = Date.now();
-    push('— disconnected —');
+    push('(disconnected)');
     scheduleReconnect();
   });
 

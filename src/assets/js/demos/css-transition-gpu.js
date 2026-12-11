@@ -54,8 +54,8 @@ function markup(kind) {
     <div style="padding:6px 4px;">
       <p style="font-size:11.5px;color:var(--casebook-ink-faint);margin:0 0 8px;">
         ${isTransform
-          ? '✓ Animating transform — compositor-only, no layout or paint per frame'
-          : '✗ Animating left — triggers layout + paint every frame'}
+          ? '✓ Animating transform: compositor-only, no layout or paint per frame'
+          : '✗ Animating left. Triggers layout + paint every frame'}
       </p>
       <div class="cbk-ctg-track">
         <div class="cbk-ctg-box cbk-ctg-box--${isTransform ? 'transform' : 'left'}" aria-hidden="true"></div>
@@ -79,8 +79,8 @@ function wire(vp, kind) {
     btn.disabled = true;
     if (status) {
       status.textContent = kind === 'transform'
-        ? 'Main thread blocked — watch the box: it keeps sliding (compositor thread).'
-        : 'Main thread blocked — watch the box: it freezes in place until this ends.';
+        ? 'Main thread blocked. Watch the box: it keeps sliding (compositor thread).'
+        : 'Main thread blocked. Watch the box: it freezes in place until this ends.';
     }
     // Real synchronous busy-wait — genuinely occupies the main thread for ~1.2s.
     const end = Date.now() + (PRM ? 50 : 1200);

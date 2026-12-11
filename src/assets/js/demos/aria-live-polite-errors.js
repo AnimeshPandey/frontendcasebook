@@ -29,11 +29,11 @@ function renderBroken(vp) {
 
   function render() {
     vp.innerHTML = `
-      <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✗ Error text has no aria-live or role — visible, but never announced.</p>
+      <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✗ Error text has no aria-live or role. Visible, but never announced.</p>
       ${formMarkup({ errorId: 'alp-broken-error', liveAttrs: '' })}
       <div style="margin-top:14px;padding:10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;">
         <p style="font-size:11px;color:var(--casebook-ink-muted);margin:0 0 6px;font-weight:600;">🔈 What a screen reader hears</p>
-        <p style="font-size:12px;color:var(--casebook-ink-faint);margin:0;">${log.length ? log.join('<br>') : '(nothing — submit with a bad email to try it)'}</p>
+        <p style="font-size:12px;color:var(--casebook-ink-faint);margin:0;">${log.length ? log.join('<br>') : '(nothing. Submit with a bad email to try it)'}</p>
       </div>
     `;
     const input = vp.querySelector('#alp-email');
@@ -43,7 +43,7 @@ function renderBroken(vp) {
         error.textContent = 'Please enter a valid email address.';
         // No aria-live/role on this element — the update is real, but
         // nothing tells assistive tech to notice or announce it.
-        log.push('🔇 (nothing announced — error has no live-region attribute)');
+        log.push('🔇 (nothing announced: error has no live-region attribute)');
       } else {
         error.textContent = '';
         log.push('✓ Submitted successfully.');
@@ -60,7 +60,7 @@ function renderFixed(vp) {
 
   function render() {
     vp.innerHTML = `
-      <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✓ Error container is aria-live="polite" from first render — announced automatically.</p>
+      <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✓ Error container is aria-live="polite" from first render, announced automatically.</p>
       ${formMarkup({ errorId: 'alp-fixed-error', liveAttrs: 'aria-live="polite"' })}
       <div style="margin-top:14px;padding:10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;">
         <p style="font-size:11px;color:var(--casebook-ink-muted);margin:0 0 6px;font-weight:600;">🔈 What a screen reader hears</p>

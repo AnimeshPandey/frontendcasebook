@@ -12,7 +12,7 @@ import { wireToggleDemo } from './_demo-utils.js';
 const SUITE_HEADER = `
   <div style="border:1px solid var(--casebook-border);border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:12px;background:var(--casebook-surface-2);">
     <strong>Test suite:</strong> 4/4 passing &nbsp;·&nbsp; <strong>Line coverage:</strong> 100% &nbsp;·&nbsp; <strong>Branch coverage:</strong> 100%
-    <div style="color:var(--casebook-ink-faint);margin-top:4px;">(identical in both modes below — that's the whole point)</div>
+    <div style="color:var(--casebook-ink-faint);margin-top:4px;">(identical in both modes below. That's the whole point)</div>
   </div>
 `;
 
@@ -33,9 +33,9 @@ function setupBroken(vp) {
     push('[client] POST /charge  orderId=order-42  amount=$129.00');
     push('[server] charge created: ch_001, orderId=order-42');
     push('[network] ...response lost in transit (timeout)...');
-    push('[client] no response within 3s — retrying');
+    push('[client] no response within 3s: retrying');
     push('[client] POST /charge  orderId=order-42  amount=$129.00  (retry, no idempotency key)');
-    push('[server] charge created: ch_002, orderId=order-42 — indistinguishable from a new charge');
+    push('[server] charge created: ch_002, orderId=order-42, indistinguishable from a new charge');
     push('RESULT: ✗ customer charged twice ($258.00 total)');
     push('Test suite for this exact code: still 4/4 passing, still 100% coverage.');
   });
@@ -62,9 +62,9 @@ function setupFixed(vp) {
     push('[client] POST /charge  orderId=order-42  amount=$129.00  Idempotency-Key: idem-a1b2c3');
     push('[server] charge created: ch_001, orderId=order-42');
     push('[network] ...response lost in transit (timeout)...');
-    push('[client] no response within 3s — retrying');
+    push('[client] no response within 3s: retrying');
     push('[client] POST /charge  orderId=order-42  amount=$129.00  Idempotency-Key: idem-a1b2c3  (retry, same key)');
-    push('[server] Idempotency-Key idem-a1b2c3 already used — returning original result ch_001, no new charge');
+    push('[server] Idempotency-Key idem-a1b2c3 already used: returning original result ch_001, no new charge');
     push('RESULT: ✓ customer charged once ($129.00 total)');
     push('Test suite for this exact code: also 4/4 passing, also 100% coverage.');
   });

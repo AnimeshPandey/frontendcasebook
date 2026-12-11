@@ -39,7 +39,7 @@ function bars(data, title) {
 
 function renderBroken(vp) {
   vp.innerHTML = `
-    <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 12px;">✗ Hand-rolled loop — orchestration debugging eats most of the week.</p>
+    <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 12px;">✗ Hand-rolled loop, orchestration debugging eats most of the week.</p>
     ${bars(HAND_ROLLED, "This team's last week")}
     <p style="font-size:12px;color:var(--casebook-ink-muted);margin-top:10px;">Only 15% of the week went into the agent's actual triage logic. The rest went into infrastructure this team never intended to become experts in.</p>
   `;
@@ -47,9 +47,9 @@ function renderBroken(vp) {
 
 function renderFixed(vp) {
   vp.innerHTML = `
-    <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 12px;">✓ Hosted platform — orchestration is the platform's job now.</p>
+    <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 12px;">✓ Hosted platform, orchestration is the platform's job now.</p>
     ${bars(HOSTED, "Same team's week, after graduating")}
-    <p style="font-size:12px;color:var(--casebook-ink-muted);margin-top:10px;">70% of the week went into the agent's actual decisions and tools — persistence, retries, observability, and scaling stopped being this team's weekly problem.</p>
+    <p style="font-size:12px;color:var(--casebook-ink-muted);margin-top:10px;">70% of the week went into the agent's actual decisions and tools, persistence, retries, observability, and scaling stopped being this team's weekly problem.</p>
   `;
 }
 

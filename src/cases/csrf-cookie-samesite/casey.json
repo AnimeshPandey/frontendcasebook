@@ -3,27 +3,27 @@
   "hints": [
     {
       "chapter": "hook",
-      "junior": "SameSite=Lax blocks cross-site POSTs — it does not block a cross-site GET, and GET links show up in admin panels more than you'd expect.",
-      "mid": "\"We set SameSite, CSRF is handled\" treats a scoped browser rule as a blanket fix — any endpoint outside that scope, most often a GET route, isn't protected at all.",
-      "staff": "SameSite's 'same site' is the registrable domain, not the origin — an attacker-influenced subdomain of your own domain is still 'same-site' to the cookie."
+      "junior": "SameSite=Lax blocks cross-site POSTs: it does not block a cross-site GET, and GET links show up in admin panels more than you'd expect.",
+      "mid": "\"We set SameSite, CSRF is handled\" treats a scoped browser rule as a blanket fix: any endpoint outside that scope, most often a GET route, isn't protected at all.",
+      "staff": "SameSite's 'same site' is the registrable domain, not the origin: an attacker-influenced subdomain of your own domain is still 'same-site' to the cookie."
     },
     {
       "chapter": "demo",
       "junior": "Click 'Simulate cross-site attack' in each mode and watch whether the simulated attacker page manages to trigger the state change.",
       "mid": "The vulnerable version fires over a plain GET link and the cookie rides along; the hardened version blocks both the GET-based mutation and the cross-site POST attempt.",
-      "staff": "The hardened log shows two independent rejections — the SameSite cookie policy blocks the cross-site POST on its own, and the missing CSRF token would've blocked it too, that overlap is the defense-in-depth point."
+      "staff": "The hardened log shows two independent rejections: the SameSite cookie policy blocks the cross-site POST on its own, and the missing CSRF token would've blocked it too, that overlap is the defense-in-depth point."
     },
     {
       "chapter": "concept",
       "junior": "Strict never sends the cookie cross-site at all, even for a clicked link. Lax sends it for a top-level GET navigation but blocks it on cross-site POSTs, image loads, and fetch calls.",
-      "mid": "A hidden auto-submitting cross-site POST form or an img tag pointed at your endpoint doesn't get the Lax cookie attached — that's exactly the shape Lax was built to block. A clicked link or JS-driven top-level redirect does.",
-      "staff": "SameSite closes the gap only for requests shaped the way it was designed to gate — it does nothing to fix an app that exposes state changes over GET, that's a separate, older mistake SameSite can't retroactively patch."
+      "mid": "A hidden auto-submitting cross-site POST form or an img tag pointed at your endpoint doesn't get the Lax cookie attached: that's exactly the shape Lax was built to block. A clicked link or JS-driven top-level redirect does.",
+      "staff": "SameSite closes the gap only for requests shaped the way it was designed to gate: it does nothing to fix an app that exposes state changes over GET, that's a separate, older mistake SameSite can't retroactively patch."
     },
     {
       "chapter": "fe-depth",
-      "junior": "Never implement a delete/revoke/transfer action behind a plain GET link — that rule predates SameSite and is exactly why the Lax carve-out for top-level GET still matters.",
+      "junior": "Never implement a delete/revoke/transfer action behind a plain GET link: that rule predates SameSite and is exactly why the Lax carve-out for top-level GET still matters.",
       "mid": "uploads.victim.com and app.victim.com are the same registrable domain, so a cookie scoped there treats both as same-site even if one is a lower-trust subdomain an attacker can influence.",
-      "staff": "SameSite is enforced client-side only — non-browser HTTP clients and some WebViews don't implement it correctly, and the server has no way to verify a client honored it. Server-side token validation is the only half the server can actually check."
+      "staff": "SameSite is enforced client-side only: non-browser HTTP clients and some WebViews don't implement it correctly, and the server has no way to verify a client honored it. Server-side token validation is the only half the server can actually check."
     }
   ],
   "anecdotes": [],
@@ -32,27 +32,27 @@
     "sections": [
       {
         "chapter": "hook",
-        "junior": "Today's case is about SameSite cookies and CSRF — specifically the gap that survives even after you've set SameSite equals Lax correctly, because Lax was never designed to block a plain cross-site GET request.",
-        "mid": "\"We set SameSite, CSRF is handled\" treats the attribute as a blanket fix rather than a scoped rule about when a cookie is attached — any state-changing endpoint that doesn't match those scoped rules sits entirely outside what SameSite protects.",
-        "staff": "SameSite's notion of same site is the registrable domain, not the exact origin — if any subdomain is attacker-influenced, SameSite provides no protection against it at all."
+        "junior": "Today's case is about SameSite cookies and CSRF: specifically the gap that survives even after you've set SameSite equals Lax correctly, because Lax was never designed to block a plain cross-site GET request.",
+        "mid": "\"We set SameSite, CSRF is handled\" treats the attribute as a blanket fix rather than a scoped rule about when a cookie is attached: any state-changing endpoint that doesn't match those scoped rules sits entirely outside what SameSite protects.",
+        "staff": "SameSite's notion of same site is the registrable domain, not the exact origin: if any subdomain is attacker-influenced, SameSite provides no protection against it at all."
       },
       {
         "chapter": "concept",
         "junior": "Strict blocks the cookie on every cross-site request, even a clicked link. Lax blocks cross-site posts and subresource loads, but still allows the cookie through on a top-level GET navigation, which is exactly the gap that matters here.",
-        "mid": "An attacker page linking to a GET endpoint counts as a top-level navigation with a safe method, so the Lax-scoped cookie rides along — the same attack via a hidden POST form does not get the cookie attached.",
-        "staff": "SameSite only closes the gap for requests it was designed to gate — it does nothing to fix an application that exposes state changes over GET in the first place, a separate, older mistake it can't retroactively patch."
+        "mid": "An attacker page linking to a GET endpoint counts as a top-level navigation with a safe method, so the Lax-scoped cookie rides along: the same attack via a hidden POST form does not get the cookie attached.",
+        "staff": "SameSite only closes the gap for requests it was designed to gate: it does nothing to fix an application that exposes state changes over GET in the first place, a separate, older mistake it can't retroactively patch."
       },
       {
         "chapter": "demo",
         "junior": "Try simulating a cross-site attack against each version of the endpoint and watch whether the action actually fires.",
         "mid": "The vulnerable version fires over a plain GET link and the action fires. The hardened version blocks the GET from mutating anything and rejects the cross-site POST attempt too, for two independent reasons.",
-        "staff": "The hardened log shows two separate rejections — the SameSite policy blocks the cross-site POST on its own, and the missing CSRF token would have blocked it even if the cookie had somehow been sent."
+        "staff": "The hardened log shows two separate rejections: the SameSite policy blocks the cross-site POST on its own, and the missing CSRF token would have blocked it even if the cookie had somehow been sent."
       },
       {
         "chapter": "takeaway",
         "junior": "Never put a state-changing action behind a GET request. SameSite is scoped protection, not a blanket fix, and a real CSRF token is still the check the server can actually verify.",
-        "mid": "Never implement a state-changing action behind GET — SameSite is scoped to specific request shapes and can't retroactively protect an endpoint that was never inside the boundary it draws.",
-        "staff": "The browser-enforced attribute can't be verified server-side — a real CSRF token is still the only check the server can actually confirm happened."
+        "mid": "Never implement a state-changing action behind GET: SameSite is scoped to specific request shapes and can't retroactively protect an endpoint that was never inside the boundary it draws.",
+        "staff": "The browser-enforced attribute can't be verified server-side: a real CSRF token is still the only check the server can actually confirm happened."
       }
     ]
   },

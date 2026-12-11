@@ -1,6 +1,6 @@
 ---
 layout: layouts/case-layout.njk
-permalink: false # DO NOT change by hand — flip only via confirm-publish.py at real publish time
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
 title: "Million-Row Export Without Freezing Chrome"
 description: "Why building a 250,000-row CSV as one synchronous string-concatenation pass locks up the entire tab for seconds, and how moving the serialization into a Web Worker with progress reporting keeps the UI alive the whole time."
 slug: csv-export-main-thread
@@ -27,7 +27,7 @@ ogImage: https://frontendcasebook.com/brand/cases/csv-export-main-thread-og.png
   </div>
   <div class="tone-mid">
     <p>
-      JavaScript in a browser tab runs on one thread. Anything synchronous and long-running on it, a loop building a multi-hundred-megabyte string, blocks everything else that thread is responsible for: layout, paint, and every event handler, including the ones that would normally show a "please wait" state. The freeze isn't a bug in the export logic's correctness, the CSV comes out right, it's a bug in where that work runs.
+      JavaScript in a browser tab runs on one thread. Anything synchronous and long-running on it, a loop building a multi-hundred-megabyte string, blocks everything else that thread is responsible for: layout, paint, and every event handler, including the ones that would normally show a "please wait" state. The CSV comes out right. The bug is in where that work runs.
     </p>
   </div>
   <div class="tone-staff">
@@ -186,7 +186,7 @@ self.onmessage = (e) =&gt; {
     <ul>
       <li>
         <div class="tone-junior">Building a large CSV as one synchronous string-concatenation pass blocks the entire tab, no clicks, no scrolling, no repaints, for however long that pass takes.</div>
-        <div class="tone-mid">Move the serialization into a Web Worker and have it postMessage progress back periodically — the main thread stays free to update a progress bar and respond to input the whole time.</div>
+        <div class="tone-mid">Move the serialization into a Web Worker and have it postMessage progress back periodically: the main thread stays free to update a progress bar and respond to input the whole time.</div>
         <div class="tone-staff">Give the export a real cancel button backed by worker.terminate(), guard against a second concurrent export, and for very large datasets avoid ever holding the full export as one in-memory string or Blob, stream it out in chunks instead.</div>
       </li>
     </ul>

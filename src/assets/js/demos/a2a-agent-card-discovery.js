@@ -22,7 +22,7 @@ function agentListHtml(highlightName) {
 function renderBroken(vp) {
   vp.innerHTML = `
     <div style="padding:14px 16px;">
-      <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✗ Routes by matching the task's keywords to an agent's name — no card fetched, nothing verified.</p>
+      <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✗ Routes by matching the task's keywords to an agent's name. No card fetched, nothing verified.</p>
       <p style="font-size:13px;color:var(--casebook-ink);margin:0 0 10px;">Task: "Process a refund for order #4471"</p>
       <button id="a2a-run-broken" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-bg);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">▶ Route refund request</button>
       <div id="a2a-log-broken" style="margin-top:12px;font-size:12px;color:var(--casebook-ink-muted);min-height:70px;"></div>
@@ -40,7 +40,7 @@ function renderBroken(vp) {
       log.innerHTML += `<p style="margin:0 0 6px;color:var(--casebook-ink);">Sending task to Billing Agent…</p>`;
       const delay2 = PRM ? 0 : 700;
       setTimeout(() => {
-        log.innerHTML += `<p style="margin:0;color:#B2555D;">✗ Billing Agent declined — its actual skills are <code>invoice-lookup</code> (read-only). Task never processed. UI still shows "Submitted".</p>`;
+        log.innerHTML += `<p style="margin:0;color:#B2555D;">✗ Billing Agent declined. Its actual skills are <code>invoice-lookup</code> (read-only). Task never processed. UI still shows "Submitted".</p>`;
         btn.disabled = false;
       }, delay2);
     }, delay);
@@ -51,7 +51,7 @@ function renderFixed(vp) {
   vp.innerHTML = `
     <div style="padding:14px 16px;">
       <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✓ Fetches every connected agent's Agent Card first, then matches skill and auth before routing.</p>
-      <p style="font-size:13px;color:var(--casebook-ink);margin:0 0 10px;">Task: "Process a refund for order #4471" — held credential: ${HELD_CREDENTIAL}</p>
+      <p style="font-size:13px;color:var(--casebook-ink);margin:0 0 10px;">Task: "Process a refund for order #4471". Held credential: ${HELD_CREDENTIAL}</p>
       <button id="a2a-run-fixed" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-bg);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">▶ Route refund request</button>
       <div id="a2a-cards-fixed" style="margin-top:12px;"></div>
       <div id="a2a-log-fixed" style="margin-top:8px;font-size:12px;color:var(--casebook-ink-muted);min-height:40px;"></div>
@@ -80,7 +80,7 @@ function renderFixed(vp) {
 
         const delay3 = PRM ? 0 : 600;
         setTimeout(() => {
-          log.innerHTML += `<p style="margin:0;color:${authOk ? '#3E8E5C' : '#B2555D'};">${authOk ? '✓' : '✗'} Auth check: orchestrator holds ${HELD_CREDENTIAL} → ${match.name} requires ${match.auth} — ${authOk ? 'match, routing task.' : 'mismatch, blocked.'}</p>`;
+          log.innerHTML += `<p style="margin:0;color:${authOk ? '#3E8E5C' : '#B2555D'};">${authOk ? '✓' : '✗'} Auth check: orchestrator holds ${HELD_CREDENTIAL} → ${match.name} requires ${match.auth}, ${authOk ? 'match, routing task.' : 'mismatch, blocked.'}</p>`;
           btn.disabled = false;
         }, delay3);
       }, delay2);

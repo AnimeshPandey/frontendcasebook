@@ -30,12 +30,12 @@ function renderBroken(vp) {
       const border = dark && !forgotten ? '#3a3a3a' : '#e2e2e2';
       const ink = dark && !forgotten ? '#ececec' : '#111111';
       html += `<div style="background:${bg};border:1px solid ${border};color:${ink};border-radius:8px;padding:10px 12px;font-size:12px;margin-bottom:6px;">
-        Card ${i + 1}${forgotten ? ' <span style="color:#B2555D;font-weight:600;">— override missing, still light!</span>' : ''}
+        Card ${i + 1}${forgotten ? ' <span style="color:#B2555D;font-weight:600;">. Override missing, still light!</span>' : ''}
       </div>`;
     }
     cardsEl.innerHTML = html;
     const missing = [...missingCards].filter((i) => i < cardCount).length;
-    status.textContent = `${cardCount} override rule(s) needed. ${missing ? missing + ' component(s) never got one — still broken in dark mode.' : ''}`;
+    status.textContent = `${cardCount} override rule(s) needed. ${missing ? missing + ' component(s) never got one: still broken in dark mode.' : ''}`;
   }
 
   vp.querySelector('#dmt-broken-theme').addEventListener('click', () => { dark = !dark; render(); });
@@ -50,7 +50,7 @@ function renderFixed(vp) {
 
   vp.innerHTML = `
     <div style="padding:14px 16px;--dmt-surface:#ffffff;--dmt-border:#e2e2e2;--dmt-ink:#111111;">
-      <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✓ Every card references the same tokens — redefined once at the root.</p>
+      <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✓ Every card references the same tokens, redefined once at the root.</p>
       <div style="display:flex;gap:8px;margin-bottom:10px;">
         <button type="button" id="dmt-fixed-theme" style="padding:6px 12px;border-radius:6px;border:1px solid var(--casebook-border);background:var(--casebook-surface-2);color:var(--casebook-ink);font-size:11px;cursor:pointer;">🌙 Toggle dark mode</button>
         <button type="button" id="dmt-fixed-add" style="padding:6px 12px;border-radius:6px;border:1px solid var(--casebook-border);background:var(--casebook-surface-2);color:var(--casebook-ink);font-size:11px;cursor:pointer;">+ Add card</button>
@@ -83,7 +83,7 @@ function renderFixed(vp) {
       html += `<div style="background:var(--dmt-surface);border:1px solid var(--dmt-border);color:var(--dmt-ink);border-radius:8px;padding:10px 12px;font-size:12px;margin-bottom:6px;">Card ${i + 1}</div>`;
     }
     cardsEl.innerHTML = html;
-    status.textContent = `1 token block, redefined once. ${cardCount} card(s) all themed correctly — zero component code changed.`;
+    status.textContent = `1 token block, redefined once. ${cardCount} card(s) all themed correctly: zero component code changed.`;
   }
 
   vp.querySelector('#dmt-fixed-theme').addEventListener('click', () => { dark = !dark; applyTheme(); });

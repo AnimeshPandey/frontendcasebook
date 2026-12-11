@@ -22,7 +22,7 @@ function render(vp, sideEffectsFalse) {
 
   vp.innerHTML = `
     <p style="font-size:12px;color:var(--casebook-ink-faint);margin:0 0 10px;">
-      import { debounce } from 'utils-lib' — ${sideEffectsFalse ? 'package.json has "sideEffects": false' : 'package.json has no sideEffects field'}
+      import { debounce } from 'utils-lib': ${sideEffectsFalse ? 'package.json has "sideEffects": false' : 'package.json has no sideEffects field'}
     </p>
     <div style="font-size:12px;font-family:var(--casebook-mono, monospace);padding:10px 12px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;">
       ${rows}

@@ -14,7 +14,7 @@ const GOLDEN_SET = [
   { id: 'diff-1', label: 'Missing alt on <img>', oldPass: true, newPass: true },
   { id: 'diff-2', label: 'Low-contrast button text', oldPass: true, newPass: true },
   { id: 'diff-3', label: 'Unlabeled icon button', oldPass: true, newPass: false },
-  { id: 'diff-4', label: 'Ambiguous case — should suggest nothing', oldPass: true, newPass: true },
+  { id: 'diff-4', label: 'Ambiguous case. Should suggest nothing', oldPass: true, newPass: true },
   { id: 'diff-5', label: 'Duplicate aria-label removal', oldPass: true, newPass: false },
 ];
 
@@ -25,7 +25,7 @@ function renderBroken(vp) {
   function render() {
     const delay = PRM ? 0 : 500;
     vp.innerHTML = `
-      <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✗ No eval gate — nothing checks the change before it's live.</p>
+      <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✗ No eval gate. Nothing checks the change before it's live.</p>
       <div style="padding:10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;margin-bottom:10px;">
         <p style="font-size:12px;margin:0;">Prompt change: <em>"make suggestions more concise"</em></p>
       </div>
@@ -35,9 +35,9 @@ function renderBroken(vp) {
       </div>
       <div id="eud-broken-result" style="font-size:12px;color:var(--casebook-ink-muted);min-height:40px;">
         ${laterRevealed
-          ? '<strong style="color:var(--casebook-critical,#b23b3b);">⚠ 7 complaints filed: "suggestions have been kind of bad lately."</strong><br>No record of which inputs regressed or why — the only signal is the aggregate complaint count.'
+          ? '<strong style="color:var(--casebook-critical,#b23b3b);">⚠ 7 complaints filed: "suggestions have been kind of bad lately."</strong><br>No record of which inputs regressed or why. The only signal is the aggregate complaint count.'
           : shipped
-            ? 'Live now. No scores, no comparison — quality is unknown until someone notices.'
+            ? 'Live now. No scores, no comparison: quality is unknown until someone notices.'
             : ''}
       </div>
     `;
@@ -84,14 +84,14 @@ function renderFixed(vp) {
         <tbody>${rows}</tbody>
       </table>
       <p style="font-size:12px;font-weight:600;${regressedCount ? 'color:var(--casebook-critical,#b23b3b);' : 'color:var(--casebook-ink);'}margin:0;">
-        ${regressedCount ? `⛔ Merge blocked — ${regressedCount} of ${GOLDEN_SET.length} cases regressed.` : '✓ All cases pass — safe to merge.'}
+        ${regressedCount ? `⛔ Merge blocked, ${regressedCount} of ${GOLDEN_SET.length} cases regressed.` : '✓ All cases pass, safe to merge.'}
       </p>
     `;
   }
 
   function render() {
     vp.innerHTML = `
-      <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✓ Golden-set gate — the same change is scored before it ships.</p>
+      <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✓ Golden-set gate. The same change is scored before it ships.</p>
       <div style="padding:10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;margin-bottom:10px;">
         <p style="font-size:12px;margin:0;">Prompt change: <em>"make suggestions more concise"</em></p>
       </div>
