@@ -4,7 +4,7 @@
 (function initCaseScroll() {
   if (!document.querySelector('.case-chapter')) return;
 
-  var prm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var prm = document.documentElement.classList.contains('casebook--reduce-motion');
 
   function applyTone(tone) {
     if (window.CasebookTone) {

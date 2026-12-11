@@ -121,7 +121,7 @@
     if (intensity === 'off') {
       return kind === 'hubAvatar';
     }
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (prefersReducedMotion()) {
       if (kind === 'confetti' || kind === 'lottie' || kind === 'rotate') return false;
     }
     if (intensity === 'quiet') {
@@ -240,17 +240,13 @@
   }
 
   function prefersReducedMotion() {
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return document.documentElement.classList.contains('casebook--reduce-motion');
   }
 
   function onPrefersReducedMotionChange(handler) {
-    var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (mq.addEventListener) mq.addEventListener('change', handler);
-    else if (mq.addListener) mq.addListener(handler);
-    return function () {
-      if (mq.removeEventListener) mq.removeEventListener('change', handler);
-      else if (mq.removeListener) mq.removeListener(handler);
-    };
+    function onPrefs(e) { if (e.detail && e.detail.key === 'motion') handler(); }
+    document.addEventListener('casebook-prefs-change', onPrefs);
+    return function () { document.removeEventListener('casebook-prefs-change', onPrefs); };
   }
 
   function setImgPose(img, assetBase, ext, tier, pose, opts) {
@@ -1804,7 +1800,7 @@
     var data = opts.libraryData || {};
     var assetBase = document.documentElement.dataset.assetBase || '/assets/casey/';
     var assetExt = 'png';
-    var prm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var prm = prefersReducedMotion();
     var avatar = root.querySelector('[data-casey-library-avatar]');
     var lineEl = document.getElementById('casey-library-line');
     var labelEl = root.querySelector('[data-casey-library-tier-label]');

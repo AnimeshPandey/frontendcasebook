@@ -1,0 +1,104 @@
+import { test, expect } from '@playwright/test';
+import { resetCasebookStorage, waitForCaseyCompanion } from './helpers';
+
+const CASE = '/key-prop-identity/';
+
+test.describe('Casey preferences', () => {
+  test.beforeEach(async ({ page }) => {
+    await resetCasebookStorage(page);
+  });
+
+  test('turning the voice off hides the Listen buttons, turning it on brings them back', async ({ page }) => {
+    await page.goto(CASE);
+    const listen = page.locator('.casey-coach__voice').first();
+    await expect(listen).toBeVisible();
+
+    await page.locator('#casebook-prefs-btn').click();
+    const voice = page.locator('#casebook-prefs-menu [data-casebook-pref="voice"]');
+    await voice.click();
+    await expect(voice).toHaveAttribute('aria-checked', 'false');
+    await expect(listen).toBeHidden();
+
+    await voice.click();
+    await expect(listen).toBeVisible();
+  });
+
+  test('voice speed applies to playback, and the caption shows the line being read', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('casebook-prefs-v1', JSON.stringify({ speed: 1.3 }));
+      document.addEventListener('casey-voice-start', (e: any) => {
+        (window as any).__rate = e.detail && e.detail.audio ? e.detail.audio.playbackRate : null;
+      });
+    });
+    await page.goto(CASE);
+    await page.locator('.casey-coach__voice').first().click();
+    await expect.poll(() => page.evaluate(() => (window as any).__rate)).toBe(1.3);
+    const caption = page.locator('.casey-coach__caption').first();
+    await expect(caption).toBeVisible();
+    await expect(caption).not.toBeEmpty();
+    await expect(page.locator('.case-chapter--voiced')).toHaveCount(1);
+
+    await page.locator('.casey-coach__voice').first().click();
+    await expect(caption).toBeHidden();
+    await expect(page.locator('.case-chapter--voiced')).toHaveCount(0);
+  });
+
+  test('Reduce motion sets the reduced-motion class without a system setting', async ({ page }) => {
+    await page.goto('/');
+    await waitForCaseyCompanion(page);
+    const html = page.locator('html');
+    await expect(html).not.toHaveClass(/casebook--reduce-motion/);
+    await page.locator('#casebook-prefs-btn').click();
+    await page.locator('#casebook-prefs-menu [data-casebook-pref="motion"][data-value="reduce"]').click();
+    await expect(html).toHaveClass(/casebook--reduce-motion/);
+    await page.reload();
+    await expect(html).toHaveClass(/casebook--reduce-motion/);
+  });
+
+  test('a saved progress file round-trips, and Pro or sign-in keys in a file are ignored', async ({ page }) => {
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('__seeded')) return;
+      sessionStorage.setItem('__seeded', '1');
+      localStorage.setItem('casebook-companion-v1', JSON.stringify({ casesCompleted: ['key-prop-identity'] }));
+    });
+    await page.goto('/');
+    await waitForCaseyCompanion(page);
+    await page.locator('#casebook-prefs-btn').click();
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.locator('#casebook-prefs-menu [data-casebook-export]').click(),
+    ]);
+    const saved = JSON.parse(require('fs').readFileSync(await download.path(), 'utf8'));
+    expect(saved.app).toBe('frontendcasebook');
+    expect(JSON.parse(saved.data['casebook-companion-v1']).casesCompleted).toContain('key-prop-identity');
+
+    saved.data.casebookPro = '{"active":true}';
+    saved.data['casebook-auth-v1'] = '{"email":"x"}';
+    await page.evaluate(() => localStorage.removeItem('casebook-companion-v1'));
+    page.once('dialog', (d) => d.accept());
+    await Promise.all([
+      page.waitForEvent('load'),
+      page.locator('#casebook-prefs-menu [data-casebook-import-input]').setInputFiles({
+        name: 'progress.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(saved)),
+      }),
+    ]);
+    const after = await page.evaluate(() => ({
+      companion: localStorage.getItem('casebook-companion-v1'),
+      pro: localStorage.getItem('casebookPro'),
+      auth: localStorage.getItem('casebook-auth-v1'),
+    }));
+    expect(JSON.parse(after.companion!).casesCompleted).toContain('key-prop-identity');
+    expect(after.pro).toBeNull();
+    expect(after.auth).toBeNull();
+  });
+
+  test('a file that is not a progress file is refused with a message', async ({ page }) => {
+    await page.goto('/');
+    await waitForCaseyCompanion(page);
+    await page.locator('#casebook-prefs-btn').click();
+    await page.locator('#casebook-prefs-menu [data-casebook-import-input]').setInputFiles({
+      name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"app":"other","data":{}}'),
+    });
+    await expect(page.locator('#casebook-prefs-menu [data-casebook-file-status]')).toHaveText(/isn’t a Casebook progress file/);
+  });
+});

@@ -1,5 +1,6 @@
 /**
- * casey-voice.js — ES module. Opt-in TTS for current chapter + tier voice profile.
+ * casey-voice.js — ES module. Opt-in TTS for current chapter + tier voice profile,
+ * with captions, speed, auto-continue and lock-screen controls.
  *
  * Prefers a pre-generated audio file (Kokoro TTS, rendered at content-authoring
  * time via scripts/content/generate-voice-kokoro.py) over the browser's native
@@ -45,23 +46,21 @@ function getVoiceProfile(tone) {
   return { rate: 0.95, pitch: 1.05 };
 }
 
+const pref = (k, d) => (window.CasebookPrefs ? window.CasebookPrefs.get(k) : d);
+
 function canUseVoice() {
-  if (!('speechSynthesis' in window)) return false;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+  if (pref('voice', true) === false) return false;
   if (window.CaseyCompanion && window.CaseyCompanion.shouldShowCaseyBehavior) {
     return window.CaseyCompanion.shouldShowCaseyBehavior('voice');
   }
   return true;
 }
 
-function initCaseyVoice() {
-  if (!canUseVoice()) {
-    document.querySelectorAll('.casey-coach__voice').forEach((btn) => {
-      btn.hidden = true;
-    });
-    return;
-  }
+function sentences(text) {
+  return (text.match(/[^.!?]+[.!?]+["')\]]*\s*|[^.!?]+$/g) || [text]).map((s) => s.trim()).filter(Boolean);
+}
 
+function initCaseyVoice() {
   const dataEl = document.getElementById('casey-data');
   if (!dataEl) return;
 
@@ -75,6 +74,17 @@ function initCaseyVoice() {
   const voiceBtns = document.querySelectorAll('.casey-coach__voice');
   if (!voiceBtns.length) return;
   const continuousBtns = document.querySelectorAll('.casey-coach__voice-all');
+  const captions = Array.from(document.querySelectorAll('.casey-coach__bubble')).map((bubble) => {
+    const el = document.createElement('p');
+    el.className = 'casey-coach__caption';
+    el.setAttribute('aria-hidden', 'true');
+    el.hidden = true;
+    bubble.after(el);
+    return el;
+  });
+  let lines = [];
+  let lineIndex = -1;
+  let currentChapter = null;
 
   let speaking = false;
   // Ordered chapter ids still queued for "listen to whole case" playback,
@@ -121,9 +131,55 @@ function initCaseyVoice() {
     });
   }
 
+  function showLine(i) {
+    if (i === lineIndex || !lines[i]) return;
+    lineIndex = i;
+    captions.forEach((c) => { c.textContent = lines[i]; c.hidden = false; });
+  }
+
+  // ponytail: sentence timing is estimated from text length; per-word timings would need forced alignment.
+  function lineAt(fraction) {
+    const total = lines.reduce((n, l) => n + l.length, 0);
+    let acc = 0;
+    for (let i = 0; i < lines.length; i++) {
+      acc += lines[i].length;
+      if (acc / total >= fraction) return i;
+    }
+    return lines.length - 1;
+  }
+
+  function markChapter(chapter) {
+    document.querySelectorAll('.case-chapter--voiced').forEach((el) => el.classList.remove('case-chapter--voiced'));
+    currentChapter = chapter;
+    if (!chapter) return;
+    const el = document.querySelector('.case-chapter[data-chapter="' + chapter + '"]');
+    if (el) el.classList.add('case-chapter--voiced');
+  }
+
+  function clearCaption() {
+    lines = [];
+    lineIndex = -1;
+    captions.forEach((c) => { c.hidden = true; c.textContent = ''; });
+    markChapter(null);
+  }
+
+  function setMediaSession(chapter) {
+    if (!('mediaSession' in navigator) || !window.MediaMetadata) return;
+    const h = document.querySelector('.case-chapter[data-chapter="' + chapter + '"] h2');
+    const h1 = document.querySelector('h1');
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: h ? h.textContent.trim() : chapter,
+      artist: 'Casey',
+      album: h1 ? h1.textContent.trim() : 'The Frontend Casebook',
+      artwork: [{ src: '/brand/casey-icon-512.png', sizes: '512x512', type: 'image/png' }],
+    });
+  }
+
   function stop() {
     playToken++;
-    window.speechSynthesis.cancel();
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    clearCaption();
+    if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none';
     // Clear the handlers before touching src: removing src from a
     // playing/loading <audio> element fires an async error event, which
     // would otherwise trigger the speechSynthesis fallback on every
@@ -138,12 +194,22 @@ function initCaseyVoice() {
 
   function speakWithSynthesis(text, tone, token, onEnded) {
     const profile = getVoiceProfile(tone);
+    if (!window.speechSynthesis) return;
     const utt = new SpeechSynthesisUtterance(text);
-    utt.rate = profile.rate ?? 0.95;
+    const starts = [];
+    lines.reduce((n, l) => { starts.push(text.indexOf(l, n)); return text.indexOf(l, n) + l.length; }, 0);
+    utt.onboundary = (e) => {
+      if (token !== playToken) return;
+      let i = 0;
+      while (i + 1 < starts.length && starts[i + 1] !== -1 && starts[i + 1] <= e.charIndex) i++;
+      showLine(i);
+    };
+    utt.rate = (profile.rate ?? 0.95) * pref('speed', 1);
     utt.pitch = profile.pitch ?? 1.05;
     utt.onend = () => {
       if (token !== playToken) return;
       setSpeaking(false);
+      clearCaption();
       document.dispatchEvent(new CustomEvent('casey-voice-stop'));
       if (onEnded) onEnded();
     };
@@ -166,6 +232,10 @@ function initCaseyVoice() {
     if (!text) return;
     stop();
     const callToken = playToken;
+    lines = sentences(text);
+    markChapter(chapter);
+    showLine(0);
+    setMediaSession(chapter);
 
     const audioUrl = audioUrlFor(chapter, tone);
     if (!audioUrl) {
@@ -194,12 +264,14 @@ function initCaseyVoice() {
     audioEl.onended = () => {
       if (thisToken !== playToken) return;
       setSpeaking(false);
+      clearCaption();
       document.dispatchEvent(new CustomEvent('casey-voice-stop'));
       if (onEnded) onEnded();
     };
     audioEl.src = audioUrl;
+    audioEl.defaultPlaybackRate = audioEl.playbackRate = pref('speed', 1);
     setSpeaking(true);
-    document.dispatchEvent(new CustomEvent('casey-voice-start'));
+    document.dispatchEvent(new CustomEvent('casey-voice-start', { detail: { chapter, audio: audioEl } }));
     audioEl.play().catch(onAudioError);
   }
 
@@ -234,7 +306,7 @@ function initCaseyVoice() {
       return;
     }
     const chapterEl = document.querySelector('.case-chapter[data-chapter="' + chapter + '"]');
-    if (chapterEl && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (chapterEl && !document.documentElement.classList.contains('casebook--reduce-motion')) {
       chapterEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
     // speak() calls stop() internally at its own start on every chapter
@@ -255,7 +327,6 @@ function initCaseyVoice() {
   }
 
   voiceBtns.forEach((btn) => {
-    btn.hidden = false;
     btn.addEventListener('click', () => {
       // setSpeaking() flips every .casey-coach__voice button's state
       // whenever ANY playback is active, including chapters driven by the
@@ -274,15 +345,63 @@ function initCaseyVoice() {
       }
       const tone = getStoredTone();
       const chapter = getVisibleChapter();
+      if (pref('autoNext', false)) {
+        const all = voiceChaptersForTone(tone);
+        const from = all.indexOf(chapter);
+        if (from !== -1 && from < all.length - 1) {
+          continuousChapters = all.slice(from);
+          setContinuousUi(true);
+          playNextContinuous(tone);
+          return;
+        }
+      }
       const text = getChapterVoice(chapter, tone);
       speak(text, tone, chapter);
     });
   });
 
-  if (continuousBtns.length) {
-    const tone0 = getStoredTone();
-    const eligible = voiceChaptersForTone(tone0).length > 1;
+  audioEl.addEventListener('timeupdate', () => {
+    if (lines.length && audioEl.duration) showLine(lineAt(audioEl.currentTime / audioEl.duration));
+  });
+  audioEl.addEventListener('play', () => { if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing'; });
+  audioEl.addEventListener('pause', () => { if ('mediaSession' in navigator && speaking) navigator.mediaSession.playbackState = 'paused'; });
+
+  function skipToNext() {
+    if (!currentChapter) return;
+    const tone = getStoredTone();
+    if (continuousChapters !== null) {
+      playNextContinuous(tone);
+      return;
+    }
+    const all = voiceChaptersForTone(tone);
+    const next = all[all.indexOf(currentChapter) + 1];
+    if (next) speak(getChapterVoice(next, tone), tone, next);
+  }
+
+  if ('mediaSession' in navigator) {
+    const actions = {
+      play: () => audioEl.play().catch(() => {}),
+      pause: () => audioEl.pause(),
+      stop: () => { stop(); interruptContinuous(); },
+      nexttrack: skipToNext,
+    };
+    Object.keys(actions).forEach((a) => {
+      try { navigator.mediaSession.setActionHandler(a, actions[a]); } catch (e) { /* unsupported action */ }
+    });
+  }
+
+  function syncAvailability() {
+    const on = canUseVoice();
+    if (!on && (speaking || continuousChapters !== null)) {
+      stop();
+      interruptContinuous();
+    }
+    voiceBtns.forEach((btn) => { btn.hidden = !on; });
+    const eligible = on && voiceChaptersForTone(getStoredTone()).length > 1;
     continuousBtns.forEach((btn) => { btn.hidden = !eligible; });
+  }
+
+  if (continuousBtns.length) {
     continuousBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
         if (continuousChapters !== null) {
@@ -304,15 +423,21 @@ function initCaseyVoice() {
   document.addEventListener('casebook-tone-change', () => {
     stop();
     interruptContinuous();
-    if (continuousBtns.length) {
-      const eligible = voiceChaptersForTone(getStoredTone()).length > 1;
-      continuousBtns.forEach((btn) => { btn.hidden = !eligible; });
-    }
+    syncAvailability();
   });
   document.addEventListener('casebook-color-change', () => stop());
   document.addEventListener('casey-companion-event', (e) => {
-    if (e.detail && e.detail.type === 'casey-intensity-change') stop();
+    if (e.detail && e.detail.type === 'casey-intensity-change') {
+      stop();
+      syncAvailability();
+    }
   });
+  document.addEventListener('casebook-prefs-change', (e) => {
+    const key = e.detail && e.detail.key;
+    if (key === 'voice') syncAvailability();
+    if (key === 'speed') audioEl.playbackRate = audioEl.defaultPlaybackRate = pref('speed', 1);
+  });
+  syncAvailability();
 }
 
 if (document.readyState === 'loading') {

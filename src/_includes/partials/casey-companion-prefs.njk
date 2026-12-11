@@ -1,4 +1,4 @@
-{# Casey settings panel — tier, intensity, progress (Casebook header + mobile nav).
+{# Casey settings panel — tier, intensity, progress, voice, motion, file export (Casebook header + mobile nav).
    Included twice per page (desktop header dropdown + mobile nav sheet), so every
    id/aria-labelledby pair is namespaced with panelIdPrefix to avoid duplicate IDs. #}
 {% set idp = panelIdPrefix | default('') %}
@@ -39,12 +39,36 @@
     <ul class="casey-prefs-milestones" data-casey-milestones aria-label="Your Casey milestones"></ul>
   </section>
 
-  {# Real disclosure of the browser/OS-level prefers-reduced-motion state
-     (design-backlog idea #40): read live via matchMedia in
-     casey-companion-prefs.js, not a toggle Casey can flip on its own. #}
-  <section class="casey-panel__section casey-panel__section--compact" aria-labelledby="{{ idp }}casey-panel-motion-heading">
-    <h3 class="casebook-prefs__label" id="{{ idp }}casey-panel-motion-heading">System motion</h3>
+  <section class="casey-panel__section" aria-labelledby="{{ idp }}casey-panel-voice-heading">
+    <h3 class="casebook-prefs__label" id="{{ idp }}casey-panel-voice-heading">Voice</h3>
+    <button type="button" class="casey-panel__switch" role="switch" aria-checked="true" data-casebook-pref="voice">Casey reads chapters aloud</button>
+    <button type="button" class="casey-panel__switch" role="switch" aria-checked="false" data-casebook-pref="autoNext">Keep playing the next chapter</button>
+    <div class="casey-panel__tier case-tone casey-panel__speed" role="radiogroup" aria-label="Voice speed">
+      <button type="button" class="case-tone__btn casey-panel__tier-btn" role="radio" aria-checked="false" data-casebook-pref="speed" data-value="0.85">0.85×</button>
+      <button type="button" class="case-tone__btn casey-panel__tier-btn" role="radio" aria-checked="true" data-casebook-pref="speed" data-value="1">1×</button>
+      <button type="button" class="case-tone__btn casey-panel__tier-btn" role="radio" aria-checked="false" data-casebook-pref="speed" data-value="1.15">1.15×</button>
+      <button type="button" class="case-tone__btn casey-panel__tier-btn" role="radio" aria-checked="false" data-casebook-pref="speed" data-value="1.3">1.3×</button>
+    </div>
+  </section>
+
+  <section class="casey-panel__section" aria-labelledby="{{ idp }}casey-panel-motion-heading">
+    <h3 class="casebook-prefs__label" id="{{ idp }}casey-panel-motion-heading">Motion</h3>
+    <div class="casey-panel__tier case-tone" role="radiogroup" aria-label="Motion">
+      <button type="button" class="case-tone__btn casey-panel__tier-btn" role="radio" aria-checked="true" data-casebook-pref="motion" data-value="system">System</button>
+      <button type="button" class="case-tone__btn casey-panel__tier-btn" role="radio" aria-checked="false" data-casebook-pref="motion" data-value="reduce">Reduce</button>
+    </div>
     <p class="casey-panel__motion-status" data-casey-panel-motion-status>Checking your system setting…</p>
+  </section>
+
+  <section class="casey-panel__section" aria-labelledby="{{ idp }}casey-panel-file-heading">
+    <h3 class="casebook-prefs__label" id="{{ idp }}casey-panel-file-heading">Move to another device</h3>
+    <p class="casey-panel__motion-status">Progress lives in this browser. Save it to a file, then load the file on your other device.</p>
+    <div class="casey-panel__file">
+      <button type="button" class="casey-panel__file-btn" data-casebook-export>Save to file</button>
+      <button type="button" class="casey-panel__file-btn" data-casebook-import>Load from file</button>
+      <input type="file" accept="application/json,.json" data-casebook-import-input hidden />
+    </div>
+    <p class="casey-panel__motion-status" data-casebook-file-status role="status"></p>
   </section>
 
   <div class="casey-panel__footer">
