@@ -16,7 +16,7 @@ export function initDemo(root) {
 
     vp.innerHTML = `<div style="padding:14px 16px;">
 <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 8px;">
-  ${delegated ? '✓ One listener on parent — O(1) regardless of row count' : '✗ Per-row listener — O(n) listeners'}
+  ${delegated ? '✓ One listener on parent, O(1) regardless of row count' : '✗ Per-row listener, O(n) listeners'}
 </p>
 <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
   <button id="cbk-add10" style="padding:5px 12px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;min-height:32px;color:var(--casebook-ink-muted);">+ Add 10 rows</button>

@@ -14,7 +14,7 @@ export function initDemo(root) {
   wireToggleDemo(root, {
     renderBroken(vp) {
       clearInterval(timer);
-      vp.innerHTML = `<div style="padding:8px;"><p style="font-size:11px;padding:0 12px;color:var(--casebook-ink-faint);">Unclear roles — tool call path ambiguous.</p>${flow(1)}<p style="font-size:12px;padding:0 12px;color:var(--casebook-ink-muted);">Where does your code live?</p></div>`;
+      vp.innerHTML = `<div style="padding:8px;"><p style="font-size:11px;padding:0 12px;color:var(--casebook-ink-faint);">Unclear roles. Tool call path ambiguous.</p>${flow(1)}<p style="font-size:12px;padding:0 12px;color:var(--casebook-ink-muted);">Where does your code live?</p></div>`;
     },
     renderFixed(vp) {
       vp.innerHTML = `<div style="padding:8px;"><p style="font-size:11px;padding:0 12px;color:var(--casebook-ink-faint);">Tool call animates Host → Client → Server → back.</p><div id="cbk-flow">${flow(0)}</div></div>`;

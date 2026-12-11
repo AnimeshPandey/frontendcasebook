@@ -19,14 +19,14 @@ function inputEl(label) {
 export function initDemo(root) {
   function renderBroken(vp) {
     vp.innerHTML = `<div style="padding:14px 16px;">
-<p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 12px;">Single page — all ${ALL_FIELDS.length} fields at once</p>
+<p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 12px;">Single page: all ${ALL_FIELDS.length} fields at once</p>
 ${ALL_FIELDS.map(inputEl).join('')}
 </div>`;
   }
 
   function renderFixed(vp) {
     vp.innerHTML = `<div style="padding:14px 16px;">
-<p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 12px;">Chunked — 3 groups of ≤4 fields</p>
+<p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 12px;">Chunked: 3 groups of ≤4 fields</p>
 ${CHUNKS.map(c => `
 <fieldset style="border:1px solid var(--casebook-border);border-radius:8px;padding:12px;margin-bottom:14px;">
   <legend style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--casebook-ink-faint);padding:0 6px;">${c.legend}</legend>

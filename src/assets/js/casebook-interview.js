@@ -160,7 +160,7 @@
         var countLabel = document.getElementById('review-count-label');
         var submitBtn = setupForm.querySelector('button[type=submit]');
         if (!dueSlugs.length) {
-          if (countLabel) countLabel.textContent = "Nothing due right now — check back after you've completed a few more cases.";
+          if (countLabel) countLabel.textContent = "Nothing due right now: check back after you've completed a few more cases.";
           if (submitBtn) submitBtn.hidden = true;
         } else {
           if (countLabel) countLabel.textContent = dueSlugs.length + ' case' + (dueSlugs.length === 1 ? '' : 's') + ' due for review.';

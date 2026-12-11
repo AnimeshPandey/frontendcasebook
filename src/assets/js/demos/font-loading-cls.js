@@ -12,12 +12,12 @@ function renderScene(vp, shifted, prm) {
   <div id="cbk-metrics" style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap;">
     ${shifted ? badge('high','CLS: 0.18') : badge('low','CLS: 0.01')}
     <span style="font-size:11px;color:var(--casebook-ink-faint);">
-      ${shifted ? 'Fallback → web font swap caused shift' : 'Metric-matched fallback — no shift'}
+      ${shifted ? 'Fallback → web font swap caused shift' : 'Metric-matched fallback, no shift'}
     </span>
   </div>
   <div id="cbk-font-box" style="border:1px solid var(--casebook-border);border-radius:8px;padding:12px;background:var(--casebook-surface-2);">
     <h3 id="cbk-headline" style="margin:0 0 6px;font-size:17px;line-height:1.3;font-family:${shifted ? 'Georgia,serif' : 'system-ui,sans-serif'};">${COPY.split('.')[0]}.</h3>
-    <p style="margin:0;font-size:13px;color:var(--casebook-ink-faint);">Body text unaffected — only display fonts cause CLS.</p>
+    <p style="margin:0;font-size:13px;color:var(--casebook-ink-faint);">Body text unaffected. Only display fonts cause CLS.</p>
   </div>
   <button id="cbk-reload-font" style="margin-top:10px;padding:6px 14px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;color:var(--casebook-ink-muted);min-height:36px;">↺ Simulate font load</button>
 </div>`;

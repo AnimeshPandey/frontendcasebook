@@ -19,22 +19,22 @@
     {
       pose: 'wave',
       title: "Hi, I'm Casey",
-      body: "I'll leave hints as you read, and I stick around while you explore. This is a two-minute tour of how the site works — skip anytime.",
+      body: "I'll leave hints as you read, and I stick around while you explore. This is a two-minute tour of how the site works: skip anytime.",
     },
     {
       pose: 'present',
       title: 'Three reading levels',
-      body: 'Every case is written three times — Junior, Mid, and Staff — not just resized. Switch levels inside any case to see the same mechanism explained differently.',
+      body: 'Every case is written three times, once each for Junior, Mid and Staff. Switch levels inside any case to see the same mechanism explained differently.',
     },
     {
       pose: 'point',
       title: 'Hook, then hands-on',
-      body: "Each case opens with a real bug, walks through the fix, then gives you an interactive demo to break and fix yourself — not just a code snippet to read.",
+      body: "Each case opens with a real bug, walks through the fix, then gives you an interactive demo to break and fix yourself.",
     },
     {
       pose: 'celebrate',
       title: 'Your progress sticks around',
-      body: "Completed cases, milestones, and review reminders are all tracked right here in your browser — no account needed. Find me in the header anytime to check in.",
+      body: "Completed cases, milestones, and review reminders are all tracked right here in your browser. No account needed. Find me in the header anytime to check in.",
     },
   ];
 

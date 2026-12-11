@@ -17,7 +17,7 @@ export function initDemo(root) {
     if (PRM) {
       const b = vp.querySelector('#cbk-bar'), p = vp.querySelector('#cbk-pct');
       if (b) b.style.width = '90%';
-      if (p) p.textContent = '90% — stalled';
+      if (p) p.textContent = '90%: stalled';
       return;
     }
     [[12,350],[35,750],[62,1150],[84,1550],[90,1900],[90,4000]].forEach(([pct, ms], i) => {
@@ -25,7 +25,7 @@ export function initDemo(root) {
         const b = vp.querySelector('#cbk-bar'), p = vp.querySelector('#cbk-pct');
         if (!b) return;
         b.style.width = pct + '%';
-        if (p) p.textContent = pct + '%' + (i >= 4 ? ' — stalled' : '');
+        if (p) p.textContent = pct + '%' + (i >= 4 ? ': stalled' : '');
       }, ms);
       timers.push(t);
     });
@@ -43,7 +43,7 @@ export function initDemo(root) {
   <div style="height:6px;background:var(--casebook-border);border-radius:3px;overflow:hidden;">
     <div style="height:100%;border-radius:3px;${barStyle}"></div>
   </div>
-  <p style="font-size:11px;color:var(--casebook-ink-faint);margin:5px 0 0;text-align:right;">Working — duration unknown</p>
+  <p style="font-size:11px;color:var(--casebook-ink-faint);margin:5px 0 0;text-align:right;">Working, duration unknown</p>
 </div>`;
   }
 

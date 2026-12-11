@@ -15,15 +15,15 @@
     },
     {
       "chapter": "concept",
-      "junior": "When you call abort(), the fetch doesn't error quietly — it rejects with a DOMException named AbortError, and catching that specific name and returning early is the whole pattern.",
+      "junior": "When you call abort(), the fetch doesn't error quietly: it rejects with a DOMException named AbortError, and catching that specific name and returning early is the whole pattern.",
       "mid": "One AbortController.signal can cancel a whole Promise.all of parallel fetches at once. Pass the same signal to every call in the batch, and a single abort() drops all of them together.",
-      "staff": "Build named cancellation into your fetch wrapper at the service layer — cancel every 'search' request without touching an in-flight 'user-profile' request. TanStack Query already gives you this at the hook level via its per-query AbortSignal; SWR doesn't cancel the in-flight request the same way, only the stale response, so the service pattern is what covers SWR, non-React, or custom fetch layers."
+      "staff": "Build named cancellation into your fetch wrapper at the service layer: cancel every 'search' request without touching an in-flight 'user-profile' request. TanStack Query already gives you this at the hook level via its per-query AbortSignal; SWR doesn't cancel the in-flight request the same way, only the stale response, so the service pattern is what covers SWR, non-React, or custom fetch layers."
     },
     {
       "chapter": "fe-depth",
-      "junior": "Always check err.name === 'AbortError' and return early instead of re-throwing — re-throwing it fires your global error handler for a cancellation that was completely intentional.",
-      "mid": "Debounce and abort solve different problems: debounce cuts how often you fire a request, abort stops a stale one from corrupting state after it lands. Use both — they're not substitutes for each other.",
-      "staff": "In tab-based or wizard-style UIs, named cancellation lets navigating away cancel only the data load for the tab you left — a blanket cancel-everything approach would kill requests the next tab still needs."
+      "junior": "Always check err.name === 'AbortError' and return early instead of re-throwing: re-throwing it fires your global error handler for a cancellation that was completely intentional.",
+      "mid": "Debounce and abort solve different problems: debounce cuts how often you fire a request, abort stops a stale one from corrupting state after it lands. Use both: they're not substitutes for each other.",
+      "staff": "In tab-based or wizard-style UIs, named cancellation lets navigating away cancel only the data load for the tab you left: a blanket cancel-everything approach would kill requests the next tab still needs."
     }
   ],
   "anecdotes": [
@@ -58,7 +58,7 @@
       {
         "chapter": "takeaway",
         "junior": "Any fetch that could outlive its context, a page navigation, a superseded request, needs an AbortController: create it, pass the signal, call abort on cleanup.",
-        "mid": "An AbortError isn't a real failure, it's an intentional cancellation. Catch it, return null, and only re-throw errors that actually matter.",
+        "mid": "An AbortError is an intentional cancellation. Catch it, return null, and only re-throw errors that actually matter.",
         "staff": "One controller can cancel many parallel fetches at once. Pass the same signal into every call inside a Promise.all to drop the whole batch together."
       }
     ]

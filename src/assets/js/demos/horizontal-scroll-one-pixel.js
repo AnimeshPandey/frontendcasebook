@@ -11,7 +11,7 @@ export function initDemo(root) {
       vp.innerHTML = `<div style="padding:16px;"><p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 8px;">1px overflow triggers page-level horizontal scroll.</p>${row(false)}<p style="font-size:11px;margin-top:8px;color:#b71c1c;">Try scrolling the page sideways.</p></div>`;
     },
     renderFixed(vp) {
-      vp.innerHTML = `<div style="padding:16px;"><p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 8px;"><code>overflow-x: hidden</code> on carousel container — scroll contained.</p>${row(true)}</div>`;
+      vp.innerHTML = `<div style="padding:16px;"><p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 8px;"><code>overflow-x: hidden</code> on carousel container. Scroll contained.</p>${row(true)}</div>`;
     },
   });
 }

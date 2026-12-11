@@ -40,7 +40,7 @@ export function initDemo(root) {
 
     vp.innerHTML = `<div style="padding:14px 16px;">
 <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">
-  ${isStatic ? '✓ Static — pre-rendered at build; API/DB not on request path' : '✗ Server-rendered — full round-trip on every request'}
+  ${isStatic ? '✓ Static, pre-rendered at build; API/DB not on request path' : '✗ Server-rendered, full round-trip on every request'}
 </p>
 <div id="cbk-steps">${drawSteps(0)}</div>
 <div style="display:flex;gap:12px;align-items:center;margin-top:10px;flex-wrap:wrap;">

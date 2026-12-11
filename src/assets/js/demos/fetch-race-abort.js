@@ -8,9 +8,9 @@ const RESULTS = {
 
 function resultList(query, reqId, isFinal) {
   const items = RESULTS[query] || [];
-  const note = isFinal ? '' : ` <span style="color:#e05;font-size:11px;">(stale — req #${reqId})</span>`;
+  const note = isFinal ? '' : ` <span style="color:#e05;font-size:11px;">(stale, req #${reqId})</span>`;
   return `<div>
-<p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 6px;">"${query}" — ${items.length} results${note}</p>
+<p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 6px;">"${query}", ${items.length} results${note}</p>
 ${items.map(i => `<div style="padding:5px 8px;border-radius:4px;font-size:12px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);margin-bottom:4px;">${i}</div>`).join('')}
 </div>`;
 }
@@ -24,7 +24,7 @@ export function initDemo(root) {
 
     vp.innerHTML = `<div style="padding:14px 16px;">
 <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 8px;">
-  ${useAbort ? '✓ AbortController — only latest query shows' : '✗ No cancel — slow queries can overwrite fast ones'}
+  ${useAbort ? '✓ AbortController, only latest query shows' : '✗ No cancel, slow queries can overwrite fast ones'}
 </p>
 <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">Type quickly: "re" → "reac" → "react" (or click buttons)</p>
 <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
@@ -55,7 +55,7 @@ export function initDemo(root) {
         }
 
         const isFinal = thisId === reqId;
-        log[0] = `#${thisId}: done ("${q}")${isFinal ? '' : ' — STALE'}`;
+        log[0] = `#${thisId}: done ("${q}")${isFinal ? '' : ', STALE'}`;
         vp.querySelector('#cbk-sr-log').innerHTML = log.slice(0,3).join('<br>');
         const res = vp.querySelector('#cbk-sr-results');
         if (res) res.innerHTML = resultList(q, thisId, isFinal);

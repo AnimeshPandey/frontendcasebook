@@ -14,10 +14,10 @@ function navHTML(items, grouped) {
 export function initDemo(root) {
   wireToggleDemo(root, {
     renderBroken(vp) {
-      vp.innerHTML = `<div style="padding:16px;"><p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">9 flat items — find <strong>Billing</strong>.</p>${navHTML(ITEMS, false)}</div>`;
+      vp.innerHTML = `<div style="padding:16px;"><p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">9 flat items. Find <strong>Billing</strong>.</p>${navHTML(ITEMS, false)}</div>`;
     },
     renderFixed(vp) {
-      vp.innerHTML = `<div style="padding:16px;"><p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">5 primary + overflow — find <strong>Billing</strong> (in primary).</p>${navHTML(ITEMS, true)}</div>`;
+      vp.innerHTML = `<div style="padding:16px;"><p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">5 primary + overflow. Find <strong>Billing</strong> (in primary).</p>${navHTML(ITEMS, true)}</div>`;
     },
   });
 }
