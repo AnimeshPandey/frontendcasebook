@@ -1,0 +1,166 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Drawer Nav Without Scroll Lock Bugs"
+description: "A shop locked page scroll under its mobile menu by fixing the body in place, so closing the menu threw shoppers back to the top of a long list. Focus was lost and Tab still reached the page behind. Lock with overflow: hidden, reserve the scrollbar gutter, make the page inert and return focus to the Menu button."
+slug: responsive-nav-drawer
+track: patterns-ux
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Navigation
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/responsive-nav-drawer-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Back to the top, every time</h2>
+  <div class="tone-junior">
+    <p>
+      A clothing shop's phone layout had a "☰ Menu" button that slid a drawer of categories over the page. To stop the product list scrolling behind the drawer, the code locked the page while the menu was open.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Shoppers scrolled 30 products down, opened the menu to check something, closed it, and found themselves back at the first product. Some gave up on the list. Session recordings showed the same pattern: menu open, menu close, a long scroll back down.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The lock used a well-known trick: set <code>position: fixed</code> on the body while the menu is open. That takes the page out of the flow, so the document has nothing to scroll and its scroll position drops to zero. The usual fix, saving the position and restoring it afterwards, had never been added.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Three things a drawer has to hold still</h2>
+  <div class="tone-junior">
+    <p>
+      A modal drawer has to hold three things still: the scroll position of the page behind it, where keyboard focus is, and the page's width. Each one breaks in a different way if it's forgotten.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Focus is the second. If the drawer isn't modal to the keyboard, Tab walks out of it into the product list behind the backdrop. MDN describes the <code>inert</code> attribute as removing an element and everything in it from the tab order and the accessibility tree, which is what the page behind needs.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Width is the third. With classic scrollbars, as on Windows, hiding overflow removes the scrollbar, so the page gets wider and everything shifts sideways. MDN says <code>scrollbar-gutter: stable</code> keeps the gutter when overflow is <code>hidden</code>; with overlay scrollbars, as on most phones, there's no gutter to keep.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>A lock that remembers where you were</h2>
+  <div class="tone-junior">
+    <p>
+      The lock became <code>overflow: hidden</code> on the scrolling element instead of <code>position: fixed</code>. Hiding overflow stops scrolling but keeps the scroll position, so closing the menu leaves shoppers exactly where they were.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Opening the menu now sets <code>inert</code> on the page, moves focus to the drawer's Close button, and listens for Escape. Closing it removes <code>inert</code> and puts focus back on the Menu button, so a keyboard user carries on from the same spot.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The page has <code>scrollbar-gutter: stable</code> all the time, so desktop users with classic scrollbars see no sideways jump. The drawer's own list has <code>overscroll-behavior: contain</code>, so a fling past its last item doesn't carry on into the page.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A menu drawer that locks scrolling with position: fixed and forgets focus (broken) vs. one that locks with overflow: hidden, makes the page inert and returns focus to the Menu button (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Scroll, open the menu, close it</h2>
+  <div class="tone-junior">
+    <p>Press "Scroll, open, close", or scroll the shop yourself and use the Menu button. Watch where the list is when the menu closes.</p>
+  </div>
+  <div class="tone-mid">
+    <p>"Buttons behind reachable by Tab" counts the product buttons still in the tab order while the menu is open. In the fixed mode, Escape also closes the menu.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The shop is a scrolling box inside this page, so its lock imitates locking a whole page. The fixed mode also reserves the scrollbar gutter, which only shows on systems with classic scrollbars.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A mobile menu drawer that loses the scroll position and focus when it closes (broken) versus one that keeps both and makes the page behind inert (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="responsive-nav-drawer">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo opens and closes a menu drawer over a scrolled product list, with two ways of locking the scroll.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            position: fixed lock
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            overflow lock, inert page
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: overflow lock, inert page</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:470px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      If you must use the <code>position: fixed</code> lock, save <code>scrollY</code> before, set <code>top</code> to its negative so the page doesn't jump visually, and call <code>scrollTo</code> with the saved value after. Test it by opening the menu halfway down a long page.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A native <code>&lt;dialog&gt;</code> opened with <code>showModal()</code> makes the rest of the page inert for you and closes on Escape. It doesn't lock scrolling, so pair it with a rule like <code>html:has(dialog[open]) { overflow: hidden; }</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Test on a real phone as well as an emulator: browser toolbars that show and hide, the on-screen keyboard and rubber-band scrolling all interact with scroll locks. Also check that the Menu button reports <code>aria-expanded</code> correctly, and that rotating the phone with the drawer open doesn't leave the page stuck.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A scroll lock must give people back the exact place they were in the page.</div>
+        <div class="tone-mid">Make the page behind inert, and put focus back on the button that opened the drawer.</div>
+        <div class="tone-staff">Reserve the scrollbar gutter and contain overscroll, so locking doesn't shift or leak.</div>
+      </li>
+    </ul>
+  </div>
+</section>

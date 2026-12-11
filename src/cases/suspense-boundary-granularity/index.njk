@@ -1,0 +1,166 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Suspense Boundary Granularity"
+description: "A dashboard wrapped every widget in its own Suspense boundary, so six spinners resolved one by one and pushed the page around as each arrived. One boundary for everything would have shown nothing for 2.4 seconds. Boundaries should match the loading sequence you want people to see, with fallbacks the size of the content."
+slug: suspense-boundary-granularity
+track: react
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Suspense
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/suspense-boundary-granularity-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Six spinners, six jumps</h2>
+  <div class="tone-junior">
+    <p>
+      A store's overview dashboard showed revenue, orders, refunds, two charts and a recent activity list. Each widget fetched its own data, and each one sat inside its own <code>&lt;Suspense&gt;</code> with a small "Loading…" fallback, so slow widgets wouldn't hold up fast ones.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Opening the dashboard felt like popcorn. Numbers popped in, then a chart, then the other chart, then the activity list, and every arrival pushed the widgets below it down the page. A manager went to tap "Refunds" and hit a chart that had just landed there.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The first fix went to the other extreme: one boundary around the whole dashboard. The jumping stopped, and so did everything else. Nothing appeared until the slowest widget, the activity list, finished after 2.4 seconds, even though the numbers people actually came for were ready after 1.1.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A boundary is a loading decision</h2>
+  <div class="tone-junior">
+    <p>
+      A Suspense boundary shows its fallback until everything inside it is ready. The React docs say that, by default, the whole tree inside a boundary is treated as a single unit and appears together. Nest boundaries and you get a loading sequence: each level fills in as it becomes ready.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The docs are direct about granularity: don't put a Suspense boundary around every component, and don't make boundaries more granular than the loading sequence you want people to experience. They suggest asking your designer, who has probably already drawn the loading states.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      React softens popcorn a little on its own: it reveals suspended content at most once every 300 ms, and boundaries that become ready inside that window appear together. That's a throttle, not a design. Fallbacks that differ in size from their content still move the page every time.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Three boundaries, drawn by the designer</h2>
+  <div class="tone-junior">
+    <p>
+      The designer's wireframe had three loading regions: the row of numbers, the two charts, and the activity list. The code now has exactly three boundaries, one per region.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Each fallback is a skeleton the same size as the content it stands in for, so nothing moves when it's replaced. The numbers appear together after 1.1 seconds, the charts together, and the activity list fills its own reserved space last.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The team wrote the rule into their review checklist: a new boundary needs a reason in the design, and a fallback needs a size. Refreshing a region uses a Transition, so content already on screen stays put instead of flashing back to a skeleton.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A Suspense boundary and small spinner per widget, so six pieces pop in separately and push the page around (broken) vs. three boundaries that match the designed loading sequence, with fallbacks the size of their content (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Open the dashboard</h2>
+  <div class="tone-junior">
+    <p>Press "Open the dashboard" in each mode and watch the widgets arrive. Both load the same data at the same speeds.</p>
+  </div>
+  <div class="tone-mid">
+    <p>"Content pushed around" adds up how far already-visible widgets move each time something new appears. "Numbers readable at" is when all three numbers are on screen.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The boundaries are simulated in plain JavaScript, including React's rule of revealing at most once every 300 ms. A single boundary for everything would show nothing until 2.4 s.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A dashboard with a Suspense boundary per widget whose spinners resolve one by one and shift the layout (broken) versus three boundaries matching the loading sequence with content-sized fallbacks (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="suspense-boundary-granularity">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo loads a dashboard with a loading boundary per widget, and with boundaries grouped by loading sequence.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Boundary per widget
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Boundary per loading step
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Boundary per loading step</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:560px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Give every fallback the size of its content: fixed heights for cards, aspect ratios for charts, a known number of rows for lists. Content that moves after it appears hurts Cumulative Layout Shift and causes mis-taps.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Put boundaries where a designer would put a loading state, not where data happens to be fetched. When content that's already visible needs to refresh, start the update in a Transition: the React docs show this keeps revealed content on screen instead of swapping it back to a fallback.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      If two regions are related, such as a chart and its legend, keep them in one boundary so they can't appear out of step. If one region is slow and optional, give it its own boundary at the end of the sequence, and consider fetching its data earlier so it isn't always last.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Each Suspense boundary is a place the page can change. Too many and it pops; too few and it waits.</div>
+        <div class="tone-mid">Match boundaries to the designed loading sequence, and make fallbacks the size of their content.</div>
+        <div class="tone-staff">Use Transitions for refreshes so revealed content doesn't fall back to a skeleton.</div>
+      </li>
+    </ul>
+  </div>
+</section>
