@@ -37,6 +37,15 @@ test.describe('Casebook writing', () => {
     }
   });
 
+  test('home shows Latest writing only when posts exist, and says what a case is', async ({ page, request }) => {
+    const posts = await writingPosts(request);
+    await page.goto('/');
+    await expect(page.locator('.casebook-hub__dek')).toContainText('broken demo');
+    const strip = page.getByRole('region', { name: 'Latest writing' });
+    await expect(strip).toHaveCount(posts.length ? 1 : 0);
+    if (posts.length) await expect(strip.getByRole('listitem')).toHaveCount(Math.min(posts.length, 3));
+  });
+
   test('each post has its heading, BlogPosting data and working contents links', async ({ page, request }) => {
     const posts = await writingPosts(request);
     test.skip(posts.length === 0, 'no posts yet');

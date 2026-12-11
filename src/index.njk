@@ -16,11 +16,27 @@ permalink: /index.html
     <header class="casebook-hub__hero">
       <h1 class="casebook-hub__title">The Frontend Casebook</h1>
       <p class="casebook-hub__subtitle">{{ site.tagline }}</p>
+      <p class="casebook-hub__dek">Each case is a production bug told as a short scroll story: a broken demo you can try, the fix, and the principle behind it, at junior, mid or staff depth. {{ collections.liveCases | length }} cases so far.</p>
       <button type="button" class="btn btn--ghost btn--sm casebook-hub__tour" data-casey-tour hidden>Take the tour with Casey</button>
     </header>
 
     {% include 'partials/casey-hub.njk' %}
   </div>
+
+  {% if collections.writing | length %}
+  <section class="hub-writing" aria-labelledby="hub-writing-title">
+    <h2 id="hub-writing-title" class="hub-writing__title">Latest writing</h2>
+    <ul class="hub-writing__list" role="list">
+      {% for post in collections.writing %}{% if loop.index <= 3 %}
+      <li>
+        <a href="{{ post.url | url }}">{{ post.data.title }}</a>
+        <time datetime="{{ post.date | isoDate }}">{{ post.date | readableDate }}</time>
+      </li>
+      {% endif %}{% endfor %}
+    </ul>
+    <a class="hub-writing__all" href="{{ '/writing/' | url }}">All writing →</a>
+  </section>
+  {% endif %}
 
   {# ── Browse toolbar: content type + track filter ── #}
   <section class="hub-toolbar" aria-label="Browse cases">
