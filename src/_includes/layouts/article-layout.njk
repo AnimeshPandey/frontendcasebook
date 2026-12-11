@@ -1,0 +1,55 @@
+---
+layout: layouts/casebook-layout.njk
+---
+<div class="article-progress" aria-hidden="true"></div>
+{% set body = content | headingIds %}
+{% set contents = body | toc %}
+<article class="casebook-about article" data-pagefind-body>
+  <header class="article__header">
+    <p class="article__kicker"><a href="{{ '/writing/' | url }}">Writing</a>{% if series %} · {{ series }}{% endif %}</p>
+    <h1>{{ title }}</h1>
+    {% if description %}<p class="article__dek">{{ description }}</p>{% endif %}
+    <p class="article__meta">
+      <time datetime="{{ page.date | isoDate }}">{{ page.date | readableDate }}</time>
+      · {{ body | readingMinutes }} min read
+      {% if updated %}· Updated <time datetime="{{ updated | isoDate }}">{{ updated | readableDate }}</time>{% endif %}
+    </p>
+  </header>
+
+  {% if contents | length > 2 %}
+  <nav class="article__toc" aria-label="On this page">
+    <p class="article__toc-title">On this page</p>
+    <ol role="list">
+      {% for h in contents %}
+      <li class="article__toc-item--h{{ h.level }}"><a href="#{{ h.id }}">{{ h.text }}</a></li>
+      {% endfor %}
+    </ol>
+  </nav>
+  {% endif %}
+
+  <div class="article__body">
+    {{ body | safe }}
+  </div>
+
+  <footer class="article__footer">
+    {% if tags %}
+    <ul class="article__tags" role="list" aria-label="Tags">
+      {% for t in tags %}<li>{{ t }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if series %}
+    <nav class="article__series" aria-label="More in {{ series }}">
+      <h2>More in {{ series }}</h2>
+      <ol role="list">
+        {% for p in collections.writing | reverse %}{% if p.data.series == series %}
+        <li>{% if p.url == page.url %}<span aria-current="page">{{ p.data.title }}</span>{% else %}<a href="{{ p.url | url }}">{{ p.data.title }}</a>{% endif %}</li>
+        {% endif %}{% endfor %}
+      </ol>
+    </nav>
+    {% endif %}
+
+    {% include 'partials/subscribe-cta.njk' %}
+    <p><a href="{{ '/writing/' | url }}">← All writing</a></p>
+  </footer>
+</article>

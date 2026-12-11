@@ -20,6 +20,18 @@ eleventyExcludeFromCollections: true
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
+  {% if collections.writing | length %}
+  <url>
+    <loc>{{ site.url }}writing/</loc>
+    <lastmod>{{ collections.writing[0].date | isoDate | truncate(10, false, '') }}</lastmod>
+  </url>
+  {% endif %}
+  {% for post in collections.writing %}
+  <url>
+    <loc>{{ site.url }}{{ post.data.slug }}/</loc>
+    <lastmod>{{ (post.data.updated or post.date) | isoDate | truncate(10, false, '') }}</lastmod>
+  </url>
+  {% endfor %}
   {% for case in collections.liveCases %}
   <url>
     <loc>{{ site.url }}{{ case.slug }}/</loc>

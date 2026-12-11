@@ -1,4 +1,6 @@
 const fs = require('fs');
+const syntaxHighlight = require('@11ty/eleventy-plugin-syntaxhighlight');
+const { addHeadingIds, toc, readingMinutes } = require('./lib/article-headings');
 const path = require('path');
 const nunjucks = require('nunjucks');
 const site = require('./src/_data/site.json');
@@ -343,6 +345,15 @@ module.exports = function (eleventyConfig) {
   });
 
   /* ── Collections ── */
+  eleventyConfig.addPlugin(syntaxHighlight);
+  eleventyConfig.addCollection('writing', (api) =>
+    api.getFilteredByGlob('./src/writing/*/index.md').sort((a, b) => b.date - a.date)
+  );
+  eleventyConfig.addFilter('headingIds', addHeadingIds);
+  eleventyConfig.addFilter('toc', toc);
+  eleventyConfig.addFilter('readingMinutes', readingMinutes);
+  eleventyConfig.addFilter('isoDate', (d) => new Date(d).toISOString());
+
   eleventyConfig.addCollection('liveCases', () =>
     manifest.cases.filter((c) => c.status === 'live')
   );
