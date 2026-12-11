@@ -484,7 +484,7 @@ html.casebook--reduce-motion .case-chapter.is-visible {
 }
 
 .casey-hub__avatar-frame.casey-hub__avatar--loading {
-  opacity: 0;
+  visibility: hidden;
   pointer-events: none;
 }
 
@@ -920,10 +920,10 @@ html.casebook--reduce-motion .case-chapter.is-visible {
   flex-shrink: 0;
   width: 28px;
   height: 28px;
-  opacity: 0.45;
+  filter: grayscale(1);
 }
 .casey-prefs-milestone--done { color: var(--casebook-ink); }
-.casey-prefs-milestone--done .casey-prefs-milestone__stamp { opacity: 1; }
+.casey-prefs-milestone--done .casey-prefs-milestone__stamp { filter: none; }
 
 .casey-reaction-chip {
   display: flex;
@@ -1093,9 +1093,9 @@ html.casebook--reduce-motion .case-chapter.is-visible {
   opacity: 1;
 }
 
+/* Casey scales in solid: an opacity fade lets the page show through the fur. */
 .casey-hub--enter .casey-hub__avatar-frame {
-  opacity: 0;
-  transform: translateY(14px) scale(0.92);
+  transform: translateY(14px) scale(0.7);
 }
 
 .casey-hub--enter .casey-hub__panel {
@@ -1110,6 +1110,9 @@ html.casebook--reduce-motion .case-chapter.is-visible {
   transition:
     opacity 0.55s var(--casebook-ease-out),
     transform 0.55s var(--casebook-ease-out);
+}
+.casey-hub--entered .casey-hub__avatar-frame {
+  transition: transform 0.55s var(--casebook-ease-out);
 }
 
 .casey-hub--entered .casey-hub__panel {
@@ -1919,6 +1922,7 @@ html.casebook-interview-active.casebook-interview-hints-shown .casey-coach:not(.
   border-left: 3px solid var(--casebook-accent); border-radius: 12px;
 }
 .casey-aside--gotcha { border-left-color: var(--casebook-ink-muted); }
+.casey-aside--tldr { margin-top: 0; }
 .casey-aside__body, .casey-finish__body { flex: 1; min-width: 0; }
 .casey-aside__body > :last-child, .casey-finish__body > :last-child { margin-bottom: 0; }
 .casebook-about .casey-aside__label {
@@ -1952,5 +1956,24 @@ html.casebook-interview-active.casebook-interview-hints-shown .casey-coach:not(.
   .article-progress { animation: article-progress linear both; animation-timeline: scroll(root); }
   @keyframes article-progress { to { transform: scaleX(1); } }
 }
-@supports not (animation-timeline: scroll()) { .article-progress { display: none; } }
-@media (prefers-reduced-motion: reduce) { .article-progress { display: none; } }
+.article-progress__casey {
+  position: fixed; top: calc(var(--nav-h, 56px) - 7px); left: 0; right: 0; z-index: 101; height: 0;
+  pointer-events: none; transform: translateX(calc(-100% + 24px));
+}
+.article-progress__casey span {
+  position: absolute; top: 0; right: 0; width: 22px; height: 22px; border-radius: 50%; overflow: hidden;
+  background: var(--casebook-surface); box-shadow: 0 0 0 1.5px var(--casebook-accent);
+}
+.article-progress__casey img { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Proud face swaps in by visibility, never a crossfade. */
+.article-progress__done { visibility: hidden; }
+@supports (animation-timeline: scroll()) {
+  .article-progress__casey { animation: article-progress-casey linear both; animation-timeline: scroll(root); }
+  .article-progress__casey img { animation: article-progress-reading linear both; animation-timeline: scroll(root); }
+  .article-progress__casey .article-progress__done { animation-name: article-progress-done; }
+  @keyframes article-progress-casey { to { transform: translateX(0); } }
+  @keyframes article-progress-reading { 0%, 96% { visibility: visible; } 97%, 100% { visibility: hidden; } }
+  @keyframes article-progress-done { 0%, 96% { visibility: hidden; } 97%, 100% { visibility: visible; } }
+}
+@supports not (animation-timeline: scroll()) { .article-progress, .article-progress__casey { display: none; } }
+@media (prefers-reduced-motion: reduce) { .article-progress, .article-progress__casey { display: none; } }

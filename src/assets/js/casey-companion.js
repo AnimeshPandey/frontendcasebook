@@ -308,8 +308,10 @@
 
     var probe = new Image();
     probe.src = url;
-    if (probe.decode) probe.decode().then(commitHard, commitHard);
-    else probe.onload = probe.onerror = commitHard;
+    // A pose that fails to load keeps the current one instead of a broken image.
+    function commitIfLoaded() { if (probe.naturalWidth > 0) commitHard(); }
+    if (probe.decode) probe.decode().then(commitHard, commitIfLoaded);
+    else { probe.onload = commitHard; probe.onerror = commitIfLoaded; }
   }
 
   function setManyPoses(imgs, assetBase, ext, tier, pose, opts) {
