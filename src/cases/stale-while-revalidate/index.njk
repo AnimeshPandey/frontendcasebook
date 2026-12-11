@@ -1,0 +1,166 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "stale-while-revalidate for Shells"
+description: "A project tool showed a skeleton for two seconds on every reload, even though nothing had changed since the last visit. Render the saved copy of the app shell at once, fetch in the background, and update in place. Fall back to the saved copy when the network is gone."
+slug: stale-while-revalidate
+track: networking
+readMin: 10
+flagship: false
+demoType: toggle
+principle: SWR
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/stale-while-revalidate-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Two seconds of grey bars, every time</h2>
+  <div class="tone-junior">
+    <p>
+      A project management app loaded its sidebar, workspace name and unread count from one <code>/api/shell</code> call. On a train or hotel Wi-Fi, that call took two seconds. Every reload, every new tab, people stared at grey skeleton bars for the same list of projects they'd seen a minute ago.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The data almost never changed between visits. The app still treated each load as if it knew nothing, because the fetch had no cache and the UI had nothing to show until it resolved. Offline, it showed nothing at all.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The shell is the most-viewed and least-changing data in the product. Making it wait on the network every time turns the slowest connection your users have into the speed of your whole app.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Show what you have, then check</h2>
+  <div class="tone-junior">
+    <p>
+      Stale-while-revalidate means: show the copy you saved last time straight away, fetch a fresh one in the background, and swap it in when it arrives. Most of the time the two are the same, and the user never waited.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The name comes from an HTTP <code>Cache-Control</code> directive defined in RFC 5861. With <code>max-age=1, stale-while-revalidate=59</code>, a request in the first second uses the cache; between 1 and 60 seconds the stale copy is used and a background request refreshes the cache for next time; after that, the browser waits for the network.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Note the "for next time". The HTTP directive hides latency, but the page that got the stale copy doesn't get the fresh one. Data libraries like SWR and TanStack Query apply the same idea in the client: render from cache, refetch, then re-render with the new data.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The shell from the last visit</h2>
+  <div class="tone-junior">
+    <p>
+      The team saved the last shell response and rendered it immediately on load. A small "Checking for updates…" label sat in the header while the real request ran. When it came back, anything new got a "New" badge and the label changed to "Up to date".
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      On a dead connection the saved copy stayed on screen with "Offline. Showing the copy saved 3 min ago." instead of an error page. People could still open their projects from the sidebar if those pages were cached too.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They didn't do this for everything. Permissions, billing and anything a user acts on immediately still waited for the network. The rule was: if showing a two-minute-old value can't cause a wrong decision, show it now.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Skeleton until the network answers on every load, and an error page offline (broken) vs. the saved shell rendered at once, refreshed in the background with new items marked, and kept on screen offline (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Reload on a slow connection</h2>
+  <div class="tone-junior">
+    <p>Press "Reload the app" a few times in each mode with the network on Slow. Watch how long the sidebar takes to show projects.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Have a teammate add a project, then reload in the fixed mode: the saved list shows first and the new project appears when the fetch returns. Then switch the network to Offline and reload.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The very first load in the fixed mode still waits, because there's nothing saved yet. Every reload after that shows content in a few milliseconds, and the skeleton timer stops growing.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="An app shell that shows a skeleton until the network answers on every reload (broken) versus one that renders the saved copy at once and refreshes in the background (fixed), with slow and offline network settings"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="stale-while-revalidate">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo reloads a simulated app shell over a slow or offline network, with and without a saved copy.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Wait every time
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Stale, then revalidate
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Stale, then revalidate</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:420px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Say when you're showing saved data. A quiet "Checking for updates…" or "Saved 3 min ago" is enough. Mark what changed when fresh data arrives, so items don't silently move under the user's cursor.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In React, a data library gives you this per query: TanStack Query treats cached data as stale by default and refetches it, while <code>staleTime</code> says how long it counts as fresh. On the server side, add <code>stale-while-revalidate</code> to <code>Cache-Control</code> for responses where a slightly old copy is fine, and <code>stale-if-error</code> to allow a stale copy when the origin fails.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Persist the cache across visits (IndexedDB or a service worker cache) or the first load of every session still waits. Version the saved shape, so a deploy that changes the response doesn't render an old object the new code can't read. And keep must-be-current data out of it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Show the saved copy now, fetch a fresh one in the background, and swap it in.</div>
+        <div class="tone-mid">The HTTP directive refreshes the cache for next time. Client libraries also update the current page.</div>
+        <div class="tone-staff">Use it for data where a slightly old value can't cause a wrong decision, and say when it's saved data.</div>
+      </li>
+    </ul>
+  </div>
+</section>

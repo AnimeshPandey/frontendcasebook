@@ -1,0 +1,166 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Portals and the Missing Layer"
+description: "A file grid moved its card menus into a React portal to stop them being clipped. Then mouse clicks on menu items did nothing, and keyboard users opened files by accident. A portal moves the DOM node, not the component: click-outside checks and event bubbling have to account for both trees."
+slug: portal-modal-layer
+track: react
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Portals
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/portal-modal-layer-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The menu escaped the card, and broke</h2>
+  <div class="tone-junior">
+    <p>
+      A file manager showed documents as cards with rounded corners, so each card had <code>overflow: hidden</code>. The "⋯" menu on each card was cut off at the card's edge. The team moved the menu into a React portal, rendered at the end of <code>document.body</code>, and it showed in full.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The next week, two reports came in. Clicking "Duplicate" with a mouse just closed the menu and did nothing. Keyboard users who chose "Duplicate" got the duplicate, and the original file opened as well, as if they'd clicked the card.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Both bugs came from the same move. The portal put the menu somewhere else in the DOM but left it in the same place in the React tree. One piece of code was asking the DOM, the other was listening to React, and they no longer agreed.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Two trees that disagree</h2>
+  <div class="tone-junior">
+    <p>
+      <code>createPortal(children, domNode)</code> renders children into a different DOM node. The React docs put it plainly: a portal only changes the physical placement of the DOM node. Everything else, including context and events, still follows the component that rendered it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      So DOM questions get DOM answers. <code>card.contains(menuItem)</code> is false, because the menu isn't inside the card any more. But React's <code>onClick</code> on the card still fires for clicks inside the menu, because events from a portal propagate through the React tree rather than the DOM tree.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The mouse bug is about timing too. A click fires after both <code>mousedown</code> and <code>mouseup</code>, so a "click outside" handler on <code>pointerdown</code> removes the menu before the item's click can happen. A React issue asking for an option to stop portal events at the boundary has been open since 2017.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Check both trees</h2>
+  <div class="tone-junior">
+    <p>
+      The click-outside hook had been written for a menu that lived inside the card: it closed the menu whenever <code>cardRef.current.contains(event.target)</code> was false. The fix passed it the menu's ref as well, so a press counts as outside only when it's outside both.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The menu's root element got an <code>onClick</code> that calls <code>event.stopPropagation()</code>, which is one of the two fixes the React docs suggest. Clicks inside the menu now stop at the menu, and the card's handler never sees them.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Longer term, the team moved "open file" off the card's <code>div</code> and onto a link inside it, so there was no catch-all click handler for anything to bubble into. That also gave keyboard and screen reader users a real link to open the file.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A portaled menu whose click-outside check only asks the card, and whose clicks bubble to the card's onClick through the React tree (broken) vs. a check that includes the menu, and propagation stopped at the menu root (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Duplicate a file from the menu</h2>
+  <div class="tone-junior">
+    <p>Open the "⋯" menu on a card and choose Duplicate, once with the mouse and once with the keyboard (Enter on ⋯, arrow keys, Enter). The button above does both for you.</p>
+  </div>
+  <div class="tone-mid">
+    <p>In both modes the menu is rendered outside the cards, like a portal, so it isn't clipped. Watch the event log: the broken mode loses the mouse click and opens the file on the keyboard path.</p>
+  </div>
+  <div class="tone-staff">
+    <p>This demo isn't React, so it reproduces React's rule by hand: a click inside the menu is passed to the card's handler unless the menu stops it. The click-outside check is a real capture listener on <code>pointerdown</code>.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A card menu rendered outside the card like a React portal, whose click-outside check and event bubbling break menu actions (broken) versus one that checks the menu too and stops propagation (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="portal-modal-layer">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo opens a card menu rendered outside the card and logs what happens when you choose an action with the mouse and the keyboard.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Checks the DOM only
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Accounts for both trees
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Accounts for both trees</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:380px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Anything that checks "is this click inside my component?" with <code>contains</code> or <code>closest</code> needs the portal's element too. Pass every ref that belongs to the component, not only the outer wrapper.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Positioning libraries handle this for you. Floating UI's <code>useDismiss</code> knows its floating element, and lets you choose whether outside presses and Escape bubble up through nested floating elements. Use it rather than a hand-rolled hook when menus can nest.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Keep click handlers on real controls, not on wrappers that contain other controls. If you do need a wrapper handler, stop propagation at the portal root, or render the portal higher in the React tree. And check whether the popover attribute or <code>&lt;dialog&gt;</code> can give you the top layer without moving the node at all.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A portal moves the DOM node, not the component. Context and events still follow React.</div>
+        <div class="tone-mid">DOM checks see the portal outside your component. React handlers see it inside. Account for both.</div>
+        <div class="tone-staff">Include the portal in click-outside checks, stop propagation at its root, and keep handlers on real controls.</div>
+      </li>
+    </ul>
+  </div>
+</section>

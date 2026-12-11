@@ -1,0 +1,177 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "structuredClone vs JSON in Workers"
+description: "A dashboard moved report building into a Web Worker. JSON turned dates into strings and Maps into empty objects, then postMessage threw on a callback and dropped the methods of a Money class. Send plain data across the boundary, rebuild on the other side, and transfer big buffers."
+slug: structured-clone-postmessage
+track: javascript
+readMin: 10
+flagship: false
+demoType: code-only
+principle: Serialization
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/structured-clone-postmessage-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The report came back from the worker wrong</h2>
+  <div class="tone-junior">
+    <p>
+      A sales dashboard built its quarterly report on the main thread, and the page froze for a second each time. The team moved the work into a Web Worker and sent the report back with <code>JSON.stringify</code>. The freeze went away. So did the dates: every chart axis now said "Invalid Date".
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      JSON had turned each <code>Date</code> into a string, each <code>Map</code> of regional totals into <code>{}</code>, and a <code>NaN</code> ratio into <code>null</code>. They switched to sending the object directly with <code>postMessage</code>. Now the worker threw <code>DataCloneError</code> instead.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Both failures came from the same habit: passing rich objects, with classes and callbacks attached, across a boundary that only carries data. The boundary needs its own message shape, the way an HTTP API does.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Two ways to copy, two sets of rules</h2>
+  <div class="tone-junior">
+    <p>
+      <code>postMessage</code> to a worker copies its data with the structured clone algorithm. It keeps <code>Date</code>, <code>Map</code>, <code>Set</code>, <code>NaN</code>, <code>undefined</code> values and even cycles. JSON keeps none of those: dates become strings, and <code>undefined</code> and functions in an object are dropped without a word.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Structured clone has its own limits. MDN lists them: a function throws <code>DataCloneError</code>, the prototype chain is not walked, and getters, setters and class private fields are not copied. A <code>Money</code> instance arrives as a plain object with no <code>format()</code> method.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Large binary data has a third option. An <code>ArrayBuffer</code> can be transferred instead of copied: the memory moves to the other side and the original is detached, left with a <code>byteLength</code> of 0. That's how you hand 30 MB to a worker without paying for a copy.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>A message shape at the boundary</h2>
+  <div class="tone-junior">
+    <p>
+      The fix was two small functions. <code>toMessage(report)</code> picks the fields the other side needs and turns a <code>Money</code> into its number of cents. <code>fromMessage(data)</code> rebuilds the <code>Money</code> on arrival. Dates and Maps go across as they are.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The <code>onDone</code> callback that had been riding along in the report was removed. The worker now replies with a message, and the page decides what to do with it. Nothing that can't be cloned goes into a message any more.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The raw CSV the worker parses arrives as an <code>ArrayBuffer</code> in the transfer list, so the page never holds two copies. A test round-trips <code>toMessage</code> through <code>structuredClone</code>, which catches a new class or callback before it reaches production.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">JSON round trip that loses dates, Maps and NaN, or postMessage of a rich object that throws or drops methods (broken) vs. a plain message shape built at the boundary, rebuilt on arrival, with big buffers transferred (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Send the same report both ways</h2>
+  <div class="tone-junior">
+    <p>The table runs each field of the report through a JSON round trip and through a real <code>postMessage</code>. Green means it arrived as the same kind of value.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Below the table, the whole report is sent three ways. Only the plain message built by <code>toMessage</code> gets through with its dates and its money intact.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The runner uses a <code>MessageChannel</code> in this tab, which clones the same way a worker's <code>postMessage</code> does. The buffer test times <code>structuredClone</code> with and without a transfer list on your device.</p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Code comparison: sending a report object to a worker with JSON or postMessage versus a plain message shape, with a runner that sends each field both ways and times copying versus transferring a buffer"
+           data-required="true"
+           data-demo-type="code-only"
+           data-demo-slug="structured-clone-postmessage">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo sends a report object through JSON and through postMessage and shows which values survive.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:160px;">
+        <pre class="case-demo__code"><code>// Broken: rich objects straight across the boundary
+worker.postMessage(JSON.parse(JSON.stringify(report))); // Dates become strings, Maps become {}
+worker.postMessage(report);   // DataCloneError: report.onDone is a function
+// and even without onDone, report.total arrives with no format() method
+
+// Fixed: a plain message shape, rebuilt on the other side
+const toMessage = (r) =&gt; ({
+  createdAt: r.createdAt,            // Date clones fine
+  totals: r.totals,                  // so does Map
+  totalCents: r.total.cents,         // class instance becomes data
+});
+const fromMessage = (d) =&gt; ({ ...d, total: new Money(d.totalCents) });
+
+worker.postMessage(toMessage(report));
+worker.onmessage = (e) =&gt; render(fromMessage(e.data));
+
+// Big binary data: transfer instead of copy
+worker.postMessage({ csv: buffer }, [buffer]);   // buffer.byteLength is now 0 here</code></pre>
+        <div data-runner></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Treat a worker like a server: decide what a message looks like and keep it plain. Numbers, strings, arrays, plain objects, <code>Date</code>, <code>Map</code> and <code>Set</code> are all safe. Classes and functions are not.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      For deep copies on one thread, <code>structuredClone()</code> replaces the <code>JSON.parse(JSON.stringify(x))</code> trick with the same rules <code>postMessage</code> uses. If you need to call functions across the boundary, a library like Comlink sends a proxy instead of a copy, since functions can't be cloned.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Transfer only what you no longer need on the sending side, because the original is unusable afterwards. Typing the message with a shared TypeScript type helps, but it can't stop a class from sneaking in. A <code>structuredClone(toMessage(x))</code> check in a unit test can.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">JSON loses dates, Maps and NaN. postMessage keeps them but throws on functions.</div>
+        <div class="tone-mid">Class instances arrive as plain objects, so send plain data and rebuild it on arrival.</div>
+        <div class="tone-staff">Give the worker boundary a message shape, and transfer large buffers instead of copying them.</div>
+      </li>
+    </ul>
+  </div>
+</section>
