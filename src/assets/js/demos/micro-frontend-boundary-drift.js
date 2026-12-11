@@ -2,7 +2,7 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 function panel(label, radius, pad) {
   return `<div style="flex:1;padding:12px;border:1px dashed var(--casebook-border);border-radius:8px;">
-<p style="font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--casebook-ink-faint);margin:0 0 8px;">${label}</p>
+<p style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--casebook-ink-faint);margin:0 0 8px;">${label}</p>
 <button type="button" style="padding:${pad}px 14px;border-radius:${radius}px;border:1px solid var(--casebook-border);background:var(--casebook-surface);font-size:12px;cursor:pointer;">Action</button></div>`;
 }
 

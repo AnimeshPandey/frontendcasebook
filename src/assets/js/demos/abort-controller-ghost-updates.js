@@ -15,7 +15,7 @@ function profileCard(user, reqId) {
       <p style="margin:2px 0 0;font-size:11px;color:var(--casebook-ink-faint);">${user.role}</p>
     </div>
   </div>
-  <p style="font-size:10px;color:var(--casebook-ink-faint);margin:8px 0 0;border-top:1px solid var(--casebook-border);padding-top:6px;">Request #${reqId}</p>
+  <p style="font-size:11px;color:var(--casebook-ink-faint);margin:8px 0 0;border-top:1px solid var(--casebook-border);padding-top:6px;">Request #${reqId}</p>
 </div>`;
 }
 

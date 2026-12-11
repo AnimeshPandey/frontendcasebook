@@ -9,7 +9,7 @@ export function initDemo(root) {
       return Array.from({ length: n }, (_, i) =>
         `<li data-item="${i + 1}" style="padding:6px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:4px;cursor:pointer;font-size:12px;display:flex;justify-content:space-between;align-items:center;">
           <span>Row ${i + 1}</span>
-          ${delegated ? '' : `<span style="font-size:10px;color:var(--casebook-accent);">listener</span>`}
+          ${delegated ? '' : `<span style="font-size:11px;color:var(--casebook-accent);">listener</span>`}
         </li>`
       ).join('');
     }
@@ -39,7 +39,7 @@ export function initDemo(root) {
         li.style.cssText = 'padding:6px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:4px;cursor:pointer;font-size:12px;display:flex;justify-content:space-between;align-items:center;';
         li.innerHTML = `<span>Row ${count}</span>`;
         if (!delegated) {
-          li.innerHTML += `<span style="font-size:10px;color:var(--casebook-accent);">listener</span>`;
+          li.innerHTML += `<span style="font-size:11px;color:var(--casebook-accent);">listener</span>`;
           li.addEventListener('click', () => {
             vp.querySelector('#cbk-clicked').textContent = 'Clicked: Row ' + li.dataset.item;
           });

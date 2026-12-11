@@ -12,7 +12,7 @@ function controlsHtml() {
 }
 
 function badge(label, active, color) {
-  return `<span style="display:inline-block;padding:3px 8px;border-radius:10px;font-size:10px;margin:0 4px 4px 0;background:${active ? color : 'var(--casebook-surface-2)'};color:${active ? '#fff' : 'var(--casebook-ink-faint)'};">${label}: ${active}</span>`;
+  return `<span style="display:inline-block;padding:3px 8px;border-radius:10px;font-size:11px;margin:0 4px 4px 0;background:${active ? color : 'var(--casebook-surface-2)'};color:${active ? '#fff' : 'var(--casebook-ink-faint)'};">${label}: ${active}</span>`;
 }
 
 function panelHtml(kind) {
