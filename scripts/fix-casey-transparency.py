@@ -42,7 +42,8 @@ CHARACTER_SWATCHES = [
     (91, 175, 240),   # eye iris #5BADF0
     (26, 111, 196),   # limbus #1A6FC4
     (26, 26, 46),     # pupil #1A1A2E
-    (124, 168, 151),  # collar / mid hoodie #7CA897
+    (124, 168, 151),  # collar #7CA897
+    (80, 115, 160),   # mid hoodie #5073A0
     (139, 175, 159),  # junior hoodie #8BAF9F
     (212, 197, 176),  # sweater #D4C5B0
     (232, 213, 176),  # tag #E8D5B0

@@ -16,7 +16,7 @@
 | Collar | `#7CA897` | |
 | Collar tag | `#E8D5B0` | `<>` in `#5E8F72` |
 | Hoodie (junior) | `#8BAF9F` | Body garment |
-| Hoodie (mid) | `#7CA897` | Fitted |
+| Hoodie (mid) | `#5073A0` | Fitted denim; tells Mid apart from Junior at small sizes |
 | Sweater (staff) | `#D4C5B0` | |
 | Headphones | `#5A5A6E` | Mid tier |
 | Glasses | `#8B7355` | Staff tier — not sunglasses |

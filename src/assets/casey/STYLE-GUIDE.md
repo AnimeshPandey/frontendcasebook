@@ -16,7 +16,7 @@
 | Tier | Head | Eyes | Body | Accessories |
 |------|------|------|------|-------------|
 | **Junior** | Largest | Largest iris | Roundest; oversized sage hoodie `#8BAF9F` | Tiny laptop hint optional |
-| **Mid** | Same cute kawaii face as junior | Same large sparkling eyes | Slightly less round but still chubby/adorable — never skinny “cool IC”; fitted hoodie `#7CA897` | Headphones around neck; never arms-crossed swagger |
+| **Mid** | Same cute kawaii face as junior | Same large sparkling eyes | Slightly less round but still chubby/adorable — never skinny “cool IC”; fitted denim-blue hoodie `#5073A0` (the colour is what tells Mid from Junior at small sizes) | Headphones around neck; never arms-crossed swagger |
 | **Staff** | Same cute face | Eyes fully visible | Composed; sweater `#D4C5B0` | Reading glasses |
 
 
