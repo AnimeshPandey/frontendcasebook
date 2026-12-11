@@ -1,6 +1,6 @@
 ---
 layout: layouts/case-layout.njk
-permalink: false # DO NOT change by hand — flip only via confirm-publish.py at real publish time
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
 title: "Rendering Model Markdown Safely in React"
 description: "Why piping an LLM's markdown reply through a markdown-to-HTML converter and dangerouslySetInnerHTML is a real XSS vector, and how sanitizing the resulting HTML before render closes it without losing formatting."
 slug: markdown-render-sanitize
@@ -99,7 +99,7 @@ function renderModelMarkdown(modelText) {
     <p>The sample "model reply" below has a hidden <code>&lt;img onload&gt;</code> payload sitting inside an otherwise normal-looking quoted message. Render it in each mode and watch the warning banner at the top of the viewport.</p>
   </div>
   <div class="tone-mid">
-    <p>Broken mode runs a real markdown-to-HTML pass with raw HTML left intact, then sets it via <code>innerHTML</code>, the same mechanism as <code>dangerouslySetInnerHTML</code>. The payload's <code>onload</code> handler genuinely fires in this page (safely contained to the demo's own banner, nothing leaves this viewport) — a real payload just as often rides on a valid, always-loading image as on a broken one.</p>
+    <p>Broken mode runs a real markdown-to-HTML pass with raw HTML left intact, then sets it via <code>innerHTML</code>, the same mechanism as <code>dangerouslySetInnerHTML</code>. The payload's <code>onload</code> handler genuinely fires in this page (safely contained to the demo's own banner, nothing leaves this viewport): a real payload just as often rides on a valid, always-loading image as on a broken one.</p>
   </div>
   <div class="tone-staff">
     <p>Fixed mode runs the same markdown conversion, then a sanitize pass that strips <code>&lt;script&gt;</code>/<code>&lt;style&gt;</code> tags entirely and removes every <code>on*</code> attribute and <code>javascript:</code>-scheme URL from what's left, the demo's own minimal stand-in for what a library like DOMPurify does at production scale; ship the real library, not a hand-rolled version of this, see FE depth below.</p>

@@ -3,27 +3,27 @@
   "hints": [
     {
       "chapter": "hook",
-      "junior": "Animating top looked fine with three items, then visibly stuttered with thirty — the browser has to recalculate layout for everything, every frame.",
-      "mid": "Any layout-affecting property (top, left, width, margin) forces a full recalculation each animation frame — transform and opacity don't.",
-      "staff": "The fix isn't animating faster — it's letting layout jump instantly and faking the animation entirely with a transform, which is what FLIP does."
+      "junior": "Animating top looked fine with three items, then visibly stuttered with thirty: the browser has to recalculate layout for everything, every frame.",
+      "mid": "Any layout-affecting property (top, left, width, margin) forces a full recalculation each animation frame: transform and opacity don't.",
+      "staff": "The fix isn't animating faster: it's letting layout jump instantly and faking the animation entirely with a transform, which is what FLIP does."
     },
     {
       "chapter": "demo",
-      "junior": "Shuffle a few times in each mode — the difference gets clearer as more items reorder at once.",
+      "junior": "Shuffle a few times in each mode: the difference gets clearer as more items reorder at once.",
       "mid": "The broken mode animates top/left directly; the fixed mode measures positions before and after, then animates only a transform.",
-      "staff": "Open DevTools Performance while shuffling — the broken mode shows recurring Layout work per frame the fixed mode simply doesn't have."
+      "staff": "Open DevTools Performance while shuffling: the broken mode shows recurring Layout work per frame the fixed mode simply doesn't have."
     },
     {
       "chapter": "concept",
       "junior": "First: measure position. Last: let the DOM jump there instantly. Invert: fake it back with a transform. Play: remove the transform and let it transition.",
       "mid": "dx/dy between First and Last become a transform with no transition, then next frame that transform is removed with a transition applied.",
-      "staff": "This works because transform on a composited layer skips main-thread layout and paint entirely — the technique changes which pipeline stage does the work."
+      "staff": "This works because transform on a composited layer skips main-thread layout and paint entirely: the technique changes which pipeline stage does the work."
     },
     {
       "chapter": "fe-depth",
-      "junior": "FLIP isn't a general animation library — items entering or leaving the list need separate handling, it only covers items that persist and move.",
-      "mid": "Elements must exist in the DOM at both First and Last for the measurement to work — new/removed items need their own enter/exit logic.",
-      "staff": "Batch all First measurements before mutating the DOM and all Last measurements after — interleaving reads and writes causes layout thrashing."
+      "junior": "FLIP isn't a general animation library: items entering or leaving the list need separate handling, it only covers items that persist and move.",
+      "mid": "Elements must exist in the DOM at both First and Last for the measurement to work: new/removed items need their own enter/exit logic.",
+      "staff": "Batch all First measurements before mutating the DOM and all Last measurements after: interleaving reads and writes causes layout thrashing."
     }
   ],
   "anecdotes": [],
@@ -33,24 +33,24 @@
       {
         "chapter": "hook",
         "junior": "Hey! Today's case is about a list-reorder animation that looked fine with a few items and visibly stuttered once there were dozens.",
-        "mid": "Any animated property that affects layout, like top or left, triggers a full layout recalculation on every frame — transform and opacity don't.",
-        "staff": "The fix isn't animating faster, it's animating a fundamentally cheaper property for the same visual result — that's exactly what the FLIP technique does."
+        "mid": "Any animated property that affects layout, like top or left, triggers a full layout recalculation on every frame: transform and opacity don't.",
+        "staff": "The fix isn't animating faster, it's animating a fundamentally cheaper property for the same visual result: that's exactly what the FLIP technique does."
       },
       {
         "chapter": "concept",
-        "junior": "The fix is the FLIP technique — measure the starting position, let the DOM jump straight to the end position, then fake the animation with a cheap transform instead of an expensive layout property.",
+        "junior": "The fix is the FLIP technique: measure the starting position, let the DOM jump straight to the end position, then fake the animation with a cheap transform instead of an expensive layout property.",
         "mid": "Read the bounding rect before the reorder, let it happen instantly in the DOM, then invert the visual jump with a transform and no transition, and play it out on the next frame by removing the transform.",
-        "staff": "This works because transform changes are handled entirely by the compositor when the element is already its own layer — no main-thread layout or paint work per frame, regardless of how many other elements exist."
+        "staff": "This works because transform changes are handled entirely by the compositor when the element is already its own layer: no main-thread layout or paint work per frame, regardless of how many other elements exist."
       },
       {
         "chapter": "demo",
         "junior": "Shuffle the list in both modes and watch how each one holds up as more items move at once.",
         "mid": "The broken mode animates top and left directly; the fixed mode measures positions before and after, then animates only a transform.",
-        "staff": "Open DevTools' Performance panel while shuffling in each mode — the broken mode shows recurring layout work per frame that the fixed mode doesn't."
+        "staff": "Open DevTools' Performance panel while shuffling in each mode: the broken mode shows recurring layout work per frame that the fixed mode doesn't."
       },
       {
         "chapter": "takeaway",
-        "junior": "Don't animate top or left for a list reorder. Measure before and after, then animate only a transform — same visual result, none of the layout cost.",
+        "junior": "Don't animate top or left for a list reorder. Measure before and after, then animate only a transform: same visual result, none of the layout cost.",
         "mid": "Measure first, let the DOM jump to the end state, invert with a transform so it looks unmoved, then play by removing the transform with a transition.",
         "staff": "Batch all your before-measurements before mutating the DOM and all after-measurements after, to avoid layout thrashing on longer lists."
       }

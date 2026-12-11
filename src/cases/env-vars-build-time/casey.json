@@ -3,27 +3,27 @@
   "hints": [
     {
       "chapter": "hook",
-      "junior": "The staging build and the production build are actually two different files — the env var was different each time the build command ran.",
-      "mid": "This breaks \"build once, promote everywhere\" — redeploying the exact same files to production still points at whatever URL was baked in during the original build.",
-      "staff": "import.meta.env and DefinePlugin are text-substitution tools by design, not runtime config systems — the tool works exactly as documented, the mismatch is what it's being asked to do."
+      "junior": "The staging build and the production build are actually two different files: the env var was different each time the build command ran.",
+      "mid": "This breaks \"build once, promote everywhere\": redeploying the exact same files to production still points at whatever URL was baked in during the original build.",
+      "staff": "import.meta.env and DefinePlugin are text-substitution tools by design, not runtime config systems: the tool works exactly as documented, the mismatch is what it's being asked to do."
     },
     {
       "chapter": "demo",
       "junior": "Switch \"Deployed to\" between Staging and Production and watch what the API URL actually does in each mode.",
-      "mid": "The Build ID never changes in either mode — it's the same bundle both times, only whether it produces the right backend differs.",
-      "staff": "Broken mode's API URL is a build-time constant baked into the bundle — switching the environment label doesn't touch the actual value the code holds."
+      "mid": "The Build ID never changes in either mode: it's the same bundle both times, only whether it produces the right backend differs.",
+      "staff": "Broken mode's API URL is a build-time constant baked into the bundle: switching the environment label doesn't touch the actual value the code holds."
     },
     {
       "chapter": "concept",
       "junior": "A small config.json fetched once at app boot holds the environment-specific values, so the exact same built JS runs everywhere.",
-      "mid": "Window-injected config works too — the HTML shell sets a global before the app's script runs, since the shell (unlike the JS bundle) gets templated per deploy anyway.",
-      "staff": "This buys a single build that's byte-for-byte identical across every environment — what got verified in staging is provably the same code running in production."
+      "mid": "Window-injected config works too: the HTML shell sets a global before the app's script runs, since the shell (unlike the JS bundle) gets templated per deploy anyway.",
+      "staff": "This buys a single build that's byte-for-byte identical across every environment: what got verified in staging is provably the same code running in production."
     },
     {
       "chapter": "fe-depth",
-      "junior": "There's a brief window before config.json resolves where the app doesn't know its own API URL yet — the boot sequence has to account for that.",
+      "junior": "There's a brief window before config.json resolves where the app doesn't know its own API URL yet: the boot sequence has to account for that.",
       "mid": "Code that used to read import.meta.env at module scope has to be refactored to read from a config object threaded through app init instead.",
-      "staff": "config.json needs the opposite caching behavior from the rest of the bundle — fetched fresh every boot, never cached the way the content-hashed JS/CSS is."
+      "staff": "config.json needs the opposite caching behavior from the rest of the bundle: fetched fresh every boot, never cached the way the content-hashed JS/CSS is."
     }
   ],
   "anecdotes": [],
@@ -50,7 +50,7 @@
       },
       {
         "chapter": "takeaway",
-        "junior": "Env vars read at build time get frozen into the bundle — the same build can't move to a different environment without a rebuild.",
+        "junior": "Env vars read at build time get frozen into the bundle: the same build can't move to a different environment without a rebuild.",
         "mid": "Fetch environment-specific config at boot instead, so one built artifact runs correctly everywhere.",
         "staff": "Runtime config isn't free. Code assuming synchronous env access needs refactoring, and the config file itself must never be cached the way the rest of the build is."
       }

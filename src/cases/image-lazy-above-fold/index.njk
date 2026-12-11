@@ -1,8 +1,8 @@
 ---
 layout: layouts/case-layout.njk
-permalink: false # DO NOT change by hand — flip only via confirm-publish.py at real publish time
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
 title: "Lazy Loading the Wrong Image"
-description: "Applying loading=\"lazy\" to every image on a page, including the one above the fold that's your LCP candidate, delays exactly the image Core Web Vitals is timing — here's the fix and why it's easy to make this mistake."
+description: "Applying loading=\"lazy\" to every image on a page, including the one above the fold that's your LCP candidate, delays exactly the image Core Web Vitals is timing: here's the fix and why it's easy to make this mistake."
 slug: image-lazy-above-fold
 track: performance-cwv
 readMin: 10
@@ -19,7 +19,7 @@ ogImage: https://frontendcasebook.com/brand/cases/image-lazy-above-fold-og.png
   <h2>The performance fix that made LCP worse</h2>
   <div class="tone-junior">
     <p>
-      A team wanted faster pages, so someone added <code>loading="lazy"</code> to every <code>&lt;img&gt;</code> tag on the site with a find-and-replace. Most images got faster, deferred until the user actually scrolls to them, exactly what lazy loading is for. The hero image at the top of the page — the one visible the instant the page loads — got slower, because it also got <code>loading="lazy"</code>.
+      A team wanted faster pages, so someone added <code>loading="lazy"</code> to every <code>&lt;img&gt;</code> tag on the site with a find-and-replace. Most images got faster, deferred until the user actually scrolls to them, exactly what lazy loading is for. The hero image at the top of the page, the one visible the instant the page loads, got slower, because it also got <code>loading="lazy"</code>.
     </p>
   </div>
   <div class="tone-mid">
@@ -39,7 +39,7 @@ ogImage: https://frontendcasebook.com/brand/cases/image-lazy-above-fold-og.png
   <h2>Eager and high-priority above the fold, lazy below it</h2>
   <div class="tone-junior">
     <p>
-      The rule isn't "use lazy loading" or "don't use lazy loading," it's "match the attribute to whether the image is visible on load." Above-the-fold images (the hero, a header logo, anything visible without scrolling) should use <code>loading="eager"</code> — the browser's actual default, so often the real fix is just deleting a misapplied <code>lazy</code>. Everything genuinely below the fold keeps <code>loading="lazy"</code>.
+      The rule isn't "use lazy loading" or "don't use lazy loading," it's "match the attribute to whether the image is visible on load." Above-the-fold images (the hero, a header logo, anything visible without scrolling) should use <code>loading="eager"</code>: the browser's actual default, so often the real fix is just deleting a misapplied <code>lazy</code>. Everything genuinely below the fold keeps <code>loading="lazy"</code>.
     </p>
   </div>
   <div class="tone-mid">
@@ -59,12 +59,12 @@ ogImage: https://frontendcasebook.com/brand/cases/image-lazy-above-fold-og.png
   <h2>The blanket find-and-replace that shipped through review</h2>
   <div class="tone-junior">
     <p>
-      A marketing site's engineering team ran a lazy-loading audit tool that flagged every <code>&lt;img&gt;</code> missing the <code>loading</code> attribute, and a well-meaning contributor added <code>loading="lazy"</code> to all of them in one PR, hero image included. It passed review — nobody scrolled through every template checking which images were actually above the fold, and the PR's own Lighthouse run happened to test a page where the hero was small enough not to move the needle much.
+      A marketing site's engineering team ran a lazy-loading audit tool that flagged every <code>&lt;img&gt;</code> missing the <code>loading</code> attribute, and a well-meaning contributor added <code>loading="lazy"</code> to all of them in one PR, hero image included. It passed review: nobody scrolled through every template checking which images were actually above the fold, and the PR's own Lighthouse run happened to test a page where the hero was small enough not to move the needle much.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      Field data (Core Web Vitals from real users, not lab tests) told a different story a week later: LCP on the homepage regressed by several hundred milliseconds. The fix was one line per template — remove <code>loading="lazy"</code> from the hero, add <code>fetchpriority="high"</code> in its place — leaving every genuinely below-fold image exactly as it was.
+      Field data (Core Web Vitals from real users, not lab tests) told a different story a week later: LCP on the homepage regressed by several hundred milliseconds. The fix was one line per template (remove <code>loading="lazy"</code> from the hero, add <code>fetchpriority="high"</code> in its place), leaving every genuinely below-fold image exactly as it was.
     </p>
   </div>
   <div class="tone-staff">
@@ -85,13 +85,13 @@ ogImage: https://frontendcasebook.com/brand/cases/image-lazy-above-fold-og.png
 <section class="case-chapter" data-chapter="demo">
   <h2>Watch the LCP marker move</h2>
   <div class="tone-junior">
-    <p>Click "Load page" in each mode and watch when the hero image bar finishes filling — that moment is your LCP marker.</p>
+    <p>Click "Load page" in each mode and watch when the hero image bar finishes filling: that moment is your LCP marker.</p>
   </div>
   <div class="tone-mid">
     <p>Below-fold images stay lazy in both modes; only the hero's loading strategy changes between broken and fixed.</p>
   </div>
   <div class="tone-staff">
-    <p>The timings here are illustrative, not measured — the mechanism (delayed fetch start, deprioritized scheduling) is what to internalize, not the exact milliseconds.</p>
+    <p>The timings here are illustrative, not measured: the mechanism (delayed fetch start, deprioritized scheduling) is what to internalize, not the exact milliseconds.</p>
   </div>
 
   <section class="case-demo"
@@ -137,12 +137,12 @@ ogImage: https://frontendcasebook.com/brand/cases/image-lazy-above-fold-og.png
   </div>
   <div class="tone-mid">
     <p>
-      Use Chrome DevTools' Performance panel or the Lighthouse report to identify the actual LCP element on a real page load — it names the specific element, so you don't have to guess which image (or text block) it picked.
+      Use Chrome DevTools' Performance panel or the Lighthouse report to identify the actual LCP element on a real page load: it names the specific element, so you don't have to guess which image (or text block) it picked.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      Don't mark more than one or two images <code>fetchpriority="high"</code> per page — it's a relative priority hint, and if everything is high priority, the browser's scheduler has no signal left to act on. Reserve it for the actual LCP candidate, not every image that feels important.
+      Don't mark more than one or two images <code>fetchpriority="high"</code> per page: it's a relative priority hint, and if everything is high priority, the browser's scheduler has no signal left to act on. Reserve it for the actual LCP candidate, not every image that feels important.
     </p>
   </div>
 </section>
@@ -159,9 +159,9 @@ ogImage: https://frontendcasebook.com/brand/cases/image-lazy-above-fold-og.png
     <h3>Key takeaways</h3>
     <ul>
       <li>
-        <div class="tone-junior">loading="lazy" on an above-the-fold hero image delays its own fetch, directly hurting LCP — match the attribute to whether the image is actually visible on load.</div>
+        <div class="tone-junior">loading="lazy" on an above-the-fold hero image delays its own fetch, directly hurting LCP: match the attribute to whether the image is actually visible on load.</div>
         <div class="tone-mid">Use loading="eager" (or just omit loading) plus fetchpriority="high" on the LCP candidate; keep loading="lazy" only on genuinely below-fold images.</div>
-        <div class="tone-staff">loading controls when the fetch starts, fetchpriority controls how urgently it's scheduled — use fetchpriority sparingly, on one or two real LCP candidates, not everywhere.</div>
+        <div class="tone-staff">loading controls when the fetch starts, fetchpriority controls how urgently it's scheduled: use fetchpriority sparingly, on one or two real LCP candidates, not everywhere.</div>
       </li>
     </ul>
   </div>

@@ -1,6 +1,6 @@
 ---
 layout: layouts/case-layout.njk
-permalink: false # DO NOT change by hand — flip only via confirm-publish.py at real publish time
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
 title: "Derived State Anti-Pattern"
 description: "Why storing a value in state that could instead be computed from other state creates a sync bug the moment one updates without the other, and why the fix is to stop storing it at all."
 slug: derived-state-anti-pattern
@@ -94,7 +94,7 @@ ogImage: https://frontendcasebook.com/brand/cases/derived-state-anti-pattern-og.
     <p>Both versions filter the same list by the same search text. One stores the result separately and updates it via an effect; the other just computes it every render.</p>
   </div>
   <div class="tone-mid">
-    <p>The comparison below is static, deliberately, since the bug is about a synchronization gap over time, not something a single render can show live — read the two code paths side by side.</p>
+    <p>The comparison below is static, deliberately, since the bug is about a synchronization gap over time, not something a single render can show live: read the two code paths side by side.</p>
   </div>
   <div class="tone-staff">
     <p>Notice the fixed version has no dependency array to get wrong, no effect to forget to run, and no window where <code>filteredItems</code> and <code>items</code> can disagree.</p>
@@ -134,7 +134,7 @@ const [searchText, setSearchText] = useState('');
 const filteredItems = useMemo(
   () =&gt; items.filter(i =&gt; i.name.includes(searchText)),
   [items, searchText]
-); // useMemo here is for perf only — correctness holds even as a plain expression</code></pre>
+); // useMemo here is for perf only: correctness holds even as a plain expression</code></pre>
       </div>
       </div>
     </div>
@@ -173,9 +173,9 @@ const filteredItems = useMemo(
     <h3>Key takeaways</h3>
     <ul>
       <li>
-        <div class="tone-junior">If a value can be calculated from other state, calculate it every render instead of storing it separately — there's nothing to keep in sync if there's only one copy.</div>
+        <div class="tone-junior">If a value can be calculated from other state, calculate it every render instead of storing it separately: there's nothing to keep in sync if there's only one copy.</div>
         <div class="tone-mid">A useEffect whose only job is setting one state variable from another is a sign the derived value should be a plain expression (or useMemo for performance) instead of its own state.</div>
-        <div class="tone-staff">State should hold the smallest set of values that can't be derived from anything else — everything else is a view computed on demand, which can't drift by construction.</div>
+        <div class="tone-staff">State should hold the smallest set of values that can't be derived from anything else: everything else is a view computed on demand, which can't drift by construction.</div>
       </li>
     </ul>
   </div>

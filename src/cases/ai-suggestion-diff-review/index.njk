@@ -1,8 +1,8 @@
 ---
 layout: layouts/case-layout.njk
-permalink: false # DO NOT change by hand — flip only via confirm-publish.py at real publish time
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
 title: "Diff Review Before Merge (Copilot Pattern)"
-description: "Why an AI code suggestion applied straight to the file, with no diff shown, is how a defensive null check quietly disappears — and why a required accept/reject diff view is what actually catches it."
+description: "Why an AI code suggestion applied straight to the file, with no diff shown, is how a defensive null check quietly disappears, and why a required accept/reject diff view is what actually catches it."
 slug: ai-suggestion-diff-review
 track: ai-frontend-integration
 readMin: 10
@@ -20,7 +20,7 @@ ogImage: https://frontendcasebook.com/brand/cases/ai-suggestion-diff-review-og.p
   <div class="tone-junior">
     <p>
       You ask an AI assistant to "clean up" a price-formatting function. It comes back with
-      one line removed: a guard clause that returned <code>—</code> when the price hadn't
+      one line removed: a guard clause that returned <code>, </code> when the price hadn't
       loaded yet. The suggestion applies straight into your editor, no diff, no confirmation.
       You skim the new version, it looks fine, you commit. Three days later prices are
       showing <code>$NaN</code> for every product still loading on slow connections.
@@ -28,7 +28,7 @@ ogImage: https://frontendcasebook.com/brand/cases/ai-suggestion-diff-review-og.p
   </div>
   <div class="tone-mid">
     <p>
-      The AI wasn't wrong about the code being simpler without the null check — it was wrong
+      The AI wasn't wrong about the code being simpler without the null check: it was wrong
       about the check being unnecessary. It had no way to know <code>cents</code> genuinely
       arrives as <code>null</code> during the loading state; that context lives in the
       calling component, not the function it was looking at. Nothing failed loudly. The
@@ -39,7 +39,7 @@ ogImage: https://frontendcasebook.com/brand/cases/ai-suggestion-diff-review-og.p
     <p>
       This is the specific failure mode diff-review UIs exist to catch: not "the AI is
       usually wrong" (it isn't), but that an auto-applied edit removes the one thing a
-      human would have caught in half a second — a removed guard clause is visually obvious
+      human would have caught in half a second: a removed guard clause is visually obvious
       in a diff, and invisible in a finished file you're skimming for the first time.
     </p>
   </div>
@@ -50,7 +50,7 @@ ogImage: https://frontendcasebook.com/brand/cases/ai-suggestion-diff-review-og.p
   <h2>Show the change, require an explicit decision</h2>
   <div class="tone-junior">
     <p>
-      The fix isn't "don't use AI suggestions" — it's changing how a suggestion reaches your
+      The fix isn't "don't use AI suggestions": it's changing how a suggestion reaches your
       file. Instead of the AI editing the file directly, it proposes a diff: here's what
       would be removed, here's what would be added. You look at exactly those lines, and
       you click Accept or Reject. Nothing merges until you've made that call.
@@ -59,7 +59,7 @@ ogImage: https://frontendcasebook.com/brand/cases/ai-suggestion-diff-review-og.p
   <div class="tone-mid">
     <p>
       This is the same review discipline you'd apply to a human teammate's pull request,
-      pointed at an AI suggestion instead — and it's exactly the shape GitHub Copilot's own
+      pointed at an AI suggestion instead, and it's exactly the shape GitHub Copilot's own
       review UI uses: suggestions render as inline diffs with per-suggestion Accept/Dismiss
       controls, not as silent file edits.
     </p>
@@ -68,7 +68,7 @@ ogImage: https://frontendcasebook.com/brand/cases/ai-suggestion-diff-review-og.p
     <p>
       The mechanism that matters isn't the diff rendering, it's the required decision point.
       A diff you can passively scroll past provides no more protection than an auto-applied
-      edit — the review has to block on an explicit accept or reject per change before it
+      edit: the review has to block on an explicit accept or reject per change before it
       takes effect, which is what turns "the AI proposed something" into "a human confirmed
       this specific change is correct."
     </p>
@@ -82,23 +82,23 @@ ogImage: https://frontendcasebook.com/brand/cases/ai-suggestion-diff-review-og.p
     <p>
       A small e-commerce team wired an in-house AI "quick fix" button directly into their
       code editor: click it, the suggestion replaces the selected function in place. It
-      worked well for weeks — mostly small renames and obvious cleanups. Then someone used
+      worked well for weeks: mostly small renames and obvious cleanups. Then someone used
       it on <code>formatPrice()</code>, and the null-check removal above happened for real.
-      The PR that shipped it had a green CI run and a one-line diff in GitHub — but the
+      The PR that shipped it had a green CI run and a one-line diff in GitHub, but the
       developer had already accepted the AI's in-editor rewrite before opening the PR, so by
       the time a teammate could have caught it in review, the change looked like an
       intentional simplification, not a suggestion someone should double-check.
     </p>
     <p>
       Support tickets about "$NaN" showing up on the pricing page took four days to connect
-      back to that commit, because nothing in the deploy pipeline flagged it — the code was
+      back to that commit, because nothing in the deploy pipeline flagged it: the code was
       syntactically fine and passed every existing test, none of which covered the
       still-loading state.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      The postmortem's actual finding wasn't "the AI made a mistake" — it was that the
+      The postmortem's actual finding wasn't "the AI made a mistake": it was that the
       tool's UX made an AI suggestion indistinguishable from a change the developer had
       written and verified themselves. There was no moment in the workflow where the
       specific lines being removed were shown side-by-side with a decision required.
@@ -106,7 +106,7 @@ ogImage: https://frontendcasebook.com/brand/cases/ai-suggestion-diff-review-og.p
   </div>
   <div class="tone-staff">
     <p>
-      The fix the team shipped wasn't a smarter model — it was a UI change: the "quick fix"
+      The fix the team shipped wasn't a smarter model: it was a UI change: the "quick fix"
       button now opens a diff panel with the proposed removal/addition highlighted and
       Accept/Reject buttons, and nothing touches the file until one is clicked. The bug rate
       from AI-assisted edits didn't drop because suggestions got better; it dropped because
@@ -131,20 +131,20 @@ ogImage: https://frontendcasebook.com/brand/cases/ai-suggestion-diff-review-og.p
       Click "Get AI suggestion" in either mode, then run the test call below the code. In
       auto-apply mode, the suggestion overwrites the function immediately and the test
       already reflects the broken behavior. In diff-review mode, nothing changes until you
-      click Accept — try Reject instead and watch the test call stay correct.
+      click Accept: try Reject instead and watch the test call stay correct.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      Both modes propose the exact same edit (removing the null guard) — the only variable
+      Both modes propose the exact same edit (removing the null guard): the only variable
       is whether it applies immediately or waits on an explicit per-hunk decision.
     </p>
   </div>
   <div class="tone-staff">
     <p>
       The test call underneath re-invokes the current version of the function live, so you
-      can see the actual runtime output flip from <code>—</code> to <code>$NaN</code> the
-      instant the edit takes effect — in auto-apply mode that's the moment you click
+      can see the actual runtime output flip from <code>: </code> to <code>$NaN</code> the
+      instant the edit takes effect: in auto-apply mode that's the moment you click
       "Get AI suggestion"; in diff-review mode it's the moment you click Accept, and never if
       you click Reject.
     </p>
@@ -190,14 +190,14 @@ ogImage: https://frontendcasebook.com/brand/cases/ai-suggestion-diff-review-og.p
     <p>
       A diff view only helps if someone actually reads it. Highlight exactly the changed
       lines (not the whole function) so the reviewer's eyes go straight to what matters, and
-      make Reject at least as easy to reach as Accept — a UI that buries "reject" one click
+      make Reject at least as easy to reach as Accept: a UI that buries "reject" one click
       deeper than "accept" quietly nudges people toward rubber-stamping.
     </p>
   </div>
   <div class="tone-mid">
     <p>
       Keep an audit trail of what was accepted vs. rejected and by whom, scoped per
-      suggestion, not per session — this is what lets a postmortem answer "did anyone
+      suggestion, not per session: this is what lets a postmortem answer "did anyone
       actually see this diff" instead of guessing from git blame alone.
     </p>
   </div>
@@ -226,13 +226,13 @@ ogImage: https://frontendcasebook.com/brand/cases/ai-suggestion-diff-review-og.p
     <ul>
       <li>
         <div class="tone-junior">An AI suggestion that edits your file directly, with no diff shown, removes the one moment you'd naturally catch a bad change.</div>
-        <div class="tone-mid">Route AI suggestions through the same diff-and-decide flow you'd use for a human teammate's PR — GitHub Copilot's own review UI works exactly this way.</div>
-        <div class="tone-staff">The protection comes from a required per-hunk decision blocking the merge, not from the diff rendering itself — a diff you can passively scroll past protects nothing.</div>
+        <div class="tone-mid">Route AI suggestions through the same diff-and-decide flow you'd use for a human teammate's PR: GitHub Copilot's own review UI works exactly this way.</div>
+        <div class="tone-staff">The protection comes from a required per-hunk decision blocking the merge, not from the diff rendering itself: a diff you can passively scroll past protects nothing.</div>
       </li>
       <li>
         <div class="tone-junior">A removed guard clause looks obvious in a diff and invisible once it's already part of a finished file you're skimming for the first time.</div>
-        <div class="tone-mid">The AI wasn't wrong that the code was simpler — it was wrong about the check being unused, because that context lived in a caller it never saw.</div>
-        <div class="tone-staff">Make Reject at least as reachable as Accept, and keep an audit trail of which suggestions were actually reviewed — both close real gaps a passive diff view leaves open.</div>
+        <div class="tone-mid">The AI wasn't wrong that the code was simpler: it was wrong about the check being unused, because that context lived in a caller it never saw.</div>
+        <div class="tone-staff">Make Reject at least as reachable as Accept, and keep an audit trail of which suggestions were actually reviewed: both close real gaps a passive diff view leaves open.</div>
       </li>
     </ul>
   </div>

@@ -1,6 +1,6 @@
 ---
 layout: layouts/case-layout.njk
-permalink: false # DO NOT change by hand — flip only via confirm-publish.py at real publish time
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
 title: "async/await Looks Sequential (It Isn't)"
 description: "Two independent await calls, written one after another because that's how the code reads, quietly serialize two API requests that could have run at the same time."
 slug: async-await-sequential-trap
@@ -19,7 +19,7 @@ ogImage: https://frontendcasebook.com/brand/cases/async-await-sequential-trap-og
   <h2>The dashboard's "one slow endpoint" was two fast ones, waiting in line</h2>
   <div class="tone-junior">
     <p>
-      A dashboard takes 1.6 seconds to load its header. Someone opens the network tab expecting to find one slow request and instead finds two, each around 700-900ms, that never overlap — the second one doesn't even start until the first one finishes. The code reads <code>const user = await fetchUser(); const settings = await fetchSettings();</code>, written in the order a reasonable person would write it, top to bottom. Nothing about the code looks wrong. It just isn't fast.
+      A dashboard takes 1.6 seconds to load its header. Someone opens the network tab expecting to find one slow request and instead finds two, each around 700-900ms, that never overlap: the second one doesn't even start until the first one finishes. The code reads <code>const user = await fetchUser(); const settings = await fetchSettings();</code>, written in the order a reasonable person would write it, top to bottom. Nothing about the code looks wrong. It just isn't fast.
     </p>
     <p>
       <code>fetchSettings()</code> doesn't need anything from <code>fetchUser()</code>'s result. There was never a reason for the second request to wait for the first one, other than that <code>await</code> on line one makes the function pause there before line two ever executes.
@@ -47,7 +47,7 @@ ogImage: https://frontendcasebook.com/brand/cases/async-await-sequential-trap-og
   </div>
   <div class="tone-mid">
     <p>
-      The fix isn't "always use <code>Promise.all</code>" — it's asking one question per <code>await</code>: does this line need a value produced by the line before it? If yes, sequential is correct and necessary, you have nothing to run concurrently yet. If no, calling both functions first (which starts both promises immediately) and awaiting the combined result afterward lets their underlying work, usually network I/O, overlap instead of queue.
+      The fix isn't "always use <code>Promise.all</code>": it's asking one question per <code>await</code>: does this line need a value produced by the line before it? If yes, sequential is correct and necessary, you have nothing to run concurrently yet. If no, calling both functions first (which starts both promises immediately) and awaiting the combined result afterward lets their underlying work, usually network I/O, overlap instead of queue.
     </p>
   </div>
   <div class="tone-staff">
@@ -88,13 +88,13 @@ ogImage: https://frontendcasebook.com/brand/cases/async-await-sequential-trap-og
 <section class="case-chapter" data-chapter="demo">
   <h2>Measure the real wall-clock difference between the two versions</h2>
   <div class="tone-junior">
-    <p>Click "Run page load" in each mode and watch the timing bars — the total at the bottom is measured live, not hard-coded.</p>
+    <p>Click "Run page load" in each mode and watch the timing bars: the total at the bottom is measured live, not hard-coded.</p>
   </div>
   <div class="tone-mid">
     <p>Both simulated calls take roughly the same time in each mode. The only thing that changes is whether the second call's timer starts after the first one finishes, or at the same instant as the first one.</p>
   </div>
   <div class="tone-staff">
-    <p>Watch the start offset of the second bar, not just the total. In the fixed version both bars start at 0ms — the calls were genuinely issued together, not staggered by a few milliseconds of scheduling.</p>
+    <p>Watch the start offset of the second bar, not just the total. In the fixed version both bars start at 0ms: the calls were genuinely issued together, not staggered by a few milliseconds of scheduling.</p>
   </div>
 
   <section class="case-demo"
@@ -162,9 +162,9 @@ ogImage: https://frontendcasebook.com/brand/cases/async-await-sequential-trap-og
     <h3>Key takeaways</h3>
     <ul>
       <li>
-        <div class="tone-junior">Code that reads top-to-bottom with await looks sequential because that's how you read it, not because the two calls need to run in that order — check whether the second call actually needs the first one's result.</div>
+        <div class="tone-junior">Code that reads top-to-bottom with await looks sequential because that's how you read it, not because the two calls need to run in that order: check whether the second call actually needs the first one's result.</div>
         <div class="tone-mid">Ask one question per await: does this line need the value from the line before it? If not, start both calls first and await the combined result with Promise.all so their wait time overlaps instead of stacking.</div>
-        <div class="tone-staff">Promise.all gives you concurrency, not parallelism — JS still runs one statement at a time, the win is overlapping I/O wait, not executing your code simultaneously. And Promise.all's fail-fast behavior and unbounded fan-out both need their own judgment calls for optional widgets and large batches.</div>
+        <div class="tone-staff">Promise.all gives you concurrency, not parallelism: JS still runs one statement at a time, the win is overlapping I/O wait, not executing your code simultaneously. And Promise.all's fail-fast behavior and unbounded fan-out both need their own judgment calls for optional widgets and large batches.</div>
       </li>
     </ul>
   </div>

@@ -4,26 +4,26 @@
     {
       "chapter": "hook",
       "junior": "Every 10-second poll re-downloads the full body, even though the underlying numbers only actually change every few minutes.",
-      "mid": "A TTL cache trades one problem for another — too long and a real update sits stale, too short and you're back to over-fetching.",
+      "mid": "A TTL cache trades one problem for another: too long and a real update sits stale, too short and you're back to over-fetching.",
       "staff": "What's missing is a validation step that's cheap on every request but only pays the transfer cost when there's actually new data."
     },
     {
       "chapter": "demo",
-      "junior": "Click Poll several times in each mode and watch the transfer total — the simulated data actually changes every fourth poll.",
+      "junior": "Click Poll several times in each mode and watch the transfer total: the simulated data actually changes every fourth poll.",
       "mid": "Broken always sends a plain GET and gets a full body back. Fixed sends If-None-Match after the first request and gets a 304 with 0 bytes when the ETag still matches.",
       "staff": "The simulated ETag only increments when the data version actually changes, mirroring a server that hashes the current representation rather than reissuing on every request regardless of content."
     },
     {
       "chapter": "concept",
-      "junior": "First request: 200 OK, full body, plus an ETag. Next request sends that ETag back as If-None-Match — unchanged means a 304 with no body at all.",
-      "mid": "A 304 is deliberately body-less — the client's job is to keep serving its cached copy, not to treat the response as new data to render.",
-      "staff": "An ETag is correct by construction, not by tuning — the client never serves data staler than its last request, and never re-transfers a body the server can prove is identical."
+      "junior": "First request: 200 OK, full body, plus an ETag. Next request sends that ETag back as If-None-Match: unchanged means a 304 with no body at all.",
+      "mid": "A 304 is deliberately body-less: the client's job is to keep serving its cached copy, not to treat the response as new data to render.",
+      "staff": "An ETag is correct by construction, not by tuning: the client never serves data staler than its last request, and never re-transfers a body the server can prove is identical."
     },
     {
       "chapter": "fe-depth",
-      "junior": "A plain \"abc123\" ETag is a strong validator; a W/\"abc123\" with the W/ prefix is weak — semantically equivalent but not byte-identical.",
-      "mid": "Last-Modified / If-Modified-Since is the lower-resolution sibling — second-level timestamp precision instead of a content hash, cheaper when hashing the body isn't worth it.",
-      "staff": "A naive fetch wrapper that always calls .json() throws on a real 304 — branch on response.status === 304 before parsing, and fall back to the cached payload."
+      "junior": "A plain \"abc123\" ETag is a strong validator; a W/\"abc123\" with the W/ prefix is weak: semantically equivalent but not byte-identical.",
+      "mid": "Last-Modified / If-Modified-Since is the lower-resolution sibling: second-level timestamp precision instead of a content hash, cheaper when hashing the body isn't worth it.",
+      "staff": "A naive fetch wrapper that always calls .json() throws on a real 304: branch on response.status === 304 before parsing, and fall back to the cached payload."
     }
   ],
   "anecdotes": [],
@@ -33,7 +33,7 @@
       {
         "chapter": "hook",
         "junior": "Today's case is about a dashboard that polls an API every ten seconds, downloading the full response every single time, even though the underlying data only actually changes every few minutes.",
-        "mid": "A blind cache trades one problem for another — pick the duration too long and a real update sits stale, too short and you're back to over-fetching.",
+        "mid": "A blind cache trades one problem for another: pick the duration too long and a real update sits stale, too short and you're back to over-fetching.",
         "staff": "What's missing is a cheap validation step on every request that only pays the transfer cost when there's actually new data to send."
       },
       {

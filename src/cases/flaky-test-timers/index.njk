@@ -1,6 +1,6 @@
 ---
 layout: layouts/case-layout.njk
-permalink: false # DO NOT change by hand — flip only via confirm-publish.py at real publish time
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
 title: "Fake Timers vs Real Timers"
 description: "Why a test that waits on a real setTimeout is a coin flip under CI load, and how swapping in fake timers makes the same assertion deterministic."
 slug: flaky-test-timers
@@ -22,17 +22,17 @@ ogImage: https://frontendcasebook.com/brand/cases/flaky-test-timers-og.png
       You write a test for a component that shows a "Saved!" toast 2 seconds after a save button is clicked, then hides it. The test clicks save, waits, and asserts the toast appears. It passes on your laptop every time. In CI, it fails maybe once every 40 runs, always on the same line.
     </p>
     <p>
-      The test isn't testing your component's logic — it's racing a real 2-second clock against however busy the CI runner happens to be that day.
+      The test isn't testing your component's logic: it's racing a real 2-second clock against however busy the CI runner happens to be that day.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      Any test that does <code>await new Promise(r => setTimeout(r, 2000))</code> (or an equivalent real wait) and then asserts is coupling test correctness to wall-clock scheduling. Under CI load — shared runners, other jobs, throttled CPU — a "2 second" wait can take 2.3 seconds, and a test written to check state at exactly the 2-second mark starts flaking.
+      Any test that does <code>await new Promise(r => setTimeout(r, 2000))</code> (or an equivalent real wait) and then asserts is coupling test correctness to wall-clock scheduling. Under CI load (shared runners, other jobs, throttled CPU) a "2 second" wait can take 2.3 seconds, and a test written to check state at exactly the 2-second mark starts flaking.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      Fake timers replace <code>setTimeout</code>/<code>setInterval</code>/<code>Date</code> with an in-process, synchronous clock the test controls directly — advancing it doesn't wait for real time to pass, it fires the callbacks scheduled for that point instantly. The assertion becomes deterministic because there's no real clock left to race against.
+      Fake timers replace <code>setTimeout</code>/<code>setInterval</code>/<code>Date</code> with an in-process, synchronous clock the test controls directly: advancing it doesn't wait for real time to pass, it fires the callbacks scheduled for that point instantly. The assertion becomes deterministic because there's no real clock left to race against.
     </p>
   </div>
 </section>
@@ -42,7 +42,7 @@ ogImage: https://frontendcasebook.com/brand/cases/flaky-test-timers-og.png
   <h2>The test controls the clock instead of waiting on it</h2>
   <div class="tone-junior">
     <p>
-      Instead of your test actually pausing for 2 real seconds, a fake-timer library swaps out <code>setTimeout</code> with its own version. When your test calls "advance time by 2000ms," every timer scheduled to fire within that window runs immediately, in order — no real waiting happens at all.
+      Instead of your test actually pausing for 2 real seconds, a fake-timer library swaps out <code>setTimeout</code> with its own version. When your test calls "advance time by 2000ms," every timer scheduled to fire within that window runs immediately, in order: no real waiting happens at all.
     </p>
   </div>
   <div class="tone-mid">
@@ -52,7 +52,7 @@ ogImage: https://frontendcasebook.com/brand/cases/flaky-test-timers-og.png
   </div>
   <div class="tone-staff">
     <p>
-      This only fixes flakiness caused by <em>timer</em> races. A test can still flake for unrelated reasons — real network calls, unflushed microtasks, DOM layout timing — so fake timers are the fix specifically when the thing you're waiting on is a <code>setTimeout</code>/<code>setInterval</code> your own code scheduled, not a general-purpose flake cure.
+      This only fixes flakiness caused by <em>timer</em> races. A test can still flake for unrelated reasons (real network calls, unflushed microtasks, DOM layout timing) so fake timers are the fix specifically when the thing you're waiting on is a <code>setTimeout</code>/<code>setInterval</code> your own code scheduled, not a general-purpose flake cure.
     </p>
   </div>
 </section>
@@ -62,15 +62,15 @@ ogImage: https://frontendcasebook.com/brand/cases/flaky-test-timers-og.png
   <h2>The debounced search box that failed one run in forty</h2>
   <div class="tone-junior">
     <p>
-      A team's search input debounced its API call by 300ms — type, wait 300ms of silence, then fire. Their test typed a query, used a real <code>await new Promise(r => setTimeout(r, 350))</code> to "wait past the debounce," then asserted the API mock was called once.
+      A team's search input debounced its API call by 300ms: type, wait 300ms of silence, then fire. Their test typed a query, used a real <code>await new Promise(r => setTimeout(r, 350))</code> to "wait past the debounce," then asserted the API mock was called once.
     </p>
     <p>
-      It failed intermittently in CI, never locally. Nobody could reproduce it on demand, which made it worse than a test that just failed outright — it looked like a real product bug at first.
+      It failed intermittently in CI, never locally. Nobody could reproduce it on demand, which made it worse than a test that just failed outright: it looked like a real product bug at first.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      Switching to <code>vi.useFakeTimers()</code> plus <code>vi.advanceTimersByTime(300)</code> removed the real wait entirely. The test now asserts the mock was called zero times immediately after typing, then exactly once after advancing the fake clock past the debounce window — both checks are synchronous and can't be affected by how loaded the CI runner is.
+      Switching to <code>vi.useFakeTimers()</code> plus <code>vi.advanceTimersByTime(300)</code> removed the real wait entirely. The test now asserts the mock was called zero times immediately after typing, then exactly once after advancing the fake clock past the debounce window: both checks are synchronous and can't be affected by how loaded the CI runner is.
     </p>
   </div>
   <div class="tone-staff">
@@ -94,7 +94,7 @@ ogImage: https://frontendcasebook.com/brand/cases/flaky-test-timers-og.png
     <p>Both snippets test the same debounced search box. One waits on the real clock and pads its timeout to "probably" be safe; the other advances a fake clock to the exact millisecond and never guesses.</p>
   </div>
   <div class="tone-mid">
-    <p>Note the fake-timer version also asserts the zero-calls state <em>before</em> advancing — something the real-timer version can't cheaply do without adding yet another real wait.</p>
+    <p>Note the fake-timer version also asserts the zero-calls state <em>before</em> advancing: something the real-timer version can't cheaply do without adding yet another real wait.</p>
   </div>
   <div class="tone-staff">
     <p>The fake-timer version runs faster too: no test suite time is spent actually sleeping, so a file full of timer-dependent tests finishes in milliseconds instead of accumulating real seconds per test.</p>
@@ -153,7 +153,7 @@ it('fires search after debounce', () =&gt; {
   </div>
   <div class="tone-mid">
     <p>
-      Fake timers don't fake <code>requestAnimationFrame</code> or real network I/O by default — libraries differ, so check whether your test needs <code>vi.useFakeTimers({ toFake: [...] })</code>-style scoping if a component also depends on rAF timing, or you'll get a different flake, not a fix.
+      Fake timers don't fake <code>requestAnimationFrame</code> or real network I/O by default: libraries differ, so check whether your test needs <code>vi.useFakeTimers({ toFake: [...] })</code>-style scoping if a component also depends on rAF timing, or you'll get a different flake, not a fix.
     </p>
   </div>
   <div class="tone-staff">
@@ -175,9 +175,9 @@ it('fires search after debounce', () =&gt; {
     <h3>Key takeaways</h3>
     <ul>
       <li>
-        <div class="tone-junior">A test that waits on a real setTimeout is racing the CI runner's actual load, not just your code — that's why it passes locally and flakes in CI.</div>
+        <div class="tone-junior">A test that waits on a real setTimeout is racing the CI runner's actual load, not just your code: that's why it passes locally and flakes in CI.</div>
         <div class="tone-mid">Fake timers (vi.useFakeTimers / jest.useFakeTimers) let a test advance a controlled clock synchronously instead of waiting on wall-clock time.</div>
-        <div class="tone-staff">Fake timers only fix flakiness caused by timer races specifically — unrelated flake sources (network, unflushed microtasks, layout timing) need their own fix.</div>
+        <div class="tone-staff">Fake timers only fix flakiness caused by timer races specifically: unrelated flake sources (network, unflushed microtasks, layout timing) need their own fix.</div>
       </li>
     </ul>
   </div>

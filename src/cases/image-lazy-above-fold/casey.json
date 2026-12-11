@@ -3,27 +3,27 @@
   "hints": [
     {
       "chapter": "hook",
-      "junior": "A find-and-replace added loading=\"lazy\" to every image on the site, hero included — the one image that was already visible on load got slower.",
-      "mid": "For an image already in the viewport, the browser still runs layout and an intersection check before starting a lazy fetch — later than not having the attribute at all.",
-      "staff": "This is backwards for LCP specifically — the metric times the largest visible element, and deferring its own fetch delays exactly what the team wanted to improve."
+      "junior": "A find-and-replace added loading=\"lazy\" to every image on the site, hero included: the one image that was already visible on load got slower.",
+      "mid": "For an image already in the viewport, the browser still runs layout and an intersection check before starting a lazy fetch: later than not having the attribute at all.",
+      "staff": "This is backwards for LCP specifically: the metric times the largest visible element, and deferring its own fetch delays exactly what the team wanted to improve."
     },
     {
       "chapter": "demo",
-      "junior": "Click Load page in each mode and watch when the hero bar finishes — that moment is the LCP marker.",
-      "mid": "Below-fold images stay lazy in both modes — only the hero's loading strategy changes between broken and fixed.",
-      "staff": "The timings here are illustrative — the mechanism (delayed fetch start, lower scheduling priority) is the part to internalize, not the exact milliseconds."
+      "junior": "Click Load page in each mode and watch when the hero bar finishes: that moment is the LCP marker.",
+      "mid": "Below-fold images stay lazy in both modes: only the hero's loading strategy changes between broken and fixed.",
+      "staff": "The timings here are illustrative: the mechanism (delayed fetch start, lower scheduling priority) is the part to internalize, not the exact milliseconds."
     },
     {
       "chapter": "concept",
       "junior": "Match the attribute to visibility: loading=\"eager\" for anything visible on load, loading=\"lazy\" only for genuinely below-fold images.",
-      "mid": "Add fetchpriority=\"high\" on the actual LCP candidate — images start at lower priority until layout runs, this skips that wait.",
-      "staff": "loading controls when the fetch starts relative to viewport proximity; fetchpriority controls how urgently it's scheduled against other in-flight requests — different halves of the same fix."
+      "mid": "Add fetchpriority=\"high\" on the actual LCP candidate: images start at lower priority until layout runs, this skips that wait.",
+      "staff": "loading controls when the fetch starts relative to viewport proximity; fetchpriority controls how urgently it's scheduled against other in-flight requests: different halves of the same fix."
     },
     {
       "chapter": "fe-depth",
-      "junior": "Above the fold depends on viewport size — a hero that's visible on desktop can be below the fold on a tall-header phone layout.",
+      "junior": "Above the fold depends on viewport size: a hero that's visible on desktop can be below the fold on a tall-header phone layout.",
       "mid": "Use DevTools' Performance panel or Lighthouse to see the actual LCP element on a real page load instead of guessing which image it is.",
-      "staff": "Don't mark more than one or two images fetchpriority=\"high\" per page — if everything is high priority, the scheduler has no signal left to act on."
+      "staff": "Don't mark more than one or two images fetchpriority=\"high\" per page: if everything is high priority, the scheduler has no signal left to act on."
     }
   ],
   "anecdotes": [],
@@ -33,20 +33,20 @@
       {
         "chapter": "hook",
         "junior": "Hey! Today's case is about a well-meaning performance fix that added lazy loading to every image on a page, including the hero image right at the top.",
-        "mid": "loading=\"lazy\" delays a fetch until it's near the viewport — for an image already in the viewport on load, the browser still has to finish layout and run the intersection check first, so the fetch starts later than if the attribute weren't there at all.",
-        "staff": "This is exactly backwards for Largest Contentful Paint — a hero image is very often the LCP element, so deferring its fetch start delays the specific metric the team was trying to improve."
+        "mid": "loading=\"lazy\" delays a fetch until it's near the viewport: for an image already in the viewport on load, the browser still has to finish layout and run the intersection check first, so the fetch starts later than if the attribute weren't there at all.",
+        "staff": "This is exactly backwards for Largest Contentful Paint: a hero image is very often the LCP element, so deferring its fetch start delays the specific metric the team was trying to improve."
       },
       {
         "chapter": "concept",
         "junior": "The fix is matching the loading attribute to whether an image is actually visible when the page loads. Above the fold gets eager and high priority, below the fold stays lazy.",
-        "mid": "For the image likely to be your LCP candidate, add fetchpriority=\"high\" too — images start at a lower fetch priority by default until layout determines their size.",
-        "staff": "loading controls when the fetch starts relative to viewport proximity, fetchpriority controls how urgently it's scheduled relative to other requests — an eager image at default priority can still lose the queue to a dozen other eager requests."
+        "mid": "For the image likely to be your LCP candidate, add fetchpriority=\"high\" too: images start at a lower fetch priority by default until layout determines their size.",
+        "staff": "loading controls when the fetch starts relative to viewport proximity, fetchpriority controls how urgently it's scheduled relative to other requests: an eager image at default priority can still lose the queue to a dozen other eager requests."
       },
       {
         "chapter": "demo",
         "junior": "Load the page in both modes and watch exactly when the hero image finishes, and when the LCP marker fires because of it.",
-        "mid": "Below-fold images stay lazy in both modes — only the hero's loading strategy changes between broken and fixed.",
-        "staff": "The timings here are illustrative, not measured — the mechanism, delayed fetch start and deprioritized scheduling, is what to internalize."
+        "mid": "Below-fold images stay lazy in both modes: only the hero's loading strategy changes between broken and fixed.",
+        "staff": "The timings here are illustrative, not measured: the mechanism, delayed fetch start and deprioritized scheduling, is what to internalize."
       },
       {
         "chapter": "takeaway",

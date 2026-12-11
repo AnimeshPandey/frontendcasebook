@@ -1,8 +1,8 @@
 ---
 layout: layouts/case-layout.njk
-permalink: false # DO NOT change by hand — flip only via confirm-publish.py at real publish time
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
 title: "content-visibility for Long Pages"
-description: "content-visibility: auto can cut a long page's initial render cost dramatically by skipping off-screen sections — but without contain-intrinsic-size it causes scrollbar jump and layout jank as the browser measures content on scroll."
+description: "content-visibility: auto can cut a long page's initial render cost dramatically by skipping off-screen sections, but without contain-intrinsic-size it causes scrollbar jump and layout jank as the browser measures content on scroll."
 slug: content-visibility-sections
 track: performance-cwv
 readMin: 10
@@ -19,12 +19,12 @@ ogImage: https://frontendcasebook.com/brand/cases/content-visibility-sections-og
   <h2>One CSS property, and the scrollbar started jumping around</h2>
   <div class="tone-junior">
     <p>
-      A long documentation page — a dozen sections, a lot of DOM — got one line added: <code>content-visibility: auto</code> on each section. Initial render got dramatically faster, exactly as promised. Then someone scrolled down and the scrollbar thumb visibly jumped, the page height kept snapping around, and it looked worse than before the "optimization."
+      A long documentation page (a dozen sections, a lot of DOM) got one line added: <code>content-visibility: auto</code> on each section. Initial render got dramatically faster, exactly as promised. Then someone scrolled down and the scrollbar thumb visibly jumped, the page height kept snapping around, and it looked worse than before the "optimization."
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      <code>content-visibility: auto</code> does exactly what it says: sections not currently relevant to the user get skipped — no layout, no paint — until they're needed. What it doesn't do on its own is reserve any space for what it's skipping, so a skipped section collapses toward zero height until the browser actually renders it.
+      <code>content-visibility: auto</code> does exactly what it says: sections not currently relevant to the user get skipped (no layout, no paint) until they're needed. What it doesn't do on its own is reserve any space for what it's skipping, so a skipped section collapses toward zero height until the browser actually renders it.
     </p>
   </div>
   <div class="tone-staff">
@@ -85,13 +85,13 @@ ogImage: https://frontendcasebook.com/brand/cases/content-visibility-sections-og
 <section class="case-chapter" data-chapter="demo">
   <h2>Scroll an 8-section mini page both ways</h2>
   <div class="tone-junior">
-    <p>Click "Auto-scroll" (or scroll manually) in each mode and watch the "layout jumps detected" counter — each section really does carry <code>content-visibility: auto</code> (inspect it in DevTools), reproducing the exact collapse-or-reserve behavior the spec describes.</p>
+    <p>Click "Auto-scroll" (or scroll manually) in each mode and watch the "layout jumps detected" counter: each section really does carry <code>content-visibility: auto</code> (inspect it in DevTools), reproducing the exact collapse-or-reserve behavior the spec describes.</p>
   </div>
   <div class="tone-mid">
     <p>The broken mode has no <code>contain-intrinsic-size</code>, so unrendered sections collapse and the scroll container's height snaps around as you pass them. The fixed mode reserves placeholder space, so the height stays stable.</p>
   </div>
   <div class="tone-staff">
-    <p>Open DevTools' Rendering panel and enable "Layout Shift Regions" while scrolling the broken mode — you'll see the highlight boxes fire on every section boundary, exactly the CLS-contributing behavior this fixes.</p>
+    <p>Open DevTools' Rendering panel and enable "Layout Shift Regions" while scrolling the broken mode: you'll see the highlight boxes fire on every section boundary, exactly the CLS-contributing behavior this fixes.</p>
   </div>
 
   <section class="case-demo"
@@ -132,17 +132,17 @@ ogImage: https://frontendcasebook.com/brand/cases/content-visibility-sections-og
   <h2>content-visibility has real limits and one common accessibility trap</h2>
   <div class="tone-junior">
     <p>
-      Don't apply <code>content-visibility: auto</code> to the whole page in one wrapper — it needs to be on individual sections so the browser can skip some while rendering others. One giant wrapper just moves the same all-or-nothing rendering cost around instead of actually reducing it.
+      Don't apply <code>content-visibility: auto</code> to the whole page in one wrapper. It needs to be on individual sections so the browser can skip some while rendering others. One giant wrapper just moves the same all-or-nothing rendering cost around instead of actually reducing it.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      Find-in-page (Ctrl/Cmd+F) and fragment-link navigation (<code>#section-id</code>) both work correctly through skipped content — the browser temporarily renders a matched section even if it's currently skipped. This is a deliberate spec guarantee, not something you need to work around.
+      Find-in-page (Ctrl/Cmd+F) and fragment-link navigation (<code>#section-id</code>) both work correctly through skipped content: the browser temporarily renders a matched section even if it's currently skipped. This is a deliberate spec guarantee, not something you need to work around.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      Watch for interaction with <code>position: sticky</code> or <code>fixed</code> elements nested inside a <code>content-visibility: auto</code> ancestor — size containment can affect how their containing block resolves, producing sticky headers that stop sticking correctly once their ancestor starts skipping render. Test that combination explicitly rather than assuming it's unaffected.
+      Watch for interaction with <code>position: sticky</code> or <code>fixed</code> elements nested inside a <code>content-visibility: auto</code> ancestor. Size containment can affect how their containing block resolves, producing sticky headers that stop sticking correctly once their ancestor starts skipping render. Test that combination explicitly rather than assuming it's unaffected.
     </p>
   </div>
 </section>
@@ -160,7 +160,7 @@ ogImage: https://frontendcasebook.com/brand/cases/content-visibility-sections-og
     <ul>
       <li>
         <div class="tone-junior">content-visibility: auto skips rendering off-screen sections, but without contain-intrinsic-size those sections collapse to near-zero height and cause scroll jank.</div>
-        <div class="tone-mid">Pair it with contain-intrinsic-size: auto &lt;fallback&gt; — the fallback covers the first render, the auto keyword remembers the real size after that.</div>
+        <div class="tone-mid">Pair it with contain-intrinsic-size: auto &lt;fallback&gt;. The fallback covers the first render, the auto keyword remembers the real size after that.</div>
         <div class="tone-staff">Size the fallback from real measured data per section type, and explicitly test sticky/fixed descendants and CLS impact before shipping the change.</div>
       </li>
     </ul>

@@ -1,8 +1,8 @@
 ---
 layout: layouts/case-layout.njk
-permalink: false # DO NOT change by hand — flip only via confirm-publish.py at real publish time
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
 title: "localStorage Quota and Privacy"
-description: "An autosave that writes to localStorage on every keystroke works fine in testing, then throws an uncaught QuotaExceededError in production once a user's history piles up — and localStorage isn't cleared the way most users expect either."
+description: "An autosave that writes to localStorage on every keystroke works fine in testing, then throws an uncaught QuotaExceededError in production once a user's history piles up, and localStorage isn't cleared the way most users expect either."
 slug: local-storage-quota
 track: state-architecture
 readMin: 10
@@ -88,10 +88,10 @@ ogImage: https://frontendcasebook.com/brand/cases/local-storage-quota-og.png
 <section class="case-chapter" data-chapter="demo">
   <h2>Keep adding draft entries until the (simulated) quota is hit</h2>
   <div class="tone-junior">
-    <p>Click "Add draft entry" repeatedly in each mode and watch what happens once storage fills up. (This demo uses a small simulated quota so you can hit it in a few clicks — real localStorage limits are much larger, 5&ndash;10MB.)</p>
+    <p>Click "Add draft entry" repeatedly in each mode and watch what happens once storage fills up. (This demo uses a small simulated quota so you can hit it in a few clicks: real localStorage limits are much larger, 5&ndash;10MB.)</p>
   </div>
   <div class="tone-mid">
-    <p>In broken mode, the write past quota throws and nothing catches it — the console-style log shows the uncaught error, and autosave stops updating from that point on. In fixed mode, the same condition is caught, the oldest entry is evicted to make room, and saving continues.</p>
+    <p>In broken mode, the write past quota throws and nothing catches it: the console-style log shows the uncaught error, and autosave stops updating from that point on. In fixed mode, the same condition is caught, the oldest entry is evicted to make room, and saving continues.</p>
   </div>
   <div class="tone-staff">
     <p>Entries under the simulated quota are written to real <code>localStorage</code> (a namespaced demo key, cleared on reset) so the surrounding read/write plumbing is genuine; only the quota threshold itself is scaled down to make the failure reachable in a few clicks instead of megabytes.</p>
@@ -162,9 +162,9 @@ ogImage: https://frontendcasebook.com/brand/cases/local-storage-quota-og.png
     <h3>Key takeaways</h3>
     <ul>
       <li>
-        <div class="tone-junior">localStorage.setItem() can throw once its quota is full, and the throw is real, not silent truncation — wrap writes in try/catch or a long enough session will eventually hit an uncaught error.</div>
-        <div class="tone-mid">Give every write a real fallback: evict the oldest entries, cap what's stored, or fall back to in-memory for that session — don't just catch and ignore the error.</div>
-        <div class="tone-staff">localStorage isn't cleared by a user's "clear cookies" flow and can be partitioned per top-level site or quota-zeroed in private browsing — treat every write as fallible by construction, and never store data a user would expect to vanish with their cookies.</div>
+        <div class="tone-junior">localStorage.setItem() can throw once its quota is full, and the throw is real, not silent truncation: wrap writes in try/catch or a long enough session will eventually hit an uncaught error.</div>
+        <div class="tone-mid">Give every write a real fallback: evict the oldest entries, cap what's stored, or fall back to in-memory for that session. Don't just catch and ignore the error.</div>
+        <div class="tone-staff">localStorage isn't cleared by a user's "clear cookies" flow and can be partitioned per top-level site or quota-zeroed in private browsing: treat every write as fallible by construction, and never store data a user would expect to vanish with their cookies.</div>
       </li>
     </ul>
   </div>

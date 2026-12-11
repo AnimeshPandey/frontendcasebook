@@ -1,6 +1,6 @@
 ---
 layout: layouts/case-layout.njk
-permalink: false # DO NOT change by hand — flip only via confirm-publish.py at real publish time
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
 title: "flex: min-width: 0 Saves Dashboards"
 description: Why a flex child with a long label or filename overflows its row, and the one-property fix.
 slug: flex-min-width-zero
@@ -20,7 +20,7 @@ ogImage: https://frontendcasebook.com/brand/cases/flex-min-width-zero-og.png
   <div class="tone-junior">
     <p>
       Three cards in a row, <code>display: flex</code>, each meant to share the space
-      equally. Works fine — until one card gets a long filename or a long email address
+      equally. Works fine, until one card gets a long filename or a long email address
       in it. That one card refuses to shrink, pushes past its share of the row, and the
       whole layout overflows sideways. You didn't set a width anywhere. Nothing looks wrong
       in the CSS.
@@ -30,7 +30,7 @@ ogImage: https://frontendcasebook.com/brand/cases/flex-min-width-zero-og.png
     <p>
       Flex items have an invisible default: <code>min-width: auto</code>. For an item
       containing unbreakable content (a long word, a filename, a URL with no spaces),
-      "auto" resolves to that content's own intrinsic width — the item is not allowed to
+      "auto" resolves to that content's own intrinsic width: the item is not allowed to
       shrink smaller than its own content, flex-shrink notwithstanding.
     </p>
   </div>
@@ -38,7 +38,7 @@ ogImage: https://frontendcasebook.com/brand/cases/flex-min-width-zero-og.png
     <p>
       This is the CSS Flexbox spec's "automatic minimum size" rule for flex items along
       the main axis. <code>flex-shrink: 1</code> only controls how items shrink relative
-      to each other once they've reached their minimum sizes — it does not override that
+      to each other once they've reached their minimum sizes: it does not override that
       minimum. <code>min-width: auto</code> is that minimum, and for content-heavy items
       it's rarely 0.
     </p>
@@ -67,7 +67,7 @@ ogImage: https://frontendcasebook.com/brand/cases/flex-min-width-zero-og.png
   <div class="tone-staff">
     <p>
       The same rule applies on the cross axis for <code>flex-direction: column</code>
-      layouts — swap in <code>min-height: 0</code> there instead. Grid has an equivalent
+      layouts: swap in <code>min-height: 0</code> there instead. Grid has an equivalent
       gotcha with <code>minmax(0, 1fr)</code> vs. plain <code>1fr</code> for exactly the
       same underlying reason: an implicit auto-minimum sized to content.
     </p>
@@ -80,7 +80,7 @@ ogImage: https://frontendcasebook.com/brand/cases/flex-min-width-zero-og.png
   <div class="tone-junior">
     <p>
       Dashboards are exactly where this bites hardest: a row of stat cards, a table row
-      with a long value in one column, a breadcrumb bar with a long page title — anywhere
+      with a long value in one column, a breadcrumb bar with a long page title: anywhere
       real, unpredictable user data (not lorem ipsum) ends up inside a flex row that
       looked perfectly fine with placeholder text during development.
     </p>
@@ -88,7 +88,7 @@ ogImage: https://frontendcasebook.com/brand/cases/flex-min-width-zero-og.png
   <div class="tone-mid">
     <p>
       It's rare in early development because test data is short and clean. It shows up in
-      production, on one specific user's account, with one specific long value — which
+      production, on one specific user's account, with one specific long value, which
       makes it feel like a data bug rather than the layout bug it actually is.
     </p>
   </div>
@@ -133,7 +133,7 @@ ogImage: https://frontendcasebook.com/brand/cases/flex-min-width-zero-og.png
   </div>
   <div class="tone-mid">
     <p>
-      Only <code>min-width</code> differs between the two states — <code>flex-shrink</code>
+      Only <code>min-width</code> differs between the two states: <code>flex-shrink</code>
       is identical in both. That's the point: shrink was always willing to act, it just had
       nowhere to go until the floor was removed.
     </p>
@@ -141,7 +141,7 @@ ogImage: https://frontendcasebook.com/brand/cases/flex-min-width-zero-og.png
   <div class="tone-staff">
     <p>
       Open DevTools and inspect the middle card's computed <code>min-width</code> in each
-      state: "auto" (resolving to the content's intrinsic width) vs. "0px" — the only
+      state: "auto" (resolving to the content's intrinsic width) vs. "0px": the only
       change, and the entire difference in behavior.
     </p>
   </div>
@@ -201,7 +201,7 @@ ogImage: https://frontendcasebook.com/brand/cases/flex-min-width-zero-og.png
     <p>
       Nested flex containers compound this: if a parent flex item has no explicit
       <code>min-width: 0</code>, none of ITS children's shrink behavior can fix an
-      overflow — the parent's own auto-minimum sets the floor for the whole subtree
+      overflow: the parent's own auto-minimum sets the floor for the whole subtree
       regardless of what's declared further down. Audit from the outside in, not the
       inside out, when hunting this bug in a deeply nested layout.
     </p>
@@ -222,17 +222,17 @@ ogImage: https://frontendcasebook.com/brand/cases/flex-min-width-zero-og.png
       <li>
         <div class="tone-junior">Flex items default to min-width: auto, which for content-heavy items means "never smaller than my own content." flex-shrink can't override that floor.</div>
         <div class="tone-mid">Set min-width: 0 on the flex item to remove the floor, then pair it with overflow: hidden + text-overflow: ellipsis on the inner content so it truncates instead of overflowing.</div>
-        <div class="tone-staff">This is the CSS Flexbox spec's automatic minimum size rule for flex items along the main axis — not a browser bug or inconsistency, identical across evergreen browsers.</div>
+        <div class="tone-staff">This is the CSS Flexbox spec's automatic minimum size rule for flex items along the main axis, not a browser bug or inconsistency, identical across evergreen browsers.</div>
       </li>
       <li>
-        <div class="tone-junior">This mostly shows up in production, not development — test data is short and clean; real user data (long filenames, long emails) is what actually triggers it.</div>
-        <div class="tone-mid">It survives code review because the layout looks correct with realistic short test content — the failure only appears with content wider than the container.</div>
+        <div class="tone-junior">This mostly shows up in production, not development: test data is short and clean; real user data (long filenames, long emails) is what actually triggers it.</div>
+        <div class="tone-mid">It survives code review because the layout looks correct with realistic short test content: the failure only appears with content wider than the container.</div>
         <div class="tone-staff">Nested flex containers compound this: a parent item's own min-width: auto sets the floor for its whole subtree, regardless of what's declared on children further down. Audit outside-in.</div>
       </li>
       <li>
         <div class="tone-junior">Column layouts need the same fix on the other axis: min-height: 0 instead of min-width: 0.</div>
-        <div class="tone-mid">CSS Grid's equivalent is minmax(0, 1fr) instead of a plain 1fr track — same automatic-minimum-size rule, different layout mode.</div>
-        <div class="tone-staff">Audit deeply nested flex layouts from the outermost container inward — a missing min-width: 0 on a parent blocks every child's shrink behavior beneath it.</div>
+        <div class="tone-mid">CSS Grid's equivalent is minmax(0, 1fr) instead of a plain 1fr track: same automatic-minimum-size rule, different layout mode.</div>
+        <div class="tone-staff">Audit deeply nested flex layouts from the outermost container inward: a missing min-width: 0 on a parent blocks every child's shrink behavior beneath it.</div>
       </li>
     </ul>
   </div>
