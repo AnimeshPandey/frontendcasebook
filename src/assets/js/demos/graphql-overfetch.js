@@ -1,10 +1,10 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = '#2F8A4A';
-const BAD = '#CC4B3C';
+const OK = 'color-mix(in srgb, #2F8A4A 70%, var(--casebook-ink))';
+const BAD = 'color-mix(in srgb, #CC4B3C 70%, var(--casebook-ink))';
 const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const NAMES = ['Ana Silva', 'Ben Okafor', 'Chen Wei', 'Dana Novak', 'Eli Haddad', 'Fatima Iyer', 'Goran Rossi', 'Hana Tanaka', 'Ivan Larsen', 'Jun Park'];
-const COLOURS = ['#3B6EA5', '#2F8A4A', '#8A5A9E', '#B8562F', '#0F7B6C'];
+const COLOURS = ['#3B6EA5', '#2E7D4F', '#8A5A9E', '#B8562F', '#0F7B6C'];
 const PERMS = ['projects.read', 'projects.write', 'billing.read', 'members.invite', 'reports.export', 'tokens.manage', 'sso.configure', 'audit.read'];
 
 function fullUser(i) {

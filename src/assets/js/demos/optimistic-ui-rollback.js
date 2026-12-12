@@ -1,7 +1,7 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = '#2F8A4A';
-const BAD = '#CC4B3C';
+const OK = 'color-mix(in srgb, #2F8A4A 70%, var(--casebook-ink))';
+const BAD = 'color-mix(in srgb, #CC4B3C 70%, var(--casebook-ink))';
 const BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const TASKS = ['Write the changelog', 'Ship release notes', 'Update the status page', 'Tag the release'];
 const LOCKED = 'Ship release notes';

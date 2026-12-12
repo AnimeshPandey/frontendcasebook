@@ -89,7 +89,7 @@ function setup(vp, mode) {
   });
 
   const fail = (i, retry) => {
-    status.innerHTML = `<span style="color:#CC4B3C;">Couldn't ${retry ? 'star' : 'unstar'} "${MESSAGES[i]}". The server refused.</span> <button type="button" data-retry="${i}" style="margin-left:6px;padding:3px 10px;border-radius:6px;font:inherit;font-size:12.5px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);">Try again</button>`;
+    status.innerHTML = `<span style="color:color-mix(in srgb, #CC4B3C 70%, var(--casebook-ink));">Couldn't ${retry ? 'star' : 'unstar'} "${MESSAGES[i]}". The server refused.</span> <button type="button" data-retry="${i}" style="margin-left:6px;padding:3px 10px;border-radius:6px;font:inherit;font-size:12.5px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);">Try again</button>`;
   };
 
   const tap = async (i, t0) => {

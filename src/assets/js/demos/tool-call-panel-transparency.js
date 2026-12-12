@@ -2,8 +2,8 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const MONO = 'font-family:var(--casebook-mono,monospace);font-size:12px;';
-const OK = '#2F8A4A';
-const BAD = '#CC4B3C';
+const OK = 'color-mix(in srgb, #2F8A4A 70%, var(--casebook-ink))';
+const BAD = 'color-mix(in srgb, #CC4B3C 70%, var(--casebook-ink))';
 const WAIT = '#9A7A1A';
 const QUESTION = 'My order 4821 arrived damaged. Can I get a refund?';
 const ORDER = { order_id: '4821', total: '$64.00', delivered: '3 Dec', card: 'Visa ending 4242' };

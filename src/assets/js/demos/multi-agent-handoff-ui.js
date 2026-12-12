@@ -1,7 +1,7 @@
 import { wireToggleDemo, PRM } from './_demo-utils.js';
 
-const OK = '#2F8A4A';
-const BAD = '#CC4B3C';
+const OK = 'color-mix(in srgb, #2F8A4A 70%, var(--casebook-ink))';
+const BAD = 'color-mix(in srgb, #CC4B3C 70%, var(--casebook-ink))';
 const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const USER_FACTS = { order: 'A-1042', email: 'sam@example.com', issue: 'charged twice' };
 const ASK = { order: "What's your order number?", email: 'What email is on the account?', issue: 'What can I help with today?' };

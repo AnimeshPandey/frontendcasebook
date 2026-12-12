@@ -1,7 +1,7 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = '#2F8A4A';
-const BAD = '#CC4B3C';
+const OK = 'color-mix(in srgb, #2F8A4A 70%, var(--casebook-ink))';
+const BAD = 'color-mix(in srgb, #CC4B3C 70%, var(--casebook-ink))';
 const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const PARTS = ['Checkout', 'Summary', 'Row', 'Price', 'Label', 'Total', 'Button', 'Coupon', 'Field', 'Hint'];
 const hash = (s, salt) => { let h = 7; for (const c of salt + s) h = Math.imul(h ^ c.charCodeAt(0), 2654435761) >>> 0; return h.toString(36).slice(-5); };

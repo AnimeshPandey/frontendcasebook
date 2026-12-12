@@ -1,7 +1,7 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = '#2F8A4A';
-const BAD = '#CC4B3C';
+const OK = 'color-mix(in srgb, #2F8A4A 70%, var(--casebook-ink))';
+const BAD = 'color-mix(in srgb, #CC4B3C 70%, var(--casebook-ink))';
 const PANES = [
   { dir: 'ltr', lang: 'en', label: 'English', inbox: 'Inbox', preview: 'Did you review the new design?', files: 'new files' },
   { dir: 'rtl', lang: 'ar', label: 'العربية', inbox: 'البريد الوارد', preview: 'هل راجعت التصميم الجديد؟', files: 'ملفات جديدة' },

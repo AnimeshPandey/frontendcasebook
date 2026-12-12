@@ -1,7 +1,7 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = '#2F8A4A';
-const BAD = '#CC4B3C';
+const OK = 'color-mix(in srgb, #2F8A4A 70%, var(--casebook-ink))';
+const BAD = 'color-mix(in srgb, #CC4B3C 70%, var(--casebook-ink))';
 const BTN = 'min-height:40px;padding:6px 10px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const ITEM = 'display:block;width:100%;text-align:left;min-height:36px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer;background:none;color:inherit;border:0;border-bottom:1px solid var(--casebook-border);';
 const MENU = ['Home', 'Search', 'Orders', 'Wishlist', 'Account', 'Addresses', 'Payment methods', 'Notifications', 'Privacy', 'Help', 'Returns', 'Gift cards', 'Language', 'Sign out'];
