@@ -84,11 +84,13 @@ See [`PALETTE.md`](style-anchor/PALETTE.md) and [`STYLE-GUIDE.md`](STYLE-GUIDE.m
 | Eye iris / limbus / pupil | `#5BADF0` / `#1A6FC4` / `#1A1A2E` |
 | Inner ear / blush / nose | `#F2C4C4` / `#F2C4C4` / `#F0A0A0` |
 | Junior hoodie | `#8BAF9F` |
-| Mid hoodie | `#7CA897` |
+| Mid hoodie | `#5073A0` (denim; recoloured from sage on 12 Dec so Mid reads apart from Junior) |
 | Staff sweater | `#D4C5B0` |
 | Tag / tag glyph | `#E8D5B0` / `#5E8F72` `</>` |
 | Mid headphones | `#5A5A6E` |
 | Staff glasses | `#8B7355` |
+
+After installing new Mid art, run `python3 scripts/recolor-casey-hoodie.py src/assets/casey/mid/*.png` (snaps any sage or off-shade hoodie to `#5073A0`; already-denim art is unchanged), then `python3 scripts/fix-casey-transparency.py --seal`.
 
 **Hard rule:** paws, feet, tail, cheeks, and neck fur are solid warm off-white — never mottled, static, glitch, checkerboard-in-fur, or dark blue/black speckles. Outlines continuous; no horizontal neck seam.
 
@@ -133,7 +135,7 @@ oversized sage-green hoodie #8BAF9F with kangaroo pocket, eager apprentice energ
 ```text
 TIER: Mid. Same cute kawaii proportions and face as junior (large head, huge blue eyes,
 pink blush, w-smile) — still adorable and soft, NOT a cool skinny adult.
-Only slightly less round than the kitten. Fitted sage-green hoodie #7CA897 with drawstrings,
+Only slightly less round than the kitten. Fitted denim-blue hoodie #5073A0 with drawstrings,
 dark headphones #5A5A6E resting around the neck (not on ears), gold </> tag.
 Sitting cute with paws in lap — never arms crossed, never swagger pose.
 ```
