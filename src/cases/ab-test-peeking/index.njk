@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Peeking at an A/B Test Invents Winners"
+description: "A product team checked their A/B test dashboard every day and stopped as soon as it showed a significant result, so about one in five tests \"won\" with no real difference. Fixing the sample size up front, or using a sequential method built for repeated looks, brought false wins back to the 5% they had planned for."
+slug: ab-test-peeking
+track: testing-quality
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Experiment statistics
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/ab-test-peeking-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Winners that went nowhere</h2>
+  <div class="tone-junior">
+    <p>
+      A team ran A/B tests on their checkout page: half the visitors saw the current design, half saw a change.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      They opened the dashboard every morning. As soon as it showed a significant result, they shipped the winner and started the next test.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Over a year, they shipped a dozen winners. The checkout's conversion rate hadn't moved. An analyst ran a few tests where both halves saw the same page, and some of those "won" too.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Every look is another chance</h2>
+  <div class="tone-junior">
+    <p>
+      A significance test at 0.05 means that if there is no real difference, you'll still see a "winner" about 5% of the time, by chance.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      That 5% assumes you look once, at a sample size you picked beforehand. Each extra look gives chance another try, and stopping at the first "win" keeps the luckiest one.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Checking ten times and stopping early pushes false wins to around 20%. Sequential methods, such as always-valid p-values, are built for repeated looks and keep the error rate where you set it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Decide the end before the start</h2>
+  <div class="tone-junior">
+    <p>
+      The team now picks a sample size before each test starts, from the smallest change they'd care about.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The dashboard still shows progress, but it hides the significance until the test reaches its size. Tests that need early stopping use a sequential method instead.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They also run a sample ratio check: if a 50/50 split comes out 52/48 on 10,000 users, something in the assignment is broken, and the result can't be trusted.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Checking an A/B test daily and stopping at the first significant result (broken) vs. one look at a sample size fixed in advance (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Run a thousand tests with no difference</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Run 1,000 A/A tests". Both halves of every test see the same page, so any winner is a false positive.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Compare how many tests declare a winner when the team peeks every day and when it looks once at the end.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The visitors are simulated with a seeded random generator, so every run gives the same numbers. The statistics are a real two-proportion z-test.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="One thousand simulated A/A tests analysed with daily peeking (broken) or one look at a fixed sample size (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="ab-test-peeking">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo simulates 1,000 A/A tests and counts false winners with daily peeking and with one look at the end.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Peek daily, stop early
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            One look at the end
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: One look at the end</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:300px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Run an A/A test when you set up a new testing tool. If it finds winners much more than 5% of the time, the setup is wrong.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Pick one main metric before the test. Checking twenty metrics and reporting the one that moved is the same mistake as peeking.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Watch for sample ratio mismatch. Bots, redirects or a slow variant that loses visitors can all skew the split, and they bias the result in ways significance can't show.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Stopping a test at the first "win" finds winners that aren't there.</div>
+        <div class="tone-mid">Fix the sample size before you start, or use a method built for repeated looks.</div>
+        <div class="tone-staff">Check the split, choose one main metric, and run A/A tests to prove the setup.</div>
+      </li>
+    </ul>
+  </div>
+</section>

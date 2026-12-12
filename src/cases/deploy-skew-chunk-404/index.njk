@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "The Deploy That Broke Every Open Tab"
+description: "A single-page app deleted the previous build's files on every deploy, so anyone with a tab already open got \"Failed to fetch dynamically imported module\" on their next lazy route. Keeping old assets for an hour and polling for new versions moved open tabs to the new build on a navigation, with no failed loads."
+slug: deploy-skew-chunk-404
+track: build-tooling
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Version skew
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/deploy-skew-chunk-404-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Blank pages after every release</h2>
+  <div class="tone-junior">
+    <p>
+      A support team noticed a pattern: after each release, people wrote in to say a page had gone blank. Reloading fixed it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The error tracker showed the same message every time: <code>Failed to fetch dynamically imported module</code>, spiking for about an hour after each deploy.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The app's routes were split into chunks with a content hash in each file name. A deploy uploaded the new chunks and removed the old ones, but tabs opened earlier still asked for the old ones.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Two versions are always live</h2>
+  <div class="tone-junior">
+    <p>
+      When you deploy, people who already have the app open keep running the old JavaScript until they reload. For a while, two versions of your app are in use at once.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      That old code asks for the old chunk names. If those files are gone, every lazy route, image or worker it loads fails.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      This is version skew. It also hits the API: an old client may send requests in last week's shape. Hosts such as Vercel offer skew protection that routes old clients to old deployments.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Keep the old files, then move tabs on</h2>
+  <div class="tone-junior">
+    <p>
+      The team stopped deleting old assets on deploy. Each build's files now stay on the CDN for an hour after the next one ships.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The app also fetches a small <code>version.json</code> every five minutes. When the version has changed, the next navigation does a full page load, which brings the tab onto the new build.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They kept the API able to read the previous version's requests for the same hour. The reload happens on a navigation, so nobody loses a half-filled form.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A deploy that deletes the old build's files (broken) vs. old assets kept for an hour plus a version poll that reloads on the next navigation (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Deploy while a tab is open</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Deploy, then keep using the tab". The log shows a tab opened before the deploy and used after it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the broken version, the next lazy route fails. In the fixed version, the old chunk still loads and the tab moves to the new build later.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The CDN and the tab are simulated, and the steps follow the timeline above. The real fix lives in your deploy script and router.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A tab opened before a deploy, with old assets deleted (broken) or kept with a version poll (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="deploy-skew-chunk-404">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo plays a deploy while a tab is open, with old assets deleted or kept for an hour with a version poll.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Delete old assets
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Keep 1 h + poll
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Keep 1 h + poll</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:280px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Vite fires a <code>vite:preloadError</code> event when a dynamic import fails. Reloading the page there is a good safety net, but not the whole fix.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Never cache <code>index.html</code> for long. Hashed assets can be cached for a year; the HTML that names them must stay fresh.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Keep old assets for longer than most sessions last, and know your API's oldest supported client. Measure how long tabs stay open before you pick the window.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">After a deploy, open tabs still run the old version.</div>
+        <div class="tone-mid">Keep the previous build's files, and move tabs to the new build on a navigation.</div>
+        <div class="tone-staff">Plan for skew in assets and APIs: a retention window, a version check and a safe reload point.</div>
+      </li>
+    </ul>
+  </div>
+</section>
