@@ -1,0 +1,67 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: book
+bookStyles: true
+title: "The book: frontend-design-mastery, drawn"
+description: "143 frontend system design chapters with every demo's output drawn as charts, plus a daily question, flashcards and timed design rounds."
+permalink: /book/index.html
+---
+<div class="casebook-hub book">
+  <header class="casebook-hub__hero">
+    <p class="casebook-hub__breadcrumb"><a href="{{ '/' | url }}">Cases</a> /</p>
+    <h1 class="casebook-hub__title">The book</h1>
+    <p class="casebook-hub__subtitle">
+      <a href="{{ fdm.meta.repo }}" rel="noopener">frontend-design-mastery</a> is the code companion to these cases:
+      {{ fdm.meta.chapters }} chapters in {{ fdm.meta.parts }} parts, each with a deterministic demo. Here every demo's output is drawn, so you can read the numbers without running anything.
+    </p>
+    <p class="book__version">Edition {{ fdm.meta.tag }} · <a href="{{ fdm.meta.repo }}" rel="noopener">Run the demos on GitHub</a></p>
+  </header>
+
+  <h2 class="visually-hidden">Practice</h2>
+  <ul class="book-practice" role="list">
+    <li><a class="book-practice__tile" href="{{ '/book/quiz/' | url }}">
+      <span class="book-practice__kicker">Daily</span>
+      <span class="book-practice__name">Today's question</span>
+      <span class="book-practice__meta">{{ fdm.quiz | length }} questions, one a day, with a streak</span>
+    </a></li>
+    <li><a class="book-practice__tile" href="{{ '/book/cards/' | url }}">
+      <span class="book-practice__kicker">Recall</span>
+      <span class="book-practice__name">Flashcards</span>
+      <span class="book-practice__meta">{{ fdm.flashcards | length }} cards, spaced on this device</span>
+    </a></li>
+    <li><a class="book-practice__tile" href="{{ '/book/rounds/' | url }}">
+      <span class="book-practice__kicker">45 minutes</span>
+      <span class="book-practice__name">Design rounds</span>
+      <span class="book-practice__meta">{{ fdm.interviews | length }} system design mocks, one step at a time</span>
+    </a></li>
+    <li><a class="book-practice__tile" href="{{ '/book/concepts/' | url }}">
+      <span class="book-practice__kicker">Index</span>
+      <span class="book-practice__name">Concepts A–Z</span>
+      <span class="book-practice__meta">{{ fdm.concepts | length }} terms, each linked to its chapter</span>
+    </a></li>
+  </ul>
+
+  <h2 class="book__section-title">Chapters</h2>
+  {% for part in fdm.parts %}
+    <details class="book-part"{% if loop.first %} open{% endif %}>
+      <summary class="book-part__summary">
+        <span class="book-part__num">Part {{ part.n }}</span>
+        <span class="book-part__name">{{ part.name }}</span>
+      </summary>
+      <ol class="book-part__list" role="list">
+        {% for ch in fdm.chapters %}{% if ch.part == part.n %}
+          <li>
+            <a class="book-row" href="{{ ('/book/' ~ ch.slug ~ '/') | url }}">
+              <span class="book-row__num">{{ ch.num }}</span>
+              <span class="book-row__text">
+                <span class="book-row__title">{{ ch.title }}</span>
+                <span class="book-row__proves">{{ ch.proves }}</span>
+              </span>
+              <span class="book-level" title="Level {{ ch.level }}">{{ ch.level }}</span>
+            </a>
+          </li>
+        {% endif %}{% endfor %}
+      </ol>
+    </details>
+  {% endfor %}
+</div>

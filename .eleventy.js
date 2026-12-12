@@ -2,6 +2,7 @@ const fs = require('fs');
 const syntaxHighlight = require('@11ty/eleventy-plugin-syntaxhighlight');
 const { addHeadingIds, toc, readingMinutes } = require('./lib/article-headings');
 const { stripBalancedToneBlocks, caseMarkdown } = require('./lib/case-markdown');
+const { chaptersForCase } = require('./lib/fdm-links');
 const path = require('path');
 const nunjucks = require('nunjucks');
 const site = require('./src/_data/site.json');
@@ -360,6 +361,18 @@ module.exports = function (eleventyConfig) {
 
   /* Zero-pad a number for the case-file "No." stamp (e.g. 7 -> "007") */
   eleventyConfig.addFilter('pad3', (n) => String(n).padStart(3, '0'));
+
+  const fdmMd = require('markdown-it')({ html: true });
+  const fdmData = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, 'src/_data/fdm', f), 'utf8'));
+  const fdmChapters = fdmData('chapters.json');
+  const fdmConcepts = fdmData('concepts.json');
+  const bookLinks = new Map(manifest.cases.map((c) => [c.slug, chaptersForCase(c, fdmConcepts, fdmChapters)]));
+  eleventyConfig.addFilter('fdmMarkdown', (s) => fdmMd.render(String(s || '')));
+  eleventyConfig.addFilter('fdmInline', (s) => fdmMd.renderInline(String(s || '')));
+  eleventyConfig.addFilter('bookChaptersFor', (slug) => bookLinks.get(slug) || []);
+  eleventyConfig.addFilter('bookCasesFor', (num) =>
+    manifest.cases.filter((c) => c.status === 'live' && (bookLinks.get(c.slug) || []).some((ch) => ch.num === num)));
+  eleventyConfig.addFilter('chapterByNum', (num) => fdmChapters.find((c) => c.num === String(num).padStart(2, '0')));
 
   // Code blocks scroll sideways on phones, so keyboards must reach them.
   eleventyConfig.addTransform('focusable-pre', (content, outputPath) =>

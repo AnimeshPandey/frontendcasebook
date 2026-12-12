@@ -1,0 +1,81 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'module';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { parseDemoTables, num } from '../../scripts/content/sync-fdm.mjs';
+
+const require = createRequire(import.meta.url);
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const { chaptersForCase } = require(path.join(ROOT, 'lib/fdm-links.js'));
+
+describe('num', () => {
+  it('reads units, separators and "N of M"', () => {
+    assert.equal(num('300 ms'), 300);
+    assert.equal(num('1,284'), 1284);
+    assert.equal(num('~11.4'), 11.4);
+    assert.equal(num('41 of 376'), 41);
+    assert.equal(num('-2.5%'), -2.5);
+  });
+  it('rejects text', () => {
+    assert.equal(num('debounce'), null);
+    assert.equal(num(''), null);
+    assert.equal(num('300 ms then 1'), null);
+  });
+});
+
+describe('parseDemoTables', () => {
+  const out = `[1/2] Same keystream through three handlers
+handler          calls
+---------------  -----
+raw (every key)  200
+debounce 300 ms  1
+throttle 100 ms  21
+
+[2/2] Words
+mode   note
+-----  ----------
+a      fast
+b      slow`;
+  const [t1, t2] = parseDemoTables(out);
+
+  it('takes the title from the [n/m] line and splits columns by the dashes', () => {
+    assert.equal(t1.title, 'Same keystream through three handlers');
+    assert.deepEqual(t1.head, ['handler', 'calls']);
+    assert.deepEqual(t1.rows[2], ['throttle 100 ms', '21']);
+  });
+  it('scales numeric columns to the largest value', () => {
+    assert.deepEqual(t1.series[0].bars.map((b) => b.pct), [100, 0.5, 10.5]);
+  });
+  it('keeps text columns as a table with no chart', () => {
+    assert.equal(t2.series.length, 0);
+    assert.deepEqual(t2.rows, [['a', 'fast'], ['b', 'slow']]);
+  });
+});
+
+describe('chaptersForCase', () => {
+  const chapters = [{ num: '01', slug: '01-debounce' }, { num: '24', slug: '24-csp' }, { num: '40', slug: '40-z' }];
+  const concepts = [
+    { concept: 'Debounce', chapter: '01', terms: ['debounce', 'trailing edge'] },
+    { concept: 'Content Security Policy', chapter: '24', terms: ['csp', 'nonce'] },
+    { concept: 'Stacking context', chapter: '40', terms: ['z-index', 'index'] },
+  ];
+  const link = (c) => chaptersForCase(c, concepts, chapters).map((ch) => ch.num);
+
+  it('matches concept names and acronyms', () => {
+    assert.deepEqual(link({ slug: 'debounce-search', title: 'Debounce the search box', principle: '' }), ['01']);
+    assert.deepEqual(link({ slug: 'csp-inline-script', title: 'Inline script blocked', principle: 'Use a nonce' }), ['24']);
+  });
+  it('matches multi-word chapter titles but not a word split off a title', () => {
+    const titled = [{ num: '02', slug: '02-event-loop', title: 'Event Loop' }, { num: '30', slug: '30-keys', title: 'React Keys, Lists & Effects' }];
+    const got = (c) => chaptersForCase(c, [], titled).map((ch) => ch.num);
+    assert.deepEqual(got({ slug: 'event-loop-one-thread', title: 'The Event Loop Is One Thread', principle: '' }), ['02']);
+    assert.deepEqual(got({ slug: 'side-effects', title: 'sideEffects: false and Tree Shaking', principle: 'Side effects' }), []);
+  });
+  it('puts an explicit fdmChapter first', () => {
+    assert.deepEqual(link({ slug: 'x', title: 'Debounce', principle: '', fdmChapter: '40' }), ['40', '01']);
+  });
+  it('ignores generic single words', () => {
+    assert.deepEqual(link({ slug: 'search-index', title: 'Rebuild the index', principle: '' }), []);
+  });
+});

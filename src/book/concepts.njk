@@ -1,0 +1,46 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: book
+bookStyles: true
+title: "Frontend design concepts A–Z"
+description: "777 frontend system design concepts, each linked to the frontend-design-mastery chapter that teaches it."
+permalink: /book/concepts/index.html
+---
+<div class="casebook-hub book">
+  <header class="casebook-hub__hero">
+    <p class="casebook-hub__breadcrumb"><a href="{{ '/book/' | url }}">The book</a> /</p>
+    <h1 class="casebook-hub__title">Concepts</h1>
+    <p class="casebook-hub__subtitle">{{ fdm.concepts | length }} concepts, grouped by topic. Each one links to the chapter that teaches it.</p>
+  </header>
+  <label class="book-filter">
+    <span class="visually-hidden">Filter concepts</span>
+    <input type="search" class="hub-select" placeholder="Filter, e.g. idempotency" data-concept-filter autocomplete="off">
+  </label>
+  <p class="book-cards__count" data-concept-count aria-live="polite"></p>
+  {% set cats = [] %}
+  {% for k in fdm.concepts %}{% if not (k.category in cats) %}{% set cats = (cats.push(k.category), cats) %}{% endif %}{% endfor %}
+  {% for cat in cats %}
+    <section class="book-concepts" data-concept-group>
+      <h2 class="book-concepts__cat">{{ cat }}</h2>
+      <ul role="list" class="book-concepts__list">
+        {% for k in fdm.concepts %}{% if k.category == cat %}{% set c = k.chapter | chapterByNum %}
+          <li data-concept="{{ (k.concept ~ ' ' ~ k.terms | join(' ')) | lower }}"><a href="{{ ('/book/' ~ c.slug ~ '/') | url }}">{{ k.concept | fdmInline | safe }}</a> <span>{{ c.num }}</span></li>
+        {% endif %}{% endfor %}
+      </ul>
+    </section>
+  {% endfor %}
+</div>
+<script>
+(function () {
+  var input = document.querySelector('[data-concept-filter]'), count = document.querySelector('[data-concept-count]');
+  input.addEventListener('input', function () {
+    var q = input.value.trim().toLowerCase(), n = 0;
+    document.querySelectorAll('[data-concept-group]').forEach(function (g) {
+      var shown = 0;
+      g.querySelectorAll('li').forEach(function (li) { var on = !q || li.dataset.concept.indexOf(q) !== -1; li.hidden = !on; shown += on; });
+      g.hidden = !shown; n += shown;
+    });
+    count.textContent = q ? n + ' match' + (n === 1 ? '' : 'es') : '';
+  });
+})();
+</script>

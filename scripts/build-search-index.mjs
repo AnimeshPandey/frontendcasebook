@@ -53,6 +53,19 @@ function buildLibraryEntries(entries) {
   }));
 }
 
+function buildBookEntries() {
+  const p = path.join(ROOT, 'src/_data/fdm/chapters.json');
+  if (!fs.existsSync(p)) return [];
+  return JSON.parse(fs.readFileSync(p, 'utf8')).map((c) => ({
+    type: 'book',
+    slug: c.slug,
+    title: `${c.num} · ${c.title}`,
+    principle: c.partName,
+    part: c.part,
+    url: `/book/${c.slug}/`,
+  }));
+}
+
 function main() {
   const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
   const library = JSON.parse(fs.readFileSync(LIBRARY_PATH, 'utf8'));
@@ -61,11 +74,12 @@ function main() {
     generatedAt: new Date().toISOString(),
     cases: buildCaseEntries(manifest),
     library: buildLibraryEntries(library),
+    book: buildBookEntries(),
   };
 
   fs.mkdirSync(path.dirname(OUT_PATH), { recursive: true });
   fs.writeFileSync(OUT_PATH, JSON.stringify(out) + '\n');
-  console.log(`✓ Wrote ${OUT_PATH} (${out.cases.length} cases, ${out.library.length} library entries)`);
+  console.log(`✓ Wrote ${OUT_PATH} (${out.cases.length} cases, ${out.library.length} library entries, ${out.book.length} book chapters)`);
 }
 
 main();

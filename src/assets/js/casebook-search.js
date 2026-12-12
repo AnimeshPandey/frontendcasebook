@@ -59,7 +59,7 @@
     if (!q) return Promise.resolve([]);
 
     return loadIndex().then(function (idx) {
-      var all = (idx.cases || []).concat(idx.library || []);
+      var all = (idx.cases || []).concat(idx.book || [], idx.library || []);
       var scored = all
         .map(function (doc) { return { doc: doc, score: scoreDoc(doc, q) }; })
         .filter(function (r) { return r.score > 0; })
