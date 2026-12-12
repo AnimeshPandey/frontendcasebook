@@ -22,9 +22,9 @@ here stops matching those files, trust the files and fix this doc.
   manifest↔front-matter parity, boilerplate-hint detection, and the
   `permalink: false` safety invariant. Run it after every content pass, not just
   once at the end.
-- A case being fully authored does **not** make it live. `status` stays `"idea"`
+- A case being fully authored does **not** make it live. `status` stays `"authored"`
   and `permalink` stays `false` until a human runs `confirm-publish.py` in the
-  sibling `ideas` repo. Never flip either field yourself to "unblock" a task — see
+  sibling `ideas` repo and the hourly publish workflow flips it. Never flip either field yourself to "unblock" a task — see
   CLAUDE.md's "Publishing gate" section. Full content on an idea-status case is
   the goal of this doc; going live is a separate, human-gated decision.
 

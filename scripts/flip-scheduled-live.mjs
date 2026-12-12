@@ -1,72 +1,61 @@
 #!/usr/bin/env node
-/**
- * Flip manifest cases from `scheduled` → `live` when scheduledPublishAt has passed.
- *
- * Run by casebook-publish-scheduled.yml on an hourly schedule.
- * Idempotent: safe to run any number of times.
- *
- * Exit codes: 0 = success (0 or more flipped), 1 = error.
- *
- * Outputs: list of flipped slugs to stdout, warnings to stderr.
- */
-
 import { readFileSync, writeFileSync, appendFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const __dir = dirname(fileURLToPath(import.meta.url));
-const MANIFEST = resolve(__dir, '../src/_data/manifest.json');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const MANIFEST = resolve(ROOT, 'src/_data/manifest.json');
+const FIXTURE = resolve(ROOT, 'tests/fixtures/live-slugs.json');
+const HUB_LIVE = resolve(ROOT, 'src/_data/hub-live-cases.json');
+
+export function publishFrontMatter(raw, iso) {
+  const m = raw.match(/^---\n([\s\S]*?)\n---/);
+  if (!m) throw new Error('front matter block not found');
+  let fm = m[1].replace(/^permalink:.*$/m, 'permalink: "/{{ slug }}/index.html"');
+  if (!/^permalink:/m.test(fm)) fm = `permalink: "/{{ slug }}/index.html"\n${fm}`;
+  if (!/^publishedAt:/m.test(fm)) {
+    const anchor = /^description:.*$/m.test(fm) ? /^description:.*$/m : /^title:.*$/m;
+    fm = fm.replace(anchor, (line) => `${line}\npublishedAt: "${iso}"`);
+  }
+  return raw.replace(m[0], `---\n${fm}\n---`);
+}
 
 function main() {
-  let data;
-  try {
-    data = JSON.parse(readFileSync(MANIFEST, 'utf8'));
-  } catch (err) {
-    console.error(`error: cannot read manifest: ${err.message}`);
-    process.exit(1);
-  }
-
+  const all = process.argv.includes('--all-authored');
+  const data = JSON.parse(readFileSync(MANIFEST, 'utf8'));
   const now = new Date();
+  const iso = now.toISOString().replace(/\.\d{3}Z$/, 'Z');
   const flipped = [];
 
   for (const c of data.cases ?? []) {
-    if (c.status !== 'scheduled') continue;
-    if (!c.scheduledPublishAt) {
-      console.warn(`warn: ${c.slug} has status=scheduled but no scheduledPublishAt — skipping`);
-      continue;
-    }
-    const due = new Date(c.scheduledPublishAt);
-    if (isNaN(due.getTime())) {
-      console.warn(`warn: ${c.slug} has invalid scheduledPublishAt "${c.scheduledPublishAt}" — skipping`);
-      continue;
-    }
-    if (due <= now) {
-      c.status = 'live';
-      c.publishedAt = now.toISOString();
-      flipped.push(c.slug);
-    }
+    const due = all
+      ? c.status === 'authored'
+      : c.status === 'scheduled' && c.scheduledPublishAt && new Date(c.scheduledPublishAt) <= now;
+    if (!due) continue;
+    const file = resolve(ROOT, 'src/cases', c.slug, 'index.njk');
+    writeFileSync(file, publishFrontMatter(readFileSync(file, 'utf8'), iso));
+    c.status = 'live';
+    c.publishedAt = iso;
+    flipped.push(c.slug);
   }
 
-  if (flipped.length === 0) {
+  if (!flipped.length) {
     console.log('No cases due for publish.');
     return;
   }
 
   writeFileSync(MANIFEST, JSON.stringify(data, null, 2) + '\n', 'utf8');
+  const liveCases = data.cases.filter((c) => c.status === 'live');
+  const live = liveCases.map((c) => c.slug);
+  writeFileSync(FIXTURE, JSON.stringify(live, null, 2) + '\n');
+  const hub = liveCases.map((c) => ({ slug: c.slug, title: c.title, track: c.track, mvpLaunch: !!c.mvpLaunch }));
+  writeFileSync(HUB_LIVE, JSON.stringify({ cases: hub }, null, 2) + '\n');
+  flipped.forEach((s) => console.log(`flipped: ${s}`));
+  console.log(`\nTotal flipped: ${flipped.length}; live now: ${live.length}`);
 
-  for (const slug of flipped) {
-    console.log(`flipped: ${slug}`);
-  }
-  console.log(`\nTotal flipped: ${flipped.length}`);
-
-  // Write machine-readable output for downstream CI steps (newsletter, deploy)
   if (process.env.GITHUB_OUTPUT) {
-    appendFileSync(
-      process.env.GITHUB_OUTPUT,
-      `flipped_slugs=${flipped.join(',')}\nflipped_count=${flipped.length}\n`,
-      'utf8',
-    );
+    appendFileSync(process.env.GITHUB_OUTPUT, `flipped_slugs=${flipped.join(',')}\nflipped_count=${flipped.length}\n`, 'utf8');
   }
 }
 
-main();
+if (import.meta.url === pathToFileURL(process.argv[1]).href) main();

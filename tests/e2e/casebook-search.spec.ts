@@ -23,7 +23,7 @@ test.describe('Casebook search', () => {
 
   test('idea-status cases render as non-clickable "planned" results, not dead links', async ({ page }) => {
     await page.goto('/search/');
-    await page.fill('#casebook-search-input', 'capture vs bubble');
+    await page.fill('#casebook-search-input', 'Polish Needs Three Plural Forms');
     const planned = page.locator('.casebook-search__result--planned');
     await expect(planned).toHaveCount(1);
     await expect(planned.locator('a')).toHaveCount(0);
