@@ -24,4 +24,10 @@ if (missing.length) {
   missing.forEach((s) => console.error('  -', s));
   process.exit(1);
 }
+// The portfolio hero shows this number.
+const stats = JSON.parse(fs.readFileSync(path.join(siteDir, 'casebook-stats.json'), 'utf8'));
+if (stats.liveCases !== live.length) {
+  console.error(`casebook-stats.json liveCases is ${stats.liveCases}, manifest has ${live.length} live cases`);
+  process.exit(1);
+}
 console.log('OK:', live.length, 'live case pages exist under _site/');
