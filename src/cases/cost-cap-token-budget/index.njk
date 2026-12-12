@@ -27,7 +27,7 @@ ogImage: https://frontendcasebook.com/brand/cases/cost-cap-token-budget-og.png
   </div>
   <div class="tone-mid">
     <p>
-      Every retry re-sent the conversation so far, including the growing pile of previous failed attempts and their error messages, so each retry's token count, and therefore its cost, was larger than the last. A retry loop with no visible cost signal and no cap doesn't fail loud, it just quietly compounds.
+      Every retry re-sent the conversation so far, including the growing pile of previous failed attempts and their error messages, so each retry's token count, and therefore its cost, was larger than the last. A retry loop with no visible cost signal and no cap doesn't fail loud, it just silently compounds.
     </p>
   </div>
   <div class="tone-staff">
@@ -47,7 +47,7 @@ ogImage: https://frontendcasebook.com/brand/cases/cost-cap-token-budget-og.png
   </div>
   <div class="tone-mid">
     <p>
-      "Something has to change" means graceful degradation, not a silent continue and not a hard crash. A common pattern: at a warning threshold (say 70% of budget), switch the session to a cheaper model for the rest of the conversation; at the hard cap, stop making further tool calls and tell the user their session budget is used up, rather than returning a raw 402 or quietly eating the overage.
+      "Something has to change" means graceful degradation, not a silent continue and not a hard crash. A common pattern: at a warning threshold (say 70% of budget), switch the session to a cheaper model for the rest of the conversation; at the hard cap, stop making further tool calls and tell the user their session budget is used up, rather than returning a raw 402 or silently eating the overage.
     </p>
   </div>
   <div class="tone-staff">
@@ -138,7 +138,7 @@ ogImage: https://frontendcasebook.com/brand/cases/cost-cap-token-budget-og.png
   <h2>The meter has to survive the loop that's breaking the budget</h2>
   <div class="tone-junior">
     <p>
-      The cost meter and the cap have to live outside the thing they're watching. If the counter only updates after the agent's loop finishes its turn, a loop that never finishes a turn never updates the counter either: track and check the budget between individual tool calls, not just between full agent turns.
+      The cost meter and the cap have to live outside the thing they're watching. If the counter only updates after the agent's loop finishes its turn, a loop that never finishes a turn never updates the counter either: track and check the budget between individual tool calls as well as between full agent turns.
     </p>
   </div>
   <div class="tone-mid">
@@ -148,7 +148,7 @@ ogImage: https://frontendcasebook.com/brand/cases/cost-cap-token-budget-og.png
   </div>
   <div class="tone-staff">
     <p>
-      Enforce the cap server-side, not just in the UI: a client-rendered meter that stops updating is a display bug, not a spend control, if the backend will still happily process the next tool call. The UI meter is for visibility and trust; the actual budget enforcement needs to be a check the server makes before it spends money, independent of whether the tab is even open.
+      Enforce the cap on the server as well as in the UI: a client-rendered meter that stops updating is a display bug, not a spend control, if the backend will still happily process the next tool call. The UI meter is for visibility and trust; the actual budget enforcement needs to be a check the server makes before it spends money, independent of whether the tab is even open.
     </p>
   </div>
 </section>
@@ -165,7 +165,7 @@ ogImage: https://frontendcasebook.com/brand/cases/cost-cap-token-budget-og.png
     <h3>Key takeaways</h3>
     <ul>
       <li>
-        <div class="tone-junior">A retry loop with no visible running cost doesn't fail loud: it quietly compounds until the invoice shows up.</div>
+        <div class="tone-junior">A retry loop with no visible running cost doesn't fail loud: it silently compounds until the invoice shows up.</div>
         <div class="tone-mid">Track cost per session live, surface it in the UI, and set a hard cap that degrades gracefully: cheaper model at a warning threshold, blocked calls at the limit.</div>
         <div class="tone-staff">Scope the cap to the session, check it between individual tool calls rather than full turns, and enforce it server-side: a UI meter alone is visibility, not a spend control.</div>
       </li>

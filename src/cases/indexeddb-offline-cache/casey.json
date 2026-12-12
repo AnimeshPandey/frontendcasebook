@@ -3,7 +3,7 @@
   "hints": [
     {
       "chapter": "hook",
-      "junior": "Nothing was ever actually saved: the project list was held in a JS variable for as long as the tab happened to stay open, and a reload wipes that clean.",
+      "junior": "Nothing was ever saved: the project list was held in a JS variable for as long as the tab happened to stay open, and a reload wipes that clean.",
       "mid": "A reload doesn't reset in-memory state, it destroys the JS context entirely. The only path back to data is the network, with no fallback if that fails.",
       "staff": "Keeping a value in memory, persisting it across loads, and supporting real offline use are three different things: IndexedDB is the only one of the three that does the last two."
     },
@@ -15,13 +15,13 @@
     },
     {
       "chapter": "concept",
-      "junior": "IndexedDB stores real JS objects, not just strings, and every read/write is async: you listen for success or error instead of getting a value back immediately.",
+      "junior": "IndexedDB stores real JS objects (localStorage holds only strings), and every read/write is async: you listen for success or error instead of getting a value back immediately.",
       "mid": "open() → onupgradeneeded creates stores → transaction().objectStore().put()/getAll(), each a request with its own success/error handler.",
       "staff": "A transaction auto-commits once it has no pending requests queued: await unrelated work inside one and the next request throws TransactionInactiveError."
     },
     {
       "chapter": "fe-depth",
-      "junior": "More code than a plain variable, worth it when losing data on reload genuinely hurts, not worth it for data that's cheap and fast to refetch.",
+      "junior": "More code than a plain variable, worth it when losing data on reload hurts, not worth it for data that's cheap and fast to refetch.",
       "mid": "idb (a small promise wrapper) removes most of the callback ceremony without changing the transaction rules: worth it past one or two call sites.",
       "staff": "Read-cache-first-then-revalidate is the same stale-while-revalidate idea SWR/React Query apply to network responses, just backed by disk instead of an in-memory query cache."
     }
@@ -34,11 +34,11 @@
         "chapter": "hook",
         "junior": "Today's case is about a project list that only ever lived in a JS variable: it looked fine in every demo, but a reload or a dead connection wiped it clean with no way back.",
         "mid": "In-memory state only exists for the lifetime of the current JS runtime: a reload destroys that context entirely, and if the network's down when it tries to refetch, there's nothing to fall back on.",
-        "staff": "The real gap is between keeping a value in memory, persisting it across page loads, and actually supporting offline use: those are three different guarantees, and only IndexedDB delivers the last two."
+        "staff": "The real gap is between keeping a value in memory, persisting it across page loads, and supporting offline use: those are three different guarantees, and only IndexedDB delivers the last two."
       },
       {
         "chapter": "concept",
-        "junior": "IndexedDB stores real objects, not just strings, inside named object stores, and every read and write is asynchronous instead of instant like local storage.",
+        "junior": "IndexedDB stores real objects in named object stores (localStorage holds only strings), and every read and write is asynchronous instead of instant like local storage.",
         "mid": "You open the database, create your stores in the upgrade hook, then read and write through transactions, each operation returning a request you attach handlers to.",
         "staff": "The sharp edge is transaction lifetime: a transaction commits itself the moment it has no pending requests, so awaiting something unrelated inside one and then trying to use it again throws an error."
       },
@@ -50,7 +50,7 @@
       },
       {
         "chapter": "takeaway",
-        "junior": "A JS variable is not a cache. If losing the data on reload would actually hurt, IndexedDB is what persists it and keeps working offline.",
+        "junior": "A JS variable is not a cache. If losing the data on reload would hurt, IndexedDB is what persists it and keeps working offline.",
         "mid": "Write every successful fetch into an IndexedDB read model, read from it first on load, then revalidate over the network in the background.",
         "staff": "Keep async work outside the transaction boundary, and only reach for this where losing data on reload has a real cost: cheap-to-refetch data doesn't need it."
       }

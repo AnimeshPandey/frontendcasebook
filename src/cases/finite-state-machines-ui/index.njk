@@ -29,7 +29,7 @@ ogImage: https://frontendcasebook.com/brand/cases/finite-state-machines-ui-og.pn
   </div>
   <div class="tone-staff">
     <p>
-      This is boolean explosion: <em>n</em> independent flags describe 2<sup>n</sup> possible combinations, and almost every real UI only has a handful of states that are actually meaningful. The other combinations are states that shouldn't exist at all, and scattered booleans have no way to say that.
+      This is boolean explosion: <em>n</em> independent flags describe 2<sup>n</sup> possible combinations, and almost every real UI only has a handful of states that are meaningful. The other combinations are states that shouldn't exist at all, and scattered booleans have no way to say that.
     </p>
   </div>
 </section>
@@ -44,7 +44,7 @@ ogImage: https://frontendcasebook.com/brand/cases/finite-state-machines-ui-og.pn
   </div>
   <div class="tone-mid">
     <p>
-      A finite state machine adds one more piece: an explicit list of which transitions are even allowed from each state, <code>idle</code> can go to <code>submitting</code>, <code>submitting</code> can go to <code>success</code> or <code>error</code>, <code>error</code> can go back to <code>submitting</code> on retry. An event that isn't a valid transition from the current state simply doesn't fire, instead of quietly corrupting the state.
+      A finite state machine adds one more piece: an explicit list of which transitions are even allowed from each state, <code>idle</code> can go to <code>submitting</code>, <code>submitting</code> can go to <code>success</code> or <code>error</code>, <code>error</code> can go back to <code>submitting</code> on retry. An event that isn't a valid transition from the current state simply doesn't fire, instead of silently corrupting the state.
     </p>
   </div>
   <div class="tone-staff">
@@ -69,7 +69,7 @@ ogImage: https://frontendcasebook.com/brand/cases/finite-state-machines-ui-og.pn
   </div>
   <div class="tone-staff">
     <p>
-      They also found, while drawing out the transition table, a state their old code silently allowed that made no product sense at all: retrying payment from the <code>complete</code> state, left over from a stray button that hadn't been disabled after success. The FSM model forced them to explicitly decide "no, <code>complete</code> has no outgoing transitions": a decision the boolean version had never actually been forced to make.
+      They also found, while drawing out the transition table, a state their old code silently allowed that made no product sense at all: retrying payment from the <code>complete</code> state, left over from a stray button that hadn't been disabled after success. The FSM model forced them to explicitly decide "no, <code>complete</code> has no outgoing transitions": a decision the boolean version had never been forced to make.
     </p>
   </div>
 </section>
@@ -142,7 +142,7 @@ ogImage: https://frontendcasebook.com/brand/cases/finite-state-machines-ui-og.pn
   </div>
   <div class="tone-staff">
     <p>
-      Don't let the state value leak implementation booleans back in through the side door: a common half-measure is keeping <code>state: 'submitting' | 'error' | ...</code> alongside a still-separate <code>isDirty</code> or <code>retryCount</code> flag that can drift out of sync with it. Model anything that genuinely depends on which state you're in as part of that state (or as machine "context" data scoped to the current state), not as a sibling variable with its own independent lifecycle.
+      Don't let the state value leak implementation booleans back in through the side door: a common half-measure is keeping <code>state: 'submitting' | 'error' | ...</code> alongside a still-separate <code>isDirty</code> or <code>retryCount</code> flag that can drift out of sync with it. Model anything that depends on which state you're in as part of that state (or as machine "context" data scoped to the current state), not as a sibling variable with its own independent lifecycle.
     </p>
   </div>
 </section>
@@ -160,7 +160,7 @@ ogImage: https://frontendcasebook.com/brand/cases/finite-state-machines-ui-og.pn
     <ul>
       <li>
         <div class="tone-junior">Independent booleans like isLoading/hasError/isComplete can all end up true at once: one named state value can only ever be one thing.</div>
-        <div class="tone-mid">Pair the single state value with an explicit transition table so only valid moves between states are even possible, not just the common ones you remembered to check for.</div>
+        <div class="tone-mid">Pair the single state value with an explicit transition table so invalid moves are impossible, including the ones you never thought to check for.</div>
         <div class="tone-staff">Writing the transition table down forces you to decide what deliberately can't happen from a given state: that's usually where the real bugs were hiding in the boolean version.</div>
       </li>
     </ul>

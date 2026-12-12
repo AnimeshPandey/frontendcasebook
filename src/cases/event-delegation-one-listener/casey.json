@@ -15,15 +15,15 @@
     },
     {
       "chapter": "concept",
-      "junior": "closest() is the trick: it walks up from whatever you actually clicked and finds the ancestor you care about, so one listener on the parent can catch clicks from a button, a span inside it, or an icon inside that.",
+      "junior": "closest() is the trick: it walks up from whatever you clicked and finds the ancestor you care about, so one listener on the parent can catch clicks from a button, a span inside it, or an icon inside that.",
       "mid": "event.target is what got clicked; event.currentTarget is where your listener lives. The bug almost everyone hits once is checking target.tagName instead of target.closest(), which breaks the moment there's a nested element inside your button.",
-      "staff": "Delegation quietly fails in two places that never throw: focus/blur don't bubble (use focusin/focusout instead), and a child's stopPropagation() blocks your parent listener entirely. A shadow-DOM gotcha that bites even when delegation technically works: composed events like click do cross a shadow boundary and reach your delegated listener, but event.target gets retargeted to the shadow host, so target.closest(selector) resolves against the wrong ancestor chain. Use event.composedPath()[0] instead of event.target when delegating across a shadow boundary."
+      "staff": "Delegation silently fails in two places that never throw: focus/blur don't bubble (use focusin/focusout instead), and a child's stopPropagation() blocks your parent listener entirely. A shadow-DOM gotcha that bites even when delegation technically works: composed events like click do cross a shadow boundary and reach your delegated listener, but event.target gets retargeted to the shadow host, so target.closest(selector) resolves against the wrong ancestor chain. Use event.composedPath()[0] instead of event.target when delegating across a shadow boundary."
     },
     {
       "chapter": "fe-depth",
       "junior": "You almost always want event.target.closest(selector), not event.target directly: a click on a nested span or icon still needs to resolve up to the actual row or button.",
       "mid": "If delegation mysteriously stops firing, check computed pointer-events on the parent before anything else: pointer-events: none silently blocks the parent from ever receiving the click in the first place.",
-      "staff": "In a virtualized list, per-row listeners get re-attached on every scroll because the rows themselves unmount. Delegate on the scroller container instead: that's the one element that's actually always mounted."
+      "staff": "In a virtualized list, per-row listeners get re-attached on every scroll because the rows themselves unmount. Delegate on the scroller container instead: that's the one element that's always mounted."
     }
   ],
   "anecdotes": [
@@ -58,7 +58,7 @@
       {
         "chapter": "takeaway",
         "junior": "Put one listener on the parent instead of one per child. Events bubble up, so the parent already hears everything.",
-        "mid": "event.target.closest is the key primitive. It walks up from wherever the click landed to find the ancestor you actually care about.",
+        "mid": "event.target.closest is the key primitive. It walks up from wherever the click landed to find the ancestor you care about.",
         "staff": "React already delegates every event to the root, so adding native listeners per item just fights the framework. Use React's own event props instead."
       }
     ]

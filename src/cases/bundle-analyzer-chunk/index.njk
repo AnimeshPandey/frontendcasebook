@@ -2,7 +2,7 @@
 layout: layouts/case-layout.njk
 permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
 title: "Bundle Analyzer: Find the Chunk"
-description: "A bundle size regression lands in CI and nobody can point at the import that caused it: how to read a bundle analyzer treemap to find the specific culprit dependency, not just watch the total grow."
+description: "A bundle size regression lands in CI and nobody can point at the import that caused it: how to read a bundle analyzer treemap to find the dependency behind the growth."
 slug: bundle-analyzer-chunk
 track: build-tooling
 readMin: 10
@@ -19,12 +19,12 @@ ogImage: https://frontendcasebook.com/brand/cases/bundle-analyzer-chunk-og.png
   <h2>main.js went from 210 KB to 380 KB and nobody could say why</h2>
   <div class="tone-junior">
     <p>
-      CI flags a bundle size regression: gzipped <code>main.js</code> jumped from 210 KB to 380 KB after a merge that touched five different files by three different people. The PR that broke it isn't obvious from the diff, every change looks small on its own. Someone has to actually find which import added 170 KB, and "look at the code" doesn't answer that: code doesn't show you byte sizes.
+      CI flags a bundle size regression: gzipped <code>main.js</code> jumped from 210 KB to 380 KB after a merge that touched five different files by three different people. The PR that broke it isn't obvious from the diff, every change looks small on its own. Someone has to find which import added 170 KB, and "look at the code" doesn't answer that: code doesn't show you byte sizes.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      A single gzipped-size number is a symptom, not a diagnosis. It tells you the bundle grew, not which dependency grew it, whether it's your own code or a library, or whether that library is pulling in far more than the one function you actually imported.
+      A single gzipped-size number is a symptom, not a diagnosis. It tells you the bundle grew, not which dependency grew it, whether it's your own code or a library, or whether that library is pulling in far more than the one function you imported.
     </p>
   </div>
   <div class="tone-staff">
@@ -49,7 +49,7 @@ ogImage: https://frontendcasebook.com/brand/cases/bundle-analyzer-chunk-og.png
   </div>
   <div class="tone-staff">
     <p>
-      Toggle the analyzer's size mode between "stat" (source size), "parsed" (post-minification), and "gzip": a module can look large in stat size but compress away almost entirely (repetitive generated code), or the reverse (already-dense binary-like data that gzip can't shrink). Which mode you should trust depends on what you're actually optimizing for: parse/execute cost cares about parsed size, network transfer cares about gzip size.
+      Toggle the analyzer's size mode between "stat" (source size), "parsed" (post-minification), and "gzip": a module can look large in stat size but compress away almost entirely (repetitive generated code), or the reverse (already-dense binary-like data that gzip can't shrink). Which mode you should trust depends on what you're optimizing for: parse/execute cost cares about parsed size, network transfer cares about gzip size.
     </p>
   </div>
 </section>
@@ -59,12 +59,12 @@ ogImage: https://frontendcasebook.com/brand/cases/bundle-analyzer-chunk-og.png
   <h2>The date picker that packed every locale</h2>
   <div class="tone-junior">
     <p>
-      A team added a date-range picker component from a popular library. The import looked innocent: <code>import { DateRangePicker } from 'date-picker-lib'</code>. What nobody noticed in review was that the library's default export path pulls in its full locale data, all 200-plus locales, not just the one or two the app actually offers.
+      A team added a date-range picker component from a popular library. The import looked innocent: <code>import { DateRangePicker } from 'date-picker-lib'</code>. What nobody noticed in review was that the library's default export path pulls in its full locale data, all 200-plus locales, though the app offers one or two.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      Opening the treemap made it immediate: one box took up nearly half the entire bundle, clearly bigger than React itself. Clicking into it showed the locale files stacked inside, dozens of small boxes for languages the product doesn't even support. The fix was importing the library's locale-scoped entry point instead of the default one, cutting that box down to the two locales actually used.
+      Opening the treemap made it immediate: one box took up nearly half the entire bundle, clearly bigger than React itself. Clicking into it showed the locale files stacked inside, dozens of small boxes for languages the product doesn't even support. The fix was importing the library's locale-scoped entry point instead of the default one, cutting that box down to the two locales used.
     </p>
   </div>
   <div class="tone-staff">

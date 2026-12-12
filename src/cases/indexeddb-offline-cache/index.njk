@@ -2,7 +2,7 @@
 layout: layouts/case-layout.njk
 permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
 title: "IndexedDB for Offline Read Models"
-description: "A project list cached only in a JS variable disappears on refresh and breaks offline: an IndexedDB-backed read model survives both, at the cost of a genuinely harder async API."
+description: "A project list cached only in a JS variable disappears on refresh and breaks offline: an IndexedDB-backed read model survives both, at the cost of a harder async API."
 slug: indexeddb-offline-cache
 track: state-architecture
 readMin: 10
@@ -22,17 +22,17 @@ ogImage: https://frontendcasebook.com/brand/cases/indexeddb-offline-cache-og.png
       An app loads a list of projects into state on mount, one <code>fetch</code>, stashed in a <code>useState</code> or a store, and renders it. It works fine on office wifi. Then someone accidentally hits refresh, or their laptop wakes from sleep and re-runs the page, and the list is empty again, replaced by a loading spinner. If the network happens to be down at that exact moment, tunnel, elevator, flaky coffee-shop wifi, the spinner never resolves into anything. The data the user was just looking at ten seconds ago is simply gone, and the app has no way to get it back except asking the network again.
     </p>
     <p>
-      Nothing was ever actually saved. It was held in memory for as long as the page happened to stay open, which is not the same thing as being cached.
+      Nothing was ever saved. It was held in memory for as long as the page happened to stay open, which is not the same thing as being cached.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      In-memory state, a <code>useState</code>, a Redux store, a plain module-level variable, only exists for the lifetime of the current JS runtime. A reload doesn't "reset" that state; it destroys the JS context entirely and starts a new one with nothing in it. The app's only path back to real data is the network, and if that request fails, there's no fallback layer underneath it. Teams frequently call this "caching" because it avoids a re-render or a redundant fetch mid-session, but it provides zero resilience to the two things that actually break user sessions: reloads and connectivity gaps.
+      In-memory state, a <code>useState</code>, a Redux store, a plain module-level variable, only exists for the lifetime of the current JS runtime. A reload doesn't "reset" that state; it destroys the JS context entirely and starts a new one with nothing in it. The app's only path back to real data is the network, and if that request fails, there's no fallback layer underneath it. Teams frequently call this "caching" because it avoids a re-render or a redundant fetch mid-session, but it provides zero resilience to the two things that break user sessions: reloads and connectivity gaps.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      The real gap is between three things that get casually conflated: keeping a value in memory to avoid re-computing it, persisting a value across page loads, and supporting genuine offline use. A JS variable does only the first. <code>localStorage</code> can do the second for small string data, synchronously, but blocks the main thread on large payloads and caps out around 5&ndash;10MB per origin. Neither one is a client-side database. IndexedDB is the browser's actual transactional, structured-storage engine, per-origin, disk-backed, capable of storing real JS objects (not just strings), and it's the only one of the three that supports the read-model pattern this case is about: paint instantly from what's on disk, then revalidate over the network.
+      The real gap is between three things that get casually conflated: keeping a value in memory to avoid re-computing it, persisting a value across page loads, and supporting genuine offline use. A JS variable does only the first. <code>localStorage</code> can do the second for small string data, synchronously, but blocks the main thread on large payloads and caps out around 5&ndash;10MB per origin. Neither one is a client-side database. IndexedDB is the browser's actual transactional, structured-storage engine, per-origin, disk-backed, capable of storing real JS objects as well as strings, and it's the only one of the three that supports the read-model pattern this case is about: paint instantly from what's on disk, then revalidate over the network.
     </p>
   </div>
 </section>
@@ -42,7 +42,7 @@ ogImage: https://frontendcasebook.com/brand/cases/indexeddb-offline-cache-og.png
   <h2>IndexedDB gives you a real client-side database, at the cost of an async, transaction-based API</h2>
   <div class="tone-junior">
     <p>
-      IndexedDB stores structured JavaScript objects (not just strings, like <code>localStorage</code>) in named "object stores" inside a per-origin database. Every read and write happens inside a transaction, and every operation is asynchronous, you get a request object back and listen for a <code>success</code> or <code>error</code> event (or use a promise wrapper), rather than getting a value back immediately the way <code>localStorage.getItem()</code> does. In exchange for that extra step, whatever gets written is genuinely persisted: it survives a reload, closing the tab, even restarting the browser, because it's written to disk, not held in memory.
+      IndexedDB stores structured JavaScript objects (<code>localStorage</code> holds only strings) in named "object stores" inside a per-origin database. Every read and write happens inside a transaction, and every operation is asynchronous, you get a request object back and listen for a <code>success</code> or <code>error</code> event (or use a promise wrapper), rather than getting a value back immediately the way <code>localStorage.getItem()</code> does. In exchange for that extra step, whatever gets written is persisted: it survives a reload, closing the tab, even restarting the browser, because it's written to disk, not held in memory.
     </p>
   </div>
   <div class="tone-mid">
@@ -67,7 +67,7 @@ ogImage: https://frontendcasebook.com/brand/cases/indexeddb-offline-cache-og.png
   </div>
   <div class="tone-mid">
     <p>
-      Once support started tagging the pattern, it showed up constantly: commutes, coffee shops, spotty office wifi. Any reload during a network gap produced the same failure, a totally blank state, not even the item the user had open moments before, because nothing before the in-memory <code>useState</code> had ever actually been saved anywhere.
+      Once support started tagging the pattern, it showed up constantly: commutes, coffee shops, spotty office wifi. Any reload during a network gap produced the same failure, a totally blank state, not even the item the user had open moments before, because nothing before the in-memory <code>useState</code> had ever been saved anywhere.
     </p>
   </div>
   <div class="tone-staff">
@@ -135,7 +135,7 @@ ogImage: https://frontendcasebook.com/brand/cases/indexeddb-offline-cache-og.png
   <h2>IndexedDB isn't free, and not every cache needs it</h2>
   <div class="tone-junior">
     <p>
-      IndexedDB is more code than a plain in-memory variable, opening a database, defining object stores, writing async handlers. That cost is worth paying when losing the data on reload or offline genuinely hurts the user, a project list someone was mid-edit on, a form draft, anything slow or annoying to refetch. If the data is cheap and fast to refetch and staleness for a second or two doesn't matter, plain memory state (or even nothing at all, just refetch on every mount) is simpler and has less to maintain, and adding IndexedDB there is complexity with no real payoff.
+      IndexedDB is more code than a plain in-memory variable, opening a database, defining object stores, writing async handlers. That cost is worth paying when losing the data on reload or offline hurts the user, a project list someone was mid-edit on, a form draft, anything slow or annoying to refetch. If the data is cheap and fast to refetch and staleness for a second or two doesn't matter, plain memory state (or even nothing at all, just refetch on every mount) is simpler and has less to maintain, and adding IndexedDB there is complexity with no real payoff.
     </p>
   </div>
   <div class="tone-mid">
@@ -145,7 +145,7 @@ ogImage: https://frontendcasebook.com/brand/cases/indexeddb-offline-cache-og.png
   </div>
   <div class="tone-staff">
     <p>
-      This pattern, read from cache first, then revalidate over the network, is the same "stale-while-revalidate" idea that HTTP caching and libraries like SWR/React Query apply to network responses; the difference here is that the cache layer is a real disk-backed store instead of an in-memory query cache, so it survives a reload and works fully offline, not just across component remounts within one session. It composes with a service worker for full offline asset support, but doesn't require one, this pattern alone gets an app most of the perceived resilience of "offline mode" for its data layer, without taking on request interception or asset caching at all.
+      This pattern, read from cache first, then revalidate over the network, is the same "stale-while-revalidate" idea that HTTP caching and libraries like SWR/React Query apply to network responses; the difference here is that the cache layer is a real disk-backed store instead of an in-memory query cache, so it survives a reload and works fully offline, beyond the component remounts of one session. It composes with a service worker for full offline asset support, but doesn't require one, this pattern alone gets an app most of the perceived resilience of "offline mode" for its data layer, without taking on request interception or asset caching at all.
     </p>
   </div>
 </section>
@@ -162,9 +162,9 @@ ogImage: https://frontendcasebook.com/brand/cases/indexeddb-offline-cache-og.png
     <h3>Key takeaways</h3>
     <ul>
       <li>
-        <div class="tone-junior">A JS variable isn't a cache: it's gone the instant the page reloads. IndexedDB actually persists structured data across reloads and works without a network.</div>
+        <div class="tone-junior">A JS variable isn't a cache: it's gone the instant the page reloads. IndexedDB persists structured data across reloads and works without a network.</div>
         <div class="tone-mid">Write every successful fetch into an IndexedDB read model, then read from IndexedDB first on load and revalidate over the network in the background: stale data beats a blank screen.</div>
-        <div class="tone-staff">Keep async work outside the transaction boundary: a transaction auto-commits once it has no pending requests, and awaiting unrelated work inside it throws TransactionInactiveError. Reach for it only where losing data on reload genuinely costs something; cheap-to-refetch data doesn't need it.</div>
+        <div class="tone-staff">Keep async work outside the transaction boundary: a transaction auto-commits once it has no pending requests, and awaiting unrelated work inside it throws TransactionInactiveError. Reach for it only where losing data on reload costs something; cheap-to-refetch data doesn't need it.</div>
       </li>
     </ul>
   </div>

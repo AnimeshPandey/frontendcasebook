@@ -16,23 +16,23 @@ ogImage: https://frontendcasebook.com/brand/cases/evals-for-ui-diffs-og.png
 
 {# ── Chapter: Hook ── #}
 <section class="case-chapter" data-chapter="hook">
-  <h2>The prompt tweak that quietly made every suggestion worse</h2>
+  <h2>The prompt tweak that silently made every suggestion worse</h2>
   <div class="tone-junior">
     <p>
       A team built a bot that reviews pull requests and suggests small UI fixes: a missing <code>alt</code> attribute, a color-contrast issue, an unlabeled button. It worked well enough that people trusted its suggestions and started auto-applying the "safe" ones. A few weeks in, someone tweaked the prompt to make suggestions "more concise," shipped it the same afternoon, and moved on.
     </p>
     <p>
-      Suggestion quality quietly dropped: the bot started proposing fixes that were syntactically valid but semantically wrong (removing an <code>aria-label</code> instead of fixing the element it was warning about), and nobody noticed for two weeks, because nothing was measuring quality before or after that change. The only signal was a growing trickle of engineers grumbling that "the bot's suggestions have been kind of bad lately."
+      Suggestion quality silently dropped: the bot started proposing fixes that were syntactically valid but semantically wrong (removing an <code>aria-label</code> instead of fixing the element it was warning about), and nobody noticed for two weeks, because nothing was measuring quality before or after that change. The only signal was a growing trickle of engineers grumbling that "the bot's suggestions have been kind of bad lately."
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      The team had strong intuitions about individual examples ("this suggestion looks right," "that one looks off") but no standing way to compare suggestion quality across a prompt or model change at the scale that actually matters: dozens of real diffs, scored consistently, before shipping. Every iteration was a bet made on vibes and a handful of manually-eyeballed examples, which don't scale past the first few changes and don't catch a regression on an input nobody happened to check by hand.
+      The team had strong intuitions about individual examples ("this suggestion looks right," "that one looks off") but no standing way to compare suggestion quality across a prompt or model change at the scale that matters: dozens of real diffs, scored consistently, before shipping. Every iteration was a bet made on vibes and a handful of manually-eyeballed examples, which don't scale past the first few changes and don't catch a regression on an input nobody happened to check by hand.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      This is the general failure mode of any AI feature with an open-ended, subjective output: a suggestion isn't right or wrong the way a unit test assertion is, so it's tempting to skip building an eval and just ship-and-watch. But "ship and watch for complaints" is a detection mechanism with a multi-week latency and a strong bias toward missing quiet regressions entirely, since most affected users don't complain, they just quietly stop trusting the suggestions.
+      This is the general failure mode of any AI feature with an open-ended, subjective output: a suggestion isn't right or wrong the way a unit test assertion is, so it's tempting to skip building an eval and just ship-and-watch. But "ship and watch for complaints" is a detection mechanism with a multi-week latency and a strong bias toward missing quiet regressions entirely, since most affected users don't complain, they just silently stop trusting the suggestions.
     </p>
   </div>
 </section>
@@ -47,12 +47,12 @@ ogImage: https://frontendcasebook.com/brand/cases/evals-for-ui-diffs-og.png
   </div>
   <div class="tone-mid">
     <p>
-      The two moving parts are the golden set itself (input diffs chosen to cover the range of cases the bot actually sees: an obvious fix, an ambiguous one, an edge case that should produce "no suggestion" rather than a forced one) and the scoring function, which for a subjective output like a code suggestion is usually a mix of a few cheap deterministic checks (does the diff apply cleanly, does it touch the file the issue was actually in) plus either a rubric an LLM judge scores against, or a human-labeled "acceptable/not acceptable" verdict per case that a new run gets compared against.
+      The two moving parts are the golden set itself (input diffs chosen to cover the range of cases the bot sees: an obvious fix, an ambiguous one, an edge case that should produce "no suggestion" rather than a forced one) and the scoring function, which for a subjective output like a code suggestion is usually a mix of a few cheap deterministic checks (does the diff apply cleanly, does it touch the file the issue was in) plus either a rubric an LLM judge scores against, or a human-labeled "acceptable/not acceptable" verdict per case that a new run gets compared against.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      The discipline that actually pays off is treating a regression on the golden set as a merge blocker, not a lagging indicator someone checks later: wiring the eval run into CI on every prompt/model-affecting change means a regression is caught in the same PR that introduced it, while the diff causing it is still in the reviewer's short-term memory, instead of surfacing two weeks later as a vague quality complaint with no obvious commit to blame.
+      The discipline that pays off is treating a regression on the golden set as a merge blocker, not a lagging indicator someone checks later: wiring the eval run into CI on every prompt/model-affecting change means a regression is caught in the same PR that introduced it, while the diff causing it is still in the reviewer's short-term memory, instead of surfacing two weeks later as a vague quality complaint with no obvious commit to blame.
     </p>
   </div>
 </section>
@@ -70,12 +70,12 @@ ogImage: https://frontendcasebook.com/brand/cases/evals-for-ui-diffs-og.png
   </div>
   <div class="tone-mid">
     <p>
-      What made this catch fast rather than eventually-maybe was that the eval ran on every PR touching the prompt, not on a schedule or "before a big release": the feedback loop matched the size of the change under review, so a two-line prompt edit got checked within minutes, the same speed a unit test failure would be caught, rather than waiting for a periodic audit that might run days after the change had already shipped.
+      The catch was fast because the eval ran on every PR touching the prompt, with no schedule and no "before a big release" gate: the feedback loop matched the size of the change under review, so a two-line prompt edit got checked within minutes, the same speed a unit test failure would be caught, rather than waiting for a periodic audit that might run days after the change had already shipped.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      The golden set itself grew from real incidents, not from someone imagining edge cases up front: every time a bad suggestion made it to production and someone reported it, that diff got added to the golden set with the correct expected behavior, so the eval set organically covered the actual failure modes this specific bot had actually hit, rather than a generic list of "things that might go wrong" imagined in the abstract.
+      The golden set itself grew from real incidents, not from someone imagining edge cases up front: every time a bad suggestion made it to production and someone reported it, that diff got added to the golden set with the correct expected behavior, so the eval set organically covered the actual failure modes this specific bot had hit, rather than a generic list of "things that might go wrong" imagined in the abstract.
     </p>
   </div>
 </section>
@@ -138,12 +138,12 @@ ogImage: https://frontendcasebook.com/brand/cases/evals-for-ui-diffs-og.png
   <h2>Keeping a golden set honest as the bot changes</h2>
   <div class="tone-junior">
     <p>
-      A golden set isn't "write it once and forget it": every real bad suggestion that reaches production is a case that was missing from the set. Adding it after the fact, with the correct expected output, is how the eval set actually grows to cover the bot's real failure modes over time instead of staying a fixed snapshot of what someone thought to test on day one.
+      A golden set isn't "write it once and forget it": every real bad suggestion that reaches production is a case that was missing from the set. Adding it after the fact, with the correct expected output, is how the eval set grows to cover the bot's real failure modes over time instead of staying a fixed snapshot of what someone thought to test on day one.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      A golden set that's too small or too narrow gives false confidence: 8 cases that are all "obvious, easy" suggestions will show 100% pass rate on almost any prompt change, including a genuinely worse one, simply because none of the 8 cases exercise the part of the behavior that regressed. The set needs deliberate coverage of the ambiguous and edge cases, not just the ones the bot already handles well.
+      A golden set that's too small or too narrow gives false confidence: 8 cases that are all "obvious, easy" suggestions will show 100% pass rate on almost any prompt change, including a worse one, simply because none of the 8 cases exercise the part of the behavior that regressed. The set needs deliberate coverage of the ambiguous and edge cases the bot handles badly.
     </p>
   </div>
   <div class="tone-staff">

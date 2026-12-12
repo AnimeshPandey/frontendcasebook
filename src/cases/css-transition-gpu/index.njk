@@ -29,7 +29,7 @@ ogImage: https://frontendcasebook.com/brand/cases/css-transition-gpu-og.png
   </div>
   <div class="tone-staff">
     <p>
-      The sharper version of the same fact: transform and opacity changes can be handled entirely by the compositor thread, a thread separate from the main thread that's running your application's JavaScript. That's not just "cheaper," it's structurally independent, a compositor-only animation can keep running smoothly during a stretch where the main thread is fully blocked, because it was never waiting on the main thread to produce each frame in the first place.
+      The sharper version of the same fact: transform and opacity changes can be handled entirely by the compositor thread, a thread separate from the main thread that's running your application's JavaScript. It is also independent of the main thread: a compositor-only animation can keep running smoothly during a stretch where the main thread is fully blocked, because it was never waiting on the main thread to produce each frame in the first place.
     </p>
   </div>
 </section>
@@ -91,7 +91,7 @@ ogImage: https://frontendcasebook.com/brand/cases/css-transition-gpu-og.png
     <p>Broken mode animates <code>left</code> with a CSS keyframe loop. Fixed mode animates <code>transform: translateX(...)</code> with the same timing and distance. The block button runs a real synchronous busy-loop on the main thread.</p>
   </div>
   <div class="tone-staff">
-    <p>This is a live compositor-thread demonstration, not a simulation: the transform animation genuinely continues to progress during the busy-loop because the compositor thread that's driving it never needed the (currently blocked) main thread to compute the next frame.</p>
+    <p>This is a live compositor-thread demonstration, not a simulation: the transform animation continues to progress during the busy-loop because the compositor thread that's driving it never needed the (currently blocked) main thread to compute the next frame.</p>
   </div>
 
   <section class="case-demo"
@@ -137,12 +137,12 @@ ogImage: https://frontendcasebook.com/brand/cases/css-transition-gpu-og.png
   </div>
   <div class="tone-mid">
     <p>
-      Not every visual change has a compositor-only equivalent. A layout reflow that genuinely needs to push other elements around, an accordion expanding and shoving content below it down, can't be faked with <code>transform</code> alone; the honest options are accepting the layout cost for that specific interaction, or restructuring so the expanding content overlays instead of displacing (which <em>can</em> be transform-driven).
+      Not every visual change has a compositor-only equivalent. A layout reflow that needs to push other elements around, an accordion expanding and shoving content below it down, can't be faked with <code>transform</code> alone; the honest options are accepting the layout cost for that specific interaction, or restructuring so the expanding content overlays instead of displacing (which <em>can</em> be transform-driven).
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      Before reaching for any property outside <code>transform</code>/<code>opacity</code> in a hot animation path, check what pipeline stage it actually triggers, some properties assumed to be "layout" are actually paint-only (like <code>background-color</code> or <code>box-shadow</code>, cheaper than layout but still not compositor-only), and some genuinely require layout no matter how they're written. <code>will-change</code> should be applied via JavaScript just before the animation starts and removed after, not left permanently in a stylesheet, a layer that exists indefinitely for an element that's animating rarely is pure memory overhead with no offsetting benefit.
+      Before reaching for any property outside <code>transform</code>/<code>opacity</code> in a hot animation path, check what pipeline stage it triggers, some properties assumed to be "layout" are paint-only (like <code>background-color</code> or <code>box-shadow</code>, cheaper than layout but still not compositor-only), and some require layout no matter how they're written. <code>will-change</code> should be applied via JavaScript just before the animation starts and removed after, not left permanently in a stylesheet, a layer that exists indefinitely for an element that's animating rarely is pure memory overhead with no offsetting benefit.
     </p>
   </div>
 </section>
@@ -161,7 +161,7 @@ ogImage: https://frontendcasebook.com/brand/cases/css-transition-gpu-og.png
       <li>
         <div class="tone-junior">Animating left, top, width, or height forces the browser to redo layout and paint on every frame, and it stutters when the main thread is busy. Animating transform or opacity can skip straight to compositing, and keeps running smoothly.</div>
         <div class="tone-mid">Wherever the visual result allows it, express slides as translate, resizes as scale, and fades as opacity: same visual outcome, a fraction of the rendering-pipeline cost.</div>
-        <div class="tone-staff">Compositor-only animations run on a thread independent of the main thread, so they keep progressing even while JavaScript is busy: that independence, not just raw speed, is why they stay smooth under real-world load where layout-property animations visibly drop frames.</div>
+        <div class="tone-staff">Compositor-only animations run on a thread independent of the main thread, so they keep progressing even while JavaScript is busy: that independence, more than raw speed, is why they stay smooth under real-world load where layout-property animations visibly drop frames.</div>
       </li>
     </ul>
   </div>

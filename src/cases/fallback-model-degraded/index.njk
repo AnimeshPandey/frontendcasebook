@@ -2,7 +2,7 @@
 layout: layouts/case-layout.njk
 permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
 title: "Degraded Mode When the Model Is Down"
-description: "An AI feature with no fallback for a rate-limited or erroring model API doesn't fail quietly, it strands every user on an infinite spinner at once: how a real error state and a non-AI fallback path keep the feature usable."
+description: "An AI feature with no fallback for a rate-limited or erroring model API doesn't fail silently, it strands every user on an infinite spinner at once: how a real error state and a non-AI fallback path keep the feature usable."
 slug: fallback-model-degraded
 track: ai-frontend-integration
 readMin: 10
@@ -47,7 +47,7 @@ ogImage: https://frontendcasebook.com/brand/cases/fallback-model-degraded-og.png
   </div>
   <div class="tone-mid">
     <p>
-      Treat the request as three distinct outcomes, not two: success, a clear failure the user can retry, and (where it's viable) a degraded but still-useful fallback that doesn't depend on the model at all, showing the raw notes unsummarized, or the last successfully generated summary from cache, so the feature keeps giving the user something rather than nothing.
+      Treat the request as three distinct outcomes, not two: success, a clear failure the user can retry, and (where it's viable) a degraded but still-useful fallback that doesn't depend on the model at all, showing the raw notes unsummarized, or the last successfully generated summary from cache, so the feature keeps giving the user something useful.
     </p>
     <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>async function summarize(notes) {
   setStatus('loading');
@@ -64,7 +64,7 @@ ogImage: https://frontendcasebook.com/brand/cases/fallback-model-degraded-og.png
   </div>
   <div class="tone-staff">
     <p>
-      Distinguish error types where the response gives you one: a <code>429</code> with a <code>Retry-After</code> header is a temporary capacity problem worth an automatic backoff retry; a <code>4xx</code> from a malformed request is not something retrying will fix; a network timeout or <code>5xx</code> is provider-side and worth one or two retries with backoff before giving up. Collapsing all of these into one generic "error" state is fine for the user-facing copy, but the retry logic behind it should behave differently, or a transient rate limit ends up retried forever against a request that was never going to succeed, or a genuinely broken request gets retried needlessly against a provider that's already struggling.
+      Distinguish error types where the response gives you one: a <code>429</code> with a <code>Retry-After</code> header is a temporary capacity problem worth an automatic backoff retry; a <code>4xx</code> from a malformed request is not something retrying will fix; a network timeout or <code>5xx</code> is provider-side and worth one or two retries with backoff before giving up. Collapsing all of these into one generic "error" state is fine for the user-facing copy, but the retry logic behind it should behave differently, or a transient rate limit ends up retried forever against a request that was never going to succeed, or a broken request gets retried needlessly against a provider that's already struggling.
     </p>
   </div>
 </section>
@@ -150,7 +150,7 @@ ogImage: https://frontendcasebook.com/brand/cases/fallback-model-degraded-og.png
   <h2>Backoff, timeouts, and knowing when to stop retrying</h2>
   <div class="tone-junior">
     <p>
-      Always give a network call a timeout. Without one, a request that never comes back looks identical to one that's "still working," and the UI has no way to know it should give up and show an error. A simple client-side timeout (<code>AbortSignal.timeout(15000)</code> or similar) turns "hung forever" into "failed after 15 seconds," which is a state the UI can actually react to.
+      Always give a network call a timeout. Without one, a request that never comes back looks identical to one that's "still working," and the UI has no way to know it should give up and show an error. A simple client-side timeout (<code>AbortSignal.timeout(15000)</code> or similar) turns "hung forever" into "failed after 15 seconds," which is a state the UI can react to.
     </p>
   </div>
   <div class="tone-mid">
@@ -160,7 +160,7 @@ ogImage: https://frontendcasebook.com/brand/cases/fallback-model-degraded-og.png
   </div>
   <div class="tone-staff">
     <p>
-      Log the failure rate of the AI call path specifically, not just generic request errors, a spike in <code>429</code>/<code>5xx</code> responses from one upstream is exactly the signal that should page someone before the support queue does, and let the team make a proactive call (a status banner, a temporary "AI summaries are running slowly" notice) instead of finding out from a wave of tickets. At larger scale, a circuit breaker that stops sending new requests to a provider that's already failing consistently (rather than letting every user's request individually time out) reduces both wasted load on a struggling provider and the number of users who have to personally wait through a timeout before seeing the fallback.
+      Log the failure rate of the AI call path on its own, apart from generic request errors: a spike in <code>429</code>/<code>5xx</code> responses from one upstream is exactly the signal that should page someone before the support queue does, and let the team make a proactive call (a status banner, a temporary "AI summaries are running slowly" notice) instead of finding out from a wave of tickets. At larger scale, a circuit breaker that stops sending new requests to a provider that's already failing consistently (rather than letting every user's request individually time out) reduces both wasted load on a struggling provider and the number of users who have to personally wait through a timeout before seeing the fallback.
     </p>
   </div>
 </section>
@@ -177,7 +177,7 @@ ogImage: https://frontendcasebook.com/brand/cases/fallback-model-degraded-og.png
     <h3>Key takeaways</h3>
     <ul>
       <li>
-        <div class="tone-junior">An AI call with only a success path leaves the loading spinner running forever the moment the request fails: always write the failure branch, not just the happy path.</div>
+        <div class="tone-junior">An AI call with only a success path leaves the loading spinner running forever the moment the request fails: always write the failure branch as well as the happy path.</div>
         <div class="tone-mid">Give every model API call a timeout and a caught error state with a working retry, and add a non-AI fallback (raw content, cached result) so the feature stays usable when the model isn't available.</div>
         <div class="tone-staff">Respect Retry-After on 429s, cap automatic retries with backoff before falling through to the degraded state, and monitor the AI call path's own error rate so a provider outage pages someone before it becomes a support-ticket wave.</div>
       </li>

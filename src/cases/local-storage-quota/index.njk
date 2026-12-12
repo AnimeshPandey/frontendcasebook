@@ -22,7 +22,7 @@ ogImage: https://frontendcasebook.com/brand/cases/local-storage-quota-og.png
       A notes app autosaves a draft to <code>localStorage</code> on every keystroke, one <code>setItem</code> call, no bounds on how much history piles up over time. It works in every test, because test sessions are short and drafts are small. Months into real use, a long-time user's stored draft history finally crosses the browser's storage limit for that site, and the very next <code>setItem</code> call throws.
     </p>
     <p>
-      Nothing catches it. The throw happens inside the keystroke handler, so the rest of that handler, including the code that would normally show "Draft saved," never runs either. Autosave doesn't show an error. It just quietly stops working, and the user finds out days later when their browser crashes and the last hour of notes isn't there.
+      Nothing catches it. The throw happens inside the keystroke handler, so the rest of that handler, including the code that would normally show "Draft saved," never runs either. Autosave doesn't show an error. It just silently stops working, and the user finds out days later when their browser crashes and the last hour of notes isn't there.
     </p>
   </div>
   <div class="tone-mid">
@@ -47,7 +47,7 @@ ogImage: https://frontendcasebook.com/brand/cases/local-storage-quota-og.png
   </div>
   <div class="tone-mid">
     <p>
-      There's a separate, non-obvious gap most users (and plenty of engineers) don't expect: clearing cookies, the button most users reach for to "reset a site," does not reliably clear <code>localStorage</code>. It's a different storage bucket with its own settings surface, so data written months ago can outlive several rounds of a user "clearing everything" through the cookie-focused UI they actually know about.
+      There's a separate, non-obvious gap most users (and plenty of engineers) don't expect: clearing cookies, the button most users reach for to "reset a site," does not reliably clear <code>localStorage</code>. It's a different storage bucket with its own settings surface, so data written months ago can outlive several rounds of a user "clearing everything" through the cookie-focused UI they know about.
     </p>
   </div>
   <div class="tone-staff">
@@ -67,7 +67,7 @@ ogImage: https://frontendcasebook.com/brand/cases/local-storage-quota-og.png
   </div>
   <div class="tone-mid">
     <p>
-      In the private-browsing configuration those users hit, the browser's effective <code>localStorage</code> quota for the session was zero. The very first <code>setItem</code> call in the app's init path, writing an empty default state, threw immediately. Because that call sat in a critical startup function with no <code>try/catch</code>, the exception propagated up and stopped the app's initial render entirely, a real quota edge case took down the whole page, not just the recently-viewed feature.
+      In the private-browsing configuration those users hit, the browser's effective <code>localStorage</code> quota for the session was zero. The very first <code>setItem</code> call in the app's init path, writing an empty default state, threw immediately. Because that call sat in a critical startup function with no <code>try/catch</code>, the exception propagated up and stopped the app's initial render entirely, a real quota edge case took down the whole page along with the recently-viewed feature.
     </p>
   </div>
   <div class="tone-staff">
@@ -132,7 +132,7 @@ ogImage: https://frontendcasebook.com/brand/cases/local-storage-quota-og.png
 
 {# ── Chapter: FE Depth ── #}
 <section class="case-chapter" data-chapter="fe-depth">
-  <h2>Treat every write as fallible, and know what actually resets this data</h2>
+  <h2>Treat every write as fallible, and know what resets this data</h2>
   <div class="tone-junior">
     <p>
       The simplest durable fix is a small wrapper around every <code>localStorage.setItem</code> call that catches any thrown error and falls back to doing nothing worse than "this particular write didn't persist," rather than letting the exception escape into whatever handler triggered it. Chrome DevTools can simulate a smaller storage quota (Application panel → Storage) specifically so this fallback path can be tested without waiting weeks for real data to accumulate.
@@ -145,7 +145,7 @@ ogImage: https://frontendcasebook.com/brand/cases/local-storage-quota-og.png
   </div>
   <div class="tone-staff">
     <p>
-      For data that genuinely needs to survive indefinitely and at real scale, IndexedDB is the better-suited API, it doesn't remove the need for error handling, but its quota is typically far larger and it wasn't designed as a small synchronous key-value scratchpad. For localStorage specifically, keep in mind that the browser's "clear browsing data" flows generally do offer a path to clear it (usually filed under "site data" or "cookies and other site data," not just "cookies"), but that path is opt-in and separate from what most users think of as "clearing cookies," so don't rely on it as an implicit reset mechanism, and don't store anything in localStorage a user would reasonably expect to disappear when they clear cookies from the simpler, more visible control.
+      For data that needs to survive indefinitely and at real scale, IndexedDB is the better-suited API, it doesn't remove the need for error handling, but its quota is typically far larger and it wasn't designed as a small synchronous key-value scratchpad. For localStorage specifically, keep in mind that the browser's "clear browsing data" flows generally do offer a path to clear it (usually filed under "site data" or "cookies and other site data"), but that path is opt-in and separate from what most users think of as "clearing cookies," so don't rely on it as an implicit reset mechanism, and don't store anything in localStorage a user would reasonably expect to disappear when they clear cookies from the simpler, more visible control.
     </p>
   </div>
 </section>

@@ -2,7 +2,7 @@
 layout: layouts/case-layout.njk
 permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
 title: "Error Boundaries That Actually Recover"
-description: "A React error boundary that shows 'Something went wrong' forever is only containing the error, not recovering from it. See why a working boundary needs a reset path, not only a catch."
+description: "A React error boundary that shows 'Something went wrong' forever is only containing the error, not recovering from it. See why a working boundary needs a reset path as well as a catch."
 slug: error-boundary-recovery
 track: react
 readMin: 10
@@ -32,7 +32,7 @@ ogImage: https://frontendcasebook.com/brand/cases/error-boundary-recovery-og.png
   </div>
   <div class="tone-staff">
     <p>
-      This is the gap between "catches an error" and "recovers from an error," and it's easy to miss in code review because the fallback UI looks like success: no crash, no blank screen, a friendly message. But a boundary with no reset path degrades every subsequent render of that subtree to the fallback for the lifetime of the component, regardless of whether the triggering condition still holds. It quietly converts a transient error into a permanent one.
+      This is the gap between "catches an error" and "recovers from an error," and it's easy to miss in code review because the fallback UI looks like success: no crash, no blank screen, a friendly message. But a boundary with no reset path degrades every subsequent render of that subtree to the fallback for the lifetime of the component, regardless of whether the triggering condition still holds. It silently converts a transient error into a permanent one.
     </p>
   </div>
 </section>
@@ -52,7 +52,7 @@ ogImage: https://frontendcasebook.com/brand/cases/error-boundary-recovery-og.png
   </div>
   <div class="tone-staff">
     <p>
-      Both mechanisms produce a genuine new render attempt of the previously-crashing children, not a cached "looks fixed" state. That matters: if the underlying cause hasn't actually changed, the fresh attempt throws again and the boundary re-catches it, which is correct behavior, not a bug in the reset. The dangerous version is a reset that fires unconditionally (on a timer, or on every parent re-render) which produces a crash-reset-crash loop that can pin the main thread or spam an error-reporting service. A <code>resetKeys</code> array (or an explicit, user-triggered button) that only fires on an actual state change is the safer default over an automatic interval retry.
+      Both mechanisms produce a genuine new render attempt of the previously-crashing children, not a cached "looks fixed" state. That matters: if the underlying cause hasn't changed, the fresh attempt throws again and the boundary re-catches it, which is correct behavior, not a bug in the reset. The dangerous version is a reset that fires unconditionally (on a timer, or on every parent re-render) which produces a crash-reset-crash loop that can pin the main thread or spam an error-reporting service. A <code>resetKeys</code> array (or an explicit, user-triggered button) that only fires on an actual state change is the safer default over an automatic interval retry.
     </p>
   </div>
 </section>
@@ -65,17 +65,17 @@ ogImage: https://frontendcasebook.com/brand/cases/error-boundary-recovery-og.png
       A different team building the same kind of live-data widget added a "Try again" button inside their error boundary's fallback from the start. The button called a reset function that cleared the caught-error flag and rendered the widget's children fresh. The first time a user hit the same malformed-data bug and clicked "Try again" immediately, the widget crashed a second time, because the bad data was still arriving. That's expected: the button gives a real second chance, it doesn't guarantee success.
     </p>
     <p>
-      A few seconds later, once the backend actually recovered, the same user clicked "Try again" once more, and the widget rendered correctly: no reload, no lost scroll position, no lost session.
+      A few seconds later, once the backend recovered, the same user clicked "Try again" once more, and the widget rendered correctly: no reload, no lost scroll position, no lost session.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      The interesting design detail is that the second crash wasn't a failure of the pattern: a boundary reset is supposed to attempt a real render and let it fail again if the cause is still active. What made this version trustworthy was pairing the manual "Try again" button with a <code>resetKeys</code> entry tied to the websocket's last-message timestamp: even without the user clicking anything, a genuinely new message arriving reset the boundary automatically, so recovery didn't strictly depend on someone noticing and clicking.
+      The interesting design detail is that the second crash wasn't a failure of the pattern: a boundary reset is supposed to attempt a real render and let it fail again if the cause is still active. What made this version trustworthy was pairing the manual "Try again" button with a <code>resetKeys</code> entry tied to the websocket's last-message timestamp: even without the user clicking anything, a new message arriving reset the boundary automatically, so recovery didn't strictly depend on someone noticing and clicking.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      This also fixed an error-reporting problem the previous team didn't have a name for yet: <code>componentDidCatch</code> fired once per crash, which is correct, but a version with no working reset meant one root cause generated exactly one report per user even though the fallback then displayed for the rest of the session, undercounting how many render attempts users were actually blocked on. Once resets were wired in, each real re-crash produced its own <code>componentDidCatch</code> call, giving an honest count of how many times users kept hitting the same still-broken condition, which is what actually justified escalating the backend fix's priority.
+      This also fixed an error-reporting problem the previous team didn't have a name for yet: <code>componentDidCatch</code> fired once per crash, which is correct, but a version with no working reset meant one root cause generated exactly one report per user even though the fallback then displayed for the rest of the session, undercounting how many render attempts users were blocked on. Once resets were wired in, each real re-crash produced its own <code>componentDidCatch</code> call, giving an honest count of how many times users kept hitting the same still-broken condition, which is what justified escalating the backend fix's priority.
     </p>
   </div>
 </section>
@@ -89,9 +89,9 @@ ogImage: https://frontendcasebook.com/brand/cases/error-boundary-recovery-og.png
 </section>
 
 <section class="case-chapter" data-chapter="demo">
-  <h2>Watch a reset actually try again</h2>
+  <h2>Watch a reset try again</h2>
   <div class="tone-junior">
-    <p>Push a malformed update to crash the widget, then try to bring it back. In broken mode, nothing works except reloading the page. In fixed mode, watch "Try again" actually attempt a fresh render, and actually fail again if the data's still bad.</p>
+    <p>Push a malformed update to crash the widget, then try to bring it back. In broken mode, nothing works except reloading the page. In fixed mode, watch "Try again" actually attempt a fresh render, and fail again if the data's still bad.</p>
   </div>
   <div class="tone-mid">
     <p>Broken mode's fallback state never changes once <code>hasError</code> is true, no matter what button you click. Fixed mode's "Try again" clears that flag and re-renders the real children, so it succeeds or fails based on the data at that exact moment.</p>
@@ -165,8 +165,8 @@ ogImage: https://frontendcasebook.com/brand/cases/error-boundary-recovery-og.png
     <h3>Key takeaways</h3>
     <ul>
       <li>
-        <div class="tone-junior">A boundary that catches an error but never gets a reason to try again will show the same fallback forever, even after the real problem is gone: recovery needs an explicit reset path, not just a catch.</div>
-        <div class="tone-mid">Wire a key change, a resetKeys array, or an explicit reset callback into every error boundary that's meant to recover, not just contain: a caught error with no way back is a permanent one.</div>
+        <div class="tone-junior">A boundary that catches an error but never gets a reason to try again will show the same fallback forever, even after the real problem is gone: recovery needs an explicit reset path.</div>
+        <div class="tone-mid">Wire a key change, a resetKeys array, or an explicit reset callback into every error boundary that's meant to recover: a caught error with no way back is a permanent one.</div>
         <div class="tone-staff">Reset on a real changed signal (a connection ID, a request ID, a resetKeys entry that isn't recomputed every render) rather than an unconditional timer, and remember the boundary only ever covers render-phase errors in descendants, not event handlers or async callbacks.</div>
       </li>
     </ul>

@@ -42,7 +42,7 @@ ogImage: https://frontendcasebook.com/brand/cases/csv-export-main-thread-og.png
   <h2>Move the serialization off the main thread, report progress back</h2>
   <div class="tone-junior">
     <p>
-      A Web Worker runs JavaScript on a genuinely separate thread, one with no access to the DOM, but full access to everything needed to build a CSV string: loops, string operations, <code>Blob</code>. Hand the worker the row data (or have it fetch its own), let it build the CSV there instead of on the main thread, and the main thread stays completely free to keep the page responsive while that work happens.
+      A Web Worker runs JavaScript on a separate thread, one with no access to the DOM, but full access to everything needed to build a CSV string: loops, string operations, <code>Blob</code>. Hand the worker the row data (or have it fetch its own), let it build the CSV there instead of on the main thread, and the main thread stays completely free to keep the page responsive while that work happens.
     </p>
   </div>
   <div class="tone-mid">
@@ -72,7 +72,7 @@ self.onmessage = (e) =&gt; {
   </div>
   <div class="tone-staff">
     <p>
-      <code>postMessage</code> uses the structured clone algorithm by default, the data is copied across the thread boundary, not shared, so handing a worker a huge array of row objects has its own real cost. For genuinely large exports, prefer having the worker fetch the raw data itself (its own network request, same as the main thread could make) over copying an already-fetched array across, and consider transferable objects (an <code>ArrayBuffer</code> built with <code>TextEncoder</code>) for the return trip instead of one giant string, which avoids a second full copy of the final payload.
+      <code>postMessage</code> uses the structured clone algorithm by default, the data is copied across the thread boundary, not shared, so handing a worker a huge array of row objects has its own real cost. For large exports, prefer having the worker fetch the raw data itself (its own network request, same as the main thread could make) over copying an already-fetched array across, and consider transferable objects (an <code>ArrayBuffer</code> built with <code>TextEncoder</code>) for the return trip instead of one giant string, which avoids a second full copy of the final payload.
     </p>
   </div>
 </section>
@@ -163,7 +163,7 @@ self.onmessage = (e) =&gt; {
   </div>
   <div class="tone-mid">
     <p>
-      Give the export a real cancel button, not just a visual "loading" state. <code>worker.terminate()</code> stops the worker immediately, mid-loop, something a synchronous main-thread export can never offer since there's no opportunity for anything else to run, including a cancel handler, until the loop finishes on its own. Also debounce or disable the export trigger while one is in flight, a second click starting a second concurrent export is a real failure mode users hit exactly when they're frustrated that the first one seems stuck.
+      Give the export a real cancel button next to its loading state. <code>worker.terminate()</code> stops the worker immediately, mid-loop, something a synchronous main-thread export can never offer since there's no opportunity for anything else to run, including a cancel handler, until the loop finishes on its own. Also debounce or disable the export trigger while one is in flight, a second click starting a second concurrent export is a real failure mode users hit exactly when they're frustrated that the first one seems stuck.
     </p>
   </div>
   <div class="tone-staff">

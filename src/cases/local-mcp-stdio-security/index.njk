@@ -2,7 +2,7 @@
 layout: layouts/case-layout.njk
 permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
 title: "Local MCP over stdio: Env and Secrets"
-description: "A local MCP server launched over stdio inherits the parent process's full environment by default, including secrets that have nothing to do with what the server actually needs. Scope the env explicitly instead."
+description: "A local MCP server launched over stdio inherits the parent process's full environment by default, including secrets that have nothing to do with what the server needs. Scope the env explicitly instead."
 slug: local-mcp-stdio-security
 track: agent-architecture
 readMin: 10
@@ -39,15 +39,15 @@ ogImage: https://frontendcasebook.com/brand/cases/local-mcp-stdio-security-og.pn
 
 {# ── Chapter: Concept ── #}
 <section class="case-chapter" data-chapter="concept">
-  <h2>Pass exactly the env vars the server actually needs, nothing else</h2>
+  <h2>Pass exactly the env vars the server needs, nothing else</h2>
   <div class="tone-junior">
     <p>
-      Instead of handing a spawned MCP server the whole environment, build an explicit object with only the variables it actually needs: a formatting tool needs <code>PATH</code> to find its binaries, maybe nothing else; a server that calls a specific API needs that API's token and nothing about your cloud provider, your database, or any other service's secrets.
+      Instead of handing a spawned MCP server the whole environment, build an explicit object with only the variables it needs: a formatting tool needs <code>PATH</code> to find its binaries, maybe nothing else; a server that calls a specific API needs that API's token and nothing about your cloud provider, your database, or any other service's secrets.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      Concretely, that means constructing the <code>env</code> passed to the spawn call as an allowlist rather than a passthrough: copy in <code>PATH</code> and a small set of OS variables most processes need to start correctly (things like <code>HOME</code>), then add only the specific keys the server was actually built to consume. The official MCP TypeScript SDK's stdio client transport does exactly this by default via a curated <code>getDefaultEnvironment()</code> allowlist, rather than passing through the full parent environment: that default exists specifically to prevent the leak this case describes, so a hand-rolled spawn wrapper that skips it is opting back into the less-safe behavior.
+      Concretely, that means constructing the <code>env</code> passed to the spawn call as an allowlist rather than a passthrough: copy in <code>PATH</code> and a small set of OS variables most processes need to start correctly (things like <code>HOME</code>), then add only the specific keys the server was built to consume. The official MCP TypeScript SDK's stdio client transport does exactly this by default via a curated <code>getDefaultEnvironment()</code> allowlist, rather than passing through the full parent environment: that default exists specifically to prevent the leak this case describes, so a hand-rolled spawn wrapper that skips it is opting back into the less-safe behavior.
     </p>
   </div>
   <div class="tone-staff">
@@ -81,7 +81,7 @@ ogImage: https://frontendcasebook.com/brand/cases/local-mcp-stdio-security-og.pn
 <section class="case-chapter" data-chapter="ui-strip">
   <h2>Pattern at a glance</h2>
   <div class="case-ui-strip">
-    <p class="case-ui-strip__label">Spawning a local MCP server with the full parent environment inherited (broken) vs. an explicit allowlisted env object with only the variables the server actually needs (fixed)</p>
+    <p class="case-ui-strip__label">Spawning a local MCP server with the full parent environment inherited (broken) vs. an explicit allowlisted env object with only the variables the server needs (fixed)</p>
   </div>
 </section>
 
@@ -145,7 +145,7 @@ console.log(process.env.AWS_SECRET_ACCESS_KEY); // undefined inside the child, n
   <h2>The allowlist itself needs to be per-server, not global</h2>
   <div class="tone-junior">
     <p>
-      Don't build one shared "safe env" object and reuse it for every MCP server you spawn: a git helper genuinely needs <code>GIT_SSH_COMMAND</code>, a formatting tool doesn't, and giving every server the union of what any server might need quietly recreates the over-broad-inheritance problem one variable at a time.
+      Don't build one shared "safe env" object and reuse it for every MCP server you spawn: a git helper needs <code>GIT_SSH_COMMAND</code>, a formatting tool doesn't, and giving every server the union of what any server might need silently recreates the over-broad-inheritance problem one variable at a time.
     </p>
   </div>
   <div class="tone-mid">
@@ -174,7 +174,7 @@ console.log(process.env.AWS_SECRET_ACCESS_KEY); // undefined inside the child, n
       <li>
         <div class="tone-junior">A locally spawned MCP server gets your whole shell environment by default unless you explicitly limit it, including secrets that have nothing to do with what the server does.</div>
         <div class="tone-mid">Build the <code>env</code> passed to the spawn call as an explicit allowlist of exactly the variables that server needs, the same way the MCP SDK's own <code>getDefaultEnvironment()</code> does by default.</div>
-        <div class="tone-staff">Scoping doesn't prevent a compromise, it caps the blast radius of one: a vulnerability in a scoped server can only leak what was actually in its environment, not everything that happened to be in the developer's shell that day.</div>
+        <div class="tone-staff">Scoping doesn't prevent a compromise, it caps the blast radius of one: a vulnerability in a scoped server can only leak what was in its environment, not everything that happened to be in the developer's shell that day.</div>
       </li>
     </ul>
   </div>

@@ -70,7 +70,7 @@ ogImage: https://frontendcasebook.com/brand/cases/autocomplete-attributes-og.png
   </div>
   <div class="tone-mid">
     <p>
-      This is a useful example because the field was functionally correct the whole time: it accepted input, validated it, submitted it. The bug was entirely in a layer most functional testing never touches: whether the browser's own autofill heuristics could identify the field's purpose well enough to help. A form can pass every manual QA pass and every unit test and still fail this, because none of those check the attribute autofill actually reads.
+      This is a useful example because the field was functionally correct the whole time: it accepted input, validated it, submitted it. The bug was entirely in a layer most functional testing never touches: whether the browser's own autofill heuristics could identify the field's purpose well enough to help. A form can pass every manual QA pass and every unit test and still fail this, because none of those check the attribute autofill reads.
     </p>
   </div>
   <div class="tone-staff">
@@ -135,20 +135,20 @@ ogImage: https://frontendcasebook.com/brand/cases/autocomplete-attributes-og.png
 
 {# ── Chapter: FE Depth ── #}
 <section class="case-chapter" data-chapter="fe-depth">
-  <h2>The token map, and where it quietly breaks</h2>
+  <h2>The token map, and where it silently breaks</h2>
   <div class="tone-junior">
     <p>
-      Beyond passwords: <code>autocomplete="email"</code>, <code>autocomplete="tel"</code>, <code>autocomplete="name"</code>, <code>autocomplete="street-address"</code>, and the payment triad <code>autocomplete="cc-number"</code>, <code>autocomplete="cc-exp"</code>, <code>autocomplete="cc-csc"</code> all follow the same pattern. A specific token per field purpose, not a generic on/off switch. Every field that autofill should ever touch benefits from getting its specific token, not just password fields.
+      Beyond passwords: <code>autocomplete="email"</code>, <code>autocomplete="tel"</code>, <code>autocomplete="name"</code>, <code>autocomplete="street-address"</code>, and the payment triad <code>autocomplete="cc-number"</code>, <code>autocomplete="cc-exp"</code>, <code>autocomplete="cc-csc"</code> all follow the same pattern. A specific token per field purpose, not a generic on/off switch. Every field that autofill should ever touch benefits from its specific token, password or not.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      A common regression: a signup form correctly uses <code>new-password</code> on the password field, then a "confirm password" field right next to it is left with no <code>autocomplete</code> at all (or copy-pasted as <code>current-password</code> by mistake). Some managers then fill the confirm field with an old saved password instead of the newly generated one, producing a mismatch the user has to debug themselves. Both password fields in a signup form need <code>new-password</code>, not just the first one.
+      A common regression: a signup form correctly uses <code>new-password</code> on the password field, then a "confirm password" field right next to it is left with no <code>autocomplete</code> at all (or copy-pasted as <code>current-password</code> by mistake). Some managers then fill the confirm field with an old saved password instead of the newly generated one, producing a mismatch the user has to debug themselves. Both password fields in a signup form need <code>new-password</code>, the confirm field included.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      <code>autocomplete="off"</code> on a password field is explicitly not a reliable way to prevent saving in modern browsers: most major browsers ignore <code>off</code> for login and password fields specifically, on the reasoning that letting sites opt out of password-manager support outright is worse for user security than respecting the site's preference. If a field genuinely shouldn't be saved (a one-time admin-impersonation password, say), the more effective mitigation is a fresh, randomly-suffixed <code>name</code> attribute the manager has never seen before, not the <code>autocomplete</code> attribute: that's a meaningfully different mechanism from choosing the correct token for a field that should autofill.
+      <code>autocomplete="off"</code> on a password field is explicitly not a reliable way to prevent saving in modern browsers: most major browsers ignore <code>off</code> for login and password fields specifically, on the reasoning that letting sites opt out of password-manager support outright is worse for user security than respecting the site's preference. If a field shouldn't be saved (a one-time admin-impersonation password, say), the more effective mitigation is a fresh, randomly-suffixed <code>name</code> attribute the manager has never seen before, not the <code>autocomplete</code> attribute: that's a meaningfully different mechanism from choosing the correct token for a field that should autofill.
     </p>
   </div>
 </section>
@@ -166,7 +166,7 @@ ogImage: https://frontendcasebook.com/brand/cases/autocomplete-attributes-og.png
     <ul>
       <li>
         <div class="tone-junior">A password field with no autocomplete value, or a generic one, doesn't get autofilled or offered a generated password: use autocomplete="current-password" for login and autocomplete="new-password" for signup/change-password fields.</div>
-        <div class="tone-mid">Give every autofill-relevant field its specific token (email, current-password, new-password, one-time-code, and the address/payment tokens): labels and placeholders are for humans, autocomplete is what autofill actually reads.</div>
+        <div class="tone-mid">Give every autofill-relevant field its specific token (email, current-password, new-password, one-time-code, and the address/payment tokens): labels and placeholders are for humans, autocomplete is what autofill reads.</div>
         <div class="tone-staff">autocomplete="off" doesn't reliably block saving on password fields in modern browsers; use both new-password fields consistently in a signup form, and don't rely on this attribute for anything that needs to be truly excluded from autofill.</div>
       </li>
     </ul>

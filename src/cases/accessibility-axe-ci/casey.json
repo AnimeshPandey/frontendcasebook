@@ -11,7 +11,7 @@
       "chapter": "demo",
       "junior": "Click 'Run axe in CI' in each mode: the page has the same 3 pre-existing violations both times, watch how each policy handles them.",
       "mid": "Try 'Simulate new violation' in baseline mode afterward: it shows the check still catches a real regression instead of just going green forever.",
-      "staff": "The baseline is keyed by rule id plus CSS selector, not just the rule id: that's what lets it catch a new contrast failure on a different element while ignoring the tracked one."
+      "staff": "The baseline is keyed by rule id plus CSS selector: that's what lets it catch a new contrast failure on a different element while ignoring the tracked one."
     },
     {
       "chapter": "concept",
@@ -23,7 +23,7 @@
       "chapter": "fe-depth",
       "junior": "Don't disable a whole rule to quiet a noisy page: that hides new violations of that same rule too. Allowlist the specific known instances instead.",
       "mid": "Scan a stable DOM state (after loading/animation settles) and use context.exclude for third-party subtrees you don't control, rather than disabling the rules they happen to trigger sitewide.",
-      "staff": "Track the baseline's entry count on a dashboard and require a linked ticket for any addition, without that discipline it decays into the same 'everything's allowed' state as the disabled check it replaced, just more quietly."
+      "staff": "Track the baseline's entry count on a dashboard and require a linked ticket for any addition, without that discipline it decays into the same 'everything's allowed' state as the disabled check it replaced, just more silently."
     }
   ],
   "anecdotes": [],
@@ -39,20 +39,20 @@
       {
         "chapter": "concept",
         "junior": "The fix is a baseline. Run axe once, save what it finds as known issues, and from then on only fail the build on a violation that isn't already in that baseline.",
-        "mid": "A baseline entry is the rule id plus the CSS selector, not just the rule id alone, so fixing one instance of a violation doesn't accidentally un-baseline every other instance of that same rule elsewhere on the page.",
+        "mid": "A baseline entry is the rule id plus the CSS selector, so fixing one instance of a violation doesn't accidentally un-baseline every other instance of that same rule elsewhere on the page.",
         "staff": "This is deliberately not the same as disabling a rule entirely: that turns it off everywhere, including new code the PR adds, so a brand-new failure would pass silently. The baseline only allowlists specific, already-known pairs."
       },
       {
         "chapter": "demo",
         "junior": "Try running axe in CI under each policy, and then simulate a new violation in baseline mode to see it still gets caught.",
         "mid": "In baseline mode, simulating a new violation adds one that isn't in the baseline and reruns the check: it still catches the regression instead of just going green forever.",
-        "staff": "The baseline is keyed by rule id plus selector, not just the rule id: that's what lets it catch a brand-new failure on a different element while still ignoring the tracked one."
+        "staff": "The baseline is keyed by rule id plus selector: that's what lets it catch a brand-new failure on a different element while still ignoring the tracked one."
       },
       {
         "chapter": "takeaway",
-        "junior": "Fail on any violation gets disabled fast. Baseline the known issues, fail only on new ones, and track the baseline size so it shrinks instead of growing quietly.",
-        "mid": "Record a baseline of known violations, then diff future runs against it: fail CI only on violations a PR actually introduces.",
-        "staff": "Allowlist specific instances, not whole rules, and track the baseline's size on a dashboard so it burns down instead of quietly growing."
+        "junior": "Fail on any violation gets disabled fast. Baseline the known issues, fail only on new ones, and track the baseline size so it shrinks instead of growing silently.",
+        "mid": "Record a baseline of known violations, then diff future runs against it: fail CI only on violations a PR introduces.",
+        "staff": "Allowlist specific instances, not whole rules, and track the baseline's size on a dashboard so it burns down instead of silently growing."
       }
     ]
   },

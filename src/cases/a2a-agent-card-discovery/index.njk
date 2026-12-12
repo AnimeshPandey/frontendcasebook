@@ -2,7 +2,7 @@
 layout: layouts/case-layout.njk
 permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
 title: "Agent Cards and Discovery (A2A)"
-description: "How an orchestrator UI that routes tasks across multiple agents should discover what each agent can actually do, via A2A's Agent Card, before routing to it, not after."
+description: "How an orchestrator UI that routes tasks across multiple agents should discover what each agent can do, via A2A's Agent Card, before routing to it, not after."
 slug: a2a-agent-card-discovery
 track: agent-architecture
 readMin: 10
@@ -19,7 +19,7 @@ ogImage: https://frontendcasebook.com/brand/cases/a2a-agent-card-discovery-og.pn
   <h2>The orchestrator that routed a refund to an agent that couldn't do refunds</h2>
   <div class="tone-junior">
     <p>
-      A team built a dashboard that split customer requests across three backend agents: one for scheduling callbacks, one for account lookups, one labeled "Billing Agent" for anything money-related. The routing logic was simple: if the request mentioned "refund" or "charge," send it to the Billing Agent. No check of what that agent could actually do: just a name that sounded right.
+      A team built a dashboard that split customer requests across three backend agents: one for scheduling callbacks, one for account lookups, one labeled "Billing Agent" for anything money-related. The routing logic was simple: if the request mentioned "refund" or "charge," send it to the Billing Agent. No check of what that agent could do: just a name that sounded right.
     </p>
     <p>
       The Billing Agent's real capabilities only covered read-only invoice lookups. It had no refund-processing skill at all: that lived on a different agent the dashboard hadn't even wired up yet. The refund request got sent anyway, the agent declined it, and the dashboard just showed "Submitted", because nothing in the routing step had ever asked the agent what it could do before handing it the task.
@@ -42,12 +42,12 @@ ogImage: https://frontendcasebook.com/brand/cases/a2a-agent-card-discovery-og.pn
   <h2>Fetch the Agent Card before you trust the agent</h2>
   <div class="tone-junior">
     <p>
-      The Agent Card is a JSON document every A2A-compliant agent publishes at a fixed, predictable address on its own domain: <code>/.well-known/agent-card.json</code>. The same "well-known URI" pattern the web already uses for things like <code>/.well-known/security.txt</code>. Before an orchestrator routes a task to an agent, it fetches that file and reads what's actually in it: the agent's name, the specific skills it declares, and what it needs for authentication.
+      The Agent Card is a JSON document every A2A-compliant agent publishes at a fixed, predictable address on its own domain: <code>/.well-known/agent-card.json</code>. The same "well-known URI" pattern the web already uses for things like <code>/.well-known/security.txt</code>. Before an orchestrator routes a task to an agent, it fetches that file and reads what's in it: the agent's name, the specific skills it declares, and what it needs for authentication.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      Concretely: a <code>GET</code> to <code>https://{agent-domain}/.well-known/agent-card.json</code> returns an Agent Card with a <code>skills</code> array of named, described capabilities (each with its own id, so "refund-processing" and "invoice-lookup" are distinguishable, not lumped under one vague "billing" label) plus a <code>securitySchemes</code> object listing what auth it accepts, API key, OAuth2, HTTP bearer token. A task should only be routed to an agent whose skills list contains something that actually matches what's being asked.
+      Concretely: a <code>GET</code> to <code>https://{agent-domain}/.well-known/agent-card.json</code> returns an Agent Card with a <code>skills</code> array of named, described capabilities (each with its own id, so "refund-processing" and "invoice-lookup" are distinguishable, not lumped under one vague "billing" label) plus a <code>securitySchemes</code> object listing what auth it accepts, API key, OAuth2, HTTP bearer token. A task should only be routed to an agent whose skills list contains something that matches what's being asked.
     </p>
   </div>
   <div class="tone-staff">
@@ -72,7 +72,7 @@ ogImage: https://frontendcasebook.com/brand/cases/a2a-agent-card-discovery-og.pn
   </div>
   <div class="tone-staff">
     <p>
-      They changed the UI alongside the routing logic, not just the logic itself (instead of a bare "Submitted," the dashboard now shows why a task went where it went: "Routed to Refunds Agent) skill <code>refund-processing</code> matched, auth: Bearer token accepted." That mattered as much as the discovery step: discovery without visibility just moves the guessing from the orchestrator's code into a debugging session six weeks later, when someone's trying to figure out why a different task went to the wrong place.
+      They changed the UI alongside the routing logic (instead of a bare "Submitted," the dashboard now shows why a task went where it went: "Routed to Refunds Agent) skill <code>refund-processing</code> matched, auth: Bearer token accepted." That mattered as much as the discovery step: discovery without visibility just moves the guessing from the orchestrator's code into a debugging session six weeks later, when someone's trying to figure out why a different task went to the wrong place.
     </p>
   </div>
 </section>
@@ -88,13 +88,13 @@ ogImage: https://frontendcasebook.com/brand/cases/a2a-agent-card-discovery-og.pn
 <section class="case-chapter" data-chapter="demo">
   <h2>Route a refund request both ways</h2>
   <div class="tone-junior">
-    <p>Click "Route refund request" in each mode and watch which agent it ends up at, and whether anything checked first that the agent could actually do it.</p>
+    <p>Click "Route refund request" in each mode and watch which agent it ends up at, and whether anything checked first that the agent could do it.</p>
   </div>
   <div class="tone-mid">
     <p>Broken mode picks an agent by matching the task's keywords against agent names, with no verification. Fixed mode fetches each connected agent's Agent Card, checks its declared skills and security scheme, and only routes to a real match.</p>
   </div>
   <div class="tone-staff">
-    <p>Watch the auth check in the fixed mode too, not just the skill match: the Refunds Agent both declares the matching skill and accepts the credential the orchestrator is holding. Those are two separate conditions the fixed path verifies before it sends anything.</p>
+    <p>Watch the auth check in the fixed mode too: the Refunds Agent both declares the matching skill and accepts the credential the orchestrator is holding. Those are two separate conditions the fixed path verifies before it sends anything.</p>
   </div>
 
   <section class="case-demo"

@@ -2,7 +2,7 @@
 layout: layouts/case-layout.njk
 permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
 title: "aria-live for Form Errors"
-description: "A form error with a red border and red text can still be completely silent to a screen reader: see why aria-live='polite' (and when role='alert' instead) is what actually announces it."
+description: "A form error with a red border and red text can still be completely silent to a screen reader: see why aria-live='polite' (and when role='alert' instead) is what announces it."
 slug: aria-live-polite-errors
 track: accessibility
 readMin: 10
@@ -47,12 +47,12 @@ ogImage: https://frontendcasebook.com/brand/cases/aria-live-polite-errors-og.png
   </div>
   <div class="tone-mid">
     <p>
-      The attribute has to be present on the container before the mutation happens: adding <code>aria-live</code> to an element at the same moment you also fill it with the error text is unreliable across screen readers, because the live-region registration itself needs to happen first. The usual pattern: render an empty <code>aria-live="polite"</code> container as part of the form's initial markup, then only update its <code>textContent</code> when validation fails. The empty container costs nothing visually, and nothing is announced until it actually has something to say.
+      The attribute has to be present on the container before the mutation happens: adding <code>aria-live</code> to an element at the same moment you also fill it with the error text is unreliable across screen readers, because the live-region registration itself needs to happen first. The usual pattern: render an empty <code>aria-live="polite"</code> container as part of the form's initial markup, then only update its <code>textContent</code> when validation fails. The empty container costs nothing visually, and nothing is announced until it has something to say.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      <code>role="alert"</code> is the more urgent sibling: it implies <code>aria-live="assertive"</code>, which interrupts whatever the screen reader is currently announcing to speak immediately. That's correct for something the user must not miss right now (a failed payment, a session timeout) but it's the wrong choice for routine per-field validation, where interrupting a user who's still mid-sentence reading label text to announce "invalid email" every time they tab away from a field is disruptive rather than helpful. <code>polite</code> for expected, non-blocking validation feedback; <code>assertive</code>/<code>role="alert"</code> reserved for the errors that actually need to cut in line.
+      <code>role="alert"</code> is the more urgent sibling: it implies <code>aria-live="assertive"</code>, which interrupts whatever the screen reader is currently announcing to speak immediately. That's correct for something the user must not miss right now (a failed payment, a session timeout) but it's the wrong choice for routine per-field validation, where interrupting a user who's still mid-sentence reading label text to announce "invalid email" every time they tab away from a field is disruptive rather than helpful. <code>polite</code> for expected, non-blocking validation feedback; <code>assertive</code>/<code>role="alert"</code> reserved for the errors that need to cut in line.
     </p>
   </div>
 </section>
@@ -89,9 +89,9 @@ ogImage: https://frontendcasebook.com/brand/cases/aria-live-polite-errors-og.png
 </section>
 
 <section class="case-chapter" data-chapter="demo">
-  <h2>Watch what a screen reader actually hears</h2>
+  <h2>Watch what a screen reader hears</h2>
   <div class="tone-junior">
-    <p>Submit the form with a bad email in each mode and watch the "What a screen reader hears" log next to it, not just the red text everyone can see.</p>
+    <p>Submit the form with a bad email in each mode and watch the "What a screen reader hears" log next to it. The red text looks the same in both.</p>
   </div>
   <div class="tone-mid">
     <p>The visual error looks identical in both modes. The difference is entirely in whether the error container was marked <code>aria-live="polite"</code> before the error text was written into it.</p>
@@ -148,7 +148,7 @@ ogImage: https://frontendcasebook.com/brand/cases/aria-live-polite-errors-og.png
   </div>
   <div class="tone-staff">
     <p>
-      Live regions and <code>role="alert"</code> both only work reliably if the element carrying the attribute is present in the DOM before the content change: inserting a brand-new element with <code>aria-live="polite"</code> already containing the error text, versus updating an existing empty live region, are not equivalent across every screen reader/browser combination; some announce the former inconsistently because the live-region registration and the content mutation land in the same paint. Render the empty live-region container up front, and only ever mutate its contents afterward: verified with an actual screen reader (VoiceOver + Safari, or NVDA + Firefox), not just an automated scan, since automated tools catch the missing attribute but can't confirm the announcement timing actually works.
+      Live regions and <code>role="alert"</code> both only work reliably if the element carrying the attribute is present in the DOM before the content change: inserting a brand-new element with <code>aria-live="polite"</code> already containing the error text, versus updating an existing empty live region, are not equivalent across every screen reader/browser combination; some announce the former inconsistently because the live-region registration and the content mutation land in the same paint. Render the empty live-region container up front, and only ever mutate its contents afterward: verified with an actual screen reader (VoiceOver + Safari, or NVDA + Firefox) as well as an automated scan, since automated tools catch the missing attribute but can't confirm the announcement timing works.
     </p>
   </div>
 </section>
