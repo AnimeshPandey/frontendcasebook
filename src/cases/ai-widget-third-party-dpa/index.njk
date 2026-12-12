@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Third-Party AI Widgets and Data Boundaries"
+description: "A shop added a vendor's AI support widget with a script tag, and its \"page context\" feature sent the whole account page, including email, phone, address and saved card number, to the vendor with every chat. Running the widget in a sandboxed iframe and passing only an explicit context object kept personal data on the page."
+slug: ai-widget-third-party-dpa
+track: ai-frontend-integration
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Privacy
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/ai-widget-third-party-dpa-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The widget read the whole page</h2>
+  <div class="tone-junior">
+    <p>
+      A shop added an AI support assistant from a vendor. Setup was one script tag, pasted into the site template so it appeared on every page.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The vendor's "page context" feature made answers better by sending the text of the current page along with each chat message.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      On the account page, that text included the customer's email, phone number, address and saved card details. The shop's agreement with the vendor covered chat messages, not page contents. A privacy review caught it months later.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A script tag is full trust</h2>
+  <div class="tone-junior">
+    <p>
+      A third-party script added with a script tag runs as part of your page. It can read everything on the page and send it anywhere the page can.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      OWASP lists sensitive information disclosure as an LLM risk and names personal data first among what's at stake. Page context is a prompt input you don't control.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Two browser features draw the boundary. A sandboxed iframe keeps the vendor's code out of your page, and a Content Security Policy <code>connect-src</code> limits where your own page can send data.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>An iframe and an explicit context</h2>
+  <div class="tone-junior">
+    <p>
+      The widget now runs in a sandboxed iframe. Its code can't read the page around it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The shop's own code sends the widget a small context object with <code>postMessage</code>: the page name and the order number. Nothing else crosses.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The widget isn't loaded on checkout or payment pages at all. The privacy review signed off, and answer quality barely changed, because the order number was the context that mattered.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A vendor script in the page collecting all its text as "page context" (broken) vs. a sandboxed iframe that receives only an explicit context object (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Open the support chat</h2>
+  <div class="tone-junior">
+    <p>
+      The sample account page shows test details. Press "Open the support chat".
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The broken version lists the personal data the in-page script collected. The fixed version shows what the sandboxed widget received, and what happened when it tried to read the page.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The fixed widget is a real sandboxed iframe whose script tries to read <code>parent.document</code>. In the broken version, nothing is sent; the payload is built and shown.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A third-party widget script reading the whole page (broken) versus a sandboxed widget given explicit context (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="ai-widget-third-party-dpa">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo opens a vendor AI widget as an in-page script and as a sandboxed iframe and shows what data each gets.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Script tag
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Sandboxed iframe
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Sandboxed iframe</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:400px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Use test data in demos and screenshots of vendor widgets, so a support ticket with a screenshot doesn't leak a customer's details.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Load third-party widgets only on the pages that need them, from a list of allowed routes. A site-wide template puts them on checkout too.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Read the vendor's data processing terms against what the widget actually sends. Capture its network requests in a test, and fail the build if a new field appears.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A third-party script can read everything on your page.</div>
+        <div class="tone-mid">Run AI widgets in a sandboxed iframe and send them only what they need.</div>
+        <div class="tone-staff">Check what a vendor widget sends against what your agreement covers.</div>
+      </li>
+    </ul>
+  </div>
+</section>

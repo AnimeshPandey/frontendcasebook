@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Plan-Act-Observe Agent Loop"
+description: "A coding agent showed one \"Thinking…\" spinner for the whole of its plan, act and observe loop, so people waited six seconds blind, couldn't stop it, and found file edits they never saw. Streaming each step as it happened, with a step limit and a working Stop button, made the loop visible and controllable."
+slug: agent-loop-plan-act
+track: agentic-ai
+readMin: 10
+flagship: false
+demoType: animation
+principle: Agent loop
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/agent-loop-plan-act-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Six seconds of spinner</h2>
+  <div class="tone-junior">
+    <p>
+      A coding assistant could fix failing tests by itself. You asked a question, a spinner said "Thinking…", and a few seconds later an answer appeared.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Behind the spinner, the agent ran tests, read files and edited code. People only found out about the edits from their version control.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Some runs went down the wrong path for a minute or more. With nothing to watch and no way to stop it, people closed the tab and lost the work, or let it finish and then undid it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>An agent is a loop</h2>
+  <div class="tone-junior">
+    <p>
+      An agent works in a loop: plan the next step, act by calling a tool, observe the result, and repeat until the task is done.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Anthropic's guide to building agents says they need "ground truth" from the environment at each step, such as tool results, and that it's common to add stopping conditions such as a maximum number of steps.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Nielsen's response-time limits put attention at about 10 seconds. Past that, people need to see progress, and they need a way to interrupt.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Show every step, let people stop</h2>
+  <div class="tone-junior">
+    <p>
+      Each step now appears as it happens, labelled Plan, Act or Observe. You can see the agent run the tests, read the file and make its edit.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A Stop button cancels the current step through an <code>AbortController</code>, and nothing after it runs. The status line shows the step number against a limit of 10.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      File edits are listed before the tests that check them run. People started stopping bad runs early, and abandoned sessions dropped.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">One spinner for the whole agent loop, with no way to stop (broken) vs. each plan, act and observe step streamed with a limit and a Stop button (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Run the agent</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Run the agent". The task is to find why a checkout test fails.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the fixed version, each step appears as it happens. Press Stop part-way through, and the readout says how many steps ran.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The agent's steps and timings are scripted. The streaming, the step counter and the cancellation are real code.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A coding agent hidden behind a spinner (broken) versus each loop step streamed with a Stop button (fixed)"
+           data-required="true"
+           data-demo-type="animation"
+           data-demo-slug="agent-loop-plan-act">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo runs a scripted coding agent with and without visible steps and a Stop button.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            One spinner
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Visible steps
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Visible steps</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:380px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Collapse finished steps into a short line each, so a long run stays readable on a phone.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Stopping must cancel real work. Pass the abort signal through to every <code>fetch</code> and tool call as well as the UI.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Ask for approval before steps with side effects, such as writing files or calling external services, and show the step limit in the UI so a runaway loop ends on its own.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">An agent is a loop of plan, act and observe.</div>
+        <div class="tone-mid">Show each step as it happens, and let people stop the loop.</div>
+        <div class="tone-staff">Give every agent loop a step limit and a real cancel.</div>
+      </li>
+    </ul>
+  </div>
+</section>

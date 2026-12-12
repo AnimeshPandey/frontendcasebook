@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Trace Spans in the Agent Debug Panel"
+description: "An agent debug panel showed a flat, timestamped log with parallel tool calls interleaved, so engineers took minutes to find why a run was slow. A trace view with nested spans and duration bars made a six-second retry backoff obvious at a glance."
+slug: observability-trace-span-ui
+track: agent-architecture
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Observability
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/observability-trace-span-ui-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Where did nine seconds go?</h2>
+  <div class="tone-junior">
+    <p>
+      A docs assistant sometimes took nine seconds to answer a simple question. The team opened its debug panel to find out why.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The panel was a log: one line per event, sorted by time. Tool calls ran in parallel, so their lines were mixed together, with streaming chunks in between.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The cause was one line, "retry scheduled", followed six seconds later by a second search request. It took engineers several minutes to spot it each time.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Traces are trees of timed spans</h2>
+  <div class="tone-junior">
+    <p>
+      A trace records one request from start to finish. It's made of spans: named, timed pieces of work, such as "call the search tool".
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Each span can have a parent, so a tool call's HTTP requests nest inside it. OpenTelemetry defines this model, and the W3C Trace Context header carries the trace ID between services.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Agent SDKs trace this way too. The OpenAI Agents SDK records traces made of spans for each model call, tool call and handoff.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>A waterfall instead of a log</h2>
+  <div class="tone-junior">
+    <p>
+      The debug panel now draws each span as a bar on a timeline, indented under its parent, with its duration next to its name.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Spans over half the run's length are drawn in red. The 6.0 s <code>retry.backoff</code> span inside <code>tool.search_docs</code> stood out at once.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The fix was to lower the retry backoff and show a "Search is busy, retrying" note in the chat. The panel kept the log as a second tab for detail.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A flat log with parallel calls interleaved (broken) vs. a trace waterfall of nested spans with durations (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Find the slow step</h2>
+  <div class="tone-junior">
+    <p>
+      Press Start, then click the step you think made the run slow. The readout says whether you're right and how long it took.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Try the log first, then the trace view. The data is the same; only the presentation changes.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The spans are sample data shaped like OpenTelemetry spans. The log is generated from the same spans, plus streaming events.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A flat event log (broken) versus a nested trace waterfall (fixed) for finding a slow agent step"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="observability-trace-span-ui">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo times how long it takes to find a slow step in a flat log and in a trace waterfall.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Flat log
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Trace waterfall
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Trace waterfall</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:400px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Show durations as numbers as well as bars, so the view works without colour and on small screens.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Record why a span waited, such as the 429 status and the retry delay, as span attributes. A bar shows that time passed; attributes show why.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Traces can hold prompts, tool inputs and personal data. Decide what to redact before you export them to a vendor.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A flat log hides which step is slow.</div>
+        <div class="tone-mid">Show agent runs as nested spans with durations.</div>
+        <div class="tone-staff">Record why each span waited, as well as how long.</div>
+      </li>
+    </ul>
+  </div>
+</section>
