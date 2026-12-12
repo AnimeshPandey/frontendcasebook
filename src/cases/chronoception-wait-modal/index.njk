@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "How Long Waits Feel (Chronoception)"
+description: "A video export ran behind a full-screen spinner for about 40 seconds with no estimate, so people assumed it had frozen and reloaded. Running the export in the background, with a small status that names the step and the time left, kept the app usable and made the same wait feel shorter."
+slug: chronoception-wait-modal
+track: psychology-perception
+readMin: 10
+flagship: false
+demoType: animation
+principle: Time perception
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/chronoception-wait-modal-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Forty seconds of spinner</h2>
+  <div class="tone-junior">
+    <p>
+      A video editing app exported finished videos behind a dark overlay with a spinner and the word "Exporting…". Nothing else on screen worked until it finished.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A typical export took about 40 seconds. Many people reloaded the page after 20 or so, which cancelled the export, and then started it again.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The export ran on the server the whole time. The overlay blocked the app only because the first version had been built that way, and nobody had questioned it since.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Empty waits feel longer</h2>
+  <div class="tone-junior">
+    <p>
+      Chronoception is how we sense time passing. A wait with nothing to do and no sign of progress feels longer than the same wait spent doing something.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Nielsen's limits: under 0.1 seconds feels instant, about 1 second keeps your train of thought, and about 10 seconds is as long as attention stays on one task. Past that, people want to do something else while they wait.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      NN/g recommends a looping spinner only for waits of about 2 to 10 seconds. For longer work, show progress with an estimate of when it will finish, or let people carry on and tell them when it's done.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Let them work while it runs</h2>
+  <div class="tone-junior">
+    <p>
+      The overlay is gone. Pressing Export starts the job and shows a small status bar at the bottom of the screen, and the rest of the app keeps working.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The status names the current step, "Rendering frames, step 2 of 4", with a bar and an estimate of the time left. When the export finishes, the status changes to a Download button.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Reloads during exports stopped, because nothing looked frozen any more. The job also survives a reload now: the page asks the server for running exports on load and shows their status again.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A blocking full-screen spinner with no estimate (broken) vs. a background export with a step-by-step status and time left (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Export the video, then try to keep working</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Export video", then try to tick the notes in the app while it runs. The demo export takes 12 seconds.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the broken version, the overlay blocks your clicks and counts them. In the fixed version, the notes stay usable and the status shows the step and the time left.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The timer is real and runs on <code>performance.now()</code>. The steps are evenly spaced over the 12 seconds, and with reduced motion on, the spinner doesn't rotate.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A blocking spinner with no estimate (broken) versus a background export with step and time left (fixed)"
+           data-required="true"
+           data-demo-type="animation"
+           data-demo-slug="chronoception-wait-modal">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo runs a 12-second export behind a blocking spinner or in the background with a status.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Blocking spinner
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Background + status
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Background + status</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:360px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Pick the indicator by length: nothing under a second, a spinner for a few seconds, and progress with an estimate for anything longer.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Only block the parts of the app that really depend on the result. Here, editing other projects and notes never needed to wait for the export.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      For jobs that take minutes, notify people when the job is done, with an in-app message or the Notifications API, so they can leave the tab and come back.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A wait with nothing to do feels longer than it is.</div>
+        <div class="tone-mid">Past about 10 seconds, show progress and an estimate, and let people keep working.</div>
+        <div class="tone-staff">Run long jobs in the background, survive reloads, and notify when they finish.</div>
+      </li>
+    </ul>
+  </div>
+</section>

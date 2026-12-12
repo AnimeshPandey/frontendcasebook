@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Infinite Scroll vs Paginated Footer"
+description: "A shop switched its search results to infinite scroll, and the footer with Returns and Contact became impossible to reach, while opening a product and pressing Back dropped people at the top. A Load more button and the page number in the URL fixed both."
+slug: infinite-scroll-footer
+track: patterns-ux
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Pagination
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/infinite-scroll-footer-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The footer that kept running away</h2>
+  <div class="tone-junior">
+    <p>
+      A furniture shop replaced the numbered pages on its search results with infinite scroll. Reaching the bottom loads the next 12 products.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Customer service started getting calls from people who couldn't find the returns policy. It was in the footer, and every time they scrolled near it, another 12 products appeared above it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The other complaint came from people comparing products. They opened item 40, pressed Back, and landed on the first 12 results at the top, with nothing to tell the page how far they had been.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Endless lists need an end you can choose</h2>
+  <div class="tone-junior">
+    <p>
+      Infinite scroll suits feeds people browse without a goal. For search results, people want to compare, come back to an item and reach the links at the bottom.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A Load more button keeps the cheap "next batch" interaction and lets people decide when to load. The footer is always reachable, because nothing loads until they ask.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Back only restores what the URL describes. If the page number is in the URL, a returning visitor can be given the same items and scrolled to the one they opened.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Load more, and put the page in the URL</h2>
+  <div class="tone-junior">
+    <p>
+      The shop kept automatic loading off and added a "Load more" button under the results, showing how many products there are in total.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Each load updates the URL to <code>?page=3</code> with <code>history.replaceState</code>. On Back, the list rebuilds the first three pages and scrolls to the product that was opened.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The same URLs give search engines a paginated series to crawl, which Google recommends for infinite scroll pages, and they let customers share a link to "page 3 of sofas".
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Infinite scroll that keeps pushing the footer away and forgets your place (broken) vs. a Load more button with the page in the URL (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Try to reach the footer</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Scroll to the footer" a few times. In the broken version, each trip to the bottom loads 12 more products and the footer moves away.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Then press "Open the last item, then Back" to see where you land.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The broken list uses a real IntersectionObserver on the bottom of the list, as most infinite scroll code does. The fixed one only loads on a click and rebuilds from the page number in its URL.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Infinite scroll that pushes the footer away and forgets your place (broken) versus a Load more button with the page in the URL (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="infinite-scroll-footer">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo compares infinite scroll and a Load more button for reaching the footer and returning to an item.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Infinite scroll
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Load more + ?page=
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Load more + ?page=</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:420px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      If you keep infinite scroll, put the footer's important links somewhere else as well, such as the header or a help menu.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Move focus sensibly after Load more: keep it on the button, or move it to the first new item and announce how many were added, so keyboard and screen reader users know something happened.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Restoring scroll position needs the same items in the same order. With live data, store the cursor or the item IDs per page in the history state, so the rebuild matches what the person saw.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Infinite scroll can make the footer impossible to reach.</div>
+        <div class="tone-mid">Use a Load more button for results people compare, and keep the page in the URL.</div>
+        <div class="tone-staff">Make the list rebuildable from the URL, so Back, sharing and crawling all work.</div>
+      </li>
+    </ul>
+  </div>
+</section>

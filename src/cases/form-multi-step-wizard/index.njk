@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Multi-Step Wizard State Machine"
+description: "A three-step sign-up kept its current step in component state, so the browser's Back button left the page and threw away every answer, and the step tabs let people submit with an empty address. A small state machine with the step in the URL made Back go to the previous step and blocked jumps past unfinished steps."
+slug: form-multi-step-wizard
+track: patterns-ux
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Forms
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/form-multi-step-wizard-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Back meant "lose everything"</h2>
+  <div class="tone-junior">
+    <p>
+      A sign-up wizard had three steps: details, address and review. Each step was a screen inside one page, switched with a <code>step</code> variable.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      On the address step, people pressed the browser's Back button to fix their email. The browser went back to the pricing page, and the form forgot everything they had typed.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Support also saw accounts with no address. The step tabs at the top were clickable from the start, so people could jump straight to Review and submit with two required fields empty.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Steps are states, and Back is an event</h2>
+  <div class="tone-junior">
+    <p>
+      People expect the browser's Back button to undo their last move. If each step is a separate entry in the browser's history, Back goes to the previous step.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>history.pushState</code> adds an entry, for example <code>/signup?step=address</code>, without loading a new page. The <code>popstate</code> event fires on Back, and the wizard reads the step from the URL.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A state machine lists which moves are allowed from each step. "Next" from details goes to address only when details is valid, and nothing goes from details straight to review, so skipping a step is impossible.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>A transition table and the step in the URL</h2>
+  <div class="tone-junior">
+    <p>
+      The team wrote the steps as a small table: from details, NEXT goes to address; from address, NEXT goes to review and BACK goes to details. The buttons send events, and the table decides.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Every step change pushes a history entry, so Back and Forward move between steps. Answers live in <code>sessionStorage</code> until the account is created, so even leaving the page doesn't lose them.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The step tabs only enable steps the person has already reached. Accounts with missing addresses stopped arriving, and the Back button stopped showing up in support tickets.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A wizard whose Back button leaves the page and whose tabs skip steps (broken) vs. a state machine with each step in the browser's history (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Fill a step, then press the browser's Back</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Fill sample", then "Next" to reach the address step. Now press "← Back" in the fake browser bar and look at the URL and your answers.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the broken version, also try clicking "3. Review" straight away and creating the account.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The fake browser keeps a real history stack. The fixed wizard pushes <code>?step=</code> entries and reads the step back from the URL on Back, and the transition table is the same one described above.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A wizard whose Back button leaves the page and whose tabs skip steps (broken) versus a state machine with each step in the history (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="form-multi-step-wizard">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo runs a three-step sign-up with a simulated browser Back button.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Step in component state
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            State machine + URL
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: State machine + URL</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:380px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Show which step people are on and how many there are, and let them go back without losing what they typed. Those two things remove most of the frustration with wizards.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Validate each step before it can be left, and show the errors on that step. Waiting until review means sending people back through screens to find one field.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      For longer flows, a library such as XState gives you the machine, guards and a visual chart of the states, which helps when product changes the flow every quarter.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Back should go to the previous step and keep the answers.</div>
+        <div class="tone-mid">Put each step in the URL with pushState, and keep answers in sessionStorage.</div>
+        <div class="tone-staff">Model the steps as a state machine so invalid jumps can't happen.</div>
+      </li>
+    </ul>
+  </div>
+</section>
