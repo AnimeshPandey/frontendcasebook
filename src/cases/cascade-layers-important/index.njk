@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "@layer Ends the !important Arms Race"
+description: "An app restyled a design system library with ordinary class selectors, but the library's more specific selectors, loaded later on some routes, kept winning, and the app filled up with !important. Putting the library and the app into cascade layers let every app override win as written."
+slug: cascade-layers-important
+track: css-layout
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Cascade layers
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/cascade-layers-important-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>!important everywhere</h2>
+  <div class="tone-junior">
+    <p>
+      An app used a design system library for its buttons, chips and inputs, and restyled some of them with its own classes.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      On some pages the overrides worked. On others, the library's styles won, because its stylesheet loaded later or its selectors were more specific.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Engineers fixed each case with <code>!important</code> or a longer selector. A year on, most of the app's overrides carried one or the other, and the library's next release broke dozens of them.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Layers come before specificity</h2>
+  <div class="tone-junior">
+    <p>
+      When two CSS rules set the same property, the browser picks the more specific selector. If they're equal, the later rule wins.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Cascade layers add a step before that. You name layers in order with <code>@layer reset, library, app;</code>, and a rule in a later layer wins over any rule in an earlier one, whatever their selectors.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Specificity and order only decide between rules in the same layer. Styles outside any layer beat all layered styles, so a library left unlayered still wins.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Put each source in its layer</h2>
+  <div class="tone-junior">
+    <p>
+      The team declared the layer order once, at the top of the app's first stylesheet: reset, library, components, app.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      They imported the library with <code>@import url(library.css) layer(library);</code>, so they didn't have to change its files. App styles went into the <code>app</code> layer.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Then they removed the <code>!important</code> flags one route at a time, checking each page against screenshots. Load order between the files stopped mattering.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Unlayered library CSS beating the app's class overrides (broken) vs. @layer library, app so app rules win as written (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Load both stylesheets</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Load both stylesheets". Six chips get the library's blue, then the app's green override, each with a different library selector.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Switch to the fixed version and load again. The app's rules haven't changed, only the layers around them.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      This is real CSS, applied inside a shadow root for each chip, and the result is read back with <code>getComputedStyle</code>.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Six library chips restyled by the app without cascade layers (broken) and with library and app layers (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="cascade-layers-important">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo applies a library stylesheet and an app stylesheet to six chips, with and without cascade layers.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            No layers
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            @layer library, app
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: @layer library, app</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:240px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Layers have wide support in current browsers. Check your browser list if you still support much older versions.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      An <code>!important</code> rule reverses the layer order: important styles in an earlier layer beat important styles in a later one. That's another reason to remove them as you migrate.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Ask library authors to ship their CSS in a named layer. Until they do, wrapping their import in <code>layer()</code> gives you the same control.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Specificity fights grow when a library loads after your CSS.</div>
+        <div class="tone-mid">Put library and app styles in ordered cascade layers.</div>
+        <div class="tone-staff">Layer every source of CSS, then remove the !important flags it forced.</div>
+      </li>
+    </ul>
+  </div>
+</section>
