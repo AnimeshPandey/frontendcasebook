@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Version Fields for Optimistic Lock"
+description: "Two people edited the same product from different screens, and the second save sent the whole record back, quietly undoing the first person's price change. A version field checked on save turned the silent overwrite into a 409 that the form could resolve."
+slug: optimistic-lock-version
+track: state-architecture
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Conflicts
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/optimistic-lock-version-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The price that changed back on its own</h2>
+  <div class="tone-junior">
+    <p>
+      In a shop's admin app, Ana lowered the desk lamp's price from £40 to £35 and saved. The save worked, and the new price showed on the site.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Ten minutes later the lamp was £40 again. Ben, in the warehouse, had opened the same product before Ana's change and then updated the stock count.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      His screen sent the whole product back to the server, including the £40 it had loaded. The server accepted it, because nothing told it that Ben's copy was out of date.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Save only what you saw</h2>
+  <div class="tone-junior">
+    <p>
+      This is the lost update problem. Two people read the same record, both change it, and the second save replaces the first without anyone seeing a warning.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Optimistic locking adds a version number to the record. Each save sends the version it started from. If the server's version has moved on, it refuses with <code>409 Conflict</code> and returns the current record.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      HTTP has this built in: the server sends an <code>ETag</code>, the client sends it back in <code>If-Match</code>, and a mismatch gets <code>412 Precondition Failed</code>. A version field in the body does the same job if your API style prefers it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>A version on every save</h2>
+  <div class="tone-junior">
+    <p>
+      The team added a <code>version</code> column that the server increases on every write. The edit form keeps the version it loaded and sends it with the save.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      When the server answers 409, the form compares the fields the user changed with the server's new values. If they don't overlap, it re-applies the user's change on the new version and saves again. If they do, it shows both values and asks.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They also changed saves to send only the fields that changed, with <code>PATCH</code>. Sending less made conflicts rarer, and the version check still caught the cases where two people changed the same field.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A second save that sends the whole record and silently undoes the first (broken) vs. a version check that returns 409 and re-applies only the user's change (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Ana saves first, then Ben</h2>
+  <div class="tone-junior">
+    <p>
+      Both panels opened the lamp at version 3. Change the price in Ana's panel and press Save, then change the stock in Ben's panel and press Save. Watch the price on the server.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the fixed version, Ben's save gets a 409. His panel takes the new price, keeps his stock change and saves on the new version.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The server is an in-memory object with the rule a database would enforce: update only where the version matches, then increase it.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Two editors saving the same record where the second overwrites the first (broken) versus a version check that returns 409 and merges (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="optimistic-lock-version">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo has two people edit the same product and shows whether the second save overwrites the first.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Last write wins
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Version check
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Version check</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:400px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      In SQL the check is one statement: <code>UPDATE products SET stock = ?, version = version + 1 WHERE id = ? AND version = ?</code>. If it updates zero rows, someone else saved first.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Long forms benefit from a warning before the save. Poll for the version or listen on a socket, and show "Ben updated this product" while the user is still editing.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Avoid pessimistic locks taken from the UI. A lock held by an abandoned tab blocks everyone, while a version check costs nothing until two writes actually collide.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Two saves of the same record can silently undo each other. A version number catches it.</div>
+        <div class="tone-mid">Send the version you loaded, answer 409 with the current record, and merge in the form.</div>
+        <div class="tone-staff">Prefer version checks to locks, and send only changed fields so conflicts are rare.</div>
+      </li>
+    </ul>
+  </div>
+</section>

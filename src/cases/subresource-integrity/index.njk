@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "SRI for Third-Party Scripts"
+description: "A checkout loaded a payment widget from a vendor CDN with no integrity check, so a compromised CDN could add a card skimmer. Pinning the file with an SRI hash made the browser refuse any changed copy, and a fallback kept checkout usable."
+slug: subresource-integrity
+track: security
+readMin: 10
+flagship: false
+demoType: toggle
+principle: SRI
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/subresource-integrity-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The CDN served one extra line</h2>
+  <div class="tone-junior">
+    <p>
+      A shop's checkout page loaded a payment widget with a script tag pointing at the vendor's CDN. The file name had a version in it, <code>widget@3.2.1.js</code>, so the team assumed the file would never change.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In 2024 the polyfill.io domain changed owners and began serving malicious code to the sites that loaded its script, which Sansec counted at more than 100,000. The team asked what would happen if their payment vendor's CDN was next.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The answer was uncomfortable. One extra line in that file could read every keystroke on the card form, and the browser would run it with the same rights as their own code.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A hash the browser checks before running</h2>
+  <div class="tone-junior">
+    <p>
+      Subresource Integrity (SRI) lets you put a hash of the file you expect in the script tag's <code>integrity</code> attribute. The browser hashes what it downloads and refuses to run it if the hashes differ.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The value looks like <code>sha384-</code> followed by a base64 digest. A file from another origin also needs <code>crossorigin="anonymous"</code> and a CORS header from the CDN, or the browser blocks it whether or not the hash matches.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      SRI only works for files that never change. A URL whose content varies by browser, like the polyfill.io service, can't be pinned, and neither can a "latest" URL. Those are reasons to self-host or to pin a fixed version.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Pin the version, then plan for a refusal</h2>
+  <div class="tone-junior">
+    <p>
+      The team added an <code>integrity</code> attribute with the hash of version 3.2.1, computed in CI from the file they had reviewed, and added <code>crossorigin="anonymous"</code>.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Then they tested a mismatch on purpose. The widget didn't load and checkout showed an empty box, which is safe for card data and bad for sales, so they added a message and a bank transfer option for when the widget fails to load.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Upgrades became a pull request: download the new version, read the diff, update the hash. The vendor's changelog is reviewed alongside the hash change.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A payment widget with no integrity hash that runs a skimmer from a compromised CDN (broken) vs. SRI that refuses the changed file, plus a fallback (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Compromise the CDN, then load checkout</h2>
+  <div class="tone-junior">
+    <p>
+      Tick "The CDN has been compromised", press "Load checkout" and type in the card field. In the broken version, the readout counts the keystrokes sent to the attacker.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the fixed version the same file is refused and the page shows its fallback. Untick the box and load again to see the widget run.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The SHA-384 hashes are computed with <code>crypto.subtle</code> on the file text, which is the comparison the browser makes. The demo doesn't load a real script or send anything.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A payment widget without an integrity hash that runs a skimmer (broken) versus one pinned with SRI that the browser refuses (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="subresource-integrity">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo loads a payment widget from a compromised CDN with and without Subresource Integrity.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            No integrity
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            integrity + fallback
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: integrity + fallback</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:380px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      You can compute a hash with <code>openssl dgst -sha384 -binary widget.js | openssl base64 -A</code>, or let your bundler add <code>integrity</code> to the tags it writes.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A Content Security Policy that lists only the origins you expect limits where scripts can come from, and SRI limits what those scripts contain. Each one covers a failure the other misses.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Vendors that update a file in place will break your pin. Ask them for versioned, immutable URLs, and log the script's <code>error</code> event, because each failure is either a vendor change or an attack.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A versioned URL can still change. An integrity hash makes the browser check.</div>
+        <div class="tone-mid">Pin third-party files with SRI and crossorigin, and design what happens when one is refused.</div>
+        <div class="tone-staff">SRI turns a compromise into an outage. Plan the fallback and the upgrade path together.</div>
+      </li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "PKCE for SPA OAuth"
+description: "A single-page app used the authorization code flow without PKCE, so anyone who saw a code before the app redeemed it could swap it for a token. A code verifier and its SHA-256 challenge tied each code to the tab that started the sign-in."
+slug: oauth-pkce-spa
+track: security
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Auth
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/oauth-pkce-spa-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The code in the address bar</h2>
+  <div class="tone-junior">
+    <p>
+      A dashboard signed people in with OAuth. After the sign-in page, the browser came back to <code>/callback?code=…</code>, and the app swapped that code for an access token.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A penetration test found that the callback page loaded a third-party analytics script before the app redeemed the code, and that script could read the full URL.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A browser app can't keep a client secret, so the token endpoint accepted the code on its own. Anyone who saw the code and posted it before the app did would get the token.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>PKCE ties the code to the tab that asked for it</h2>
+  <div class="tone-junior">
+    <p>
+      PKCE (Proof Key for Code Exchange, said "pixie") adds a secret that never appears in a URL. The app makes a random string, the code verifier, and keeps it in that tab.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      At sign-in, the app sends only the SHA-256 hash of the verifier, called the code challenge. When it swaps the code for a token, it sends the verifier itself, and the server hashes it and checks that it matches the challenge.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Someone who copies the code from a URL or a log doesn't have the verifier, and can't work it out from the challenge. The IETF guidance for browser-based apps says to use the authorization code flow with PKCE and to stop using the implicit flow.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>A code on its own stopped working</h2>
+  <div class="tone-junior">
+    <p>
+      The team turned on PKCE in their OAuth library and set the server to require it for this client. The callback stayed the same, and the token request gained one field.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      They also moved the analytics script off the callback page, removed the code from the address bar with <code>history.replaceState</code> before anything else ran, and checked the <code>state</code> parameter against the value they had stored.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The retest replayed a captured code with a made-up verifier and got <code>invalid_grant</code>. Codes were already single-use and expired after 60 seconds, and PKCE removed the chance to use one inside those 60 seconds.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">An OAuth code that anyone can redeem (broken) vs. PKCE, where redeeming it needs the verifier kept in the tab (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Sign in, then let the attacker try first</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Sign in", then "Attacker redeems the leaked code". In the broken version the attacker gets a token. Then press "App redeems the code" and see it fail, because the code is used up.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the fixed version the attacker's request fails, and the app's request with its verifier succeeds.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The verifier, the SHA-256 challenge and the hash check at the token endpoint are computed in your browser with <code>crypto.subtle</code>. The sign-in server is a small in-memory model.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="An OAuth sign-in where a leaked code can be redeemed by an attacker (broken) versus PKCE, where redeeming needs the verifier (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="oauth-pkce-spa">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo runs an OAuth sign-in with and without PKCE and lets an attacker try to redeem the code.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Code only
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Code + PKCE verifier
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Code + PKCE verifier</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:380px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Use <code>S256</code> as the challenge method. The spec also allows <code>plain</code>, which sends the verifier itself as the challenge and is only meant for clients that can't compute SHA-256.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      PKCE protects the code. The tokens still need care: keep access tokens in memory and short-lived, and rotate refresh tokens so each one works once and reuse can be detected.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Many teams keep tokens out of the browser with a backend-for-frontend: a small server does the OAuth exchange and gives the browser an HttpOnly session cookie. The browser-based apps guidance describes that pattern and its trade-offs.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A browser app has no client secret. PKCE gives each sign-in a secret of its own.</div>
+        <div class="tone-mid">Send the hash at sign-in and the verifier at token time, so a leaked code is useless.</div>
+        <div class="tone-staff">Require PKCE with S256 for every public client, then decide where tokens live.</div>
+      </li>
+    </ul>
+  </div>
+</section>
