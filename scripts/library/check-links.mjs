@@ -105,9 +105,10 @@ if (args.apply) {
   }
   await Promise.all(Array.from({ length: CONCURRENCY }, worker));
 
+  const known = new Map(entries.map((e) => [e.slug, e.archiveUrl]));
   for (const r of results.filter((x) => x.verdict === 'dead' || x.verdict === 'unreachable')) {
-    r.archiveUrl = await wayback(r.url, r.year);
-    await new Promise((ok) => setTimeout(ok, 800));
+    r.archiveUrl = known.get(r.slug) || await wayback(r.url, r.year);
+    if (!known.get(r.slug)) await new Promise((ok) => setTimeout(ok, 800));
   }
 }
 
