@@ -10,6 +10,16 @@
     mid: 'Casey · Mid-level dev',
     staff: 'Casey · Staff engineer',
   };
+  var TIER_HINTS = {
+    junior: 'Explains concepts from scratch.',
+    mid: 'Assumes React familiarity.',
+    staff: 'Digs into production measurement and tradeoffs.',
+  };
+  var INTENSITY_HINTS = {
+    full: 'Hints, motion and optional voice.',
+    quiet: 'No rotation or confetti.',
+    off: 'Avatar only.',
+  };
 
   function loadState() {
     if (window.CaseyCompanion && window.CaseyCompanion.getState) {
@@ -63,11 +73,11 @@
 
   function milestoneRows(state) {
     var rows = [
-      { id: 'first-case-completed', label: 'First case completed', stamp: 'first-case' },
-      { id: 'five-cases', label: 'Five cases completed', stamp: 'five-cases' },
-      { id: 'ten-cases', label: 'Ten cases completed', stamp: 'streak' },
-      { id: 'twenty-cases', label: 'Twenty cases completed', stamp: 'streak' },
-      { id: 'hub-visit', label: 'Visited the hub', stamp: 'interview' },
+      { id: 'first-case-completed', label: 'First case completed', short: 'First case', stamp: 'first-case' },
+      { id: 'five-cases', label: 'Five cases completed', short: '5 cases', stamp: 'five-cases' },
+      { id: 'ten-cases', label: 'Ten cases completed', short: '10 cases', stamp: 'streak' },
+      { id: 'twenty-cases', label: 'Twenty cases completed', short: '20 cases', stamp: 'streak' },
+      { id: 'hub-visit', label: 'Visited the hub', short: 'Hub visit', stamp: 'interview' },
     ];
     var ms = state.milestones || [];
     var assetBase = (document.documentElement.dataset.assetBase || '/assets/casey/').replace(/\/?$/, '/');
@@ -76,16 +86,10 @@
         var done = ms.indexOf(r.id) !== -1;
         var stamp = assetBase + 'brand/milestones/' + r.stamp + '.svg';
         return (
-          '<li class="casey-prefs-milestone' +
-          (done ? ' casey-prefs-milestone--done' : '') +
-          '">' +
-          '<img class="casey-prefs-milestone__stamp" src="' +
-          stamp +
-          '" width="28" height="28" alt="" />' +
-          '<span>' +
-          (done ? '✓ ' : '○ ') +
-          r.label +
-          '</span>' +
+          '<li class="casey-milestone' + (done ? ' casey-milestone--done' : '') + '">' +
+          '<img class="casey-milestone__stamp" src="' + stamp + '" width="32" height="32" alt="" />' +
+          '<span class="casey-milestone__label" aria-hidden="true">' + r.short + '</span>' +
+          '<span class="visually-hidden">' + r.label + (done ? ', earned' : ', not yet earned') + '</span>' +
           '</li>'
         );
       })
@@ -135,14 +139,16 @@
   // Progress and settings only: Pro and sign-in keys must never come from a file.
   var EXPORT_KEYS = ['casebook-companion-v1', 'casebook-tone', 'casebook-prefs-v1', 'casebook-interview-v1', 'casebook-visited', 'hub-onboarding-tour', 'theme'];
 
+  function systemReduces() {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
   function updateMotionStatus(root) {
     var el = root.querySelector('[data-casey-panel-motion-status]');
     if (!el || !prefs) return;
-    var system = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefs.get('motion') === 'reduce') el.textContent = 'Casey’s animations are toned down on this site, whatever your system says.';
-    else el.textContent = system
-      ? 'Your system asks for reduced motion, so Casey’s animations are toned down.'
-      : 'Your system allows motion, so Casey’s animations play in full.';
+    el.textContent = systemReduces() && prefs.get('motion') !== 'reduce'
+      ? 'Your device asks for reduced motion, so this stays on.'
+      : '';
   }
 
   function syncPrefControls(root) {
@@ -150,8 +156,10 @@
     var p = prefs.all();
     root.querySelectorAll('[data-casebook-pref]').forEach(function (el) {
       var k = el.getAttribute('data-casebook-pref');
-      var on = el.hasAttribute('data-value') ? String(p[k]) === el.getAttribute('data-value') : p[k] === true;
+      var on = el.hasAttribute('data-on') ? p[k] === el.getAttribute('data-on') || (k === 'motion' && systemReduces())
+        : el.hasAttribute('data-value') ? String(p[k]) === el.getAttribute('data-value') : p[k] === true;
       el.setAttribute('aria-checked', on ? 'true' : 'false');
+      el.disabled = (k === 'motion' && systemReduces() && p[k] !== 'reduce') || ((k === 'autoNext' || k === 'speed') && !p.voice);
     });
     updateMotionStatus(root);
   }
@@ -162,7 +170,9 @@
       el.addEventListener('click', function () {
         var k = el.getAttribute('data-casebook-pref');
         var v = el.getAttribute('data-value');
-        if (v === null) prefs.set(k, !prefs.get(k));
+        var onVal = el.getAttribute('data-on');
+        if (onVal !== null) prefs.set(k, prefs.get(k) === onVal ? el.getAttribute('data-off') : onVal);
+        else if (v === null) prefs.set(k, !prefs.get(k));
         else prefs.set(k, k === 'speed' ? parseFloat(v) : v);
       });
     });
@@ -259,6 +269,7 @@
           b.setAttribute('aria-checked', b.getAttribute('data-casey-intensity') === val ? 'true' : 'false');
         });
         updatePanelAvatar(root, window.CasebookTone ? window.CasebookTone.getTone() : currentTier, val);
+        setHint(root, '[data-casey-panel-intensity-hint]', INTENSITY_HINTS[val]);
       });
     });
 
@@ -294,11 +305,18 @@
     window.CaseyCompanion.setImgPose(img, assetBase, 'png', tier, pose, { alt: '' });
   }
 
+  function setHint(root, sel, text) {
+    var el = root.querySelector(sel);
+    if (el && text) el.textContent = text;
+  }
+
   function refreshPanel(root) {
     var state = loadState();
     var tier = window.CasebookTone ? window.CasebookTone.getTone() : 'junior';
     var intensity = state.caseyIntensity || 'full';
     updatePanelLabels(root, tier);
+    setHint(root, '[data-casey-panel-tier-hint]', TIER_HINTS[tier]);
+    setHint(root, '[data-casey-panel-intensity-hint]', INTENSITY_HINTS[intensity]);
     updatePanelAvatar(root, tier, intensity);
     updateProgress(root);
     syncPrefControls(root);
@@ -336,14 +354,45 @@
     var btn = document.getElementById('casebook-prefs-btn');
     var menu = document.getElementById('casebook-prefs-menu');
     if (!btn || !menu || !window.PrefsChrome || !window.PrefsChrome.PopoverMenu) return;
-    window.PrefsChrome.PopoverMenu(btn, menu, {
+    var api = window.PrefsChrome.PopoverMenu(btn, menu, {
       onOpen: function () {
-        // wirePanels()/bindPanel() only ever run their setup once per root
-        // (caseyPanelBound guard) — the panel's already bound by boot() on
-        // page load, so what "refresh on open" actually needs is refreshPanel
-        // itself, which recomputes progress/milestones/motion status live.
+        menu.scrollTop = 0;
         document.querySelectorAll('[data-casey-prefs-root]').forEach(refreshPanel);
       },
+    });
+    if (!api) return;
+    var closeBtn = menu.querySelector('[data-casey-panel-close]');
+    if (closeBtn) closeBtn.addEventListener('click', api.close);
+    var openFromNav = document.querySelector('[data-casey-open-settings]');
+    if (openFromNav) openFromNav.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var hamburger = document.getElementById('hamburger');
+      if (hamburger && hamburger.getAttribute('aria-expanded') === 'true') hamburger.click();
+      api.open();
+    });
+    bindSwipeToClose(menu, api.close);
+  }
+
+  function bindSwipeToClose(menu, close) {
+    var grab = menu.querySelector('[data-casey-panel-grab]');
+    if (!grab) return;
+    var startY = null;
+    var dy = 0;
+    grab.addEventListener('touchstart', function (e) {
+      if (menu.scrollTop > 0 || e.touches.length !== 1) return;
+      startY = e.touches[0].clientY;
+      dy = 0;
+    }, { passive: true });
+    grab.addEventListener('touchmove', function (e) {
+      if (startY === null) return;
+      dy = Math.max(0, e.touches[0].clientY - startY);
+      menu.style.transform = 'translateY(' + dy + 'px)';
+    }, { passive: true });
+    grab.addEventListener('touchend', function () {
+      if (startY === null) return;
+      startY = null;
+      menu.style.transform = '';
+      if (dy > 80) close();
     });
   }
 

@@ -65,7 +65,7 @@
   function focusableIn(menu) {
     return Array.prototype.slice.call(
       menu.querySelectorAll(
-        'button, [href], [role="option"], [role="menuitemradio"], [tabindex="0"]'
+        'button, a[href], [role="option"], [role="menuitemradio"], [tabindex="0"]'
       )
     ).filter(function (el) { return !el.hidden && el.offsetParent !== null; });
   }
