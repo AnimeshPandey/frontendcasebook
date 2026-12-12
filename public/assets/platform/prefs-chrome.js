@@ -175,7 +175,16 @@
    * click-time so it doesn't matter if theme.js / i18n.js haven't run yet when
    * autoBootMenus() executes.  The prefsPopoverBound guard makes this idempotent.
    */
+  function syncThemeLabel(t) {
+    var item = document.querySelector('.theme-menu-item[data-t="' + t + '"]');
+    if (!item) return;
+    var name = item.textContent.trim();
+    document.querySelectorAll('.theme-pick-btn:not(.lang-pick-btn)').forEach(function (b) { b.setAttribute('aria-label', 'Theme: ' + name + '. Change'); });
+    document.querySelectorAll('[data-theme-name]').forEach(function (s) { s.textContent = name; });
+  }
+
   function autoBootMenus() {
+    syncThemeLabel(document.documentElement.getAttribute('data-theme'));
     // ── Theme pickers ────────────────────────────────────────────────────────
     document.querySelectorAll('.theme-pick-btn').forEach(function (btn) {
       if (btn.classList.contains('lang-pick-btn')) return;
@@ -187,12 +196,14 @@
           var item = e.target.closest('.theme-menu-item[data-t]');
           if (!item) return;
           if (typeof global.applyTheme === 'function') global.applyTheme(item.dataset.t);
+          syncThemeLabel(item.dataset.t);
           ctx.close();
         },
         onActivate: function (e, ctx) {
           var active = document.activeElement;
           if (active && active.dataset && active.dataset.t) {
             if (typeof global.applyTheme === 'function') global.applyTheme(active.dataset.t);
+            syncThemeLabel(active.dataset.t);
             ctx.close();
           }
         }

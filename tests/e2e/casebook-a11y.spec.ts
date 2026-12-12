@@ -11,6 +11,13 @@ const PAGES = [
   '/companies/ebay/',
   '/about/',
   '/search/',
+  '/search/?q=focus',
+  '/account/',
+  '/review/',
+  '/interview/',
+  '/whats-new/',
+  '/links/',
+  '/404.html',
   '/focus-visible-not-outline-none/',
   '/mcp-host-client-server/',
 ];
