@@ -66,6 +66,15 @@ describe('chaptersForCase', () => {
     assert.deepEqual(link({ slug: 'debounce-search', title: 'Debounce the search box', principle: '' }), ['01']);
     assert.deepEqual(link({ slug: 'csp-inline-script', title: 'Inline script blocked', principle: 'Use a nonce' }), ['24']);
   });
+  it('matches multi-word chapter titles but not a word split off a title', () => {
+    const titled = [{ num: '02', slug: '02-event-loop', title: 'Event Loop' }, { num: '30', slug: '30-keys', title: 'React Keys, Lists & Effects' }];
+    const got = (c) => chaptersForCase(c, [], titled).map((ch) => ch.num);
+    assert.deepEqual(got({ slug: 'event-loop-one-thread', title: 'The Event Loop Is One Thread', principle: '' }), ['02']);
+    assert.deepEqual(got({ slug: 'side-effects', title: 'sideEffects: false and Tree Shaking', principle: 'Side effects' }), []);
+  });
+  it('puts an explicit fdmChapter first', () => {
+    assert.deepEqual(link({ slug: 'x', title: 'Debounce', principle: '', fdmChapter: '40' }), ['40', '01']);
+  });
   it('ignores generic single words', () => {
     assert.deepEqual(link({ slug: 'search-index', title: 'Rebuild the index', principle: '' }), []);
   });
