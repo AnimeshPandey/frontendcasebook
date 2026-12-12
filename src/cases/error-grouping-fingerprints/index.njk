@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "999 Error Groups That Were Really Three"
+description: "An error tracker grouped by the raw message, and every message carried an order id, a price or a chunk hash, so one day's 1,000 errors became 999 issues. Fingerprinting on the message with those values replaced, plus the stack's function names without positions, showed three bugs, the biggest causing six errors in ten."
+slug: error-grouping-fingerprints
+track: testing-quality
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Error grouping
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/error-grouping-fingerprints-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>999 issues before lunch</h2>
+  <div class="tone-junior">
+    <p>
+      The morning after a release, a team opened their error tracker and found 999 new issues. Nobody could look at 999 issues, so nobody looked at any.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Each issue had been seen once or twice. Sorting by count was useless, because everything was tied at the bottom.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A few hours of reading showed three bugs. One of them, an order page that failed to load, caused six errors in ten. The tracker had hidden it by splitting it into hundreds of pieces.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Group by cause, not by text</h2>
+  <div class="tone-junior">
+    <p>
+      Error messages often include values: an order number, a URL, a price someone typed. Two errors from the same bug have different text when those values differ.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Stack traces from minified code have the same problem. The function names stay the same, but the file name, line and column change with every build.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A fingerprint is the key a tracker groups by. Build it from the parts that stay the same for one bug: the message with ids, URLs, numbers and quoted values replaced by placeholders, and the function names in the stack.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Three issues, sorted by size</h2>
+  <div class="tone-junior">
+    <p>
+      The team added fingerprint rules: replace URLs with <code>&lt;url&gt;</code>, quoted values with <code>&lt;str&gt;</code>, and runs of digits and hex with <code>&lt;id&gt;</code>.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      They grouped by that message plus the function names in the stack, without positions. The 999 issues became 3, and the order bug sat at the top with 604 events.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Grouping by the top frame alone would have given 15 issues, one per bug per build, because each build moved the code. Dropping positions from the stack is what made each bug one issue across releases.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Errors grouped by raw message (broken) vs. by a fingerprint of the normalized message and the stack's function names (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Group a day of errors</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Group 1,000 errors". The list shows the five biggest issues and how many errors each has.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The table under it compares three grouping keys on the same errors: raw message, top frame with its position, and the fingerprint.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The errors come from three causes over five builds, seeded so every run is the same. The normalizing is three regular expressions you can read in the demo's source.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="1,000 errors from three bugs grouped by raw message (broken) or by fingerprint (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="error-grouping-fingerprints">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo groups 1,000 errors from three bugs by raw message and by a fingerprint.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Group by message
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Group by fingerprint
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Group by fingerprint</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:460px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Upload source maps for every build, so stack traces show your real function names and files. Keep the maps private: they contain your source.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Tag every event with the release that sent it. Then a fingerprint that appears only after one release points at the deploy that caused it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Normalize too much and two different bugs share an issue, and the smaller one disappears behind the bigger. Check new fingerprint rules against a week of real events before you turn them on, and keep personal data out of messages in the first place.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Group errors by the bug, not by the exact message text.</div>
+        <div class="tone-mid">Fingerprint on the normalized message and the stack's function names, without positions.</div>
+        <div class="tone-staff">Upload source maps, tag releases, and test fingerprint rules for over-merging.</div>
+      </li>
+    </ul>
+  </div>
+</section>

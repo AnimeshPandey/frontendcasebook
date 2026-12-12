@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Invalidate by Tag After a Mutation"
+description: "A task tracker's query cache never heard about edits, so after 20 changes 11 of its 12 mounted screens showed old data; invalidating everything after each edit fixed that with 240 refetches. Tagging what each query contains and what each mutation changes kept every screen current with 70."
+slug: query-invalidation-tags
+track: state-architecture
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Cache invalidation
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/query-invalidation-tags-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Renamed, but only in one place</h2>
+  <div class="tone-junior">
+    <p>
+      In a task tracker, someone renamed a task in its detail panel. The panel showed the new name. The project list beside it still showed the old one.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The search results and the open-task counts were wrong too, until someone reloaded the page. Support tickets said the app "doesn't save".
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The app saved fine. Every screen read from a shared query cache, and after a successful write nothing told the cache which of its entries were now out of date.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A write makes cached reads wrong</h2>
+  <div class="tone-junior">
+    <p>
+      A query cache keeps the server's answers so ten screens can share one request. That works until the data changes on the server.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      After a mutation, every cached query that included the changed data is stale. The cache can't work out which ones on its own: a project list, a count and a search all contain a task, in different ways.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Tags make that relationship explicit. Each query says what its result contains (<code>list:A</code>, plus <code>todo:3</code> for each task in it), and each mutation says what it changed. The cache refetches the queries whose tags overlap.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>From refetch-all to tags</h2>
+  <div class="tone-junior">
+    <p>
+      The first fix invalidated everything after each write. Every screen stayed correct, and every edit refetched all 12 queries.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Over 20 edits that was 240 refetches, most of them returning exactly what the cache already held.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The team switched to tags. A rename invalidates the task and the search; a move invalidates the task, its new list and the counts. Lists provide a tag per task they contain, so a moved task's old list is reached through that task's tag. The same 20 edits now cost 70 refetches and leave no screen stale.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">No invalidation after a write leaves screens stale (broken) vs. queries and mutations that share tags refetch only what changed (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Run 20 edits against the cache</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Run 20 edits". Each card is a mounted screen; red ones show data the server has already changed.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The table runs the same edits under all three strategies. Stale reads count every time a screen showed old data after an edit.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The cache, the server and the tag rules are a small model in the page, so every number comes from the same 20 edits.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Twelve screens reading one query cache through 20 edits, with no invalidation (broken) or tag invalidation (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="query-invalidation-tags">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo runs 20 edits against a query cache with 12 screens, with no invalidation or with tag invalidation.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            No invalidation
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Invalidate by tag
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Invalidate by tag</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:560px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Lists need a tag for each item in them, not only a list tag. Otherwise renaming a task never reaches the list that shows its name.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In RTK Query this is <code>providesTags</code> and <code>invalidatesTags</code>. TanStack Query invalidates by query-key prefix, so design keys such as <code>["todos", projectId]</code> so that a prefix means something.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Tags are only as precise as their authors: a mutation that forgets one leaves a stale screen that no happy-path test catches. A normalized cache, like Apollo's, updates an entity everywhere it appears, but additions, removals and counts still need a refetch or a manual update.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">After a write, tell the cache what changed.</div>
+        <div class="tone-mid">Queries provide tags for what they contain; mutations invalidate the tags they change.</div>
+        <div class="tone-staff">Tag precisely: refetch-all is correct but costly, and a missing tag is a silent stale screen.</div>
+      </li>
+    </ul>
+  </div>
+</section>

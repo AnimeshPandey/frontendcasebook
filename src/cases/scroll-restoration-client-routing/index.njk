@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Back Button Lands at the Top Again"
+description: "An orders list fetched its rows again after every navigation, so when people opened an order and pressed Back, the saved scroll position was applied to a short loading skeleton and clamped to the top. Saving the position per history entry and restoring it after the rows render put people back on the row they left."
+slug: scroll-restoration-client-routing
+track: browser-dom
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Client routing
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/scroll-restoration-client-routing-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Back to the top, every time</h2>
+  <div class="tone-junior">
+    <p>
+      A support team used an internal app to work through a list of a few hundred orders. They scrolled down, opened an order, read it, and pressed Back.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Every time, the list came back at the top. People scrolled down again and hunted for their place, dozens of times a day.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      On a plain website the browser puts you back where you were. This app routed on the client and fetched the list again on each visit, and that combination broke what the browser normally does for free.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Restore after the content exists</h2>
+  <div class="tone-junior">
+    <p>
+      A scroll position is a number of pixels from the top. The browser can only scroll as far as the page is tall, so asking for 2,000 px on a page 300 px tall gets you 0.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A client-side router has to save that number for each history entry and set it again on Back. Set it before the list has rendered and it gets clamped, and nothing sets it again when the rows arrive.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Browsers restore scroll for same-document history entries too, because <code>history.scrollRestoration</code> is <code>"auto"</code> by default. They do it when the route changes, not when your data arrives, so apps that load data after navigating set it to <code>"manual"</code> and restore at the right moment themselves.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Save per entry, restore after render</h2>
+  <div class="tone-junior">
+    <p>
+      The team saved the list's scroll position in the history entry whenever someone opened an order.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      On Back, the list showed its skeleton, fetched the orders, rendered the rows, and only then set the position it had saved. People landed on the row they had left.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They also set <code>history.scrollRestoration = "manual"</code> so the browser's early attempt could not fight theirs, and kept new navigations, like opening an order, starting at the top, which is what people expect from a new page.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A saved scroll position applied to a loading skeleton and clamped to 0 (broken) vs. restored after the rows render (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Open an order, then go Back</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Scroll to order 1047, open it, press Back", or scroll the box yourself, open any order and use the Back button above it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Switch versions and compare where the list ends up. The broken version restores the position while the list is still a skeleton.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The clamp is the browser's own: the demo sets <code>scrollTop</code> on a real scroll container and reports the value the browser kept.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="An orders list in a small app: open an order and press Back, with the scroll position restored before (broken) or after (fixed) the rows render"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="scroll-restoration-client-routing">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo opens an order from a long list and goes back, restoring the scroll position before or after the list renders.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Restore on route change
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Restore after render
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Restore after render</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:440px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Start a new page at the top and restore the position for Back and Forward. People expect a fresh page to start at the top and a page they return to to be where they left it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      React Router's <code>ScrollRestoration</code> restores the position as soon as a navigation completes, against the height of that render. Data from a route loader is in that render; data fetched in an effect after mount is not, so the list is still short.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      With the Navigation API, a handler can pass <code>scroll: "manual"</code> to <code>event.intercept()</code> and call <code>event.scroll()</code> once the content is in. If the list may have changed while the person was away, restore to the item they opened rather than a pixel offset, and move focus back to it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Back should land where you left, not at the top.</div>
+        <div class="tone-mid">Save the scroll position per history entry and restore it after the content renders.</div>
+        <div class="tone-staff">Own scroll restoration in a client router: manual mode, restore after data, top for new pages.</div>
+      </li>
+    </ul>
+  </div>
+</section>
