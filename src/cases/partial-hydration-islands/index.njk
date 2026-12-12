@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Islands vs Full Hydration on Marketing Pages"
+description: "A marketing page built as one framework app hydrated all twelve sections on load, about 99 KB of JavaScript in one long task, so the pricing toggle ignored taps for a quarter of a second. Islands hydrated only the pricing toggle at once and the newsletter form when it scrolled into view."
+slug: partial-hydration-islands
+track: advanced-frontend
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Islands
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/partial-hydration-islands-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>A static page that acted like an app</h2>
+  <div class="tone-junior">
+    <p>
+      A startup's marketing page had twelve sections: a hero, logos, features, testimonials, pricing, an FAQ and so on. Only two of them were interactive: a monthly or yearly pricing toggle, and a newsletter form.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The page was built as one framework app and server rendered, so the HTML arrived fast. Then the browser downloaded the code for all twelve sections and hydrated them.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      On mid-range phones, hydration was one long task. Tapping "Switch to yearly" during it did nothing until the task ended, and the page's Interaction to Next Paint was poor.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Hydrate only what's interactive</h2>
+  <div class="tone-junior">
+    <p>
+      Hydration attaches JavaScript to server-rendered HTML, so buttons and forms start working. Full hydration runs the code for every component, even plain text.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The islands architecture treats the page as static HTML with a few interactive islands. Each island hydrates on its own, and the rest of the page ships no JavaScript.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Astro lets each island choose when to load: <code>client:load</code> straight away, <code>client:idle</code> when the browser is idle, or <code>client:visible</code> when it enters the viewport.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Two islands in a static page</h2>
+  <div class="tone-junior">
+    <p>
+      The team rebuilt the page with islands. The ten static sections became plain HTML and CSS.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The pricing toggle hydrates straight away, because people use it soon after the page appears. The newsletter form sits near the bottom and hydrates with <code>client:visible</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      JavaScript on the page dropped from 99 KB to 13 KB, and the longest task during load went from about 250 ms to under 20 ms. INP moved into the good range on phones.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Full hydration of every section in one long task (broken) vs. islands that hydrate only the pricing toggle and, when visible, the newsletter form (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Load the page and tap the toggle</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Load the page". Hydrated sections get a green border. Then press "Switch to yearly" and read how long it took to answer.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      To feel the difference, toggle the version to reload and tap "Switch to yearly" right after pressing "Load the page".
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Hydration is simulated with real main-thread work, 2.5 ms per sample kilobyte, and the readout measures your tap from its event timestamp to the handler.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Full hydration of a marketing page (broken) versus islands hydration (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="partial-hydration-islands">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo hydrates a marketing page fully or as islands and measures how fast the pricing toggle answers.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Hydrate everything
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Islands
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Islands</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:360px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      You don't need a new framework to start. A static page can load a small script only for the widgets that need it, which is the same idea.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Islands can't easily share state through a component tree. Keep them independent, or share state through the URL, a small store, or custom events.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      web.dev's guide to rendering on the web encourages server or static rendering over full rehydration. Islands and React Server Components are two ways to get there.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A mostly static page doesn't need JavaScript for every section.</div>
+        <div class="tone-mid">Hydrate only the interactive parts, and delay the ones below the fold.</div>
+        <div class="tone-staff">Measure the long task during hydration, and ship JavaScript only for interactivity.</div>
+      </li>
+    </ul>
+  </div>
+</section>

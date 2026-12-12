@@ -1,0 +1,177 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "useImperativeHandle Escape Hatches"
+description: "A modal exposed open() and close() through useImperativeHandle, so when users closed it with Escape the parent still thought it was open, and the next toggle click did nothing. Controlling the modal with isOpen and onClose props gave it one source of truth."
+slug: ref-imperative-escape
+track: react
+readMin: 10
+flagship: false
+demoType: code-only
+principle: Refs
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/ref-imperative-escape-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The button that needed two clicks</h2>
+  <div class="tone-junior">
+    <p>
+      An app's profile editor opened in a modal. The parent page had an "Edit profile" button, and the modal component exposed <code>open()</code> and <code>close()</code> through a ref.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Users reported that after closing the modal with Escape, the "Edit profile" button sometimes needed two clicks to open it again.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The parent tracked "is the modal open?" in its own state, and the modal tracked it too. Escape and backdrop clicks updated the modal's copy and never told the parent.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Refs are for what props can't say</h2>
+  <div class="tone-junior">
+    <p>
+      <code>useImperativeHandle</code> lets a component choose what a parent's ref can call, such as <code>focus()</code> or <code>scrollIntoView()</code>.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      React's docs warn against overusing it: use refs only for imperative behaviour you can't express as props, like scrolling, focusing, animating or selecting text. They use this exact modal as the example of what not to do.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      An open or closed modal is state. If two components each keep their own copy of a piece of state, they will disagree eventually, and the user finds out first.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>isOpen in, onClose out</h2>
+  <div class="tone-junior">
+    <p>
+      The modal now takes an <code>isOpen</code> prop and calls an <code>onClose</code> callback. The parent owns the state.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Escape, the backdrop and the close button all call <code>onClose</code>, and the parent sets its state to closed. There's only one copy, so it can't drift.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The ref handle stayed, with one method: <code>focusFirstField()</code>, which really is imperative. Code review now asks for a reason whenever a handle exposes something that looks like state.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A modal opened and closed through an imperative handle that drifts out of sync (broken) vs. a controlled modal with isOpen and onClose props (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Run four steps on both modals</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Run the same four steps on both modals". Each table shows what the parent thinks and what the dialog really is after each step.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Look at the step after Escape in the first table, and at what the next toggle click does.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Both modals are small plain-JavaScript models of the two component APIs above, driven by the same steps.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="An imperative modal handle compared with a controlled modal across four steps"
+           data-required="true"
+           data-demo-type="code-only"
+           data-demo-slug="ref-imperative-escape">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo runs the same steps against an imperative modal handle and a controlled modal.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:160px;">
+        <pre class="case-demo__code"><code>// Broken: the modal keeps its own state and exposes commands
+const Modal = ({ ref, children }) =&gt; {
+  const [open, setOpen] = useState(false);
+  useImperativeHandle(ref, () =&gt; ({ open: () =&gt; setOpen(true), close: () =&gt; setOpen(false) }));
+  // Escape calls setOpen(false); the parent never hears about it
+};
+
+// Fixed: the parent owns the state
+const Modal = ({ isOpen, onClose, children }) =&gt; {
+  // Escape, backdrop and close button all call onClose()
+};
+&lt;Modal isOpen={editing} onClose={() =&gt; setEditing(false)} /&gt;</code></pre>
+        <div data-runner></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      In React 19, function components receive <code>ref</code> as a normal prop, so you no longer need <code>forwardRef</code> to pass one through.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The native <code>&lt;dialog&gt;</code> element fires a <code>close</code> event however it's closed, which makes calling <code>onClose</code> from one place easy.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      When you do expose a handle, keep it small and name its methods as actions, like <code>focus</code> or <code>play</code>. A method named like a setter is usually a prop in disguise.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">If something can be a prop, don't make it a ref method.</div>
+        <div class="tone-mid">Control open and closed state with isOpen and onClose, and keep one copy of it.</div>
+        <div class="tone-staff">Use imperative handles only for real actions like focus, scroll and animation.</div>
+      </li>
+    </ul>
+  </div>
+</section>

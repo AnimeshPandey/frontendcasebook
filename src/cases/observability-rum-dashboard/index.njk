@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "RUM Dashboards Devs Actually Open During Incidents"
+description: "A RUM dashboard showed one average LCP for all pages and devices, so a deploy that tripled mobile checkout load times barely moved it and nobody opened it during the incident. p75 per page template and device, sorted by change since the last deploy, put the broken page in the first row."
+slug: observability-rum-dashboard
+track: advanced-frontend
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Observability
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/observability-rum-dashboard-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The dashboard nobody opened</h2>
+  <div class="tone-junior">
+    <p>
+      An online shop collected real user monitoring (RUM) data: how fast pages loaded for actual visitors. The dashboard showed one big number, the average Largest Contentful Paint, in green.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      One afternoon, support reported that checkout was slow on phones. The dashboard still said 1.9 seconds, so the team went to the server logs instead.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A deploy at 14:00 had added a large script to mobile checkout. Checkout on phones is a small share of page views, so the average barely moved, and it took two hours to find the cause.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Averages hide the people having a bad time</h2>
+  <div class="tone-junior">
+    <p>
+      Largest Contentful Paint (LCP) is the time until the biggest piece of content appears. Google calls 2.5 seconds or less good, and over 4 seconds poor.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      web.dev recommends measuring at the 75th percentile, segmented by mobile and desktop. The 75th percentile, or p75, is the value three quarters of visits beat, so it reflects slow visits that an average dilutes.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      During an incident, people need to know what changed, where, and for whom. Segment by page template and device, compare with before the last deploy, and sort by the change.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>p75 by page and device, sorted by change</h2>
+  <div class="tone-junior">
+    <p>
+      The new dashboard shows p75 LCP for each page template, such as home, product, search and checkout, split by mobile and desktop.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Deploys are marked on the timeline, and the table compares the period since the last deploy with the period before it, sorted by how much each row got worse.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Each row links to sample sessions with the web-vitals library's attribution data, which names the element and the slow phase. The next incident was found in minutes.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">One average LCP for the whole site that barely moves during an incident (broken) vs. p75 per page template and device, compared across the deploy (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Find the slow page</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Open the RUM dashboard". It's 15:30, support says checkout is slow on phones, and a deploy went out at 14:00.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The broken dashboard shows the site-wide average. The fixed one shows p75 for each page and device, before and after the deploy.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Both views are computed in your browser from the same 4,000 seeded page views, in which mobile checkout gets about three seconds slower after 14:00.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A site-wide average LCP dashboard (broken) versus p75 LCP by page and device across a deploy (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="observability-rum-dashboard">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo computes a site-wide average and a segmented p75 dashboard from the same page views.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            One average
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            p75 by page and device
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: p75 by page and device</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:380px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      The same thresholds idea applies to Interaction to Next Paint: 200 ms or less is good, and over 500 ms is poor, also measured at p75.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Small segments get noisy. Show the number of page views next to each p75, and hide or grey out rows with too few to trust.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Alert on the change in p75 per segment after a deploy, rather than on a site-wide threshold, so a regression in a small but important flow pages someone.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">An average can stay green while one important page is slow.</div>
+        <div class="tone-mid">Show p75 per page template and device, and compare across deploys.</div>
+        <div class="tone-staff">Build the dashboard for the incident: what changed, where, for whom.</div>
+      </li>
+    </ul>
+  </div>
+</section>

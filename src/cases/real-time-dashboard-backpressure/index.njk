@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "WebSocket Dashboards and Backpressure"
+description: "A trading dashboard re-rendered its table for every WebSocket message, and at 250 messages a second it fell further behind the market every second. Merging messages into the latest value per symbol and drawing once per frame kept prices current."
+slug: real-time-dashboard-backpressure
+track: advanced-frontend
+readMin: 10
+flagship: false
+demoType: animation
+principle: Realtime UX
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/real-time-dashboard-backpressure-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Live prices that weren't live</h2>
+  <div class="tone-junior">
+    <p>
+      A trading dashboard showed live prices in a table, fed by a WebSocket. In testing, with a few updates a second, it looked instant.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      On a busy market day, the feed sent hundreds of messages a second. The table kept updating, but the prices on screen were seconds old, and the tab's memory kept growing.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The handler re-rendered the table for every message. Messages arrived faster than renders finished, so they queued up, and the backlog grew for as long as the market stayed busy.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>When messages outrun the screen</h2>
+  <div class="tone-junior">
+    <p>
+      A screen updates about 60 times a second. Drawing more often than that is wasted work, because nobody sees the frames in between.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Backpressure is a way for a slow consumer to tell a fast producer to slow down. The classic WebSocket API has none: Chrome's article on WebSocketStream says messages that arrive faster than you process them fill memory, max out the CPU, or both.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      For live values, only the newest one matters. Merging, often called conflation, keeps the latest value per key and drops the ones it replaced.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Merge per frame, draw once</h2>
+  <div class="tone-junior">
+    <p>
+      The handler now just stores each message in a map, keyed by symbol. That's cheap, even for hundreds of messages a second.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Once per frame, in <code>requestAnimationFrame</code>, the dashboard draws the latest price for each symbol that changed, and clears the map.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The server also learned to send at most a few updates per symbol per second to browsers, and the dashboard shows how old the newest price is, so a slow network is visible.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">One render per WebSocket message and a growing backlog (broken) vs. latest value per symbol drawn once per frame (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Open the live feed</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Open the live prices feed". It runs for eight seconds at 250 messages a second.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Watch the line under the table: how many messages are waiting, and how old the prices on screen are.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Messages are generated on schedule by elapsed time, as a socket would deliver them, and each render does 5 ms of real main-thread work. The broken version handles one message per task.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A dashboard rendering every message (broken) versus merging messages per frame (fixed)"
+           data-required="true"
+           data-demo-type="animation"
+           data-demo-slug="real-time-dashboard-backpressure">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo feeds 250 price updates a second into a table with and without per-frame merging.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Render every message
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Merge per frame
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Merge per frame</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:360px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Keep the message handler tiny: parse, store, return. Anything slow, like layout or formatting, belongs in the per-frame draw.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      WebSocketStream, where supported, gives a streams-based socket that applies backpressure automatically, because the next message isn't read until you ask for it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      For very high rates, parse messages in a Web Worker and post only the merged snapshot to the main thread each frame, so parsing never competes with input.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Drawing faster than the screen refreshes is wasted work.</div>
+        <div class="tone-mid">Store messages cheaply and draw the latest values once per frame.</div>
+        <div class="tone-staff">Design for the burst rate: merge, apply backpressure, and show data age.</div>
+      </li>
+    </ul>
+  </div>
+</section>
