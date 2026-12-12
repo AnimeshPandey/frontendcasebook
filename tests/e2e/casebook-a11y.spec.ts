@@ -17,6 +17,8 @@ const PAGES = [
   '/interview/',
   '/whats-new/',
   '/links/',
+  '/glossary/',
+  '/glossary/#images',
   '/book/',
   '/book/01-debounce-throttle/',
   '/book/quiz/',

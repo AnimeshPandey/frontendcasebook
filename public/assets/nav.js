@@ -277,10 +277,17 @@
   function initHashOnLoad() {
     var hash = window.location.hash;
     if (!hash || hash.length < 2) return;
-    if (!document.getElementById(hash.slice(1))) return;
-    requestAnimationFrame(function () {
-      smoothScrollToHash(hash, { replace: true, updateHash: true });
+    var id = decodeURIComponent(hash.slice(1));
+    var el = document.getElementById(id) || document.querySelector('[data-chapter="' + CSS.escape(id) + '"]');
+    if (!el) return;
+    var moved = false;
+    ['wheel', 'touchstart', 'keydown'].forEach(function (t) {
+      addEventListener(t, function () { moved = true; }, { once: true, passive: true });
     });
+    function go() { if (!moved) el.scrollIntoView({ block: 'start', behavior: 'instant' }); }
+    requestAnimationFrame(go);
+    // Font swap re-wraps text above the target, so anchor again once fonts settle.
+    addEventListener('load', function () { (document.fonts ? document.fonts.ready : Promise.resolve()).then(go); });
   }
 
   function initResumeModal() {
