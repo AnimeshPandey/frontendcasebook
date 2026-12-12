@@ -8,6 +8,18 @@ test('chapter check: an answer reveals the right option and the reasoning', asyn
   await expect(q.locator('.book-q__why')).toBeVisible();
 });
 
+test('quiz feedback is one live region that exists before the answer', async ({ page }) => {
+  await page.goto('/book/quiz/');
+  await expect(page.locator('[data-quiz-root]')).not.toHaveAttribute('aria-live', /.*/);
+  const why = page.locator('[data-quiz-root] .book-q__why');
+  await expect(why).toHaveAttribute('role', 'status');
+  await expect(why).toBeAttached();
+  expect(await why.evaluate((e) => e.hidden || getComputedStyle(e).display === 'none')).toBe(false);
+  await expect(page.locator('[data-quiz-root] [aria-live], [data-quiz-root] [role="status"]')).toHaveCount(1);
+  await page.locator('[data-quiz-root] .book-q__opt').first().click();
+  await expect(why).toHaveText(/^(Right|Not quite)\. /);
+});
+
 test('daily question: answering starts a streak that survives a reload', async ({ page }) => {
   await page.goto('/book/quiz/');
   await page.locator('[data-quiz-root] .book-q__opt').first().click();

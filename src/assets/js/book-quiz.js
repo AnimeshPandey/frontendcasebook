@@ -49,7 +49,7 @@
     var ch = data.chapters[q.chapter] || [];
     host.innerHTML = '<fieldset class="book-q"><legend class="book-q__prompt">' + esc(q.prompt) + '</legend>' +
       q.options.map(function (o, i) { return '<button type="button" class="book-q__opt" data-i="' + i + '">' + esc(o) + '</button>'; }).join('') +
-      '<p class="book-q__why" role="status" hidden></p></fieldset>';
+      '<p class="book-q__why" role="status"></p></fieldset>';
     var fs = host.firstChild;
     function mark(i) {
       fs.querySelectorAll('.book-q__opt').forEach(function (b, k) {
@@ -60,7 +60,6 @@
       var why = fs.querySelector('.book-q__why');
       why.innerHTML = (i === q.answer ? 'Right. ' : 'Not quite. ') + esc(q.why) +
         (ch[0] ? ' <a href="/book/' + ch[0] + '/">Chapter ' + q.chapter + ': ' + esc(ch[1]) + '</a>' : '');
-      why.hidden = false;
     }
     if (picked != null) return mark(picked);
     fs.addEventListener('click', function (e) {
