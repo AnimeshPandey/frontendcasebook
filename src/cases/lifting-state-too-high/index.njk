@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "When Lifting State Creates Cascades"
+description: "A comment box kept its draft in the page component, so every keystroke re-rendered 500 comments and the sidebar. Moving the draft into the composer meant typing re-rendered only the composer."
+slug: lifting-state-too-high
+track: react
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Data flow
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/lifting-state-too-high-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Typing lagged on a page full of comments</h2>
+  <div class="tone-junior">
+    <p>
+      A release notes page had a comment box at the top and about 500 comments below it. On older laptops, letters appeared a beat after they were typed.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The React profiler showed the whole page re-rendering on every keystroke: the comment list, each comment, and a sidebar that added up the likes.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The draft text lived in the page component because an early version showed a live preview in the sidebar. The preview was removed months ago, and the state stayed where it was.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>State re-renders everything below it</h2>
+  <div class="tone-junior">
+    <p>
+      When a component's state changes, React re-renders that component and, by default, every component inside it. State kept high in the tree means big re-renders for small changes.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Lifting state up is right when two components need the same value. If only one component reads a value, keep the state in that component. This is called colocation.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Wrapping the list in <code>React.memo</code> would also stop the extra renders, but it needs stable props and breaks quietly when someone passes a new object. Moving the state down removes the cause and needs no memoization.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Move the draft into the composer</h2>
+  <div class="tone-junior">
+    <p>
+      The team moved the draft's <code>useState</code> into the <code>Composer</code> component. The page now hears about a comment only when someone presses Post.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The page passes an <code>onPost</code> callback down. Composer calls it with the text, the page adds the comment to its list, and the list re-renders once per post.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They searched for other state with a single reader and found row hover state stored in a table's parent. Moving it into the row cut the renders on each mouse move from every row to two.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A comment draft stored in the page, re-rendering 500 comments per keystroke (broken) vs. the draft stored in the composer (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Type a few letters and watch the counters</h2>
+  <div class="tone-junior">
+    <p>
+      Type in the comment box. The readout shows how long rendering took for your last keystroke and how many times each part has rendered.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the fixed version only Composer's counter climbs while you type. List and Sidebar render again only when you press Post.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The list really is rebuilt: 500 rows with <code>Intl</code> date and number formatting, timed with <code>performance.now()</code> on this device. The components are plain functions that follow React's rule of re-rendering everything under the state that changed.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A comment draft stored in the page that re-renders 500 comments per keystroke (broken) versus a draft stored in the composer (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="lifting-state-too-high">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo times how much rendering each keystroke causes when the draft lives in the page or in the comment box.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Draft in the page
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Draft in the composer
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Draft in the composer</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:420px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Turn on "Highlight updates when components render" in React DevTools. Anything that flashes while you type and doesn't use the text is a sign the state sits too high.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Another fix is to pass the slow part as <code>children</code>. A component that owns the state and renders <code>children</code> doesn't re-render them when its state changes, because its parent created them.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The React Compiler memoizes components automatically, which hides many of these cascades. Colocated state still makes the data flow easier to follow, so keep it as the default with the compiler on.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Keep state in the component that uses it. Lift it only when another component needs it too.</div>
+        <div class="tone-mid">State re-renders everything under it, so put it as low as it can go.</div>
+        <div class="tone-staff">Before reaching for memo, move the state down or pass the slow part as children.</div>
+      </li>
+    </ul>
+  </div>
+</section>

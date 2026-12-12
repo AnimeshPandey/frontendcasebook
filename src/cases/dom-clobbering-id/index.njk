@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "DOM Clobbering via id/name"
+description: "A review form allowed id and name attributes, and two links with the same id replaced the global that the chat loader read its CDN address from. Prefixing those attributes in user content and reading config from a module closed the hole."
+slug: dom-clobbering-id
+track: security
+readMin: 10
+flagship: false
+demoType: toggle
+principle: DOM
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/dom-clobbering-id-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>A review that rewired the chat widget</h2>
+  <div class="tone-junior">
+    <p>
+      A shop let customers write reviews with a little HTML: bold, italics and links. The sanitizer removed scripts and event handlers, so the team thought reviews were safe to show on the product page.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A security researcher then posted a review with two links that looked empty. On that product page, the support chat started loading its script from the researcher's server.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      No script tag got through. The review used <code>id</code> and <code>name</code> attributes to replace a global that the chat loader read with <code>window.appConfig || defaults</code>, and the loader built its script URL from it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Elements with an id become globals</h2>
+  <div class="tone-junior">
+    <p>
+      Browsers create a property on <code>window</code> for every element with an <code>id</code>. Put <code>&lt;a id="appConfig"&gt;</code> on a page and <code>window.appConfig</code> returns that link, unless a real variable already has the name.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Two elements with the same id give you an <code>HTMLCollection</code>, and a collection lets you look up a member by its <code>name</code>. So <code>appConfig.cdn</code> returns the link named <code>cdn</code>, and turning a link into a string gives its <code>href</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      This is called DOM clobbering. It needs no script, so a sanitizer that only strips scripts and event handlers lets it through. Any code that reads a global that might not exist, such as <code>window.config || {}</code>, can be fed values from the page's markup.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Prefix the names, stop reading globals</h2>
+  <div class="tone-junior">
+    <p>
+      The team changed the sanitizer so an <code>id</code> or <code>name</code> in user content can't keep its value. It now adds the prefix <code>user-content-</code>, the same prefix DOMPurify uses with its <code>SANITIZE_NAMED_PROPS</code> option.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      They also changed the chat loader. Its configuration now comes from a module import, so nothing on <code>window</code> can override it, and the script URL is checked against an allowed origin before it loads.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A search of the codebase found eleven more reads of the form <code>window.x || default</code>. Each one moved to a module or to a frozen object read once at start-up, and ESLint's <code>no-restricted-properties</code> rule now flags new property reads on <code>window</code>.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A sanitizer that keeps id and name so a review clobbers a global (broken) vs. one that prefixes them, with config read from a module (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Post the review, then open chat</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Post review" to add the prefilled review, then press "Open chat". The readout shows the address the chat loader would fetch its script from.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Switch to the fixed version and repeat. The sanitizer prefixes the ids, so <code>window.cbDemoConfig</code> stays undefined, and the loader reads its config from a module anyway.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The clobbering is real: the review's links are added to this page, and the broken loader reads <code>window.cbDemoConfig</code> as written. The demo uses that name so it can't touch the Casebook's own globals, and it prints the URL instead of loading it. Edit the review to try your own payloads.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A review whose id and name attributes clobber a global the chat loader reads (broken) versus a sanitizer that prefixes them (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="dom-clobbering-id">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo posts a review whose links create a global variable, then shows which script address a chat loader would use.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Keep id and name
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Prefix id and name
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Prefix id and name</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:420px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Most sanitizers have a setting for this. DOMPurify removes ids that collide with built-in properties such as <code>document.cookie</code> by default, and its <code>SANITIZE_NAMED_PROPS</code> option prefixes every id and name in user content.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Forms are a second target. An input named <code>action</code> inside a form replaces <code>form.action</code>, so code that reads form properties can get an element back. Read attributes with <code>getAttribute</code> when the markup isn't yours.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Clobbering becomes script execution when the clobbered value reaches a sink: a script URL, <code>innerHTML</code> or a redirect. A Content Security Policy with a strict <code>script-src</code> would have blocked the attacker's script here, so treat the sanitizer as the first layer and CSP as the second.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">An element with an id becomes a global. Never read config from a global that might not exist.</div>
+        <div class="tone-mid">Prefix or strip id and name in user HTML, and read settings from modules.</div>
+        <div class="tone-staff">Find every optional global read and the sink it feeds, then remove the read.</div>
+      </li>
+    </ul>
+  </div>
+</section>

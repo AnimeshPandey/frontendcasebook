@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Module Federation Boundaries"
+description: "A micro-frontend cart loaded its own copies of React and of the session package. It crashed with an invalid hook call, and once React was shared it showed signed-in users as signed out. Sharing both as singletons kept one copy of each."
+slug: module-federation-boundary
+track: state-architecture
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Micro-frontends
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/module-federation-boundary-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The cart that thought everyone was signed out</h2>
+  <div class="tone-junior">
+    <p>
+      A shop split its site into separately deployed parts with Module Federation. The host shell loads a cart header built by another team, at runtime, from that team's server.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The cart's first release crashed with "Invalid hook call". After a config change it stopped crashing, and it started showing "Hi, sign in" to people who were signed in.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Both bugs had one cause. The cart bundled its own copies of packages that only work when there is exactly one of them: React, and the package that holds the session context.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Some packages must exist once</h2>
+  <div class="tone-junior">
+    <p>
+      React tracks which component is rendering inside the React package itself. If a component calls hooks from a second copy of React, that copy doesn't know anything is rendering, so it throws "Invalid hook call".
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Context is matched by object identity. The host provides <code>SessionContext</code> from its copy of <code>@shop/session</code>, and a component reading <code>SessionContext</code> from another copy is asking for a different object, so it gets the default value.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Module Federation's <code>shared</code> config decides this. With <code>singleton: true</code> the host and remotes load one copy, and if their versions differ the higher one is used. Without it, each side loads its own copy when versions differ.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>A short list of singletons</h2>
+  <div class="tone-junior">
+    <p>
+      The teams agreed on a list of packages that must be shared as singletons: React, React DOM, the router and <code>@shop/session</code>. Every app's config imports that list from one package.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Each singleton also has a <code>requiredVersion</code>, so when the loaded copy is older than a remote needs, the console shows a warning during testing.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They also narrowed the boundary. The cart now receives the user's name and the item count as props from the host, so a change inside the session package can't change what the cart shows.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A remote that bundles its own React and session package and crashes or loses the session (broken) vs. both shared as singletons (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Load the cart with different shared settings</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Load the cart remote". In the broken version nothing is shared, and the cart crashes.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Tick only the <code>react</code> box and load again: the cart renders and says "Hi, sign in". Tick both boxes and it shows Dana's name and three items.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The runtime is a small model, and the two failures follow the real mechanisms: hooks read a dispatcher that only the rendering copy of React has set, and context lookup uses the context object as its key.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A remote that bundles its own React and session package and crashes or shows signed out (broken) versus both shared as singletons (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="module-federation-boundary">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo loads a federated cart header with different shared settings and shows when it crashes or loses the session.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Each app bundles its own
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Shared singletons
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Shared singletons</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:380px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      To check for duplicates, log <code>React.version</code> from inside the host and the remote, or look in the network panel for two React chunks.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Keep the shared list short. Every shared package is a runtime contract between teams that deploy separately, and each one has to stay compatible across their release schedules.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Pass plain data across the boundary: props, events and URLs. Context and stores shared between separately deployed apps tie their releases together, which is what micro-frontends were meant to avoid.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Two copies of React break hooks. Share React as a singleton.</div>
+        <div class="tone-mid">Context is matched by object, so share the package that creates it or pass the data as props.</div>
+        <div class="tone-staff">Keep a short, versioned singleton list, and pass plain data between teams.</div>
+      </li>
+    </ul>
+  </div>
+</section>

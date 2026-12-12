@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Normalized State for Lists"
+description: "A feed stored a copy of each author inside every post and comment, so renaming a user updated some copies and missed others. Normalizing the store by id kept one copy of each user, and every view read that copy."
+slug: redux-normalized-entities
+track: state-architecture
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Normalization
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/redux-normalized-entities-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>One person, two names in one thread</h2>
+  <div class="tone-junior">
+    <p>
+      A team chat app showed posts with comments underneath. When Ana changed her display name from Ana Silva to Ana Okafor, her posts showed the new name straight away.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Her comments still said Ana Silva until the page was reloaded. Support got screenshots of the same person with two names in one thread.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The store kept a full copy of the author inside every post and every comment, exactly as the API returned them. The rename reducer updated the posts and forgot the comments.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Store each thing once, refer to it by id</h2>
+  <div class="tone-junior">
+    <p>
+      Nested state copies the same user into many places. Every copy has to be found and updated, and missing one leaves old data on screen.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Normalized state works like database tables. Users live in <code>users.byId</code>, and posts and comments hold an <code>authorId</code>. A rename changes one object.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Normalizing also helps rendering. Updating one post replaces one entry in <code>posts.byId</code>, so components that select other posts get the same object back and can skip a render. Redux Toolkit's <code>createEntityAdapter</code> builds the <code>ids</code> and <code>entities</code> shape and its reducers for you.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Normalize where data comes in</h2>
+  <div class="tone-junior">
+    <p>
+      The team changed the fetch code to split each API response into users, posts and comments before it reached the store.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Components now take an id and select what they need, as in <code>selectUserById(state, comment.authorId)</code>. The rename reducer went from a nested loop to one line.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The API stayed the same. Normalizing happens in one function per endpoint, with tests that feed in a nested response and check the tables that come out.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A nested store where a rename misses the copies inside comments (broken) vs. a normalized store with one copy of each user (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Rename Ana and read the thread</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Save name" and read the thread. In the broken version, Ana's post changes and her comments don't, and the old name shows in red.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the fixed version every post and comment shows the new name, because they all read the same user object.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Both stores are real objects updated immutably, and the readout counts how many copies of Ana each one holds. Type another name to try again.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A nested store where renaming a user misses copies inside comments (broken) versus a normalized store with one copy per user (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="redux-normalized-entities">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo renames a user in a nested store and in a normalized store and shows which comments keep the old name.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Nested copies
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Normalized by id
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Normalized by id</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:420px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Not everything needs normalizing. A list you only display and never update in place can stay the way the API sent it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      TanStack Query caches whole responses by query key, so the same user can appear in several cached responses. After a rename, invalidate the queries that include that user, or normalize that data yourself.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Join the tables in selectors close to the component, and memoize those selectors so each join runs once per change.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Keep one copy of each record. Copies drift apart.</div>
+        <div class="tone-mid">Store entities by id, refer to them by id, and join them in selectors.</div>
+        <div class="tone-staff">Normalize where data enters the store, and keep the API's shape out of components.</div>
+      </li>
+    </ul>
+  </div>
+</section>

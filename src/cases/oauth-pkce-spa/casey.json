@@ -1,0 +1,142 @@
+{
+  "slug": "oauth-pkce-spa",
+  "hints": [
+    {
+      "chapter": "hook",
+      "junior": "The code is in the URL.",
+      "mid": "A script could read it.",
+      "staff": "No client secret."
+    },
+    {
+      "chapter": "concept",
+      "junior": "A verifier stays in the tab.",
+      "mid": "The hash goes first.",
+      "staff": "A hash can't be reversed."
+    },
+    {
+      "chapter": "story-1",
+      "junior": "One extra field.",
+      "mid": "Clear the URL early.",
+      "staff": "invalid_grant."
+    },
+    {
+      "chapter": "demo",
+      "junior": "Sign in first.",
+      "mid": "Let the attacker try.",
+      "staff": "Real SHA-256."
+    },
+    {
+      "chapter": "fe-depth",
+      "junior": "Use S256.",
+      "mid": "Rotate refresh tokens.",
+      "staff": "Or keep tokens server-side."
+    }
+  ],
+  "anecdotes": [],
+  "voice": {
+    "enabled": true,
+    "sections": [
+      {
+        "chapter": "hook",
+        "junior": "A dashboard signed people in with OAuth, and the sign-in code came back in the address bar.",
+        "mid": "A penetration test found that a third party script on that page could read the code.",
+        "staff": "A browser app has no client secret, so whoever posted the code first would get the token."
+      },
+      {
+        "chapter": "concept",
+        "junior": "PKCE adds a secret string that stays in the tab and never goes in a URL.",
+        "mid": "The app sends its hash at sign in, then the string itself when it asks for a token.",
+        "staff": "Someone who copies the code doesn't have the string, and can't get it back from the hash."
+      },
+      {
+        "chapter": "demo",
+        "junior": "Sign in, then let the attacker redeem the code first.",
+        "mid": "In the fixed version, the attacker is refused and the app still gets its token.",
+        "staff": "The hashes are computed in your browser with the Web Crypto API."
+      },
+      {
+        "chapter": "takeaway",
+        "junior": "A browser app has no client secret. PKCE gives each sign-in a secret of its own.",
+        "mid": "Send the hash at sign-in and the verifier at token time, so a leaked code is useless.",
+        "staff": "Require PKCE with S256 for every public client, then decide where tokens live."
+      }
+    ]
+  },
+  "actions": [
+    {
+      "chapter": "demo",
+      "junior": [
+        {
+          "label": "Sign in",
+          "target": "[data-signin]"
+        }
+      ],
+      "mid": [
+        {
+          "label": "Sign in",
+          "target": "[data-signin]"
+        }
+      ],
+      "staff": [
+        {
+          "label": "Run the flow",
+          "target": "[data-signin]"
+        }
+      ]
+    },
+    {
+      "chapter": "hook",
+      "junior": [
+        {
+          "label": "Jump to demo",
+          "target": "[data-chapter=demo]"
+        }
+      ],
+      "mid": [
+        {
+          "label": "Skip to demo",
+          "target": "[data-chapter=demo]"
+        }
+      ],
+      "staff": [
+        {
+          "label": "Demo chapter",
+          "target": "[data-chapter=demo]"
+        }
+      ]
+    },
+    {
+      "chapter": "takeaway",
+      "junior": [
+        {
+          "label": "Back to all cases",
+          "href": "/"
+        },
+        {
+          "label": "Reading library",
+          "href": "/library/"
+        }
+      ],
+      "mid": [
+        {
+          "label": "Hub",
+          "href": "/"
+        },
+        {
+          "label": "Library",
+          "href": "/library/"
+        }
+      ],
+      "staff": [
+        {
+          "label": "Case hub",
+          "href": "/"
+        },
+        {
+          "label": "War stories",
+          "href": "/library/"
+        }
+      ]
+    }
+  ]
+}

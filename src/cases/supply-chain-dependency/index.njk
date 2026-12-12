@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Dependency Trust and lockfiles"
+description: "CI ran npm install with no committed lockfile, so a caret range picked up a compromised release published that morning, and its postinstall script read the CI secrets. A committed lockfile, npm ci and --ignore-scripts kept installs to reviewed versions."
+slug: supply-chain-dependency
+track: security
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Supply chain
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/supply-chain-dependency-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The dependency that updated itself</h2>
+  <div class="tone-junior">
+    <p>
+      A front-end repo listed <code>"tiny-format": "^2.3.0"</code> in package.json. The lockfile was in <code>.gitignore</code> because it kept causing merge conflicts, and CI ran <code>npm install</code> on every build.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      One morning a build installed tiny-format 2.4.0, published an hour earlier with a stolen maintainer token. Its <code>postinstall</code> script read the environment, and CI had a deploy token in it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Nobody had changed a line of code. The caret range allowed any 2.x release, so the newest one on the registry was the one that got installed, scripts included.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Ranges resolve to whatever is newest</h2>
+  <div class="tone-junior">
+    <p>
+      A caret range like <code>^2.3.0</code> means "2.3.0 or any later 2.x version". Without a lockfile, every install asks the registry again and takes the newest match.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A lockfile records the exact version of every package and an <code>integrity</code> hash of its tarball. <code>npm ci</code> installs exactly what the lockfile says and fails if package.json and the lockfile disagree.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Install scripts are the other half. npm runs <code>preinstall</code>, <code>install</code> and <code>postinstall</code> scripts from dependencies by default, so installing a package runs its code before you import it. The Shai-Hulud worm in September 2025 compromised more than 500 packages and searched the machines that installed them for credentials.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Commit the lockfile, install it exactly</h2>
+  <div class="tone-junior">
+    <p>
+      The team committed <code>package-lock.json</code> and switched CI to <code>npm ci</code>. When the lockfile conflicts in a merge, they regenerate it with <code>npm install</code> and review the diff.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      CI also runs with <code>--ignore-scripts</code>. Two packages that need a build step are rebuilt with <code>npm rebuild</code> by name, so every script that runs is one somebody chose.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Dependency updates now come from a bot that waits a few days after each release before opening a pull request. Compromised releases are often found and removed within that time, and the lockfile diff shows exactly what changed.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">CI resolving a caret range with no lockfile and running a compromised postinstall (broken) vs. a committed lockfile installed with npm ci and scripts off (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Publish a bad version, then run CI</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Run the CI install" once to see a normal install. Then press "Attacker publishes 2.4.0" and run CI again.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the fixed version, CI keeps installing 2.3.1 from the lockfile, and the install log shows the scripts skipped.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The range matching is a real caret check against the versions listed. The registry, the install log and the secrets are simulated, and nothing is downloaded.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="CI installing a caret range with no lockfile and running a compromised postinstall (broken) versus npm ci with a committed lockfile and scripts off (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="supply-chain-dependency">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo runs a CI install before and after a compromised release, with and without a committed lockfile.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            npm install, no lockfile
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Lockfile + npm ci
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Lockfile + npm ci</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:400px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Run <code>npm audit signatures</code> to check that installed packages carry valid registry signatures, and provenance attestations where the publisher provides them.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      pnpm 10 doesn't run dependency install scripts unless you list the package in <code>onlyBuiltDependencies</code>, so the safe setting is the default there.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Keep CI tokens narrow. The install step doesn't need deploy credentials, so give it none, and pass secrets only to the step that deploys.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Commit the lockfile. Without it, every install can pick up a new version.</div>
+        <div class="tone-mid">Use npm ci in CI, and turn off install scripts unless a package needs one.</div>
+        <div class="tone-staff">Review dependency updates like code, and keep secrets out of the install step.</div>
+      </li>
+    </ul>
+  </div>
+</section>
