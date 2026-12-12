@@ -35,6 +35,7 @@ Do **not** hand-edit PNG pixels. Always: AI export → `CASEY_SRC` → `scripts/
 | Group | Poses | Primary consumers |
 |-------|-------|-------------------|
 | **Core** | `idle` `blink` `perk` `point` `think` `celebrate` `sleep` `wave` | Coach FSM (`casey-coach.js`, `casey-interactions.json`) |
+| **Talk** | `talk` | Talking Casey (`casey-voice.js`): idle with the mouth open, alternated with `idle` while the voice plays. Make it from the installed `idle.png`, install with `fix-casey-transparency.py --install`, never through `install-casey-pngs.sh`; `assert-casey-sealed` fails if its outline differs from idle |
 | **Guide** | `welcome` `present` `proud` `support` `read` | Hub / library / takeaway / demo (`casey-companion.js`, hub) |
 | **Companion** | `curious` `nod` `focus` | Demo idle / hub filter / CTA |
 
@@ -167,6 +168,7 @@ subtle reading glasses #8B7355 (eyes still visible), neat sweater #D4C5B0, calm 
 | `curious` | slight lean / interest (demo idle) |
 | `nod` | small affirming nod energy (hub filter) |
 | `focus` | focused CTA attention |
+| `talk` | exactly the idle pose and framing, eyes open, mouth open in a rounded "ah"; nothing else changes |
 
 ---
 

@@ -275,6 +275,66 @@ def seal_interior(im: Image.Image, r: int = 3) -> Image.Image:
     return out
 
 
+def restore_keyed_outline(im: Image.Image) -> Image.Image:
+    # Some cutout tools key the dark outline with the dark background; its colour survives under alpha 0.
+    import numpy as np
+    from scipy import ndimage as ndi
+
+    a = np.array(im.convert("RGBA"))
+    solid = a[..., 3] > 0
+    shape = ndi.binary_fill_holes(ndi.binary_closing(solid, iterations=3))
+    added, n = ndi.label(shape & ~solid)
+    thick = ndi.maximum(ndi.distance_transform_edt(added > 0), added, index=np.arange(1, n + 1))
+    gaps = np.isin(added, 1 + np.flatnonzero(thick <= 10))
+    body = solid | gaps
+    lum = a[..., :3].astype(int) @ np.array([299, 587, 114]) // 1000
+    dark = body & (lum < 90)
+    ring = body & (lum > 170) & (ndi.distance_transform_edt(body) <= 4) & ndi.binary_dilation(dark, iterations=4)
+    body &= ~ring
+    # Where outline and background were both dark the outline is lost; redraw a stroke on bare fur.
+    bare = body & (lum > 170) & ~ndi.binary_erosion(body)
+    stroke = ~body & (ndi.distance_transform_edt(~bare) <= 5)
+    a[..., :3][stroke] = np.median(a[..., :3][dark & ~ndi.binary_erosion(body, iterations=6)], axis=0)
+    a[..., 3] = np.where(body | stroke, 255, 0)
+    return Image.fromarray(a)
+
+
+def clean_talk(talk: Image.Image, idle: Image.Image) -> Image.Image:
+    # Talk frames are idle with a new mouth; repaint the erased smile's ghost with nearby fur.
+    import numpy as np
+    from scipy import ndimage as ndi
+
+    t = np.array(talk.convert("RGBA")).astype(int)
+    i = np.array(idle.convert("RGBA")).astype(int)
+    changed = np.abs(t - i).max(axis=2) > 8
+    rgb = t[..., :3]
+    mouthy = changed & ((rgb[..., 0] - rgb[..., 1] > 25) | (rgb @ np.array([299, 587, 114]) // 1000 < 110))
+    lab, n = ndi.label(mouthy)
+    mouth = ndi.binary_fill_holes(lab == 1 + np.argmax(ndi.sum(mouthy, lab, range(1, n + 1))))
+    near = ndi.binary_dilation(changed, iterations=8) & ~ndi.binary_dilation(changed, iterations=3)
+    fur = np.median(i[..., :3][near & (i[..., :3].min(axis=2) > 230)], axis=0)
+    halo = ndi.binary_dilation(changed, iterations=2) & (rgb.min(axis=2) > 235)
+    t[..., :3][(changed | halo) & ~ndi.binary_dilation(mouth)] = fur
+    return Image.fromarray(t.astype("uint8"))
+
+
+def install_new(files: list[str]) -> None:
+    for f in files:
+        tier, pose = Path(f).stem.split("-")[1:3]
+        if pose == "talk":
+            out = CASEY / tier / "talk.png"
+            clean_talk(Image.open(f), Image.open(CASEY / tier / "idle.png")).save(out, "PNG", optimize=True)
+            print(f"  installed {out.relative_to(ROOT)}")
+            continue
+        im = restore_keyed_outline(Image.open(f))
+        im.thumbnail((512, 512), Image.Resampling.LANCZOS)
+        im = seal_interior(normalize_canvas(remove_studio_floor(im)))
+        rgb = polish(im.convert("RGB"))
+        out = CASEY / tier / f"{pose}.png"
+        Image.merge("RGBA", (*rgb.split(), im.getchannel("A"))).save(out, "PNG", optimize=True)
+        print(f"  installed {out.relative_to(ROOT)}")
+
+
 def process_file(path: Path, tol: int, trim: bool, sharpen: bool, normalize: bool) -> dict:
     before = Image.open(path)
     im = flood_background_to_alpha(before, tol=tol)
@@ -322,7 +382,9 @@ def seal_existing() -> None:
 
 
 def main() -> None:
-    if "--seal" in sys.argv:
+    if "--install" in sys.argv:
+        install_new(sys.argv[sys.argv.index("--install") + 1 :])
+    elif "--seal" in sys.argv:
         seal_existing()
     else:
         process_all()

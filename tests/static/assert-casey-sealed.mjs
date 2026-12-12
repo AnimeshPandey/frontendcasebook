@@ -152,6 +152,13 @@ for (const rel of files) {
   if (holes > 0) leaks.push(`${rel}: ${holes} see-through px inside the outline`);
   if (fringe > 0) leaks.push(`${rel}: ${fringe} white matte px outside the outline`);
 }
+for (const t of ['junior', 'mid', 'staff']) {
+  const idle = decodeRgba(path.join(CASEY_SRC, t, 'idle.png'));
+  const talk = decodeRgba(path.join(CASEY_SRC, t, 'talk.png'));
+  // Talking Casey alternates these two; any outline change flickers.
+  if (!talk) leaks.push(`${t}/talk.png: missing`);
+  else if (idle.rgba.some((v, i) => i % 4 === 3 && v !== talk.rgba[i])) leaks.push(`${t}/talk.png: outline differs from idle.png`);
+}
 if (leaks.length) {
   console.error('assert-casey-sealed: FAIL\n  ' + leaks.join('\n  ') + '\n  Fix: python3 scripts/fix-casey-transparency.py --seal');
   process.exit(1);

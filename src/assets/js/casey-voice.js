@@ -435,11 +435,20 @@ function initCaseyVoice() {
   let talkData = null;
   let talkRaf = 0;
   let talkFrames = [];
-  function talkOff() {
+  const caseyUrl = (img, pose, tier) => img.src.replace(/\/(junior|mid|staff)\/[^/?]+\.png/, (m, t) => `/${tier || t}/${pose}.png`);
+  const headImg = (f) => f.querySelector('img.casey-avatar-frame__img');
+  function talkOff(keepHead) {
     cancelAnimationFrame(talkRaf);
     talkRaf = 0;
-    talkFrames.forEach((f) => { f.classList.remove('casey-talking'); f.style.removeProperty('--casey-talk'); });
-    talkFrames = [];
+    talkFrames.forEach((f) => {
+      f.style.removeProperty('--casey-talk');
+      if (keepHead === true) return;
+      f.classList.remove('casey-talking');
+      const img = headImg(f);
+      const url = img && caseyUrl(img, f.closest('[data-casey-state]')?.dataset.caseyState || 'idle', f.dataset.caseyTier);
+      if (url && img.src !== url) img.src = url;
+    });
+    if (keepHead !== true) talkFrames = [];
   }
   function envelope(audio) {
     const pathPrefix = document.documentElement.dataset.pathPrefix || '/';
@@ -449,18 +458,31 @@ function initCaseyVoice() {
   }
   function talk(level) {
     talkFrames = [...document.querySelectorAll('.casey-coach__avatar-frame')];
-    talkFrames.forEach((f) => f.classList.add('casey-talking'));
+    talkFrames.forEach((f) => {
+      f.classList.add('casey-talking');
+      const img = headImg(f);
+      if (img) new Image().src = caseyUrl(img, 'talk', f.dataset.caseyTier);
+    });
     let smooth = 0;
+    let open = null;
     const tick = () => {
       smooth += (level() - smooth) * 0.5;
-      talkFrames.forEach((f) => f.style.setProperty('--casey-talk', smooth.toFixed(3)));
+      const o = open ? smooth > 0.2 : smooth > 0.35;
+      talkFrames.forEach((f) => {
+        f.style.setProperty('--casey-talk', smooth.toFixed(3));
+        const img = headImg(f);
+        const url = img && caseyUrl(img, o ? 'talk' : 'idle', f.dataset.caseyTier);
+        if (o !== open && url && img.src !== url) img.src = url;
+      });
+      open = o;
       talkRaf = requestAnimationFrame(tick);
     };
     talkRaf = requestAnimationFrame(tick);
   }
   document.addEventListener('casey-voice-start', async (e) => {
-    talkOff();
-    if (!pref('talking', true) || document.documentElement.classList.contains('casebook--reduce-motion')) return;
+    const canTalk = pref('talking', true) && !document.documentElement.classList.contains('casebook--reduce-motion');
+    talkOff(canTalk);
+    if (!canTalk) return;
     const audio = e.detail && e.detail.audio;
     if (!audio) {
       const t0 = performance.now();
@@ -469,10 +491,11 @@ function initCaseyVoice() {
     }
     const token = playToken;
     const env = caseyData?.slug ? await envelope(audio) : null;
-    if (!env || token !== playToken) return;
+    if (token !== playToken) return;
+    if (!env) return talkOff();
     talk(() => (audio.paused ? 0 : parseInt(env[Math.floor(audio.currentTime * 20)] || '0', 16) / 15));
   });
-  document.addEventListener('casey-voice-stop', talkOff);
+  document.addEventListener('casey-voice-stop', () => talkOff());
 
   document.addEventListener('casebook-prefs-change', (e) => {
     const key = e.detail && e.detail.key;

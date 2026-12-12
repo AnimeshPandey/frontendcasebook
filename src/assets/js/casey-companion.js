@@ -257,6 +257,8 @@
     var frame = img.closest('.casey-avatar-frame');
     img = primaryImgInFrame(frame) || img;
     if (frame && tier) frame.dataset.caseyTier = tier;
+    // Talking Casey owns the coach image until the voice stops; it restores data-casey-state.
+    if (frame && frame.classList.contains('casey-talking')) return;
 
     if (!frame.dataset.caseyFrameId) {
       frame.dataset.caseyFrameId = 'cf-' + String(Math.random()).slice(2, 10);
@@ -541,7 +543,9 @@
         avatars.forEach(function (img) { img.classList.remove('casey-breathing'); });
         setManyPoses(avatars, assetBase, ext, tier, 'blink', { preload: false });
         activeTimers.blinkEnd = setTimeout(function () {
-          setManyPoses(avatars, assetBase, ext, tier, after, { preload: false });
+          // Ask again: a nap or chapter change during the blink must win.
+          var back = restPose();
+          if (back) setManyPoses(avatars, assetBase, ext, tier, back, { preload: false });
           avatars.forEach(function (img) { img.classList.add('casey-breathing'); });
           run();
         }, blinkRule.durationMs || 400);

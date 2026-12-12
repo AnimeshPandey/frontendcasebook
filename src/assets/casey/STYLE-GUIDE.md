@@ -24,6 +24,8 @@
 
 **Core (coach FSM):** `idle` · `blink` · `perk` · `point` · `think` · `celebrate` · `sleep` · `wave`
 
+**Talk:** `talk`, the idle pose with the mouth open; its outline must match `idle.png` pixel for pixel
+
 **Guide (companion):** `welcome` · `present` · `proud` · `support` · `read`
 
 **Micro (FSM):** `curious` (demo idle) · `nod` (hub filter) · `focus` (demo CTA) — AI PNG via `CASEY_SRC` + `install-casey-pngs.sh` (compositor fallback only with `--force`)
