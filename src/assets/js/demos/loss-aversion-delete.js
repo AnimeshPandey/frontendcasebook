@@ -1,9 +1,10 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = '#2F8A4A';
-const BAD = '#CC4B3C';
+const OK = 'color-mix(in srgb, #2F8A4A 70%, var(--casebook-ink))';
+const BAD = 'color-mix(in srgb, #CC4B3C 70%, var(--casebook-ink))';
 const BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
-const RED = `${BTN}background:${BAD};color:#fff;border-color:${BAD};`;
+// ponytail: fixed dark red so white text holds 4.5:1 in dark themes too
+const RED = `${BTN}background:#B3261E;color:#fff;border-color:#B3261E;`;
 const PROJECTS = [
   { name: 'Q4 launch', tasks: 48, files: 12, people: 6 },
   { name: 'Q4 launch (copy)', tasks: 0, files: 0, people: 1 },

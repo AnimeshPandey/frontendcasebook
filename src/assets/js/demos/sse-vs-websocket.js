@@ -1,7 +1,7 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = '#2F8A4A';
-const BAD = '#CC4B3C';
+const OK = 'color-mix(in srgb, #2F8A4A 70%, var(--casebook-ink))';
+const BAD = 'color-mix(in srgb, #CC4B3C 70%, var(--casebook-ink))';
 const BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const EVENTS = ['Build started', 'Installing dependencies', 'Compiling 214 modules', 'Running unit tests', 'Tests passed (912)', 'Uploading assets', 'Warning: migration 0042 took 41 s and locked the orders table', 'Switching traffic: 10%', 'Switching traffic: 50%', 'Error rate normal', 'Switching traffic: 100%', 'Old version drained', 'Deploy finished'];
 const EVERY = 500;

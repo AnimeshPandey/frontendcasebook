@@ -13,7 +13,7 @@ const SCENARIOS = {
   search: { label: 'Search with no matches', projects: SAMPLE, query: 'zebra', status: 'any', owner: 'anyone' },
   filters: { label: 'Filters that exclude everything', projects: SAMPLE, query: '', status: 'archived', owner: 'me' },
 };
-const OK = '#2F8A4A';
+const OK = 'color-mix(in srgb, #2F8A4A 70%, var(--casebook-ink))';
 const BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const APP_BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;border:1px solid #c9c4ba;background:#fff;color:#1f1d1a;';
 const PRIMARY = 'padding:8px 14px;border-radius:6px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;border:0;background:#1f5f9f;color:#fff;';

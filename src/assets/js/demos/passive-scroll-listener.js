@@ -2,8 +2,8 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const WORK_MS = 200;
 const GESTURE_GAP = 250;
-const OK = '#2F8A4A';
-const BAD = '#CC4B3C';
+const OK = 'color-mix(in srgb, #2F8A4A 70%, var(--casebook-ink))';
+const BAD = 'color-mix(in srgb, #CC4B3C 70%, var(--casebook-ink))';
 const MONO = 'font-family:var(--casebook-mono,monospace);font-size:12px;';
 const STORIES = ['Harbour bridge reopens', 'Rail strike called off', 'New library wing opens', 'Heatwave warning lifted', 'City budget passes', 'Ferry fares to rise', 'Stadium vote delayed', 'Night market returns', 'School meals expanded', 'Tram line extension', 'Museum free on Sundays', 'Cycle lanes approved'];
 

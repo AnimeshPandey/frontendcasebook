@@ -3,8 +3,8 @@ import { wireToggleDemo } from './_demo-utils.js';
 const BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const MONO = 'font-family:var(--casebook-mono,monospace);font-size:12px;';
 const PANEL = 'padding:10px 12px;border:1px solid var(--casebook-border);border-radius:10px;background:var(--casebook-surface-2);';
-const OK = '#2F8A4A';
-const BAD = '#CC4B3C';
+const OK = 'color-mix(in srgb, #2F8A4A 70%, var(--casebook-ink))';
+const BAD = 'color-mix(in srgb, #CC4B3C 70%, var(--casebook-ink))';
 const TIMEOUT = 1000;
 const HOP = 100;
 

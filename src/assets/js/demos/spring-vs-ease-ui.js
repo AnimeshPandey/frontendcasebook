@@ -3,8 +3,8 @@ import { wireToggleDemo, PRM } from './_demo-utils.js';
 const STIFFNESS = 170;
 const DAMPING = 26;
 const HITCH = 0.45;
-const OK = '#2F8A4A';
-const BAD = '#CC4B3C';
+const OK = 'color-mix(in srgb, #2F8A4A 70%, var(--casebook-ink))';
+const BAD = 'color-mix(in srgb, #CC4B3C 70%, var(--casebook-ink))';
 const LABELS = ['Day', 'Week', 'Month'];
 const BTN = 'padding:8px 14px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 

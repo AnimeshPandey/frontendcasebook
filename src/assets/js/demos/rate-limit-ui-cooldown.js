@@ -4,8 +4,8 @@ const LIMIT = 3;
 const WINDOW = 6000;
 const LATENCY = 300;
 const USER_RETRY = 1000;
-const OK = '#2F8A4A';
-const BAD = '#CC4B3C';
+const OK = 'color-mix(in srgb, #2F8A4A 70%, var(--casebook-ink))';
+const BAD = 'color-mix(in srgb, #CC4B3C 70%, var(--casebook-ink))';
 const BTN = 'padding:7px 14px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const PROMPTS = ['Summarise this thread', 'Draft a reply', 'Make it shorter', 'Translate to Spanish', 'Add a sign-off', 'Check the tone'];
 

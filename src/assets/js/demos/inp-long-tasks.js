@@ -11,7 +11,7 @@ const MONO = 'font-family:var(--casebook-mono,monospace);font-size:12px;';
 const busy = (ms) => { const end = performance.now() + ms; while (performance.now() < end) { /* simulated work */ } };
 const yieldToMain = () => (HAS_YIELD ? scheduler.yield() : new Promise((r) => setTimeout(r, 0)));
 const afterNextPaint = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
-const grade = (ms) => (ms <= 200 ? ['Good', '#2F8A4A'] : ms <= 500 ? ['Needs improvement', '#9A7A1A'] : ['Poor', '#CC4B3C']);
+const grade = (ms) => (ms <= 200 ? ['Good', '#2E7D4F'] : ms <= 500 ? ['Needs improvement', '#7D6314'] : ['Poor', '#B3261E']);
 
 let teardown = null;
 

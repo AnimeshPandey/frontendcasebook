@@ -46,7 +46,7 @@ function setup(vp, mode) {
       <label for="cbk-ccna-email" style="display:block;font-size:12.5px;font-weight:600;margin-bottom:4px;">Work email</label>
       <input id="cbk-ccna-email" type="email" value="sam@" ${fixed ? 'aria-invalid="true" aria-describedby="cbk-ccna-err"' : ''}
         style="width:100%;box-sizing:border-box;padding:8px 10px;border-radius:8px;font-size:14px;border:2px solid ${COLORS.failed};background:#fff;color:#1C1714;">
-      ${fixed ? `<p id="cbk-ccna-err" style="margin:6px 0 0;font-size:12.5px;font-weight:600;color:${COLORS.failed};">✕ Enter a full email address, like sam@example.com</p>` : ''}
+      ${fixed ? `<p id="cbk-ccna-err" style="margin:6px 0 0;font-size:12.5px;font-weight:600;color:color-mix(in srgb, ${COLORS.failed} 70%, var(--casebook-ink));">✕ Enter a full email address, like sam@example.com</p>` : ''}
       <label for="cbk-ccna-name" style="display:block;font-size:12.5px;font-weight:600;margin:12px 0 4px;">Full name</label>
       <input id="cbk-ccna-name" type="text" value="Sam Rivera"
         style="width:100%;box-sizing:border-box;padding:8px 10px;border-radius:8px;font-size:14px;border:2px solid ${COLORS.passed};background:#fff;color:#1C1714;">

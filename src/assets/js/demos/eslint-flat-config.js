@@ -1,8 +1,8 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = '#2F8A4A';
+const OK = 'color-mix(in srgb, #2F8A4A 70%, var(--casebook-ink))';
 const WARN = '#B7791F';
-const BAD = '#CC4B3C';
+const BAD = 'color-mix(in srgb, #CC4B3C 70%, var(--casebook-ink))';
 const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const TH = 'text-align:start;padding:4px 6px;';
 const TD = 'padding:4px 6px;border-top:1px solid var(--casebook-border);vertical-align:top;';

@@ -5,8 +5,8 @@ const VERSIONS = [
   { label: 'Rebuilt as a div', markup: '<div class="btn-danger">Delete</div>', works: false, note: 'No keyboard focus, not announced as a button' },
   { label: 'Icon only, no label', markup: `<button class="btn-danger">${ICON}</button>`, works: false, note: 'Screen readers announce just "button"' },
 ];
-const OK = '#2F8A4A';
-const BAD = '#CC4B3C';
+const OK = 'color-mix(in srgb, #2F8A4A 70%, var(--casebook-ink))';
+const BAD = 'color-mix(in srgb, #CC4B3C 70%, var(--casebook-ink))';
 const MONO = 'font-family:var(--casebook-mono,monospace);font-size:12px;';
 
 const isButton = (el) => el.tagName === 'BUTTON' || el.getAttribute('role') === 'button';

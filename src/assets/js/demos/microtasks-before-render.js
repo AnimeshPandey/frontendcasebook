@@ -1,7 +1,7 @@
 const RUNS = 3;
 const BLOCK_MS = 200;
-const OK = '#2F8A4A';
-const BAD = '#CC4B3C';
+const OK = 'color-mix(in srgb, #2F8A4A 70%, var(--casebook-ink))';
+const BAD = 'color-mix(in srgb, #CC4B3C 70%, var(--casebook-ink))';
 const WAIT = '#9A7A1A';
 const APPROACHES = [
   ['await Promise.resolve()', () => Promise.resolve()],
