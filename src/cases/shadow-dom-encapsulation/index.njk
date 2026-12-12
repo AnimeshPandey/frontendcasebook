@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Shadow DOM for Widget Isolation"
+description: "A feedback widget embedded on customer sites picked up their button styles, and its own .fw-title rule restyled one customer's headings. A shadow root scopes styles both ways; only inherited properties and custom properties cross the boundary."
+slug: shadow-dom-encapsulation
+track: browser-dom
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Web components
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/shadow-dom-encapsulation-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Every customer restyled the widget</h2>
+  <div class="tone-junior">
+    <p>
+      A company sold a small feedback widget: a box with a title, a text field and a Send button. Customers added it to their own websites with one script tag.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      On one customer's site the Send button turned pink and uppercase, because their CSS styled every <code>button</code>. On another, the widget's title rule changed the customer's own headings, which happened to use the same class name.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The widget lived in the host page's light DOM, so both stylesheets applied to everything. Prefixing class names reduced collisions but couldn't stop element selectors like <code>button</code> or <code>h3</code> from the host, and the widget team couldn't control what customers wrote.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A shadow root is a style boundary</h2>
+  <div class="tone-junior">
+    <p>
+      <code>attachShadow()</code> gives an element its own private DOM tree. CSS inside that tree only styles that tree, and the page's CSS selectors don't reach in.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Two things still cross the boundary on purpose. Inherited properties like <code>font-family</code> and <code>color</code> flow in from the host element, and CSS custom properties do too. That second one is how you offer theming: <code>--fw-accent</code> set by the host is read inside.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      For deeper theming, expose specific elements with the <code>part</code> attribute, and the host styles them with <code>::part(send)</code>. You choose which pieces are public. Everything else stays private, which means the widget's internal markup can change without breaking customers' CSS.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The widget moved into its own root</h2>
+  <div class="tone-junior">
+    <p>
+      The widget script now creates a <code>&lt;feedback-box&gt;</code> element, attaches a shadow root, and puts the markup and a <code>&lt;style&gt;</code> tag inside it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Customers who wanted their brand colour set <code>--fw-accent</code> on the element. The pink-button customer's CSS no longer touched the widget at all.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The team added <code>:host { all: initial; }</code> and set their own font, so the host's inherited serif font and line height stopped leaking in. They documented the custom properties and two parts as the public styling surface, and versioned them like an API.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A widget in the host page's DOM where host and widget CSS collide (broken) vs. the same widget in a shadow root where only inherited and custom properties cross (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Embed the widget on a busy page</h2>
+  <div class="tone-junior">
+    <p>
+      The box is a pretend customer page with its own CSS. Switch between the two versions and look at the Send button and the page's heading.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Press "Change the brand colour" to set <code>--fw-accent</code> on the host. It reaches the widget in both versions, because custom properties inherit.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The host rule is <code>.demo-host button</code> and the widget rule is <code>.fw-title</code>. In the fixed version neither crosses the shadow boundary, while the inherited <code>font-family</code> is reset by <code>:host { all: initial }</code>.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A feedback widget embedded in the page DOM with colliding styles (broken) versus inside a shadow root (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="shadow-dom-encapsulation">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo embeds a small widget in a page with aggressive CSS, with and without Shadow DOM.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Light DOM
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Shadow root
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Shadow root</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:400px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Shadow DOM doesn't hide your widget from users or screen readers. It only scopes styles and DOM queries, so labels and roles still need to be right.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>document.querySelector</code> from the host page can't find elements inside the shadow root. If customers relied on selecting your internals, give them attributes or events instead.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Use a closed root only if you have a reason: <code>mode: "closed"</code> hides <code>element.shadowRoot</code> but not the content, and it makes testing harder. Forms inside a shadow root don't submit with the host's <code>form</code> unless the element uses form-associated custom element APIs.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A shadow root keeps page CSS out of your widget and widget CSS out of the page.</div>
+        <div class="tone-mid">Inherited properties and custom properties still cross. Use custom properties for theming.</div>
+        <div class="tone-staff">Expose ::part for the pieces customers may style, and treat them as a public API.</div>
+      </li>
+    </ul>
+  </div>
+</section>

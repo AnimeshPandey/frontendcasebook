@@ -1,0 +1,184 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Iterator Protocol in Plain English"
+description: "A results helper returned the same iterator from Symbol.iterator, so the table loop used it up and the CSV export loop got nothing. An iterable should hand out a fresh iterator each time; a generator method does that in one line."
+slug: iterator-protocol-custom
+track: javascript
+readMin: 10
+flagship: false
+demoType: code-only
+principle: Iteration
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/iterator-protocol-custom-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The export was empty</h2>
+  <div class="tone-junior">
+    <p>
+      A reports page had a small class that held search results. You could loop over it with <code>for...of</code> to draw the table.
+    </p>
+    <p>
+      Then someone added an "Export CSV" button. The table showed 120 rows and the CSV file had a header and nothing else.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Both features used <code>for (const row of results)</code>. Exporting first and rendering second gave the opposite result: a full file and an empty table.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The class implemented <code>[Symbol.iterator]()</code> by returning <code>this</code>, with an index stored on the instance. The first loop ran the index to the end. The second loop asked for an iterator, got the same exhausted object, and finished immediately.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Iterable and iterator are two jobs</h2>
+  <div class="tone-junior">
+    <p>
+      An iterator is an object with a <code>next()</code> method that returns <code>{ value, done }</code> until <code>done</code> is true. An iterable is anything with a <code>[Symbol.iterator]()</code> method that returns an iterator. <code>for...of</code>, spread and destructuring all ask the iterable for a new iterator.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      An array is iterable, and every loop over it gets a fresh iterator starting at index 0. A collection class should behave the same way. Returning <code>this</code> is only right for objects that are meant to be used once, like a generator object.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      If a loop exits early with <code>break</code>, <code>return</code> or a thrown error, the language calls the iterator's optional <code>return()</code> method. That's where a cursor over a stream or a database releases its resources. Generators implement it for you, which runs their <code>finally</code> blocks.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>One line of generator</h2>
+  <div class="tone-junior">
+    <p>
+      The fix replaced the hand-written iterator with a generator method: <code>*[Symbol.iterator]() { yield* this.rows; }</code>. Each call creates a new generator, so each loop starts from the beginning.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      They deleted the stored index and the <code>next()</code> method on the class. Less state on the instance meant two loops could even run at once, for example when the table and a summary iterated in the same render.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      For results that stream from the server, they kept a single-use iterator on purpose, but named it <code>stream()</code> and returned a generator object. A name that says "once" is clearer than a collection that silently empties.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Symbol.iterator returns this, so the second loop gets an exhausted iterator (broken) vs. a generator method that returns a fresh iterator per loop (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Render, then export</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Render the table, then export". Each class runs two loops over the same results, and the counts show how many rows each loop saw.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Press "Loop twice with break" to stop the first loop after 3 rows. The broken class resumes where the break left it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The runner uses the two classes shown in the code, on 120 real rows. It also logs when <code>return()</code> runs on the generator after a <code>break</code>.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Two collection classes, one returning the same iterator and one returning a fresh iterator, looped twice"
+           data-required="true"
+           data-demo-type="code-only"
+           data-demo-slug="iterator-protocol-custom">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo loops twice over two collection classes to show an exhausted iterator.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:160px;">
+        <pre class="case-demo__code"><code>// Broken: the collection is its own iterator
+class Results {
+  constructor(rows) { this.rows = rows; this.i = 0; }
+  [Symbol.iterator]() { return this; }
+  next() {
+    return this.i &lt; this.rows.length
+      ? { value: this.rows[this.i++], done: false }
+      : { value: undefined, done: true };
+  }
+}
+
+// Fixed: every loop gets a new iterator
+class Results {
+  constructor(rows) { this.rows = rows; }
+  *[Symbol.iterator]() { yield* this.rows; }
+}</code></pre>
+        <div data-runner></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      If you need an array, write <code>[...results]</code> or <code>Array.from(results)</code>. Both use the same protocol, so they also hit this bug with the broken class.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      ES2025 iterator helpers add <code>map</code>, <code>filter</code> and <code>take</code> on iterators. They are lazy and single-use: <code>rows.values().map(fn)</code> can only be looped once, like any iterator.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Write a test that loops twice and loops after a <code>break</code>. Those two cases catch both mistakes: an iterable that returns itself, and a cursor that doesn't release its resource in <code>return()</code>.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">An iterable should give each loop a fresh iterator. A generator method does that.</div>
+        <div class="tone-mid">Return this from Symbol.iterator only for objects meant to be used once.</div>
+        <div class="tone-staff">Test two loops and a break. return() is where cursors clean up.</div>
+      </li>
+    </ul>
+  </div>
+</section>

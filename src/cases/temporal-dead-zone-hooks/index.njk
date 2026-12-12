@@ -1,0 +1,188 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "TDZ Bugs That Only Show in Production"
+description: "A dashboard read saved filters in a useState initializer that called a helper declared further down the component with const. Developers start with empty storage, so the branch never ran; returning users hit \"Cannot access before initialization\"."
+slug: temporal-dead-zone-hooks
+track: javascript
+readMin: 10
+flagship: false
+demoType: code-only
+principle: TDZ
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/temporal-dead-zone-hooks-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>It only crashed for returning users</h2>
+  <div class="tone-junior">
+    <p>
+      A dashboard remembered your filters in <code>localStorage</code>. When you came back, it started where you left off.
+    </p>
+    <p>
+      Developers never saw a problem. In production, error reports said "Cannot access 'normalize' before initialization", and the filters panel was blank.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The reports all came from users who had visited before. New visitors and every developer, who cleared storage often, loaded the page fine.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The component's <code>useState</code> initializer parsed the saved filters and passed them to <code>normalize</code>, an arrow function declared with <code>const</code> a few lines further down the same component. The call only happened when saved filters existed.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>const exists before it's initialized</h2>
+  <div class="tone-junior">
+    <p>
+      Variables declared with <code>let</code> and <code>const</code> exist from the start of their block, but you can't read them until the line that declares them has run. That gap is called the temporal dead zone. Reading one early throws a <code>ReferenceError</code>.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>useState(() => ...)</code> calls its initializer during the first render, right at that line. Anything declared below it in the component body is still in its dead zone. A <code>function</code> declaration would have worked, because function declarations are hoisted with their value.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The bug depends on which branch runs, so tests with empty storage and code review both miss it. The same error appears with circular imports, where a module reads an export from a module that hasn't finished evaluating, and with bundlers that change module order between dev and production builds.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Move the helper out of the component</h2>
+  <div class="tone-junior">
+    <p>
+      The fix moved <code>normalize</code> above the component, at the top level of the module. It didn't use props or state, so it never needed to live inside the component.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      They turned on ESLint's <code>no-use-before-define</code> rule with <code>{ functions: false, variables: true }</code>. It flags a reference that appears above the declaration, even inside a callback, which is this exact bug.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They also added a test that renders the dashboard with saved filters in storage. A bug that depends on stored state needs a test that starts from stored state.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A useState initializer calls a const helper declared later, which only throws when saved data exists (broken) vs. the helper declared at module scope before use (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Load as a new user, then as a returning one</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Load as a new visitor" and "Load as a returning visitor". The runner calls both versions of the component and shows what happened.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The error message is the real one from your browser's JavaScript engine, caught as it was thrown.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The runner executes the component body as a plain function with a stubbed <code>useState</code> that calls the initializer at once, the same timing React uses on first render.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A component whose state initializer reads a const declared later, run with and without saved data"
+           data-required="true"
+           data-demo-type="code-only"
+           data-demo-slug="temporal-dead-zone-hooks">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo runs a component body with and without saved filters to show a temporal dead zone error.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:160px;">
+        <pre class="case-demo__code"><code>// Broken: normalize is still in its dead zone during the first render
+function Dashboard() {
+  const [filters] = useState(() =&gt; {
+    const saved = localStorage.getItem('filters');
+    return saved ? normalize(JSON.parse(saved)) : DEFAULTS;
+  });
+  const normalize = (f) =&gt; ({ ...DEFAULTS, ...f });
+  return &lt;Filters value={filters} /&gt;;
+}
+
+// Fixed: the helper lives at module scope, before any render
+const normalize = (f) =&gt; ({ ...DEFAULTS, ...f });
+
+function Dashboard() {
+  const [filters] = useState(() =&gt; {
+    const saved = localStorage.getItem('filters');
+    return saved ? normalize(JSON.parse(saved)) : DEFAULTS;
+  });
+  return &lt;Filters value={filters} /&gt;;
+}</code></pre>
+        <div data-runner></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      When you read a <code>ReferenceError</code> that says "before initialization", look for a <code>let</code> or <code>const</code> used above its declaration, often inside a callback that runs sooner than you expected.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Helpers that don't read props or state belong outside the component. They aren't recreated on every render, and they can't fall into the component's dead zone.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      For the circular-import version, <code>madge --circular</code> or the bundler's own cycle warnings will list the cycles. Breaking a cycle usually means moving the shared constant into a third module that both import.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">You can't read a const before its line runs. Declare helpers first.</div>
+        <div class="tone-mid">useState initializers run during render, before anything declared below them.</div>
+        <div class="tone-staff">Test the stored-state path, and lint with no-use-before-define for variables.</div>
+      </li>
+    </ul>
+  </div>
+</section>
