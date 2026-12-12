@@ -159,10 +159,50 @@
       var on = el.hasAttribute('data-on') ? p[k] === el.getAttribute('data-on') || (k === 'motion' && systemReduces())
         : el.hasAttribute('data-value') ? String(p[k]) === el.getAttribute('data-value') : p[k] === true;
       el.setAttribute('aria-checked', on ? 'true' : 'false');
-      el.disabled = (k === 'motion' && systemReduces() && p[k] !== 'reduce') || ((k === 'autoNext' || k === 'speed') && !p.voice);
+      el.disabled = (k === 'motion' && systemReduces() && p[k] !== 'reduce') || ((k === 'autoNext' || k === 'speed' || k === 'talking') && !p.voice);
     });
     updateMotionStatus(root);
   }
+
+  var audioCtx = null;
+  var SOUNDS = {
+    complete: [[1318.5, 0, 0.5], [1975.5, 0.09, 0.6]],
+    milestone: [[1046.5, 0, 0.3], [1318.5, 0.1, 0.3], [1568, 0.2, 0.3], [2093, 0.3, 0.7]],
+  };
+
+  function playSound(name) {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC || !prefs || !prefs.get('sounds') || !SOUNDS[name] || loadState().caseyIntensity === 'off') return;
+    audioCtx = audioCtx || new AC();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    var now = audioCtx.currentTime + 0.02;
+    SOUNDS[name].forEach(function (n) {
+      var o = audioCtx.createOscillator();
+      var g = audioCtx.createGain();
+      o.frequency.value = n[0];
+      g.gain.setValueAtTime(0.0001, now + n[1]);
+      g.gain.exponentialRampToValueAtTime(0.08, now + n[1] + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + n[1] + n[2]);
+      o.connect(g);
+      g.connect(audioCtx.destination);
+      o.start(now + n[1]);
+      o.stop(now + n[1] + n[2] + 0.05);
+    });
+  }
+  window.CaseySounds = { play: playSound };
+
+  document.addEventListener('pointerdown', function (e) {
+    var el = e.target.closest && e.target.closest('.casey-avatar-frame, .casey-panel__trigger');
+    if (!el) return;
+    el.classList.add('casey-squish');
+    var up = function () {
+      el.classList.remove('casey-squish');
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
+    };
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+  });
 
   function bindPrefControls(root) {
     if (!prefs) return;
@@ -174,6 +214,7 @@
         if (onVal !== null) prefs.set(k, prefs.get(k) === onVal ? el.getAttribute('data-off') : onVal);
         else if (v === null) prefs.set(k, !prefs.get(k));
         else prefs.set(k, k === 'speed' ? parseFloat(v) : v);
+        if (k === 'sounds') playSound('complete');
       });
     });
   }

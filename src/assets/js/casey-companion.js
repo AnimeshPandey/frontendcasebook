@@ -9,6 +9,7 @@
   'use strict';
 
   var STORAGE_KEY = 'casebook-companion-v1';
+  var NAP_AFTER_MS = 120000;
   var TONE_KEY = 'casebook-tone';
   var VISITED_KEY = 'casebook-visited';
 
@@ -661,6 +662,31 @@
     }
     root.classList.add('casey-milestone-flash');
     setTimeout(function () { root.classList.remove('casey-milestone-flash'); }, 700);
+    sparkle();
+  }
+
+  function sparkle() {
+    var frame = Array.prototype.filter.call(document.querySelectorAll('.casey-coach__avatar-frame'), function (f) {
+      var r = f.getBoundingClientRect();
+      return r.width && r.bottom > 0 && r.top < window.innerHeight;
+    })[0];
+    if (!frame) return;
+    var r = frame.getBoundingClientRect();
+    var burst = document.createElement('span');
+    burst.className = 'casey-burst';
+    burst.setAttribute('aria-hidden', 'true');
+    burst.style.left = r.left + r.width / 2 + 'px';
+    burst.style.top = r.top + r.height / 2 + 'px';
+    for (var i = 0; i < 10; i++) {
+      var a = (i / 10) * Math.PI * 2;
+      var dot = document.createElement('i');
+      dot.style.setProperty('--dx', Math.round(Math.cos(a) * 52) + 'px');
+      dot.style.setProperty('--dy', Math.round(Math.sin(a) * 52) + 'px');
+      dot.style.animationDelay = (i % 3) * 40 + 'ms';
+      burst.appendChild(dot);
+    }
+    document.body.appendChild(burst);
+    setTimeout(function () { burst.remove(); }, 1000);
   }
 
   function readLiveIndex() {
@@ -823,6 +849,7 @@
     function setPose(pose, opts) {
       opts = opts || {};
       if (Date.now() < overridePoseUntil && !opts.force) return;
+      if (napping && pose !== 'sleep') return;
       if (!coachEntered && !prm) {
         opts = Object.assign({}, opts, { enter: true });
         coachEntered = true;
@@ -833,6 +860,30 @@
         card.dataset.caseyState = resolvePose(pose);
       });
     }
+
+    var lastActive = Date.now();
+    var napping = false;
+    var voiceOn = false;
+    function wakeUp() {
+      lastActive = Date.now();
+      if (!napping) return;
+      napping = false;
+      setPose('perk', { force: true });
+      setTimeout(function () {
+        if (napping) return;
+        setPose(currentChapter ? chapterPose(currentChapter, !!getHint(caseyData, currentChapter, currentTone)) : 'idle', { force: true });
+      }, 1400);
+    }
+    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (t) {
+      window.addEventListener(t, wakeUp, { passive: true });
+    });
+    document.addEventListener('casey-voice-start', function () { voiceOn = true; wakeUp(); });
+    document.addEventListener('casey-voice-stop', function () { voiceOn = false; lastActive = Date.now(); });
+    setInterval(function () {
+      if (napping || voiceOn || document.hidden || getIntensity() === 'off' || Date.now() - lastActive < NAP_AFTER_MS) return;
+      napping = true;
+      setPose('sleep', { force: true });
+    }, 5000);
 
     function restartCoachMotion() {
       clearBlinkTimers();
@@ -850,6 +901,7 @@
           function () { return currentTone; },
           cards,
           function () {
+            if (napping) return null;
             if (!currentChapter) return 'idle';
             var hint = getHint(caseyData, currentChapter, currentTone);
             return chapterPose(currentChapter, !!hint);
@@ -933,6 +985,7 @@
         clearTimeout(takeawayTimer);
         takeawayTimer = setTimeout(function () {
           if (currentChapter !== 'takeaway') return;
+          var newlyCompleted = loadState().casesCompleted.indexOf(slug) === -1;
           recordEvent('case-completed', { slug: slug });
           var done = suggest({ surface: 'case', moment: 'completed', tone: currentTone });
           if (done.line) setBubble(done.line, true);
@@ -946,6 +999,10 @@
           flashConfetti(document.querySelector('.casebook-case'), slug);
           document.dispatchEvent(new CustomEvent('case-case-completed', { detail: { slug: slug } }));
           var state = loadState();
+          if (newlyCompleted && window.CaseySounds) {
+            var crossed = firstGlobal || COUNT_MILESTONES.some(function (m) { return state.casesCompleted.length === m.count; });
+            window.CaseySounds.play(crossed ? 'milestone' : 'complete');
+          }
           // Fire each count milestone's own celebration only on the exact
           // crossing (===, not >=) so a reader who already passed five
           // cases doesn't get the five-cases line replayed on every
@@ -1163,6 +1220,7 @@
         function () { return currentTone; },
         cards,
         function () {
+          if (napping) return null;
           if (!currentChapter) return 'idle';
           var hint = getHint(caseyData, currentChapter, currentTone);
           return chapterPose(currentChapter, !!hint);
