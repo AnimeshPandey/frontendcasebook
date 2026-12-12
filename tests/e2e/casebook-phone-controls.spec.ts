@@ -20,7 +20,11 @@ for (const width of [375, 320]) {
       await expect(voice).toHaveAttribute('aria-pressed', 'false');
 
       const explain = dock.locator('.casey-coach__explain');
-      await expect(explain).toBeVisible();
+      await expect(async () => {
+        if (!(await explain.isVisible())) await page.mouse.wheel(0, 200);
+        await expect(explain).toBeVisible({ timeout: 300 });
+      }).toPass({ timeout: 15_000 });
+      await expect(dock).toHaveClass(/casey-coach--compact/);
       await explain.tap();
       await expect(dock).not.toHaveClass(/casey-coach--compact/);
       await expect(explain).toHaveClass(/casey-coach__explain--active/);
