@@ -20,6 +20,8 @@ test('story cases carry well-formed checks and a 3-question Your turn', () => {
       assert.match(c, /class="case-check__why"/, `${slug}: a ${kind} check has no explanation`);
       if (kind === 'spot') assert.match(c, /class="case-check__hint"/, `${slug}: spot check has no hint`);
     }
+    const spots = checks.map((c) => [...c.matchAll(/class="case-check__opt"( data-correct)?/g)].findIndex((m) => m[1]));
+    assert.ok(new Set(spots).size > 1, `${slug}: the right answer sits in position ${spots[0] + 1} in every check`);
     const turn = src.match(/data-chapter="your-turn">([\s\S]*?)\n<\/section>/);
     assert.ok(turn, `${slug}: no your-turn chapter`);
     assert.equal((turn[1].match(/data-check="recall"/g) || []).length, 3, `${slug}: Your turn needs 3 recall questions`);
