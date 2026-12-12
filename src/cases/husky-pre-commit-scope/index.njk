@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Pre-commit Hooks Without Rage"
+description: "A pre-commit hook ran the whole lint, type check and test suite, about two minutes per commit, so people committed with --no-verify and nothing got checked. lint-staged on the staged files kept the hook to a second or two, and the slow checks moved to CI."
+slug: husky-pre-commit-scope
+track: build-tooling
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Git hooks
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/husky-pre-commit-scope-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Two minutes per commit, then nobody waited</h2>
+  <div class="tone-junior">
+    <p>
+      A team added Husky so every commit would run the checks first. The pre-commit hook ran <code>npm run lint</code>, the type checker and the full test suite.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      On their 1,800-file repo that took about two minutes per commit. Within a week, most people committed with <code>git commit --no-verify</code>, which skips the hook.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The hook was meant to catch problems early, and it ended up catching nothing. Lint errors reached CI anyway, now mixed in with commits that had skipped every check.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Check what you are committing</h2>
+  <div class="tone-junior">
+    <p>
+      A pre-commit hook runs before Git records the commit, so it should take about as long as typing the message. Anything slower teaches people to skip it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      lint-staged runs commands only on the files in the commit. Changing three files means linting three files, which takes a second or two.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      By default lint-staged also hides unstaged changes in partially staged files while it runs, then puts them back. The linter checks exactly the content you are committing, with half-finished edits left out.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>A fast hook, with the slow checks in CI</h2>
+  <div class="tone-junior">
+    <p>
+      The hook became one line, <code>npx lint-staged</code>, which runs <code>eslint --fix</code> and Prettier on the staged files.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Type checking and tests moved to CI, where they run on every pull request and block the merge. A type check needs the whole project anyway, so running it on three files would miss errors.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Commits with <code>--no-verify</code> dropped to almost none within two weeks, because there was no longer a reason to skip the hook. CI still catches what the hook can't.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A pre-commit hook that runs the full suite for two minutes and gets skipped (broken) vs. lint-staged on the staged files (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Make a few commits</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Commit 3 changed files" a few times. The bar stands for the time the hook takes, and the readout adds it up.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the broken version, after two slow commits the developer starts using <code>--no-verify</code>. In the fixed version the hook stays fast and nobody skips it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The step timings are modelled on a medium-sized repo, and the bar plays them faster than real time. The developer's patience of two commits is a guess.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A pre-commit hook that runs the full suite and gets skipped (broken) versus lint-staged on staged files (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="husky-pre-commit-scope">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo times commits with a full-suite pre-commit hook and with lint-staged.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Full suite in the hook
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            lint-staged only
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: lint-staged only</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:360px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Husky's hooks are plain shell scripts in <code>.husky/</code>, committed with the repo, so everyone gets the same hook once <code>npm install</code> runs the <code>prepare</code> script.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A pre-push hook is a reasonable middle ground for checks that take ten to thirty seconds, such as type checking, because people push far less often than they commit.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Anyone can skip a hook, so CI has to run every check that matters. Treat the hook as quick feedback for the author, and CI as the place the rules are enforced.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Keep the pre-commit hook fast, or people will skip it.</div>
+        <div class="tone-mid">Lint only staged files on commit, and run type checks and tests in CI.</div>
+        <div class="tone-staff">Hooks give the author quick feedback. CI is where the rules are enforced.</div>
+      </li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,180 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "strict: true Gradually"
+description: "Turning on strict in one go produced about 4,000 errors, so the team turned it back off. A separate strict config checked by a per-file ratchet let them fix files one at a time while blocking new errors."
+slug: typescript-strict-gradual
+track: build-tooling
+readMin: 10
+flagship: false
+demoType: code-only
+principle: TS
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/typescript-strict-gradual-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Four thousand errors, then strict went back off</h2>
+  <div class="tone-junior">
+    <p>
+      A team wanted TypeScript's <code>strict</code> mode, which adds checks such as making sure a value can't be <code>undefined</code> when you use it. Someone set <code>"strict": true</code> and ran the compiler.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      It reported about 4,000 errors across 1,200 files. Nobody could fix that in one pull request, so the change was reverted the same day.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A month later, checkout crashed on <code>findCoupon(code).amount</code> when a coupon didn't exist. <code>strictNullChecks</code> had flagged that exact line, as one of the 4,000.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Strict is a set of flags</h2>
+  <div class="tone-junior">
+    <p>
+      <code>strict</code> turns on a family of checks, including <code>noImplicitAny</code> and <code>strictNullChecks</code>. You can enable them one at a time, and <code>strictNullChecks</code> usually finds the most errors.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A ratchet makes the change gradual. A second tsconfig with <code>strict</code> on is used only for counting, the error count per file is saved in the repo, and CI fails if any file's count goes up.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The count is per file on purpose. With a single total, someone can add errors in one file while fixing more in another, and the per-file check stops that trade. New files start at zero, so new code is strict from day one.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>A baseline that only goes down</h2>
+  <div class="tone-junior">
+    <p>
+      The team added <code>tsconfig.strict.json</code>, which extends the main config and turns on <code>strict</code>. The build still uses the old config, so nothing broke.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A script runs the strict config, counts errors per file and compares them with <code>strict-baseline.json</code>. When a file gets better, the script lowers its number in the baseline.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Within four months the count went from 4,012 to 600, mostly through small fixes in files people were already changing. Then they turned on <code>strict</code> in the main config and put <code>// @ts-expect-error</code> on what was left, each with a ticket.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Turning on strict everywhere at once and reverting it (broken) vs. a per-file ratchet that only lets the error count go down (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Check four pull requests</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Check four pull requests". Each row shows whether the ratchet let the pull request through, and why.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Look at #414. It fixed four errors in search and added one in checkout, and it still failed.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The runner applies the same comparison as the script above to made-up per-file counts, and carries the lowered baseline from one pull request to the next.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A strict-mode ratchet checking four pull requests against per-file error counts"
+           data-required="true"
+           data-demo-type="code-only"
+           data-demo-slug="typescript-strict-gradual">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo runs a per-file TypeScript strict-mode ratchet against four pull requests.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:160px;">
+        <pre class="case-demo__code"><code>// tsconfig.strict.json: only used to count errors
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "strict": true, "noEmit": true }
+}
+
+// scripts/strict-ratchet.mjs
+const now = countErrorsPerFile(run('tsc -p tsconfig.strict.json'));
+const base = JSON.parse(readFileSync('strict-baseline.json', 'utf8'));
+const worse = Object.entries(now).filter(([file, n]) =&gt; n &gt; (base[file] ?? 0));
+if (worse.length) {
+  console.error('Strict errors went up:', worse);
+  process.exit(1);
+}
+writeFileSync('strict-baseline.json', JSON.stringify(now, null, 2));</code></pre>
+        <div data-runner></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Betterer is a tool built for this pattern. It stores results for any check, not only TypeScript errors, and fails CI when they get worse.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Allegro's <code>typescript-strict-plugin</code> works the other way round: strict on everywhere, with a <code>//@ts-strict-ignore</code> comment at the top of files that aren't ready yet.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Turn the flags on in order of value. <code>strictNullChecks</code> catches the crashes users see, so it usually repays the effort first, while <code>strictPropertyInitialization</code> mostly affects classes and can wait.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">You don't have to fix every strict error at once. Count them, and don't let the count rise.</div>
+        <div class="tone-mid">Use a strict config for counting, a per-file baseline, and a CI check that only lets it go down.</div>
+        <div class="tone-staff">Make new code strict from day one, and let old code improve as people touch it.</div>
+      </li>
+    </ul>
+  </div>
+</section>

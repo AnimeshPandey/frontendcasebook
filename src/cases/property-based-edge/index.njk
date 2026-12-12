@@ -1,0 +1,180 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Property Tests for Parsers"
+description: "A CSV export split rows on commas and passed every example test, then broke for a customer whose company name contained a comma. A property test that round-trips random rows found the bug on its fifth row and shrank it to a single comma."
+slug: property-based-edge
+track: testing-quality
+readMin: 10
+flagship: false
+demoType: code-only
+principle: Property
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/property-based-edge-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Every example passed</h2>
+  <div class="tone-junior">
+    <p>
+      A reporting page exported orders as CSV, and an import tool read the files back. The tests checked a few rows, such as <code>["lamp", "desk"]</code>, and all passed.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Then a customer called "Smith, Jones &amp; Co" exported their orders. The import split the company name into two columns, and every column after it moved along by one.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Nobody had written an example with a comma inside a field, because nobody had thought of one. Example tests only check the cases someone thinks of.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Test a rule, with inputs you didn't pick</h2>
+  <div class="tone-junior">
+    <p>
+      A property-based test states a rule that should hold for every input, then checks it against hundreds of random inputs. For CSV the rule is simple: writing a row and reading it back gives the same row.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      When a random input breaks the rule, the library shrinks it, trying smaller versions until it finds the simplest one that still fails. You get a short example to debug, such as a single comma.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Good properties are round trips, invariants such as "sorting keeps the same items", and comparisons with a simple reference version. The library also records the random seed, so a failure can be replayed exactly.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Quote fields the way RFC 4180 says</h2>
+  <div class="tone-junior">
+    <p>
+      The fix followed RFC 4180, the CSV spec: a field that contains a comma, a quote or a line break goes inside double quotes, and a quote inside a field is written twice.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The team kept the property test in the suite with fast-check, and added the shrunk failure, <code>[","]</code>, as a plain example test so the case is documented.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They then wrote round-trip properties for the other formats the app reads and writes: URL query strings and dates. The query-string property found a bug with <code>+</code> characters within a day.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">CSV rows split on commas that pass the example tests and fail a round-trip property, shrunk to one comma (broken) vs. RFC 4180 quoting that passes 1,000 random rows (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Run random rows against both versions</h2>
+  <div class="tone-junior">
+    <p>
+      Press the button to run 1,000 random rows through each version. The two example tests pass on the split version first.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The split version fails on the fifth row, and the runner shrinks that row to the smallest one that still fails.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The generator, the property check and the shrinker are written out in the runner, with a fixed seed so the result is the same each time. fast-check does the same job with better generators and shrinking.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A property-based test that round-trips random rows through a split-on-commas CSV writer and an RFC 4180 one"
+           data-required="true"
+           data-demo-type="code-only"
+           data-demo-slug="property-based-edge">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo runs 1,000 random rows through two CSV implementations and shrinks the first failure.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:160px;">
+        <pre class="case-demo__code"><code>// Broken: commas inside a field break the row
+const toLine = (row) =&gt; row.join(',');
+const parseRow = (line) =&gt; line.split(',');
+
+// Fixed: quote fields that need it (RFC 4180)
+const toLine = (row) =&gt; row
+  .map((f) =&gt; /[",\n]/.test(f) ? '"' + f.replaceAll('"', '""') + '"' : f)
+  .join(',');
+// parseRow reads quoted fields and turns "" back into "
+
+// The property: any row survives a round trip
+fc.assert(fc.property(
+  fc.array(fc.string(), { minLength: 1 }),
+  (row) =&gt; deepEqual(parseRow(toLine(row)), row),
+));</code></pre>
+        <div data-runner></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Start with one round-trip property for any code that encodes and decodes: CSV, URL builders, serializers. They are the easiest properties to write, and they find real bugs.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Keep generators close to real data. <code>fc.string()</code> already includes unusual characters, and you can mix in known troublemakers such as empty strings, emoji and very long values.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Property tests run more cases, so they take longer. Run a few hundred cases on every commit and a larger number nightly, and log the seed of any failure so it can be replayed.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Example tests check the cases you thought of. Property tests try the ones you didn't.</div>
+        <div class="tone-mid">Write a round-trip property, let the library shrink failures, and keep the shrunk case as an example.</div>
+        <div class="tone-staff">Use properties for parsers and encoders, log the seeds, and run more cases nightly.</div>
+      </li>
+    </ul>
+  </div>
+</section>

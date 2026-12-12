@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "ESLint Flat Config Migration"
+description: "A team moved to ESLint flat config and CI stayed green, because the new config never matched .tsx files and its dist ignore only applied to one object. A wider files glob and an ignores object of its own made ESLint lint what the team thought it linted."
+slug: eslint-flat-config
+track: build-tooling
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Lint
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/eslint-flat-config-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Green CI, and nobody was linting the components</h2>
+  <div class="tone-junior">
+    <p>
+      A React team moved from <code>.eslintrc.json</code> to the newer <code>eslint.config.js</code> format, the default since ESLint 9. CI passed on the first try.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Weeks later, a reviewer spotted an unused prop and a forgotten <code>console.log</code> in a component and asked why lint hadn't caught them. ESLint had not looked at a single <code>.tsx</code> file since the migration.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Two details of flat config caused it. The <code>files</code> glob listed <code>**/*.ts</code> only, and the <code>ignores</code> for <code>dist/</code> sat in an object that also had rules, so it ignored nothing globally and lint ran over the built bundle too.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>One array, read top to bottom</h2>
+  <div class="tone-junior">
+    <p>
+      Flat config is a single array of config objects. There's no cascade of nested <code>.eslintrc</code> files: each object either applies to a file or doesn't, and later objects override earlier ones.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      ESLint lints <code>.js</code>, <code>.mjs</code> and <code>.cjs</code> files by default, plus whatever a <code>files</code> pattern in some config object matches. When you run <code>eslint .</code>, a file that no pattern matches is skipped without a message.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      An object with only an <code>ignores</code> key holds global ignores. Add any other key, such as <code>rules</code>, and those <code>ignores</code> only exclude files from that one object, so the files are still linted by every other object.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>A wider glob and a global ignore</h2>
+  <div class="tone-junior">
+    <p>
+      The team changed the pattern to <code>**/*.{ts,tsx}</code> and moved <code>{ ignores: ['dist/'] }</code> to the top of the array, on its own.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The first run after the fix reported 41 problems in components, including two real bugs. They fixed the bugs, turned the rest into warnings, and made warnings fail CI one folder at a time.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They now review config changes with the ESLint Config Inspector, which shows which objects apply to a file, and a test calls <code>calculateConfigForFile</code> on a sample <code>.tsx</code> file to check the TypeScript rules are on.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A flat config whose files glob misses .tsx and whose ignores sit next to rules (broken) vs. a wider glob and a global ignores object (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Run eslint . with each config</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Run eslint ." to lint four files with the broken config. Look at what happens to <code>Button.tsx</code> and <code>dist/bundle.js</code>.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Switch to the fixed config and run it again. The component is linted, and the built bundle is ignored.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The demo evaluates the config array the way ESLint does: global ignores first, then default and <code>files</code> patterns, then the rules of each matching object merged in order. The problem counts per file are sample data.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="An ESLint flat config that never lints .tsx files and lints the build output (broken) versus a wider glob and a global ignore (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="eslint-flat-config">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo evaluates two ESLint flat configs against four files and shows which files each one lints.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            files: **/*.ts
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            files: **/*.{ts,tsx}
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: files: **/*.{ts,tsx}</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:400px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Run <code>npx @eslint/config-inspector</code> to open a page that lists every config object and shows which ones apply to a file you pick.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Typed linting with typescript-eslint needs <code>parserOptions.projectService</code> or a <code>project</code> setting, and files outside the TypeScript project fail to parse. Keep the typed rules in an object scoped to the files your tsconfig includes.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Flat config is plain JavaScript, so a shared config is a plain import. Publish the team's config as a package that exports an array, and let each repo spread it and add its own objects after it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Flat config only lints the files its patterns match. Check that yours match .tsx.</div>
+        <div class="tone-mid">Put global ignores in an object of their own, and keep files globs as wide as your code.</div>
+        <div class="tone-staff">Test the config itself: check which rules apply to a sample file of each kind.</div>
+      </li>
+    </ul>
+  </div>
+</section>
