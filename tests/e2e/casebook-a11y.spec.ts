@@ -82,3 +82,17 @@ for (const vp of [{ width: 1440, height: 900 }, { width: 375, height: 812 }]) {
     expect(problems, problems.join('\n')).toEqual([]);
   });
 }
+
+test.describe('forced colours', () => {
+  test.use({ forcedColors: 'active' });
+  const bg = (l: import('@playwright/test').Locator) => l.evaluate((e) => getComputedStyle(e).backgroundColor);
+
+  test('selected chips and segments stay distinct, demo buttons keep an edge', async ({ page }) => {
+    await page.goto('/');
+    expect(await bg(page.locator('.seg-btn--active'))).not.toBe(await bg(page.locator('.seg-btn:not(.seg-btn--active)').first()));
+    await page.goto('/library/');
+    expect(await bg(page.locator('.chip[aria-pressed="true"]').first())).not.toBe(await bg(page.locator('.chip[aria-pressed="false"]').first()));
+    await page.goto('/alt-text-decorative/');
+    for (const w of await page.locator('.case-demo button').evaluateAll((els) => els.map((e) => parseFloat(getComputedStyle(e).borderTopWidth)))) expect(w).toBeGreaterThan(0);
+  });
+});
