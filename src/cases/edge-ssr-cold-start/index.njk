@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Edge SSR and the Cold Start Users Feel"
+description: "A shop moved server rendering to edge functions near each user, and pages got slower in Australia because every render made three queries, one after another, to a database in Virginia. Running the function next to the data gave one long trip instead of six."
+slug: edge-ssr-cold-start
+track: advanced-frontend
+readMin: 10
+flagship: false
+demoType: animation
+principle: Edge compute
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/edge-ssr-cold-start-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Closer to the user, further from the data</h2>
+  <div class="tone-junior">
+    <p>
+      A shop rendered its product pages on a server in Virginia. To make pages faster for customers far away, the team moved rendering to edge functions, which run in a data center near each visitor.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In Sydney, the product page got slower. Time to first byte, the wait before the browser receives anything, went up instead of down.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The function now ran 10 ms from the customer, but the database stayed in Virginia. Each render made three queries one after another, and each crossed the Pacific and back.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Count the round trips, not the distance</h2>
+  <div class="tone-junior">
+    <p>
+      A round trip is a request going somewhere and the answer coming back. Sydney to Virginia and back takes about 200 ms, however fast the code is.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Moving the function changes which trips are long. Near the user, the one trip from the browser is short, and every database query is long. Near the data, the browser's trip is long, and the queries are short.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      If a render makes several sequential queries, put the function next to the data. Cloudflare's placement docs make the same point: when a Worker calls back-end services, running it near the back-end can be faster than running it near the user.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>One long trip instead of six</h2>
+  <div class="tone-junior">
+    <p>
+      The team moved the product page's rendering back to the region where the database lives. The page is still server rendered; the function just runs in Virginia.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Static parts, like images, scripts and the page shell, are still served from a CDN near each user, so they arrive fast everywhere.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Pages that can be cached stay at the edge. Only renders that need fresh data from the database run next to it, and the three queries became one combined query as well.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Server rendering at the edge with three sequential queries to a distant database (broken) vs. rendering next to the database with one long trip from the user (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Load the page from Sydney</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Load the product page" and follow the dot. The list underneath shows every step and when it finished.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the broken version, the function is near you, and the dot crosses the ocean for each query. In the fixed version, it crosses once each way.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Round-trip times are sample values: 20 ms to the nearby edge, 200 ms between Sydney and Virginia, 2 ms inside one region. The animation runs at half speed.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Edge rendering with distant database queries (broken) versus rendering next to the database (fixed)"
+           data-required="true"
+           data-demo-type="animation"
+           data-demo-slug="edge-ssr-cold-start">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo times a server render from Sydney with the function near the user or near the database.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Edge, data far away
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Function by the data
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Function by the data</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:360px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      web.dev suggests a time to first byte of 0.8 seconds or less as a rough guide, and treats more than 1.8 seconds as poor.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Watch for waterfalls: queries that wait for each other. Running independent queries in parallel, or joining them into one, helps wherever the function runs.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Vercel now recommends Node.js functions over its edge runtime for performance and reliability. Choose a region by where the data lives, and use the edge for caching, redirects and other work that doesn't need the database.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Running code near the user only helps if its data is nearby too.</div>
+        <div class="tone-mid">Count round trips per render, and put the function where most of them happen.</div>
+        <div class="tone-staff">Place rendering next to the data, and use the edge for what can be cached.</div>
+      </li>
+    </ul>
+  </div>
+</section>

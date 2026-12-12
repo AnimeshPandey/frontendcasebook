@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "SPA OAuth: PKCE, Silent Refresh, and Tab Sync"
+description: "A single-page app kept its refresh token in localStorage and refreshed from every open tab at once, so the server's reuse detection revoked the whole session and signed everyone out. The code flow with PKCE, tokens in memory, a Web Lock around the refresh and a BroadcastChannel to share the result kept users signed in."
+slug: oauth-pkce-spa-session
+track: advanced-frontend
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Auth UX
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/oauth-pkce-spa-session-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Three tabs, signed out together</h2>
+  <div class="tone-junior">
+    <p>
+      A project management app let people stay signed in for weeks. Many kept three or four tabs of it open all day.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Every hour, all of those tabs were signed out at the same moment. Support called it "the hourly logout", and nobody could reproduce it with one tab.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      When the access token expired, each tab read the same refresh token from <code>localStorage</code> and refreshed at once. The server rotated the token on the first request and saw the old token again on the second, which is exactly what theft looks like.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Rotation punishes reuse</h2>
+  <div class="tone-junior">
+    <p>
+      An access token is short lived and proves who you are on each request. A refresh token gets a new access token when the old one expires.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      With refresh token rotation, every refresh returns a new refresh token and invalidates the old one. If an invalidated token is used again, Auth0 and other providers revoke the whole token family, because someone may have stolen it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      RFC 9700, the OAuth 2.0 security best practice, says public clients like SPAs must use PKCE, should not use the implicit grant, and must sender-constrain refresh tokens or rotate them. Rotation is right, so the client has to refresh once, not once per tab.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>One tab refreshes, every tab benefits</h2>
+  <div class="tone-junior">
+    <p>
+      The app moved to the authorization code flow with PKCE and keeps tokens in memory instead of <code>localStorage</code>, out of reach of any script that reads storage.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      When a token expires, each tab asks for a Web Lock named for the refresh. The first tab to get it refreshes; the others wait, and then find a newer token already there.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The tab that refreshed broadcasts the new token on a BroadcastChannel, which reaches every tab of the same origin. One request per expiry, and the hourly logout stopped.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Every tab refreshing with the same token from localStorage until reuse detection signs everyone out (broken) vs. one tab refreshing under a Web Lock and broadcasting the token (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Expire the token in three tabs</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Access token expires in all three tabs" and watch each tab's status and refresh token.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The broken version sends three refreshes with the same token. The fixed version sends one, and the other tabs receive the new token.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The auth server is a small simulation with rotation and family revocation. The fixed version uses the real Web Locks API and BroadcastChannel in your browser.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Three tabs refreshing a rotated token at once (broken) versus one refresh shared with a Web Lock and BroadcastChannel (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="oauth-pkce-spa-session">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo refreshes an OAuth token from three tabs with and without a shared lock.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Every tab refreshes
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Lock and broadcast
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Lock and broadcast</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:330px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      PKCE adds a one-time secret to the login: the app sends a hash of it at the start, and the secret itself when it exchanges the code. A stolen code is useless without it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Tokens in memory vanish when the tab closes. A new tab gets its own tokens through a silent sign-in, or asks an open tab over BroadcastChannel.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      For high-value apps, the backend-for-frontend pattern keeps tokens on a server and gives the browser only an HttpOnly session cookie, so no script can read a token at all.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">If every tab refreshes at once, token rotation can sign everyone out.</div>
+        <div class="tone-mid">Refresh in one tab under a Web Lock, and share the result with BroadcastChannel.</div>
+        <div class="tone-staff">Use the code flow with PKCE and rotation, and design the client to refresh exactly once.</div>
+      </li>
+    </ul>
+  </div>
+</section>

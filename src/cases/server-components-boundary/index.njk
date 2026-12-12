@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Server vs Client Component Boundary"
+description: "Adding 'use client' to a Next.js page so one like button could use state turned the whole page into client code, shipping a markdown parser and a syntax highlighter to every reader. Moving the directive to the two interactive components kept the libraries on the server and cut client JavaScript from 125 KB to 5 KB."
+slug: server-components-boundary
+track: react
+readMin: 10
+flagship: false
+demoType: toggle
+principle: RSC
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/server-components-boundary-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>One button, the whole page</h2>
+  <div class="tone-junior">
+    <p>
+      A blog built with the Next.js App Router added a like button to its article page. The button needed <code>useState</code>, which only works in Client Components.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A developer added <code>'use client'</code> to the top of <code>page.tsx</code>, the error went away, and the feature shipped.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The article page's client JavaScript went from a few kilobytes to 125 KB. The markdown parser, the syntax highlighter and a date library now downloaded and ran in every reader's browser.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>The directive marks a boundary</h2>
+  <div class="tone-junior">
+    <p>
+      In the App Router, components are Server Components by default. They run on the server, and only their output reaches the browser.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>'use client'</code> marks a module and everything it imports as client code. Put it at the top of a page, and the page's whole import tree ships to the browser.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Props crossing from server to client must be serializable: plain data, JSX and Server Functions. A normal function can't cross, and React stops with an error that says so.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Push the boundary down</h2>
+  <div class="tone-junior">
+    <p>
+      The team removed <code>'use client'</code> from the page and added it to <code>LikeButton.tsx</code> and <code>ShareMenu.tsx</code>, the only interactive parts.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The page passes them plain props, such as the post id and the current like count. Liking calls a Server Function, so no callback has to cross the boundary.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Next.js's own docs give this advice: add 'use client' to the files that define interactive components instead of marking large parts of your UI. Client JavaScript for the page dropped to 5 KB.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">'use client' on the page, shipping every library it imports (broken) vs. 'use client' only on the two interactive components (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Move the boundary</h2>
+  <div class="tone-junior">
+    <p>
+      Compare the component tree in both versions. Red components run in the browser, and green ones run on the server.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The readout adds up the client JavaScript. In the fixed version, tick "Pass onLike from the server page" to see what happens when a function prop crosses the boundary.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Module sizes are sample gzipped figures. The error text is React's own message for a function passed to a Client Component.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A page-level 'use client' boundary (broken) versus boundaries on the interactive components only (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="server-components-boundary">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo compares client JavaScript for a page with 'use client' at the page level or on its interactive components.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            'use client' on page
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            On the leaves
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: On the leaves</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:360px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      A Server Component can render a Client Component, and pass it other Server Components as <code>children</code>. Those children stay server-rendered.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Libraries that use state, effects or browser APIs need a client wrapper. Make a small file with <code>'use client'</code> that re-exports the component, and import that.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Add <code>import 'server-only'</code> to modules that must never reach the browser, such as ones that read secrets. The build fails if a client module imports them.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">'use client' at the top of a page makes the whole page client code.</div>
+        <div class="tone-mid">Put the directive on the smallest interactive components, and pass them plain data.</div>
+        <div class="tone-staff">Treat the client boundary as a bundle decision, and review where it sits.</div>
+      </li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,180 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Shared Chunks Across 12 Packages in a Monorepo"
+description: "A monorepo app bundled every workspace package into one vendor chunk, so each route downloaded all 331 KB and any package bump invalidated it everywhere. Letting the bundler split by the import graph cut each route's download and kept updates local to the routes that use a package."
+slug: monorepo-shared-chunk
+track: advanced-frontend
+readMin: 10
+flagship: false
+demoType: code-only
+principle: Build graph
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/monorepo-shared-chunk-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>One chunk for everything</h2>
+  <div class="tone-junior">
+    <p>
+      A shop's web app lived in a monorepo with 12 internal packages: UI components, payments, charts, search and more. Each route of the app imported the packages it needed.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      An old Vite config put everything from <code>node_modules</code> and <code>packages/</code> into one <code>vendor</code> chunk. The idea was to download shared code once and cache it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The vendor chunk reached 331 KB gzipped. The home page downloaded the payments and charts code it never ran, and a one-line fix to the date package changed the chunk's hash, so every returning visitor downloaded all of it again.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Let the import graph decide</h2>
+  <div class="tone-junior">
+    <p>
+      A bundler can split code into chunks. Each route loads only the chunks it needs, and browsers cache chunks by file name, which includes a hash of the contents.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Bundlers already group modules by who imports them. A module used by one route stays in that route's chunk; a module shared by several routes goes in a chunk for that group.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A catch-all vendor rule throws that information away. Group by hand only what's truly shared and changes rarely, such as React, and let the graph handle the rest.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Delete the rule, keep one group</h2>
+  <div class="tone-junior">
+    <p>
+      The team deleted the catch-all <code>manualChunks</code> rule and kept one group for React, which every route needs and which changes a few times a year.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The checkout page now downloads payments and forms; the home page downloads the markdown and carousel packages. Neither gets the other's code.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They added a bundle size check per route to CI, so a new import that pulls a big package into the home page shows up in review instead of in production.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Every workspace package in one vendor chunk downloaded by every route (broken) vs. chunks split by the import graph with one React group (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Build both ways</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Build both ways". The table shows how much each route downloads with one vendor chunk and with chunks split by the import graph.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The last column shows what returning visitors download again after a small change to <code>@shop/date</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The runner groups 13 sample modules the way the bundler would: one chunk per set of routes that use them, plus a named React group. The sizes are sample gzipped figures.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A vendor chunk compared with import-graph chunk splitting for four routes"
+           data-required="true"
+           data-demo-type="code-only"
+           data-demo-slug="monorepo-shared-chunk">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo compares one vendor chunk with chunks split by the import graph across four routes.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:160px;">
+        <pre class="case-demo__code"><code>// Before: vite.config.js
+build: {
+  rollupOptions: {
+    output: {
+      manualChunks(id) {
+        if (id.includes('node_modules') || id.includes('/packages/')) return 'vendor';
+      },
+    },
+  },
+}
+
+// After: only React gets a named chunk
+manualChunks(id) {
+  if (/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'react';
+}</code></pre>
+        <div data-runner></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      webpack's SplitChunksPlugin follows similar rules: it splits out code that's shared or comes from <code>node_modules</code> once the new chunk is over 20 KB, and by default it does this only for lazily loaded chunks.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Rollup's <code>manualChunks</code> and Rolldown's <code>codeSplitting.groups</code> override the graph. Use them for a few stable groups, and check the output with a bundle visualizer after each change.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Too many tiny chunks cost requests and compression; one giant chunk costs bytes and caching. Size limits like a minimum chunk size balance the two, and per-route budgets keep it honest over time.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">One big vendor chunk makes every page download every package.</div>
+        <div class="tone-mid">Let the bundler split by the import graph, and name only stable shared groups.</div>
+        <div class="tone-staff">Measure bytes per route and cache churn per release, not chunk count.</div>
+      </li>
+    </ul>
+  </div>
+</section>
