@@ -1031,7 +1031,6 @@
             setTimeout(function () { avatars.forEach(function (img) { img.classList.remove('casey-bounce-once'); }); }, 600);
             var mLine = lineAt(m.linePath, currentTone);
             if (mLine) setBubble(mLine, true);
-            flashConfetti(document.querySelector('.casebook-case'), null);
           });
           if (shouldShowCaseyBehavior('chips')) {
             var liveIdx = readLiveIndex();
@@ -2034,6 +2033,55 @@
       if (intensity === 'off') libAvatar.classList.remove('casey-breathing');
     }
   });
+
+  // Casey leans toward the pointer or the focused control while idle.
+  function initLook() {
+    var target = null;
+    var cur = { x: 0, y: 0 };
+    var raf = 0;
+    var allowed = false;
+    var checkedAt = 0;
+    function ok() {
+      var now = Date.now();
+      if (now - checkedAt > 2000) { allowed = shouldShowCaseyBehavior('rotate'); checkedAt = now; }
+      return allowed;
+    }
+    function frame() {
+      var img = Array.prototype.filter.call(document.querySelectorAll('.casey-avatar-frame__img'), function (el) {
+        var r = el.getBoundingClientRect();
+        return r.width && r.bottom > 0 && r.top < innerHeight;
+      })[0];
+      var talking = img && img.parentElement.classList.contains('casey-talking');
+      var want = { x: 0, y: 0 };
+      if (img && target && !talking && ok()) {
+        var r = img.getBoundingClientRect();
+        want.x = Math.max(-1, Math.min(1, (target.x - (r.left + r.width / 2)) / 360));
+        want.y = Math.max(-1, Math.min(1, (target.y - (r.top + r.height / 2)) / 360));
+      }
+      cur.x += (want.x - cur.x) * 0.14;
+      cur.y += (want.y - cur.y) * 0.14;
+      if (img) {
+        img.style.translate = (cur.x * 3).toFixed(2) + 'px ' + (cur.y * 2).toFixed(2) + 'px';
+        img.style.rotate = (cur.x * 4).toFixed(2) + 'deg';
+      }
+      raf = Math.abs(want.x - cur.x) + Math.abs(want.y - cur.y) > 0.002 ? requestAnimationFrame(frame) : 0;
+    }
+    function aim(x, y) {
+      target = { x: x, y: y };
+      if (!raf && ok()) raf = requestAnimationFrame(frame);
+    }
+    document.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') aim(e.clientX, e.clientY); }, { passive: true });
+    document.addEventListener('focusin', function (e) {
+      var r = e.target.getBoundingClientRect && e.target.getBoundingClientRect();
+      if (r && r.width) aim(r.left + r.width / 2, r.top + r.height / 2);
+    });
+    document.addEventListener('pointerout', function (e) {
+      if (e.relatedTarget || e.pointerType !== 'mouse') return;
+      target = null;
+      if (!raf) raf = requestAnimationFrame(frame);
+    });
+  }
+  initLook();
 
   window.CaseyCompanion = {
     init: function (opts) {
