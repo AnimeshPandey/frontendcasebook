@@ -10,8 +10,16 @@ for (const width of [375, 320]) {
       await page.goto('/key-prop-identity/');
       await waitForCaseyCompanion(page);
       const dock = page.locator('#casey-dock');
-      for (let i = 0; i < 8; i++) { await page.mouse.wheel(0, 300); await page.waitForTimeout(60); }
+      const explain = dock.locator('.casey-coach__explain');
+      await page.mouse.move(160, 300);
+      for (let i = 0; i < 40; i++) {
+        const compact = await dock.evaluate((d) => d.classList.contains('casey-coach--compact'));
+        if (compact && (await explain.isVisible())) break;
+        await page.mouse.wheel(0, 150);
+        await page.waitForTimeout(150);
+      }
       await expect(dock).toHaveClass(/casey-coach--compact/);
+      await expect(explain).toBeVisible();
 
       const voice = dock.locator('.casey-coach__voice');
       await voice.tap();
@@ -19,11 +27,6 @@ for (const width of [375, 320]) {
       await voice.tap();
       await expect(voice).toHaveAttribute('aria-pressed', 'false');
 
-      const explain = dock.locator('.casey-coach__explain');
-      await expect(async () => {
-        if (!(await explain.isVisible())) await page.mouse.wheel(0, 200);
-        await expect(explain).toBeVisible({ timeout: 300 });
-      }).toPass({ timeout: 15_000 });
       await expect(dock).toHaveClass(/casey-coach--compact/);
       await explain.tap();
       await expect(dock).not.toHaveClass(/casey-coach--compact/);
