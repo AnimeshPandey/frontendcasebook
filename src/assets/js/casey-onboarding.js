@@ -95,7 +95,7 @@
     var isLast = idx === STEPS.length - 1;
     overlay.innerHTML =
       '<div class="casey-onboarding__card" role="dialog" aria-modal="true" aria-labelledby="casey-onboarding-title" tabindex="-1">' +
-      '<img class="casey-onboarding__img" src="' + assetBase() + tier() + '/' + step.pose + '.png" width="64" height="64" alt="" />' +
+      '<img class="casey-onboarding__img" src="' + assetBase() + tier() + '/' + step.pose + '.webp" width="64" height="64" alt="" />' +
       '<h2 class="casey-onboarding__title" id="casey-onboarding-title"></h2>' +
       '<p class="casey-onboarding__body"></p>' +
       '<div class="casey-onboarding__dots" aria-hidden="true"></div>' +
@@ -139,7 +139,7 @@
     starting = true;
     function cancel(e) { if (e.key === 'Escape') starting = false; }
     document.addEventListener('keydown', cancel, true);
-    var poses = Promise.all(STEPS.map(function (s) { return decoded(assetBase() + tier() + '/' + s.pose + '.png'); }));
+    var poses = Promise.all(STEPS.map(function (s) { return decoded(assetBase() + tier() + '/' + s.pose + '.webp'); }));
     Promise.race([poses, new Promise(function (r) { setTimeout(r, 600); })]).then(function () {
       document.removeEventListener('keydown', cancel, true);
       if (!starting) return;

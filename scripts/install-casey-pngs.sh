@@ -92,6 +92,7 @@ python3 "$ROOT/scripts/casey-images.py" poses
 echo "Matte removal + RGBA export…"
 python3 "$ROOT/scripts/fix-casey-transparency.py"
 python3 "$ROOT/scripts/casey-images.py" webp
+python3 "$ROOT/scripts/casey-images.py" pose-webp
 python3 "$ROOT/scripts/casey-images.py" lottie
 python3 "$ROOT/scripts/generate-casey-brand-pack.py"
 

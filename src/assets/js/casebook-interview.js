@@ -90,7 +90,7 @@
   function caseyPoseUrl(pose) {
     var tier = window.CaseyCompanion && window.CaseyCompanion.readTier ? window.CaseyCompanion.readTier() : 'junior';
     var assetBase = document.documentElement.dataset.assetBase || '/assets/casey/';
-    return assetBase.replace(/\/?$/, '/') + tier + '/' + pose + '.png';
+    return assetBase.replace(/\/?$/, '/') + tier + '/' + pose + '.webp';
   }
 
   function renderCaseyBubble(container, path, pose) {

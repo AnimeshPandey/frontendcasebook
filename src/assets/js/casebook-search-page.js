@@ -64,7 +64,7 @@
     var poseSrc =
       assetBase +
       (window.CaseyCompanion.readTier ? window.CaseyCompanion.readTier() : 'junior') +
-      '/curious.png';
+      '/curious.webp';
 
     bubbleEl.innerHTML =
       '<div class="casey-about-bubble casey-reaction-chip" role="note">' +

@@ -36,7 +36,7 @@ test.describe('Casey settings panel', () => {
     await caseyPanel(page).locator('[data-casey-intensity="off"]').click();
 
     await expect(page.locator('#casey-hub-greeting')).toBeHidden();
-    await expect(page.locator('[data-casey-hub-avatar]')).toHaveAttribute('src', /sleep\.png/);
+    await expect(page.locator('[data-casey-hub-avatar]')).toHaveAttribute('src', /sleep\.webp/);
   });
 
   test('panel tier stays synced with case tone switcher', async ({ page }) => {

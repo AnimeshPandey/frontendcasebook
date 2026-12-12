@@ -35,13 +35,13 @@ if (!buildIdMatch) {
 }
 
 // 3. Casey hub avatar src must carry ?v=<buildid>
-const caseyVersioned = /casey\/junior\/present\.png\?v=[a-f0-9]{7}/.test(html);
+const caseyVersioned = /casey\/junior\/present\.webp\?v=[a-f0-9]{7}/.test(html);
 if (!caseyVersioned) {
-  errors.push('casey/junior/present.png?v=<buildid> not found in hub HTML — cache-bust missing');
+  errors.push('casey/junior/present.webp?v=<buildid> not found in hub HTML — cache-bust missing');
 }
 
 // 4. No Casey img src should still have a bare .png without ?v= (guard regression)
-const caseyBareImgs = html.match(/casey\/\w+\/[a-z]+\.png(?!\?v=)/g);
+const caseyBareImgs = html.match(/casey\/\w+\/[a-z]+\.(?:png|webp)(?!\?v=)/g);
 if (caseyBareImgs && caseyBareImgs.length > 0) {
   errors.push(`${caseyBareImgs.length} casey img(s) without ?v= query: ${[...new Set(caseyBareImgs)].join(', ')}`);
 }

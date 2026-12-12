@@ -105,7 +105,7 @@
     var img = root.querySelector('[data-casey-panel-avatar]');
     if (!img || !window.CaseyCompanion || !window.CaseyCompanion.setImgPose) return;
     var assetBase = document.documentElement.dataset.assetBase || '/assets/casey/';
-    window.CaseyCompanion.setImgPose(img, assetBase, 'png', tier, panelPose(intensity), {
+    window.CaseyCompanion.setImgPose(img, assetBase, 'webp', tier, panelPose(intensity), {
       alt: 'Casey preview',
     });
     var wrap = root.querySelector('[data-casey-panel-avatar-wrap]');
@@ -343,7 +343,7 @@
     if (!img || !window.CaseyCompanion || !window.CaseyCompanion.setImgPose) return;
     var assetBase = document.documentElement.dataset.assetBase || '/assets/casey/';
     var pose = intensity === 'off' ? 'sleep' : 'idle';
-    window.CaseyCompanion.setImgPose(img, assetBase, 'png', tier, pose, { alt: '' });
+    window.CaseyCompanion.setImgPose(img, assetBase, 'webp', tier, pose, { alt: '' });
   }
 
   function setHint(root, sel, text) {

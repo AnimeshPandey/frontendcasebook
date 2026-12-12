@@ -91,6 +91,20 @@ def write_tier_thumbs() -> None:
         print(f"  {out.relative_to(ROOT)}")
 
 
+def write_pose_webps() -> None:
+    """256 px WebP for every tier pose: the largest slot is 128 CSS px."""
+    for tier in TIERS:
+        alphas = {}
+        for src in sorted((CASEY / tier).glob("*.png")):
+            img = Image.open(src).convert("RGBA").resize((256, 256), Image.Resampling.LANCZOS)
+            out = src.with_suffix(".webp")
+            img.save(out, "WEBP", quality=82, method=6, alpha_quality=100)
+            alphas[src.stem] = Image.open(out).getchannel("A").tobytes()
+        if alphas.get("talk") != alphas.get("idle"):
+            raise SystemExit(f"{tier}: talk.webp outline differs from idle.webp")
+        print(f"  {tier}: {len(alphas)} poses")
+
+
 def write_og_share() -> None:
     BRAND.mkdir(parents=True, exist_ok=True)
     w, h = 1200, 630
@@ -333,6 +347,9 @@ def main() -> None:
     if cmd in ("all", "webp"):
         print("Hub WebP hero…")
         write_webp_hero()
+    if cmd in ("all", "pose-webp"):
+        print("Pose WebPs…")
+        write_pose_webps()
     if cmd in ("all", "thumbs"):
         print("Tier thumbs…")
         write_tier_thumbs()
