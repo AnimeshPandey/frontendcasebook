@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Polish Needs Three Plural Forms"
+description: "A file-sharing app picked between two Polish words with count === 1, so it showed \"22 plików\" where Polish needs \"22 pliki\": 27 of the counts from 0 to 100 read wrong. An ICU plural message with one, few, many and other forms, chosen by Intl.PluralRules, fixed every count."
+slug: icu-plurals-polish
+track: javascript
+readMin: 10
+flagship: false
+demoType: toggle
+principle: ICU messages
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/icu-plurals-polish-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>"2 plików" in every folder</h2>
+  <div class="tone-junior">
+    <p>
+      A file-sharing app launched in Poland. Within a week, Polish users sent screenshots of folders labelled "Faktury, 2 plików".
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The translator had done good work. The code gave them two slots, one file and more than one, and they filled the second with the form that fits 5, 12 and 100.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      That form is wrong for 2, 3 and 4, and for 22, 23, 24, 32 and so on: 27 of the 101 counts from 0 to 100. Every folder with two files showed it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Plural categories, not one and many</h2>
+  <div class="tone-junior">
+    <p>
+      English has two plural forms: 1 file, 2 files. Polish has three for whole numbers: 1 plik, 2 pliki, 5 plików. A fraction takes a fourth: 1,5 pliku.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Unicode's CLDR names these categories one, few, many and other, and defines which numbers fall in each, per language. In Polish, 22 is few but 12 is many, because the rule looks at the last digit and the last two.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Browsers ship those rules: <code>new Intl.PluralRules("pl").select(22)</code> returns <code>"few"</code>. The code should ask for the category and let the translation supply a form for each category the language uses.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>One message, four forms</h2>
+  <div class="tone-junior">
+    <p>
+      The team replaced the <code>count === 1</code> check with a message in ICU format: <code>{count, plural, one &#123;# plik} few &#123;# pliki} many &#123;# plików} other &#123;# pliku}}</code>.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A message formatter picks the category with the locale's rules and puts the number, formatted the Polish way, where the <code>#</code> is. English keeps its two forms in the same format.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They added a check to the translation pipeline that fails when a Polish string lacks any of one, few, many or other, so a new string cannot ship with two forms again.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">count === 1 picks between two Polish forms (broken) vs. an ICU plural message with a form per CLDR category (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Render the folder counts</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Show 16 folder counts". Each chip shows the text the app renders and, in brackets, the category Polish uses for that number.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the broken version, red chips are counts that read wrong, with the right form beside them.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The categories come from <code>Intl.PluralRules</code> and the numbers from <code>Intl.NumberFormat</code>, so 1.5 prints as 1,5, the way Polish writes it.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Folder counts in Polish rendered with an English-style one-or-many check (broken) or an ICU plural message (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="icu-plurals-polish">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo renders Polish folder counts from 0 to 112 with an English-style check and with an ICU plural message.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            count === 1
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            ICU plural message
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: ICU plural message</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:380px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Never build a count by adding an "s" or by gluing translated pieces together. Keep the whole phrase, number included, in one message so the translator controls the word order too.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Other languages need other categories: Arabic uses zero, one, two, few, many and other, while Japanese uses only other. Ordinals such as 1st and 2nd have rules of their own, through <code>new Intl.PluralRules(locale, { type: "ordinal" })</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Use a library that understands ICU messages, such as FormatJS's <code>intl-messageformat</code>, rather than a hand-rolled formatter, and run pseudo-localization in CI to catch strings that skip the message catalog altogether.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Plural forms differ by language; Polish needs one, few and many.</div>
+        <div class="tone-mid">Ask Intl.PluralRules for the category and give each category its own form.</div>
+        <div class="tone-staff">Keep plurals in ICU messages and check every category exists before a translation ships.</div>
+      </li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Filters That Survive a Shared Link"
+description: "A shop's search page kept its filters in the URL but pushed a history entry per keystroke, so leaving a typed search took 20 presses of Back, and it trusted every value in a link, so an old shared link showed no results. Replacing the entry while typing and parsing the URL as untrusted input fixed both."
+slug: url-state-shared-filters
+track: state-architecture
+readMin: 10
+flagship: false
+demoType: toggle
+principle: URL state
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/url-state-shared-filters-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The link that found nothing</h2>
+  <div class="tone-junior">
+    <p>
+      A shop moved its search filters into the URL so people could share them. A month later, a customer pasted a link from an old email and got "No results".
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The same week brought another complaint: after a search for "trail running shoes", pressing Back took the letters off the query one at a time. It took 20 presses to get home.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Both came from treating the address bar like ordinary component state. A URL is written by people, other apps and old versions of your own code, and every write to it is a history entry unless you say otherwise.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>The URL is input and history</h2>
+  <div class="tone-junior">
+    <p>
+      Anything in the URL can arrive from outside your app: an old link, a link someone edited by hand, or one a bot made up. Read it the way you would read a form field.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>pushState</code> adds an entry to the tab's history; <code>replaceState</code> changes the current one. Push when the person would expect Back to undo the change, and replace while they are still making it, such as typing a query.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Write the URL in one canonical form, with only the values that differ from the defaults and lists sorted, so the same filters always make the same link. Parse it with defaults, allowed values and clamped numbers, so any link opens something sensible.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Parse like a form, push like a step</h2>
+  <div class="tone-junior">
+    <p>
+      The old link said <code>cat=sneakers</code>, a category renamed months before, and <code>rating=abc</code>, left by someone tidying the URL by hand. The page used both as they were and matched nothing.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The team wrote one <code>fromSearch</code> function that keeps known categories and sort orders, drops unknown and duplicate brands, clamps prices and ratings, and falls back to the default for anything else. The old link now shows three Acme shoes.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The search box now pushes one entry when typing starts and replaces it on each keystroke after that. Leaving the page takes two presses of Back, one for each thing the person did.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A push per keystroke and a URL read as-is (broken) vs. one entry per search and a URL parsed with defaults and limits (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Type a search, open an old link</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Type “trail running shoes”" and watch the history entries add up. Then press "Open an old shared link".
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The broken version pushes on every keystroke and reads the link's values as they are. The fixed one replaces while typing and parses the link.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Parsing uses the real <code>URLSearchParams</code>. The history stack is a model, so the demo does not fill this page's own Back button with entries.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A search page that writes filters to the URL: a push per keystroke and an unchecked link (broken) or one entry and a parsed link (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="url-state-shared-filters">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo types a search query into a page that keeps its filters in the URL, then opens an old shared link.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Push and trust
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Replace and parse
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Replace and parse</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:380px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Keep anything private out of the URL. Links end up in server logs, analytics and the <code>Referer</code> header of the next request.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Not every piece of state belongs in the URL. Scroll position, an open dropdown or a panel width belong to one visit, so keep them in history entry state, which Back and Forward restore without making links longer.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Treat the format as an API you support forever, because old links keep arriving. When you rename a value, map the old name to the new one in the parser. Routers such as TanStack Router let you validate search params with a schema at the route.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A shared link is input: check every value before you use it.</div>
+        <div class="tone-mid">Replace the history entry while someone types; push when they finish a step.</div>
+        <div class="tone-staff">Write one canonical URL, parse with defaults and limits, and keep old names working.</div>
+      </li>
+    </ul>
+  </div>
+</section>
