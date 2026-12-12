@@ -94,7 +94,7 @@
           (document.documentElement.dataset.casebookTone) ||
           ((document.querySelector('[data-casey-tier]') || {}).dataset.caseyTier) ||
           'junior';
-        window.CaseyCompanion.setImgPose(avatar, assetBase, 'png', tier, suggestion.pose, {});
+        window.CaseyCompanion.setImgPose(avatar, assetBase, 'webp', tier, suggestion.pose, {});
       }
     }
   });

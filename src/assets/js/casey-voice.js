@@ -435,7 +435,7 @@ function initCaseyVoice() {
   let talkData = null;
   let talkRaf = 0;
   let talkFrames = [];
-  const caseyUrl = (img, pose, tier) => img.src.replace(/\/(junior|mid|staff)\/[^/?]+\.png/, (m, t) => `/${tier || t}/${pose}.png`);
+  const caseyUrl = (img, pose, tier) => img.src.replace(/\/(junior|mid|staff)\/[^/?]+\.(png|webp)/, (m, t, ext) => `/${tier || t}/${pose}.${ext}`);
   const headImg = (f) => f.querySelector('img.casey-avatar-frame__img');
   function talkOff(keepHead) {
     cancelAnimationFrame(talkRaf);

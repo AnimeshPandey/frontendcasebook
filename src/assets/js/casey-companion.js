@@ -595,7 +595,7 @@
                 setManyPoses(
                   document.querySelectorAll('[data-casey-avatar]'),
                   document.documentElement.dataset.assetBase || '/assets/casey/',
-                  'png',
+                  'webp',
                   readTier(),
                   'point',
                   { preload: false }
@@ -776,7 +776,7 @@
     var html = document.documentElement;
     var prm = prefersReducedMotion();
     var assetBase = html.dataset.assetBase || '/assets/casey/';
-    var assetExt = 'png';
+    var assetExt = 'webp';
     var pathPrefix = html.dataset.pathPrefix || '/';
 
     var currentTone = readTier();
@@ -1262,7 +1262,7 @@
     var hubData = opts.hubData || {};
     var prm = prefersReducedMotion();
     var assetBase = document.documentElement.dataset.assetBase || '/assets/casey/';
-    var assetExt = 'png';
+    var assetExt = 'webp';
     var pathPrefix = document.documentElement.dataset.pathPrefix || '/';
 
     var avatar = hubEl.querySelector('[data-casey-hub-avatar]');
@@ -1880,7 +1880,7 @@
 
     var data = opts.libraryData || {};
     var assetBase = document.documentElement.dataset.assetBase || '/assets/casey/';
-    var assetExt = 'png';
+    var assetExt = 'webp';
     var prm = prefersReducedMotion();
     var avatar = root.querySelector('[data-casey-library-avatar]');
     var lineEl = document.getElementById('casey-library-line');
@@ -1970,7 +1970,7 @@
     bubble.innerHTML =
       '<img class="casey-about-bubble__img" src="' +
       (document.documentElement.dataset.assetBase || '/assets/casey/') +
-      tier + '/present.png" width="64" height="64" alt="" />' +
+      tier + '/present.webp" width="64" height="64" alt="" />' +
       '<p class="casey-about-bubble__text"></p>' +
       '<button type="button" class="casey-about-bubble__dismiss">Got it</button>';
     bubble.querySelector('.casey-about-bubble__text').textContent = line;
@@ -1995,7 +1995,7 @@
     var emptyImg = document.querySelector('#companies-empty .hub-empty__img');
     if (emptyImg) {
       emptyImg.closest('.hub-empty__avatar').dataset.caseyTier = tier;
-      emptyImg.src = (document.documentElement.dataset.assetBase || '/assets/casey/') + tier + '/curious.png';
+      emptyImg.src = (document.documentElement.dataset.assetBase || '/assets/casey/') + tier + '/curious.webp';
     }
     var line = lineAt('companies.mini', tier);
     if (!line) return null;
@@ -2006,7 +2006,7 @@
     strip.innerHTML =
       '<img src="' +
       (document.documentElement.dataset.assetBase || '/assets/casey/') +
-      tier + '/read.png" width="48" height="48" alt="" class="casey-companies-mini__img" />' +
+      tier + '/read.webp" width="48" height="48" alt="" class="casey-companies-mini__img" />' +
       '<p class="casey-companies-mini__line"></p>';
     strip.querySelector('.casey-companies-mini__line').textContent = line;
     main.insertBefore(strip, main.firstChild);
@@ -2030,7 +2030,7 @@
       var tier = readTier();
       var assetBase = document.documentElement.dataset.assetBase || '/assets/casey/';
       var libPose = intensity === 'off' ? 'sleep' : 'read';
-      setImgPose(libAvatar, assetBase, 'png', tier, libPose, { preload: false });
+      setImgPose(libAvatar, assetBase, 'webp', tier, libPose, { preload: false });
       if (intensity === 'off') libAvatar.classList.remove('casey-breathing');
     }
   });

@@ -147,7 +147,7 @@
         pose = 'wave';
         note = 'Signed in: pick a case on the hub to get started.';
       }
-      img.src = assetBase + 'junior/' + pose + '.png';
+      img.src = assetBase + 'junior/' + pose + '.webp';
       img.alt = pose === 'celebrate' || pose === 'proud' ? 'Casey celebrating your progress' : 'Casey waving hello';
       if (milestoneEl) {
         milestoneEl.hidden = !note;

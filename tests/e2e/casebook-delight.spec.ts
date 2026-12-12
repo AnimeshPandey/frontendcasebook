@@ -37,13 +37,13 @@ test.describe('Casey delight', () => {
     const voice = page.locator('.casey-coach__voice').first();
     await voice.click();
     const src = () => head.getAttribute('src');
-    await expect.poll(src, { intervals: [40], timeout: 10_000 }).toMatch(/\/talk\.png/);
-    await expect.poll(src, { intervals: [40], timeout: 10_000 }).toMatch(/\/idle\.png/);
+    await expect.poll(src, { intervals: [40], timeout: 10_000 }).toMatch(/\/talk\.webp/);
+    await expect.poll(src, { intervals: [40], timeout: 10_000 }).toMatch(/\/idle\.webp/);
 
     await voice.click();
     await expect(page.locator('.casey-talking')).toHaveCount(0);
     const pose = await page.locator('.casey-coach__card').first().getAttribute('data-casey-state');
-    await expect(head).toHaveAttribute('src', new RegExp(`/${pose}\\.png`));
+    await expect(head).toHaveAttribute('src', new RegExp(`/${pose}\\.webp`));
     expect(pose).not.toBe('talk');
   });
 
@@ -85,9 +85,9 @@ test.describe('Casey delight', () => {
     const avatar = page.locator('[data-casey-avatar]').first();
     await expect(avatar).toHaveClass(/casey-breathing/, { timeout: 15_000 });
     await page.clock.runFor(126_000);
-    await expect(avatar).toHaveAttribute('src', /\/sleep\.png/);
+    await expect(avatar).toHaveAttribute('src', /\/sleep\.webp/);
     await page.keyboard.press('Shift');
     await page.clock.runFor(500);
-    await expect(avatar).toHaveAttribute('src', /\/perk\.png/);
+    await expect(avatar).toHaveAttribute('src', /\/perk\.webp/);
   });
 });

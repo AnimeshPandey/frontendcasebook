@@ -3,7 +3,7 @@
  * assert-casey-pose-coverage.mjs — every declared Casey pose must have a
  * user-visible call site, and hub must not silently remap wave/welcome/perk.
  */
-import { readFileSync, existsSync } from 'fs';
+import { readFileSync, existsSync, readdirSync } from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -25,6 +25,16 @@ const SCAN_GLOBS = [
 ];
 
 const errors = [];
+
+for (const tier of ['junior', 'mid', 'staff']) {
+  const dir = path.join(ROOT, 'src/assets/casey', tier);
+  for (const f of readdirSync(dir).filter((n) => n.endsWith('.png'))) {
+    const webp = path.join(dir, f.replace(/\.png$/, '.webp'));
+    if (!existsSync(webp)) {
+      errors.push(`${tier}/${f}: WebP missing (run scripts/casey-images.py pose-webp)`);
+    }
+  }
+}
 
 if (!existsSync(INTERACTIONS)) {
   console.error('Missing casey-interactions.json');
