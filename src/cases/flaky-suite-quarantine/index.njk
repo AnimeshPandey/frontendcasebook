@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "A Flaky Suite Fails Two Runs in Three"
+description: "A 500-test suite had 50 tests that failed 2% of the time for no reason, so 64% of clean CI runs went red and engineers stopped reading failures. Retrying a failed test once, and reporting every test that passed only on the retry, cut false reds to 1.2% and still caught every real bug."
+slug: flaky-suite-quarantine
+track: testing-quality
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Flaky tests
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/flaky-suite-quarantine-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Red two runs in three</h2>
+  <div class="tone-junior">
+    <p>
+      A team's CI ran 500 tests on every pull request. Most days the run went red, someone pressed "Re-run", and it went green.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Nobody had changed the code between the two runs. Engineers learned that red meant "try again", and stopped reading the failures.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The minutes were the small cost. When a real failure arrived, it looked exactly like the noise, and it sat for a day before anyone read it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Small rates, many tests</h2>
+  <div class="tone-junior">
+    <p>
+      A flaky test passes or fails without any change to the code, often because of timing, the order tests run in, or the network.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      50 of the 500 tests failed 2% of the time. That sounds rare, but a run is green only if all 50 pass: 0.98 to the power of 50 is 36%, so 64% of clean runs go red.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A real bug fails every attempt, and a flaky test rarely fails twice in a row: the chance is 0.04%. Retrying a failed test once tells the two apart.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Retry once, report every retry</h2>
+  <div class="tone-junior">
+    <p>
+      The team set CI to retry a failed test once. A test that passed on the retry no longer blocked the merge.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Every test that needed the retry went into a flake report with a count, so the flakes stayed visible and someone could fix the worst first.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Tests that kept flaking went into quarantine: they still ran and reported, but could not fail a build, and each had an owner and a date by which it had to be fixed or deleted. A quarantined test is coverage switched off, so it cannot sit there quietly.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Any failed test turns the run red (broken) vs. one retry per failed test, with a flake report (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Run the suite a thousand times</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Run the suite 1,000 times". Half the runs are on clean code and half have a real bug in one random test.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The squares are the first 100 clean runs: green passed, red failed with no bug in the code.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Switch versions: one retry drops false reds from 63.6% to 1.2% and still catches every real bug, because a real bug fails the retry too.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A CI gate running a 500-test suite with 50 flaky tests, with no retries (broken) or one retry and a flake report (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="flaky-suite-quarantine">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo runs a 500-test suite with 50 flaky tests 1,000 times, with and without one retry per failed test.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            No retry
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Retry once, report flakes
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Retry once, report flakes</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:400px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      The usual causes are fixed sleeps instead of waiting for a condition, tests that depend on the order they run in, real network calls, and the current time. Fixing the cause beats any retry.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Playwright reports a test that failed and then passed on a retry as "flaky", apart from passed and failed. Count those per test over time: a rising count is a test getting worse.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Retries also hide intermittent real bugs, such as a race in the product code that fails one run in fifty. Keep retries at one, and treat a test that flakes often as a possible product bug before you quarantine it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A test that fails for no reason teaches everyone to ignore red.</div>
+        <div class="tone-mid">Retry a failed test once, and record every test that needed it.</div>
+        <div class="tone-staff">Retry once, report flakes, and quarantine with an owner and an expiry.</div>
+      </li>
+    </ul>
+  </div>
+</section>

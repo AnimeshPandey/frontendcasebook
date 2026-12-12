@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Burn-Rate Alerts Beat Threshold Pages"
+description: "A team paged whenever more than 1% of the last 5 minutes of page views had a slow INP, which fired 326 times in a healthy month. Multi-window burn-rate alerts on the 28-day error budget fired 0 times that month, paged 45 minutes into a bad release, and filed a ticket for a slow drift that never crossed a paging threshold."
+slug: slo-burn-rate-alerts
+track: advanced-frontend
+readMin: 10
+flagship: false
+demoType: toggle
+principle: SLOs and error budgets
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/slo-burn-rate-alerts-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>326 pages in a quiet month</h2>
+  <div class="tone-junior">
+    <p>
+      A team promised that their site would respond quickly to taps and clicks, and set up an alert to tell them when it didn't.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The alert paged the on-call engineer whenever more than 1% of the last five minutes of page views were slow. In a month with nothing wrong, it paged 326 times.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      On-call muted it within a week. The month a release made one view in five slow, its page was one more in the noise.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Budgets and burn rates</h2>
+  <div class="tone-junior">
+    <p>
+      A service level objective (SLO) puts a number on good: 99% of page views over 28 days have an Interaction to Next Paint (INP) of 200 ms or less.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The 1% that may be slow is the error budget. Five minutes here is only 500 views, so a handful of slow ones by chance crosses 1%: a short window on its own is mostly noise.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A burn rate says how fast the budget is going: 1 spends it in exactly 28 days, and 14.4 spends about 2% of it in an hour. Alert on the burn rate over a long window and a short one together, so an alert means something and stops soon after the fix.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Three rules from the SRE workbook</h2>
+  <div class="tone-junior">
+    <p>
+      The team replaced the five-minute alert with three rules from Google's Site Reliability Engineering (SRE) workbook.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Burning faster than 14.4 over the last hour and the last 5 minutes pages. Faster than 6 over 6 hours and 30 minutes pages. Faster than 1 over 3 days and 6 hours files a ticket.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They agreed a budget policy with product first: while budget remains, the team ships, and once it is spent, reliability work comes before features. Without that agreement, a spent budget changes nothing.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Page when the last 5 minutes are over 1% slow (broken) vs. multi-window burn-rate alerts on the 28-day error budget (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Replay three months</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Replay three 28-day months". The site gets 100 views a minute, and 0.4% are slow on a good day.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      One month is healthy, one has a release that makes 20% of views slow for three hours, and one drifts to 2% slow over a week.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The table counts every alert in each month, then the first one after the change on day 10 at 14:00, with how much of the month's budget was gone by then.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Alerts on an INP SLO over three simulated months, from a 5-minute threshold (broken) or multi-window burn-rate rules (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="slo-burn-rate-alerts">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo replays three months of page views and counts the alerts from a 5-minute threshold and from burn-rate rules.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            5-minute threshold
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Burn-rate alerts
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Burn-rate alerts</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:440px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Measure the SLI, the number the SLO is about, the way users feel it: from real page views, with the web-vitals library, not from a lab test on a fast laptop.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The long window makes an alert significant and the short window makes it stop. With a 1-hour window alone, the alert keeps firing for most of an hour after the fix.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Browser SLIs only count page views that report, and views that end quickly often never send their data, so the real slow share is usually a little worse than the measured one. Count page views, not events, or chatty pages dominate the SLI.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">An alert that fires all the time teaches people to ignore it.</div>
+        <div class="tone-mid">Alert on how fast the error budget burns, over a long and a short window together.</div>
+        <div class="tone-staff">Page on fast burn, file a ticket on slow burn, and agree the budget policy before it runs out.</div>
+      </li>
+    </ul>
+  </div>
+</section>
