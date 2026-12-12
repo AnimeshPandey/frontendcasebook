@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Human-in-the-Loop Before Deploy"
+description: "A deploy agent asked \"Allow the agent to continue?\" before shipping, so a checkout fix went to production along with a migration that deleted a column nobody had reviewed. An approval card that listed each change, flagged the irreversible one, and let people approve part of the work fixed it."
+slug: human-in-the-loop-deploy
+track: agentic-ai
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Governance
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/human-in-the-loop-deploy-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>"Continue" meant "drop a column"</h2>
+  <div class="tone-junior">
+    <p>
+      A team let a coding agent fix bugs and deploy the fixes. Before deploying, it asked: "The agent wants to continue. Allow or Deny?"
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      One morning the agent fixed a checkout bug. While it was there, it also wrote a migration to remove a column it thought was unused.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The engineer clicked Allow, as they had many times before. The migration deleted the column, and 31,204 stored values with it. The dialog never mentioned a migration.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Approve the action, not the agent</h2>
+  <div class="tone-junior">
+    <p>
+      Human in the loop means the agent pauses before a high-impact action and waits for a person to decide. OWASP lists this as a defence against giving an agent too much power.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A pause is only as good as what it shows. NN/g's article on confirmation dialogs singles out vague wording: a dialog that doesn't name what will happen doesn't help people catch a mistake.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Agent frameworks support this directly. LangGraph's <code>interrupt</code>, for example, pauses a run, hands state to the UI, and resumes with the person's decision, which can approve, reject or edit.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>An approval card with the facts</h2>
+  <div class="tone-junior">
+    <p>
+      The dialog became a card titled "Deploy to production?" that lists every change with its file and a one-line summary.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Changes that can't be undone are flagged in red, with what they affect: "31,204 rows still have a value in it". Deploying them requires typing the environment name.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      People can approve part of the work, such as the fix only, and send the rest back with a note. Each decision is recorded with who made it, when, and the exact list it covered.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">An "Allow the agent to continue?" dialog that hides a destructive migration (broken) vs. an approval card listing each change, flagging the irreversible one and allowing partial approval (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Approve the deploy</h2>
+  <div class="tone-junior">
+    <p>
+      The agent wants to deploy a checkout fix and a migration. Choose an option on the card.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the broken version, you can only Allow or Deny everything. In the fixed version, try "Deploy the fix only", or type "production" to unlock deploying both.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Nothing is deployed, of course. The card, the type-to-confirm gate and the recorded decision are real.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A vague continue dialog (broken) versus a detailed approval card with partial approval (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="human-in-the-loop-deploy">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo shows a vague agent approval dialog and a detailed approval card for a deploy.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Allow or Deny
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Approval card
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Approval card</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:380px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Put the safest useful option first, and make the destructive one take more effort to reach.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Generate the card from the actual change set, never from the agent's own summary of it. An agent can describe a change wrongly.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      If approvals are frequent and always granted, people stop reading them. Keep the agent's permissions narrow enough that only rare, high-impact actions need a person.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">"Continue?" doesn't tell anyone what they're approving.</div>
+        <div class="tone-mid">Show each change and flag what can't be undone before asking for approval.</div>
+        <div class="tone-staff">Let people approve part of an agent's work, and record exactly what they approved.</div>
+      </li>
+    </ul>
+  </div>
+</section>

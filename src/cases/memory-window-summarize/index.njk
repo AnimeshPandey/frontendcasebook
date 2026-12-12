@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Sliding Memory vs Summarize-and-Compact"
+description: "A party-planning assistant kept only the last eight messages, so it forgot the guest's peanut allergy, the date and the budget from earlier in the chat. Summarising older messages into a short list of facts the user could see and edit, plus the recent window, kept everything for a fraction of the tokens."
+slug: memory-window-summarize
+track: agent-architecture
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Context
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/memory-window-summarize-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>It forgot the allergy</h2>
+  <div class="tone-junior">
+    <p>
+      A party-planning assistant helped people organise events over long chats. To save cost, it sent the model only the last eight messages.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Early in one chat, a user said they were allergic to peanuts. Twenty messages later, the assistant suggested a satay platter.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The date and budget had gone too. People had no way to know what the assistant still knew until it got something wrong.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Keep what matters, not what's recent</h2>
+  <div class="tone-junior">
+    <p>
+      A sliding window keeps the newest messages and drops the rest. It's cheap and simple, and it loses anything said early.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Compaction summarises older messages and keeps the summary in place of them. Anthropic describes it as the first lever in context engineering, and Claude's API can do it on the server.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A summary is the model's choice of what matters. Showing it to the user, and letting them fix it, turns a hidden failure into something they can check.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>A memory people can read</h2>
+  <div class="tone-junior">
+    <p>
+      Older messages are now summarised into short facts, such as "I'm allergic to peanuts". The model gets those facts plus the last eight messages.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A "What I remember" panel shows the facts. Each one has a Forget button, and the assistant only uses what's listed.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Context per request stayed small, and complaints about forgotten details dropped. People also used Forget to remove things they'd mentioned by mistake.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A sliding window of the last eight messages that forgets early facts (broken) vs. a visible, editable summary of older facts plus the recent window (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Quiz the assistant</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Run the chat, then quiz it". 30 messages play, five of them stating facts. Then five questions test what the assistant still has.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the fixed version, press Forget on a fact and watch the quiz score change.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The summariser here is a simple rule that keeps the fact messages; a real one is a model call. The quiz checks whether each answer is present in the context the model would get.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A sliding memory window that forgets early facts (broken) versus an editable summary plus window (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="memory-window-summarize">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo quizzes an assistant's memory after a long chat with a sliding window and with a summary.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Last 8 messages
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Summary + window
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Summary + window</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:380px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Never drop facts that affect safety, such as allergies, without telling the user. Pin them, or ask before forgetting.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Summaries can be wrong. Keep the original messages in storage so a fact can be checked or restored.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Run compaction in the background before the window is full, so the user never waits for it mid-reply.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A sliding window forgets anything said early.</div>
+        <div class="tone-mid">Summarise older messages into facts, and keep recent ones in full.</div>
+        <div class="tone-staff">Show users what the assistant remembers, and let them edit it.</div>
+      </li>
+    </ul>
+  </div>
+</section>

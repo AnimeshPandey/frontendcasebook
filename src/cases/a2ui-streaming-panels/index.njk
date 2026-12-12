@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Streaming Agent UI Panels (Generative UI)"
+description: "An analytics agent streamed its answer as UI panels that appeared in layout order as each one finished, so the Approve button jumped down three times and people tapped a table instead. Declaring the layout first and reserving a sized slot for each panel kept every control where it first appeared."
+slug: a2ui-streaming-panels
+track: agent-architecture
+readMin: 10
+flagship: false
+demoType: animation
+principle: Generative UI
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/a2ui-streaming-panels-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The button that ran away</h2>
+  <div class="tone-junior">
+    <p>
+      An analytics product let people ask an agent questions like "How did Q3 go?" The answer arrived as UI: a headline, number cards, a chart, a table and two buttons.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The buttons were quick to generate, so they appeared within half a second. People saw "Approve forecast" and reached for it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Then the number cards and the table finished and slotted in above the buttons. By the time a finger landed, the table was under it. Support tickets said "the forecast approval is broken"; the logs said people kept tapping the September row.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Generative UI streams structure and data</h2>
+  <div class="tone-junior">
+    <p>
+      Generative UI means the agent answers with interface components as well as text. Protocols like A2UI stream a description of the components as JSON, and your app draws them with its own widgets.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A2UI's site describes it as streaming declarative JSON data, never executable code. Your app keeps control of how each component looks and where it goes.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Layout shift is the risk. Web.dev's guide to Cumulative Layout Shift warns that unexpected shifts make people lose their place or click the wrong button. A streamed answer that inserts panels above what's already visible shifts the layout over and over.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Layout first, data second</h2>
+  <div class="tone-junior">
+    <p>
+      The agent now sends the layout before any data: five slots with their component types. The app draws a grey placeholder for each one at the size that type usually takes.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Data streams into the slots as it's ready. Panels fill in place, so nothing already on screen moves.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Interactive components are held until the panels above them are filled, or placed where nothing can arrive above them. Misclicks on the table stopped.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Streamed panels inserted in layout order as they finish, pushing the Approve button down (broken) vs. a declared layout with reserved slots that fill in place (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Stream the answer</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Stream the answer". At 1.0 s, the demo notes where the Approve button is. At 1.8 s, a tap lands there, shown as a dot.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The readout says what the tap hit and how far the button moved. In the fixed version, grey slots hold each panel's place.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The arrival times are scripted. The positions are measured from the real layout on every frame, and the tap is resolved against whatever is at that spot when it lands.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Agent UI panels streaming in and pushing a button down (broken) versus panels filling reserved slots (fixed)"
+           data-required="true"
+           data-demo-type="animation"
+           data-demo-slug="a2ui-streaming-panels">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo streams agent UI panels with and without reserved slots and shows where a tap lands.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Insert as they arrive
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Reserved slots
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Reserved slots</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:420px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      A placeholder should match the final size closely. A slot that is too small still causes a shift, just a smaller one.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Use CSS <code>min-height</code> or <code>aspect-ratio</code> for each component type, chosen from your catalog, so the agent never decides sizes.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Ignore input on controls for a short moment after they move, or after they first appear. It stops a tap meant for something else from triggering them.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Panels that arrive above a button push it away from the user's finger.</div>
+        <div class="tone-mid">Stream the layout first, then fill reserved slots with data.</div>
+        <div class="tone-staff">Never let streamed content move a control the user can already see.</div>
+      </li>
+    </ul>
+  </div>
+</section>

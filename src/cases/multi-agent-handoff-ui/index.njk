@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Multi-Agent Handoffs Users Can Follow"
+description: "A support chat ran on three agents that passed customers along with only their last message, so people were asked four times for details they'd already given, by what looked like one forgetful \"Assistant\". Passing a structured summary at each handoff, and showing who was speaking, ended the repeated questions."
+slug: multi-agent-handoff-ui
+track: agent-architecture
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Orchestration
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/multi-agent-handoff-ui-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Asked four times</h2>
+  <div class="tone-junior">
+    <p>
+      A shop's support chat used three AI agents: Triage worked out the problem, Billing checked charges, and Refunds paid money back.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A customer wrote: "I was charged twice for order A-1042. My email is sam@example.com." Then Billing asked for the order number, and the email. Then Refunds asked for the order number again.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Every agent spoke as "Assistant", so it looked like one bot forgetting everything. Satisfaction scores for the chat were the lowest of any support channel.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A handoff is a transfer of context</h2>
+  <div class="tone-junior">
+    <p>
+      In a multi-agent system, a handoff passes the conversation from one specialist agent to another. The OpenAI Agents SDK, for example, has handoffs built in.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      What the next agent receives is a design choice. The SDK's <code>input_filter</code> lets you control what history goes across, and a filter that keeps only the last message drops everything the customer said earlier.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Protocols like A2A standardise how agents from different systems talk. The user still only sees one chat, so the UI has to show where one agent ends and the next begins.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Pass a summary, show the seams</h2>
+  <div class="tone-junior">
+    <p>
+      Each handoff now passes a short structured summary: order number, email and issue. The next agent starts with what the customer already said.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The chat shows a divider at each handoff, "Handed to Billing, with the details you gave", which expands to show exactly what was passed.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Each message carries the agent's name, so a change in tone or ability makes sense. Repeated questions dropped to zero.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Handoffs that pass only the last message, with every agent called "Assistant" (broken) vs. a structured summary at each handoff, labelled agents and visible dividers (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Play the support chat</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Play the conversation". Count how often the customer has to repeat themselves.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the fixed version, open a handoff divider to see what was passed.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Each agent is a small function that asks for any details missing from its context. The only difference between versions is what the handoff passes, so the repeated questions are computed, not scripted.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A multi-agent chat with lossy, hidden handoffs (broken) versus labelled handoffs that pass context (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="multi-agent-handoff-ui">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo plays a three-agent support chat with and without context passed at each handoff.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Last message only
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Context passed
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Context passed</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:440px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Write the handoff summary as data with named fields, not as free text, so the next agent can't misread it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Let the customer correct the summary at the handoff. A wrong order number caught there saves a whole conversation.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Log each handoff with its payload. When a conversation goes wrong, that's where to look first.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">If a handoff drops context, the customer has to repeat everything.</div>
+        <div class="tone-mid">Pass a structured summary at each handoff, and show it.</div>
+        <div class="tone-staff">Make agent boundaries visible to the user, with names and dividers.</div>
+      </li>
+    </ul>
+  </div>
+</section>
