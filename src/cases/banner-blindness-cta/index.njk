@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Banner Blindness and CTA Blindness"
+description: "A billing warning sat in a bright, ad-like banner at the top of the app, and exports kept failing for customers who never read it. Moving the message next to the Export button, in the app's own style and with a specific action, got cards updated within seconds."
+slug: banner-blindness-cta
+track: psychology-perception
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Selective attention
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/banner-blindness-cta-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The warning everyone scrolled past</h2>
+  <div class="tone-junior">
+    <p>
+      A reporting app showed a colourful banner across the top: "Heads up! Your card expires soon. Update now to keep exporting!"
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Customers ignored it for weeks. When the card expired, CSV exports failed with "Something went wrong", and support got tickets asking why exports were broken.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The banner had every feature people have learned to skip: a gradient, an emoji, an exclamation mark, and a spot at the top of the page where ads usually go. The error itself, next to the button that failed, said nothing useful.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>People skip what looks like an ad</h2>
+  <div class="tone-junior">
+    <p>
+      Banner blindness is the habit of ignoring anything that looks like an ad. Visitors learn which shapes, colours and places hold ads, and their eyes skip them.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Nielsen Norman Group found that people ignore content that resembles ads, sits close to ads, or appears where ads usually appear, even when it is the content they need.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Making a message louder can backfire. Bright colours and a style unlike the rest of the app make it look more like an ad, which is the exact thing people have learned to skip.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Put the message where the action failed</h2>
+  <div class="tone-junior">
+    <p>
+      The team removed the banner. When an export fails because of billing, the message now appears right under the Export button.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      It uses the app's normal alert style and says exactly what happened: "Export needs an active plan. Your card ending 4242 expired on 30 November." The "Update card" button is inside the message.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They kept one quiet notice on the account page for admins, and sent an email a week before expiry. Failed exports caused by billing dropped to almost none.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A billing warning in a bright, ad-like top banner with a vague error at the button (broken) vs. a specific message next to the failed action (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Try to export the report</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Export CSV" and work out why it fails. Then fix it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The readout counts your export attempts and times how long it takes you to find "Update". Compare the two versions.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The timing is yours, measured with <code>performance.now()</code> from the first failed export to the click on Update. Knowing the answer in advance makes the broken version faster, so try it on someone else.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A billing warning in an ad-like banner with a vague error (broken) versus a specific message next to the failed action (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="banner-blindness-cta">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo shows an export that fails because of billing, with the reason in a banner or next to the button.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Bright top banner
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Message at the button
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Message at the button</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:360px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      An error message should say what happened and what to do, in plain words, next to the thing that failed.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Use <code>role="alert"</code> for a message that appears because an action failed, so screen readers announce it. A banner that sits on every page shouldn't be an alert.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Keep a small, consistent set of message styles: inline errors, page-level notices and toasts. If every warning gets its own design, people can't learn which ones matter.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">People skip anything that looks like an ad, including your warnings.</div>
+        <div class="tone-mid">Show the message next to the action it's about, in your app's normal style.</div>
+        <div class="tone-staff">Louder isn't clearer. Use a consistent message system and put messages in context.</div>
+      </li>
+    </ul>
+  </div>
+</section>

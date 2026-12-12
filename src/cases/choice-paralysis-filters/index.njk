@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "When Filters Paralyze Dashboards"
+description: "An orders dashboard showed 12 filters with 44 options at once, gave no hint which choices would empty the list, and people mostly left the filters alone. Four main filters with result counts, the rest behind More filters, and two saved views made filtering quick."
+slug: choice-paralysis-filters
+track: psychology-perception
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Paradox of choice
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/choice-paralysis-filters-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Twelve filters, and nobody used them</h2>
+  <div class="tone-junior">
+    <p>
+      An online shop's orders dashboard had a row of 12 dropdown filters: status, month, amount, country, channel, payment, device, plan, coupon, currency, region and account rep.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Session recordings showed people opening two or three dropdowns, closing them, and scrolling through the whole list by eye instead.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      When they did filter, they often hit "0 orders" after the third choice and had no idea which filter had emptied the list, so they cleared everything and gave up.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>More options, slower choices</h2>
+  <div class="tone-junior">
+    <p>
+      Hick's law says the time it takes to choose grows with the number of options. Twelve filters at once is a lot of reading before anyone picks anything.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Faceted filters show how many results each option would give, given the filters already chosen. People can see a dead end before they click it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Most people use a few filters most of the time. Usage data on this dashboard showed four filters, status, month, amount and country, covering almost every query.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Four filters, counts, and saved views</h2>
+  <div class="tone-junior">
+    <p>
+      The team kept the four most used filters visible and moved the other eight into a "More filters" section that opens on click.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Each option now shows its count, such as "Refunded (12)", and options that would give zero results are disabled. Applied filters appear as chips with a remove button.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Above the filters, two saved views, "Refunds over £100" and "Failed payments", apply a set of filters in one click. Those two covered the questions support asked most often.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Twelve filters at once with no counts and silent zero results (broken) vs. four filters with counts, the rest behind More filters, and saved views (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Find refunded orders over £100 in March</h2>
+  <div class="tone-junior">
+    <p>
+      Use the filters to find refunded orders over £100 in March. Watch the order count as you go.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the fixed version, the counts show which choices still have results, and the "Refunds over £100" view does most of the work.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The 600 orders are generated with a fixed seed, and every count is computed from them for the filters you have chosen. The fixed version disables an option only when it would return nothing.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Twelve filters with no counts and silent zero results (broken) versus four filters with counts and saved views (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="choice-paralysis-filters">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo filters 600 orders with twelve visible filters or four faceted ones.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            12 filters, no counts
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            4 filters + counts
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: 4 filters + counts</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:440px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Show the filters people use most, and hide the rest behind one clear control. Hiding everything makes filtering slow in a different way.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Let people pick several values in one filter, such as March and April, and show the chosen filters as removable chips so it's clear what is applied.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Facet counts need the server to count per option for the current query. Cache the counts with the results, and fall back to plain filters when counting is too expensive for very large datasets.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Too many filters on screen means people don't filter.</div>
+        <div class="tone-mid">Show counts per option and disable choices that give zero results.</div>
+        <div class="tone-staff">Use real usage to pick the visible filters, and save the common queries as views.</div>
+      </li>
+    </ul>
+  </div>
+</section>

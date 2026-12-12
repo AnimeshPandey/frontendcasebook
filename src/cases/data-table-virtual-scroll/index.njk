@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Dense Tables: Virtualize or Paginate"
+description: "A virtualized customer table kept 2,000 rows fast, and then Ctrl+F found nothing past the first screen and screen readers announced a table of 17 rows. A search box that queries the data, plus aria-rowcount and aria-rowindex, gave back what the browser could no longer do."
+slug: data-table-virtual-scroll
+track: patterns-ux
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Tables
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/data-table-virtual-scroll-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The table was fast, and nobody could find anyone</h2>
+  <div class="tone-junior">
+    <p>
+      A support team's customer table had 2,000 rows. The developers virtualized it, so only the rows on screen exist in the page, and scrolling became smooth.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A week later, support agents complained that Ctrl+F couldn't find customers they knew were there. A screen reader user reported that the table said it had 17 rows.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Both reports were accurate. Virtualization removes rows from the DOM, and find-in-page and the accessibility tree only see the DOM, so the table had traded two browser features for scroll speed without anyone deciding to.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>What leaves the DOM leaves the browser's reach</h2>
+  <div class="tone-junior">
+    <p>
+      A virtualized list renders the rows in view plus a few extra, and swaps them as you scroll. Rows outside that window don't exist as elements at all.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Find-in-page, screen readers and keyboard focus all work on elements. A row that isn't rendered can't be found, counted or focused, so the table has to provide those features itself.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      ARIA covers the counting. <code>aria-rowcount</code> on the table gives the real total, and <code>aria-rowindex</code> on each row gives its position, so a screen reader can say "row 1,413 of 2,001" while only 20 rows are rendered.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Search the data, and tell assistive tech the truth</h2>
+  <div class="tone-junior">
+    <p>
+      The team added a search box above the table. It searches all 2,000 customers in memory, scrolls to the match and moves focus to that row.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      They added <code>aria-rowcount</code> and <code>aria-rowindex</code>, and kept the focused row rendered even when it scrolls out of the window, so keyboard focus never lands on a removed element.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They also tried the other route on a smaller report page: <code>content-visibility: auto</code> on each block of rows. The rows stay in the DOM, so Ctrl+F and screen readers work, and the browser skips rendering the ones off screen.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A virtualized table where Ctrl+F finds nothing and screen readers hear 17 rows (broken) vs. a data search plus aria-rowcount and aria-rowindex (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Look for a customer the browser can't see</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Find Okafor (Ctrl+F)". It searches the rows that exist in the page, the way find-in-page does, and Grace Okafor is row 1,413.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Then press "What a screen reader hears". In the fixed version, the table's own search finds the row and the announcement gives the real total.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The table is a real windowed list of 2,000 rows at 32 px each. The find and the announcement both read the live DOM, so scroll down to row 1,413 by hand and the broken find succeeds.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A virtualized table where find-in-page fails and the row count is wrong (broken) versus a data search with aria-rowcount and aria-rowindex (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="data-table-virtual-scroll">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo virtualizes a 2,000-row table and shows what find-in-page and a screen reader can see.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Rows only, no ARIA
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Data search + rowcount
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Data search + rowcount</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:400px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Virtualize when the list is long and the rows are uniform. Under a few hundred rows, rendering them all is usually fast enough and keeps every browser feature working.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Ctrl+F is a habit, so tell people the table has its own search: put the box where they will look and consider opening it when they press the shortcut inside the table.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      <code>content-visibility: auto</code> keeps off-screen content findable, focusable and in the accessibility tree while skipping its rendering. Try it before virtualizing, because the DOM still grows with the data.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Rows that aren't rendered can't be found with Ctrl+F or read by a screen reader.</div>
+        <div class="tone-mid">Give a virtualized table its own search, and set aria-rowcount and aria-rowindex.</div>
+        <div class="tone-staff">Try content-visibility first, and virtualize only when the DOM size itself is the problem.</div>
+      </li>
+    </ul>
+  </div>
+</section>
