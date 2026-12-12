@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "A Look-Alike Page Can't Take a Passkey"
+description: "A phishing page at example-login.com forwarded passwords and 6-digit codes to the real site within seconds, taking over 678 of the 727 accounts whose owners typed them in. With passkeys scoped to example.com, the browser offered nothing on the look-alike host and 0 accounts were taken."
+slug: passkeys-phishing
+track: security
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Passkeys
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/passkeys-phishing-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The code didn't help</h2>
+  <div class="tone-junior">
+    <p>
+      A company added a one-time code from an authenticator app to its sign-in, after a phishing email had cost it dozens of accounts.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The next phishing page asked for the code too. It forwarded the password and the code to the real site as soon as they were typed, and signed in while the code was still valid.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Of 727 people who typed what the fake page asked, 678 lost their accounts anyway. The weak point had not moved: a person deciding whether a page is real.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Let the browser check the site</h2>
+  <div class="tone-junior">
+    <p>
+      A passkey is a key pair. The private key stays on the device, and signing in means signing a fresh challenge from the site, so there is no secret to type or hand over.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Each passkey belongs to one site, its relying party ID, such as <code>example.com</code>. The browser offers it only on that host or its subdomains, so <code>login.example.com</code> can use it and <code>example-login.com</code> cannot.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The signed data also includes the origin the browser was really on. Even if a look-alike page relayed the real site's challenge, the signature would name the wrong origin and the server would reject it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Passkeys, scoped to the domain</h2>
+  <div class="tone-junior">
+    <p>
+      The company offered passkeys at sign-in and asked people to create one after their next password sign-in.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      They set the relying party ID to <code>example.com</code>, the registrable domain, so the app, the help centre and every subdomain could use the same passkey.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      On the server they checked the origin and the relying party ID in every response, and made each challenge single-use with a five-minute lifetime, so a captured response could not be replayed later.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Password plus one-time code, forwarded by the fake page (broken) vs. a passkey the browser won't offer on the look-alike host (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Run the campaign</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Run the phishing campaign". 727 people land on <code>example-login.com</code> and do what it asks.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The broken version asks for a password and a code and forwards both. The fixed version has nothing to ask for: the browser checks the host against the passkey's relying party ID.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The fixed version lists the browser's rule for four hosts. <code>example.com.sign-in.net</code> starts with the real name and is still refused, because the rule checks how the host ends.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A phishing campaign against a password and one-time code (broken) and against passkeys scoped to example.com (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="passkeys-phishing">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo runs a phishing campaign against a password with a one-time code and against a passkey.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Password + code
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Passkey
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Passkey</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:420px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      One-time codes from an app or SMS are not phishing-resistant: whatever a person can read, a page can ask them to type.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Account recovery becomes the weak point. If a lost phone can be replaced with an emailed link or an SMS code, attackers phish the recovery path instead, so it needs the same care as sign-in.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Synced passkeys survive a lost phone but put trust in the platform account that syncs them. Choose the relying party ID carefully: passkeys do not move to a new domain.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A passkey can't be typed into the wrong site.</div>
+        <div class="tone-mid">Passkeys move the "is this the real site?" check from the person to the browser.</div>
+        <div class="tone-staff">Scope passkeys to the registrable domain, check origin and challenge on the server, and secure recovery.</div>
+      </li>
+    </ul>
+  </div>
+</section>
