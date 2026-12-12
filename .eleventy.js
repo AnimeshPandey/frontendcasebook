@@ -15,7 +15,6 @@ const companionLines = require('./src/_data/companion-lines.json');
 const hubLiveCases = require('./src/_data/hub-live-cases.json');
 const mvpQuality = require('./src/_data/mvp-quality.json');
 const guideLines = require('./src/_data/guide-lines.json');
-const changelog = require('./src/_data/changelog.json');
 const mvpReferences = require('./src/_data/mvp-references.json');
 const { liveCases, liveCaseCount, caseNav, nextWave } = require('./lib/case-navigation');
 const { lastCommitDate } = require('./lib/git-dates');
@@ -274,7 +273,6 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addGlobalData('hubLiveCases', hubLiveCases);
   eleventyConfig.addGlobalData('mvpQuality', mvpQuality);
   eleventyConfig.addGlobalData('guideLines', guideLines);
-  eleventyConfig.addGlobalData('changelog', changelog);
   eleventyConfig.addGlobalData('liveCases', liveCases);
   eleventyConfig.addGlobalData('liveCaseCount', liveCaseCount);
   eleventyConfig.addGlobalData('mvpReferences', mvpReferences);
@@ -362,6 +360,10 @@ module.exports = function (eleventyConfig) {
 
   /* Zero-pad a number for the case-file "No." stamp (e.g. 7 -> "007") */
   eleventyConfig.addFilter('pad3', (n) => String(n).padStart(3, '0'));
+
+  // Code blocks scroll sideways on phones, so keyboards must reach them.
+  eleventyConfig.addTransform('focusable-pre', (content, outputPath) =>
+    outputPath && outputPath.endsWith('.html') ? content.replace(/<pre(?![^>]*tabindex)(?=[\s>])/g, '<pre tabindex="0"') : content);
 
   return {
     dir: {
