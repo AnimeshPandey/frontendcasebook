@@ -1,4 +1,6 @@
 import { test, expect } from '@playwright/test';
+import { readdirSync, readFileSync } from 'fs';
+import { join } from 'path';
 import { resetCasebookStorage, waitForCaseyCompanion } from './helpers';
 
 const FLAGSHIP = '/abort-controller-ghost-updates/';
@@ -66,4 +68,22 @@ test.describe('Casebook case page', () => {
     await page.goto(FLAGSHIP);
     await expect(page.locator('#casebook-progress')).toBeAttached();
   });
+});
+
+const CASES = join(__dirname, '../../src/cases');
+const TWO_UP = readdirSync(CASES).filter((d) => {
+  try { return readFileSync(join(CASES, d, 'index.njk'), 'utf8').includes('grid-template-columns: 1fr 1fr'); } catch { return false; }
+});
+
+test('two-panel UI strips stack at 320 px instead of clipping the second panel', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'layout check, one engine is enough');
+  expect(TWO_UP.length).toBeGreaterThan(10);
+  await page.setViewportSize({ width: 320, height: 640 });
+  const clipped: string[] = [];
+  for (const slug of TWO_UP) {
+    await page.goto(`/${slug}/`);
+    const over = await page.locator('.case-ui-strip').evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth + 1).length);
+    if (over) clipped.push(slug);
+  }
+  expect(clipped).toEqual([]);
 });

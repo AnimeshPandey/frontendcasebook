@@ -5,6 +5,7 @@ title: ":focus-visible vs outline: none"
 description: "Why outline: none breaks keyboard navigation for millions of users, and how :focus-visible gives you design control without the accessibility cost."
 publishedAt: "2026-05-31T00:00:00Z"
 slug: focus-visible-not-outline-none
+story: true
 track: accessibility
 readMin: 9
 flagship: false
@@ -31,6 +32,16 @@ ogImage: https://frontendcasebook.com/brand/cases/focus-visible-not-outline-none
   <div class="tone-staff">
     <p>The WCAG 2.2 Success Criterion 2.4.11 (Focus Appearance, AA) and 2.4.12 (Focus Appearance, AAA) codify the minimum size and contrast requirements for focus indicators. <code>outline: none</code> fails 2.4.7 (Focus Visible, AA). The :focus-visible pseudo-class, now baseline in all browsers, is the correct solution: it's how the browser already differentiates mouse from keyboard interaction internally.</p>
   </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">The stylesheet has <code>* { outline: none }</code>. A keyboard user presses Tab. What do they see?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A focus ring on the next link</button>
+    <button class="case-check__opt" data-correct>Nothing that shows where focus went</button>
+    <button class="case-check__opt">The browser's default ring, which CSS can't remove</button>
+  </div>
+  <p class="case-check__why"><code>:focus</code> matches every focus, however it happened. Removing the outline everywhere removes the only cue keyboard users have.</p>
+</div>
 </section>
 
 {# -- Chapter: Concept -- #}
@@ -60,6 +71,11 @@ button:focus-visible {
   <div class="tone-staff">
     <p>The :focus-visible heuristic uses a "has the user interacted with the keyboard recently" internal flag. This means typing in an input then clicking a button can briefly show :focus-visible on the clicked element. This is intentional: the assumption is that a keyboard user is more likely to benefit from the ring even in this edge case. Design systems should account for this in component specs.</p>
   </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Removing the focus outline with nothing in its place fails WCAG 2.4.7, Focus Visible, a Level AA requirement.</p>
+  <p class="case-pin__src">Source: <a href="https://www.w3.org/TR/WCAG22/" rel="noopener noreferrer">WCAG 2.2</a></p>
+</aside>
 </section>
 
 {# -- Chapter: Demo -- #}
@@ -76,6 +92,17 @@ button:focus-visible {
   <div class="tone-staff">
     <p>The accessibility audit result was a direct WCAG 2.4.7 (Focus Visible, AA) failure. This criterion requires that any keyboard-operable UI component can be visually focused. The global <code>outline: none</code> reset is so common it has its own entry in every accessibility checker's rule set: axe-core rule <code>scrollable-region-focusable</code> and the broader <code>focus-visible</code> rule both catch it. The failure had been in production for three weeks across a surface with 12,000 monthly active keyboard users, a number the team discovered only after pulling keyboard-nav session data they had never looked at before.</p>
   </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">The designer only wanted the ring gone on mouse clicks. Which rule took it away from keyboard users too?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>*:focus:not(:focus-visible) { outline: none; }</code></button>
+    <button class="case-check__opt"><code>*:focus-visible { outline-offset: 3px; }</code></button>
+    <button class="case-check__opt" data-correct><code>* { outline: none; }</code></button>
+  </div>
+  <p class="case-check__hint">Two of these only touch focus from one kind of input. Which one touches all of it?</p>
+  <p class="case-check__why"><code>* { outline: none }</code> removes the ring for every kind of focus. The guarded rule, <code>:focus:not(:focus-visible)</code>, removes it only when focus came from a pointer.</p>
+</div>
 </section>
 
 <section class="case-chapter" data-chapter="story-2">
@@ -202,6 +229,41 @@ button:focus-visible {
 </section>
 
 {# -- Chapter: Takeaway -- #}
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">When does <code>:focus-visible</code> match?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">On every focus, from any input</button>
+    <button class="case-check__opt" data-correct>When the browser judges a visible ring would help, such as after Tab</button>
+    <button class="case-check__opt">Only while the pointer hovers</button>
+  </div>
+  <p class="case-check__why">The browser tracks how focus arrived. Keyboard focus and text inputs match; a mouse click on a button usually does not.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">You want no ring on mouse clicks and a clear ring for keyboard users. Which pair of rules?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct><code>*:focus:not(:focus-visible) { outline: none }</code> plus a styled <code>*:focus-visible</code></button>
+    <button class="case-check__opt"><code>*:focus { outline: none }</code> on its own</button>
+    <button class="case-check__opt"><code>*:hover { outline: none }</code> plus <code>*:focus { outline: none }</code></button>
+  </div>
+  <p class="case-check__why">The guard keeps the ring for keyboard focus, and the <code>:focus-visible</code> rule styles it.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">How did the team stop a reset like this coming back?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Click analytics on every focus event</button>
+    <button class="case-check__opt">A screenshot review taken with a mouse</button>
+    <button class="case-check__opt" data-correct>An automated accessibility check in CI and a keyboard tab-through before each release</button>
+  </div>
+  <p class="case-check__why">Click analytics and mouse screenshots never see keyboard focus. A tab-through and an automated check in CI do.</p>
+</div>
+</section>
 
 {# ── Chapter: References ── #}
 {% include 'partials/case-references.njk' %}

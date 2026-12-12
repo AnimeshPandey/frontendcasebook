@@ -14,12 +14,14 @@ async function play(page: Page, url = PILOT) {
 
 test.beforeEach(async ({ page }) => { await resetCasebookStorage(page); });
 
-test('only pilot cases offer story mode', async ({ page }) => {
-  for (const slug of ['inp-long-tasks', 'this-four-rules', 'peak-end-loading-states']) {
+const STORY = ['inp-long-tasks', 'this-four-rules', 'peak-end-loading-states', 'key-prop-identity', 'focus-visible-not-outline-none', 'flex-min-width-zero', 'microtasks-before-render', 'fetch-race-abort'];
+
+test('only story cases offer story mode', async ({ page }) => {
+  for (const slug of STORY) {
     await page.goto(`/${slug}/`);
     await expect(page.locator('#case-story-btn')).toBeVisible();
   }
-  await page.goto('/focus-visible-not-outline-none/');
+  await page.goto('/closure-stale-state/');
   await expect(page.locator('#case-story-btn')).toHaveCount(0);
   await expect(page.locator('script[src*="story-mode"]')).toHaveCount(0);
 });

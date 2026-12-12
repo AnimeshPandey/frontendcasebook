@@ -5,6 +5,7 @@ title: "flex: min-width: 0 Saves Dashboards"
 description: Why a flex child with a long label or filename overflows its row, and the one-property fix.
 publishedAt: "2026-12-12T12:10:59Z"
 slug: flex-min-width-zero
+story: true
 track: css-layout
 readMin: 8
 flagship: false
@@ -44,6 +45,16 @@ ogImage: https://frontendcasebook.com/brand/cases/flex-min-width-zero-og.png
       it's rarely 0.
     </p>
   </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">Three cards share a flex row with <code>flex: 1</code>. One card holds a 60-character filename with no spaces. What happens?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">All three shrink evenly to fit</button>
+    <button class="case-check__opt" data-correct>That card refuses to shrink and the row overflows</button>
+    <button class="case-check__opt">The filename wraps onto a second line</button>
+  </div>
+  <p class="case-check__why">Flex items default to <code>min-width: auto</code>, so an item never shrinks below its longest unbreakable content.</p>
+</div>
 </section>
 
 {# ── Chapter: Concept ── #}
@@ -73,6 +84,11 @@ ogImage: https://frontendcasebook.com/brand/cases/flex-min-width-zero-og.png
       same underlying reason: an implicit auto-minimum sized to content.
     </p>
   </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text"><code>flex-shrink</code> decides how eagerly an item shrinks. <code>min-width: auto</code> decides how small it may get. Set <code>min-width: 0</code> to remove that floor.</p>
+  <p class="case-pin__src">Source: <a href="https://www.w3.org/TR/css-flexbox-1/#min-size-auto" rel="noopener noreferrer">CSS Flexbox spec: Automatic Minimum Size of Flex Items</a></p>
+</aside>
 </section>
 
 {# ── Chapter: Story ── #}
@@ -101,6 +117,17 @@ ogImage: https://frontendcasebook.com/brand/cases/flex-min-width-zero-og.png
       rarely deliberately test for.
     </p>
   </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">A stat card overflows on one customer's account and nowhere else. Where is the bug?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">In that customer's data: their email is too long</button>
+    <button class="case-check__opt" data-correct>In the card's CSS: the flex item keeps <code>min-width: auto</code></button>
+    <button class="case-check__opt">In the browser: Safari treats flex differently</button>
+  </div>
+  <p class="case-check__hint">The data is valid. Which part never planned for content longer than the test data?</p>
+  <p class="case-check__why">The long value only reveals it. The cause is the automatic minimum size, which every evergreen browser applies the same way; <code>min-width: 0</code> on the item fixes it.</p>
+</div>
 </section>
 
 {# ── Chapter: UI strip ── #}
@@ -207,6 +234,41 @@ ogImage: https://frontendcasebook.com/brand/cases/flex-min-width-zero-og.png
       inside out, when hunting this bug in a deeply nested layout.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Which declaration lets a flex item shrink below its content?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>flex-shrink: 2</code></button>
+    <button class="case-check__opt" data-correct><code>min-width: 0</code></button>
+    <button class="case-check__opt"><code>width: auto</code></button>
+  </div>
+  <p class="case-check__why"><code>flex-shrink</code> only shares out space above each minimum. <code>min-width: 0</code> lowers the minimum itself.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The same overflow happens in a <code>flex-direction: column</code> layout. What do you set?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct><code>min-height: 0</code> on the flex item</button>
+    <button class="case-check__opt"><code>min-width: 0</code> on the container</button>
+    <button class="case-check__opt"><code>flex-direction: row</code></button>
+  </div>
+  <p class="case-check__why">In a column the main axis is vertical, so the floor to remove is <code>min-height: auto</code>.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A grid uses <code>grid-template-columns: 1fr 1fr</code> and one column overflows. What is the grid version of <code>min-width: 0</code>?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>repeat(2, auto)</code></button>
+    <button class="case-check__opt"><code>max-content 1fr</code></button>
+    <button class="case-check__opt" data-correct><code>minmax(0, 1fr)</code></button>
+  </div>
+  <p class="case-check__why">A plain <code>1fr</code> track has an automatic minimum sized to its content. <code>minmax(0, 1fr)</code> sets that minimum to zero.</p>
+</div>
 </section>
 
 {# ── Chapter: References ── #}
