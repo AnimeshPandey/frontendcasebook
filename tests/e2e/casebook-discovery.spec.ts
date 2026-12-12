@@ -30,6 +30,25 @@ test.describe('Casebook agent and search discovery', () => {
     await expect(page.locator('link[rel="alternate"][type="text/markdown"]')).toHaveAttribute('href', `https://frontendcasebook.com/${liveSlugs[0]}/index.md`);
   });
 
+  test('the AI menu copies the Markdown twin and opens assistants with the case URL', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    const slug = liveSlugs[0];
+    await page.goto(`/${slug}/`);
+    const menu = page.locator('.case-ai');
+    await menu.locator('summary').click();
+    await expect(menu.locator('.case-ai__item')).toHaveCount(4);
+    await expect(menu.getByRole('link', { name: 'View as Markdown' })).toHaveAttribute('href', `/${slug}/index.md`);
+    for (const name of ['Open in Claude', 'Open in ChatGPT']) {
+      const href = await menu.getByRole('link', { name: new RegExp(name) }).getAttribute('href');
+      expect(decodeURIComponent(href!.split('?q=')[1])).toContain(`https://frontendcasebook.com/${slug}/index.md`);
+    }
+    await menu.getByRole('button', { name: 'Copy as Markdown' }).click();
+    await expect(page.locator('#case-share-confirm')).toHaveText('Markdown copied to clipboard.');
+    const md = await page.evaluate(() => navigator.clipboard.readText());
+    expect(md).toMatch(/^# /);
+    expect(md).toContain('## For AI assistants');
+  });
+
   test('the library index is indexable and in the sitemap; company pages stay out', async ({ page, request }) => {
     await page.goto('/library/');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /^index/);

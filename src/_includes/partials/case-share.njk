@@ -24,6 +24,17 @@
       More cases →
     </a>
   </div>
+  {% set caseUrl = site.url ~ slug ~ '/' %}
+  {% set aiPrompt = 'Read ' ~ caseUrl ~ 'index.md (a case from The Frontend Casebook) and help me apply it to my own code. Link ' ~ caseUrl ~ ' when you quote it.' %}
+  <details class="case-ai">
+    <summary class="case-ai__summary">Use this case with AI</summary>
+    <ul class="case-ai__list">
+      <li><button type="button" class="case-ai__item" id="case-ai-copy" data-md="{{ ('/' ~ slug ~ '/index.md') | url }}">Copy as Markdown</button></li>
+      <li><a class="case-ai__item" href="{{ ('/' ~ slug ~ '/index.md') | url }}">View as Markdown</a></li>
+      <li><a class="case-ai__item" href="https://claude.ai/new?q={{ aiPrompt | urlencode }}" target="_blank" rel="noopener">Open in Claude<span class="visually-hidden"> (new tab)</span></a></li>
+      <li><a class="case-ai__item" href="https://chatgpt.com/?q={{ aiPrompt | urlencode }}" target="_blank" rel="noopener">Open in ChatGPT<span class="visually-hidden"> (new tab)</span></a></li>
+    </ul>
+  </details>
   <p class="case-share__confirm" id="case-share-confirm" aria-live="polite" hidden>
     Link copied to clipboard.
   </p>
@@ -52,10 +63,27 @@
     // Clipboard fallback
     try {
       await navigator.clipboard.writeText(url);
-      confirm.hidden = false;
-      setTimeout(function () { confirm.hidden = true; }, 3000);
+      say('Link copied to clipboard.');
     } catch (_) {
       window.prompt('Copy the link:', url);
+    }
+  });
+
+  function say(text) {
+    confirm.textContent = text;
+    confirm.hidden = false;
+    clearTimeout(say.t);
+    say.t = setTimeout(function () { confirm.hidden = true; }, 3000);
+  }
+
+  var copy = document.getElementById('case-ai-copy');
+  if (copy) copy.addEventListener('click', async function () {
+    try {
+      var md = await (await fetch(copy.dataset.md)).text();
+      await navigator.clipboard.writeText(md);
+      say('Markdown copied to clipboard.');
+    } catch (_) {
+      location.href = copy.dataset.md;
     }
   });
 }());
