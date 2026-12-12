@@ -25,8 +25,8 @@ export default defineConfig({
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
     },
-    { name: 'iphone', use: { ...devices['iPhone 13'] }, testMatch: /casebook-(mobile|phone-controls)\.spec\.ts/ },
-    { name: 'pixel', use: { ...devices['Pixel 7'] }, testMatch: /casebook-(mobile|phone-controls|touch)\.spec\.ts/ },
+    { name: 'iphone', use: { ...devices['iPhone 13'] }, testMatch: /casebook-(mobile|phone-controls|story)\.spec\.ts/ },
+    { name: 'pixel', use: { ...devices['Pixel 7'] }, testMatch: /casebook-(mobile|phone-controls|touch|story)\.spec\.ts/ },
   ],
   webServer: {
     command: `node scripts/serve-deploy.mjs`,

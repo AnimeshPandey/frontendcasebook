@@ -1,0 +1,73 @@
+.story {
+  inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  background: var(--casebook-bg); color: var(--casebook-ink);
+  grid-template-rows: auto auto 1fr auto;
+}
+.story[open] { display: grid; }
+.story::backdrop { background: var(--casebook-bg); }
+
+.story__top { display: flex; align-items: center; gap: 8px; padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); }
+.story__bar { flex: 1; display: flex; gap: 4px; }
+.story__seg { flex: 1; min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; align-items: center; }
+.story__seg span {
+  display: block; height: 4px; border-radius: 2px; background: var(--casebook-border) linear-gradient(var(--casebook-accent), var(--casebook-accent)) no-repeat;
+  background-size: calc(var(--p, 0) * 100%) 100%;
+}
+.story__seg[aria-current="step"] span { height: 6px; }
+.story__exit { min-width: 44px; min-height: 44px; border: 1px solid var(--casebook-border); border-radius: 12px; background: var(--casebook-surface); color: inherit; font-size: 22px; line-height: 1; cursor: pointer; }
+
+.story__head {
+  margin: 4px 0 0; padding: 0 max(16px, env(safe-area-inset-left));
+  font-family: var(--mono, monospace); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--casebook-ink-faint);
+}
+.story__stage {
+  overflow: auto; overscroll-behavior: contain; touch-action: pan-y;
+  padding: 12px max(16px, env(safe-area-inset-left)) 16px; display: grid; align-content: center;
+}
+.story__beat {
+  width: 100%; max-width: 40rem; margin: 0 auto; padding: 0;
+  font-size: clamp(18px, 4.8vw, 22px); line-height: 1.55;
+  transition: opacity .2s cubic-bezier(0.23, 1, 0.32, 1), translate .2s cubic-bezier(0.23, 1, 0.32, 1);
+}
+@starting-style { .story__beat { opacity: 0; translate: calc(var(--dir, 1) * 16px) 0; } }
+.story__beat > * { margin-top: 0; }
+.story__beat .case-demo { font-size: 16px; }
+
+.story__foot {
+  display: grid; grid-template-columns: auto 1fr auto auto auto; grid-template-areas: "casey bubble bubble bubble bubble" "count count voice back next";
+  align-items: end; gap: 8px 10px;
+  padding: 10px max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  border-top: 1px solid var(--casebook-border); background: var(--casebook-surface);
+}
+.story__casey { grid-area: casey; width: 56px; height: 56px; object-fit: contain; }
+.story__bubble {
+  grid-area: bubble; margin: 0; padding: 8px 12px; align-self: center;
+  background: var(--casebook-bg); border: 1px solid var(--casebook-border); border-radius: 14px 14px 14px 4px; font-size: 15px;
+}
+.story__bubble:empty { visibility: hidden; }
+.story__count { grid-area: count; margin: 0; align-self: center; font-family: var(--mono, monospace); font-size: 12px; color: var(--casebook-ink-faint); }
+.story__back { grid-area: back; min-height: 44px; }
+.story__voice {
+  grid-area: voice; width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer;
+  border: 1px solid var(--casebook-border); border-radius: 12px; background: var(--casebook-bg); color: var(--casebook-ink-faint);
+}
+.story__voice[aria-pressed="true"] { color: var(--casebook-accent-ink); border-color: var(--casebook-accent); }
+.story__voice:not([aria-pressed="true"]) .story__wave { opacity: .25; }
+.story__next { grid-area: next; min-height: 44px; min-width: 96px; }
+
+.story__stage > * { min-width: 0; }
+.story__done { text-align: center; display: grid; gap: 12px; justify-items: center; }
+.story__done .btn { max-width: 100%; white-space: normal; text-wrap: balance; }
+.story__done h2 { margin: 0; font-family: var(--serif, Georgia, serif); font-weight: 400; font-size: clamp(26px, 6vw, 36px); }
+.story__done p { margin: 0; color: var(--casebook-ink-muted); }
+
+@media (min-width: 760px) {
+  .story__foot { grid-template-columns: auto 1fr auto auto auto auto; grid-template-areas: "casey bubble count voice back next"; align-items: center; padding-inline: max(16px, calc((100% - 48rem) / 2)); }
+  .story__head { width: 100%; max-width: 40rem; margin-inline: auto; padding: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .story__beat { transition: none; } }
+html.casebook--reduce-motion .story__beat { transition: none; }
+@media (forced-colors: active) {
+  .story__seg span { forced-color-adjust: none; background: GrayText linear-gradient(Highlight, Highlight) no-repeat; background-size: calc(var(--p, 0) * 100%) 100%; }
+}
+
