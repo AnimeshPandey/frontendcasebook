@@ -1,0 +1,175 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "When Lighthouse Lies (RUM vs Lab)"
+description: "A product page scored 98 in Lighthouse while Search Console flagged it for poor LCP and INP. Lighthouse measures one load on one simulated phone with no interaction; field data is the 75th percentile of every real visit. Decide with the field, debug with the lab."
+slug: rum-vs-lab
+track: performance-cwv
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Measurement
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/rum-vs-lab-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>98 in Lighthouse, failing in Search Console</h2>
+  <div class="tone-junior">
+    <p>
+      A shop's product page scored 98 out of 100 in Lighthouse. The team framed the screenshot.
+    </p>
+    <p>
+      A week later Search Console listed the same page under "Poor" for Core Web Vitals.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Field data from Chrome users said LCP at the 75th percentile was 3.4 seconds and INP was 380 ms. Lighthouse had reported LCP at 1.9 seconds and no INP at all.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Nothing was wrong with either tool. Lighthouse loaded the page once, logged out, on a simulated mid-range phone, with no cookie banner, no personalised hero and a warm CDN. Real visitors had cold caches, cheaper phones, the banner, and they tapped things, which is the only way INP gets measured.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>One run versus the 75th percentile</h2>
+  <div class="tone-junior">
+    <p>
+      Lab data is a test run in controlled conditions. Field data, also called RUM for real user monitoring, is what actually happened to your visitors. Google judges pages by field data.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Core Web Vitals use the 75th percentile of field visits: LCP under 2.5 s, INP under 200 ms and CLS under 0.1 count as good. Lighthouse's mobile run simulates a 150 ms round trip, 1.6 Mbps and a 4x CPU slowdown. If a quarter of your visitors have worse conditions than that, the lab can't see them.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      INP needs real interactions, so a page load in the lab can't measure it; Lighthouse reports Total Blocking Time as a proxy. Lab runs are for reproducing and debugging a problem. Field data, split by device, connection and page type, tells you which problem exists.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Field data first, then the lab</h2>
+  <div class="tone-junior">
+    <p>
+      The team added the <code>web-vitals</code> library to send LCP, INP and CLS from real visits to their analytics, with the device type attached.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Split by device, the problem was obvious: low-end Android phones had a p75 LCP of 4.8 s, because the hero image came from a personalisation call that waited for a cookie banner script.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They reproduced that path in the lab with the banner showing and a 6x CPU slowdown, fixed it, and watched the field p75 for 28 days, the window CrUX reports over. The Lighthouse score didn't change, and the Search Console report went green.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Decisions from one Lighthouse run on a simulated phone (broken) vs. decisions from the field p75 split by device, with the lab used to debug (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Run 1,000 visits</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Run 1,000 visits". Each dot is one visit's LCP. The blue line is what Lighthouse reported.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Move the slider to change how many visitors use low-end phones, and watch the 75th percentile move while the lab number stays put.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Visits are drawn from three device groups with log-normal LCP around 1.7, 2.6 and 3.8 seconds. The p75 marker is computed from the dots you see.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A distribution of 1,000 simulated page visits compared with a single lab score"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="rum-vs-lab">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo draws 1,000 simulated visits and compares their 75th percentile with one lab run.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Lab score only
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Field p75 by device
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Field p75 by device</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:420px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      PageSpeed Insights shows both: field data from Chrome users at the top, when the page has enough traffic, and a Lighthouse lab run below. Read the top part first.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Send the element that caused LCP and the interaction that caused INP with each beacon. The <code>web-vitals</code> attribution build gives you both, which turns "INP is bad" into "the filter button on product pages is slow".
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Sample, don't send everything, and keep percentiles honest: compute p75 from raw values per segment, never by averaging percentiles across pages or days. A dashboard that averages p75s will hide a bad page behind good ones.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Lighthouse is one test run. Your visitors are the real result.</div>
+        <div class="tone-mid">Core Web Vitals use the field p75. Lab runs can't measure INP.</div>
+        <div class="tone-staff">Decide with segmented field data, reproduce in the lab, and never average percentiles.</div>
+      </li>
+    </ul>
+  </div>
+</section>

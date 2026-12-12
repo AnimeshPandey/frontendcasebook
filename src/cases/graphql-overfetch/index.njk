@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "GraphQL Overfetch in the Browser"
+description: "A team list reused a UserDetails fragment with 38 fields to draw 200 avatars that needed three. The response was about 40 times larger than needed and took longer to parse on phones. Colocate fragments with the components that read them."
+slug: graphql-overfetch
+track: networking
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Data shape
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/graphql-overfetch-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Three fields, thirty-eight requested</h2>
+  <div class="tone-junior">
+    <p>
+      A project tool showed everyone on a team as a row of small avatars with names. It used GraphQL, which lets you ask for exactly the fields you need.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      On big teams, the avatar row was the slowest part of the page to appear. The network panel showed a 900 KB response for 200 people.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The query spread <code>...UserDetails</code>, a fragment written for the profile page: address, permissions, preferences, recent activity. The avatar row read <code>id</code>, <code>name</code> and <code>avatarUrl</code>. GraphQL returned what the query asked for, exactly as designed.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Each component asks for its own fields</h2>
+  <div class="tone-junior">
+    <p>
+      In GraphQL, the client writes the list of fields it wants. If the list is too long, the server sends too much, and nothing warns you.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Fragment colocation fixes this at the source: each component defines a small fragment with the fields it reads, and the parent query spreads the children's fragments. The query is then the sum of what the screen uses.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Relay enforces this with data masking: a component can only read fields from its own fragment, so it can't rely on fields some other component fetched. Apollo supports colocated fragments and, in recent versions, masking as an option. Without masking, shared "details" fragments grow until every screen fetches everything.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>A fragment per component</h2>
+  <div class="tone-junior">
+    <p>
+      The avatar component got its own fragment: <code>fragment AvatarUser on User { id name avatarUrl }</code>. The team list query used that instead of <code>UserDetails</code>.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The response for 200 people dropped from about 900 KB to about 22 KB. The avatar row appeared with the rest of the page on phones.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They added a CI check that compares fields requested with fields read in each component's fragment, using the GraphQL schema and the component code, and they moved to persisted queries so the server only accepts queries the client shipped.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A 38-field shared fragment for a list that reads 3 fields, about 40 times the bytes (broken) vs. a colocated 3-field fragment per component (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Fetch the team</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Fetch 200 people". The readout shows the size of the response and how long your device took to parse it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Compare "Fields requested" and "Fields the component reads". The avatars look the same in both versions.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Responses are built in the page with realistic values, then serialised and parsed with <code>JSON.parse</code>. The parse time is measured on your device; bytes are measured with <code>TextEncoder</code>.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A team list fetched with a large shared fragment (broken) versus a small colocated fragment (fixed), with response size and parse time"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="graphql-overfetch">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo builds two GraphQL responses for the same list and measures their size and parse time.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Shared UserDetails
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Colocated fragment
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Colocated fragment</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:380px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Open the Network panel, click the GraphQL request and look at the response. If you see fields the screen never shows, the query is asking for too much.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Nested lists multiply the cost: <code>team { members { recentActivity(first: 50) } }</code> for 200 members is 10,000 activity objects. Page nested lists or move them to the screen that needs them.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Overfetching also loosens caching: a big shared fragment touches many cache records, so any change to any of them re-renders every component that spread it. Small fragments keep both the payload and the re-render scope tight.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">GraphQL sends what you ask for. Ask only for what the screen shows.</div>
+        <div class="tone-mid">Colocate a small fragment with each component, and build queries from them.</div>
+        <div class="tone-staff">Mask fragments so components can't lean on fields fetched for someone else.</div>
+      </li>
+    </ul>
+  </div>
+</section>

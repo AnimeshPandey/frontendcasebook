@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Prefetch Hints Without Waste"
+description: "A team preloaded the JavaScript for six likely next pages, and the hero image that decides LCP had to share bandwidth with them. Preload is for this page and runs at high priority; prefetch is for the next page and waits its turn."
+slug: prefetch-vs-preload
+track: performance-cwv
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Hints
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/prefetch-vs-preload-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Six chunks raced the hero image</h2>
+  <div class="tone-junior">
+    <p>
+      A travel site wanted the next page to open instantly. Someone added <code>&lt;link rel="preload"&gt;</code> tags for the code of the six pages people most often visited next.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The next pages did open faster. But LCP on the home page got more than a second worse on phones, and the console filled with "preloaded but not used within a few seconds" warnings.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Preload fetches at the priority of the resource type, so the six script chunks were requested early and at high priority, alongside the hero image. On a slow connection they split the bandwidth, and the image that decides LCP arrived last.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Preload is now, prefetch is later</h2>
+  <div class="tone-junior">
+    <p>
+      <code>rel="preload"</code> tells the browser "this page needs this file soon, fetch it now". <code>rel="prefetch"</code> says "the next page might need this, fetch it when you're idle".
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Prefetch requests run at the lowest priority and usually after the current page has loaded. They go into the HTTP cache, so if the visitor does open the next page, its files come from there. Preload, by contrast, competes with everything else this page needs.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Every hint spends bandwidth and data on a guess. For next-page navigation, Chrome's Speculation Rules can prefetch or prerender whole documents on hover or with eagerness settings, and they're ignored by browsers that don't support them. Use them for likely navigations and keep preload for this page's critical path.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>One preload, six prefetches</h2>
+  <div class="tone-junior">
+    <p>
+      The team kept a single preload, for the hero image, with <code>fetchpriority="high"</code>. The six chunks moved to <code>rel="prefetch"</code>.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      LCP went back to where it was. The next-page speed-up mostly survived, because by the time people clicked, the idle-time prefetches had finished.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      On connections with Save-Data turned on, the site skipped the prefetches entirely. They also stopped guessing six pages and prefetched the one link the visitor hovered or touched, which covered most clicks with a sixth of the bytes.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Six next-page chunks preloaded at high priority, sharing bandwidth with the LCP image (broken) vs. preload for the image and prefetch for the chunks after load (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Load the page on a slow connection</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Load the page". Each bar is one download. Watch when the hero image finishes, because that's the LCP.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the broken version the six chunks start with the image and split the connection. In the fixed version they wait until the page has loaded.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The model gives each active download an equal share of a 1.6 Mbps link. The image is 120 KB, each chunk 60 KB. Real browsers weight by priority, which makes the fixed case look better still.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A download waterfall where preloaded next-page chunks delay the hero image (broken) versus prefetched chunks that wait (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="prefetch-vs-preload">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo models a page load where hints compete with the hero image for bandwidth.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Preload everything
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Preload one, prefetch six
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Preload one, prefetch six</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:400px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      If the console says a preloaded file wasn't used within a few seconds, either the page doesn't need it soon, or the <code>as</code> value doesn't match how it's used, so the browser fetched it twice.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Fonts need <code>crossorigin</code> on the preload even from your own origin, because font requests are CORS requests. Without it the preload is wasted and the font downloads again.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Prefetched documents and subresources can be reused only if the cache headers allow it and the next request matches, including credentials mode. Check in DevTools that the next navigation shows "(prefetch cache)" or a memory or disk cache hit, not a second download.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Preload what this page needs soon. Prefetch what the next page might need.</div>
+        <div class="tone-mid">Preload competes with this page's files. Prefetch waits until the browser is idle.</div>
+        <div class="tone-staff">Every hint spends bandwidth on a guess: one preload for LCP, narrow prefetch for likely clicks.</div>
+      </li>
+    </ul>
+  </div>
+</section>

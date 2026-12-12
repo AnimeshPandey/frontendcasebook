@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Third-Party Scripts and Main Thread"
+description: "A support chat widget loaded in the head and spent 600 ms booting on the main thread, so the first search keystroke waited. Loading it behind a facade button that looks like the widget kept the page responsive, and only people who opened chat paid for it."
+slug: defer-third-party
+track: performance-cwv
+readMin: 10
+flagship: false
+demoType: toggle
+principle: TBT
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/defer-third-party-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The search box that ignored the first keystroke</h2>
+  <div class="tone-junior">
+    <p>
+      A store added a support chat widget with a script tag in the page's <code>&lt;head&gt;</code>. The chat bubble appeared in the corner, and everyone was happy with it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Then INP in the field data got worse, mostly on phones. People who typed into search right after the page loaded waited for their first letter to appear.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The widget's script ran about 600 ms of JavaScript on the main thread during load, in three long tasks, to set up a chat that most visitors never opened. Any input during those tasks waited for them to finish.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Third-party code shares your main thread</h2>
+  <div class="tone-junior">
+    <p>
+      There's one main thread per page. It runs your code, the third-party scripts and the work that responds to taps and keys. While a script runs a long task, everything else waits in line.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>defer</code> and <code>async</code> stop a script from blocking HTML parsing, but they don't make its work smaller. The 600 ms still runs, just later. To remove the cost, load the script only when someone needs it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A facade is a lightweight stand-in that looks like the widget: a button styled as the chat bubble. Clicking it loads the real script. Lighthouse recommends facades for chat widgets and video embeds because the interaction that needs the widget is rare and gives you a natural moment to load it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>A bubble that loads on click</h2>
+  <div class="tone-junior">
+    <p>
+      The team replaced the script tag with a plain button that looked like the chat bubble. On click, it loads the widget and opens the chat.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      They also preloaded the widget's script when someone hovered or focused the button, which covered most of the 300 ms download before the click landed.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Analytics showed 2% of sessions opened chat. The other 98% no longer paid for it. For the 2%, the chat opened about half a second after the click, with a spinner in the bubble, which support agreed was fine.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A chat widget booting in three long tasks during load, delaying the first keystroke (broken) vs. a facade button that loads the widget only on click (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Reload, then type straight away</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Reload the page", then type into the search box right away. The readout shows how long your keystroke waited.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the fixed version the chat bubble is a facade. Press it to load the widget and see the cost move to that moment.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The widget boot is real main-thread work: three busy loops of 200 ms each, split by <code>setTimeout</code>. Input delay is <code>performance.now()</code> minus the event's <code>timeStamp</code> when the handler runs.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A chat widget that boots during load and delays typing (broken) versus a facade that loads it on click (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="defer-third-party">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo runs a chat widget's startup work on the main thread and measures how long typing waits.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Script in the head
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Facade on click
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Facade on click</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:360px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      To find third-party cost, open the Performance panel, record a page load, and group the bottom-up view by domain. Each script's main-thread time is listed beside its origin.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Tag managers make this harder, because they can load scripts nobody on the team reviewed. Keep a list of every third party, what it costs, and who owns it, and check it each release.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      For scripts that must run on every page, like analytics, run them after load and break their work up. Partytown-style approaches move some third-party code to a worker, but scripts that touch the DOM need a proxy back to the main thread, so measure before relying on it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Third-party scripts use your main thread. Load the ones people rarely use only when needed.</div>
+        <div class="tone-mid">defer and async move the work later. A facade removes it for everyone who doesn't click.</div>
+        <div class="tone-staff">Measure third-party main-thread time per origin, and make each one earn its place.</div>
+      </li>
+    </ul>
+  </div>
+</section>

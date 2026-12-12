@@ -1,0 +1,175 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Critical CSS on Static Sites"
+description: "A docs site inlined 11 KB of \"critical\" CSS into every page and loaded the full stylesheet async. Repeat visits got slower because the inlined CSS can't be cached, and the extractor missed the code tabs, which jumped when the real CSS arrived. A small cached stylesheet was faster."
+slug: critical-css-myth
+track: performance-cwv
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Critical CSS
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/critical-css-myth-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The audit tip that slowed the second page</h2>
+  <div class="tone-junior">
+    <p>
+      A documentation site ran Lighthouse, which suggested removing render-blocking CSS. The team installed a tool that finds the CSS needed for the top of each page and pastes it into the HTML.
+    </p>
+    <p>
+      First visits got a little faster. Everything after that got slower.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Every HTML page now carried 11 KB of inlined CSS. The browser can cache a stylesheet once, but it can't cache CSS that's part of each page, so a reader who opened ten pages downloaded the same rules ten times.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The full stylesheet was loaded with the <code>media="print"</code> swap trick. The extractor only saw the viewport it rendered in, so it missed the tabbed code blocks lower on long pages. Those rendered unstyled, then snapped into tabs when the full CSS applied, which showed up as layout shift in the field data.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Inlining trades caching for one round trip</h2>
+  <div class="tone-junior">
+    <p>
+      A browser won't draw the page until the stylesheets in the <code>&lt;head&gt;</code> have arrived. That's why CSS is called render-blocking. Inlining puts the CSS inside the HTML, so there's nothing extra to wait for on the first visit.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The saving is one request on the first view. The cost is bytes on every view, because inlined CSS can't be cached separately, plus a second stylesheet download for the rest of the rules. On a site where the stylesheet is small and cached after the first page, the trade often loses.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Critical CSS helps most when the stylesheet is large, served from another origin, or the first view matters far more than the rest, as on a landing page. It helps least on multi-page sites with returning readers. Measure render start on first and repeat views before choosing; one number from a cold lab run will always favour inlining.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>One small stylesheet, cached for a year</h2>
+  <div class="tone-junior">
+    <p>
+      The team removed the inlined CSS and went back to one <code>&lt;link rel="stylesheet"&gt;</code>. Then they cut the stylesheet from 64 KB to 18 KB by deleting rules for components the site no longer used.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      They put a content hash in the file name and served it with <code>Cache-Control: max-age=31536000, immutable</code>. After the first page, the stylesheet came from the cache with no request at all.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They kept one exception: the home page, which most visitors saw first and only once, still inlines its own small set of rules. The decision was made per page type, from field data on first and repeat views, instead of as a site-wide rule.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">11 KB of inlined CSS on every page plus an async full stylesheet, with a late layout shift (broken) vs. one small stylesheet cached after the first view (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Read five pages in a row</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Visit five pages". The bars show what each page downloaded before it could draw, and the small preview shows what the reader saw.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Watch the CSS row after page 1. In the fixed version it drops to zero because the stylesheet is cached.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      This is a model, with the network set to 150 ms round trips and 1.6 Mbps, the same as Lighthouse's simulated mobile profile. Byte counts are the case's numbers: 11 KB inlined, 18 KB full stylesheet, 14 KB of HTML.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A model of five page views with critical CSS inlined (broken) versus one cached stylesheet (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="critical-css-myth">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo models five page views with inlined critical CSS and with a cached stylesheet.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Inline critical CSS
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            One cached stylesheet
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: One cached stylesheet</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:420px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Before trying critical CSS, make the stylesheet smaller. Unused rules cost bytes on every first visit, inlined or not. The Coverage panel in Chrome DevTools shows how much of each file a page uses.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      If you do inline, give the async stylesheet a long cache lifetime and a hashed name, and skip the inlined block when a cookie says the stylesheet is already cached. Some sites do this to get the first-view win without paying it on every page.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Check that the extractor ran at every breakpoint and every state the top of the page can be in: logged in, consent banner, a long title. Missed rules show up as CLS when the full stylesheet applies, which can cost more than the render delay you saved.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Inlined CSS can't be cached. On a site people browse, a small cached stylesheet often wins.</div>
+        <div class="tone-mid">Inlining saves one request on the first view and costs bytes on every view.</div>
+        <div class="tone-staff">Decide per page type from first- and repeat-view field data, and watch for CLS from missed rules.</div>
+      </li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Service Worker Stale Shell"
+description: "A cache-first service worker kept serving last week's HTML after a deploy, and that HTML asked for script chunks the server had already deleted. Navigations should go network-first; hashed assets can stay cache-first; a waiting worker needs a way to take over."
+slug: service-worker-stale
+track: performance-cwv
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Caching
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/service-worker-stale-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>A deploy that half the users never got</h2>
+  <div class="tone-junior">
+    <p>
+      A notes app added a service worker so it would open offline. It cached the page and its scripts, and served them from the cache on every visit.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      After the next deploy, some users still saw the old version days later. Others saw a blank screen with "Loading chunk 42 failed" in the console.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The worker answered navigations cache-first, so it returned the old HTML. That HTML referenced <code>app.3f2a.js</code> and its lazy chunks. The deploy had replaced them with new hashes and deleted the old files, so any chunk not already cached 404ed.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Different strategies for HTML and assets</h2>
+  <div class="tone-junior">
+    <p>
+      A service worker sits between the page and the network and decides where each response comes from. "Cache-first" means use the cached copy if there is one. "Network-first" means try the server, and use the cache only if that fails.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Hashed files like <code>app.3f2a.js</code> never change, so cache-first is safe for them. The HTML is what points at the current hashes, so it should be network-first, falling back to the cached copy only when offline.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A new service worker installs and then waits until every tab controlled by the old one is closed. A reload doesn't end the wait, because the old page is still alive while the new one loads. Either call <code>skipWaiting()</code> when the user agrees to update, or accept that the old worker keeps serving until all tabs close.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Network-first pages and an update prompt</h2>
+  <div class="tone-junior">
+    <p>
+      The worker now fetches pages from the network and caches the result. Offline, it returns the last cached page.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The deploy keeps the previous release's chunks on the server for two weeks, so an old page that's still open can lazy-load what it needs.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      When <code>registration.waiting</code> appears, the page shows "A new version is ready" with a Reload button. The button posts a message, the worker calls <code>skipWaiting()</code>, and on <code>controllerchange</code> the page reloads once.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Cache-first navigations serving old HTML that asks for deleted chunks (broken) vs. network-first pages, cache-first hashed assets and an update prompt (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Deploy, then open the app</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Deploy a new version", then "Open the app". The log shows where each file came from.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Switch the network to offline and open the app again. Both versions still open, from the cache.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The server deletes the previous release's chunks on deploy, as the team's first pipeline did. The worker is modelled in plain JavaScript, with the same decisions a real fetch handler makes.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A model of a service worker serving pages cache-first (broken) or network-first (fixed) across a deploy"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="service-worker-stale">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo models a service worker across a deploy, with cache-first and network-first pages.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Cache-first pages
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Network-first pages
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Network-first pages</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:420px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      In Chrome DevTools, the Application panel lists service workers, shows a waiting one and has "Update on reload" for development. Turn that off before you test what users really get.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Version your caches by name, like <code>pages-v2</code>, and delete old names in the <code>activate</code> event. Otherwise every release adds another cache to the user's storage.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Lazy chunks are the real risk: an old tab can stay open for days and then import a chunk. Keep old assets on the server for longer than your longest session, or catch chunk load errors and offer a reload instead of a blank screen.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Fetch pages from the network first. Use the cache when offline.</div>
+        <div class="tone-mid">Hashed assets can be cache-first. HTML points at them, so it can't.</div>
+        <div class="tone-staff">A new worker waits for old tabs. Prompt, skipWaiting, reload once, and keep old chunks around.</div>
+      </li>
+    </ul>
+  </div>
+</section>

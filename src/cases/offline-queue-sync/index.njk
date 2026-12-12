@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Offline Queue When Tab Returns"
+description: "A field notes app kept unsent saves in memory and replayed them on the online event. Closing the tab lost them, and replays after a flaky reconnect created duplicates. Persist the queue, replay on load, online and visibility, and send each save with an idempotency key."
+slug: offline-queue-sync
+track: networking
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Offline
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/offline-queue-sync-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Notes written in the basement disappeared</h2>
+  <div class="tone-junior">
+    <p>
+      Inspectors used a web app to write notes while walking through buildings. Basements had no signal, so the app kept unsent notes and sent them when the connection came back.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Some notes never arrived. Others arrived twice. Both kinds of report came from the same buildings.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The queue was an array in memory. If the inspector closed the tab, or the phone killed it in the background, the array was gone. Replays ran on the <code>online</code> event, which fires when the device has a network, not when the server is reachable, so half-failed replays were retried and the server saved them twice.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A queue that survives the tab</h2>
+  <div class="tone-junior">
+    <p>
+      An offline queue has to be written somewhere that outlives the page, like IndexedDB. Then a save made offline is still there when the app opens again tomorrow.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>navigator.onLine</code> being true only means the device is connected to some network. The real test is whether the request succeeds, so keep each item until the server confirms it, and try again on several triggers: page load, the <code>online</code> event, and <code>visibilitychange</code> when the tab comes back.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A request can reach the server and the response can still be lost, so retries are normal. Give each queued save an idempotency key generated when the note was written, and have the server ignore a key it has already stored. Background Sync can replay with the tab closed, but only Chromium browsers support it, so treat it as a bonus.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Persisted, keyed, replayed in order</h2>
+  <div class="tone-junior">
+    <p>
+      Each save now goes into IndexedDB first, with a <code>crypto.randomUUID()</code> key. The app sends the queue in order and deletes an item only after the server says it saved it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Replay runs when the app starts, when the <code>online</code> event fires and when the tab becomes visible again. A small "3 notes waiting to send" label shows the queue, so inspectors stop retyping notes they think were lost.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The server stores the idempotency key with each note and returns the existing note for a repeated key. Duplicate reports stopped the day it shipped. Lost notes stopped once the queue was persisted.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">An in-memory queue lost when the tab closes and replayed without keys, creating duplicates (broken) vs. a persisted queue replayed on load, online and visibility, with idempotency keys (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Write notes in the basement</h2>
+  <div class="tone-junior">
+    <p>
+      Set the network to "Basement (offline)", save two notes, then press "Close and reopen the tab". Go back online and see what the server has.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Try "Flaky reconnect": the server saves the note but the response is lost, so the app retries.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The persisted queue is a plain object that outlives the simulated tab, standing in for IndexedDB. The server keeps a set of idempotency keys it has seen.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="An offline notes queue kept in memory without keys (broken) versus persisted with idempotency keys (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="offline-queue-sync">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo saves notes offline, closes and reopens a simulated tab, and replays the queue.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            In-memory queue
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Persisted, keyed queue
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Persisted, keyed queue</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:460px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Show the queue to the user. A visible "waiting to send" count is what stops people from typing the same note again.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Replay in order and stop at the first failure. Sending item 3 before item 2 can break edits that depend on each other, like "create note" then "add photo to note".
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Decide what happens on conflict before you build the queue: if someone edited the same record on another device while you were offline, the replay needs a version number and a rule, not a silent overwrite.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Save offline work somewhere that survives closing the tab.</div>
+        <div class="tone-mid">onLine true doesn't mean the server is reachable. Keep items until the server confirms.</div>
+        <div class="tone-staff">Retries are normal. Idempotency keys make them safe.</div>
+      </li>
+    </ul>
+  </div>
+</section>
