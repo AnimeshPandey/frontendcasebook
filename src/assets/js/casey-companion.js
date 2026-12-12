@@ -793,6 +793,7 @@
     var scrollRoot = document.querySelector('.case-scroll');
     var intensityOff = getIntensity() === 'off';
     var focusPoseTimer = null;
+    var peekY = null;
 
     avatars.forEach(ensureAvatarFrame);
 
@@ -843,8 +844,18 @@
       });
     }
     explainBtns.forEach(function (btn) {
-      btn.addEventListener('click', cycleExplainDifferently);
+      btn.addEventListener('click', function () {
+        peekDock();
+        cycleExplainDifferently();
+      });
     });
+    if (dock && window.ResizeObserver) {
+      new ResizeObserver(function () {
+        document.documentElement.style.setProperty('--casey-dock-h', dock.offsetHeight + 'px');
+      }).observe(dock);
+    }
+    var dockAvatar = dock && dock.querySelector('.casey-coach__avatar-frame');
+    if (dockAvatar) dockAvatar.addEventListener('click', peekDock);
 
     function setPose(pose, opts) {
       opts = opts || {};
@@ -1182,8 +1193,16 @@
       });
     }
 
+    function peekDock() {
+      if (!dock || !dock.classList.contains('casey-coach--compact')) return;
+      peekY = window.scrollY;
+      dock.classList.remove('casey-coach--compact');
+    }
+
     function updateCoachCompact() {
       if (!shouldShowCaseyBehavior('bubble') || !scrollRoot) return;
+      if (peekY !== null && Math.abs(window.scrollY - peekY) < 240) return;
+      peekY = null;
       // The window scrolls, not .case-scroll; only the phone dock compacts.
       if (dock) dock.classList.toggle('casey-coach--compact', window.scrollY > 120);
     }
