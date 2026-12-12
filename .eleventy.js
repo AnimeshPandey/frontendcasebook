@@ -134,7 +134,7 @@ libraryEntries.forEach((entry) => {
   entry.clusterSiblings = siblings
     .filter((other) => other !== entry)
     .slice(0, MAX_SIBLINGS_SHOWN)
-    .map((other) => ({ title: other.title, primaryUrl: other.primaryUrl }));
+    .map((other) => ({ title: other.title, primaryUrl: other.linkStatus === 'archived' ? other.archiveUrl : other.primaryUrl }));
   entry.clusterSize = siblings.length;
 });
 

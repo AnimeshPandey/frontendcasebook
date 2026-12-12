@@ -47,7 +47,10 @@
   </header>
 
   <h3 class="reading-card__title">
-    <a href="{{ entry.primaryUrl }}"
+    {% if entry.linkStatus == 'dead' %}
+      {{ entry.title }}
+    {% else %}
+    <a href="{{ entry.archiveUrl if entry.linkStatus == 'archived' else entry.primaryUrl }}"
        target="_blank"
        rel="noopener noreferrer"
        class="reading-card__link">
@@ -58,7 +61,16 @@
         <path d="M10 2L2 10M10 2H6M10 2V6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     </a>
+    {% endif %}
   </h3>
+
+  {% if entry.linkStatus == 'archived' %}
+    <p class="reading-card__link-note">The original page is gone, so this opens a copy saved by the Internet Archive.</p>
+  {% elif entry.linkStatus == 'dead' %}
+    <p class="reading-card__link-note">The original page is gone and no archived copy exists.</p>
+  {% elif entry.linkStatus == 'unreachable' %}
+    <p class="reading-card__link-note">The original site wasn't responding at the last check.{% if entry.archiveUrl %} <a href="{{ entry.archiveUrl }}" target="_blank" rel="noopener noreferrer">Open the archived copy</a>.{% endif %}</p>
+  {% endif %}
 
   {% if entry.mapsToSlug %}
     {# Cross-reference the real case number already shown on that case's hub
