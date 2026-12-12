@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "MCP Tools vs Giant Prompts"
+description: "A support assistant pasted the morning's full export of 5,000 orders into every prompt, so each question cost tens of thousands of tokens and answers were hours out of date. One MCP tool that looked up a single order cut the context to a few dozen tokens and answered from live data."
+slug: mcp-tools-vs-prompt
+track: agentic-ai
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Tool use
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/mcp-tools-vs-prompt-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The whole database in every prompt</h2>
+  <div class="tone-junior">
+    <p>
+      A shop's support assistant answered questions like "Where's my order?" To give it the facts, the team pasted a CSV export of every order into its prompt.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The export ran at 8 a.m. By the afternoon, many orders had shipped, but the assistant still said "packed".
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Every question, however small, sent all 5,000 orders: tens of thousands of tokens each time. It was slow, expensive and wrong in the same breath.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Give the model a way to look things up</h2>
+  <div class="tone-junior">
+    <p>
+      A tool is a function the model can ask your app to run, such as "get the order with this ID". The model sees a short description and decides when to call it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The Model Context Protocol (MCP) standardises tools. A server lists each tool with a name, description and input schema, and the client calls it with <code>tools/call</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Context engineering is about the smallest set of high-signal tokens. Anthropic's post on code execution with MCP warns that even tool definitions add up when there are hundreds; a whole table in the prompt is far worse.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>One tool, one order</h2>
+  <div class="tone-junior">
+    <p>
+      The prompt now has no order data. It has one tool, <code>get_order</code>, described in a sentence.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      When someone asks about A-1042, the model calls the tool with that ID, and the server returns the live record. The answer is current to the second.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Prompts shrank from tens of thousands of tokens to a few dozen, and the export job was switched off.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A full order export pasted into every prompt, stale by the afternoon (broken) vs. an MCP tool that looks up one live order (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Ask about an order</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Ask: where is order A-1042?" Then press "Warehouse ships A-1042" and ask again.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The broken version answers from this morning's export. The fixed version shows the MCP-style tool call and its result.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The 5,000 orders are generated in your browser, and token counts are estimated at four characters per token. The tool call follows the MCP <code>tools/call</code> shape, served by a function in the page.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A prompt containing a full order export (broken) versus an MCP tool call for one order (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="mcp-tools-vs-prompt">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo answers an order question from a pasted export and from a tool call, before and after the order ships.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Export in the prompt
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            MCP tool
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: MCP tool</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:360px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Write tool descriptions for the model as carefully as you'd write docs for a person. The description is how it decides when to call the tool.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Check permissions in the tool, not the prompt. A tool that returns any order by ID must check that the asker may see it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Return only the fields the model needs. A tool that returns the whole customer record puts personal data in the context for no reason.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Pasting data into the prompt makes it big, slow and stale.</div>
+        <div class="tone-mid">Give the model a tool to look up exactly what it needs, when it needs it.</div>
+        <div class="tone-staff">Keep context small: few tools, narrow results, permissions in code.</div>
+      </li>
+    </ul>
+  </div>
+</section>
