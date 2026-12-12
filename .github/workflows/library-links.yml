@@ -1,0 +1,50 @@
+name: Library links
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency: library-links
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check every library link
+        run: node scripts/library/check-links.mjs --write --report=links-report.json | tee links-summary.txt
+      - name: Push changes and open an issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898333+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898333+github-actions[bot]@users.noreply.github.com
+        run: |
+          if git diff --quiet src/_data/library-entries.json; then
+            echo "No link changes."
+            exit 0
+          fi
+          day="$(date -u +%Y-%m-%d)"
+          branch="library-links/$day"
+          git switch -c "$branch"
+          git add src/_data/library-entries.json
+          git commit -m "Update library links ($day)"
+          git push -u origin "$branch"
+          {
+            echo "The weekly link check changed library entries. Review the diff, then open a pull request from the branch if it looks right."
+            echo
+            echo "Verdicts: \`$(head -1 links-summary.txt)\`, $(tail -1 links-summary.txt)."
+            echo
+            echo "Compare: ${{ github.server_url }}/${{ github.repository }}/compare/main...$branch?expand=1"
+          } > body.md
+          gh issue create --title "Library links changed ($day)" --body-file body.md
