@@ -4,24 +4,24 @@
     {
       "chapter": "hook",
       "junior": "A scroll handler runs on every scroll event, which can fire far more often than the screen can repaint. That mismatch is what makes scrolling feel sticky.",
-      "mid": "Scroll events can fire 100+ times a second on a fast trackpad or fling gesture \u2014 way past the ~60 times a second the browser can actually paint.",
-      "staff": "requestAnimationFrame throttling ties your handler to the paint cycle itself, not a guessed millisecond constant, so it adapts to whatever refresh rate the display actually supports."
+      "mid": "Scroll events can fire 100+ times a second on a fast trackpad or fling gesture: way past the ~60 times a second the browser can paint.",
+      "staff": "requestAnimationFrame throttling ties your handler to the paint cycle itself, not a guessed millisecond constant, so it adapts to whatever refresh rate the display supports."
     },
     {
       "chapter": "demo",
       "junior": "Watch the event counter in 'broken' mode climb fast during a scroll. In 'fixed' mode, the actual work only runs once per frame no matter how many raw events fired.",
-      "mid": "The raw scroll-event count is identical in both modes \u2014 only how often the handler does real work differs.",
-      "staff": "Both modes log the raw event count and the actual-work count separately, so the coalescing ratio is directly visible, not just claimed."
+      "mid": "The raw scroll-event count is identical in both modes: only how often the handler does real work differs.",
+      "staff": "Both modes log the raw event count and the actual-work count separately, so you can read the coalescing ratio straight off the log."
     },
     {
       "chapter": "concept",
-      "junior": "Set a flag when a scroll happens, then check it once per animation frame \u2014 that turns any number of scroll events into at most one real update.",
+      "junior": "Set a flag when a scroll happens, then check it once per animation frame: that turns any number of scroll events into at most one real update.",
       "mid": "The tick-flag plus rAF pattern is the standard way to throttle high-frequency DOM events to the paint cycle without a fixed-timing debounce/throttle utility.",
-      "staff": "Unlike a millisecond-based throttle, rAF-based coalescing self-adjusts to the display refresh rate \u2014 60Hz, 120Hz, whatever the device actually paints at."
+      "staff": "Unlike a millisecond-based throttle, rAF-based coalescing self-adjusts to the display refresh rate: 60Hz, 120Hz, whatever the device paints at."
     },
     {
       "chapter": "fe-depth",
-      "junior": "Add { passive: true } to scroll listeners that never call preventDefault \u2014 it lets the browser start scrolling immediately instead of waiting on your handler.",
+      "junior": "Add { passive: true } to scroll listeners that never call preventDefault: it lets the browser start scrolling immediately instead of waiting on your handler.",
       "mid": "Cancel any pending requestAnimationFrame handle on cleanup with cancelAnimationFrame, so a queued frame never runs against DOM nodes that are already gone.",
       "staff": "Read layout-dependent values like scrollY inside the rAF callback, not the raw scroll handler, to avoid racing the browser\u2019s own scroll-position bookkeeping."
     }

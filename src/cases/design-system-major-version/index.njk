@@ -29,7 +29,7 @@ ogImage: https://frontendcasebook.com/brand/cases/design-system-major-version-og
   </div>
   <div class="tone-staff">
     <p>
-      The deeper issue is that a single v3 tag conflates two things that should be decoupled: "the new API exists and is documented" and "every consumer is forced onto it right now." A design system with real leverage across an org needs a way to ship v3 as <em>available</em> without making it <em>mandatory</em> the moment someone runs <code>npm install</code>, otherwise every major version becomes a synchronized, org-wide fire drill instead of a rollout each team can pace for itself.
+      The deeper issue is that a single v3 tag conflates two things that should be decoupled: "the new API exists and is documented" and "every consumer is forced onto it right now." A design system used across a whole org needs a way to ship v3 as <em>available</em> without making it <em>mandatory</em> the moment someone runs <code>npm install</code>, otherwise every major version becomes a synchronized, org-wide fire drill instead of a rollout each team can pace for itself.
     </p>
   </div>
 </section>
@@ -49,7 +49,7 @@ ogImage: https://frontendcasebook.com/brand/cases/design-system-major-version-og
   </div>
   <div class="tone-staff">
     <p>
-      The rollout shape that actually works is staged: publish v3 with the shim active by default so a plain caret-range install doesn't break anyone, instrument the shim to log real usage rather than just warn (so the platform team can watch deprecated-prop usage trend toward zero across the org instead of guessing from a changelog's reach), and only remove the shim, as its own release with its own changelog entry, once telemetry shows adoption is actually done. The version number stops being the forcing function; the shim's measured removal criterion is.
+      The rollout shape that works is staged: publish v3 with the shim active by default so a plain caret-range install doesn't break anyone, instrument the shim to log real usage rather than just warn (so the platform team can watch deprecated-prop usage trend toward zero across the org instead of guessing from a changelog's reach), and only remove the shim, as its own release with its own changelog entry, once telemetry shows adoption is done. The version number stops being the forcing function; the shim's measured removal criterion is.
     </p>
   </div>
 </section>
@@ -69,7 +69,7 @@ ogImage: https://frontendcasebook.com/brand/cases/design-system-major-version-og
   </div>
   <div class="tone-staff">
     <p>
-      What made this durable rather than a one-time save was that the shim was removed when telemetry showed zero real-world hits for two consecutive weeks rather than on a fixed date, and that removal shipped as its own release with its own changelog entry ("the v2-compatible prop names are no longer accepted; run the v3 codemod if you haven't"). Two apps still hadn't migrated by then, the team reached out to those two directly instead of breaking all 40 again to force the issue.
+      This held because the shim was removed when telemetry showed zero real-world hits for two consecutive weeks, with no fixed date, and that removal shipped as its own release with its own changelog entry ("the v2-compatible prop names are no longer accepted; run the v3 codemod if you haven't"). Two apps still hadn't migrated by then, the team reached out to those two directly instead of breaking all 40 again to force the issue.
     </p>
   </div>
 </section>
@@ -137,12 +137,12 @@ ogImage: https://frontendcasebook.com/brand/cases/design-system-major-version-og
   </div>
   <div class="tone-mid">
     <p>
-      The fix isn't a fixed deprecation date so much as an instrumented one, log every real hit of the shim, not just a console warning a developer might not even see, so the platform team has an actual answer to "is anyone still using this" instead of assuming a changelog entry was sufficient notice.
+      The fix is an instrumented deprecation date: log every real hit of the shim somewhere visible (a console warning is easy to miss), so the platform team has an actual answer to "is anyone still using this" instead of assuming a changelog entry was sufficient notice.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      There's a subtler footgun too: a dual-package hazard, where some consuming apps end up with two different major versions of the design system in their dependency tree simultaneously, one direct, one transitive via another internal package that hasn't updated yet. Bundlers that don't dedupe correctly can ship both, which for a component library often means duplicated CSS-in-JS runtime instances or duplicate context providers misbehaving in ways that are much harder to debug than a plain prop-name breakage. Worth checking for duplicate major versions in the dependency tree before calling a migration done, not just checking that the shim's usage count hit zero.
+      There's a subtler footgun too: a dual-package hazard, where some consuming apps end up with two different major versions of the design system in their dependency tree simultaneously, one direct, one transitive via another internal package that hasn't updated yet. Bundlers that don't dedupe correctly can ship both, which for a component library often means duplicated CSS-in-JS runtime instances or duplicate context providers misbehaving in ways that are much harder to debug than a plain prop-name breakage. Worth checking for duplicate major versions in the dependency tree before calling a migration done, even after the shim's usage count hits zero.
     </p>
   </div>
 </section>

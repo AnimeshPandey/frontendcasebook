@@ -23,7 +23,7 @@
       "chapter": "fe-depth",
       "junior": "Never implement a delete/revoke/transfer action behind a plain GET link: that rule predates SameSite and is exactly why the Lax carve-out for top-level GET still matters.",
       "mid": "uploads.victim.com and app.victim.com are the same registrable domain, so a cookie scoped there treats both as same-site even if one is a lower-trust subdomain an attacker can influence.",
-      "staff": "SameSite is enforced client-side only: non-browser HTTP clients and some WebViews don't implement it correctly, and the server has no way to verify a client honored it. Server-side token validation is the only half the server can actually check."
+      "staff": "SameSite is enforced client-side only: non-browser HTTP clients and some WebViews don't implement it correctly, and the server has no way to verify a client honored it. Server-side token validation is the only half the server can check."
     }
   ],
   "anecdotes": [],
@@ -44,15 +44,15 @@
       },
       {
         "chapter": "demo",
-        "junior": "Try simulating a cross-site attack against each version of the endpoint and watch whether the action actually fires.",
+        "junior": "Try simulating a cross-site attack against each version of the endpoint and watch whether the action fires.",
         "mid": "The vulnerable version fires over a plain GET link and the action fires. The hardened version blocks the GET from mutating anything and rejects the cross-site POST attempt too, for two independent reasons.",
         "staff": "The hardened log shows two separate rejections: the SameSite policy blocks the cross-site POST on its own, and the missing CSRF token would have blocked it even if the cookie had somehow been sent."
       },
       {
         "chapter": "takeaway",
-        "junior": "Never put a state-changing action behind a GET request. SameSite is scoped protection, not a blanket fix, and a real CSRF token is still the check the server can actually verify.",
+        "junior": "Never put a state-changing action behind a GET request. SameSite is scoped protection, not a blanket fix, and a real CSRF token is still the check the server can verify.",
         "mid": "Never implement a state-changing action behind GET: SameSite is scoped to specific request shapes and can't retroactively protect an endpoint that was never inside the boundary it draws.",
-        "staff": "The browser-enforced attribute can't be verified server-side: a real CSRF token is still the only check the server can actually confirm happened."
+        "staff": "The browser-enforced attribute can't be verified server-side: a real CSRF token is still the only check the server can confirm happened."
       }
     ]
   },

@@ -24,7 +24,7 @@ ogImage: https://frontendcasebook.com/brand/cases/feature-flag-ui-flicker-og.png
   </div>
   <div class="tone-mid">
     <p>
-      The flag SDK works as designed. The problem is sequencing: first paint happens before the flag resolves, because resolving the flag means waiting on a network response, and there's no way to know its value before that response lands. Any UI gated on the flag genuinely has two states across the page's lifetime, the "default" pre-flag render and the "resolved" post-flag render, and the transition between them is a real, user-visible layout event, not an implementation detail that disappears once the flag settles.
+      The flag SDK works as designed. The problem is sequencing: first paint happens before the flag resolves, because resolving the flag means waiting on a network response, and there's no way to know its value before that response lands. Any UI gated on the flag has two states across the page's lifetime, the "default" pre-flag render and the "resolved" post-flag render, and the transition between them is a real, user-visible layout event, not an implementation detail that disappears once the flag settles.
     </p>
   </div>
   <div class="tone-staff">
@@ -39,7 +39,7 @@ ogImage: https://frontendcasebook.com/brand/cases/feature-flag-ui-flicker-og.png
   <h2>Move flag evaluation before first paint, or make the layout flag-proof</h2>
   <div class="tone-junior">
     <p>
-      There are two honest fixes. First: evaluate the flag on the server, as part of rendering the HTML, so the client's very first paint already reflects the right variant, no swap needed because there's nothing to swap in later. Second, if the flag genuinely has to resolve client-side, block rendering briefly on a fast local flag check, a cached value or one already delivered inline in the page's initial payload, rather than firing a separate network request after the page has already painted.
+      There are two honest fixes. First: evaluate the flag on the server, as part of rendering the HTML, so the client's very first paint already reflects the right variant, no swap needed because there's nothing to swap in later. Second, if the flag has to resolve client-side, block rendering briefly on a fast local flag check, a cached value or one already delivered inline in the page's initial payload, rather than firing a separate network request after the page has already painted.
     </p>
   </div>
   <div class="tone-mid">
@@ -137,12 +137,12 @@ ogImage: https://frontendcasebook.com/brand/cases/feature-flag-ui-flicker-og.png
   </div>
   <div class="tone-mid">
     <p>
-      Reserving space, a skeleton or placeholder sized to match the eventual banner, is a legitimate middle-ground fix when server-side evaluation genuinely isn't available. It prevents the shift itself even though content still swaps in inside that reserved box once the flag resolves.
+      Reserving space, a skeleton or placeholder sized to match the eventual banner, is a legitimate middle-ground fix when server-side evaluation isn't available. It prevents the shift itself even though content still swaps in inside that reserved box once the flag resolves.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      Worth distinguishing two kinds of flags here: bucketing flags, deciding which variant a given user sees, are usually stable enough to resolve server-side, often from a hashed user ID, with no live network call needed at all. Killswitch flags, meant to instantly disable a broken feature without a deploy, genuinely need to stay pollable and fresh, so the fix there isn't "move it server-side," it's designing the flagged feature as additive UI that only ever appears, never replaces default content the reader has already started engaging with, so there's nothing to visibly swap out from under them.
+      Worth distinguishing two kinds of flags here: bucketing flags, deciding which variant a given user sees, are usually stable enough to resolve server-side, often from a hashed user ID, with no live network call needed at all. Killswitch flags, meant to instantly disable a broken feature without a deploy, need to stay pollable and fresh, so the fix there isn't "move it server-side," it's designing the flagged feature as additive UI that only ever appears, never replaces default content the reader has already started engaging with, so there's nothing to visibly swap out from under them.
     </p>
   </div>
 </section>

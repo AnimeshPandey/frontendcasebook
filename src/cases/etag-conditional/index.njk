@@ -19,17 +19,17 @@ ogImage: https://frontendcasebook.com/brand/cases/etag-conditional-og.png
   <h2>Polling every 10 seconds for data that changes every 10 minutes</h2>
   <div class="tone-junior">
     <p>
-      A dashboard polls <code>/api/summary</code> every 10 seconds to stay fresh. The underlying numbers actually change maybe once every few minutes. Every single poll, whether the data moved or not, downloads the entire JSON body again, a few kilobytes, dozens of times a minute, almost all of it identical to what's already on screen. On a slow connection or a metered plan, that's real, wasted bandwidth spent re-fetching data the client already has.
+      A dashboard polls <code>/api/summary</code> every 10 seconds to stay fresh. The underlying numbers change maybe once every few minutes. Every single poll, whether the data moved or not, downloads the entire JSON body again, a few kilobytes, dozens of times a minute, almost all of it identical to what's already on screen. On a slow connection or a metered plan, that's real, wasted bandwidth spent re-fetching data the client already has.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      The naive fix, cache the response for some TTL and skip the network entirely, trades one problem for another: pick the TTL too long and a real update sits stale on screen; pick it too short and you're back to over-fetching. Neither a live poll nor a blind cache actually answers the question that matters, has this specific resource changed since I last saw it, one of them always asks (wastefully), the other never does (riskily).
+      The naive fix, cache the response for some TTL and skip the network entirely, trades one problem for another: pick the TTL too long and a real update sits stale on screen; pick it too short and you're back to over-fetching. Neither a live poll nor a blind cache answers the question that matters, has this specific resource changed since I last saw it, one of them always asks (wastefully), the other never does (riskily).
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      What's missing is a validation step that's cheap enough to do on every request but only pays the transfer cost when there's actually new data. That's a different shape of caching than a TTL: instead of guessing how long data stays fresh, the client asks the server directly, and the server answers honestly, ideally in a response that costs almost nothing to send when the answer is "no change."
+      What's missing is a validation step that's cheap enough to do on every request but only pays the transfer cost when there's new data. That's a different shape of caching than a TTL: instead of guessing how long data stays fresh, the client asks the server directly, and the server answers honestly, ideally in a response that costs almost nothing to send when the answer is "no change."
     </p>
   </div>
 </section>
@@ -64,7 +64,7 @@ ogImage: https://frontendcasebook.com/brand/cases/etag-conditional-og.png
   </div>
   <div class="tone-mid">
     <p>
-      The part that made this a clean win rather than a trade-off: nobody had to pick a cache duration and hope it matched real update frequency. The client always has data that's correct as of its most recent request, the same guarantee an uncached poll gives, but at a fraction of the transfer cost, because most of those requests now cost one round trip of headers instead of headers plus a full body.
+      It cost nothing in trade-offs: nobody had to pick a cache duration and hope it matched real update frequency. The client always has data that's correct as of its most recent request, the same guarantee an uncached poll gives, but at a fraction of the transfer cost, because most of those requests now cost one round trip of headers instead of headers plus a full body.
     </p>
   </div>
   <div class="tone-staff">
@@ -85,13 +85,13 @@ ogImage: https://frontendcasebook.com/brand/cases/etag-conditional-og.png
 <section class="case-chapter" data-chapter="demo">
   <h2>Poll the same endpoint repeatedly and watch the transfer total</h2>
   <div class="tone-junior">
-    <p>Click "Poll" several times in each mode and watch the request/response log and the running transfer total. The simulated data actually changes every fourth poll.</p>
+    <p>Click "Poll" several times in each mode and watch the request/response log and the running transfer total. The simulated data changes every fourth poll.</p>
   </div>
   <div class="tone-mid">
     <p>Broken mode always sends a plain GET and always gets a full body back. Fixed mode sends If-None-Match after the first request and gets a 304 with 0 bytes whenever the ETag still matches.</p>
   </div>
   <div class="tone-staff">
-    <p>The ETag increments only when the simulated data version actually changes, mirroring a real server that hashes the current representation rather than issuing a new ETag on every request regardless of content.</p>
+    <p>The ETag increments only when the simulated data version changes, mirroring a real server that hashes the current representation rather than issuing a new ETag on every request regardless of content.</p>
   </div>
 
   <section class="case-demo"
@@ -132,12 +132,12 @@ ogImage: https://frontendcasebook.com/brand/cases/etag-conditional-og.png
   <h2>Weak vs. strong validators, and the frontend's job on a 304</h2>
   <div class="tone-junior">
     <p>
-      ETags come in two flavors: a plain <code>"abc123"</code> is a strong validator (byte-for-byte identical), and a <code>W/"abc123"</code> with a <code>W/</code> prefix is a weak validator (semantically equivalent, but not guaranteed byte-identical, fine for "should I re-render this" but not for things like resuming a partial download). Most application APIs that hash a JSON payload for freshness checks use weak ETags, since exact byte identity usually isn't the property that actually matters.
+      ETags come in two flavors: a plain <code>"abc123"</code> is a strong validator (byte-for-byte identical), and a <code>W/"abc123"</code> with a <code>W/</code> prefix is a weak validator (semantically equivalent, but not guaranteed byte-identical, fine for "should I re-render this" but not for things like resuming a partial download). Most application APIs that hash a JSON payload for freshness checks use weak ETags, since exact byte identity usually isn't the property that matters.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      <code>Last-Modified</code> / <code>If-Modified-Since</code> is the older, lower-resolution sibling mechanism, second-level timestamp precision instead of a content hash, cheaper to compute when hashing the full response body isn't worth the cost. Servers can and do support both; a client only needs to send whichever validator the previous response actually provided.
+      <code>Last-Modified</code> / <code>If-Modified-Since</code> is the older, lower-resolution sibling mechanism, second-level timestamp precision instead of a content hash, cheaper to compute when hashing the full response body isn't worth the cost. Servers can and do support both; a client only needs to send whichever validator the previous response provided.
     </p>
   </div>
   <div class="tone-staff">

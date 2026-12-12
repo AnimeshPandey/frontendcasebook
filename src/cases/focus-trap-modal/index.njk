@@ -22,12 +22,12 @@ ogImage: https://frontendcasebook.com/brand/cases/focus-trap-modal-og.png
       A team ships a "Delete project" confirmation modal. Tab moves through its fields correctly, name input, checkbox, Cancel, Delete, so the ticket gets marked keyboard-accessible and closed. A week later someone reports that pressing Tab one more time, right after landing on the Delete button, doesn't loop back to the name input. It moves focus onto a link in the page behind the modal, a page that's still fully there, still fully interactive, just visually covered by the dialog on top of it.
     </p>
     <p>
-      The modal was never actually "trapping" anything. It handled Tab moving forward through its own fields and stopped there, the one moment that mattered most, the boundary where focus tries to leave, was never handled at all.
+      The modal was never "trapping" anything. It handled Tab moving forward through its own fields and stopped there, the one moment that mattered most, the boundary where focus tries to leave, was never handled at all.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      "The fields tab through in order" and "focus is trapped inside the dialog" are not the same claim, and a lot of modal implementations only actually build the first one. The second one requires explicitly intercepting Tab at both ends of the tab sequence, wrapping last back to first and first back to last, plus a separate, easy-to-forget obligation: returning focus to whatever triggered the dialog once it closes.
+      "The fields tab through in order" and "focus is trapped inside the dialog" are not the same claim, and a lot of modal implementations only build the first one. The second one requires explicitly intercepting Tab at both ends of the tab sequence, wrapping last back to first and first back to last, plus a separate, easy-to-forget obligation: returning focus to whatever triggered the dialog once it closes.
     </p>
   </div>
   <div class="tone-staff">
@@ -52,7 +52,7 @@ ogImage: https://frontendcasebook.com/brand/cases/focus-trap-modal-og.png
   </div>
   <div class="tone-staff">
     <p>
-      A common way the wrap breaks in practice: computing the list of focusable elements once, at dialog-open time, and never recomputing it. If a disabled submit button becomes enabled mid-interaction, or a conditional field appears, the cached first/last elements go stale and the trap starts wrapping to the wrong place, or to an element that's no longer actually focusable. The robust version recomputes the focusable-elements list at the moment Tab is pressed, not once up front.
+      A common way the wrap breaks in practice: computing the list of focusable elements once, at dialog-open time, and never recomputing it. If a disabled submit button becomes enabled mid-interaction, or a conditional field appears, the cached first/last elements go stale and the trap starts wrapping to the wrong place, or to an element that's no longer focusable. The robust version recomputes the focusable-elements list at the moment Tab is pressed, not once up front.
     </p>
   </div>
 </section>
@@ -62,7 +62,7 @@ ogImage: https://frontendcasebook.com/brand/cases/focus-trap-modal-og.png
   <h2>The trap that fought the screen reader instead of the page</h2>
   <div class="tone-junior">
     <p>
-      An earlier version of the same modal did attempt to handle the escape case, but the wrong way: instead of intercepting the Tab key, it listened for any <code>focus</code> event anywhere in the document and, if the newly focused element was outside the dialog, immediately called <code>.focus()</code> back onto the dialog's first field. For a sighted mouse user this looked fine. For a screen reader user navigating in browse mode, where the assistive technology moves its own internal reading cursor across the page independently of where DOM focus actually is, this handler fired constantly, yanking real focus back into the dialog every time their virtual cursor happened to pass an element outside it.
+      An earlier version of the same modal did attempt to handle the escape case, but the wrong way: instead of intercepting the Tab key, it listened for any <code>focus</code> event anywhere in the document and, if the newly focused element was outside the dialog, immediately called <code>.focus()</code> back onto the dialog's first field. For a sighted mouse user this looked fine. For a screen reader user navigating in browse mode, where the assistive technology moves its own internal reading cursor across the page independently of where DOM focus is, this handler fired constantly, yanking real focus back into the dialog every time their virtual cursor happened to pass an element outside it.
     </p>
   </div>
   <div class="tone-mid">
@@ -145,7 +145,7 @@ ogImage: https://frontendcasebook.com/brand/cases/focus-trap-modal-og.png
   </div>
   <div class="tone-staff">
     <p>
-      A hand-rolled trap also needs to hide the rest of the page from assistive technology, not just visually cover it, or a screen reader's virtual cursor can still browse "through" a backdrop into content that's supposed to be inert while the dialog is open. Applying <code>inert</code> to everything outside the dialog (or <code>aria-hidden="true"</code> on sibling containers, for browsers without <code>inert</code> support) closes that gap; a semi-transparent visual overlay by itself does nothing for the accessibility tree.
+      A hand-rolled trap also needs to hide the rest of the page from assistive technology as well as cover it visually, or a screen reader's virtual cursor can still browse "through" a backdrop into content that's supposed to be inert while the dialog is open. Applying <code>inert</code> to everything outside the dialog (or <code>aria-hidden="true"</code> on sibling containers, for browsers without <code>inert</code> support) closes that gap; a semi-transparent visual overlay by itself does nothing for the accessibility tree.
     </p>
   </div>
 </section>

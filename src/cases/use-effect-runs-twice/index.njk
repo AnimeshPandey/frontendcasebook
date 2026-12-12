@@ -42,7 +42,7 @@ ogImage: https://frontendcasebook.com/brand/cases/use-effect-runs-twice-og.png
   <h2>The bug was always "no cleanup," not "runs twice"</h2>
   <div class="tone-junior">
     <p>
-      If your effect sets something up (a subscription, a timer, an event listener) but the cleanup function doesn't properly tear it down, running the effect twice leaves two copies of that thing active at once. The fix is writing a cleanup function that actually undoes what the effect did.
+      If your effect sets something up (a subscription, a timer, an event listener) but the cleanup function doesn't properly tear it down, running the effect twice leaves two copies of that thing active at once. The fix is writing a cleanup function that undoes what the effect did.
     </p>
   </div>
   <div class="tone-mid">
@@ -67,12 +67,12 @@ ogImage: https://frontendcasebook.com/brand/cases/use-effect-runs-twice-og.png
   </div>
   <div class="tone-mid">
     <p>
-      That flag-based workaround shipped to production, where Strict Mode's double-invoke doesn't even happen, so it did nothing there except mask the fact that the effect still had no real cleanup. Weeks later, an unrelated change caused the same component to genuinely remount (a route change, a key prop update), and the exact same double-subscription bug appeared in production, now with no Strict Mode warning to point at it.
+      That flag-based workaround shipped to production, where Strict Mode's double-invoke doesn't even happen, so it did nothing there except mask the fact that the effect still had no real cleanup. Weeks later, an unrelated change caused the same component to remount (a route change, a key prop update), and the exact same double-subscription bug appeared in production, now with no Strict Mode warning to point at it.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      The actual fix, applied later, added a real cleanup function that closed the WebSocket connection and removed its message listener, then deleted the ref-flag workaround entirely. The component now behaves correctly whether it mounts once, twice, or genuinely remounts for any real reason, the ref flag had only ever been hiding one specific trigger of a bug that had several.
+      The actual fix, applied later, added a real cleanup function that closed the WebSocket connection and removed its message listener, then deleted the ref-flag workaround entirely. The component now behaves correctly whether it mounts once, twice, or remounts for any real reason, the ref flag had only ever been hiding one specific trigger of a bug that had several.
     </p>
   </div>
 </section>
@@ -88,7 +88,7 @@ ogImage: https://frontendcasebook.com/brand/cases/use-effect-runs-twice-og.png
 <section class="case-chapter" data-chapter="demo">
   <h2>Same effect, with and without real cleanup</h2>
   <div class="tone-junior">
-    <p>Both versions subscribe to something in a useEffect. Only one of them actually undoes that subscription when the effect cleans up.</p>
+    <p>Both versions subscribe to something in a useEffect. Only one of them undoes that subscription when the effect cleans up.</p>
   </div>
   <div class="tone-mid">
     <p>The comparison is static, since the actual failure only shows up over the mount→cleanup→mount sequence Strict Mode runs, not within a single render.</p>
@@ -140,7 +140,7 @@ useEffect(() =&gt; {
   <h2>Don't reach for a ref-flag workaround</h2>
   <div class="tone-junior">
     <p>
-      A common "fix" is a ref-based flag that skips the effect's second run in development. Don't do this, it silences the warning without fixing the underlying bug, and the same bug will resurface the moment the component genuinely remounts for an unrelated reason in production.
+      A common "fix" is a ref-based flag that skips the effect's second run in development. Don't do this, it silences the warning without fixing the underlying bug, and the same bug will resurface the moment the component remounts for an unrelated reason in production.
     </p>
   </div>
   <div class="tone-mid">
@@ -169,7 +169,7 @@ useEffect(() =&gt; {
       <li>
         <div class="tone-junior">React Strict Mode double-invokes effects in development on purpose, to catch effects that aren't safe to run more than once before that becomes a real bug.</div>
         <div class="tone-mid">The fix is never "stop it from running twice": it's writing a cleanup function that fully reverses whatever the effect's setup did.</div>
-        <div class="tone-staff">A ref-flag workaround that skips the second invocation only hides the symptom in dev: the same bug resurfaces in production the moment the component genuinely remounts.</div>
+        <div class="tone-staff">A ref-flag workaround that skips the second invocation only hides the symptom in dev: the same bug resurfaces in production the moment the component remounts.</div>
       </li>
     </ul>
   </div>

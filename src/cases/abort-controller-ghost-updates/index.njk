@@ -81,7 +81,7 @@ fetch('/api/search?q=react', { signal: controller.signal })
 controller.abort();</code></pre>
     <p>
       When you call <code>abort()</code>, the fetch rejects with an <code>AbortError</code>.
-      You catch it and ignore it: it's not a real error, it's an intentional cancellation.
+      You catch it and ignore it, because the cancellation was on purpose.
     </p>
   </div>
 
@@ -277,7 +277,7 @@ const { data } = useQuery({
     <p>The demo simulates variable network latency. The broken version resolves all requests; the fixed version aborts superseded ones. Check the request count in both modes.</p>
   </div>
   <div class="tone-staff">
-    <p>Open the Network panel in DevTools. "Fixed" mode shows cancelled requests with a red strikethrough, proof the browser actually aborted the connection, not just ignored the response.</p>
+    <p>Open the Network panel in DevTools. "Fixed" mode shows cancelled requests with a red strikethrough, proof the browser aborted the connection.</p>
   </div>
 
   <section class="case-demo"
@@ -377,7 +377,7 @@ await fetch('/api/upload', { signal });</code></pre>
       <li>
         <div class="tone-junior">Race conditions happen when multiple requests can all update the same state; the last one to arrive wins, even if it's not the latest data.</div>
         <div class="tone-mid">Debouncing reduces requests but doesn't prevent out-of-order responses under real network conditions. Cancellation is the correct fix.</div>
-        <div class="tone-staff">The unmount-check pattern silences warnings but wastes bandwidth; AbortController actually cancels the network request.</div>
+        <div class="tone-staff">The unmount-check pattern silences warnings but wastes bandwidth; AbortController cancels the network request.</div>
       </li>
       <li>
         <div class="tone-junior">Create one AbortController per effect, pass <code>signal</code> to fetch, call <code>abort()</code> in the cleanup function.</div>
@@ -387,7 +387,7 @@ await fetch('/api/upload', { signal });</code></pre>
       <li>
         <div class="tone-junior">TanStack Query and SWR handle this for you: if you're using them, pass the signal they provide to your fetch call.</div>
         <div class="tone-mid">Check <code>signal.aborted</code> in long-running non-fetch async operations (loops, WASM calls) to exit early on cancellation.</div>
-        <div class="tone-staff">In DevTools Network panel, aborted requests show as cancelled, visible proof the browser dropped the connection, not just ignored the response.</div>
+        <div class="tone-staff">In DevTools Network panel, aborted requests show as cancelled, visible proof the browser dropped the connection.</div>
       </li>
     </ul>
   </div>

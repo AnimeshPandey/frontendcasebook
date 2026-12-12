@@ -19,7 +19,7 @@ ogImage: https://frontendcasebook.com/brand/cases/playwright-trace-debug-og.png
   <h2>"Expected element to be visible" and nothing else</h2>
   <div class="tone-junior">
     <p>
-      A checkout E2E test failed in CI overnight. The log said: <code>TimeoutError: locator.click: Target closed</code>, then a stack trace pointing at line 47 of a test file. That's it. No screenshot, no idea what the page actually looked like, no way to tell if a modal was covering the button, if the button never rendered, or if the whole page had redirected somewhere else.
+      A checkout E2E test failed in CI overnight. The log said: <code>TimeoutError: locator.click: Target closed</code>, then a stack trace pointing at line 47 of a test file. That's it. No screenshot, no idea what the page looked like, no way to tell if a modal was covering the button, if the button never rendered, or if the whole page had redirected somewhere else.
     </p>
     <p>
       The engineer on call re-ran the test locally. It passed. They re-ran it five more times. It kept passing. Whatever broke it in CI wasn't reproducing on a laptop, and the only evidence that it ever happened was one line of text.
@@ -27,7 +27,7 @@ ogImage: https://frontendcasebook.com/brand/cases/playwright-trace-debug-og.png
   </div>
   <div class="tone-mid">
     <p>
-      A bare error message tells you where the test's code was when it gave up, not what the browser was actually showing at that moment. Without a DOM snapshot, "target closed" is equally consistent with a crashed tab, a client-side redirect, an overlay stealing the click, or a genuinely slow render that just needed more time: four different root causes, one indistinguishable log line.
+      A bare error message tells you where the test's code was when it gave up, not what the browser was showing at that moment. Without a DOM snapshot, "target closed" is equally consistent with a crashed tab, a client-side redirect, an overlay stealing the click, or a slow render that just needed more time: four different root causes, one indistinguishable log line.
     </p>
   </div>
   <div class="tone-staff">
@@ -39,7 +39,7 @@ ogImage: https://frontendcasebook.com/brand/cases/playwright-trace-debug-og.png
 
 {# ── Chapter: Concept ── #}
 <section class="case-chapter" data-chapter="concept">
-  <h2>Capture the whole timeline, not just the error line</h2>
+  <h2>Capture the whole timeline</h2>
   <div class="tone-junior">
     <p>
       Playwright can record a "trace" for a test: a timeline of everything that happened, action by action. Turn it on with <code>trace: 'on-first-retry'</code> (or <code>'retain-on-failure'</code>) in your config, and any test that fails saves a <code>trace.zip</code> file as a CI artifact. Open it in the Trace Viewer and you get a DOM snapshot before and after every action, a screenshot filmstrip, the network requests, and the console output: all synced to a scrubbable timeline.
@@ -52,7 +52,7 @@ ogImage: https://frontendcasebook.com/brand/cases/playwright-trace-debug-og.png
   </div>
   <div class="tone-staff">
     <p>
-      The DOM snapshots are the part that actually closes the debugging gap: a video shows you pixels, a trace shows you the accessibility tree and computed state at the moment of failure, so you can right-click an element in the viewer and jump straight to "why didn't this locator match." Traces also capture <code>expect</code> assertion diffs and source-mapped stack frames, so a failure two network calls deep in a page object still resolves to a specific line in your test file, not just "somewhere in the click chain."
+      The DOM snapshots are the part that closes the debugging gap: a video shows you pixels, a trace shows you the accessibility tree and computed state at the moment of failure, so you can right-click an element in the viewer and jump straight to "why didn't this locator match." Traces also capture <code>expect</code> assertion diffs and source-mapped stack frames, so a failure two network calls deep in a page object still resolves to a specific line in your test file.
     </p>
   </div>
 </section>
@@ -62,7 +62,7 @@ ogImage: https://frontendcasebook.com/brand/cases/playwright-trace-debug-og.png
   <h2>The checkout test that failed once a week for a month</h2>
   <div class="tone-junior">
     <p>
-      A team's checkout flow test failed intermittently in CI: maybe once a week, never locally. Each time, the fix was the same: look at the one-line error, shrug, re-run the job, watch it pass, move on. Nobody actually knew what was happening on the eighth run of the week that didn't happen on the other seven.
+      A team's checkout flow test failed intermittently in CI: maybe once a week, never locally. Each time, the fix was the same: look at the one-line error, shrug, re-run the job, watch it pass, move on. Nobody knew what was happening on the eighth run of the week that didn't happen on the other seven.
     </p>
     <p>
       They turned on <code>trace: 'on-first-retry'</code>. The next time it failed, they downloaded the trace artifact from the CI run and opened it. The DOM snapshot at the moment of failure showed a cookie-consent banner sitting directly on top of the "Place order" button: a banner that only appeared for the small fraction of CI runs where a third-party consent script loaded slowly.
@@ -91,7 +91,7 @@ ogImage: https://frontendcasebook.com/brand/cases/playwright-trace-debug-og.png
 <section class="case-chapter" data-chapter="demo">
   <h2>Debug the same failure two ways</h2>
   <div class="tone-junior">
-    <p>Click through both modes. Both represent debugging the exact same failed test: notice how much you can actually figure out in each one.</p>
+    <p>Click through both modes. Both represent debugging the exact same failed test: notice how much you can figure out in each one.</p>
   </div>
   <div class="tone-mid">
     <p>The broken mode is what you get with no trace: one error line, guesswork from there. The fixed mode is a simplified trace viewer showing the DOM snapshot, screenshot, and network entry at the point of failure.</p>
@@ -138,7 +138,7 @@ ogImage: https://frontendcasebook.com/brand/cases/playwright-trace-debug-og.png
   <h2>Traces are an artifact-storage decision too</h2>
   <div class="tone-junior">
     <p>
-      Traces have to actually leave the CI runner to be useful: upload the <code>trace.zip</code> as a build artifact in your CI config, and link it from the failed job's summary so nobody has to go spelunking through logs to find it.
+      Traces have to leave the CI runner to be useful: upload the <code>trace.zip</code> as a build artifact in your CI config, and link it from the failed job's summary so nobody has to go spelunking through logs to find it.
     </p>
   </div>
   <div class="tone-mid">
@@ -148,7 +148,7 @@ ogImage: https://frontendcasebook.com/brand/cases/playwright-trace-debug-og.png
   </div>
   <div class="tone-staff">
     <p>
-      Trace files aren't small: a busy suite can produce gigabytes of them across a CI run, so most teams set a retention policy (days, not indefinitely) and upload only the traces for actually-failed tests rather than every retry attempt. It's also worth recording traces for tests you're actively trying to de-flake even when they're not failing outright, via <code>trace: 'on'</code> temporarily scoped to that one file. You get the full timeline for a test that's merely slow or borderline, not just one that hard-fails.
+      Trace files aren't small: a busy suite can produce gigabytes of them across a CI run, so most teams set a retention policy (days, not indefinitely) and upload only the traces for failed tests rather than every retry attempt. It's also worth recording traces for tests you're actively trying to de-flake even when they're not failing outright, via <code>trace: 'on'</code> temporarily scoped to that one file. You get the full timeline for a test that's slow or borderline as well as one that hard-fails.
     </p>
   </div>
 </section>
@@ -165,9 +165,9 @@ ogImage: https://frontendcasebook.com/brand/cases/playwright-trace-debug-og.png
     <h3>Key takeaways</h3>
     <ul>
       <li>
-        <div class="tone-junior">A bare CI error log tells you where the test gave up, not what the page actually looked like: turn on Playwright's trace so the next flaky failure comes with a real timeline instead of a guess.</div>
+        <div class="tone-junior">A bare CI error log tells you where the test gave up, not what the page looked like: turn on Playwright's trace so the next flaky failure comes with a real timeline instead of a guess.</div>
         <div class="tone-mid">Use <code>trace: 'on-first-retry'</code> (needs retries enabled) or <code>'retain-on-failure'</code> so failed tests save a full DOM/network/console timeline as a CI artifact, at effectively no cost to passing runs.</div>
-        <div class="tone-staff">The DOM snapshots are what close the debugging gap a video can't: they let you find the actual overlay/timing/race root cause, not just watch pixels. Budget for trace storage and upload them as linked CI artifacts, or the capability is invisible when it matters most.</div>
+        <div class="tone-staff">The DOM snapshots are what close the debugging gap a video can't: they let you find the overlay, timing or race behind the failure. Budget for trace storage and upload them as linked CI artifacts, or the capability is invisible when it matters most.</div>
       </li>
     </ul>
   </div>

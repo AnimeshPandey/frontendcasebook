@@ -19,7 +19,7 @@ ogImage: https://frontendcasebook.com/brand/cases/contract-tests-msw-og.png
   <h2>Every test passed. Production was returning something else entirely.</h2>
   <div class="tone-junior">
     <p>
-      A component fetches a user's profile and renders <code>user.fullName</code>. Its test hardcodes a fake response: <code>{ fullName: "Jane Doe" }</code>. The test passes, every time, forever, right up until the backend team renames <code>fullName</code> to <code>displayName</code> in a real API change. Production breaks immediately, the test suite stays green, because the test was never actually checking against the real API, it was checking against a guess about the real API frozen in a hardcoded object.
+      A component fetches a user's profile and renders <code>user.fullName</code>. Its test hardcodes a fake response: <code>{ fullName: "Jane Doe" }</code>. The test passes, every time, forever, right up until the backend team renames <code>fullName</code> to <code>displayName</code> in a real API change. Production breaks immediately, the test suite stays green, because the test was never checking against the real API, it was checking against a guess about the real API frozen in a hardcoded object.
     </p>
   </div>
   <div class="tone-mid">
@@ -49,7 +49,7 @@ ogImage: https://frontendcasebook.com/brand/cases/contract-tests-msw-og.png
   </div>
   <div class="tone-staff">
     <p>
-      This still requires the schema itself to be trustworthy, MSW plus an unvalidated hand-maintained schema is the same drift problem one level removed. The strongest version of this pattern generates the schema from something the backend actually enforces (an OpenAPI spec the backend validates its own responses against, a shared TypeScript types package published from the backend's source of truth), so the frontend's mock and the backend's real behavior are both downstream of one document, instead of being two independent guesses.
+      This still requires the schema itself to be trustworthy, MSW plus an unvalidated hand-maintained schema is the same drift problem one level removed. The strongest version of this pattern generates the schema from something the backend enforces (an OpenAPI spec the backend validates its own responses against, a shared TypeScript types package published from the backend's source of truth), so the frontend's mock and the backend's real behavior are both downstream of one document, instead of being two independent guesses.
     </p>
   </div>
 </section>
@@ -69,7 +69,7 @@ ogImage: https://frontendcasebook.com/brand/cases/contract-tests-msw-og.png
   </div>
   <div class="tone-staff">
     <p>
-      The team also added a contract-test suite that runs the same MSW-backed component tests against the schema in CI on every backend PR that touches the OpenAPI spec, not just on frontend PRs, closing the gap where a backend-only change previously had zero automated signal on the frontend at all until someone happened to notice in staging.
+      The team also added a contract-test suite that runs the same MSW-backed component tests against the schema in CI on every backend PR that touches the OpenAPI spec as well as on frontend PRs, closing the gap where a backend-only change previously had zero automated signal on the frontend at all until someone happened to notice in staging.
     </p>
   </div>
 </section>
@@ -154,7 +154,7 @@ test('renders profile name', async () => {
   <h2>The schema still has to be the real contract, not a second guess</h2>
   <div class="tone-junior">
     <p>
-      MSW alone doesn't fix drift: it intercepts the network but isn't the source of truth. The actual fix is pairing it with a schema that's genuinely shared with (or generated from) the backend's real contract. MSW with a hand-maintained schema nobody validates against the backend is a smaller version of the same original problem, one layer removed.
+      MSW alone doesn't fix drift: it intercepts the network but isn't the source of truth. The actual fix is pairing it with a schema that's shared with (or generated from) the backend's real contract. MSW with a hand-maintained schema nobody validates against the backend is a smaller version of the same original problem, one layer removed.
     </p>
   </div>
   <div class="tone-mid">
@@ -164,7 +164,7 @@ test('renders profile name', async () => {
   </div>
   <div class="tone-staff">
     <p>
-      Consider running the same MSW-backed contract tests in CI on backend PRs that touch the shared schema, not just frontend PRs, since a backend-only change is exactly the failure mode this pattern exists to catch, and it produces zero signal if only the frontend repository's CI ever runs it. For services without a formal OpenAPI spec, a lighter version still works: generate the schema from the backend's actual runtime response via a contract-testing tool (Pact and similar) that verifies both sides against a shared, versioned contract rather than trusting either side's independent belief.
+      Consider running the same MSW-backed contract tests in CI on backend PRs that touch the shared schema too, since a backend-only change is exactly the failure mode this pattern exists to catch, and it produces zero signal if only the frontend repository's CI ever runs it. For services without a formal OpenAPI spec, a lighter version still works: generate the schema from the backend's actual runtime response via a contract-testing tool (Pact and similar) that verifies both sides against a shared, versioned contract rather than trusting either side's independent belief.
     </p>
   </div>
 </section>
@@ -183,7 +183,7 @@ test('renders profile name', async () => {
       <li>
         <div class="tone-junior">A hand-typed test fixture is a frozen guess about the API's shape from the day it was written: nothing checks it against reality, so it can drift silently until production breaks.</div>
         <div class="tone-mid">MSW intercepts the real network call your component already makes, and pairing it with a shared schema turns a shape mismatch into a loud CI failure instead of a silent production one.</div>
-        <div class="tone-staff">The schema has to be the real contract, generated from or validated against the backend's actual spec, not a second hand-written guess, and run the same contract tests on backend PRs too, not just frontend ones.</div>
+        <div class="tone-staff">The schema has to be the real contract, generated from or validated against the backend's actual spec, not a second hand-written guess, and run the same contract tests on backend PRs too.</div>
       </li>
     </ul>
   </div>

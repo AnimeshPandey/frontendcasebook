@@ -3,7 +3,7 @@
   "hints": [
     {
       "chapter": "hook",
-      "junior": "The dashboard picked an agent by matching the word 'refund' to a name: nobody checked whether that agent could actually process refunds.",
+      "junior": "The dashboard picked an agent by matching the word 'refund' to a name: nobody checked whether that agent could process refunds.",
       "mid": "The Billing Agent's real skill list was invoice-lookup, read-only. Refund routing to it succeeded in the UI and failed everywhere else.",
       "staff": "Routing by name treats a label as an interface: A2A hands you the real interface as data in the Agent Card, unused here."
     },
@@ -32,21 +32,21 @@
     "sections": [
       {
         "chapter": "hook",
-        "junior": "Hey! This one's about a dashboard that routed customer refunds to an agent that literally could not process refunds, because it picked the agent by its name instead of checking what it could actually do.",
+        "junior": "Hey! This one's about a dashboard that routed customer refunds to an agent that literally could not process refunds, because it picked the agent by its name instead of checking what it could do.",
         "mid": "Under A2A, every compliant agent publishes a card describing what it supports: an orchestrator that routes by name instead of reading it has no way to know it guessed wrong until the agent's own response says so.",
         "staff": "This is a discovery problem, not a routing-logic problem: the bug is treating an agent's name as its interface when A2A hands you the real interface as structured data."
       },
       {
         "chapter": "concept",
         "junior": "The fix is simple to say: every agent in this protocol publishes a card, a JSON file at a fixed address, listing exactly what it can do and what login it needs. Fetch that card first, match the task against it, then route.",
-        "mid": "A GET to the agent's well-known agent-card.json returns a skills array of named capabilities plus a securitySchemes object listing what auth it accepts: route only where both actually match.",
+        "mid": "A GET to the agent's well-known agent-card.json returns a skills array of named capabilities plus a securitySchemes object listing what auth it accepts: route only where both match.",
         "staff": "Skill match and auth match are independent checks: a card check that only inspects skills will still send unroutable requests, they'll just fail on a 401 instead of skill-not-found."
       },
       {
         "chapter": "demo",
-        "junior": "Try routing the same refund request both ways and watch what happens. One mode guesses from the agent's name. The other actually fetches each agent's card and checks it can do the job before sending anything.",
+        "junior": "Try routing the same refund request both ways and watch what happens. One mode guesses from the agent's name. The other fetches each agent's card and checks it can do the job before sending anything.",
         "mid": "Broken mode matches keywords against agent names with no verification. Fixed mode fetches each agent's real card and checks its declared skills and security scheme first.",
-        "staff": "Watch the auth check too, not just the skill match: the fixed path verifies both conditions are true before it sends anything."
+        "staff": "Watch the auth check as well as the skill match: the fixed path verifies both conditions are true before it sends anything."
       },
       {
         "chapter": "takeaway",

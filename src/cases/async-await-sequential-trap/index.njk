@@ -2,7 +2,7 @@
 layout: layouts/case-layout.njk
 permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
 title: "async/await Looks Sequential (It Isn't)"
-description: "Two independent await calls, written one after another because that's how the code reads, quietly serialize two API requests that could have run at the same time."
+description: "Two independent await calls, written one after another because that's how the code reads, silently serialize two API requests that could have run at the same time."
 slug: async-await-sequential-trap
 track: javascript
 readMin: 10
@@ -72,7 +72,7 @@ ogImage: https://frontendcasebook.com/brand/cases/async-await-sequential-trap-og
   </div>
   <div class="tone-staff">
     <p>
-      The team's actual follow-up was a lint pattern, not just this one fix: they started grepping for consecutive top-level <code>await</code> statements inside the same function with no data dependency between them, which turned up two more instances elsewhere in the codebase doing the same thing on other pages. The bug class was never really "this one endpoint is slow," it was "our code reads in an order that happens to match how well-written dependent async code looks," which is exactly the trap, and exactly why it's easy to reproduce by accident more than once.
+      The team also followed up with a lint pattern: they started grepping for consecutive top-level <code>await</code> statements inside the same function with no data dependency between them, which turned up two more instances elsewhere in the codebase doing the same thing on other pages. The bug class was never really "this one endpoint is slow," it was "our code reads in an order that happens to match how well-written dependent async code looks," which is exactly the trap, and exactly why it's easy to reproduce by accident more than once.
     </p>
   </div>
 </section>
@@ -94,7 +94,7 @@ ogImage: https://frontendcasebook.com/brand/cases/async-await-sequential-trap-og
     <p>Both simulated calls take roughly the same time in each mode. The only thing that changes is whether the second call's timer starts after the first one finishes, or at the same instant as the first one.</p>
   </div>
   <div class="tone-staff">
-    <p>Watch the start offset of the second bar, not just the total. In the fixed version both bars start at 0ms: the calls were genuinely issued together, not staggered by a few milliseconds of scheduling.</p>
+    <p>Watch where the second bar starts. In the fixed version both bars start at 0ms: the calls were issued together, not staggered by a few milliseconds of scheduling.</p>
   </div>
 
   <section class="case-demo"
@@ -145,7 +145,7 @@ ogImage: https://frontendcasebook.com/brand/cases/async-await-sequential-trap-og
   </div>
   <div class="tone-staff">
     <p>
-      Firing every request in a large list simultaneously via <code>Promise.all(ids.map(...))</code> can trade one problem for another: a list of 200 IDs becomes 200 simultaneous requests, which can hit a browser's per-origin connection limit or a backend rate limit and get some of them queued or throttled anyway. For genuinely large independent batches, a bounded-concurrency pattern, running a fixed number at a time and starting the next as one finishes, gets the overlap win without the burst. The fix for this case's two-call trap is unconditional; the fix for an n-item loop needs that extra judgment call.
+      Firing every request in a large list simultaneously via <code>Promise.all(ids.map(...))</code> can trade one problem for another: a list of 200 IDs becomes 200 simultaneous requests, which can hit a browser's per-origin connection limit or a backend rate limit and get some of them queued or throttled anyway. For large independent batches, a bounded-concurrency pattern, running a fixed number at a time and starting the next as one finishes, gets the overlap win without the burst. The fix for this case's two-call trap is unconditional; the fix for an n-item loop needs that extra judgment call.
     </p>
   </div>
 </section>
@@ -162,7 +162,7 @@ ogImage: https://frontendcasebook.com/brand/cases/async-await-sequential-trap-og
     <h3>Key takeaways</h3>
     <ul>
       <li>
-        <div class="tone-junior">Code that reads top-to-bottom with await looks sequential because that's how you read it, not because the two calls need to run in that order: check whether the second call actually needs the first one's result.</div>
+        <div class="tone-junior">Code that reads top-to-bottom with await looks sequential because that's how you read it, not because the two calls need to run in that order: check whether the second call needs the first one's result.</div>
         <div class="tone-mid">Ask one question per await: does this line need the value from the line before it? If not, start both calls first and await the combined result with Promise.all so their wait time overlaps instead of stacking.</div>
         <div class="tone-staff">Promise.all gives you concurrency, not parallelism: JS still runs one statement at a time, the win is overlapping I/O wait, not executing your code simultaneously. And Promise.all's fail-fast behavior and unbounded fan-out both need their own judgment calls for optional widgets and large batches.</div>
       </li>

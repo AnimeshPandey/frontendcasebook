@@ -19,7 +19,7 @@ ogImage: https://frontendcasebook.com/brand/cases/env-vars-build-time-og.png
   <h2>The same build works in staging and breaks in production</h2>
   <div class="tone-junior">
     <p>
-      A team builds their frontend once in CI, expecting to deploy that exact built artifact to staging, verify it, then promote the identical files to production. With Vite or webpack, if the API URL is set through an environment variable read at build time, <code>import.meta.env.VITE_API_URL</code> or <code>process.env.API_URL</code> through webpack's DefinePlugin, that value gets baked into the JavaScript bundle as a literal string the moment the build runs. The "staging" build and the "production" build are actually two different sets of files, because the env var was different each time the build command ran, even though the source code never changed.
+      A team builds their frontend once in CI, expecting to deploy that exact built artifact to staging, verify it, then promote the identical files to production. With Vite or webpack, if the API URL is set through an environment variable read at build time, <code>import.meta.env.VITE_API_URL</code> or <code>process.env.API_URL</code> through webpack's DefinePlugin, that value gets baked into the JavaScript bundle as a literal string the moment the build runs. The "staging" build and the "production" build are two different sets of files, because the env var was different each time the build command ran, even though the source code never changed.
     </p>
   </div>
   <div class="tone-mid">
@@ -44,12 +44,12 @@ ogImage: https://frontendcasebook.com/brand/cases/env-vars-build-time-og.png
   </div>
   <div class="tone-mid">
     <p>
-      A close variant is window-injected config: the HTML shell, which unlike the JS bundle usually is regenerated or templated per deploy, sets a global before the app's script tag runs, <code>&lt;script&gt;window.__APP_CONFIG__ = {"apiUrl": "..."}&lt;/script&gt;</code>, and the app reads from <code>window.__APP_CONFIG__</code> instead of <code>import.meta.env</code>. Either approach moves the "which environment am I in" question from build time to boot time, which is exactly the point at which the answer is actually knowable.
+      A close variant is window-injected config: the HTML shell, which unlike the JS bundle usually is regenerated or templated per deploy, sets a global before the app's script tag runs, <code>&lt;script&gt;window.__APP_CONFIG__ = {"apiUrl": "..."}&lt;/script&gt;</code>, and the app reads from <code>window.__APP_CONFIG__</code> instead of <code>import.meta.env</code>. Either approach moves the "which environment am I in" question from build time to boot time, which is exactly the point at which the answer is knowable.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      This gets teams the property they usually want without realizing they're asking for it: a single built artifact that's identical byte-for-byte across every environment, so what got verified in staging is provably the same code running in production, not "code built from the same source at a different time with different substitutions." The cost is one extra network request, or one extra inline script tag, at boot, and the app has to tolerate config not being synchronously available on the very first render, a real, if usually small, engineering cost worth being explicit about rather than papering over.
+      This gets teams the property they usually want without realizing they're asking for it: a single built artifact that's identical byte-for-byte across every environment, so what got verified in staging is provably the same code running in production, not "code built from the same source at a different time with different substitutions." The cost is one extra network request, or one extra inline script tag, at boot, and the app has to tolerate config not being synchronously available on the very first render, a real, if usually small, engineering cost worth stating openly.
     </p>
   </div>
 </section>
@@ -59,12 +59,12 @@ ogImage: https://frontendcasebook.com/brand/cases/env-vars-build-time-og.png
   <h2>Same commit, same build, two different backends</h2>
   <div class="tone-junior">
     <p>
-      A team's CI pipeline built their frontend once per commit and pushed the resulting <code>dist/</code> folder to a staging bucket for QA sign-off, then, once approved, copied the identical files to the production bucket. It looked correct: same commit, same build, same files. But the build had run with <code>VITE_API_URL</code> pointing at staging, so the "promoted" production files were quietly still calling the staging API. They happened to be reading data close enough to production's that nobody noticed for two days.
+      A team's CI pipeline built their frontend once per commit and pushed the resulting <code>dist/</code> folder to a staging bucket for QA sign-off, then, once approved, copied the identical files to the production bucket. It looked correct: same commit, same build, same files. But the build had run with <code>VITE_API_URL</code> pointing at staging, so the "promoted" production files were silently still calling the staging API. They happened to be reading data close enough to production's that nobody noticed for two days.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      The team's mental model was "build once, promote the artifact", a standard and genuinely good practice for backend services with runtime env vars, but their frontend build baked the URL in as a literal string during the build step, so there wasn't actually one artifact being promoted, there were two different builds that happened to share a git commit. The fix was removing the env-var dependency from the build entirely, rather than a process change such as signing off after building against prod-shaped config too.
+      The team's mental model was "build once, promote the artifact", a standard and good practice for backend services with runtime env vars, but their frontend build baked the URL in as a literal string during the build step, so there wasn't one artifact being promoted, there were two different builds that happened to share a git commit. The fix was removing the env-var dependency from the build entirely, rather than a process change such as signing off after building against prod-shaped config too.
     </p>
   </div>
   <div class="tone-staff">
@@ -85,7 +85,7 @@ ogImage: https://frontendcasebook.com/brand/cases/env-vars-build-time-og.png
 <section class="case-chapter" data-chapter="demo">
   <h2>Deploy the same build to different environments</h2>
   <div class="tone-junior">
-    <p>Switch "Deployed to" between Staging and Production in each mode, and watch what happens to the API URL the bundle actually talks to. The Build ID never changes, it's the same bundle both times.</p>
+    <p>Switch "Deployed to" between Staging and Production in each mode, and watch what happens to the API URL the bundle talks to. The Build ID never changes, it's the same bundle both times.</p>
   </div>
   <div class="tone-mid">
     <p>Broken mode's API URL is a build-time constant baked into the bundle: switching environments only changes a label, not the actual value the code holds. Fixed mode fetches config.json for whichever environment is selected and updates the real value the app is using.</p>
@@ -137,7 +137,7 @@ ogImage: https://frontendcasebook.com/brand/cases/env-vars-build-time-og.png
   </div>
   <div class="tone-mid">
     <p>
-      A build-time constant can be referenced anywhere, including inside modules evaluated before the app even mounts. A runtime-fetched config can't, so code that used to read <code>import.meta.env.VITE_API_URL</code> at module scope has to be refactored to read from a config object threaded through app initialization instead, a real one-time migration cost, not just a config-format swap.
+      A build-time constant can be referenced anywhere, including inside modules evaluated before the app even mounts. A runtime-fetched config can't, so code that used to read <code>import.meta.env.VITE_API_URL</code> at module scope has to be refactored to read from a config object threaded through app initialization instead, a one-time migration that costs more than a config-format swap.
     </p>
   </div>
   <div class="tone-staff">

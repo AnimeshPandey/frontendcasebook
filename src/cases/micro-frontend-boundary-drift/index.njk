@@ -104,7 +104,7 @@ new ModuleFederationPlugin({
     <p>The change removed every local auth cache from every MFE. Where round-trip latency to the session API had been the concern, the event bus subscription was in fact faster, since the session MFE pushed updates proactively rather than waiting for polling. The perceived performance improvement was an unexpected benefit of fixing the correctness problem.</p>
   </div>
   <div class="tone-mid">
-    <p>The architectural lesson: MFE boundaries must be enforced at the data layer, not just the UI layer. Shared mutable state that can be forked (whether a module variable, a localStorage key, or a cookie read by multiple MFEs) is a ticking correctness hazard. The session MFE is the single writer; all others are read-only subscribers. Any deviation from this ownership model is a bug waiting to manifest.</p>
+    <p>The architectural lesson: MFE boundaries must be enforced at the data layer as well as the UI layer. Shared mutable state that can be forked (whether a module variable, a localStorage key, or a cookie read by multiple MFEs) is a ticking correctness hazard. The session MFE is the single writer; all others are read-only subscribers. Any deviation from this ownership model is a bug waiting to manifest.</p>
   </div>
 </section>
 
@@ -216,7 +216,7 @@ new ModuleFederationPlugin({
         <div class="tone-staff">Shell owns the design system version. Minor versions auto-update via semver range. Major versions are migration events. CI enforcement validates all micro-frontends declare the same singleton config.</div>
       </li>
       <li>
-        <div class="tone-junior">The singleton config goes in every micro-frontend's Module Federation plugin, not just the shell. All participants must agree to share the single instance.</div>
+        <div class="tone-junior">The singleton config goes in every micro-frontend's Module Federation plugin, the shell's included. All participants must agree to share the single instance.</div>
         <div class="tone-mid">requiredVersion: '^3.0.0' throws a runtime error for mismatched versions, turning silent visual drift into a loud failure that gets fixed. strictVersion: true enforces exact version matches for breaking-change releases.</div>
         <div class="tone-staff">Governance through tooling beats governance through process. A webpack config that makes version mismatch a runtime error is more reliable than a Jira ticket asking teams to stay in sync.</div>
       </li>

@@ -2,7 +2,7 @@
 layout: layouts/case-layout.njk
 permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
 title: "SameSite Cookies and CSRF"
-description: "What SameSite=Lax and SameSite=Strict actually block on a session cookie, the top-level-GET gap that survives Lax by design, and where a real CSRF token is still the only fix."
+description: "What SameSite=Lax and SameSite=Strict block on a session cookie, the top-level-GET gap that survives Lax by design, and where a real CSRF token is still the only fix."
 slug: csrf-cookie-samesite
 track: security
 readMin: 10
@@ -22,12 +22,12 @@ ogImage: https://frontendcasebook.com/brand/cases/csrf-cookie-samesite-og.png
       A team adds <code>SameSite=Lax</code> to their session cookie after a security review flags missing CSRF protection. It ships, the ticket closes, everyone moves on. A pentest six months later still finds a working CSRF exploit, on an action that deletes an API key through a plain link the admin panel happened to implement as <code>GET</code>.
     </p>
     <p>
-      <code>SameSite=Lax</code> did exactly what it says: it blocks the cookie from being sent on cross-site <code>POST</code> requests. It was never going to stop a cross-site <code>GET</code>, because Lax mode explicitly allows the cookie through for top-level navigations using a "safe" HTTP method, and <code>GET</code> counts as safe regardless of what the endpoint actually does with it.
+      <code>SameSite=Lax</code> did exactly what it says: it blocks the cookie from being sent on cross-site <code>POST</code> requests. It was never going to stop a cross-site <code>GET</code>, because Lax mode explicitly allows the cookie through for top-level navigations using a "safe" HTTP method, and <code>GET</code> counts as safe regardless of what the endpoint does with it.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      "We set SameSite, CSRF is handled" treats the attribute as a blanket fix rather than what it actually is: a browser-enforced rule about when a cookie is attached to a request, scoped to specific request shapes. Any state-changing endpoint that doesn't match those scoped rules, most commonly a <code>GET</code> route, sits entirely outside what SameSite protects.
+      "We set SameSite, CSRF is handled" treats the attribute as a blanket fix rather than what it is: a browser-enforced rule about when a cookie is attached to a request, scoped to specific request shapes. Any state-changing endpoint that doesn't match those scoped rules, most commonly a <code>GET</code> route, sits entirely outside what SameSite protects.
     </p>
   </div>
   <div class="tone-staff">
@@ -39,7 +39,7 @@ ogImage: https://frontendcasebook.com/brand/cases/csrf-cookie-samesite-og.png
 
 {# ── Chapter: Concept ── #}
 <section class="case-chapter" data-chapter="concept">
-  <h2>What Lax and Strict actually gate, and what they don't touch</h2>
+  <h2>What Lax and Strict gate, and what they don't touch</h2>
   <div class="tone-junior">
     <p>
       <code>SameSite=Strict</code> never sends the cookie on a cross-site request of any kind, including a link a user clicks from an email or another site. <code>SameSite=Lax</code> is the middle ground: it blocks the cookie on cross-site <code>POST</code>s, image loads, iframe loads, and fetch/XHR calls, but still sends it when the user's browser does a top-level navigation (typing a URL, following a link, a page-level redirect) using a safe method like <code>GET</code>. That one carve-out is deliberate, without it, following a link into a site you're logged into would log you out.
@@ -75,7 +75,7 @@ ogImage: https://frontendcasebook.com/brand/cases/csrf-cookie-samesite-og.png
   </div>
   <div class="tone-staff">
     <p>
-      The retrospective's real finding wasn't "SameSite doesn't work," it was that the security review had validated the cookie attribute in isolation without auditing which endpoints could actually mutate state and by what method, the two need to be checked together, one without the other leaves exactly this kind of gap invisible until someone goes looking for it on purpose.
+      The retrospective's real finding wasn't "SameSite doesn't work," it was that the security review had validated the cookie attribute in isolation without auditing which endpoints could mutate state and by what method, the two need to be checked together, one without the other leaves exactly this kind of gap invisible until someone goes looking for it on purpose.
     </p>
   </div>
 </section>
@@ -148,7 +148,7 @@ ogImage: https://frontendcasebook.com/brand/cases/csrf-cookie-samesite-og.png
   </div>
   <div class="tone-staff">
     <p>
-      SameSite is enforced entirely by the browser reading a cookie attribute, it verifies nothing server-side, and it isn't sent at all by non-browser HTTP clients or older WebView-based apps that don't implement the SameSite cookie-jar rules correctly. A server that has no CSRF-token check at all, relying purely on the client to have honored SameSite correctly, has no way to detect or reject a request from a client that simply didn't. Server-side token validation is the only half of this defense the server can actually verify happened.
+      SameSite is enforced entirely by the browser reading a cookie attribute, it verifies nothing server-side, and it isn't sent at all by non-browser HTTP clients or older WebView-based apps that don't implement the SameSite cookie-jar rules correctly. A server that has no CSRF-token check at all, relying purely on the client to have honored SameSite correctly, has no way to detect or reject a request from a client that simply didn't. Server-side token validation is the only half of this defense the server can verify happened.
     </p>
   </div>
 </section>
@@ -167,7 +167,7 @@ ogImage: https://frontendcasebook.com/brand/cases/csrf-cookie-samesite-og.png
       <li>
         <div class="tone-junior">SameSite=Lax blocks a cookie from being sent on cross-site POST requests and subresource loads, but still sends it on a cross-site top-level GET navigation: a state change reachable via a plain link is not protected by SameSite at all.</div>
         <div class="tone-mid">Never implement a state-changing action behind GET. SameSite is scoped to specific request shapes, it can't retroactively protect an endpoint that was never inside the boundary it draws.</div>
-        <div class="tone-staff">SameSite's "same site" is the registrable domain, not the origin, so an untrusted subdomain is unprotected, and the browser-enforced attribute can't be verified server-side: a real CSRF token is still the only check the server can actually confirm happened.</div>
+        <div class="tone-staff">SameSite's "same site" is the registrable domain, not the origin, so an untrusted subdomain is unprotected, and the browser-enforced attribute can't be verified server-side: a real CSRF token is still the only check the server can confirm happened.</div>
       </li>
     </ul>
   </div>

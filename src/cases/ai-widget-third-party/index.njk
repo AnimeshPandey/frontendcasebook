@@ -32,7 +32,7 @@ ogImage: https://frontendcasebook.com/brand/cases/ai-widget-third-party-og.png
   </div>
   <div class="tone-staff">
     <p>
-      No vendor has to be malicious for this: the same-origin script tag's default trust model is a poor fit for third-party code that has its own incentive to collect data (training signal, usage analytics, upsell targeting). The failure mode is silent: nothing in the browser's normal behavior signals "a third party just read your cookies and posted your DOM text to their server," you'd only catch it by actually inspecting the widget's network requests.
+      No vendor has to be malicious for this: the same-origin script tag's default trust model is a poor fit for third-party code that has its own incentive to collect data (training signal, usage analytics, upsell targeting). The failure mode is silent: nothing in the browser's normal behavior signals "a third party just read your cookies and posted your DOM text to their server," you'd only catch it by inspecting the widget's network requests.
     </p>
   </div>
 </section>
@@ -42,7 +42,7 @@ ogImage: https://frontendcasebook.com/brand/cases/ai-widget-third-party-og.png
   <h2>Scope the widget down: CSP, a sandboxed iframe, and an explicit allowlist</h2>
   <div class="tone-junior">
     <p>
-      Three layers, each closing a different gap. A Content-Security-Policy <code>connect-src</code> directive limits which network destinations any script on the page, including the widget's, is allowed to call, so it can't quietly send data somewhere unexpected. Loading the widget inside a sandboxed <code>&lt;iframe&gt;</code> puts it in its own browsing context, it can no longer read your page's cookies or DOM at all. And instead of letting the widget read the page itself, you pass it only the specific fields it actually needs, by name, through a message you send.
+      Three layers, each closing a different gap. A Content-Security-Policy <code>connect-src</code> directive limits which network destinations any script on the page, including the widget's, is allowed to call, so it can't silently send data somewhere unexpected. Loading the widget inside a sandboxed <code>&lt;iframe&gt;</code> puts it in its own browsing context, it can no longer read your page's cookies or DOM at all. And instead of letting the widget read the page itself, you pass it only the specific fields it needs, by name, through a message you send.
     </p>
   </div>
   <div class="tone-mid">
@@ -75,7 +75,7 @@ ogImage: https://frontendcasebook.com/brand/cases/ai-widget-third-party-og.png
   </div>
   <div class="tone-staff">
     <p>
-      The fix was moving the widget behind a sandboxed iframe with no DOM read access to the host page, and rebuilding the integration to pass only the specific ticket fields the assistant actually needed (customer name, product tier, ticket subject) via <code>postMessage</code>, with the internal-notes field deliberately excluded from what the integration code ever serialized. The assistant lost the ability to "just see the whole page," which was the point.
+      The fix was moving the widget behind a sandboxed iframe with no DOM read access to the host page, and rebuilding the integration to pass only the specific ticket fields the assistant needed (customer name, product tier, ticket subject) via <code>postMessage</code>, with the internal-notes field deliberately excluded from what the integration code ever serialized. The assistant lost the ability to "just see the whole page," which was the point.
     </p>
   </div>
 </section>
@@ -97,7 +97,7 @@ ogImage: https://frontendcasebook.com/brand/cases/ai-widget-third-party-og.png
     <p>In "Direct script tag" mode, the simulated widget reads the mock page's visible text and its mock session cookie, then "POSTs" both to its backend as context. In "Sandboxed + allowlist" mode, the widget only receives the two fields explicitly passed to it.</p>
   </div>
   <div class="tone-staff">
-    <p>This simulates the mechanism without a real network call or a real vendor, no request actually leaves your browser, the log is generated locally to show what a real widget integrated either way would be able to observe and transmit.</p>
+    <p>This simulates the mechanism without a real network call or a real vendor, no request leaves your browser, the log is generated locally to show what a real widget integrated either way would be able to observe and transmit.</p>
   </div>
 
   <section class="case-demo"
@@ -135,15 +135,15 @@ ogImage: https://frontendcasebook.com/brand/cases/ai-widget-third-party-og.png
 
 {# ── Chapter: FE Depth ── #}
 <section class="case-chapter" data-chapter="fe-depth">
-  <h2>The widget's own third parties, and how to actually verify the fix</h2>
+  <h2>The widget's own third parties, and how to verify the fix</h2>
   <div class="tone-junior">
     <p>
-      Don't stop at the vendor you chose, some widgets pull in their own analytics or error-tracking scripts, which are additional third parties your CSP also has to account for. If your <code>connect-src</code> only allowlists the main widget domain, a second script it loads can still get blocked (good) or, if you widen the policy carelessly to make it stop erroring, silently allowed (bad). Check the widget vendor's docs for a list of every domain their script talks to, not just their main one.
+      Don't stop at the vendor you chose, some widgets pull in their own analytics or error-tracking scripts, which are additional third parties your CSP also has to account for. If your <code>connect-src</code> only allowlists the main widget domain, a second script it loads can still get blocked (good) or, if you widen the policy carelessly to make it stop erroring, silently allowed (bad). Check the widget vendor's docs for a list of every domain their script talks to.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      Verify the fix by actually opening DevTools → Network while the widget loads, filter by the widget's domain, and read the request payloads, don't assume the sandbox worked because there were no console errors. A sandboxed iframe with <code>allow-scripts</code> but no <code>allow-same-origin</code> will throw if the widget's own code tries something that needs same-origin access, which is useful signal: if you see no errors and no unexpected payload contents, that's your actual verification, not the absence of a red console line.
+      Verify the fix by opening DevTools → Network while the widget loads, filter by the widget's domain, and read the request payloads, don't assume the sandbox worked because there were no console errors. A sandboxed iframe with <code>allow-scripts</code> but no <code>allow-same-origin</code> will throw if the widget's own code tries something that needs same-origin access, which is useful signal: if you see no errors and no unexpected payload contents, that's your actual verification, not the absence of a red console line.
     </p>
   </div>
   <div class="tone-staff">

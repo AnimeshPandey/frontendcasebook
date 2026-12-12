@@ -44,12 +44,12 @@ ogImage: https://frontendcasebook.com/brand/cases/feature-sliced-folders-og.png
   </div>
   <div class="tone-mid">
     <p>
-      The organizing question flips from "what type of file is this" to "what does this belong to." A shared <code>components/</code> or <code>utils/</code> folder still exists, but it's reserved for things genuinely used by more than one feature, a <code>Button</code>, a <code>formatDate</code> helper, not a dumping ground every feature's incidental helper ends up in by default.
+      The organizing question flips from "what type of file is this" to "what does this belong to." A shared <code>components/</code> or <code>utils/</code> folder still exists, but it's reserved for things used by more than one feature, a <code>Button</code>, a <code>formatDate</code> helper, not a dumping ground every feature's incidental helper ends up in by default.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      This is the same principle behind bounded contexts in domain-driven design applied to folder structure: a feature slice's internal files are an implementation detail of that feature, and a real feature-sliced convention (feature-sliced design, Nx's module boundaries, similar prior art) typically enforces that other slices can only import from a slice's public entry point, not reach into its internals directly, turning an informal convention into something a lint rule can actually check.
+      This is the same principle behind bounded contexts in domain-driven design applied to folder structure: a feature slice's internal files are an implementation detail of that feature, and a real feature-sliced convention (feature-sliced design, Nx's module boundaries, similar prior art) typically enforces that other slices can only import from a slice's public entry point, not reach into its internals directly, turning an informal convention into something a lint rule can check.
     </p>
   </div>
 </section>
@@ -59,12 +59,12 @@ ogImage: https://frontendcasebook.com/brand/cases/feature-sliced-folders-og.png
   <h2>The utils folder that had become an unofficial second app</h2>
   <div class="tone-junior">
     <p>
-      A growing static site's <code>utils/</code> folder had 63 files in it after two years, one flat list, alphabetical, no subfolders. Nobody could tell from the folder listing which utils belonged to the blog, which belonged to the pricing calculator, and which were genuinely shared. New engineers routinely wrote a near-duplicate helper because they didn't realize an existing one already did almost the same thing, it was buried at position 40 of 63.
+      A growing static site's <code>utils/</code> folder had 63 files in it after two years, one flat list, alphabetical, no subfolders. Nobody could tell from the folder listing which utils belonged to the blog, which belonged to the pricing calculator, and which were shared. New engineers routinely wrote a near-duplicate helper because they didn't realize an existing one already did almost the same thing, it was buried at position 40 of 63.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      A migration moved each util into the feature folder of its actual single caller, keeping only genuinely multi-feature helpers in a slimmed-down shared <code>utils/</code>. The flat file count there dropped from 63 to 9, and the remaining 9 were things like <code>formatDate</code> and <code>debounce</code> that legitimately earned their shared status by being used in five or more features.
+      A migration moved each util into the feature folder of its actual single caller, keeping only multi-feature helpers in a slimmed-down shared <code>utils/</code>. The flat file count there dropped from 63 to 9, and the remaining 9 were things like <code>formatDate</code> and <code>debounce</code> that legitimately earned their shared status by being used in five or more features.
     </p>
   </div>
   <div class="tone-staff">
@@ -132,7 +132,7 @@ ogImage: https://frontendcasebook.com/brand/cases/feature-sliced-folders-og.png
   <h2>Where the real shared code should live, and where the boundary bites</h2>
   <div class="tone-junior">
     <p>
-      Not everything belongs inside a feature folder, things truly used by every feature (a design-system Button, a date formatter, the app's root layout) still belong in a shared location. The test is simple: does more than one feature genuinely need this, or does it just feel more "official" sitting in a shared folder? If only one feature uses it today, it starts in that feature's folder, and moves to shared only when a second feature actually needs it.
+      Not everything belongs inside a feature folder, things truly used by every feature (a design-system Button, a date formatter, the app's root layout) still belong in a shared location. The test is simple: does more than one feature need this, or does it just feel more "official" sitting in a shared folder? If only one feature uses it today, it starts in that feature's folder, and moves to shared only when a second feature needs it.
     </p>
   </div>
   <div class="tone-mid">
@@ -142,7 +142,7 @@ ogImage: https://frontendcasebook.com/brand/cases/feature-sliced-folders-og.png
   </div>
   <div class="tone-staff">
     <p>
-      Enforce the boundary, don't just adopt the folder names, a feature-sliced layout with no import restriction degrades back into the same coupling problem over time, just with different folder names, once someone reaches directly into <code>features/saved-searches/formatSavedSearchLabel.js</code> from an unrelated feature instead of going through a shared location. An ESLint rule restricting cross-slice imports to each slice's declared public entry point (an <code>index.js</code> re-export, for example) turns the convention into something CI actually catches.
+      Enforce the boundary, don't just adopt the folder names, a feature-sliced layout with no import restriction degrades back into the same coupling problem over time, just with different folder names, once someone reaches directly into <code>features/saved-searches/formatSavedSearchLabel.js</code> from an unrelated feature instead of going through a shared location. An ESLint rule restricting cross-slice imports to each slice's declared public entry point (an <code>index.js</code> re-export, for example) turns the convention into something CI catches.
     </p>
   </div>
 </section>
@@ -160,7 +160,7 @@ ogImage: https://frontendcasebook.com/brand/cases/feature-sliced-folders-og.png
     <ul>
       <li>
         <div class="tone-junior">Grouping by file type (components/, hooks/, utils/) scatters one feature across four folders: grouping by feature keeps everything a feature owns in one place, deletable as a unit.</div>
-        <div class="tone-mid">Reserve shared folders for code genuinely used by more than one feature. A single-caller helper starts inside that feature's own folder, not in a shared dumping ground.</div>
+        <div class="tone-mid">Reserve shared folders for code used by more than one feature. A single-caller helper starts inside that feature's own folder, not in a shared dumping ground.</div>
         <div class="tone-staff">Enforce the slice boundary with a lint rule restricting cross-feature imports to a public entry point: without it, feature folders degrade back into the same coupling, just with different folder names.</div>
       </li>
     </ul>

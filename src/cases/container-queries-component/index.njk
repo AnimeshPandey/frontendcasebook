@@ -2,7 +2,7 @@
 layout: layouts/case-layout.njk
 permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
 title: "Container Queries for Real Components"
-description: "A card component that looks right in a wide 3-column grid can overflow or cram its text the moment it ships into a narrower sidebar, at the exact same browser viewport width, because a media query has no idea how wide its own container actually is."
+description: "A card component that looks right in a wide 3-column grid can overflow or cram its text the moment it ships into a narrower sidebar, at the exact same browser viewport width, because a media query has no idea how wide its own container is."
 slug: container-queries-component
 track: css-layout
 readMin: 10
@@ -19,7 +19,7 @@ ogImage: https://frontendcasebook.com/brand/cases/container-queries-component-og
   <h2>The card that looked perfect in the grid and broke in the sidebar</h2>
   <div class="tone-junior">
     <p>
-      A shared <code>ProductCard</code> component ships in a three-column grid, where each card gets roughly 320px of horizontal space. It looks great, an image on the left, title and price on the right, all in one row. Someone reuses the same component in a "recently viewed" sidebar, and at the exact same browser window size, the card now has to fit into a strip that's only 220px wide. The image and text still try to sit side by side, because the CSS that decided "wide enough for a row layout" was never actually checking the card's own width, it was checking the browser window's width, which hadn't changed at all.
+      A shared <code>ProductCard</code> component ships in a three-column grid, where each card gets roughly 320px of horizontal space. It looks great, an image on the left, title and price on the right, all in one row. Someone reuses the same component in a "recently viewed" sidebar, and at the exact same browser window size, the card now has to fit into a strip that's only 220px wide. The image and text still try to sit side by side, because the CSS that decided "wide enough for a row layout" was never checking the card's own width, it was checking the browser window's width, which hadn't changed at all.
     </p>
   </div>
   <div class="tone-mid">
@@ -29,7 +29,7 @@ ogImage: https://frontendcasebook.com/brand/cases/container-queries-component-og
   </div>
   <div class="tone-staff">
     <p>
-      The root problem is that a media query's evaluation context is global to the document. There is exactly one viewport, so there is exactly one true/false answer per query, applied uniformly to every element that references it. A genuinely reusable component's ideal layout is a function of its own box's width, a per-instance, per-render-context value the viewport has no way to expose. Fixing this by adding more breakpoints, or JS-measuring the container and toggling a class, is treating a structural limitation as a tuning problem.
+      The root problem is that a media query's evaluation context is global to the document. There is exactly one viewport, so there is exactly one true/false answer per query, applied uniformly to every element that references it. A reusable component's ideal layout is a function of its own box's width, a per-instance, per-render-context value the viewport has no way to expose. Fixing this by adding more breakpoints, or JS-measuring the container and toggling a class, is treating a structural limitation as a tuning problem.
     </p>
   </div>
 </section>
@@ -64,7 +64,7 @@ ogImage: https://frontendcasebook.com/brand/cases/container-queries-component-og
   </div>
   <div class="tone-mid">
     <p>
-      Before the fix, the sidebar instance was a special case: a <code>.sidebar .card</code> override forcing <code>flex-direction: column</code> regardless of viewport, a patch that worked only because someone remembered the sidebar was narrow and hand-wrote an exception for it. When the hero slot was added later, it needed its own override in the other direction. Two placements, two manual overrides, and a third placement would need a third. After the container-query rewrite, the override rules were deleted entirely, the card's own <code>@container</code> rule is correct in all three contexts because it's actually measuring each one.
+      Before the fix, the sidebar instance was a special case: a <code>.sidebar .card</code> override forcing <code>flex-direction: column</code> regardless of viewport, a patch that worked only because someone remembered the sidebar was narrow and hand-wrote an exception for it. When the hero slot was added later, it needed its own override in the other direction. Two placements, two manual overrides, and a third placement would need a third. After the container-query rewrite, the override rules were deleted entirely, the card's own <code>@container</code> rule is correct in all three contexts because it's measuring each one.
     </p>
   </div>
   <div class="tone-staff">
@@ -78,12 +78,12 @@ ogImage: https://frontendcasebook.com/brand/cases/container-queries-component-og
 <section class="case-chapter" data-chapter="ui-strip">
   <h2>Pattern at a glance</h2>
   <div class="case-ui-strip">
-    <p class="case-ui-strip__label">A media query answers one true/false question for the whole page, so a 320px grid card and a 220px sidebar card get identical layout (broken) vs. container-type: inline-size + @container answers per-instance, so each placement gets the layout its own width actually calls for (fixed)</p>
+    <p class="case-ui-strip__label">A media query answers one true/false question for the whole page, so a 320px grid card and a 220px sidebar card get identical layout (broken) vs. container-type: inline-size + @container answers per-instance, so each placement gets the layout its own width calls for (fixed)</p>
   </div>
 </section>
 
 <section class="case-chapter" data-chapter="demo">
-  <h2>Drag the slider: only one of these actually looks at the box it's in</h2>
+  <h2>Drag the slider: only one of these looks at the box it's in</h2>
   <div class="tone-junior">
     <p>Drag the "container width" slider from wide to narrow in each mode. In fixed mode, the card visibly restacks as the box narrows. In broken mode, watch closely: nothing changes, even as the card starts to overflow its own box.</p>
   </div>
@@ -132,7 +132,7 @@ ogImage: https://frontendcasebook.com/brand/cases/container-queries-component-og
   <h2>Containment has a cost, and container-type isn't free-form</h2>
   <div class="tone-junior">
     <p>
-      <code>container-type: inline-size</code> only lets you query the container's width, not its height, that covers the vast majority of real component reflows (most cards care about "how wide am I," not "how tall is my parent"). If a component genuinely needs to query both axes, <code>container-type: size</code> does that, but it requires the container to have an explicit height, since querying block-size containment on an auto-height box would create a layout cycle the browser can't resolve.
+      <code>container-type: inline-size</code> only lets you query the container's width, not its height, that covers the vast majority of real component reflows (most cards care about "how wide am I," not "how tall is my parent"). If a component needs to query both axes, <code>container-type: size</code> does that, but it requires the container to have an explicit height, since querying block-size containment on an auto-height box would create a layout cycle the browser can't resolve.
     </p>
   </div>
   <div class="tone-mid">

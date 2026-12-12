@@ -19,12 +19,12 @@ ogImage: https://frontendcasebook.com/brand/cases/clickjacking-frame-ancestors-o
   <h2>A page you never meant to be clickable, embedded invisibly elsewhere</h2>
   <div class="tone-junior">
     <p>
-      A page with no defense against being framed can be embedded inside a nearly-invisible <code>&lt;iframe&gt;</code> on an attacker's site. The attacker layers their own decoy content underneath it, a big "Claim your free prize" button, say, directly beneath the real, transparent frame. The user sees the decoy and thinks they're clicking it; the click actually lands on the real page's button on top, one they never saw and never meant to press.
+      A page with no defense against being framed can be embedded inside a nearly-invisible <code>&lt;iframe&gt;</code> on an attacker's site. The attacker layers their own decoy content underneath it, a big "Claim your free prize" button, say, directly beneath the real, transparent frame. The user sees the decoy and thinks they're clicking it; the click lands on the real page's button on top, one they never saw and never meant to press.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      This works because a browser delivers a click event to whatever element is topmost at that screen coordinate at the moment of the click, regardless of what's visible to the human eye. An attacker exploits that by making the sensitive target frame nearly transparent and stacking it above their own decoy UI, so what the user perceives, the decoy, and what actually receives the click, the hidden frame, are two different elements occupying the same pixels.
+      This works because a browser delivers a click event to whatever element is topmost at that screen coordinate at the moment of the click, regardless of what's visible to the human eye. An attacker exploits that by making the sensitive target frame nearly transparent and stacking it above their own decoy UI, so what the user perceives, the decoy, and what receives the click, the hidden frame, are two different elements occupying the same pixels.
     </p>
   </div>
   <div class="tone-staff">
@@ -64,7 +64,7 @@ ogImage: https://frontendcasebook.com/brand/cases/clickjacking-frame-ancestors-o
   </div>
   <div class="tone-mid">
     <p>
-      The fix was a single header, added at the CDN and edge layer so every response from the app, not just specific routes, carried <code>Content-Security-Policy: frame-ancestors 'self'</code>. No application code changed, the button, the page, the session logic were all fine, the missing piece was entirely a response header telling browsers the page wasn't meant to be embedded anywhere else.
+      The fix was a single header, added at the CDN and edge layer so every response from the app carried <code>Content-Security-Policy: frame-ancestors 'self'</code>. No application code changed, the button, the page, the session logic were all fine, the missing piece was entirely a response header telling browsers the page wasn't meant to be embedded anywhere else.
     </p>
   </div>
   <div class="tone-staff">
@@ -83,7 +83,7 @@ ogImage: https://frontendcasebook.com/brand/cases/clickjacking-frame-ancestors-o
 </section>
 
 <section class="case-chapter" data-chapter="demo">
-  <h2>Click the decoy and see what actually receives it</h2>
+  <h2>Click the decoy and see what receives it</h2>
   <div class="tone-junior">
     <p>A decoy button sits at the bottom of a stack. Check "Reveal hidden layer" to see what's really on top of it in each mode, then click the button and watch what happens.</p>
   </div>
@@ -142,7 +142,7 @@ ogImage: https://frontendcasebook.com/brand/cases/clickjacking-frame-ancestors-o
   </div>
   <div class="tone-staff">
     <p>
-      Worth testing the header actually took effect rather than assuming a deploy applied it. DevTools' Network tab shows response headers per request, and a quick manual test, try framing the page from a scratch HTML file on a different origin, confirm the browser console shows the "Refused to display" message, catches the common failure mode where the header got set on the main HTML document response but not on an API or SSR edge case that also renders sensitive UI.
+      Test that the header took effect; a deploy can fail to apply it. DevTools' Network tab shows response headers per request, and a quick manual test, try framing the page from a scratch HTML file on a different origin, confirm the browser console shows the "Refused to display" message, catches the common failure mode where the header got set on the main HTML document response but not on an API or SSR edge case that also renders sensitive UI.
     </p>
   </div>
 </section>
@@ -161,7 +161,7 @@ ogImage: https://frontendcasebook.com/brand/cases/clickjacking-frame-ancestors-o
       <li>
         <div class="tone-junior">A page with no framing defense can be embedded invisibly on an attacker's site, tricking users into clicking real controls they never saw: sending Content-Security-Policy: frame-ancestors 'self' stops the browser from loading the frame at all.</div>
         <div class="tone-mid">frame-ancestors is the modern replacement for X-Frame-Options, supporting a real list of allowed origins, including wildcards, instead of just DENY or SAMEORIGIN: send both together for defense in depth on older clients.</div>
-        <div class="tone-staff">frame-ancestors doesn't inherit from default-src so it needs to be set explicitly, and it's worth pairing with SameSite cookies as an independent second layer, then verifying the header actually landed on every route that renders sensitive UI, not just the main page.</div>
+        <div class="tone-staff">frame-ancestors doesn't inherit from default-src so it needs to be set explicitly, and it's worth pairing with SameSite cookies as an independent second layer, then verifying the header landed on every route that renders sensitive UI.</div>
       </li>
     </ul>
   </div>

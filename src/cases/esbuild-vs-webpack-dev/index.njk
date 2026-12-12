@@ -24,7 +24,7 @@ ogImage: https://frontendcasebook.com/brand/cases/esbuild-vs-webpack-dev-og.png
   </div>
   <div class="tone-mid">
     <p>
-      The speed difference is architectural rather than a webpack tuning problem. Webpack's pipeline runs each module through a loader chain, babel-loader, ts-loader, css-loader, whatever a project's stack needs, where each loader is a separate JS function invoked per module, on top of webpack's own JS-based module-graph resolution and plugin hook system, all executing in a single Node.js process, in a JIT-compiled language that has to warm up before it runs fast.
+      The speed difference is architectural, and no webpack tuning closes it. Webpack's pipeline runs each module through a loader chain, babel-loader, ts-loader, css-loader, whatever a project's stack needs, where each loader is a separate JS function invoked per module, on top of webpack's own JS-based module-graph resolution and plugin hook system, all executing in a single Node.js process, in a JIT-compiled language that has to warm up before it runs fast.
     </p>
   </div>
   <div class="tone-staff">
@@ -39,7 +39,7 @@ ogImage: https://frontendcasebook.com/brand/cases/esbuild-vs-webpack-dev-og.png
   <h2>Why esbuild is fast: native code, minimal AST passes, real parallelism</h2>
   <div class="tone-junior">
     <p>
-      Three concrete, verifiable reasons, not "it's just faster": esbuild is written in Go and compiled to native machine code, so it runs at full speed from the first line, no JavaScript engine warm-up needed, unlike a JS-based bundler and its loaders, which V8 is still JIT-compiling at the same time they're compiling your code. It also touches each file's syntax tree only a few times, roughly: parse and resolve scope, transform and minify, print, instead of running the code through a chain of separate loader and plugin transforms that each re-parse and re-serialize it. And it's built to use every CPU core at once, not just across separate files, but within its own internal algorithms.
+      Three concrete, verifiable reasons, not "it's just faster": esbuild is written in Go and compiled to native machine code, so it runs at full speed from the first line, no JavaScript engine warm-up needed, unlike a JS-based bundler and its loaders, which V8 is still JIT-compiling at the same time they're compiling your code. It also touches each file's syntax tree only a few times, roughly: parse and resolve scope, transform and minify, print, instead of running the code through a chain of separate loader and plugin transforms that each re-parse and re-serialize it. It also uses every CPU core at once, across files and inside its own algorithms.
     </p>
   </div>
   <div class="tone-mid">
@@ -142,7 +142,7 @@ ogImage: https://frontendcasebook.com/brand/cases/esbuild-vs-webpack-dev-og.png
   </div>
   <div class="tone-staff">
     <p>
-      Worth being precise about what's actually being compared: esbuild alone is a bundler and transpiler, not a dev server with HMR or a plugin lifecycle equivalent to webpack's. Most real "esbuild vs webpack for dev speed" comparisons are actually comparing a tool built on esbuild, Vite, or webpack with its transform step swapped to esbuild-loader, against a from-scratch webpack plus babel-loader plus ts-loader config, not esbuild's bare CLI against webpack's dev server directly. That's a fair comparison of dev-loop speed, but it's closer to "esbuild's transform step replaces the slowest part of a typical webpack config" than "esbuild replaces webpack."
+      Worth being precise about what's being compared: esbuild alone is a bundler and transpiler, not a dev server with HMR or a plugin lifecycle equivalent to webpack's. Most real "esbuild vs webpack for dev speed" comparisons are comparing a tool built on esbuild, Vite, or webpack with its transform step swapped to esbuild-loader, against a from-scratch webpack plus babel-loader plus ts-loader config, not esbuild's bare CLI against webpack's dev server directly. That's a fair comparison of dev-loop speed, but it's closer to "esbuild's transform step replaces the slowest part of a typical webpack config" than "esbuild replaces webpack."
     </p>
   </div>
 </section>

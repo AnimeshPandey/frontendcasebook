@@ -2,7 +2,7 @@
 layout: layouts/case-layout.njk
 permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
 title: "Command Palette for Power Users"
-description: "Why a Cmd+K search box that looks like a command palette often isn't one, and what real keyboard-first interaction design (navigation, fuzzy match, focus trap and restore) takes to actually earn that name."
+description: "Why a Cmd+K search box that looks like a command palette often isn't one, and what real keyboard-first interaction design (navigation, fuzzy match, focus trap and restore) takes to earn that name."
 slug: command-palette-keyboard
 track: patterns-ux
 readMin: 10
@@ -32,14 +32,14 @@ ogImage: https://frontendcasebook.com/brand/cases/command-palette-keyboard-og.pn
   </div>
   <div class="tone-staff">
     <p>
-      This is a focus-management problem wearing a search-UX costume. The filtering logic was the easy 20%; arrow-key navigation, roving <code>aria-activedescendant</code>, a focus trap while the palette is open, and focus restoration on close are the 80% that actually makes it usable without a pointer, and it's exactly the part that's invisible in a screenshot or a quick demo, so it's the part that gets skipped under deadline pressure.
+      This is a focus-management problem wearing a search-UX costume. The filtering logic was the easy 20%; arrow-key navigation, roving <code>aria-activedescendant</code>, a focus trap while the palette is open, and focus restoration on close are the 80% that makes it usable without a pointer, and it's exactly the part that's invisible in a screenshot or a quick demo, so it's the part that gets skipped under deadline pressure.
     </p>
   </div>
 </section>
 
 {# ── Chapter: Concept ── #}
 <section class="case-chapter" data-chapter="concept">
-  <h2>Keyboard-first means the keyboard drives everything, not just typing</h2>
+  <h2>Keyboard-first means the keyboard drives everything</h2>
   <div class="tone-junior">
     <p>
       A real command palette needs three things working together: arrow keys move a visible "selected" highlight through the results, Enter activates whatever's highlighted, and Escape closes the palette and returns focus to wherever it was before. No clicking required at any step.
@@ -65,7 +65,7 @@ ogImage: https://frontendcasebook.com/brand/cases/command-palette-keyboard-og.pn
       A B2B dashboard's command palette was built by wiring an existing autocomplete input to a global keyboard shortcut. It filtered fine. But because it was never designed as a modal overlay, pressing Tab while it was open moved focus straight into the dashboard sidebar underneath it: the palette stayed visually open, but keyboard input now controlled a different part of the page entirely.
     </p>
     <p>
-      Power users, the exact audience the feature was built for, hit this constantly, because they were the ones actually using the keyboard instead of clicking through.
+      Power users, the exact audience the feature was built for, hit this constantly, because they were the ones using the keyboard instead of clicking through.
     </p>
   </div>
   <div class="tone-mid">
@@ -75,7 +75,7 @@ ogImage: https://frontendcasebook.com/brand/cases/command-palette-keyboard-og.pn
   </div>
   <div class="tone-staff">
     <p>
-      They also fixed a second-order bug the trap exposed: closing the palette via a result selection (not just Escape) needs the same focus-restoration path as an explicit cancel, or the "happy path" of actually using the palette successfully is the one case where focus gets lost. Every exit route (Escape, click-outside, selecting a result, even the palette triggering a route change) has to funnel through the same restore-focus step, or you fix the bug for the exit path you tested and reintroduce it on the one you didn't.
+      They also fixed a second-order bug the trap exposed: closing the palette via a result selection (as well as Escape) needs the same focus-restoration path as an explicit cancel, or the "happy path" of using the palette successfully is the one case where focus gets lost. Every exit route (Escape, click-outside, selecting a result, even the palette triggering a route change) has to funnel through the same restore-focus step, or you fix the bug for the exit path you tested and reintroduce it on the one you didn't.
     </p>
   </div>
 </section>
@@ -143,12 +143,12 @@ ogImage: https://frontendcasebook.com/brand/cases/command-palette-keyboard-og.pn
   </div>
   <div class="tone-mid">
     <p>
-      If the result list is long enough to virtualize (rendering only visible rows), the highlighted-item tracking has to work against the full filtered dataset, not just the currently-rendered DOM slice: arrow-key-down past the last rendered row needs to scroll the list and keep the highlight in sync, not just stop moving because the next item isn't mounted yet.
+      If the result list is long enough to virtualize (rendering only visible rows), the highlighted-item tracking has to work against the full filtered dataset, including rows outside the rendered DOM slice: arrow-key-down past the last rendered row needs to scroll the list and keep the highlight in sync. Otherwise the highlight stops because the next item isn't mounted yet.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      Verify the whole interaction with a screen reader on, not just visually: <code>aria-activedescendant</code> announcements should read the highlighted option's label as it changes, the palette needs <code>role="dialog"</code> with <code>aria-modal="true"</code> (or equivalent) so background content is excluded from the accessibility tree while open, and the trigger button needs <code>aria-expanded</code> kept in sync with actual open state. A command palette that "looks" keyboard-first in DevTools but wasn't checked with assistive tech reliably has at least one of these missing.
+      Verify the whole interaction with a screen reader on as well as by eye: <code>aria-activedescendant</code> announcements should read the highlighted option's label as it changes, the palette needs <code>role="dialog"</code> with <code>aria-modal="true"</code> (or equivalent) so background content is excluded from the accessibility tree while open, and the trigger button needs <code>aria-expanded</code> kept in sync with actual open state. A command palette that "looks" keyboard-first in DevTools but wasn't checked with assistive tech reliably has at least one of these missing.
     </p>
   </div>
 </section>

@@ -22,7 +22,7 @@ ogImage: https://frontendcasebook.com/brand/cases/tree-shaking-side-effects-og.p
       <code>import { debounce } from 'utils-lib'</code>. One function. But the built bundle jumped by 80KB, roughly the size of the entire library. The bundler didn't remove the 40 other functions you never touched.
     </p>
     <p>
-      This isn't a bundler bug. The bundler is being cautious on purpose, because it genuinely can't prove those other 40 functions are safe to delete.
+      This isn't a bundler bug. The bundler is being cautious on purpose, because it can't prove those other 40 functions are safe to delete.
     </p>
   </div>
   <div class="tone-mid">
@@ -32,22 +32,22 @@ ogImage: https://frontendcasebook.com/brand/cases/tree-shaking-side-effects-og.p
   </div>
   <div class="tone-staff">
     <p>
-      Tree shaking is fundamentally a proof problem: the bundler must prove an export is unreachable and side-effect-free before removing it, and JavaScript's dynamic nature makes that proof genuinely hard to construct automatically for most real code.
+      Tree shaking is fundamentally a proof problem: the bundler must prove an export is unreachable and side-effect-free before removing it, and JavaScript's dynamic nature makes that proof hard to construct automatically for most real code.
     </p>
   </div>
 </section>
 
 {# ── Chapter: Concept ── #}
 <section class="case-chapter" data-chapter="concept">
-  <h2>Tell the bundler which files are actually safe to prune</h2>
+  <h2>Tell the bundler which files are safe to prune</h2>
   <div class="tone-junior">
     <p>
-      <code>"sideEffects": false</code> in a package's <code>package.json</code> is a promise from the library author: none of these files do anything meaningful just by being imported. With that promise, the bundler can safely drop any export nothing actually uses.
+      <code>"sideEffects": false</code> in a package's <code>package.json</code> is a promise from the library author: none of these files do anything meaningful just by being imported. With that promise, the bundler can safely drop any export nothing uses.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      If a package genuinely does have a few side-effectful files (a CSS import, a polyfill that patches a global), list them explicitly instead of marking the whole package: <code>"sideEffects": ["./src/polyfill.js", "*.css"]</code>. Everything not listed is fair game for removal.
+      If a package does have a few side-effectful files (a CSS import, a polyfill that patches a global), list them explicitly instead of marking the whole package: <code>"sideEffects": ["./src/polyfill.js", "*.css"]</code>. Everything not listed is fair game for removal.
     </p>
   </div>
   <div class="tone-staff">
@@ -59,7 +59,7 @@ ogImage: https://frontendcasebook.com/brand/cases/tree-shaking-side-effects-og.p
 
 {# ── Chapter: Story ── #}
 <section class="case-chapter" data-chapter="story-1">
-  <h2>The utility library that quietly doubled a bundle</h2>
+  <h2>The utility library that silently doubled a bundle</h2>
   <div class="tone-junior">
     <p>
       A team's marketing site imported a single date-formatting helper from a general-purpose utility package. Nobody thought to check the bundle report, until a routine Lighthouse audit flagged a huge JS payload on a page that visibly only formatted one date string.
@@ -70,12 +70,12 @@ ogImage: https://frontendcasebook.com/brand/cases/tree-shaking-side-effects-og.p
   </div>
   <div class="tone-mid">
     <p>
-      The team couldn't change the library's own package.json (it was a third-party dependency), so they added a per-import override in their bundler config declaring that specific package side-effect-free, verified by actually reading through its source for anything that ran on import, and found nothing that did.
+      The team couldn't change the library's own package.json (it was a third-party dependency), so they added a per-import override in their bundler config declaring that specific package side-effect-free, verified by reading through its source for anything that ran on import, and found nothing that did.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      They also added a bundle-analyzer step to CI afterward specifically to catch this class of regression automatically, since the failure mode is invisible in code review, a reasonable-looking one-line import that happens to drag in an entire library looks identical to a genuinely small import until someone measures the actual output.
+      They also added a bundle-analyzer step to CI afterward specifically to catch this class of regression automatically, since the failure mode is invisible in code review, a reasonable-looking one-line import that happens to drag in an entire library looks identical to a small import until someone measures the actual output.
     </p>
   </div>
 </section>
@@ -84,7 +84,7 @@ ogImage: https://frontendcasebook.com/brand/cases/tree-shaking-side-effects-og.p
 <section class="case-chapter" data-chapter="ui-strip">
   <h2>Pattern at a glance</h2>
   <div class="case-ui-strip">
-    <p class="case-ui-strip__label">No sideEffects declaration, bundler keeps the whole library "just in case" (broken) vs. sideEffects: false, bundler safely tree-shakes everything the app doesn't actually use (fixed)</p>
+    <p class="case-ui-strip__label">No sideEffects declaration, bundler keeps the whole library "just in case" (broken) vs. sideEffects: false, bundler safely tree-shakes everything the app doesn't use (fixed)</p>
   </div>
 </section>
 
@@ -135,20 +135,20 @@ ogImage: https://frontendcasebook.com/brand/cases/tree-shaking-side-effects-og.p
 
 {# ── Chapter: FE Depth ── #}
 <section class="case-chapter" data-chapter="fe-depth">
-  <h2>The promise has to actually be true</h2>
+  <h2>The promise has to be true</h2>
   <div class="tone-junior">
     <p>
-      Only mark a package <code>sideEffects: false</code> if it's actually true. If the bundler removes code that secretly did matter, because a file was wrongly marked safe, you get a silent runtime bug, not a build error.
+      Only mark a package <code>sideEffects: false</code> if it's true. If the bundler removes code that secretly did matter, because a file was wrongly marked safe, you get a silent runtime bug, not a build error.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      Global CSS imports are the most common accidental violation: a component file that does <code>import './styles.css'</code> has a real side effect (injecting styles), and needs to be excluded from the sideEffects-false list even if the rest of the package is genuinely pure.
+      Global CSS imports are the most common accidental violation: a component file that does <code>import './styles.css'</code> has a real side effect (injecting styles), and needs to be excluded from the sideEffects-false list even if the rest of the package is pure.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      Verify tree shaking actually happened with a real bundle analyzer, not just by trusting the config, a <code>sideEffects: false</code> field that's present but ineffective (because the bundler's minifier ran before dead-code elimination, or the import is dynamic) gives you false confidence with zero size benefit.
+      Verify tree shaking in a real bundle analyzer: a <code>sideEffects: false</code> field that's present but ineffective (because the bundler's minifier ran before dead-code elimination, or the import is dynamic) gives you false confidence with zero size benefit.
     </p>
   </div>
 </section>
@@ -166,8 +166,8 @@ ogImage: https://frontendcasebook.com/brand/cases/tree-shaking-side-effects-og.p
     <ul>
       <li>
         <div class="tone-junior">Without a sideEffects field, bundlers assume the safest option, keep everything, which means one small import can pull in a whole library.</div>
-        <div class="tone-mid">"sideEffects": false in package.json tells the bundler it's safe to remove any export the app doesn't actually use.</div>
-        <div class="tone-staff">List real side-effectful files explicitly rather than marking a whole package false, and verify the reduction actually happened with a bundle analyzer, not just the config.</div>
+        <div class="tone-mid">"sideEffects": false in package.json tells the bundler it's safe to remove any export the app doesn't use.</div>
+        <div class="tone-staff">List real side-effectful files explicitly rather than marking a whole package false, and check the reduction in a bundle analyzer.</div>
       </li>
     </ul>
   </div>

@@ -2,7 +2,7 @@
 layout: layouts/case-layout.njk
 permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
 title: "Confidence Thresholds Before Auto-Apply"
-description: "Why auto-applying every AI suggestion regardless of the model's own confidence score quietly ships low-confidence guesses, and how gating low-confidence output behind explicit review catches them before they land."
+description: "Why auto-applying every AI suggestion regardless of the model's own confidence score silently ships low-confidence guesses, and how gating low-confidence output behind explicit review catches them before they land."
 slug: confidence-threshold-ui
 track: ai-frontend-integration
 readMin: 10
@@ -19,7 +19,7 @@ ogImage: https://frontendcasebook.com/brand/cases/confidence-threshold-ui-og.png
   <h2>The auto-tagged ticket that was confidently wrong</h2>
   <div class="tone-junior">
     <p>
-      Your support tool uses a model to auto-tag incoming tickets by category, and applies the tag immediately so agents don't have to do it by hand. Most of the time it's right. Then a genuinely ambiguous ticket comes in, the model guesses a category it's barely sure about, and that guess gets applied exactly the same way as a confident, obvious one.
+      Your support tool uses a model to auto-tag incoming tickets by category, and applies the tag immediately so agents don't have to do it by hand. Most of the time it's right. Then a ambiguous ticket comes in, the model guesses a category it's barely sure about, and that guess gets applied exactly the same way as a confident, obvious one.
     </p>
     <p>
       Nothing in the UI told anyone the model was unsure. A 51%-confidence guess and a 99%-confidence guess look identical once they're both silently applied.
@@ -42,12 +42,12 @@ ogImage: https://frontendcasebook.com/brand/cases/confidence-threshold-ui-og.png
   <h2>Auto-apply the confident output, surface the rest</h2>
   <div class="tone-junior">
     <p>
-      Instead of applying every suggestion the same way, check the confidence score first. High-confidence suggestions apply automatically, same as before. Low-confidence ones go into a "needs review" state instead, so a human decides before anything actually changes.
+      Instead of applying every suggestion the same way, check the confidence score first. High-confidence suggestions apply automatically, same as before. Low-confidence ones go into a "needs review" state instead, so a human decides before anything changes.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      A confidence threshold turns one uniform behavior into two: <code>score >= threshold</code> auto-applies, anything below sits in a reviewable pending state with the suggestion visible but not yet committed. The threshold itself is a product decision, not a technical constant, tune it against how costly a wrong auto-apply actually is for that specific action.
+      A confidence threshold turns one uniform behavior into two: <code>score >= threshold</code> auto-applies, anything below sits in a reviewable pending state with the suggestion visible but not yet committed. The threshold itself is a product decision, not a technical constant, tune it against how costly a wrong auto-apply is for that specific action.
     </p>
   </div>
   <div class="tone-staff">
@@ -75,7 +75,7 @@ ogImage: https://frontendcasebook.com/brand/cases/confidence-threshold-ui-og.png
   </div>
   <div class="tone-staff">
     <p>
-      They also logged the confidence score alongside every auto-applied tag, not just the below-threshold ones, so a later audit could check whether the threshold itself was set correctly, catching threshold drift as the underlying model changed versions was something the original all-or-nothing design had no way to detect at all.
+      They also logged the confidence score alongside every tag, auto-applied or reviewed, so a later audit could check whether the threshold itself was set correctly, catching threshold drift as the underlying model changed versions was something the original all-or-nothing design had no way to detect at all.
     </p>
   </div>
 </section>
@@ -97,7 +97,7 @@ ogImage: https://frontendcasebook.com/brand/cases/confidence-threshold-ui-og.png
     <p>The threshold in this demo is fixed for clarity: in a real system it's tuned per action, not a single global constant.</p>
   </div>
   <div class="tone-staff">
-    <p>Notice the broken mode gives you zero visual signal about which applied suggestions were actually low-confidence guesses: that information existed and was simply discarded.</p>
+    <p>Notice the broken mode gives you zero visual signal about which applied suggestions were low-confidence guesses: that information existed and was simply discarded.</p>
   </div>
 
   <section class="case-demo"
@@ -138,7 +138,7 @@ ogImage: https://frontendcasebook.com/brand/cases/confidence-threshold-ui-og.png
   <h2>A threshold alone isn't the whole answer</h2>
   <div class="tone-junior">
     <p>
-      Once a suggestion is sitting in "needs review," make it genuinely easy to act on, a one-click accept and a one-click reject, with the original suggestion clearly visible. A review queue nobody actually looks at is barely better than no gate at all.
+      Once a suggestion is sitting in "needs review," make it easy to act on, a one-click accept and a one-click reject, with the original suggestion clearly visible. A review queue nobody looks at is barely better than no gate at all.
     </p>
   </div>
   <div class="tone-mid">

@@ -2,7 +2,7 @@
 layout: layouts/case-layout.njk
 permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
 title: "Event Bus vs Props (When to Stop)"
-description: "Prop drilling is annoying enough that teams reach for a global event bus to skip it, but that trades explicit, traceable data flow for implicit coupling that's much harder to debug. Here's how to tell when the trade is actually worth it."
+description: "Prop drilling is annoying enough that teams reach for a global event bus to skip it, but that trades explicit, traceable data flow for implicit coupling that's much harder to debug. Here's how to tell when the trade is worth it."
 slug: event-bus-vs-props
 track: state-architecture
 readMin: 10
@@ -49,7 +49,7 @@ ogImage: https://frontendcasebook.com/brand/cases/event-bus-vs-props-og.png
   </div>
   <div class="tone-staff">
     <p>
-      The middle ground most codebases actually want isn't "props all the way" or "bus for everything," it's colocated state via context/a store for state genuinely shared across a subtree, reserving global pub-sub for things that are legitimately cross-cutting and don't belong to any one owner (analytics events, a toast notification system, cross-tab sync). The failure mode is using a bus for state that has one clear semantic owner, like a cart total, just because passing it through props felt tedious.
+      The middle ground most codebases want isn't "props all the way" or "bus for everything," it's colocated state via context/a store for state shared across a subtree, reserving global pub-sub for things that are legitimately cross-cutting and don't belong to any one owner (analytics events, a toast notification system, cross-tab sync). The failure mode is using a bus for state that has one clear semantic owner, like a cart total, just because passing it through props felt tedious.
     </p>
   </div>
 </section>
@@ -72,7 +72,7 @@ ogImage: https://frontendcasebook.com/brand/cases/event-bus-vs-props-og.png
   </div>
   <div class="tone-staff">
     <p>
-      The fix consolidated cart-total computation into a single owning store with one write path, reading from the individual line-item/coupon/shipping values as inputs rather than letting each feature independently emit its own version of the derived total. The event bus stayed in the codebase, but scoped down to genuinely cross-cutting concerns like analytics, not state with a clear single owner. The team's new rule: if you can name one component that should own a piece of state, it doesn't go on the bus.
+      The fix consolidated cart-total computation into a single owning store with one write path, reading from the individual line-item/coupon/shipping values as inputs rather than letting each feature independently emit its own version of the derived total. The event bus stayed in the codebase, but scoped down to cross-cutting concerns like analytics, not state with a clear single owner. The team's new rule: if you can name one component that should own a piece of state, it doesn't go on the bus.
     </p>
   </div>
 </section>
@@ -135,7 +135,7 @@ ogImage: https://frontendcasebook.com/brand/cases/event-bus-vs-props-og.png
   <h2>Context and stores are usually the actual middle ground</h2>
   <div class="tone-junior">
     <p>
-      If prop drilling is the pain point, reach for context (React) or an equivalent provide/inject mechanism before a bus. It still has one traceable place a value is set, and it just skips passing it manually through components that don't use it. Only reach for a bus when you genuinely need "anyone, anywhere, can react to this," not as a generic fix for tedious prop passing.
+      If prop drilling is the pain point, reach for context (React) or an equivalent provide/inject mechanism before a bus. It still has one traceable place a value is set, and it just skips passing it manually through components that don't use it. Only reach for a bus when you need "anyone, anywhere, can react to this," not as a generic fix for tedious prop passing.
     </p>
   </div>
   <div class="tone-mid">
@@ -164,7 +164,7 @@ ogImage: https://frontendcasebook.com/brand/cases/event-bus-vs-props-og.png
       <li>
         <div class="tone-junior">A global event bus skips prop drilling but makes bugs harder to trace: any component can emit or listen to an event, and the code doesn't show you which one is which.</div>
         <div class="tone-mid">Before putting state on a bus, ask if one component should own it. If yes, use props or context with a single write path, not a bus.</div>
-        <div class="tone-staff">Reserve a global bus for genuinely cross-cutting concerns with no single owner. For everything else, keep a typed event map and a discoverable emitter/listener registry if you must use one at all.</div>
+        <div class="tone-staff">Reserve a global bus for cross-cutting concerns with no single owner. For everything else, keep a typed event map and a discoverable emitter/listener registry if you must use one at all.</div>
       </li>
     </ul>
   </div>

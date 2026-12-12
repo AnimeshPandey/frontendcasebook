@@ -19,7 +19,7 @@ ogImage: https://frontendcasebook.com/brand/cases/e2e-smoke-critical-path-og.png
   <h2>The same checkout bug shipped twice, once past zero E2E tests and once past forty</h2>
   <div class="tone-junior">
     <p>
-      Team A has no end-to-end tests at all, just unit tests that mock the network layer. A config change quietly breaks the connection between checkout and the payment provider. Every unit test still passes, because none of them ever talk to a real payment provider, that's exactly what they mock. The bug ships, and the first anyone hears about it is a spike in "why can't I check out" support tickets.
+      Team A has no end-to-end tests at all, just unit tests that mock the network layer. A config change silently breaks the connection between checkout and the payment provider. Every unit test still passes, because none of them ever talk to a real payment provider, that's exactly what they mock. The bug ships, and the first anyone hears about it is a spike in "why can't I check out" support tickets.
     </p>
     <p>
       Team B, a different company, has the opposite setup: 40 end-to-end tests covering nearly every button and edge case. Their suite takes 45 minutes and fails intermittently often enough that engineers have a habit, see a red X, click re-run, don't read why. The exact same kind of checkout-breaking regression shows up in their suite too, fails once, gets auto-retried, passes the second time because the flake and the real failure look identical from the outside, and merges straight to production.
@@ -27,22 +27,22 @@ ogImage: https://frontendcasebook.com/brand/cases/e2e-smoke-critical-path-og.png
   </div>
   <div class="tone-mid">
     <p>
-      Neither team's mistake was "not testing enough" in the raw-count sense, Team B had thirty-nine more tests than Team A. The mistake was the same in both directions: neither team had a test they actually trusted to mean something when it turned red. Team A never had a test capable of catching the failure in the first place. Team B had one, buried in enough noise that a real signal was indistinguishable from routine flake.
+      Neither team's mistake was "not testing enough" in the raw-count sense, Team B had thirty-nine more tests than Team A. The mistake was the same in both directions: neither team had a test they trusted to mean something when it turned red. Team A never had a test capable of catching the failure in the first place. Team B had one, buried in enough noise that a real signal was indistinguishable from routine flake.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      This is the actual argument for "the right number of E2E tests is small," and the reason is trust, not count. Every E2E test is slower and flakier than the layer below it by nature, real browser, real network stack, real timing, so a suite with dozens of them either takes long enough that CI becomes a bottleneck, or gets treated as noisy enough that failures stop being investigated on sight. Both outcomes destroy the one thing an E2E suite exists to provide: a red result someone actually believes.
+      This is the actual argument for "the right number of E2E tests is small," and the reason is trust, not count. Every E2E test is slower and flakier than the layer below it by nature, real browser, real network stack, real timing, so a suite with dozens of them either takes long enough that CI becomes a bottleneck, or gets treated as noisy enough that failures stop being investigated on sight. Both outcomes destroy the one thing an E2E suite exists to provide: a red result someone believes.
     </p>
   </div>
 </section>
 
 {# ── Chapter: Concept ── #}
 <section class="case-chapter" data-chapter="concept">
-  <h2>One E2E smoke per genuinely critical path, everything else lives lower in the stack</h2>
+  <h2>One E2E smoke per critical path, everything else lives lower in the stack</h2>
   <div class="tone-junior">
     <p>
-      Unit and integration tests are fast, deterministic, and cheap to run constantly, they're the right place to cover logic, edge cases, and alternate flows. End-to-end tests are the only layer that verifies the whole real stack actually connects, frontend, backend, and any third-party service in between, but that realism is exactly why they're slower and flakier. The sweet spot is a small number of E2E tests, one per path whose failure means the core business is broken right now, and pushing everything else down to the faster, more reliable layers underneath.
+      Unit and integration tests are fast, deterministic, and cheap to run constantly, they're the right place to cover logic, edge cases, and alternate flows. End-to-end tests are the only layer that verifies the whole real stack connects, frontend, backend, and any third-party service in between, but that realism is exactly why they're slower and flakier. The sweet spot is a small number of E2E tests, one per path whose failure means the core business is broken right now, and pushing everything else down to the faster, more reliable layers underneath.
     </p>
   </div>
   <div class="tone-mid">
@@ -140,12 +140,12 @@ ogImage: https://frontendcasebook.com/brand/cases/e2e-smoke-critical-path-og.png
   </div>
   <div class="tone-mid">
     <p>
-      Run the smoke against a real, staging-like environment, not one where every downstream dependency is mocked, mocking the payment provider in the one test whose entire purpose is verifying the real integration defeats it. And protect the test's credibility with policy, not just code: a failing E2E smoke should never be silently retried into a merge; treat a flaky result the same as a real one, quarantine and fix it immediately, because a smoke test nobody trusts is worse than no smoke test, it creates false confidence instead of an honest gap.
+      Run the smoke against a real, staging-like environment, not one where every downstream dependency is mocked, mocking the payment provider in the one test whose entire purpose is verifying the real integration defeats it. And protect the test's credibility with policy as well as code: a failing E2E smoke should never be silently retried into a merge; treat a flaky result the same as a real one, quarantine and fix it immediately, because a smoke test nobody trusts is worse than no smoke test, it creates false confidence instead of an honest gap.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      This scales past "just one test" as a product genuinely grows more critical paths, sign-up, checkout, and say, subscription cancellation, might each earn their own smoke, but the discipline stays the same: each one is chosen because a silent failure there is unambiguous and costly, not because a feature exists. The moment E2E count starts tracking feature count instead of criticality count, the suite is drifting back toward Team B's failure mode, and it's worth periodically auditing the E2E suite specifically for tests that could be demoted to integration coverage without losing real confidence.
+      This scales past "just one test" as a product grows more critical paths, sign-up, checkout, and say, subscription cancellation, might each earn their own smoke, but the discipline stays the same: each one is chosen because a silent failure there is unambiguous and costly, not because a feature exists. The moment E2E count starts tracking feature count instead of criticality count, the suite is drifting back toward Team B's failure mode, and it's worth periodically auditing the E2E suite specifically for tests that could be demoted to integration coverage without losing real confidence.
     </p>
   </div>
 </section>
@@ -162,8 +162,8 @@ ogImage: https://frontendcasebook.com/brand/cases/e2e-smoke-critical-path-og.png
     <h3>Key takeaways</h3>
     <ul>
       <li>
-        <div class="tone-junior">Zero E2E tests and dozens of flaky E2E tests can both let the same critical bug reach production: what matters is having at least one E2E test a red result actually means something on.</div>
-        <div class="tone-mid">Give each genuinely critical path (signup, checkout, core conversion) exactly one E2E smoke, and push edge cases and alternate flows down to faster, more deterministic unit and integration tests instead.</div>
+        <div class="tone-junior">Zero E2E tests and dozens of flaky E2E tests can both let the same critical bug reach production: what matters is having at least one E2E test a red result means something on.</div>
+        <div class="tone-mid">Give each critical path (signup, checkout, core conversion) exactly one E2E smoke, and push edge cases and alternate flows down to faster, more deterministic unit and integration tests instead.</div>
         <div class="tone-staff">Protect a smoke test's credibility with policy as much as code: never silently retry a failure into green, and audit the E2E suite periodically for tests tracking feature count instead of real criticality.</div>
       </li>
     </ul>

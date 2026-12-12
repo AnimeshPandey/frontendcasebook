@@ -95,7 +95,7 @@ await server.connect(transport);</code></pre>
   <h2>The tool that generated JSON but never ran</h2>
   <div class="tone-junior">
     <p>A developer was building a local AI coding assistant and wanted to add file-write capabilities. They added a tool description to the system prompt: "You have a write_file tool. Call it with path and content parameters." The model dutifully generated JSON like <code>{"tool": "write_file", "path": "src/index.ts", "content": "..."}</code>. The developer pasted the output into their terminal and ran the write manually.</p>
-    <p>When they tried to automate this (have the agent actually write files as part of a loop), nothing happened. The model generated the right JSON, the system prompt said the tool existed, but there was no executor on the other side. The write_file "tool" was a fiction written in English. No server was listening for the JSON the model emitted.</p>
+    <p>When they tried to automate this (have the agent write files as part of a loop), nothing happened. The model generated the right JSON, the system prompt said the tool existed, but there was no executor on the other side. The write_file "tool" was a fiction written in English. No server was listening for the JSON the model emitted.</p>
   </div>
   <div class="tone-mid">
     <p>The confusion was understandable. The model can describe tools, and it can generate tool call JSON when instructed. But generating JSON is not executing a tool. Without an MCP Server (a running process that receives the JSON-RPC call and performs the actual filesystem write), the tool call is a description of intent, not an action. The missing layer was the Server: the process that turns model-generated JSON into real system effects.</p>
@@ -234,7 +234,7 @@ await server.connect(new StdioServerTransport());</code></pre>
       <li>
         <div class="tone-junior">An MCP Server you build today works with any MCP Host: Claude Desktop, Cursor, any compliant application. The protocol is the interface; the model and Host are swappable.</div>
         <div class="tone-mid">The initialize handshake is where capability negotiation happens. If your SDK version doesn't match the Host's expectations, this is where version mismatch errors surface, so check SDK version compatibility first when debugging connection issues.</div>
-        <div class="tone-staff">Security: servers are process-isolated. They can't read the model's context window; they only receive explicit tool call inputs. The Host controls server connections and permissions. Design servers to be minimal-privilege: only request the filesystem/network access the tool actually needs.</div>
+        <div class="tone-staff">Security: servers are process-isolated. They can't read the model's context window; they only receive explicit tool call inputs. The Host controls server connections and permissions. Design servers to be minimal-privilege: only request the filesystem/network access the tool needs.</div>
       </li>
     </ul>
   </div>

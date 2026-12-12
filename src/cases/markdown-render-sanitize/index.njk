@@ -47,7 +47,7 @@ ogImage: https://frontendcasebook.com/brand/cases/markdown-render-sanitize-og.pn
   </div>
   <div class="tone-mid">
     <p>
-      <a href="https://github.com/cure53/DOMPurify" rel="noopener noreferrer">DOMPurify</a> is the standard choice: it parses the HTML, walks every node, and removes script tags, inline event handler attributes (<code>onerror</code>, <code>onclick</code>, and dozens of others), <code>javascript:</code> URLs, and other execution vectors, while keeping the formatting tags you actually want.
+      <a href="https://github.com/cure53/DOMPurify" rel="noopener noreferrer">DOMPurify</a> is the standard choice: it parses the HTML, walks every node, and removes script tags, inline event handler attributes (<code>onerror</code>, <code>onclick</code>, and dozens of others), <code>javascript:</code> URLs, and other execution vectors, while keeping the formatting tags you want.
     </p>
     <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import { marked } from 'marked';
 import DOMPurify from 'dompurify';
@@ -94,19 +94,19 @@ function renderModelMarkdown(modelText) {
 </section>
 
 <section class="case-chapter" data-chapter="demo">
-  <h2>Watch the payload actually run, then watch it get stripped</h2>
+  <h2>Watch the payload run, then watch it get stripped</h2>
   <div class="tone-junior">
     <p>The sample "model reply" below has a hidden <code>&lt;img onload&gt;</code> payload sitting inside an otherwise normal-looking quoted message. Render it in each mode and watch the warning banner at the top of the viewport.</p>
   </div>
   <div class="tone-mid">
-    <p>Broken mode runs a real markdown-to-HTML pass with raw HTML left intact, then sets it via <code>innerHTML</code>, the same mechanism as <code>dangerouslySetInnerHTML</code>. The payload's <code>onload</code> handler genuinely fires in this page (safely contained to the demo's own banner, nothing leaves this viewport): a real payload just as often rides on a valid, always-loading image as on a broken one.</p>
+    <p>Broken mode runs a real markdown-to-HTML pass with raw HTML left intact, then sets it via <code>innerHTML</code>, the same mechanism as <code>dangerouslySetInnerHTML</code>. The payload's <code>onload</code> handler fires in this page (safely contained to the demo's own banner, nothing leaves this viewport): a real payload just as often rides on a valid, always-loading image as on a broken one.</p>
   </div>
   <div class="tone-staff">
     <p>Fixed mode runs the same markdown conversion, then a sanitize pass that strips <code>&lt;script&gt;</code>/<code>&lt;style&gt;</code> tags entirely and removes every <code>on*</code> attribute and <code>javascript:</code>-scheme URL from what's left, the demo's own minimal stand-in for what a library like DOMPurify does at production scale; ship the real library, not a hand-rolled version of this, see FE depth below.</p>
   </div>
 
   <section class="case-demo"
-           aria-label="Rendering a model reply containing a hidden script-executing payload: unsanitized HTML actually runs the payload (broken) vs. sanitized HTML stripping it before render (fixed)"
+           aria-label="Rendering a model reply containing a hidden script-executing payload: unsanitized HTML runs the payload (broken) vs. sanitized HTML stripping it before render (fixed)"
            data-required="true"
            data-demo-type="toggle"
            data-demo-slug="markdown-render-sanitize">
