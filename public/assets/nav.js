@@ -46,8 +46,10 @@
     var overlay = document.getElementById('nav-overlay');
     var closeBtn = document.getElementById('mobile-nav-close');
     if (!hamburger || !mobileNav) return;
+    mobileNav.inert = true;
 
     function openMenu() {
+      mobileNav.inert = false;
       mobileNav.classList.add('open');
       if (overlay) overlay.classList.add('open');
       document.body.style.overflow = 'hidden';
@@ -58,6 +60,7 @@
 
     function closeMenu() {
       mobileNav.classList.remove('open');
+      mobileNav.inert = true;
       if (overlay) overlay.classList.remove('open');
       document.body.style.overflow = '';
       hamburger.setAttribute('aria-expanded', 'false');

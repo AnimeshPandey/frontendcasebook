@@ -39,6 +39,20 @@ for (const width of [375, 320]) {
       }).toBeGreaterThanOrEqual(0);
     });
 
+    test('the closed drawer is inert; Casey settings opened from it returns focus to the visible Casey button', async ({ page }) => {
+      await page.goto('/key-prop-identity/');
+      await waitForCaseyCompanion(page);
+      const nav = page.locator('#mobile-nav');
+      await expect.poll(() => nav.evaluate((el) => (el as HTMLElement).inert)).toBe(true);
+      await page.locator('#hamburger').tap();
+      await expect(nav).toHaveClass(/open/);
+      expect(await nav.evaluate((el) => (el as HTMLElement).inert)).toBe(false);
+      await nav.locator('[data-casey-open-settings]').tap();
+      await expect(nav).not.toHaveClass(/open/);
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#casebook-prefs-btn')).toBeFocused();
+    });
+
     test('tapping Casey in the compact dock shows the hint again', async ({ page }) => {
       await page.goto('/key-prop-identity/');
       await waitForCaseyCompanion(page);
