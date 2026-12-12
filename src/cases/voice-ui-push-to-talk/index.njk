@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Push-to-Talk vs Always-On Mic UX"
+description: "A voice assistant listened all the time in shared offices, so it sent the TV and colleagues' chatter to its server and acted on them. Push-to-talk, with a visible recording state, release to send and a way to cancel, sent only what the user meant to say."
+slug: voice-ui-push-to-talk
+track: ai-frontend-integration
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Voice
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/voice-ui-push-to-talk-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>It heard the TV</h2>
+  <div class="tone-junior">
+    <p>
+      A restaurant booking assistant had a voice mode. Once turned on, it listened all the time and acted when it heard a pause.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In open-plan offices, it picked up colleagues and radios. One user's booking changed to "lunch" because someone nearby asked if they were coming to lunch.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Everything the microphone heard went to the speech service, including other people who never agreed to be recorded. Several companies blocked the app.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Who decides when the mic is on</h2>
+  <div class="tone-junior">
+    <p>
+      With always-on listening, software decides when you've started and stopped talking, usually by detecting silence. With push-to-talk, you decide by holding a button.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Voice APIs offer both. OpenAI's Realtime API, for example, can chunk audio automatically on silence, or leave turn detection off so the app commits each turn itself.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Holding a button is a pointer action, so WCAG 2.5.2 applies: finish on release, and give a way to cancel before then. Keyboard users need the same thing, such as holding Space.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Hold to talk, release to send</h2>
+  <div class="tone-junior">
+    <p>
+      The default became a "Hold to talk" button. While held, it shows a clear recording state; on release, the words are sent.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Sliding off the button or pressing Escape cancels without sending. Holding Space on the focused button works the same way.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The microphone permission is asked for on the first press, with a sentence explaining why. Always-on listening stayed as an option for people alone in a room, and it's off by default.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">An always-listening mic sending the TV and colleagues' speech (broken) vs. hold to talk, release to send, slide off to cancel (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Play the office</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Play the room". A 12 second scene plays: you, the TV, a colleague, then you again. The current speaker is shown in bold.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the fixed version, hold the mic button, or hold Space on it, only while "You" is speaking. The readout shows what was sent.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The audio is a scripted timeline, so no microphone is used. The button's pointer and keyboard handling, including cancel on slide-off and Escape, is real.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="An always-on microphone (broken) versus push-to-talk (fixed) in a simulated noisy room"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="voice-ui-push-to-talk">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo plays a scripted noisy room with an always-on microphone and with push-to-talk.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Always listening
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Push to talk
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Push to talk</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:360px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Make the recording state impossible to miss: a colour change plus text such as "Recording, release to send", not colour alone.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Use pointer capture on the button, so moving a finger slightly doesn't cancel by accident, and check on release whether the pointer is still over it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Always-on modes need a visible indicator and an easy mute. Browsers show their own indicator while the microphone is in use, but your app should show its own as well.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Always-on listening can capture people who aren't the user.</div>
+        <div class="tone-mid">Make push-to-talk the default, with release to send and a way to cancel.</div>
+        <div class="tone-staff">Let the user decide when the microphone is on, and make that state obvious.</div>
+      </li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Showing Context Budget Without Anxiety"
+description: "A planning assistant showed a red token counter from halfway through every long chat, then silently dropped the oldest messages at the limit, including the user's budget rule. A calm note that appears late, speaks in messages and summarises older turns while keeping pinned rules fixed both problems."
+slug: token-budget-ui-meter
+track: ai-frontend-integration
+readMin: 10
+flagship: false
+demoType: animation
+principle: Context limits
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/token-budget-ui-meter-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>A red meter and a forgotten rule</h2>
+  <div class="tone-junior">
+    <p>
+      A planning assistant showed a token counter under the chat: "87,412 / 200,000 tokens". After halfway, it turned red and showed a warning sign.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      People said the red meter made them anxious and rushed. Many started new chats early and lost their context, or ignored the warning altogether.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      When a chat did reach the limit, the app dropped the oldest messages without saying so. The first message held the user's rules, "under £2,000, step-free venue", and the assistant then recommended a £2,400 venue with stairs.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Budgets people can act on</h2>
+  <div class="tone-junior">
+    <p>
+      Models read a limited amount of text at once, called the context window, measured in tokens. As a rough guide, one token is about four characters of English.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Claude's docs note that chat interfaces can manage the window "first in, first out", dropping the oldest turns. That's safe only if the important ones are protected and the user knows.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Visibility of system status means telling people what they need, when they need it. A raw token count early on is noise; "older messages will be summarised soon" near the limit is useful.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Quiet until it matters</h2>
+  <div class="tone-junior">
+    <p>
+      The meter now stays hidden until the chat is 70% full. Then a plain sentence appears, such as "Room for about 9 more long messages."
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      At the limit, the oldest messages are summarised into a short note, and the chat shows that a summary was made.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      People can pin a message, and the first message's rules are pinned automatically. Pinned messages are never summarised or dropped, so the budget rule survived every long session.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A red token counter from 50% and silent dropping of the oldest messages (broken) vs. a calm late notice, summaries and pinned rules (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Play a long session</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Play a long session". 46 turns of planning messages fill the context window.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Watch the meter, and look at the message list at the end: is your first message still there?
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Token counts are estimates: about four characters per token for your message, and sample sizes for the planning turns. The final recommendation is scripted to show what a lost rule does.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A red token meter with silent truncation (broken) versus a late plain-language notice with summaries and pinned rules (fixed)"
+           data-required="true"
+           data-demo-type="animation"
+           data-demo-slug="token-budget-ui-meter">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo fills a context window with and without pinned rules and summaries.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Red tokens, silent drop
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Calm notice, pinned rules
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Calm notice, pinned rules</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:380px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Speak in units people use. "About 9 more long messages" means more than "58,000 tokens left", and both come from the same number.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Count tokens with your model provider's own counter when you need accuracy; the four-characters rule varies by language and content.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Summaries lose detail. Keep the originals in storage, link the summary to them, and let the user restore a message into the context if it matters again.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A raw token counter can worry people without helping them.</div>
+        <div class="tone-mid">Show the budget late, in plain words, and say what will happen at the limit.</div>
+        <div class="tone-staff">Never drop context silently: summarise, keep pinned rules, and tell the user.</div>
+      </li>
+    </ul>
+  </div>
+</section>
