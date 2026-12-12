@@ -34,6 +34,16 @@ ogImage: https://frontendcasebook.com/brand/cases/this-four-rules-og.png
       The <code>Autosave</code> class registered <code>form.addEventListener('input', this.schedule)</code>. That passes the function, not the object. When the browser called it, <code>this</code> was the form element, and the form has no <code>save</code> method.
     </p>
   </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">The class calls <code>form.addEventListener('input', this.schedule)</code>. You type a letter. What is <code>this</code> inside <code>schedule</code>?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The <code>Autosave</code> instance</button>
+    <button class="case-check__opt" data-correct>The form element</button>
+    <button class="case-check__opt"><code>undefined</code></button>
+  </div>
+  <p class="case-check__why">The DOM calls a listener with <code>this</code> set to the element it is attached to. The form has no <code>save</code> method, so the timer later throws.</p>
+</div>
 </section>
 
 {# ── Chapter: Concept ── #}
@@ -54,6 +64,11 @@ ogImage: https://frontendcasebook.com/brand/cases/this-four-rules-og.png
       Two exceptions finish the picture. Arrow functions have no <code>this</code> of their own and use the one around them. And when you hand a function to someone else, they choose: MDN notes DOM listeners get the element, and timers call it on the global object, which is why its setTimeout page shows the same <code>TypeError</code>.
     </p>
   </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">When you hand a function to someone else, they choose <code>this</code>. DOM listeners get the element, and timers call it on the global object.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/this" rel="noopener noreferrer">MDN: this</a></p>
+</aside>
 </section>
 
 {# ── Chapter: Story ── #}
@@ -74,6 +89,17 @@ ogImage: https://frontendcasebook.com/brand/cases/this-four-rules-og.png
       They added a lint rule for unbound methods passed as callbacks, and a test that types into the editor and waits for a save. The bug had survived review because <code>this.schedule</code> reads like it belongs to the instance. It only does when you call it with the dot.
     </p>
   </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">The error tracker points at <code>this.save()</code>. Which line causes it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct><code>form.addEventListener('input', this.schedule);</code></button>
+    <button class="case-check__opt"><code>clearTimeout(this.timer);</code></button>
+    <button class="case-check__opt"><code>this.timer = setTimeout(() =&gt; this.save(), 600);</code></button>
+  </div>
+  <p class="case-check__hint">The error shows where this was wrong. Look at where the method is handed over.</p>
+  <p class="case-check__why">The error shows where <code>this</code> was wrong, the timer. It went wrong where <code>schedule</code> was handed to the DOM without its object.</p>
+</div>
 </section>
 
 {# ── Chapter: UI strip ── #}
@@ -165,6 +191,41 @@ class Autosave {
       Arrows aren't free everywhere. Arrow class fields are created per instance, not shared on the prototype, and arrows can't be rebound with <code>call</code> or <code>bind</code>. For libraries that call your function with a meaningful <code>this</code>, like some event APIs, use a normal function on purpose.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">You call <code>draft.save()</code>. What is <code>this</code> inside <code>save</code>?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct><code>draft</code></button>
+    <button class="case-check__opt">The global object</button>
+    <button class="case-check__opt"><code>save</code> itself</button>
+  </div>
+  <p class="case-check__why">Called with a dot, <code>this</code> is the object before the dot.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Which change keeps <code>this</code> as the instance, whoever calls <code>schedule</code>?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>addEventListener('input', this.schedule())</code></button>
+    <button class="case-check__opt" data-correct>An arrow function class field: <code>schedule = () =&gt; { … }</code></button>
+    <button class="case-check__opt">Renaming <code>schedule</code> so it doesn't clash</button>
+  </div>
+  <p class="case-check__why">An arrow keeps the <code>this</code> from where it was created, the instance. Adding <code>()</code> calls <code>schedule</code> once and passes its return value instead.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">You add a listener with <code>this.schedule.bind(this)</code>, then call <code>removeEventListener</code> with <code>this.schedule.bind(this)</code> again. What happens?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The listener is removed</button>
+    <button class="case-check__opt" data-correct>Nothing is removed: <code>bind</code> makes a new function each time</button>
+    <button class="case-check__opt">It throws a <code>TypeError</code></button>
+  </div>
+  <p class="case-check__why"><code>removeEventListener</code> needs the same function. Keep the bound one in a field, use a class field, or pass an <code>AbortController</code> signal.</p>
+</div>
 </section>
 
 {# ── Chapter: References ── #}

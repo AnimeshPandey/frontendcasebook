@@ -14,6 +14,12 @@
   function caseTitle() { var h = document.querySelector('.case-cover__title'); return h ? h.textContent.trim() : document.title; }
   function pose(name) { return (document.documentElement.dataset.assetBase || '/assets/casey/') + tone + '/' + name + '.webp'; }
 
+  var ASK = {
+    predict: 'Guess first. Being wrong now makes the answer stick.',
+    spot: "Find it. Miss once and I'll give you a hint.",
+    recall: 'From memory this time, no scrolling back.',
+  };
+
   function collect() {
     beats = []; chapters = [];
     document.querySelectorAll('section.case-chapter[data-chapter]').forEach(function (sec) {
@@ -126,6 +132,7 @@
 
   function go(k, dir) {
     if (k < 0 || k > beats.length) return;
+    var refocus = moved && moved.node.contains(document.activeElement);
     putBack();
     i = k;
     stage.replaceChildren();
@@ -143,11 +150,14 @@
     count.textContent = (i + 1) + ' / ' + beats.length;
     say();
     var demo = b.node.matches('.case-demo, [class*="case-demo"]') || !!b.node.querySelector('.case-demo');
-    casey.src = pose(demo ? 'point' : c.id === 'takeaway' ? 'proud' : 'talk');
+    var ask = b.node.matches('.case-check') && b.node.querySelector('.case-check__q');
+    if (ask) bubble.textContent = ASK[b.node.dataset.check] || ASK.recall;
+    casey.src = pose(demo ? 'point' : ask ? 'think' : c.id === 'takeaway' ? 'proud' : 'talk');
     backBtn.disabled = i === 0;
     nextBtn.textContent = i === beats.length - 1 ? 'Finish' : 'Next';
-    status.textContent = c.title + '. ' + (demo ? 'Interactive demo: press Tab to use it.' : b.node.textContent.replace(/\s+/g, ' ').trim().slice(0, 600));
+    status.textContent = c.title + '. ' + (demo ? 'Interactive demo: press Tab to use it.' : ask ? ask.textContent.trim() + ' Press Tab to pick an answer.' : b.node.textContent.replace(/\s+/g, ' ').trim().slice(0, 600));
     syncBar(b.ch);
+    if (refocus) (dir < 0 && !backBtn.disabled ? backBtn : nextBtn).focus();
   }
 
   function say() {
