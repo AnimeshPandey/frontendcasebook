@@ -59,3 +59,13 @@ test('Casey settings sheet closes on a swipe down from its header', async ({ pag
   await drag(page, menu.locator('[data-casey-panel-grab]'), 0, 140);
   await expect(menu).toBeHidden();
 });
+
+test('story mode: a swipe left moves on, a swipe right goes back', async ({ page }) => {
+  await page.goto('/inp-long-tasks/?story=1');
+  const stage = page.locator('.story__stage');
+  await expect(page.locator('.story__count')).toHaveText(/^1 \//);
+  await drag(page, stage, -160, 0);
+  await expect(page.locator('.story__count')).toHaveText(/^2 \//);
+  await drag(page, stage, 160, 0);
+  await expect(page.locator('.story__count')).toHaveText(/^1 \//);
+});
