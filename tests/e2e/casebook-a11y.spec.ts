@@ -34,3 +34,36 @@ for (const url of PAGES) {
     expect(found, found.join('\n')).toEqual([]);
   });
 }
+
+for (const vp of [{ width: 1440, height: 900 }, { width: 375, height: 812 }]) {
+  test(`keyboard walk at ${vp.width}px: every stop on a case page is visible and ringed, and Tab reaches the case`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize(vp);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/key-prop-identity/', { waitUntil: 'networkidle' });
+    const problems: string[] = [];
+    const stops: string[] = [];
+    for (let i = 0; i < 300; i++) {
+      await page.keyboard.press('Tab');
+      const info = await page.evaluate(async () => {
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        const el = document.activeElement as HTMLElement | null;
+        if (!el || el === document.body) return null;
+        if (el.dataset.walked) return { repeat: true } as any;
+        el.dataset.walked = '1';
+        const r = el.getBoundingClientRect();
+        const cs = getComputedStyle(el);
+        const ring = (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0) || cs.boxShadow !== 'none';
+        const id = `${el.tagName.toLowerCase()} "${(el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 40)}"`;
+        return { id, inMain: !!el.closest('main'), w: r.width, h: r.height, onScreen: r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth, ring };
+      });
+      if (!info || info.repeat) break;
+      stops.push(info.id + (info.inMain ? ' [main]' : ''));
+      if (!info.w || !info.h) problems.push(`${info.id}: zero size`);
+      else if (!info.onScreen) problems.push(`${info.id}: off screen`);
+      else if (!info.ring) problems.push(`${info.id}: no focus ring`);
+    }
+    expect(stops.some((s) => s.endsWith('[main]')), stops.join('\n')).toBe(true);
+    expect(problems, problems.join('\n')).toEqual([]);
+  });
+}
