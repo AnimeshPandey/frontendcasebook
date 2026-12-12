@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Source Maps in Production (Safely)"
+description: "Production errors pointed at column 48,213 of a minified file, so the team served public source maps, which also published their source and its comments. Hidden source maps, uploaded only to the error tracker, gave readable stacks without serving the source to everyone."
+slug: source-maps-production
+track: build-tooling
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Debug
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/source-maps-production-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Readable errors, readable source</h2>
+  <div class="tone-junior">
+    <p>
+      A shop's error tracker reported <code>TypeError … at a (main.3f9c1b.js:1:48213)</code>. With the minified code on one line, that told the team almost nothing.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Someone set <code>sourcemap: true</code> in the build, and stack traces became readable. A week later a customer posted that the discount code STAFF50 still worked, with a screenshot of the source in DevTools.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The <code>.map</code> files were served next to the bundles, and their <code>sourcesContent</code> held the original code, comments included. One comment said the staff discount bypass was still switched on.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A map from minified columns to your code</h2>
+  <div class="tone-junior">
+    <p>
+      A source map is a JSON file that maps positions in the built file back to positions in your source files. DevTools and error trackers use it to show your original code.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The built file points at its map with a <code>//# sourceMappingURL=</code> comment. Anyone who opens DevTools can follow it, and the map usually includes the full source text in <code>sourcesContent</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A hidden source map is generated without that comment. You upload it to your error tracker during the build and don't deploy it, so your tools can read it and the public can't find it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Maps for the tracker only</h2>
+  <div class="tone-junior">
+    <p>
+      The team switched to <code>sourcemap: 'hidden'</code> and added a CI step that uploads the maps to the error tracker, tagged with the release.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The same step deletes the <code>.map</code> files before deploy. Requests for them now return 404, and stack traces in the tracker are still readable.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They also stopped treating client code as private. Discount rules moved to the server, and ESLint's <code>no-warning-comments</code> rule now flags TODO and FIXME comments in code that ships.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Public source maps that let anyone read the original source (broken) vs. hidden maps uploaded only to the error tracker (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Trigger the error, then look as a stranger</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Trigger the checkout error" to see the raw stack and what the error tracker shows. Then press "Open DevTools as a stranger".
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      With public maps, the stranger can fetch the map and read the source and its comments. With hidden maps, they get a 404 and see only minified code.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The <code>mappings</code> string is real: it is encoded with Base64 VLQ from a small mapping table and decoded again to find the original line, the way an error tracker does. The files themselves are made up.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Public source maps that let anyone read the original source (broken) versus hidden maps uploaded only to the error tracker (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="source-maps-production">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo decodes a source map to symbolicate an error and shows what a stranger can see with public or hidden maps.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Public source maps
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Hidden maps, uploaded
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Hidden maps, uploaded</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:380px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Source maps don't slow down normal visitors. Browsers only download a map when DevTools is open.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Tag each upload with the same release name the app reports at runtime. A map from another build gives line numbers that look plausible and are wrong, which is worse than having none.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Hidden maps still leave your logic in the browser. Minified code can be reformatted and read, so keep secrets and business rules on the server.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Source maps make errors readable. Public ones also publish your source.</div>
+        <div class="tone-mid">Build hidden maps, upload them to your error tracker, and don't deploy them.</div>
+        <div class="tone-staff">Treat everything shipped to the browser as public, with or without maps.</div>
+      </li>
+    </ul>
+  </div>
+</section>

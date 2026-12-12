@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "GitHub Actions for Static Pages"
+description: "Three quick pushes to a docs site started three Pages deploys at once, and the slowest build, from the oldest commit, finished last and replaced the newest one. A concurrency group made deploys take turns and dropped the ones that were already out of date."
+slug: github-actions-static-pages
+track: build-tooling
+readMin: 10
+flagship: false
+demoType: toggle
+principle: CI/CD
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/github-actions-static-pages-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The fix that disappeared from the docs</h2>
+  <div class="tone-junior">
+    <p>
+      A team published their docs site with GitHub Actions and GitHub Pages. Every push to main built the site and deployed it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      One afternoon three pull requests merged within half a minute. The last one fixed a broken install command, and an hour later the docs still showed the broken one.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      All three workflow runs had started at once. The first commit's build was the slowest because it missed the dependency cache, so it finished last and deployed its older copy over the other two.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Runs race unless you make them queue</h2>
+  <div class="tone-junior">
+    <p>
+      By default, each push starts its own workflow run, and runs don't wait for each other. Whichever deploy finishes last decides what the site shows.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A <code>concurrency</code> group puts runs in a queue. While one run in the group is in progress, a new one waits as pending, and a newer run replaces the pending one, so only the latest commit waits.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      <code>cancel-in-progress: true</code> would also cancel the run that is already deploying. GitHub's own Pages starter workflow sets it to <code>false</code>, so a deploy that has started always finishes.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>One group, and the latest commit wins</h2>
+  <div class="tone-junior">
+    <p>
+      The team added <code>concurrency</code> with <code>group: pages</code> and <code>cancel-in-progress: false</code> at the top of the workflow, the same lines GitHub's starter workflow uses.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Now the second push waits while the first deploys, and the third replaces the second in the queue. The site sometimes takes a minute longer to update, and it always ends on the newest commit.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They also put the commit SHA in a <code>meta</code> tag in the built HTML, so anyone can check which commit is live, and a smoke test after each deploy compares it with the commit that triggered the run.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Three deploy runs racing so the oldest commit deploys last (broken) vs. a concurrency group that queues them and keeps only the newest (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Push three commits in quick succession</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Push A, B and C". The timeline shows each run's build in blue and its deploy in purple, and the log says what the site showed after each deploy.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Switch to the fixed workflow and push again. B waits, C replaces it, and the site ends on C.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The queue follows GitHub's documented rule for a concurrency group: one run in progress, at most one pending, and a new run cancels the pending one. The build times are made up, with A slow because it missed the cache.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Three deploy runs racing so the oldest commit deploys last (broken) versus a concurrency group that queues them (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="github-actions-static-pages">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo shows three pushes deploying a static site with and without a concurrency group.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            No concurrency
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            concurrency: pages
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: concurrency: pages</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:380px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Name the group after what it protects. <code>pages</code> works for one site, and a group named after the branch gives each branch its own queue.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Split build and deploy into two jobs, as the starter workflow does. The build uploads the site with <code>actions/upload-pages-artifact</code>, and the deploy job only publishes what it was given.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Where order matters even more, deploy from a scheduled or manually triggered run that always builds the head of main. An out-of-date commit then can't be deployed at all.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Parallel deploy runs race, and the last one to finish wins, even if it is the oldest.</div>
+        <div class="tone-mid">Use a concurrency group so one deploy runs at a time and only the newest one waits.</div>
+        <div class="tone-staff">Make the live commit visible, and check after each deploy that it is the one you expect.</div>
+      </li>
+    </ul>
+  </div>
+</section>

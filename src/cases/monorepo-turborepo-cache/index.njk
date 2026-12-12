@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Remote Cache in Monorepos"
+description: "A monorepo's remote cache served a production build to the staging deploy, because the API URL reached the build without being part of the cache key. Declaring the variable in turbo.json put it in the hash, so each environment got its own build."
+slug: monorepo-turborepo-cache
+track: build-tooling
+readMin: 10
+flagship: false
+demoType: toggle
+principle: CI
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/monorepo-turborepo-cache-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Staging talked to production</h2>
+  <div class="tone-junior">
+    <p>
+      A company ran its web apps in a Turborepo monorepo with a shared remote cache, so a build that had already run anywhere could be downloaded instead of rebuilt.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      After a release, testers on staging noticed real customer orders in the admin app. The staging frontend was calling the production API.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The build read <code>API_URL</code> from the environment, and CI ran Turborepo with <code>--env-mode=loose</code>, a setting left over from an older version. In loose mode every variable reaches the build, and only the declared ones change the hash.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A cache key has to include every input</h2>
+  <div class="tone-junior">
+    <p>
+      Turborepo hashes a task's inputs, such as source files and dependencies, into a key. If the key matches an earlier run, it restores that run's outputs instead of running the task.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Environment variables count as inputs only if you list them in the task's <code>env</code> key or in <code>globalEnv</code>. Turborepo also adds the variables of frameworks it recognises, such as <code>NEXT_PUBLIC_*</code>, automatically.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Strict mode, the default since Turborepo 2.0, filters undeclared variables out of the task's environment. A missing declaration then shows up as a build without the value, which is easy to spot, and can't produce a cached build with the wrong value.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Declare it, then make the cache strict</h2>
+  <div class="tone-junior">
+    <p>
+      The team added <code>"env": ["API_URL"]</code> to the build task in <code>turbo.json</code>. Staging and production now get different hashes, so neither can restore the other's build.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      They removed <code>--env-mode=loose</code> from CI. The next build failed in two apps that read variables nobody had declared, which gave them exactly the list they needed.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They also listed <code>.env*</code> files in the task's <code>inputs</code>, because Turborepo doesn't read <code>.env</code> files itself, and wrote a short note in the repo on how to add a variable.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A cache key without the API URL that restores the production build for staging (broken) vs. the variable declared in turbo.json and hashed (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Build production, then staging</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Build for production", then "Build for staging". In the broken version, the staging build hits the cache and gets the production bundle.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the fixed version the API URL is part of the hash, so staging misses the cache and builds its own bundle.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The hash is a real SHA-256 of the task's inputs, computed in your browser, with the API URL included only when it is declared. The cache is an in-memory map.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A cache key without the API URL that restores the production build for staging (broken) versus the variable declared in the hash (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="monorepo-turborepo-cache">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo builds for production and staging with a shared cache and shows when staging gets the wrong bundle.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Loose env mode
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            env: API_URL
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: env: API_URL</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:360px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Run <code>turbo run build --dry=json</code> to see the inputs and environment variables that went into each task's hash.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      When a value is only needed at runtime, read it at runtime from a config endpoint or an injected script, and keep it out of the build. One build can then serve every environment.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Treat remote cache access like deploy access. Anyone who can write to the cache can change what other people's builds restore, so limit write tokens to CI and turn on artifact signatures.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A cache only works if its key includes every input, and environment variables are inputs.</div>
+        <div class="tone-mid">Declare every variable a task reads in turbo.json, and keep strict env mode on.</div>
+        <div class="tone-staff">Keep environment values out of builds where you can, and control who can write the cache.</div>
+      </li>
+    </ul>
+  </div>
+</section>

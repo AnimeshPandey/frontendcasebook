@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Prettier vs ESLint Boundaries"
+description: "ESLint style rules and Prettier disagreed about quotes and semicolons, so each tool undid the other and CI failed on whichever ran last. Turning off ESLint's formatting rules with eslint-config-prettier let Prettier own formatting and ESLint report real bugs."
+slug: prettier-vs-linter
+track: build-tooling
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Format
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/prettier-vs-linter-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Two tools rewriting the same lines</h2>
+  <div class="tone-junior">
+    <p>
+      A team used Prettier to format on save, and ESLint with a shared config that required single quotes and no semicolons. Prettier's defaults are double quotes and semicolons.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Saving a file reformatted it one way, and <code>eslint --fix</code> in the pre-commit hook reformatted it back. Diffs were full of quote changes, and CI failed on whichever check hadn't run last.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The real cost showed up in review. A lint run listing 23 problems about quotes and semicolons buried the one that mattered, an unused variable that hid a bug.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Formatting and linting are different jobs</h2>
+  <div class="tone-junior">
+    <p>
+      A formatter like Prettier decides how code looks: quotes, spacing, line breaks. A linter like ESLint finds code that is likely wrong, such as unused variables.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      When both tools have opinions on style, they fight. <code>eslint-config-prettier</code> turns off every ESLint rule that conflicts with Prettier, so ESLint only reports code problems.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      ESLint deprecated its own formatting rules in v8.53.0 and recommends a dedicated formatter. Prettier's docs also advise against plugins that run Prettier as a lint rule, because they are slower and show formatting as lint errors in the editor.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Prettier formats, ESLint finds bugs</h2>
+  <div class="tone-junior">
+    <p>
+      The team added <code>eslint-config-prettier</code> as the last item in their ESLint config and deleted their own quote and semicolon rules.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      CI now runs <code>prettier --check .</code> and <code>eslint .</code> as separate steps. A formatting failure is fixed by running Prettier, and an ESLint failure always means a code problem.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They formatted the whole repo in one commit and added its hash to <code>.git-blame-ignore-revs</code>, so <code>git blame</code> skips the formatting commit and still shows who wrote each line.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">ESLint style rules and Prettier undoing each other on every save (broken) vs. eslint-config-prettier leaving formatting to Prettier (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Save, fix, and run CI</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Save (Prettier formats)", then "eslint --fix", and watch the highlighted lines flip back and forth. Then press "Run CI".
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the fixed version ESLint has no style rules, so <code>--fix</code> leaves the file alone and CI reports only the unused variable.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Both tools are small rule-based rewrites of this snippet, covering quote style and statement semicolons. The counts are the real number of lines each step changed.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="ESLint style rules and Prettier undoing each other on every save (broken) versus eslint-config-prettier leaving formatting to Prettier (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="prettier-vs-linter">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo formats a file with Prettier and fixes it with ESLint and shows the two tools undoing each other.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            ESLint style rules
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            eslint-config-prettier
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: eslint-config-prettier</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:400px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Commit a <code>.prettierrc</code> even if it only repeats the defaults, so editors and CI use the same settings, and add a <code>.prettierignore</code> for generated files.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      If you want the old style, change Prettier's options, such as <code>singleQuote</code> and <code>semi</code>, and leave ESLint out of it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Pin Prettier to an exact version. Its output can change between releases, and an unpinned upgrade can reformat untouched files in an unrelated pull request.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Let the formatter format, and let the linter find bugs.</div>
+        <div class="tone-mid">Add eslint-config-prettier last, and run prettier --check and eslint as separate CI steps.</div>
+        <div class="tone-staff">Format the repo once, hide that commit from blame, and pin the formatter.</div>
+      </li>
+    </ul>
+  </div>
+</section>
