@@ -432,8 +432,51 @@ function initCaseyVoice() {
       syncAvailability();
     }
   });
+  let talkData = null;
+  let talkRaf = 0;
+  let talkFrames = [];
+  function talkOff() {
+    cancelAnimationFrame(talkRaf);
+    talkRaf = 0;
+    talkFrames.forEach((f) => { f.classList.remove('casey-talking'); f.style.removeProperty('--casey-talk'); });
+    talkFrames = [];
+  }
+  function envelope(audio) {
+    const pathPrefix = document.documentElement.dataset.pathPrefix || '/';
+    talkData = talkData || fetch(`${pathPrefix}assets/casey/talk/${caseyData.slug}.json`).then((r) => r.json()).catch(() => ({}));
+    const key = (audio.currentSrc || audio.src).split('/').pop().replace(/\.mp3.*$/, '');
+    return talkData.then((d) => d[key] || null);
+  }
+  function talk(level) {
+    talkFrames = [...document.querySelectorAll('.casey-coach__avatar-frame')];
+    talkFrames.forEach((f) => f.classList.add('casey-talking'));
+    let smooth = 0;
+    const tick = () => {
+      smooth += (level() - smooth) * 0.5;
+      talkFrames.forEach((f) => f.style.setProperty('--casey-talk', smooth.toFixed(3)));
+      talkRaf = requestAnimationFrame(tick);
+    };
+    talkRaf = requestAnimationFrame(tick);
+  }
+  document.addEventListener('casey-voice-start', async (e) => {
+    talkOff();
+    if (!pref('talking', true) || document.documentElement.classList.contains('casebook--reduce-motion')) return;
+    const audio = e.detail && e.detail.audio;
+    if (!audio) {
+      const t0 = performance.now();
+      talk(() => 0.45 + 0.4 * Math.sin((performance.now() - t0) / 35));
+      return;
+    }
+    const token = playToken;
+    const env = caseyData?.slug ? await envelope(audio) : null;
+    if (!env || token !== playToken) return;
+    talk(() => (audio.paused ? 0 : parseInt(env[Math.floor(audio.currentTime * 20)] || '0', 16) / 15));
+  });
+  document.addEventListener('casey-voice-stop', talkOff);
+
   document.addEventListener('casebook-prefs-change', (e) => {
     const key = e.detail && e.detail.key;
+    if ((key === 'talking' || key === 'motion') && talkRaf) talkOff();
     if (key === 'voice') syncAvailability();
     if (key === 'speed') audioEl.playbackRate = audioEl.defaultPlaybackRate = pref('speed', 1);
   });
