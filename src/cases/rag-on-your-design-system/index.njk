@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "RAG on Your Design System Docs"
+description: "A design-system assistant searched every page it had indexed, old versions included, so it recommended variant=\"danger\" from a removed v1 page, and the code failed type checks. Filtering retrieval to the current version, citing sources and checking suggested props against the real component fixed the answers."
+slug: rag-on-your-design-system
+track: agentic-ai
+readMin: 10
+flagship: false
+demoType: toggle
+principle: RAG
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/rag-on-your-design-system-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>A prop that no longer exists</h2>
+  <div class="tone-junior">
+    <p>
+      A company built an assistant that answered questions about its design system, such as "How do I make a delete button?"
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      It suggested <code>&lt;Button variant="danger"&gt;</code>. Engineers pasted it in, and the type checker rejected it: Button had no <code>variant</code> prop.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The v1 docs had been kept online for teams still migrating, and the assistant's index included them. The v1 page used the word "delete" and "button" more often than the v2 page did, so it ranked first.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Retrieval decides the answer</h2>
+  <div class="tone-junior">
+    <p>
+      Retrieval-augmented generation (RAG) finds relevant passages in your documents and adds them to the prompt, so the model can answer from your docs.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Whatever retrieval returns, the model will use. Anthropic's contextual retrieval write-up shows how much the retrieval step matters, combining embeddings with BM25 keyword search to cut failed retrievals.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Documents need metadata, such as version and status, and the search should filter on it. Citations let people check the source, and a final check against the real component catches what slips through.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Current docs, cited, checked</h2>
+  <div class="tone-junior">
+    <p>
+      Every chunk in the index now has a version. Questions search the current version unless someone asks about an old one.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Answers name their sources, such as "Button" and "ConfirmDialog", with links, so people can read the page themselves.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Before showing code, the assistant checks every prop against the component's real prop list, generated from its TypeScript types. Wrong-prop answers stopped reaching people.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Retrieval over all versions returning a removed v1 page and an invalid prop (broken) vs. version-filtered retrieval with sources and a props check (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Ask the docs assistant</h2>
+  <div class="tone-junior">
+    <p>
+      Press the button to ask "How do I make a delete button?" The demo shows the passages retrieval found, then the answer.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the broken version, the top passage is the removed v1 page. In the fixed version, only v2 pages are searched, and two passages are used.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Retrieval here is simple keyword overlap over six short passages, and the answer copies the prop from the top passage. The props check against Button's real prop list is the part that would be the same in production.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Design system retrieval over all versions (broken) versus current-version retrieval with sources and a props check (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="rag-on-your-design-system">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo answers a design-system question with and without version filtering, sources and a props check.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            All versions
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Current, cited, checked
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Current, cited, checked</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:340px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Split docs into chunks that each make sense alone, with the component name in every chunk.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Keep the index in sync with the docs site. Rebuild it when a page changes, and remove pages for components that no longer exist.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Index only what the person asking may read. Retrieval that ignores access rules can leak internal pages into answers.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">An assistant answers from whatever retrieval finds, outdated pages included.</div>
+        <div class="tone-mid">Filter retrieval by version, and show the sources behind each answer.</div>
+        <div class="tone-staff">Check generated code against the real component before showing it.</div>
+      </li>
+    </ul>
+  </div>
+</section>

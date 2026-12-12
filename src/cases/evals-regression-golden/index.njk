@@ -1,0 +1,178 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Golden-File Evals for UI Agent Outputs"
+description: "A team changed the prompt of their UI-generating agent after checking three showcase examples, and shipped a version that dropped the accessible name from icon buttons and turned links into buttons. Property checks over a fixed set of golden inputs caught both regressions in seconds, where exact-match golden files only produced noise."
+slug: evals-regression-golden
+track: agent-architecture
+readMin: 10
+flagship: false
+demoType: code-only
+principle: Evals
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/evals-regression-golden-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Three examples looked fine</h2>
+  <div class="tone-junior">
+    <p>
+      A design tool had an agent that wrote button markup from a short description, such as "Delete account button" or "icon-only close button".
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      An engineer added "keep the markup minimal" to the prompt. They tried the three examples everyone used in demos, and the output looked cleaner. They shipped it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A week later, an accessibility audit found icon-only buttons with no accessible name, and a "See pricing" link that had become a button with an <code>onclick</code>. Neither case was one of the three examples.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Evals are tests for prompts</h2>
+  <div class="tone-junior">
+    <p>
+      An eval runs your prompt on a fixed set of inputs and grades the outputs. When you change the prompt, you run the set again and compare.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Grading can be an exact match against a stored "golden" answer, or code that checks properties of the output. Claude's docs on building evaluations list both, and call code-based grading the fastest and most reliable.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      For generated UI, exact matches are brittle: attribute order or spacing changes, and every case fails. Check what matters instead, such as "has an accessible name" or "is a real link", the same way you'd write assertions in a unit test.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Eight inputs, eight checks, every change</h2>
+  <div class="tone-junior">
+    <p>
+      The team wrote eight golden inputs covering the button cases they care about, each with one check: a submit button submits, an icon button has a name, a link is an <code>&lt;a href&gt;</code>.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The checks run in CI whenever the prompt changes. A change that breaks a check is blocked, and the failing case is listed with its output.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They kept the exact-match files too, but only as a diff to read, not as a gate. Each new bug found in production becomes a new golden input.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A prompt change shipped after eyeballing three examples (broken) vs. property checks over a golden input set, run on every prompt change (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Run the evals</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Run the evals on v1 and v2". The table shows each golden input, whether v2's output matches the stored answer exactly, and whether each version passes its check.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Compare the exact-match column with the v2 column. One fails almost everything; the other points at two real problems.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The two prompt versions' outputs are fixed samples. The grading is real: each output is parsed with DOMParser and checked with a small function.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A golden-file eval run comparing exact matching with property checks for two prompt versions"
+           data-required="true"
+           data-demo-type="code-only"
+           data-demo-slug="evals-regression-golden">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo runs exact-match and property-check evals over eight golden inputs for two prompt versions.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:160px;">
+        <pre class="case-demo__code"><code>// evals/buttons.eval.js
+const cases = [
+  { input: 'Close (icon only)', check: (el) =&gt; el.getAttribute('aria-label') || el.textContent.trim() },
+  { input: 'See pricing',       check: (el) =&gt; el.matches('a[href]') },
+  { input: 'Save form',         check: (el) =&gt; el.getAttribute('type') === 'submit' },
+  // ...one per behaviour you care about
+];
+
+for (const c of cases) {
+  const html = await generate(prompt, c.input);
+  const el = parse(html);
+  if (!c.check(el)) fail(c.input, html);
+}</code></pre>
+        <div data-runner></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Start small. Five to ten golden inputs that cover your known failure modes are worth more than none.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Models are not fully deterministic. Run each case a few times, or at a low temperature, and track the pass rate.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Some qualities can't be checked with code, such as whether copy reads well. Use a model as a grader for those, with a written rubric, and check its grades against a person's now and then.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A prompt change can break cases you didn't look at.</div>
+        <div class="tone-mid">Grade generated UI with property checks over a fixed set of inputs.</div>
+        <div class="tone-staff">Turn every production bug into a golden input, and run the set on every prompt change.</div>
+      </li>
+    </ul>
+  </div>
+</section>

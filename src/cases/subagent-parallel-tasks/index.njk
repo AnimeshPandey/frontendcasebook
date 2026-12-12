@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Subagents for Parallel FE Tasks"
+description: "A team split frontend chores across parallel subagents, and two of them edited Cart.tsx at once, so one task's changes were silently overwritten. Scheduling tasks that share a file one after the other, and running the rest in parallel, kept every change and still finished in about half the time of one agent working alone."
+slug: subagent-parallel-tasks
+track: agentic-ai
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Orchestration
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/subagent-parallel-tasks-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The empty state that vanished</h2>
+  <div class="tone-junior">
+    <p>
+      A frontend team used a coding agent for small chores. To go faster, they gave five tasks to five subagents at once: tokens, tests, lint fixes, README steps and a Cart empty state.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      All five reported success. The pull request had the tokens, the lint fixes, the README and the new Cart tests.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The empty state was missing. Two subagents had edited <code>Cart.tsx</code> from the same starting point, and the one that finished last saved over the other.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Subagents split context, not files</h2>
+  <div class="tone-junior">
+    <p>
+      A subagent is a helper agent with its own context window and instructions. Claude Code's docs describe each one working in its own context and returning only a summary.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      That keeps each task's context small and focused. Anthropic's context engineering guide describes sub-agent architectures as a way around context limits.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      It also costs more. Anthropic reports multi-agent systems using about 15 times the tokens of a chat. And splitting context doesn't split the codebase: two subagents can still edit the same file.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Parallel where files don't overlap</h2>
+  <div class="tone-junior">
+    <p>
+      Each task now lists the files it expects to touch. Tasks that share a file run one after the other; the rest run in parallel.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The Cart tests ran first, then the empty state built on top of them. All five tasks landed, in 11 minutes instead of 20 for one agent working alone.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A version check backs this up: a subagent that tries to save a file changed since it read it gets an error and re-reads the file, instead of overwriting it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Five subagents started at once, two overwriting each other's edits to Cart.tsx (broken) vs. tasks scheduled by file ownership, parallel where files don't overlap (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Run the tasks</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Run the tasks". Each bar shows a subagent working, scaled so a minute takes a fifth of a second.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the broken version, the bar of the task whose work was lost turns red. The fixed version lines up the two Cart tasks.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Durations and context sizes are sample figures. The schedule and the lost-update check are computed: each task records the file version it read, and a save over a newer version counts as lost work.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Five subagents with overlapping file edits (broken) versus tasks scheduled by file ownership (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="subagent-parallel-tasks">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo runs five frontend tasks on subagents with and without file-ownership scheduling.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            All at once
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            By file ownership
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: By file ownership</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:340px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Write each task with its expected files and a clear "done" check, so a subagent can work without asking the main agent.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Give subagents only the tools they need. A subagent writing README steps doesn't need to run database migrations.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Use parallel subagents where the speed or the focus is worth the extra tokens. Five two-minute chores may be cheaper done in order.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Parallel subagents can overwrite each other's edits to the same file.</div>
+        <div class="tone-mid">Run tasks in parallel only where their files don't overlap.</div>
+        <div class="tone-staff">Check file versions before saving, and weigh the token cost of fanning out.</div>
+      </li>
+    </ul>
+  </div>
+</section>

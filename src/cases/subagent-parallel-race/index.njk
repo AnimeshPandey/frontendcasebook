@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Parallel Subagents and Race Conditions"
+description: "A research assistant fanned each question out to three subagents and wrote their results into shared slots, so when someone changed their question, the old question's slower subagents finished last and overwrote the new answers. Cancelling the old run and accepting results only from the current one fixed it."
+slug: subagent-parallel-race
+track: agent-architecture
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Concurrency
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/subagent-parallel-race-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Answers to the wrong question</h2>
+  <div class="tone-junior">
+    <p>
+      An engineering assistant sent each question to three subagents at once: one searched the docs, one the code, one the issue tracker. Their findings filled three slots on screen.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      People often rephrased a question straight after asking it. The new question's subagents were quick, and their results appeared first.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Then the first question's subagents finished and wrote into the same slots. The screen showed the new question above three answers to the old one, and nothing said so.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Parallel work needs an owner</h2>
+  <div class="tone-junior">
+    <p>
+      A race condition is when the result depends on which of several jobs finishes first. With parallel subagents, the slowest one often wins, because it writes last.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The fix has two parts: cancel work you no longer need, and ignore results from work you've moved on from. In the browser, <code>AbortController</code> handles the first.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Cancellation can't be relied on alone. The MCP specification notes that a cancellation can arrive after a request has already finished, and says both sides must handle that race gracefully.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Every run has an ID</h2>
+  <div class="tone-junior">
+    <p>
+      Each question now starts a run with its own ID. Every subagent's result carries that ID.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Asking a new question aborts the previous run's subagents and clears the slots. A result whose ID isn't the current run's is dropped.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The UI says "Cancelled 3 subagents from your previous question", so people know the old work stopped. It also saves the cost of finishing work nobody will read.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Parallel subagent results written into shared slots, last one wins (broken) vs. runs with IDs that cancel old work and drop stale results (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Ask two questions quickly</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Ask two questions quickly". The first question is asked, then replaced 300 ms later.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Watch the three result slots. In the broken version, the answers change after the new question has been answered.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Subagent delays are fixed so the race happens every time. The cancellation and the stale-result check are the real logic.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Parallel subagent results overwriting each other (broken) versus run IDs and cancellation (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="subagent-parallel-race">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo asks two questions in quick succession to subagents with and without run IDs and cancellation.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Last write wins
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Run IDs, cancel old
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Run IDs, cancel old</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:320px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Disable or relabel the Ask button while a run is going, so people know asking again replaces it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Pass the abort signal through to every <code>fetch</code> each subagent makes, so cancelling stops network work as well as UI updates.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      When subagents write to shared state, such as files or a document, they need the same care. Give each a part it owns, or check versions before writing.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Parallel jobs can finish in any order, so the slowest can overwrite the newest.</div>
+        <div class="tone-mid">Tag results with a run ID, and drop any that don't match the current run.</div>
+        <div class="tone-staff">Cancel old work and also ignore its results, because cancellation can arrive late.</div>
+      </li>
+    </ul>
+  </div>
+</section>

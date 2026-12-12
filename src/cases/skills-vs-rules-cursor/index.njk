@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Skills vs Rules in Cursor"
+description: "A team set all fourteen of its editor rule files to always apply, so every request carried about ten thousand tokens of instructions, including two pairs that contradicted each other. Keeping two short rules always on and moving the rest into skills that load only when a task matches cut that to about one to two thousand."
+slug: skills-vs-rules-cursor
+track: agentic-ai
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Tooling
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/skills-vs-rules-cursor-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Fourteen rules on every request</h2>
+  <div class="tone-junior">
+    <p>
+      A frontend team wrote down its conventions for the AI agent in their editor: one rule file each for components, tests, Storybook, migrations, APIs, accessibility and more.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Every file was set to always apply. Fixing a typo in the README sent all fourteen files with the request, about ten thousand tokens of instructions.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Two pairs of rules disagreed. The components rule said to use default exports; the Storybook rule said named exports only. The agent followed whichever it weighted more that day.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Rules always apply; skills load on demand</h2>
+  <div class="tone-junior">
+    <p>
+      Rules are instructions the agent always sees, stored in files like <code>.cursor/rules/*.mdc</code>. A rule set to "Always Apply" goes into every chat.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Skills are folders with a <code>SKILL.md</code> file, whose short description tells the agent when the skill is relevant. The agent loads the full skill only when a task matches.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Anthropic's Agent Skills docs call this progressive disclosure: information is loaded in stages as needed, instead of taking up context from the start.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Two rules and twelve skills</h2>
+  <div class="tone-junior">
+    <p>
+      The team kept two short rules always on: project basics and commit messages, about 550 tokens together.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The other twelve became skills with one-line descriptions. A README typo now loads the docs-style skill; a migration loads the migrations skill.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Turning rules into skills meant reading each one. The export conflict surfaced, and the two files were merged into one answer.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Fourteen always-on rule files with conflicting instructions in every request (broken) vs. two core rules plus skills loaded when the task matches (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Pick a task</h2>
+  <div class="tone-junior">
+    <p>
+      Pick one of the three tasks. The readout lists what goes into the agent's context and roughly how many tokens it takes.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Compare the totals between versions, and look for the conflict warning in the broken one.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Token sizes are sample figures. The skill matching is real but simple: a skill loads when a word in the task appears in its description.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Always-on rule files (broken) versus core rules plus on-demand skills (fixed) for three tasks"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="skills-vs-rules-cursor">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo shows which instructions load into an agent's context for three tasks, with always-on rules and with skills.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            14 always-on rules
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            2 rules + skills
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: 2 rules + skills</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:300px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Keep always-on rules to the few things that apply to every task, such as how to run the project and how to write commit messages.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A skill's description decides when it loads. Write it as "Use when…", with the words people actually type.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Rules can also be scoped to file patterns. Use that for conventions tied to one folder, such as migrations, and skills for workflows that span many files.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Always-on rules go into every request, whether they're relevant or not.</div>
+        <div class="tone-mid">Keep a few short rules always on, and move the rest into skills that load when needed.</div>
+        <div class="tone-staff">Moving rules into skills is a chance to find and settle conflicting instructions.</div>
+      </li>
+    </ul>
+  </div>
+</section>
