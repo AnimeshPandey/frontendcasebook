@@ -1,0 +1,112 @@
+---
+pagination:
+  data: fdm.chapters
+  size: 1
+  alias: ch
+layout: layouts/casebook-layout.njk
+navActive: book
+bookStyles: true
+eleventyComputed:
+  title: "{{ ch.num }} · {{ ch.title }}"
+  description: "{{ ch.summary | replace('`', '') }}"
+permalink: "/book/{{ ch.slug }}/index.html"
+---
+{% set idx = fdm.chapters.indexOf(ch) %}
+{% set prev = fdm.chapters[idx - 1] if idx > 0 else null %}
+{% set next = fdm.chapters[idx + 1] %}
+{% set related = ch.num | bookCasesFor %}
+<article class="casebook-hub book-chapter">
+  <header class="casebook-hub__hero">
+    <p class="casebook-hub__breadcrumb">
+      <a href="{{ '/book/' | url }}">The book</a> / Part {{ ch.part }}: {{ ch.partName }}
+    </p>
+    <h1 class="casebook-hub__title"><span class="book-chapter__num">{{ ch.num }}</span> {{ ch.title }}</h1>
+    <p class="casebook-hub__subtitle">{{ ch.summary | fdmInline | safe }}</p>
+    <p class="book__version">
+      <span class="book-level">{{ ch.level }}</span>
+      {% if ch.buildsOn.length %}<span>Builds on
+        {%- for n in ch.buildsOn %}{% set b = n | chapterByNum %}{% if b %} <a href="{{ ('/book/' ~ b.slug ~ '/') | url }}" title="{{ b.title }}">{{ b.num }}</a>{% if not loop.last %},{% endif %}{% endif %}{% endfor %}</span>
+      {% endif %}
+    </p>
+  </header>
+
+  {% if ch.proves %}
+  <p class="book-proves"><strong>What the demo proves:</strong> {{ ch.proves }}</p>
+  {% endif %}
+
+  {% if ch.tables.length %}
+  <section class="book-demo" aria-labelledby="demo-h">
+    <h2 id="demo-h">The demo, drawn</h2>
+    {% for t in ch.tables %}
+      <figure class="book-figure">
+        {% if t.title %}<figcaption class="book-figure__title">{{ t.title }}</figcaption>{% endif %}
+        {% if t.series.length %}
+          {% for s in t.series %}
+            <div class="book-chart">
+              <p class="book-chart__name">{{ s.name }}</p>
+              <ul class="book-chart__bars" role="list">
+                {% for b in s.bars %}
+                  <li class="book-bar">
+                    <span class="book-bar__label">{{ b.label }}</span>
+                    <span class="book-bar__track" aria-hidden="true"><span class="book-bar__fill" style="--w: {{ b.pct }}%"></span></span>
+                    <span class="book-bar__value">{{ b.text }}</span>
+                  </li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="book-table" tabindex="0" role="region" aria-label="{{ t.title or 'Demo table' }}">
+            <table>
+              <thead><tr>{% for h in t.head %}<th scope="col">{{ h }}</th>{% endfor %}</tr></thead>
+              <tbody>{% for r in t.rows %}<tr>{% for c in r %}<td>{{ c }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+            </table>
+          </div>
+        {% endif %}
+      </figure>
+    {% endfor %}
+    <details class="book-terminal">
+      <summary>Full demo output</summary>
+      <pre><code>{{ ch.demo }}</code></pre>
+    </details>
+  </section>
+  {% endif %}
+
+  <div class="book-prose">
+    {{ ch.body | fdmMarkdown | safe }}
+  </div>
+
+  {% set qs = [] %}
+  {% for q in fdm.quiz %}{% if q.chapter == ch.num %}{% set qs = (qs.push(q), qs) %}{% endif %}{% endfor %}
+  {% if qs.length %}
+  <section class="book-check" aria-labelledby="check-h">
+    <h2 id="check-h">Check yourself</h2>
+    {% for q in qs %}
+      <fieldset class="book-q" data-answer="{{ q.answer }}">
+        <legend class="book-q__prompt">{{ q.prompt }}</legend>
+        {% for o in q.options %}
+          <button type="button" class="book-q__opt" data-i="{{ loop.index0 }}">{{ o }}</button>
+        {% endfor %}
+        <p class="book-q__why" hidden>{{ q.why }}</p>
+      </fieldset>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% if related.length %}
+  <section class="book-related" aria-labelledby="rel-h">
+    <h2 id="rel-h">Cases on this topic</h2>
+    <ul role="list">
+      {% for c in related %}<li><a href="{{ ('/' ~ c.slug ~ '/') | url }}">{{ c.title }}</a></li>{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <p class="book-source"><a href="{{ ch.source }}" rel="noopener">Run it yourself: the code, tests and challenges on GitHub</a></p>
+
+  <nav class="book-pager" aria-label="Chapters">
+    {% if prev %}<a rel="prev" href="{{ ('/book/' ~ prev.slug ~ '/') | url }}"><span>Previous</span>{{ prev.num }} · {{ prev.title }}</a>{% else %}<span></span>{% endif %}
+    {% if next %}<a rel="next" href="{{ ('/book/' ~ next.slug ~ '/') | url }}"><span>Next</span>{{ next.num }} · {{ next.title }}</a>{% endif %}
+  </nav>
+</article>
+<script src="{{ '/assets/js/book-check.js' | url }}" defer></script>

@@ -1,0 +1,43 @@
+---
+pagination:
+  data: fdm.interviews
+  size: 1
+  alias: round
+layout: layouts/casebook-layout.njk
+navActive: book
+bookStyles: true
+eleventyComputed:
+  title: "Design round: {{ round.title }}"
+  description: "A 45-minute frontend system design mock: {{ round.title }}. Think first, then reveal each step."
+permalink: "/book/rounds/{{ round.slug }}/index.html"
+---
+{% set box = round.sections[0] %}
+<article class="casebook-hub book-chapter book-round" data-round>
+  <header class="casebook-hub__hero">
+    <p class="casebook-hub__breadcrumb"><a href="{{ '/book/' | url }}">The book</a> / <a href="{{ '/book/rounds/' | url }}">Design rounds</a> /</p>
+    <h1 class="casebook-hub__title">{{ round.title }}</h1>
+    <p class="book__version"><span>Chapters
+      {%- for n in round.chapters %}{% set c = n | chapterByNum %}{% if c %} <a href="{{ ('/book/' ~ c.slug ~ '/') | url }}" title="{{ c.title }}">{{ c.num }}</a>{% if not loop.last %},{% endif %}{% endif %}{% endfor %}</span>
+    </p>
+  </header>
+
+  <div class="book-round__clock" data-clock>
+    <button type="button" class="btn btn--ghost btn--sm" data-clock-start>Start the 45-minute clock</button>
+    <p class="book-round__time" data-clock-time aria-live="off" hidden></p>
+  </div>
+
+  <section class="book-prose" aria-labelledby="box-h">
+    <h2 id="box-h">{{ box.heading }}</h2>
+    {{ box.body | fdmMarkdown | safe }}
+  </section>
+
+  {% for s in round.sections %}{% if not loop.first %}
+    <details class="book-reveal">
+      <summary><span class="book-reveal__step">Step {{ loop.index0 }}</span> {{ s.heading }}</summary>
+      <div class="book-prose">{{ s.body | fdmMarkdown | safe }}</div>
+    </details>
+  {% endif %}{% endfor %}
+
+  <p class="book-source"><a href="{{ fdm.meta.repo }}/blob/{{ fdm.meta.tag }}/interviews/{{ round.slug }}.md" rel="noopener">This round on GitHub</a></p>
+</article>
+<script src="{{ '/assets/js/book-round.js' | url }}" defer></script>
