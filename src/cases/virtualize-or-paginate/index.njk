@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Virtualize vs Paginate Dense Tables"
+description: "An orders table rendered all 3,000 rows, about 27,000 elements, and each keystroke in its filter re-rendered them. Virtualizing kept around 30 rows in the DOM; pagination would have worked too. Measure the DOM size and the work per keystroke, then pick."
+slug: virtualize-or-paginate
+track: performance-cwv
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Rendering cost
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/virtualize-or-paginate-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Typing in the filter froze the table</h2>
+  <div class="tone-junior">
+    <p>
+      An admin page showed every order from the last month in one big table, 3,000 rows. Above it was a search box to filter by customer name.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Typing a name felt sticky: letters appeared in bursts. Opening the page on a laptop took a couple of seconds before anything could be clicked.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Each row had eight cells plus the row itself, so the table was about 27,000 elements. Every keystroke rebuilt the visible table from the filtered list, which meant layout and paint for thousands of nodes on each input event.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Render what fits, not what exists</h2>
+  <div class="tone-junior">
+    <p>
+      A screen can only show 15 to 30 rows at once. Virtualization renders just those, plus a few extra, and swaps in different rows as you scroll. Spacer elements keep the scrollbar the right size.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The work per keystroke drops from "every matching row" to "the rows on screen". Lighthouse warns at around 800 elements in the body and flags pages over 1,400; a virtualized table stays well under that no matter how many rows the data has.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Pagination cuts the same cost with no scroll maths: 50 rows per page, real elements, real find-in-page. Virtualization keeps one continuous list but breaks Ctrl+F and needs care for keyboard and screen reader users, because rows outside the window don't exist.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>A window of 30 rows</h2>
+  <div class="tone-junior">
+    <p>
+      The table now renders the rows in view plus five above and below. Scrolling replaces the rows instead of adding more.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Every row has the same height, 36 px, which makes the maths simple: the first visible row is <code>Math.floor(scrollTop / 36)</code>. Rows with variable height need measuring, which is what libraries like TanStack Virtual handle.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They kept pagination for the export view, where people used Ctrl+F to find order numbers, and set <code>aria-rowcount</code> and <code>aria-rowindex</code> on the virtualized table so screen readers announce "row 1,204 of 3,000" instead of "row 12 of 30".
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">3,000 rows and about 27,000 elements rebuilt on every keystroke (broken) vs. a virtualized window of about 30 rows (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Type into the filter</h2>
+  <div class="tone-junior">
+    <p>
+      Type a few letters into the filter, like "an". The readout shows how many elements the table has and how long the last update took on your device.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Press "Render again" to time a full render. The numbers are measured live, so a slower phone shows a bigger gap.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Timings include a forced layout, by reading <code>offsetHeight</code> after the update, so they count style and layout, not just DOM building.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="An orders table rendering all 3,000 rows (broken) versus a virtualized window (fixed), with live timings"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="virtualize-or-paginate">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo renders a 3,000 row table, all at once or virtualized, and times each update.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            All 3,000 rows
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Virtualized
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Virtualized</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:460px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Keep row heights fixed if you can. Variable heights make the scroll position jump unless every row is measured.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Debounce is not the fix for slow filtering: it delays the slow render instead of removing it. Make each render cheap first, then debounce if the filter calls a server.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Test with real data shapes: long customer names that wrap, empty cells, 30,000 rows instead of 3,000. A virtualized list that assumes one-line rows breaks the first time a name wraps.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Don't put thousands of rows in the page. Show the ones that fit.</div>
+        <div class="tone-mid">Work per keystroke should depend on the screen, not the data size.</div>
+        <div class="tone-staff">Virtualize for continuous lists, paginate when people need Ctrl+F, and set aria row counts.</div>
+      </li>
+    </ul>
+  </div>
+</section>
