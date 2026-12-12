@@ -257,6 +257,8 @@
     var frame = img.closest('.casey-avatar-frame');
     img = primaryImgInFrame(frame) || img;
     if (frame && tier) frame.dataset.caseyTier = tier;
+    // Talking Casey owns the coach image until the voice stops; it restores data-casey-state.
+    if (frame && frame.classList.contains('casey-talking')) return;
 
     if (!frame.dataset.caseyFrameId) {
       frame.dataset.caseyFrameId = 'cf-' + String(Math.random()).slice(2, 10);

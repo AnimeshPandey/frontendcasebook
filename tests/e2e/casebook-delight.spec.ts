@@ -30,6 +30,23 @@ test.describe('Casey delight', () => {
     await expect(page.locator('.casey-talking')).toHaveCount(0);
   });
 
+  test('Talking Casey opens its mouth with the voice and gives the chapter pose back on stop', async ({ page }) => {
+    await page.goto(CASE);
+    await waitForCaseyCompanion(page);
+    const head = page.locator('.casey-coach__avatar-frame img.casey-avatar-frame__img').first();
+    const voice = page.locator('.casey-coach__voice').first();
+    await voice.click();
+    const src = () => head.getAttribute('src');
+    await expect.poll(src, { intervals: [40], timeout: 10_000 }).toMatch(/\/talk\.png/);
+    await expect.poll(src, { intervals: [40], timeout: 10_000 }).toMatch(/\/idle\.png/);
+
+    await voice.click();
+    await expect(page.locator('.casey-talking')).toHaveCount(0);
+    const pose = await page.locator('.casey-coach__card').first().getAttribute('data-casey-state');
+    await expect(head).toHaveAttribute('src', new RegExp(`/${pose}\\.png`));
+    expect(pose).not.toBe('talk');
+  });
+
   test('turning sound effects on plays a short chime, turning them off is silent', async ({ page }) => {
     await page.goto('/');
     await waitForCaseyCompanion(page);
