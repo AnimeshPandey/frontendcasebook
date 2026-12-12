@@ -14,6 +14,7 @@ var LibraryFilters = (function () {
   var _allEntries = [];
   var _filteredEntries = [];
   var _currentPage = 1;
+  var _ready = false;
   var _activeFilters = {};
   var _debounceTimer = null;
 
@@ -253,8 +254,8 @@ var LibraryFilters = (function () {
     // Sort items in DOM
     var grid = getEl(_cfg.gridId);
     if (grid) {
-      // Skeleton flash: briefly dim cards while filter is applied
-      grid.classList.add('hub-grid--filtering');
+      // Not on the first apply: with no user input the swap counts as layout shift
+      if (_ready) grid.classList.add('hub-grid--filtering');
 
       var sortedItems = filtered.map(function (e) {
         return idxToItem[String(slugToIdx[e.slug])];
@@ -587,6 +588,7 @@ var LibraryFilters = (function () {
     // Apply initial filters
     applyFilters(_activeFilters);
     syncControlsToFilters(_activeFilters);
+    _ready = true;
 
     // Category chips
     var chipsEl = getEl(_cfg.categoryChipsId);

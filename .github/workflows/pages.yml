@@ -44,6 +44,13 @@ jobs:
       - name: Static checks
         run: npm run test:static
 
+      - name: Minify every CSS and JS file
+        run: |
+          set -euo pipefail
+          cd _site
+          find assets -name '*.css' -o -name '*.js' > /tmp/min.txt
+          npx --yes esbuild@0.24.2 $(cat /tmp/min.txt) --minify --charset=utf8 --outdir=assets --outbase=assets --allow-overwrite --log-level=warning
+
       - name: End-to-end tests
         run: |
           npx playwright install --with-deps chromium webkit
@@ -56,17 +63,6 @@ jobs:
           BUILD_TIME="$(date -u +"%Y-%m-%d %H:%M UTC")"
           find _site -type f \( -name '*.html' -o -name '*.js' \) -print0 \
             | xargs -0 sed -i "s|__AP_BUILD_ID__|${BUILD_ID}|g; s|__AP_BUILD_TIME__|${BUILD_TIME}|g"
-
-      - name: Minify shared CSS and JS
-        run: |
-          set -euo pipefail
-          cd _site
-          for f in assets/theme.css assets/styles/foundation.css assets/platform/chrome.css assets/platform/prefs-chrome.css assets/platform/shell.css assets/styles/components/button.css; do
-            npx --yes clean-css-cli@5 -o "$f" "$f"
-          done
-          for f in assets/nav.js; do
-            npx --yes terser@5 "$f" -o "$f" --compress --mangle
-          done
 
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
