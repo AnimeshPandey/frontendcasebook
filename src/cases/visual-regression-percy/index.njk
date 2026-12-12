@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Visual Regression for Design Systems"
+description: "A design system's visual tests compared screenshots from laptops and CI, so text anti-aliasing and a live timestamp changed every run and the team clicked Accept by habit. Taking every screenshot in one CI image, freezing animations and masking dynamic content left diffs that showed only real changes."
+slug: visual-regression-percy
+track: testing-quality
+readMin: 10
+flagship: false
+demoType: toggle
+principle: VRT
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/visual-regression-percy-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The visual tests everyone accepted</h2>
+  <div class="tone-junior">
+    <p>
+      A design system team added visual regression tests: screenshot each component, compare it with an approved baseline, and flag differences.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Baselines were taken on developers' laptops and new screenshots in CI. Every run reported hundreds of changed pixels from font rendering, plus a "Last saved" timestamp that changed every minute.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Within a month, accepting the diff was a reflex. A token change that shrank button padding from 12 to 10 px went through 40 components, and every diff was accepted with the rest.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A diff is only useful if it's quiet</h2>
+  <div class="tone-junior">
+    <p>
+      Visual tests compare images pixel by pixel. Anything that differs between runs, real or not, shows up as a change someone has to judge.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Rendering varies with the operating system, fonts, GPU and browser version. Playwright's docs warn that screenshots should be taken in the same environment that produced the baselines.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Noise comes from three places: the environment, motion, and dynamic data. Remove all three and a diff means something changed in the code.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>One environment, frozen motion, masked data</h2>
+  <div class="tone-junior">
+    <p>
+      Screenshots are now taken only in CI, inside one pinned Docker image, for both baselines and new runs. Nobody updates baselines from a laptop.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Animations and transitions are disabled before each capture, and the timestamp, avatars and other live content are masked with a solid box.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The next padding change produced a clear diff around every button. The designer reviewed it on purpose, approved it, and the review took two minutes instead of a habit click.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Visual tests with laptop baselines and live timestamps, full of noise (broken) vs. one CI image, frozen motion and masked data, showing only the real change (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Run the visual test</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Run the visual test" to compare a baseline and a new screenshot of two buttons. Red pixels in the diff are differences.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the broken setup, text rendering and the timestamp differ along with the real padding change. In the fixed setup, only the buttons differ.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Both screenshots are drawn on a canvas and compared pixel by pixel in your browser. A sub-pixel text offset stands in for a different machine's font rendering.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A noisy visual diff from mixed environments and live data (broken) versus a quiet diff showing only the real change (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="visual-regression-percy">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo compares two screenshots pixel by pixel with and without noise from environment and live data.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Laptop baselines, no mask
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            One CI image, masked
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: One CI image, masked</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:360px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Capture components from your component library, such as Storybook stories, so each screenshot shows one component in one state.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Playwright's <code>toHaveScreenshot</code> can mask dynamic areas, disable animations, and allow a small <code>maxDiffPixels</code> threshold for unavoidable anti-aliasing.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Hosted services such as Percy and Chromatic run captures in their own consistent browsers and give designers a review screen, which helps when the reviewer isn't a developer.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Visual tests only help if their diffs are worth reading.</div>
+        <div class="tone-mid">Take every screenshot in one environment, freeze motion and mask live data.</div>
+        <div class="tone-staff">Remove noise until a diff always means a real change.</div>
+      </li>
+    </ul>
+  </div>
+</section>

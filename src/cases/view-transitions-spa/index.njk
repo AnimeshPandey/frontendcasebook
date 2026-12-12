@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "View Transitions API on Static Nav"
+description: "A static docs site added a client-side router only to cross-fade between pages, and lost correct titles, focus and the Back button. Cross-document view transitions, one CSS rule on every page, gave the same fade with ordinary page loads and no JavaScript."
+slug: view-transitions-spa
+track: animation-motion
+readMin: 10
+flagship: false
+demoType: toggle
+principle: VT
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/view-transitions-spa-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>A router for a fade</h2>
+  <div class="tone-junior">
+    <p>
+      A documentation site was plain HTML pages, which loaded fast. The team wanted a smooth fade between pages, like an app.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      They added a small client-side router: catch link clicks, fetch the next page, fade out, swap the HTML, fade in. It looked good in the demo.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Then the bug reports came in. The tab title didn't change, screen readers didn't announce the new page, focus stayed on the old link, and Back sometimes left the docs entirely.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>The browser can animate between pages</h2>
+  <div class="tone-junior">
+    <p>
+      The View Transition API animates between two states of a page. The browser takes a snapshot of the old view, renders the new one, and cross-fades between them.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      For multi-page sites, cross-document view transitions run on same-origin navigations. Both pages opt in with one CSS rule, <code>@view-transition { navigation: auto; }</code>, and no script is needed.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Navigation stays a real page load, so the title, focus, history, scroll restoration and announcements all work as the browser intends. Chrome supports it from version 126 and Safari from 18.2; other browsers just navigate normally.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Delete the router, add one rule</h2>
+  <div class="tone-junior">
+    <p>
+      The team removed the router and added <code>@view-transition { navigation: auto; }</code> to the shared stylesheet.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      They gave the header a <code>view-transition-name</code> so it stays in place while the content cross-fades, and wrapped the rule in a reduced motion check.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The site shipped less JavaScript than before, every navigation bug from the router disappeared, and browsers without support load pages exactly as they always did.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A hand-rolled router that fades between pages and breaks title, focus and Back (broken) vs. cross-document view transitions from one CSS rule (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Move between docs pages</h2>
+  <div class="tone-junior">
+    <p>
+      Click between the three pages. The readout reports the URL, the title, where focus went and what Back would do.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The broken version swaps HTML by hand. The fixed version behaves like a real page load, with a browser cross-fade where supported.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Both pages live in one document here, so the fixed version uses <code>document.startViewTransition</code>, the same-document API. On a real static site, the CSS rule shown does the same across page loads. Reduced motion skips the fade.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A hand-rolled router fade that breaks title and focus (broken) versus a view transition that keeps page-load behaviour (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="view-transitions-spa">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo navigates between three docs pages with a hand-rolled router or with view transitions.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            JS router fade
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            @view-transition
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: @view-transition</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:340px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      View transitions are progressive enhancement: if a browser doesn't support them, links still work as plain links.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Give an element the same <code>view-transition-name</code> on both pages to animate it between its old and new positions, such as a thumbnail growing into a hero image.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Keep cross-document transitions short, around 250 ms, because the browser waits for the new page to render before animating. A long fade on a slow page makes navigation feel slower.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">You don't need a router to animate between pages.</div>
+        <div class="tone-mid">Use @view-transition { navigation: auto; } on both pages of a same-origin site.</div>
+        <div class="tone-staff">Keep navigation real and let the browser animate it.</div>
+      </li>
+    </ul>
+  </div>
+</section>

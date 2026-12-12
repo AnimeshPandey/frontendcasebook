@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Parallax Without Vestibular Harm"
+description: "A travel site's three-layer parallax hero moved layers up to hundreds of pixels apart and ignored the reduced motion setting, and visitors with vestibular disorders reported dizziness. Honouring prefers-reduced-motion, shrinking the movement and adding a pause control kept the effect for those who enjoy it."
+slug: parallax-accessibility
+track: animation-motion
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Motion
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/parallax-accessibility-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>A beautiful hero that made people sick</h2>
+  <div class="tone-junior">
+    <p>
+      A travel site's homepage had a parallax hero: sky, hills and trees moving at different speeds as you scroll, which gives a feeling of depth.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Support received emails from visitors who felt dizzy or nauseous after scrolling the homepage, including one who had "Reduce motion" turned on in their phone settings.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The effect moved large areas of the screen at different speeds, which is exactly the kind of motion that triggers symptoms for people with vestibular disorders, and it never checked the setting they had chosen.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Motion people didn't ask for</h2>
+  <div class="tone-junior">
+    <p>
+      Vestibular disorders affect the inner ear and balance. For some people, large on-screen motion that doesn't match their own movement causes dizziness, nausea or headaches.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Operating systems let people ask for less motion, and CSS exposes it as <code>prefers-reduced-motion: reduce</code>. JavaScript can read the same setting with <code>matchMedia</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      WCAG 2.3.3, Animation from Interactions, asks that motion triggered by interaction can be turned off unless it's essential, and it names parallax scrolling as a common example of non-essential motion.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Respect the setting, then shrink the motion</h2>
+  <div class="tone-junior">
+    <p>
+      The hero now checks <code>prefers-reduced-motion</code>. When it's set, the layers stay still and the page scrolls normally.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      For everyone else, the movement is much smaller: the layers drift a few pixels apart instead of a hundred. Most visitors still noticed the depth.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A "Pause motion" switch in the header turns off parallax and autoplaying animation for the whole site, and the choice is remembered. It helps people who don't know the OS setting exists.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A large parallax that ignores the reduced motion setting (broken) vs. a still hero when reduced motion is set, small drift otherwise, and a pause control (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Scroll the hero</h2>
+  <div class="tone-junior">
+    <p>
+      Scroll the travel page and watch the layers. The readout tracks the largest gap between them.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Tick "My OS asks for reduced motion" to simulate the setting. The broken page keeps moving; the fixed page goes still.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The checkbox simulates the media query. If your device really asks for reduced motion, this demo never moves the layers and only reports the numbers it would have used.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A large parallax that ignores reduced motion (broken) versus a parallax that honours it, moves less and can be paused (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="parallax-accessibility">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo scrolls a three-layer parallax hero with and without respect for reduced motion.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Big parallax, no check
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Honours reduced motion
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Honours reduced motion</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:380px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Test with the setting on: on macOS it's under Accessibility, Display, Reduce motion; on iOS, Accessibility, Motion; on Android, Remove animations in the Accessibility settings.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Write motion CSS inside <code>@media (prefers-reduced-motion: no-preference)</code>, so motion is opt-in and a missing check fails safe.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Reduced motion doesn't mean no motion. Fades and colour changes usually stay; what goes is large movement, zooming, spinning and anything tied to scroll.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Large parallax can make some people feel sick.</div>
+        <div class="tone-mid">Check prefers-reduced-motion and keep scroll-linked movement small.</div>
+        <div class="tone-staff">Make motion opt-in in CSS, and give people a site-wide pause.</div>
+      </li>
+    </ul>
+  </div>
+</section>

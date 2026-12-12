@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Scroll-Driven Animations (CSS)"
+description: "A blog's reading progress bar and section fade-ins ran in a scroll listener, and lagged behind the page whenever scripts kept the main thread busy. CSS scroll-driven animations, with scroll() and view() timelines, moved them off the main thread with no JavaScript at all."
+slug: scroll-driven-animation
+track: animation-motion
+readMin: 10
+flagship: false
+demoType: animation
+principle: Scroll
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/scroll-driven-animation-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The progress bar that trailed behind</h2>
+  <div class="tone-junior">
+    <p>
+      A long-read blog showed a reading progress bar at the top and faded each section in as it scrolled into view. Both ran from a <code>scroll</code> event listener.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      On pages with embeds and analytics, the bar jumped instead of gliding, and sections faded in late, after they were already on screen.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Scrolling happens off the main thread, but the listener runs on it. Whenever a script held the main thread, the browser kept scrolling while the bar and fades waited their turn.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Let scroll position drive the animation</h2>
+  <div class="tone-junior">
+    <p>
+      A CSS scroll-driven animation uses scroll position as its clock instead of time. As you scroll, the animation moves forward; scroll back and it reverses.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>animation-timeline: scroll()</code> ties an animation to a container's scroll progress, which suits a progress bar. <code>view()</code> ties it to an element's journey through the visible area, which suits fade-ins.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The browser drives these timelines itself, so a busy main thread doesn't delay them. <code>animation-timeline</code> became Baseline in October 2026, so older browsers still need a fallback.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Two CSS rules and no listener</h2>
+  <div class="tone-junior">
+    <p>
+      The progress bar is now a <code>scaleX</code> animation with <code>animation-timeline: scroll()</code>, and each section fades in with <code>view()</code> and an <code>animation-range</code> covering its entry.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The scroll listener was deleted. Browsers without support get a static page: no bar and no fades, with every section visible, wrapped in <code>@supports</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Under reduced motion, the fades are turned off and the bar stays, since it shows position without moving content around. The page's interaction latency improved because the listener no longer ran on every scroll.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A scroll listener updating a progress bar and fade-ins on the main thread (broken) vs. CSS scroll() and view() timelines driven by the browser (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Scroll while the main thread is busy</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Make the main thread busy", then scroll the article. Watch the green bar at the top and the sections fading in.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the broken version, the bar and fades lag because the scroll handler waits for the main thread. In the fixed version they keep up, and the readout shows no JavaScript updates.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The busy mode runs a 120 ms loop every 150 ms. The fixed version uses the exact CSS from the story, and falls back to the script in browsers without <code>animation-timeline</code>, saying so in the readout.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A scroll listener driving a progress bar and fade-ins (broken) versus CSS scroll-driven animations (fixed)"
+           data-required="true"
+           data-demo-type="animation"
+           data-demo-slug="scroll-driven-animation">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo compares a scroll listener and CSS scroll-driven animations under a busy main thread.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Scroll listener
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            scroll() + view()
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: scroll() + view()</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:360px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      A scroll timeline needs a scroll container. <code>scroll(nearest block)</code> uses the closest scrolling ancestor and its vertical axis.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Use <code>animation-range</code> to pick which part of an element's journey drives the animation, such as <code>entry 0% entry 80%</code> for a fade-in that finishes before the element is fully in view.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Keep scroll-driven effects to transform and opacity, so the browser can keep them on the compositor, and treat them as enhancement: content must read fine without them.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">CSS can tie an animation to scroll position with no JavaScript.</div>
+        <div class="tone-mid">Use scroll() for progress and view() for entrances, with an @supports fallback.</div>
+        <div class="tone-staff">Move scroll effects off the main thread, and keep them optional.</div>
+      </li>
+    </ul>
+  </div>
+</section>
