@@ -226,6 +226,34 @@ function trackLabel(slug) {
     .map((word) => TRACK_LABEL_OVERRIDES[word] || word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
 }
+const glossaryId = (term) => term.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const glossary = (() => {
+  const matter = require('gray-matter');
+  const terms = new Map();
+  manifest.cases.filter((c) => c.status === 'live').forEach((c) => {
+    const { data } = matter(fs.readFileSync(path.join(__dirname, 'src/cases', c.slug, 'index.njk'), 'utf8'));
+    const id = glossaryId(c.principle);
+    if (!terms.has(id)) terms.set(id, { id, name: c.principle, cases: [] });
+    terms.get(id).cases.push({ slug: c.slug, title: c.title, description: data.description || '' });
+  });
+  const sorted = [...terms.values()].sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
+  const groups = [];
+  sorted.forEach((t) => {
+    const letter = /^[a-z]/i.test(t.name) ? t.name[0].toUpperCase() : '#';
+    if (!groups.length || groups[groups.length - 1].letter !== letter) groups.push({ letter, terms: [] });
+    groups[groups.length - 1].terms.push(t);
+  });
+  const url = require('./src/_data/site.json').url + 'glossary/';
+  const ld = {
+    '@context': 'https://schema.org', '@type': 'DefinedTermSet', '@id': url, url,
+    name: 'Frontend Casebook principles glossary',
+    hasDefinedTerm: sorted.map((t) => ({
+      '@type': 'DefinedTerm', '@id': url + '#' + t.id, name: t.name, url: url + '#' + t.id,
+      description: t.cases[0].description, inDefinedTermSet: url,
+    })),
+  };
+  return { count: sorted.length, groups, ld };
+})();
 const tracksProgress = (() => {
   const byTrack = {};
   manifest.cases.forEach((c) => {
@@ -267,6 +295,8 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addGlobalData('caseReadingStats', caseReadingStats);
   eleventyConfig.addGlobalData('libraryEntries', libraryEntries);
   eleventyConfig.addGlobalData('hubFacets', hubFacets);
+  eleventyConfig.addGlobalData('glossary', glossary);
+  eleventyConfig.addFilter('glossaryId', glossaryId);
   eleventyConfig.addGlobalData('hubIndex', hubIndex);
   eleventyConfig.addGlobalData('caseyHub', caseyHub);
   eleventyConfig.addGlobalData('caseyLibrary', caseyLibrary);

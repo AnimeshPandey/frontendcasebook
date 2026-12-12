@@ -1,0 +1,29 @@
+---
+layout: layouts/casebook-layout.njk
+title: Principles glossary
+description: The one principle each Frontend Casebook case teaches, A to Z, with a one-line summary and a link to the case.
+slug: glossary
+permalink: /glossary/index.html
+---
+<div class="casebook-about casebook-glossary">
+  <h1>Principles glossary</h1>
+  <p>Every case teaches one principle. Here are all {{ glossary.count }}, A to Z, each with the case that teaches it.</p>
+  <nav class="glossary-az" aria-label="Jump to a letter">
+    {% for g in glossary.groups %}<a href="#letter-{{ 'other' if g.letter == '#' else g.letter | lower }}">{{ g.letter }}</a>{% endfor %}
+  </nav>
+  {% for g in glossary.groups %}
+  {% set lid = 'letter-' ~ ('other' if g.letter == '#' else g.letter | lower) %}
+  <section aria-labelledby="{{ lid }}">
+    <h2 id="{{ lid }}" class="glossary-letter">{{ g.letter }}</h2>
+    <dl class="glossary-list">
+      {% for t in g.terms %}
+      <div class="glossary-term" id="{{ t.id }}">
+        <dt>{{ t.name }}</dt>
+        {% for c in t.cases %}<dd><a href="{{ ('/' ~ c.slug ~ '/') | url }}">{{ c.title }}</a>. {{ c.description }}</dd>{% endfor %}
+      </div>
+      {% endfor %}
+    </dl>
+  </section>
+  {% endfor %}
+</div>
+<script type="application/ld+json">{{ glossary.ld | jsonLd | safe }}</script>

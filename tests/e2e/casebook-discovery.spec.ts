@@ -49,6 +49,26 @@ test.describe('Casebook agent and search discovery', () => {
     expect(md).toContain('## For AI assistants');
   });
 
+  test('the glossary links every live case once and is in the sitemap and llms.txt', async ({ page, request }) => {
+    await page.goto('/glossary/');
+    const links = await page.locator('.glossary-term dd a').evaluateAll((as) => as.map((a) => new URL((a as HTMLAnchorElement).href).pathname));
+    expect(links.sort()).toEqual(liveSlugs.map((s) => `/${s}/`).sort());
+    const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').last().textContent() as string);
+    expect(ld['@type']).toBe('DefinedTermSet');
+    const ids = await page.locator('[id]').evaluateAll((els) => els.map((e) => e.id));
+    expect(ids.length).toBe(new Set(ids).size);
+    expect(await (await request.get('/sitemap.xml')).text()).toContain('<loc>https://frontendcasebook.com/glossary/</loc>');
+    expect(await (await request.get('/llms.txt')).text()).toContain('https://frontendcasebook.com/glossary/');
+  });
+
+  test('deep links land below the header after fonts swap, including case chapters', async ({ page }) => {
+    for (const [url, sel] of [['/glossary/#images', '#images'], [`/${liveSlugs[0]}/#takeaway`, '[data-chapter="takeaway"]']]) {
+      await page.goto(url, { waitUntil: 'load' });
+      await page.evaluate(() => document.fonts.ready);
+      await expect.poll(() => page.locator(sel).evaluate((e) => { const t = e.getBoundingClientRect().top; return t >= 56 && t < 120; }), { message: url }).toBe(true);
+    }
+  });
+
   test('the library index is indexable and in the sitemap; company pages stay out', async ({ page, request }) => {
     await page.goto('/library/');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /^index/);
