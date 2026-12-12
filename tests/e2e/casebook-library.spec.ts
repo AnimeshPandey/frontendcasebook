@@ -37,3 +37,18 @@ test.describe('Casebook library', () => {
     expect(body).toContain('focus-visible-not-outline-none');
   });
 });
+
+test('first load does not swap cards for skeletons (layout shift with no input)', async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as any).__skel = 0;
+    new MutationObserver(() => {
+      const g = document.getElementById('library-grid');
+      if (g && g.classList.contains('hub-grid--filtering')) (window as any).__skel++;
+    }).observe(document, { subtree: true, attributes: true, attributeFilter: ['class'] });
+  });
+  await page.goto('/library/');
+  await expect(page.locator('#lib-pagination')).toBeVisible();
+  expect(await page.evaluate(() => (window as any).__skel)).toBe(0);
+  await page.locator('#lib-category-chips .chip[data-filter="category"]').nth(1).click();
+  await expect.poll(() => page.evaluate(() => (window as any).__skel)).toBeGreaterThan(0);
+});
