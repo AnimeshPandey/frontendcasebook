@@ -18,6 +18,8 @@ test.describe('Casey preferences', () => {
     await voice.click();
     await expect(voice).toHaveAttribute('aria-checked', 'false');
     await expect(listen).toBeHidden();
+    await expect(page.locator('#casebook-prefs-menu [data-casebook-pref="speed"]').first()).toBeDisabled();
+    await expect(page.locator('#casebook-prefs-menu [data-casebook-pref="autoNext"]')).toBeDisabled();
 
     await voice.click();
     await expect(listen).toBeVisible();
@@ -49,7 +51,9 @@ test.describe('Casey preferences', () => {
     const html = page.locator('html');
     await expect(html).not.toHaveClass(/casebook--reduce-motion/);
     await page.locator('#casebook-prefs-btn').click();
-    await page.locator('#casebook-prefs-menu [data-casebook-pref="motion"][data-value="reduce"]').click();
+    const motion = page.locator('#casebook-prefs-menu [data-casebook-pref="motion"]');
+    await motion.click();
+    await expect(motion).toHaveAttribute('aria-checked', 'true');
     await expect(html).toHaveClass(/casebook--reduce-motion/);
     await page.reload();
     await expect(html).toHaveClass(/casebook--reduce-motion/);
@@ -64,6 +68,7 @@ test.describe('Casey preferences', () => {
     await page.goto('/');
     await waitForCaseyCompanion(page);
     await page.locator('#casebook-prefs-btn').click();
+    await page.locator('#casebook-prefs-menu .casey-panel__more summary').click();
     const [download] = await Promise.all([
       page.waitForEvent('download'),
       page.locator('#casebook-prefs-menu [data-casebook-export]').click(),

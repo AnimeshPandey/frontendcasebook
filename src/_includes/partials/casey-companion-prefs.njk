@@ -1,78 +1,77 @@
-{# Casey settings panel — tier, intensity, progress, voice, motion, file export (Casebook header + mobile nav).
-   Included twice per page (desktop header dropdown + mobile nav sheet), so every
-   id/aria-labelledby pair is namespaced with panelIdPrefix to avoid duplicate IDs. #}
+{# Casey settings: header dropdown on wide screens, bottom sheet on phones. #}
 {% set idp = panelIdPrefix | default('') %}
 <div class="casey-panel" data-casey-prefs-root data-casey-panel>
-  <div class="casey-panel__header">
+  <div class="casey-panel__header" data-casey-panel-grab>
     <div class="casey-avatar-frame casey-panel__avatar-frame" data-casey-panel-avatar-wrap>
       <img class="casey-avatar-frame__img casey-panel__avatar"
            src="{{ '/assets/casey/junior/idle.png' | url }}?v=__AP_BUILD_ID__"
-           width="48" height="48"
+           width="56" height="56"
            alt=""
            data-casey-panel-avatar
            data-casey-frame-ready="1" />
     </div>
-    <p class="casey-panel__title" data-casey-panel-tier-label>Casey · Junior dev</p>
+    <div class="casey-panel__intro">
+      <p class="casey-panel__title" data-casey-panel-tier-label>Casey · Junior dev</p>
+      <p class="casey-panel__progress" data-casey-panel-progress>0 of 31 live cases completed</p>
+    </div>
+    <button type="button" class="casey-panel__close" data-casey-panel-close aria-label="Close Casey settings">
+      <svg class="icon-sm" aria-hidden="true"><use href="#i-close"/></svg>
+    </button>
   </div>
+  <ul class="casey-panel__milestones" data-casey-milestones aria-label="Milestones"></ul>
 
   <section class="casey-panel__section" aria-labelledby="{{ idp }}casey-panel-tier-heading">
-    <h3 class="casebook-prefs__label" id="{{ idp }}casey-panel-tier-heading">Reading level</h3>
-    <div class="casey-panel__tier case-tone" role="radiogroup" aria-label="Reading level">
-      <button type="button" class="case-tone__btn casey-panel__tier-btn" role="radio" data-casey-panel-tier="junior" aria-checked="true">Junior</button>
-      <button type="button" class="case-tone__btn casey-panel__tier-btn" role="radio" data-casey-panel-tier="mid" aria-checked="false">Mid</button>
-      <button type="button" class="case-tone__btn casey-panel__tier-btn" role="radio" data-casey-panel-tier="staff" aria-checked="false">Staff</button>
+    <h3 class="casey-panel__label" id="{{ idp }}casey-panel-tier-heading">Reading level</h3>
+    <div class="casey-seg casey-seg--tiers" role="radiogroup" aria-labelledby="{{ idp }}casey-panel-tier-heading">
+      {%- for t in [['junior', 'Junior'], ['mid', 'Mid'], ['staff', 'Staff']] %}
+      <button type="button" class="casey-seg__btn" role="radio" data-casey-panel-tier="{{ t[0] }}" aria-checked="{{ 'true' if t[0] == 'junior' else 'false' }}">
+        <img class="casey-seg__img" src="{{ ('/assets/casey/thumbs/' ~ t[0] ~ '.webp') | url }}?v=__AP_BUILD_ID__" width="40" height="40" alt="" loading="lazy" decoding="async" />
+        <span>{{ t[1] }}</span>
+      </button>
+      {%- endfor %}
     </div>
+    <p class="casey-panel__hint" data-casey-panel-tier-hint>Explains concepts from scratch.</p>
   </section>
 
   <section class="casey-panel__section" aria-labelledby="{{ idp }}casey-panel-intensity-heading">
-    <h3 class="casebook-prefs__label" id="{{ idp }}casey-panel-intensity-heading">Guide intensity</h3>
-    <div class="casebook-prefs__group" role="radiogroup" aria-label="Casey intensity">
-      <button type="button" class="casey-panel__intensity" role="radio" data-casey-intensity="full" aria-checked="true">Full: hints, motion, optional voice</button>
-      <button type="button" class="casey-panel__intensity" role="radio" data-casey-intensity="quiet" aria-checked="false">Quiet: no rotation or confetti</button>
-      <button type="button" class="casey-panel__intensity" role="radio" data-casey-intensity="off" aria-checked="false">Off: avatar only</button>
+    <h3 class="casey-panel__label" id="{{ idp }}casey-panel-intensity-heading">How much Casey</h3>
+    <div class="casey-seg" role="radiogroup" aria-labelledby="{{ idp }}casey-panel-intensity-heading">
+      <button type="button" class="casey-seg__btn" role="radio" data-casey-intensity="full" aria-checked="true">Full</button>
+      <button type="button" class="casey-seg__btn" role="radio" data-casey-intensity="quiet" aria-checked="false">Quiet</button>
+      <button type="button" class="casey-seg__btn" role="radio" data-casey-intensity="off" aria-checked="false">Off</button>
     </div>
-  </section>
-
-  <section class="casey-panel__section" aria-labelledby="{{ idp }}casey-panel-progress-heading">
-    <h3 class="casebook-prefs__label" id="{{ idp }}casey-panel-progress-heading">Your path</h3>
-    <p class="casey-panel__progress" data-casey-panel-progress>0 of 31 live cases completed</p>
-    <ul class="casey-prefs-milestones" data-casey-milestones aria-label="Your Casey milestones"></ul>
+    <p class="casey-panel__hint" data-casey-panel-intensity-hint>Hints, motion and optional voice.</p>
   </section>
 
   <section class="casey-panel__section" aria-labelledby="{{ idp }}casey-panel-voice-heading">
-    <h3 class="casebook-prefs__label" id="{{ idp }}casey-panel-voice-heading">Voice</h3>
-    <button type="button" class="casey-panel__switch" role="switch" aria-checked="true" data-casebook-pref="voice">Casey reads chapters aloud</button>
+    <h3 class="casey-panel__label" id="{{ idp }}casey-panel-voice-heading">Voice and motion</h3>
+    <button type="button" class="casey-panel__switch" role="switch" aria-checked="true" data-casebook-pref="voice">Read chapters aloud</button>
     <button type="button" class="casey-panel__switch" role="switch" aria-checked="false" data-casebook-pref="autoNext">Keep playing the next chapter</button>
-    <div class="casey-panel__tier case-tone casey-panel__speed" role="radiogroup" aria-label="Voice speed">
-      <button type="button" class="case-tone__btn casey-panel__tier-btn" role="radio" aria-checked="false" data-casebook-pref="speed" data-value="0.85">0.85×</button>
-      <button type="button" class="case-tone__btn casey-panel__tier-btn" role="radio" aria-checked="true" data-casebook-pref="speed" data-value="1">1×</button>
-      <button type="button" class="case-tone__btn casey-panel__tier-btn" role="radio" aria-checked="false" data-casebook-pref="speed" data-value="1.15">1.15×</button>
-      <button type="button" class="case-tone__btn casey-panel__tier-btn" role="radio" aria-checked="false" data-casebook-pref="speed" data-value="1.3">1.3×</button>
+    <div class="casey-panel__row">
+      <span class="casey-panel__row-label" id="{{ idp }}casey-panel-speed-label">Speed</span>
+      <div class="casey-seg casey-seg--compact" role="radiogroup" aria-labelledby="{{ idp }}casey-panel-speed-label">
+        {%- for s in ['0.85', '1', '1.15', '1.3'] %}
+        <button type="button" class="casey-seg__btn" role="radio" aria-checked="{{ 'true' if s == '1' else 'false' }}" data-casebook-pref="speed" data-value="{{ s }}">{{ s }}×</button>
+        {%- endfor %}
+      </div>
     </div>
+    <button type="button" class="casey-panel__switch" role="switch" aria-checked="false" data-casebook-pref="motion" data-on="reduce" data-off="system">Reduce motion</button>
+    <p class="casey-panel__hint" data-casey-panel-motion-status></p>
   </section>
 
-  <section class="casey-panel__section" aria-labelledby="{{ idp }}casey-panel-motion-heading">
-    <h3 class="casebook-prefs__label" id="{{ idp }}casey-panel-motion-heading">Motion</h3>
-    <div class="casey-panel__tier case-tone" role="radiogroup" aria-label="Motion">
-      <button type="button" class="case-tone__btn casey-panel__tier-btn" role="radio" aria-checked="true" data-casebook-pref="motion" data-value="system">System</button>
-      <button type="button" class="case-tone__btn casey-panel__tier-btn" role="radio" aria-checked="false" data-casebook-pref="motion" data-value="reduce">Reduce</button>
-    </div>
-    <p class="casey-panel__motion-status" data-casey-panel-motion-status>Checking your system setting…</p>
-  </section>
-
-  <section class="casey-panel__section" aria-labelledby="{{ idp }}casey-panel-file-heading">
-    <h3 class="casebook-prefs__label" id="{{ idp }}casey-panel-file-heading">Move to another device</h3>
-    <p class="casey-panel__motion-status">Progress lives in this browser. Save it to a file, then load the file on your other device.</p>
+  <details class="casey-panel__more">
+    <summary>Save, load or reset progress</summary>
+    <p class="casey-panel__hint">Progress lives in this browser. Save it to a file, then load the file on your other device.</p>
     <div class="casey-panel__file">
       <button type="button" class="casey-panel__file-btn" data-casebook-export>Save to file</button>
       <button type="button" class="casey-panel__file-btn" data-casebook-import>Load from file</button>
       <input type="file" accept="application/json,.json" data-casebook-import-input hidden />
     </div>
-    <p class="casey-panel__motion-status" data-casebook-file-status role="status"></p>
-  </section>
+    <p class="casey-panel__hint" data-casebook-file-status role="status"></p>
+    <button type="button" class="casey-panel__reset" data-casey-reset>Reset Casey memory</button>
+  </details>
 
   <div class="casey-panel__footer">
-    <a class="casebook-prefs__link" href="{{ '/about/' | url }}#casey">About Casey</a>
-    <button type="button" class="casebook-prefs__link casey-panel__reset" data-casey-reset>Reset Casey memory</button>
+    <a class="casey-panel__about" href="{{ '/about/' | url }}#casey">About Casey</a>
   </div>
 </div>

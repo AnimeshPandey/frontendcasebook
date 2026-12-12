@@ -79,6 +79,18 @@ def write_webp_hero() -> None:
         print(f"  {out.relative_to(ROOT)}")
 
 
+def write_tier_thumbs() -> None:
+    """96 px idle heads for the reading-level picker in the Casey menu."""
+    out_dir = CASEY / "thumbs"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for tier in TIERS:
+        img = Image.open(CASEY / tier / "idle.png").convert("RGBA")
+        img.thumbnail((96, 96), Image.Resampling.LANCZOS)
+        out = out_dir / f"{tier}.webp"
+        img.save(out, "WEBP", quality=88, method=6)
+        print(f"  {out.relative_to(ROOT)}")
+
+
 def write_og_share() -> None:
     BRAND.mkdir(parents=True, exist_ok=True)
     w, h = 1200, 630
@@ -321,6 +333,9 @@ def main() -> None:
     if cmd in ("all", "webp"):
         print("Hub WebP hero…")
         write_webp_hero()
+    if cmd in ("all", "thumbs"):
+        print("Tier thumbs…")
+        write_tier_thumbs()
     if cmd in ("all", "og"):
         print("OG share image…")
         write_og_share()

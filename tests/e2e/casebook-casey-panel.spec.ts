@@ -77,3 +77,63 @@ test.describe('Casey settings panel', () => {
     expect(frameBox.y + frameBox.height).toBeLessThanOrEqual(triggerBox.y + triggerBox.height);
   });
 });
+
+test.describe('Casey settings on a phone', () => {
+  test.use({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
+
+  test.beforeEach(async ({ page }) => {
+    await resetCasebookStorage(page);
+  });
+
+  test('opens as a bottom sheet that the scrim, the close button and Escape close', async ({ page }) => {
+    await page.goto('/');
+    await waitForCaseyCompanion(page);
+    const trigger = page.locator('#casebook-prefs-btn');
+    const panel = caseyPanel(page);
+    const settled = () => panel.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+
+    await trigger.click();
+    await expect(panel).toBeVisible();
+    await settled();
+    const box = await panel.boundingBox();
+    if (!box) throw new Error('bounding box unavailable');
+    expect(box.x).toBe(0);
+    expect(box.width).toBe(375);
+    expect(Math.round(box.y + box.height)).toBe(812);
+
+    await page.mouse.click(187, 20);
+    await expect(panel).toBeHidden();
+
+    await trigger.click();
+    await panel.locator('[data-casey-panel-close]').click();
+    await expect(panel).toBeHidden();
+    await expect(trigger).toBeFocused();
+
+    await trigger.click();
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+  });
+
+  test('Casey settings in the phone menu opens the same sheet', async ({ page }) => {
+    await page.goto('/');
+    await waitForCaseyCompanion(page);
+    await page.locator('#hamburger').click();
+    await page.locator('[data-casey-open-settings]').click();
+    await expect(caseyPanel(page)).toBeVisible();
+    await expect(page.locator('#mobile-nav')).not.toHaveClass(/open/);
+  });
+
+  test('milestones show which are earned', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('casebook-companion-v1', JSON.stringify({ milestones: ['first-case-completed'] }));
+    });
+    await page.goto('/');
+    await waitForCaseyCompanion(page);
+    await page.locator('#casebook-prefs-btn').click();
+    const items = caseyPanel(page).locator('[data-casey-milestones] li');
+    await expect(items).toHaveCount(5);
+    await expect(items.first()).toHaveClass(/casey-milestone--done/);
+    await expect(items.first()).toContainText('First case completed, earned');
+    await expect(items.nth(1)).toContainText('not yet earned');
+  });
+});
