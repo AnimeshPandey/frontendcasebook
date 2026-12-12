@@ -5,6 +5,7 @@ title: "Keys Are Identity, Not Index"
 description: Why using array index as React key causes subtle input and animation bugs, and what to use instead.
 publishedAt: "2026-05-31T00:00:00Z"
 slug: key-prop-identity
+story: true
 track: react
 readMin: 9
 flagship: false
@@ -53,6 +54,16 @@ ogImage: https://frontendcasebook.com/brand/cases/key-prop-identity-og.png
       and discarding existing DOM state (input values, focus, scroll position).
     </p>
   </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">The list uses <code>key={index}</code>. You type "milk" into the first item's input, then sort the list. Where does "milk" end up?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It moves with its item to the new position</button>
+    <button class="case-check__opt" data-correct>It stays in the first input, now under a different item</button>
+    <button class="case-check__opt">It disappears when the list re-renders</button>
+  </div>
+  <p class="case-check__why">With index keys an item's identity is its position. React reuses the first row's DOM node for whatever item is first now, and an uncontrolled input keeps its value in the DOM.</p>
+</div>
 </section>
 
 {# ── Chapter: Concept ── #}
@@ -98,6 +109,11 @@ ogImage: https://frontendcasebook.com/brand/cases/key-prop-identity-og.png
       worst case with index keys degrades to O(n²) effective DOM operations on list mutations.
     </p>
   </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Same key: React updates that element in place. New key: it mounts a fresh one. Removed key: it unmounts the old one.</p>
+  <p class="case-pin__src">Source: <a href="https://react.dev/learn/rendering-lists#keeping-list-items-in-order-with-key" rel="noopener noreferrer">React: Keys in lists</a></p>
+</aside>
 </section>
 
 {# ── Chapter: Story - bad pattern ── #}
@@ -138,6 +154,17 @@ ogImage: https://frontendcasebook.com/brand/cases/key-prop-identity-og.png
       most data didn't change. Stable keys allow React to skip unchanged elements entirely.
     </p>
   </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Checked boxes shift down one row whenever a to-do is added to the top. Which line causes it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>setTodos([newTodo, ...todos]);</code></button>
+    <button class="case-check__opt" data-correct><code>todos.map((todo, index) =&gt; &lt;TodoItem key={index} todo={todo} /&gt;)</code></button>
+    <button class="case-check__opt"><code>const [todos, setTodos] = useState(initial);</code></button>
+  </div>
+  <p class="case-check__hint">Adding to the top is correct. Look at what tells React which row is which.</p>
+  <p class="case-check__why">Adding to the top is fine. <code>key={index}</code> gives the new to-do key 0, so React hands it the old first row and its checkbox. Use <code>key={todo.id}</code>.</p>
+</div>
 </section>
 
 {# ── Chapter: Story - good pattern ── #}
@@ -298,6 +325,41 @@ function Wizard({ steps, currentStep }) {
       inline comment documenting why.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What does React use a <code>key</code> for?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>To tell which item is which between renders</button>
+    <button class="case-check__opt">To decide the order the list is drawn in</button>
+    <button class="case-check__opt">To make the first render faster</button>
+  </div>
+  <p class="case-check__why">A key is the item's name tag: same key, same item, so React keeps its DOM and state.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Your to-dos have no id. What should the key be?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The array index</button>
+    <button class="case-check__opt"><code>Math.random()</code>, called while rendering</button>
+    <button class="case-check__opt" data-correct>An id made once with <code>crypto.randomUUID()</code> when the to-do is created</button>
+  </div>
+  <p class="case-check__why">Made once at creation, the id stays stable. A random value made during render changes every time, so every row remounts.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A profile form keeps the old user's input after <code>userId</code> changes. What is the smallest fix?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Clear every field in a <code>useEffect</code></button>
+    <button class="case-check__opt" data-correct>Render <code>&lt;UserProfile key={userId} /&gt;</code></button>
+    <button class="case-check__opt">Use the index as the key</button>
+  </div>
+  <p class="case-check__why">A new key mounts a fresh instance, so all of its state resets with no effect to maintain.</p>
+</div>
 </section>
 
 {# ── Chapter: References ── #}

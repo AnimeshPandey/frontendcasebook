@@ -314,6 +314,11 @@ hook → concept → story → ui-strip → demo → fe-depth → references →
   cases removed manually-added "next case" TODO actions for exactly this reason
   — don't reintroduce them.
 
+Story-mode cases (`story: true`) add a `your-turn` chapter between fe-depth and
+references, plus predict, spot-it and pin beats; the
+[`casebook-story-case`](.claude/skills/casebook-story-case/SKILL.md) skill has
+the templates and placement.
+
 This order is the pedagogical shape: surprise → mechanism → grounding → summary
 → hands-on → depth → sources → takeaway. Don't reorder chapters per-case; the
 hub/progress UI and reading-time computation assume this sequence.

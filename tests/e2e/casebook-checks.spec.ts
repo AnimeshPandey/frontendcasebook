@@ -71,7 +71,8 @@ test('story mode: a check is its own beat, Casey asks, answering does not move t
 
 test('story mode fits 320 px with the extra chapter', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  await page.locator('#case-story-btn').click();
+  await page.goto(`${CASE}?story=1`, { waitUntil: 'networkidle' });
+  await expect(page.locator('dialog.story')).toHaveJSProperty('open', true);
   const wide = await page.evaluate(() => [...document.querySelectorAll('dialog.story *')].filter((e) => e.getBoundingClientRect().right > innerWidth + 0.5).map((e) => e.className));
   expect(wide).toEqual([]);
 });

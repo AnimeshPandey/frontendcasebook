@@ -5,6 +5,7 @@ title: "Why microtasks run before paint"
 description: "Setting a \"Preparing…\" label and then awaiting a resolved promise doesn't let the browser paint it, because promise callbacks run before rendering. To show a change before heavy work, wait for the next frame, or move the work off the main thread."
 publishedAt: "2026-12-12T12:10:59Z"
 slug: microtasks-before-render
+story: true
 track: javascript
 readMin: 10
 flagship: false
@@ -33,6 +34,16 @@ ogImage: https://frontendcasebook.com/brand/cases/microtasks-before-render-og.pn
       "Async" and "lets the browser breathe" are different properties. A promise continuation is asynchronous to your code but synchronous to the event loop: it runs in the same turn, before rendering, input handling or any other task. Only ending the current task gives the browser a turn.
     </p>
   </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">The handler sets the label to "Preparing…", runs <code>await Promise.resolve()</code>, then starts a two-second job. Is "Preparing…" painted before the job starts?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Yes: <code>await</code> hands control to the browser</button>
+    <button class="case-check__opt" data-correct>No: the code after <code>await</code> runs as a microtask, before any paint</button>
+    <button class="case-check__opt">Only on a fast machine</button>
+  </div>
+  <p class="case-check__why">A resolved promise resumes your function in the same turn of the event loop. The browser paints only after the whole task and every microtask have finished.</p>
+</div>
 </section>
 
 {# ── Chapter: Concept ── #}
@@ -56,6 +67,11 @@ ogImage: https://frontendcasebook.com/brand/cases/microtasks-before-render-og.pn
       <code>setTimeout(r, 0)</code> on its own ends the task, but the browser renders only when a frame is due, so the label may or may not be painted first. <code>scheduler.yield()</code> is better for breaking up long work, since it lets input in and keeps your place in line, but it isn't in every major browser yet, and it doesn't promise a paint either. The real fix for a two-second job is to not run it on the main thread: a Web Worker leaves the page free to paint and respond the whole time.
     </p>
   </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">After each task the browser runs every queued microtask, including code after <code>await</code>, before it can paint.</p>
+  <p class="case-pin__src">Source: <a href="https://jakearchibald.com/2015/tasks-microtasks-queues-and-schedules/" rel="noopener noreferrer">Jake Archibald: Tasks, microtasks, queues and schedules</a></p>
+</aside>
 </section>
 
 {# ── Chapter: Story ── #}
@@ -76,6 +92,17 @@ ogImage: https://frontendcasebook.com/brand/cases/microtasks-before-render-og.pn
       The first fix was a small <code>afterNextPaint()</code> helper between the label change and the work, so the disabled "Preparing…" button was painted immediately. The proper fix moved CSV building into a Web Worker, sending the rows in with <code>postMessage</code> and getting a <code>Blob</code> back. The page stayed responsive, and a progress count could update while the file was built.
     </p>
   </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which line was meant to let "Preparing…" paint, and doesn't?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>button.textContent = 'Preparing…';</code></button>
+    <button class="case-check__opt" data-correct><code>await Promise.resolve();</code></button>
+    <button class="case-check__opt"><code>const csv = buildCsv(rows);  // 1.8 s</code></button>
+  </div>
+  <p class="case-check__hint">The 1.8 s line is slow on purpose. Which line was supposed to make room for a paint?</p>
+  <p class="case-check__why">Awaiting a resolved promise only queues a microtask, which runs before rendering. Wait for a frame and then a task: <code>await new Promise(r =&gt; requestAnimationFrame(() =&gt; setTimeout(r, 0)))</code>.</p>
+</div>
 </section>
 
 {# ── Chapter: UI strip ── #}
@@ -154,6 +181,41 @@ buildCsv(rows); // better still: build it in a Web Worker</code></pre>
       In a trace, this looks like one long task with promise callbacks inside it and no frame until it ends. The Long Animation Frames API attributes slow frames to the scripts that caused them, which helps find these in the field. For work you can't move to a worker, break it into chunks and yield between them, and check that the result still responds to input.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Which of these runs as a microtask?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A <code>setTimeout(fn, 0)</code> callback</button>
+    <button class="case-check__opt" data-correct>The code after an <code>await</code></button>
+    <button class="case-check__opt">A <code>requestAnimationFrame</code> callback</button>
+  </div>
+  <p class="case-check__why">Promise callbacks, code after <code>await</code>, <code>queueMicrotask()</code> and <code>MutationObserver</code> callbacks are microtasks.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">How do you make sure a change is painted before heavy work starts?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Wait for <code>requestAnimationFrame</code>, then a <code>setTimeout</code></button>
+    <button class="case-check__opt"><code>await Promise.resolve()</code> first</button>
+    <button class="case-check__opt">Start the work with <code>queueMicrotask()</code></button>
+  </div>
+  <p class="case-check__why">The frame callback runs just before the next paint, and the timeout resumes you after it.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">The job takes two seconds and must not freeze the page. What is the real fix?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Await cached values in a loop between steps</button>
+    <button class="case-check__opt">Wrap the job in a promise</button>
+    <button class="case-check__opt" data-correct>Move it to a Web Worker</button>
+  </div>
+  <p class="case-check__why">A worker runs off the main thread, so the page can paint and respond the whole time. Awaiting values that are already cached never yields.</p>
+</div>
 </section>
 
 {# ── Chapter: References ── #}

@@ -5,6 +5,7 @@ title: "fetch + AbortController: Cancel Ghost Requests"
 description: The exact pattern to cancel in-flight fetch requests and prevent stale-data updates in any async fetch context.
 publishedAt: "2026-05-31T00:00:00Z"
 slug: fetch-race-abort
+story: true
 track: networking
 readMin: 8
 flagship: false
@@ -31,6 +32,16 @@ ogImage: https://frontendcasebook.com/brand/cases/fetch-race-abort-og.png
   <div class="tone-staff">
     <p>This case is the networking companion to the abort-controller-ghost-updates case, focused on the raw fetch pattern without React context. The same AbortController API, applied in vanilla JS, custom hooks, and service layers.</p>
   </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">Every keystroke fires a search fetch and nothing is cancelled. The "react" response lands 200 ms after the "react hooks" one. What does the box show?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Results for "react hooks"</button>
+    <button class="case-check__opt" data-correct>Results for "react"</button>
+    <button class="case-check__opt">An error</button>
+  </div>
+  <p class="case-check__why">Responses come back in any order. Whichever resolves last writes state last, so the stale "react" results win.</p>
+</div>
 </section>
 
 {# ── Chapter: Concept ── #}
@@ -81,6 +92,11 @@ const [user, posts, comments] = await Promise.all([
   fetch('/api/comments', { signal }).then(r => r.json()),
 ]);</code></pre>
   </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Calling <code>abort()</code> makes the fetch reject with a <code>DOMException</code> named <code>AbortError</code>. Catch it and return: it is not a real error.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/API/AbortController" rel="noopener noreferrer">MDN: AbortController</a></p>
+</aside>
 </section>
 
 {# ── Chapter: Story 1 ── #}
@@ -95,6 +111,17 @@ const [user, posts, comments] = await Promise.all([
   <div class="tone-staff">
     <p>This pattern causes invisible data corruption in production. Users rarely report "stale results" explicitly; they just think search is unreliable. It's especially common on: typeahead search, paginated tables with rapid sort/filter changes, and tab-switching that triggers data loads. On slower connections or high-latency APIs, the race window is longer and the bug manifests more frequently. Monitoring won't catch it: the state update succeeds, just with wrong data.</p>
   </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">The search shows stale results. Which line could have prevented it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct><code>const res = await fetch(`/api/search?q=${query}`);</code></button>
+    <button class="case-check__opt"><code>const data = await res.json();</code></button>
+    <button class="case-check__opt"><code>renderResults(data);</code></button>
+  </div>
+  <p class="case-check__hint">renderResults is where it shows. Which line could have been cancelled and wasn't?</p>
+  <p class="case-check__why">The fetch has no signal, so the previous request can never be cancelled. Abort the old controller and pass a new <code>signal</code>: only the latest request can render.</p>
+</div>
 </section>
 
 {# ── Chapter: Story 2 ── #}
@@ -293,6 +320,41 @@ class ApiService {
 </section>
 
 {# ── Chapter: Takeaway ── #}
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What does <code>fetch</code> do when its signal is aborted?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Resolves with an empty response</button>
+    <button class="case-check__opt" data-correct>Rejects with an <code>AbortError</code></button>
+    <button class="case-check__opt">Keeps running and ignores the signal</button>
+  </div>
+  <p class="case-check__why">The request is dropped and the promise rejects. Check <code>err.name === 'AbortError'</code> and return early.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Where does <code>abort()</code> belong in a React effect that fetches?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>In the effect's cleanup function</button>
+    <button class="case-check__opt">In the component body, on every render</button>
+    <button class="case-check__opt">In a click handler, nowhere else</button>
+  </div>
+  <p class="case-check__why">Cleanup runs before the next effect and on unmount, which are exactly the moments a request goes stale.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">The team also added a 300 ms debounce. Why keep the abort?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Debounce already prevents every race</button>
+    <button class="case-check__opt">Abort makes each request faster</button>
+    <button class="case-check__opt" data-correct>Debounce cuts how many requests fire; abort makes sure only the latest one writes</button>
+  </div>
+  <p class="case-check__why">They do different jobs: debounce saves API calls, abort protects the data on screen.</p>
+</div>
+</section>
 
 {# ── Chapter: References ── #}
 {% include 'partials/case-references.njk' %}
