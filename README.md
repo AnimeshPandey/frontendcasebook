@@ -84,8 +84,9 @@ command sequence.
 4. Validate: `node scripts/scaffold-case.mjs check <slug>`
 5. Build and actually look at the rendered page before considering it done —
    content/visual correctness isn't caught by tests
-6. Going live is a separate, human-gated step (`status`/`permalink` flip via
-   `confirm-publish.py` in the `ideas` repo) — do not do this as part of authoring
+6. Going live is a separate, human-gated step: `confirm-publish.py` in the `ideas`
+   repo schedules the case, then `.github/workflows/casebook-publish-scheduled.yml`
+   flips `status`, `permalink` and `publishedAt` hourly once it is due. Never do this as part of authoring
 
 ## Refreshing the manifest
 
@@ -111,7 +112,7 @@ Key contracts:
 ## Current status (2026-07-25)
 
 **Shipped:**
-- 31 live interactive cases with working demos (22 demo modules + `_demo-utils.js`); 8 more idea-status cases fully authored (content + demo, not yet publish-gated) out of 229 total planned — see `src/_data/manifest.json`'s `stats`, don't trust a case count from prose
+- 233 live interactive cases with working demos; 27 more book-derived ideas planned (`status: idea`). The manifest is the source of truth for counts
 - Reading library — 779 English articles, faceted filters (category, company, year, sort)
 - Company pages — 167 company index pages (`/cases/companies/`)
 - Pro tier stubs — 81 Pro badges on hub, honor-system localStorage gate, `payments.enabled: false`
@@ -123,7 +124,7 @@ Key contracts:
 - Casey library strip — `casey-library-strip.njk` + `read` pose on `/cases/library/`
 - Progression — `casebook-companion-v1` localStorage: case progress, confetti milestones, hub strip, case continue CTAs
 - Email sign-in beta — `/account/` with copy-magic-link UX (client-side only)
-- Regression tests — `tests/` static, unit (119), 87 e2e across 17 spec files including all 31 live slugs
+- Regression tests — `tests/` static, unit (119), 87 e2e across 17 spec files including every live slug
 
 **In progress:** content polish across the 190 remaining idea-status cases (story chapters, UI strips, FE depth, references, demo modules) — `CASE-AUTHORING-GUIDE.md` is the reference for that pass.
 

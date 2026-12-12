@@ -110,7 +110,8 @@ describe('buildManifestEntry', () => {
       readMin: 10, principle: 'Testing', demoType: 'toggle', storyType: 'generic', flagship: false,
     });
     const realIdeaEntry = manifest.cases.find((c) => c.status === 'idea' || c.status === 'authored');
-    assert.deepEqual(Object.keys(entry).sort(), Object.keys(realIdeaEntry).sort());
+    const keys = (o) => Object.keys(o).filter((k) => k !== 'fdmChapter').sort(); // book-derived ideas only
+    assert.deepEqual(keys(entry), keys(realIdeaEntry));
   });
 });
 

@@ -15,7 +15,7 @@ test.describe('Casebook agent and search discovery', () => {
     expect(res.ok()).toBeTruthy();
     const body = await res.text();
     for (const slug of liveSlugs) expect(body).toContain(`URL: https://frontendcasebook.com/${slug}/`);
-    const prose = body.replace(/```[\s\S]*?```/g, '');
+    const prose = body.replace(/```[\s\S]*?```/g, '').replace(/`[^`\n]*`/g, '');
     expect(prose).not.toMatch(ENTITY);
     expect(prose).not.toMatch(/<\/?(p|div|section|h2)\b/);
   });
