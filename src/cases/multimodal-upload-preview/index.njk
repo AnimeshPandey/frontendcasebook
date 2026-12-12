@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Image Upload + Preview in Agent UIs"
+description: "A chat app uploaded the full phone photo before showing any preview, so people waited seconds wondering if anything happened, and the original file went with all its camera metadata. Previewing straight from the file and shrinking it in a canvas to the 1568 px limit of the model it used made the preview instant and the upload a fraction of the size."
+slug: multimodal-upload-preview
+track: ai-frontend-integration
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Multimodal
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/multimodal-upload-preview-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Did my photo attach?</h2>
+  <div class="tone-junior">
+    <p>
+      An AI assistant let people attach photos: a broken boiler, a rash, a receipt. After choosing a photo, the chat box said "Uploading…" with nothing else to see.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      On a phone connection, a 12-megapixel photo took several seconds. Many people tapped attach again, sending the same photo twice, or gave up.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The app sent the original file, metadata and all. The model it used shrinks any image over 1568 px on the long edge before reading it, so most of those bytes were thrown away on arrival.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Preview locally, shrink before sending</h2>
+  <div class="tone-junior">
+    <p>
+      The browser can show a chosen file straight away. <code>URL.createObjectURL(file)</code> gives a temporary address for it, which an <code>&lt;img&gt;</code> can display with no upload.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A canvas can resize an image in the browser. Draw it at the size you need, then call <code>canvas.toBlob()</code> to get a new, much smaller JPEG.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Match the size to what the model uses. Claude's vision docs list a maximum long edge of 2,576 px for Claude 4.7 and later, and 1,568 px for older models. Anything bigger costs upload time and is shrunk on arrival anyway.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Instant preview, small upload</h2>
+  <div class="tone-junior">
+    <p>
+      The photo now appears in the chat box as soon as it's chosen, with a Remove button and a small "Sending 40%" caption.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Before sending, the app resizes the photo to 1568 px on the long edge in a canvas. The upload shrank from several megabytes to a few hundred kilobytes.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The re-encoded file contains only pixels, so camera metadata such as GPS location stays on the phone. The app also releases each preview address with <code>revokeObjectURL</code> when the photo is removed or sent.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Upload the original photo first, preview only after (broken) vs. instant local preview and a resized upload (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Attach a photo</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Attach a sample photo", or choose one of your own. Watch when the preview appears.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The readout gives the time to preview, the original and sent sizes, and the total time on a simulated 2 Mbps upload.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The sample is a real 4032×3024 JPEG drawn in a canvas, and the resize is real. Only the network is simulated, from the actual byte counts. Your own photo never leaves your device.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Uploading the original photo before previewing (broken) versus local preview and resized upload (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="multimodal-upload-preview">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo attaches a photo with and without a local preview and a resize before upload.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Upload, then preview
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Preview, resize, send
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Preview, resize, send</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:330px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Use <code>createImageBitmap(file, { imageOrientation: 'from-image' })</code> so photos taken sideways are drawn the right way up.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Show progress with real numbers, and let people remove a photo while it's sending. Cancel the upload with an <code>AbortController</code> when they do.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Some uploads need full resolution, such as a document with small print. Let the model's tier and the task decide the target size, and say when an image was reduced.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Show a chosen photo straight away, before any upload.</div>
+        <div class="tone-mid">Resize images in the browser to the size the model actually uses.</div>
+        <div class="tone-staff">Send only the pixels the task needs, and leave metadata behind.</div>
+      </li>
+    </ul>
+  </div>
+</section>

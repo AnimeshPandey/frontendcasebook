@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "JSON Schema → Form Fields (Structured Output)"
+description: "A returns form filled itself from customer emails and submitted straight away, so values the model got slightly wrong, like \"arrived broken\" for a reason and \"two\" for a quantity, were silently dropped. Validating against the schema, marking AI-filled fields and waiting for the person to review fixed the bad returns."
+slug: structured-output-form-fill
+track: ai-frontend-integration
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Structured I/O
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/structured-output-form-fill-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The form that filled and sent itself</h2>
+  <div class="tone-junior">
+    <p>
+      A shop added "Fill from email" to its returns form. A model read the customer's email, returned the fields as JSON, and the form submitted the return.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Returns started arriving with no reason and no quantity. Customers had written "two of the mugs arrived broken", and the model had returned exactly that.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The reason field was a select with four options, and "arrived broken" wasn't one of them. The quantity field was a number input, and "two" isn't a number. The browser dropped both values without a word, and the form sent what was left.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Valid JSON isn't valid data</h2>
+  <div class="tone-junior">
+    <p>
+      Structured output asks a model to reply in a fixed shape, such as JSON matching a schema. It makes the reply easy for code to read.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A schema can limit a field to set values with <code>enum</code>, or require a number. Claude's structured outputs, for example, support <code>enum</code> and constrain replies to the schema you give.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A perfectly valid reply can still be wrong: the right shape with the wrong order number. Anything a person would sign for needs a review step, and the form should show which values came from the model.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Validate, mark, then let the person decide</h2>
+  <div class="tone-junior">
+    <p>
+      The schema now lists the four reasons and requires a whole number for quantity, so the model's reply is in the form's own terms.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The form also validates what comes back. A near miss like "arrived broken" is matched to "Damaged in transit" and flagged for checking, and anything missing is left empty and marked.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Every field filled by the model has a note saying so, and nothing is sent until the customer presses Submit. Bad returns dropped, and so did support calls about them.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Model JSON written straight into the form and auto-submitted, losing invalid values (broken) vs. validated, marked fields that wait for review (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Fill the form from the email</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Fill the return form from the email". The broken version fills the form with the model's JSON and submits it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The fixed version validates the same JSON, marks each field as filled, matched or missing, and waits for you to press Submit.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The model's reply is a fixed sample. The form, the browser's handling of invalid values and the submitted data are real.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A form auto-filled and submitted from model JSON (broken) versus a validated form awaiting review (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="structured-output-form-fill">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo fills a returns form from a model's JSON with and without validation and review.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Fill and submit
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Validate and review
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Validate and review</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:420px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Mark AI-filled fields in a way that doesn't rely on colour alone, such as a short text note under each field.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Be forgiving of formats, as the W3C's forms tutorial advises: accept "two" or "2", then show the value you understood.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Log when people change a value the model filled. Those corrections are the best evaluation data you'll get for improving the prompt and schema.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Model output can be the right shape and still not fit your form.</div>
+        <div class="tone-mid">Validate model JSON against the form's own rules, and mark what the model filled.</div>
+        <div class="tone-staff">Never auto-submit model output that a person is responsible for.</div>
+      </li>
+    </ul>
+  </div>
+</section>

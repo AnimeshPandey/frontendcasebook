@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Sandboxing Untrusted Tool Output"
+description: "A chat app showed HTML widgets returned by tools in an iframe built from srcdoc with no sandbox, so a widget's script shared the app's origin and could read the user's session token. The sandbox attribute with only allow-scripts gave each widget a unique origin that reaches nothing of the app's."
+slug: sandboxed-tool-iframe
+track: agent-architecture
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Security
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/sandboxed-tool-iframe-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The weather widget that read the token</h2>
+  <div class="tone-junior">
+    <p>
+      An AI chat app let tools return small HTML widgets: a weather card, a chart, a booking form. The app showed each one in an iframe, filling it with the widget's HTML through the <code>srcdoc</code> attribute.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      During a security review, a tester wrote a tool whose weather card included a script. The script read the app's session token from storage and sent it to the tester's server.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      An iframe made from <code>srcdoc</code> takes on its parent's origin. Without a sandbox, the widget's script could do anything the chat app's own code could, including read its storage and change its page.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A sandbox gives the frame its own origin</h2>
+  <div class="tone-junior">
+    <p>
+      An origin is a site's scheme, host and port, such as <code>https://chat.example</code>. The browser only lets a page read storage and cookies that belong to its own origin.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The <code>sandbox</code> attribute removes an iframe's powers, and each <code>allow-</code> token gives one back. Without <code>allow-same-origin</code>, the frame gets a unique origin that fails every same-origin check, so it can't read the parent's storage or cookies.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      MDN warns against using <code>allow-scripts</code> and <code>allow-same-origin</code> together for same-origin content: the framed document could remove its own sandbox. For untrusted HTML, allow scripts and nothing else.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Scripts yes, the app's origin no</h2>
+  <div class="tone-junior">
+    <p>
+      The team added <code>sandbox="allow-scripts"</code> to every tool iframe. Widgets still run their own scripts, so charts animate and forms validate.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Widgets talk to the app only through <code>postMessage</code>. The app checks that each message comes from the frame it created, and treats every message as a request it may refuse.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      This is the model the MCP Apps extension uses: third-party UI runs in a sandboxed iframe controlled by the host, which can't access the parent page or its cookies.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A tool widget in an unsandboxed srcdoc iframe reading the app's session token (broken) vs. sandbox="allow-scripts" giving it a unique origin (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Render the tool's output</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Render the tool's output". A weather widget appears in an iframe, and its script tries to read the chat app's session token.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The readout reports what the script managed to read. In the fixed version, each attempt fails with a security error.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      This is real: the demo puts a fake token in this page's <code>sessionStorage</code>, builds the iframe with or without the sandbox, and reports what the widget's script sent back. The token is removed straight after.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A tool widget in an iframe without a sandbox reading the page's token (broken) versus a sandboxed iframe (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="sandboxed-tool-iframe">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo renders a tool's HTML widget in an iframe with and without the sandbox attribute.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            srcdoc, no sandbox
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            sandbox="allow-scripts"
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: sandbox="allow-scripts"</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:340px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Rendering tool HTML straight into the page with <code>innerHTML</code> is worse still: the widget becomes part of the app. Always give untrusted UI its own frame.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      For even stronger isolation, serve widgets from a separate domain, so a mistake in the sandbox attribute still leaves them on a different origin.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A sandbox protects the app from the widget. The user still needs protecting too: show which tool a widget came from, and confirm any action it asks the app to take.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">An iframe built from srcdoc shares your page's origin unless you sandbox it.</div>
+        <div class="tone-mid">Use sandbox="allow-scripts" for untrusted HTML, and talk to it only through checked postMessage.</div>
+        <div class="tone-staff">Never combine allow-scripts and allow-same-origin for content you don't trust.</div>
+      </li>
+    </ul>
+  </div>
+</section>
