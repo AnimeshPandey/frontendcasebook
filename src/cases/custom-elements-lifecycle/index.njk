@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Custom Elements Lifecycle"
+description: "A price ticker custom element started a timer in connectedCallback and never stopped it. Dragging it to a new position ran connectedCallback again, so it ticked twice as fast, and removed tickers kept fetching. Pair every connectedCallback with a disconnectedCallback."
+slug: custom-elements-lifecycle
+track: browser-dom
+readMin: 10
+flagship: false
+demoType: toggle
+principle: CE
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/custom-elements-lifecycle-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The ticker that sped up when you moved it</h2>
+  <div class="tone-junior">
+    <p>
+      A trading dashboard had a <code>&lt;price-ticker&gt;</code> element that updated a price every second. Users could drag tickers to reorder their watchlist.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      After a few reorders, some tickers updated two or three times a second. Removing a ticker from the list didn't stop its network requests, which kept showing up in the Network panel.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Moving an element with <code>appendChild</code> or <code>insertBefore</code> removes it and inserts it again. The browser calls <code>disconnectedCallback</code> and then <code>connectedCallback</code>. The class started a new interval in every <code>connectedCallback</code> and had no <code>disconnectedCallback</code> at all.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Connected and disconnected are a pair</h2>
+  <div class="tone-junior">
+    <p>
+      A custom element has lifecycle callbacks. <code>connectedCallback</code> runs when it's added to the page, and <code>disconnectedCallback</code> runs when it's removed. Whatever the first one starts, the second one should stop.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Both can run many times for one element. A move, a re-render that detaches and reattaches, or a list library that recycles nodes all trigger the pair. Setup in <code>connectedCallback</code> must be safe to repeat.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The constructor is the wrong place for this work. The spec says a constructor must not inspect attributes or children, which may not exist yet during an upgrade. Read attributes in <code>connectedCallback</code> or <code>attributeChangedCallback</code>, and list them in <code>observedAttributes</code> or the second one never fires.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Start on connect, stop on disconnect</h2>
+  <div class="tone-junior">
+    <p>
+      The fix kept the interval id on the element. <code>connectedCallback</code> starts the timer, and <code>disconnectedCallback</code> clears it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      They used one <code>AbortController</code> per connection for the fetches and event listeners. <code>disconnectedCallback</code> calls <code>abort()</code>, which cancels in-flight requests and removes every listener registered with its signal.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A move still restarted the ticker, which flashed a stale price for a moment. MDN now documents <code>moveBefore()</code>: a custom element moved with it gets <code>connectedMoveCallback</code> instead of the disconnect and connect pair, so state survives the move.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A custom element that starts a timer on every connect and never stops it, so moves stack timers and removals leak (broken) vs. connectedCallback paired with disconnectedCallback (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Reorder the watchlist</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Move to bottom" a few times, then "Remove". Watch the ticks per second and the timers still running.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Each move calls <code>appendChild</code> on the element that's already in the list. The counters come from the real timers each element started.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Both versions are real custom elements defined with <code>customElements.define</code>. The broken class has no <code>disconnectedCallback</code>; the fixed class clears its interval there.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A watchlist of custom element price tickers that leak timers when moved or removed (broken) versus tickers that clean up on disconnect (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="custom-elements-lifecycle">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo moves and removes custom elements to show their lifecycle callbacks running.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            No disconnectedCallback
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Paired callbacks
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Paired callbacks</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:400px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Put a <code>console.count</code> in both callbacks while you build an element. If connected runs more often than you expected, you'll see it straight away.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Elements created before <code>customElements.define</code> runs are upgraded later. Until then they are plain unknown elements, so CSS can use <code>:not(:defined)</code> to hide them and avoid a flash of raw content.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Children aren't guaranteed to exist in <code>connectedCallback</code> when the element is parsed from HTML, because the parser connects the element before its children. Use a <code>slotchange</code> event or a <code>MutationObserver</code> rather than reading children once.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Whatever connectedCallback starts, disconnectedCallback must stop.</div>
+        <div class="tone-mid">Moving an element disconnects and reconnects it, so setup must be safe to repeat.</div>
+        <div class="tone-staff">Read attributes after construction, observe them explicitly, and keep state across moves.</div>
+      </li>
+    </ul>
+  </div>
+</section>

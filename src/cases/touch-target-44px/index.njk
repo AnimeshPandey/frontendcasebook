@@ -1,0 +1,178 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "44px Touch Targets on Mobile"
+description: "A dense invoice table put 16 px Edit and Delete icons 4 px apart, and phone users deleted the wrong row. The icons can stay 16 px: a pseudo-element grows each hit area to 44 by 44 without moving the layout, and spacing keeps neighbours from overlapping."
+slug: touch-target-44px
+track: accessibility
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Touch
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/touch-target-44px-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Edit was four pixels from Delete</h2>
+  <div class="tone-junior">
+    <p>
+      An invoices table showed two small icons at the end of each row: a pencil to edit and a bin to delete. Each icon was 16 by 16 pixels, and only 4 pixels of space sat between them.
+    </p>
+    <p>
+      On a laptop with a mouse, nobody noticed a problem.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      On phones, support tickets started arriving about invoices that "deleted themselves". The undo toast helped, but people who tapped Delete instead of Edit and then scrolled away never saw it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The row height was 32 px, so a thumb aimed at the pencil covered most of the bin as well. The browser picks one element under the touch point, and with targets this small and this close, a few pixels of thumb drift decided which one.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>The hit area can be bigger than the icon</h2>
+  <div class="tone-junior">
+    <p>
+      What you see and what you can tap are separate. A button can draw a 16 px icon and still accept taps over a 44 by 44 pixel square around it.
+    </p>
+    <p>
+      The usual trick is a transparent <code>::before</code> layer, positioned over the button and larger than it. Taps on that layer count as taps on the button.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      WCAG 2.2 has two levels. Success criterion 2.5.8 (AA) asks for at least 24 by 24 CSS pixels, or enough spacing that a 24 px circle centred on each target doesn't touch its neighbour. 2.5.5 (AAA) asks for 44 by 44. Apple's guidelines use 44 points and web.dev suggests 48 px.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Growing the hit area is half the fix. If two 44 px hit areas overlap, the later one in paint order wins the overlap, and you've moved the wrong-row problem instead of removing it. Size and spacing have to be designed together: the row needs room for two 44 px squares side by side.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Same icons, new hit areas</h2>
+  <div class="tone-junior">
+    <p>
+      The team kept the 16 px icons, because the table was dense on purpose. Each icon button got a 44 by 44 hit area from a pseudo-element, and the two buttons moved apart so their hit areas didn't overlap.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The row grew from 32 to 44 px on touch screens only, using <code>@media (pointer: coarse)</code>. Desktop kept the compact layout, and the mouse never needed the extra space.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They also moved Delete out of the row. It now sits in the invoice's own page, behind a confirmation. Making a destructive action harder to reach by accident is a separate decision from target size, and it was the one that stopped the tickets.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">16 px icons 4 px apart, where a thumb aimed at Edit often lands on Delete (broken) vs. the same icons with 44 px hit areas that never overlap (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Throw 200 taps at the pencil</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Simulate 200 thumb taps". Each dot is one tap aimed at the pencil. Green dots hit Edit, red dots hit Delete, grey dots hit nothing.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Switch on "Show hit areas" to see the tappable squares. The icons are the same size in both versions.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Taps land around the aim point with a normal spread of 7 px in each direction, a modest figure for a thumb. Every tap uses <code>elementFromPoint</code> against the real buttons.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Small icon buttons with tiny hit areas (broken) versus the same icons with 44 pixel hit areas (fixed), tested with simulated taps"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="touch-target-44px">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo simulates taps on a table row with small edit and delete buttons, with and without larger hit areas.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            16 px hit areas
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            44 px hit areas
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: 44 px hit areas</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:380px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Use padding or a pseudo-element to grow the hit area, never a bigger font size for the icon. Check it in DevTools: hovering the element in the Elements panel shows the full box.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Inline links in a paragraph are exempt from 2.5.8, and so are targets whose size the user agent decides, like a default checkbox. Custom controls that replace those are not exempt.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Test with the browser's own hit testing, as the demo does: <code>document.elementFromPoint</code> at offsets around each target tells you which element wins. An automated check that only reads <code>getBoundingClientRect</code> sizes misses overlaps and stacking order.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A small icon can have a big tap area. Give icon buttons 44 by 44 pixels.</div>
+        <div class="tone-mid">WCAG asks for 24 px at AA and 44 px at AAA. Phones need the larger one.</div>
+        <div class="tone-staff">Design size and spacing together. Overlapping hit areas just move the wrong tap.</div>
+      </li>
+    </ul>
+  </div>
+</section>

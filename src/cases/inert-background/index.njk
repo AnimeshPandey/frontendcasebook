@@ -1,0 +1,178 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "inert on Background When Modal Open"
+description: "A custom filter panel put aria-hidden on the page behind it, so screen readers went quiet but Tab still walked into the hidden page. inert does both jobs: the background leaves the tab order, the accessibility tree and pointer events at once."
+slug: inert-background
+track: browser-dom
+readMin: 10
+flagship: false
+demoType: toggle
+principle: inert
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/inert-background-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Focus went somewhere nobody could hear</h2>
+  <div class="tone-junior">
+    <p>
+      A shop had a filters panel that slid in from the side. While it was open, the product list behind it was covered by a dark overlay.
+    </p>
+    <p>
+      A keyboard user pressed Tab past the last filter, and the focus ring disappeared.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The team had followed advice to hide the background from screen readers with <code>aria-hidden="true"</code>. VoiceOver stopped reading the product list, which looked like success.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      But <code>aria-hidden</code> only removes content from the accessibility tree. The links inside it stayed focusable, so Tab moved into elements a screen reader couldn't describe. axe flags exactly this as "aria-hidden elements contain focusable elements".
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>One attribute for the whole background</h2>
+  <div class="tone-junior">
+    <p>
+      The <code>inert</code> attribute marks part of the page as out of use. Nothing inside it can be focused, clicked or read by a screen reader until you remove the attribute.
+    </p>
+    <p>
+      You put it on the page content behind the panel, and take it off when the panel closes.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>inert</code> removes the subtree from sequential focus, blocks pointer events, excludes it from find-in-page and hides it from assistive tech. A modal opened with <code>showModal()</code> gets this for free, but a custom panel, drawer or full-screen loader has to set it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A JavaScript focus trap only catches Tab. Screen reader users also move with swipe gestures and reading commands that don't fire focus events, so a trap can't stop them. Making the background inert takes it out of every navigation mode at once.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Siblings become inert</h2>
+  <div class="tone-junior">
+    <p>
+      The fix was two lines: when the panel opens, set <code>main.inert = true</code>. When it closes, set it back to <code>false</code>.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The panel had to live outside <code>main</code> for this to work, because inert applies to the whole subtree. They moved the panel to the end of <code>body</code>, next to the main content instead of inside it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They deleted their focus trap and the <code>aria-hidden</code> toggling. Fewer moving parts meant one less bug: the old code forgot to remove <code>aria-hidden</code> when the panel closed through the browser's Back button, leaving the whole page silent.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">aria-hidden on the page behind a panel, which hides it from screen readers but leaves it in the tab order (broken) vs. inert, which removes it from focus, clicks and the accessibility tree (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Open the panel and press Tab</h2>
+  <div class="tone-junior">
+    <p>
+      Open the panel, then press Tab a few times. The line under the demo says where focus is and whether a screen reader can read it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Press "Check every background link" to try focusing each one from code. The table shows which ones accept focus.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The check calls <code>focus()</code> on each link and compares <code>document.activeElement</code>. Inert elements refuse focus; links under <code>aria-hidden</code> accept it.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A side panel over a page that uses aria-hidden (broken) or inert (fixed) on the background"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="inert-background">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo opens a side panel and shows whether the page behind it can still receive focus.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            aria-hidden
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            inert
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: inert</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:420px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Return focus to the button that opened the panel when it closes. inert keeps focus out of the page, but it doesn't decide where focus goes next.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Check what else lives outside <code>main</code>. A header, footer or chat widget left as a sibling stays interactive unless you mark it inert too.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Never put <code>inert</code> on an ancestor of the open panel: the panel becomes inert with it. Structure the DOM so overlays are siblings of the content, then set inert on the siblings. In older code, watch for a leftover <code>aria-hidden</code> on the same nodes.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">When a panel covers the page, make the page inert until the panel closes.</div>
+        <div class="tone-mid">aria-hidden hides content from screen readers but not from Tab. inert does both.</div>
+        <div class="tone-staff">A focus trap only catches Tab. inert covers swipe, click and find-in-page too.</div>
+      </li>
+    </ul>
+  </div>
+</section>

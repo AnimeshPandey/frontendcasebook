@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Logical Properties for RTL-Ready UI"
+description: "A product carousel worked in Arabic until someone pressed Next: the code added to scrollLeft, which starts at 0 and goes negative in right-to-left pages. Logical properties fix the layout; the scroll maths needs the direction too."
+slug: logical-properties-rtl
+track: css-layout
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Logical CSS
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/logical-properties-rtl-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Next did nothing in Arabic</h2>
+  <div class="tone-junior">
+    <p>
+      An online store showed related products in a row you could scroll sideways, with Previous and Next buttons on the ends. The Arabic version of the site mirrored correctly, because the team had already switched to logical CSS properties.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Then an Arabic-speaking tester pressed Next, and nothing happened. Previous moved the row the wrong way. The buttons were in the right places; the scrolling was wrong.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Next ran <code>row.scrollLeft += 240</code>. In a right-to-left scroll container, <code>scrollLeft</code> is 0 at the start, which is the right edge, and goes negative as you scroll left. Adding 240 asked for a position past the start, and the browser clamped it to 0.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Layout is logical, scroll positions are physical</h2>
+  <div class="tone-junior">
+    <p>
+      Logical properties describe layout by reading direction: <code>margin-inline-start</code> means "the side where text starts". In English that's the left, and in Arabic it's the right. Your CSS works in both without changes.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Scroll APIs didn't get logical versions. <code>scrollLeft</code>, <code>scrollBy({ left })</code> and <code>scrollTo</code> still use the physical x axis, so in RTL "forward" means a negative x. All current browsers follow the spec here, but older Chrome versions used positive values, so old code and old Stack Overflow answers disagree.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Vertical writing modes make it worse: in <code>writing-mode: vertical-rl</code>, the inline axis is vertical and "start" is the top. The robust approach is to avoid raw offsets for navigation. Scroll a target item into view with <code>scrollIntoView({ inline: "start" })</code>, which is expressed in logical terms already.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Scroll to an item, not to a number</h2>
+  <div class="tone-junior">
+    <p>
+      The team stopped adding pixels. Next finds the first product that isn't fully visible and scrolls it into view.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Where they still needed a distance, they multiplied by a sign: <code>const dir = getComputedStyle(row).direction === "rtl" ? -1 : 1</code>, then <code>scrollBy({ left: dir * 240 })</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They added <code>scroll-padding-inline</code> so a scrolled item doesn't sit under the fade at the row's end, and a test that loads the page with <code>dir="rtl"</code> and checks that Next increases the absolute scroll offset.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Next adds 240 to scrollLeft, which RTL clamps to 0 (broken) vs. a direction sign or scrollIntoView with logical alignment (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Switch to RTL and press Next</h2>
+  <div class="tone-junior">
+    <p>
+      Pick "Right to left", then press Next. Watch the row and the scrollLeft value.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In left to right both versions behave the same. The difference only shows in right to left.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The readout is the real <code>scrollLeft</code> of the row. In RTL it reads 0 at the start and negative after scrolling.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A horizontal product carousel whose Next button breaks in right-to-left layout (broken) versus one that accounts for direction (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="logical-properties-rtl">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo scrolls a carousel in left-to-right and right-to-left directions.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            scrollLeft += 240
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Direction-aware
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Direction-aware</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:340px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Mirror arrows and chevrons in RTL, because "next" points left there. Icons with a fixed meaning, like a play button or a clock, stay the same.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Swipe gestures flip too: in RTL, swiping left moves to the previous item. If your carousel handles touch itself, read the direction there as well.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      When you store a scroll position to restore it, store it as distance from the start (<code>Math.abs(scrollLeft)</code>) and apply it with the sign of the current direction. A position saved in one language and restored in another otherwise lands somewhere random.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Use start and end in CSS. In RTL, scrollLeft goes negative.</div>
+        <div class="tone-mid">Scroll APIs are physical. Multiply distances by the direction sign.</div>
+        <div class="tone-staff">Prefer scrollIntoView with inline: start, and store positions as distance from the start.</div>
+      </li>
+    </ul>
+  </div>
+</section>

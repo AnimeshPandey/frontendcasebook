@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "IntersectionObserver for Lazy UI"
+description: "A long product page measured 40 comment widgets with getBoundingClientRect on every scroll event to decide when to load them. IntersectionObserver reports only when a widget crosses a margin around the viewport, so the page does nothing while you scroll."
+slug: intersection-observer-lazy
+track: browser-dom
+readMin: 10
+flagship: false
+demoType: toggle
+principle: IO
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/intersection-observer-lazy-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Forty measurements per scroll event</h2>
+  <div class="tone-junior">
+    <p>
+      A product page had reviews, a size chart, a map of stores and more, 40 sections in all. Each one loaded its data only when you scrolled near it, which was a good idea.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The way it decided "near" was a scroll listener. On every scroll event it looped over all 40 sections and called <code>getBoundingClientRect()</code> on each one. A single flick on a phone fired the listener dozens of times.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Each call is cheap on its own, but 40 per event, run on the main thread during the scroll, added up to thousands of measurements for one visit. On slow phones the scroll handler competed with input, and the reviews that loaded during a fast scroll arrived late anyway.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Let the browser report crossings</h2>
+  <div class="tone-junior">
+    <p>
+      <code>IntersectionObserver</code> watches elements for you. You give it a list, and it calls your function when an element starts or stops overlapping the viewport. While nothing crosses, your code doesn't run.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The <code>rootMargin</code> option grows the viewport for the check. With <code>rootMargin: "300px 0px"</code>, a section counts as visible 300 px before it scrolls into view, so its data starts loading early enough to be ready.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The browser computes intersections as part of its rendering steps, once per frame at most, and queues the callback. Your callback gets a batch of entries, so a fast scroll past ten sections arrives as one call with ten entries, not ten calls.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Observe, load, unobserve</h2>
+  <div class="tone-junior">
+    <p>
+      The team created one observer for the whole page and called <code>observe()</code> on each section. When a section intersected, they loaded it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      After loading a section they called <code>unobserve()</code> on it. A loaded section never needs checking again, so the observer's list shrank as the visitor scrolled.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They kept the sections' heights fixed with placeholders, because the observer reports against layout. A section that changed height when it loaded shifted everything below it, which moved other sections in and out of the margin and caused a chain of loads.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A scroll listener measuring every widget on every scroll event (broken) vs. one IntersectionObserver that reports only when a widget crosses a 300 px margin (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Scroll the page and count the checks</h2>
+  <div class="tone-junior">
+    <p>
+      Scroll inside the box. Each card loads when it gets close. The counters show how many checks ran and how many cards loaded.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Compare "Checks run" between the two versions after the same scroll. The fixed version also loads cards before they appear, so you shouldn't see a blank card.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The broken version counts every <code>getBoundingClientRect</code> call. The fixed version counts observer callbacks and entries, using <code>rootMargin: "300px 0px"</code> on a scroll container root.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A scrolling list of cards loaded by a scroll listener that measures every card (broken) or by an IntersectionObserver (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="intersection-observer-lazy">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo scrolls a list of cards that load near the viewport, comparing a scroll listener with IntersectionObserver.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Scroll listener
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            IntersectionObserver
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: IntersectionObserver</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:440px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      For images, use <code>loading="lazy"</code> instead. The observer is for things the browser can't lazy-load on its own, like a widget that fetches data.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      When the cards scroll inside a box, pass that box as <code>root</code>. <code>rootMargin</code> only grows the root: with the default root, the box's own edge still clips the cards, so they load only once they're already visible.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Call <code>disconnect()</code> when the page or component goes away, or the observer keeps references to its targets. One shared observer per root and margin is cheaper than one observer per widget, and gives you batched entries.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">To load things as they come near the screen, use IntersectionObserver, not a scroll listener.</div>
+        <div class="tone-mid">rootMargin starts the load early, so the content is ready when it arrives.</div>
+        <div class="tone-staff">One observer, batched entries, unobserve after load, disconnect on teardown.</div>
+      </li>
+    </ul>
+  </div>
+</section>
