@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "When Snapshot Tests Smell"
+description: "A 640-line snapshot of the checkout changed on almost every pull request, so reviewers pressed \"update\" without reading, and one update approved a total of £NaN. Small assertions about what users see caught the same bug as a one-line failure."
+slug: snapshot-tests-smell
+track: testing-quality
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Snapshots
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/snapshot-tests-smell-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The snapshot everyone updated</h2>
+  <div class="tone-junior">
+    <p>
+      A team's checkout component had one test: render it and compare the HTML with a saved snapshot. The snapshot file was 640 lines long.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Any change to the markup or a CSS module's class names changed the snapshot. Reviewers saw a wall of red and green, ran <code>jest -u</code>, and approved.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      One pull request broke the total, which rendered as £NaN. The change sat on one line among 60 lines of renamed classes, and the snapshot was updated to say £NaN was correct.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A test should say what matters</h2>
+  <div class="tone-junior">
+    <p>
+      A snapshot test saves output and fails when it changes. It doesn't know which changes are bugs, so a person has to decide every time.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Large snapshots fail for reasons nobody cares about, and people learn to accept them. Jest's own docs advise treating snapshots as code: keep them focused and short, and review them like any change.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      An assertion names the behaviour: "the total shows £42.00". It fails only when that behaviour breaks, and the failure message is the bug report.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Assert what users see</h2>
+  <div class="tone-junior">
+    <p>
+      The team replaced the snapshot with a few tests: the total shows £42.00, the coupon field accepts a code, and the Pay button is disabled while paying.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      They kept small inline snapshots for a few serialised values, such as the order summary object, where the whole output is the point and fits on a screen.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      CSS class name changes no longer fail any test. A lint rule now flags new snapshot files over 50 lines, and the review checklist asks what a snapshot is protecting.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A 640-line snapshot where a £NaN total hides among renamed classes and gets approved (broken) vs. a focused assertion that fails with the bug as its message (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Review the pull request</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Run tests on the pull request". In the broken version, review the snapshot diff and approve it if it looks fine.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The fixed version runs a single assertion against the same broken code.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The diff is generated: 60 lines of class names with new CSS module hashes, and the one real change. The readout tells you where it was after you approve, and how long you looked.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A large snapshot diff that hides a £NaN total (broken) versus a focused assertion that reports it (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="snapshot-tests-smell">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo shows a large snapshot diff and a focused assertion for the same bug.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            640-line snapshot
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Focused assertion
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Focused assertion</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:380px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Snapshots work well for small, stable outputs, such as a formatted date or an error message object, where any change is worth a look.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Inline snapshots keep the expected value in the test file, so reviewers see it next to the code that produces it. Keep them to a few lines.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      If a snapshot is updated in most pull requests that touch its component, it isn't testing anything people check. Delete it and write the assertions it was standing in for.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A big snapshot fails for many reasons, and people stop reading it.</div>
+        <div class="tone-mid">Assert the behaviour users see, and keep snapshots small.</div>
+        <div class="tone-staff">A test that's routinely updated without reading is a test you don't have.</div>
+      </li>
+    </ul>
+  </div>
+</section>

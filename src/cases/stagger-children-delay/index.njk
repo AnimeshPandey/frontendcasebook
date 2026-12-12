@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Staggered List Entrance"
+description: "A notifications panel staggered each item by 100 ms, so with 24 items the last one appeared after 2.6 seconds and early clicks landed on items that weren't there yet. Animating only the visible items with a short, capped stagger made the panel feel lively and ready within half a second."
+slug: stagger-children-delay
+track: animation-motion
+readMin: 10
+flagship: false
+demoType: animation
+principle: Choreography
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/stagger-children-delay-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>A cascade that kept people waiting</h2>
+  <div class="tone-junior">
+    <p>
+      A notifications panel slid its items in one after another, each 100 ms after the last. With five notifications it looked lovely.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Busy users had 30 or 40. The cascade took three or four seconds, and people who clicked straight away hit an empty space where the item was about to appear.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The animation also replayed on every filter change, and items below the fold animated where nobody could see them, while still delaying everything after them.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Stagger grows with the list</h2>
+  <div class="tone-junior">
+    <p>
+      A stagger gives each item a delay based on its position. The last item's wait is its index times the step, so total time grows with every item you add.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      NN/g's guidance is that most interface animations should take 100 to 500 ms. A stagger has to fit the whole group in that range, not each item.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Cap the stagger: give a growing delay to the first few items, then stop growing it. Items outside the viewport don't need to animate at all.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Short steps, a cap, and only what's visible</h2>
+  <div class="tone-junior">
+    <p>
+      The step dropped from 100 ms to 30 ms, and the delay stops growing after the sixth item. The panel is ready in under half a second, however many items there are.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Only the first seven items, the ones visible when the panel opens, animate. The rest are simply there when you scroll to them.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The entrance runs once when the panel opens, not when filters change. With reduced motion set, items appear together with no movement.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A 100 ms stagger on every item, so long lists take seconds (broken) vs. a short, capped stagger on visible items only (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Open a long list</h2>
+  <div class="tone-junior">
+    <p>
+      Set the number of items with the slider and press "Open notifications". The readout says when the last item is ready.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Try clicking an item as soon as you open the panel. The broken version tells you when you clicked an item that hadn't appeared yet.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The items animate with the Web Animations API, each with its computed delay, and the readiness times come from the same numbers. Under reduced motion, nothing moves.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A 100 ms stagger on every item (broken) versus a capped stagger on visible items (fixed)"
+           data-required="true"
+           data-demo-type="animation"
+           data-demo-slug="stagger-children-delay">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo times a staggered list entrance with an uncapped and a capped delay.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            100 ms per item
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Capped, visible only
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Capped, visible only</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:360px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      In CSS you can set a delay per item with a custom property, such as <code>style="--i: 3"</code> and <code>animation-delay: calc(min(var(--i), 5) * 30ms)</code>.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Use <code>fill: 'backwards'</code> or <code>animation-fill-mode: backwards</code> so items stay hidden during their delay, instead of flashing in and then animating.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Don't block interaction on an entrance. Items should be clickable as soon as they are visible, and an animation should never hold back content the user asked for.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A stagger's total time grows with every item.</div>
+        <div class="tone-mid">Keep the whole group within about half a second, and cap the delay.</div>
+        <div class="tone-staff">Animate only what's visible, once, and never block interaction for it.</div>
+      </li>
+    </ul>
+  </div>
+</section>

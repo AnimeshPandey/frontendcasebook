@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Lottie vs CSS: Weight Budget"
+description: "A checkout loaded about 77 KB of Lottie player plus an animation file to draw a half-second success tick, which on a slow phone appeared after the confirmation it was celebrating. An inline SVG stroke animation in under a kilobyte drew the same tick straight away."
+slug: lottie-weight-budget
+track: animation-motion
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Assets
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/lottie-weight-budget-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The tick that arrived late</h2>
+  <div class="tone-junior">
+    <p>
+      A shop's designer made a lovely success animation in After Effects: a circle and a tick drawing themselves when payment goes through. It shipped as a Lottie file.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      To play it, the checkout loaded the lottie-web player, about 77 KB gzipped, plus the animation's JSON. On a slow connection the tick started a second or more after "Payment confirmed".
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The animation was half a second long and drew two shapes. Nearly 115 KB of transfer was spent on a celebration that, for some customers, arrived after they had already looked away.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Match the tool to the drawing</h2>
+  <div class="tone-junior">
+    <p>
+      Lottie plays animations exported from After Effects as JSON, drawing them with JavaScript in the browser. It shines for rich, illustrated motion that would be painful to rebuild by hand.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Simple shapes don't need it. A stroked SVG path can draw itself with CSS by animating <code>stroke-dashoffset</code> from the path's length to zero.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Every animation has a weight: the player, the data, and the work per frame. Give each animated asset a budget, the way you would for an image, and check it before it ships.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>SVG for the tick, Lottie for the hero</h2>
+  <div class="tone-junior">
+    <p>
+      The tick became an inline SVG with a few lines of CSS. It's part of the page, so it draws the moment payment succeeds.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The team kept Lottie for the onboarding illustration, which really is complex. That page loads the player lazily, after the main content.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Both respect <code>prefers-reduced-motion</code>: the tick appears complete, and the illustration shows a still frame. Animated assets now have a size budget in the design review checklist.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A Lottie player and JSON loaded for a half-second tick that appears late (broken) vs. an inline SVG stroke animation under a kilobyte (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Pay, and wait for the tick</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Pay £42.00". The broken version has to download the player and the animation before the tick can start.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The fixed version draws the same tick from SVG and CSS that are already in the page.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The lottie-web figure is version 5.13 gzipped, from bundlephobia. The 38 KB animation file and the 1 Mbps connection are sample values, and the wait is simulated from them. The SVG byte count is measured from the real markup.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A Lottie player and JSON loaded for a small tick animation (broken) versus an inline SVG stroke animation (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="lottie-weight-budget">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo compares the bytes and the wait for a success tick drawn with Lottie or with inline SVG and CSS.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Lottie for a tick
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Inline SVG + CSS
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Inline SVG + CSS</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:330px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      To draw a path with CSS, set <code>stroke-dasharray</code> and <code>stroke-dashoffset</code> to the path's length, then animate the offset to zero.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      If you do use Lottie, the dotLottie format packs the animation and its assets into one compressed file, and the player can load after the page's main content.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Measure animated assets on a real mid-range phone. The cost isn't only download: a JavaScript player redraws every frame, competing with everything else on the main thread.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Simple shapes can animate with SVG and CSS, no player needed.</div>
+        <div class="tone-mid">Keep Lottie for complex illustrations, and load its player lazily.</div>
+        <div class="tone-staff">Give every animated asset a weight budget, like images.</div>
+      </li>
+    </ul>
+  </div>
+</section>

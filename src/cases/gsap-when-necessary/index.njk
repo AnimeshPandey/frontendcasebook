@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "When to Reach for GSAP"
+description: "A landing page loaded GSAP on every page for a hover lift, a dropdown and some fade-ins, and those requestAnimationFrame tweens froze whenever the main thread was busy. CSS handles state changes on the compositor; GSAP earned its place for the one sequenced hero timeline, loaded only where it plays."
+slug: gsap-when-necessary
+track: animation-motion
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Libraries
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/gsap-when-necessary-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>A library for a hover effect</h2>
+  <div class="tone-junior">
+    <p>
+      A marketing site used GSAP, a JavaScript animation library, for every animation: a button that lifts on hover, a dropdown that fades open, cards that fade in on scroll, and a six-step hero sequence on the home page.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The library and its ScrollTrigger plugin were in the main bundle, so every page loaded them, including pages with nothing but a hover effect.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      On mid-range phones the hover lift and dropdown stuttered while the page was still running its scripts. GSAP updates styles from a <code>requestAnimationFrame</code> loop on the main thread, so any long task paused them.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>State changes in CSS, sequences in a library</h2>
+  <div class="tone-junior">
+    <p>
+      A CSS transition animates between two states, such as hovered and not hovered. When it animates <code>transform</code> or <code>opacity</code>, the browser can run it off the main thread.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A JavaScript tween recalculates the value every frame in a callback. That gives full control, and it also means the animation stops whenever the main thread is busy.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      GSAP is worth its 27 KB gzipped when you need a timeline: steps that overlap, labels, pause and reverse, scrubbing, SVG morphing, or scroll-linked choreography that CSS can't express. A two-state change doesn't need any of that.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>CSS first, GSAP where it earns it</h2>
+  <div class="tone-junior">
+    <p>
+      The hover lift and dropdown became CSS transitions. The card fade-ins became a CSS <code>view()</code> timeline, with the cards simply visible in browsers without support.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The hero sequence stayed in GSAP, because it overlaps six steps and can be replayed and reversed. The home page now imports GSAP with a dynamic <code>import()</code> when the hero is about to play.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Every other page lost the library from its bundle. The team's rule is short: a two-state change goes in CSS, and a sequence with control goes in a timeline.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">GSAP tweens on the main thread for simple hover and fade effects on every page (broken) vs. CSS transitions for state changes and GSAP only for the hero timeline (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Animate while the page is busy</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Slide it while the page is busy". The demo starts a slide and then blocks the main thread for 600 ms, as a heavy script would.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the broken version, the slide is a <code>requestAnimationFrame</code> tween, the way JavaScript animation libraries run, and it freezes. In the fixed version it's a CSS transform transition, and it keeps moving.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The readout counts the frames the tween drew during the block, and reads the CSS transition's position when the main thread comes back. The 27.4 KB figure is gsap 3.15.1 gzipped, from bundlephobia.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A requestAnimationFrame tween that freezes during a long task (broken) versus a CSS transform transition that keeps moving (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="gsap-when-necessary">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo blocks the main thread during a JavaScript tween and a CSS transition and compares them.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            GSAP for everything
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            CSS first
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: CSS first</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:360px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      GSAP is free for everyone, plugins included, so cost isn't the reason to avoid it. Weight and the main thread are.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      GSAP animating <code>transform</code> still updates styles from JavaScript each frame. It's smooth when the main thread is free, and it's the main thread you're betting on.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Split by need, not by habit. Load the library with a dynamic import in the route or component that runs a real timeline, and give every other animation to CSS or the Web Animations API.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Use CSS transitions for simple state changes like hover and open.</div>
+        <div class="tone-mid">Keep a JavaScript animation library for timelines, and load it only where they run.</div>
+        <div class="tone-staff">JavaScript tweens depend on a free main thread. CSS transforms don't.</div>
+      </li>
+    </ul>
+  </div>
+</section>
