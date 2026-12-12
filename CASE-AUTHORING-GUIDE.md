@@ -325,6 +325,10 @@ eyeball it. The fields that must match exactly between the manifest entry and
 `index.njk`'s front-matter: `title`, `track`, `readMin`, `flagship`, `demoType`,
 `principle`. If you change one, change both, then re-run `check`.
 
+Every manifest field and status is described in
+[`docs/manifest.schema.json`](docs/manifest.schema.json). `npm test` fails when a
+case uses a field or status the schema doesn't list, so add new fields there first.
+
 ## Quality checklist before calling a case done
 
 1. `node scripts/scaffold-case.mjs check <slug>` passes (JSON validity, parity,
