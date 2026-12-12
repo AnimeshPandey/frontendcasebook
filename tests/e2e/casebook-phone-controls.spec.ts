@@ -11,11 +11,10 @@ for (const width of [375, 320]) {
       await waitForCaseyCompanion(page);
       const dock = page.locator('#casey-dock');
       const explain = dock.locator('.casey-coach__explain');
-      await page.mouse.move(160, 300);
       for (let i = 0; i < 40; i++) {
         const compact = await dock.evaluate((d) => d.classList.contains('casey-coach--compact'));
         if (compact && (await explain.isVisible())) break;
-        await page.mouse.wheel(0, 150);
+        await page.evaluate(() => window.scrollBy(0, 150));
         await page.waitForTimeout(150);
       }
       await expect(dock).toHaveClass(/casey-coach--compact/);
@@ -44,11 +43,11 @@ for (const width of [375, 320]) {
       await page.goto('/key-prop-identity/');
       await waitForCaseyCompanion(page);
       const dock = page.locator('#casey-dock');
-      for (let i = 0; i < 8; i++) { await page.mouse.wheel(0, 300); await page.waitForTimeout(60); }
+      for (let i = 0; i < 8; i++) { await page.evaluate(() => window.scrollBy(0, 300)); await page.waitForTimeout(60); }
       await expect(dock).toHaveClass(/casey-coach--compact/);
       await dock.locator('.casey-coach__avatar-frame').tap();
       await expect(dock.locator('.casey-coach__bubble')).toBeVisible();
-      for (let i = 0; i < 4; i++) { await page.mouse.wheel(0, 300); await page.waitForTimeout(60); }
+      for (let i = 0; i < 4; i++) { await page.evaluate(() => window.scrollBy(0, 300)); await page.waitForTimeout(60); }
       await expect(dock).toHaveClass(/casey-coach--compact/);
     });
 
