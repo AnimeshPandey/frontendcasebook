@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Sign-In Buttons After Third-Party Cookies"
+description: "A \"Sign in with\" button that lived in an iframe and read its own cookie worked in 2 of 4 browsers, and told the identity provider about visitors who never clicked it. FedCM with a redirect for browsers without it signed in 4 of 4, and nobody was reported for just looking."
+slug: fedcm-sign-in-button
+track: security
+readMin: 10
+flagship: false
+demoType: toggle
+principle: FedCM
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/fedcm-sign-in-button-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The button that forgot everyone</h2>
+  <div class="tone-junior">
+    <p>
+      A recipe site had a "Sign in with Acme ID" button. One day half of its visitors clicked it and nothing happened.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The button was a small page from Acme ID inside an iframe. It read Acme ID's cookie to see who you were. Browsers that block third-party cookies stopped sending it, so to Acme ID those people were strangers.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Where the cookie did arrive, it arrived on every page view. Acme ID could tell which recipes each person had opened, including people who never clicked the button.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Let the browser ask</h2>
+  <div class="tone-junior">
+    <p>
+      Two sites need to agree on who you are, and neither should learn more than it has to. The browser knows both, so it can stand in the middle.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      That is FedCM, Federated Credential Management. The page calls <code>navigator.credentials.get()</code>, the browser shows its own list of your accounts, and the site gets a token only after you pick one.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The browser fetches the account list from the provider with its cookies and without saying which site asked: no client id, no <code>Origin</code>, no <code>Referer</code>. The provider learns the site's name when someone chooses to sign in there.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Two ways in, one button</h2>
+  <div class="tone-junior">
+    <p>
+      The team replaced the iframe with their own button. In browsers with FedCM, a small window from the browser appears. In the others, you go to Acme ID and come back.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      They kept the redirect on purpose. FedCM isn't in every major browser, and Chrome's own guide tells sites to keep their existing sign-in. Before leaving the page, they save what the person was doing.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The button was half of the work. Their server had been trusting any token it could decode. It now checks the signature, the expiry, that the issuer is Acme ID, that the token was made for this site, and a one-time nonce tied to the browser that started the sign-in.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">The provider's iframe reads its own cookie (broken) vs. the browser asks, with a redirect as the second way (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Four people, four browsers</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Click the button in all four" and count who gets in.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Then press "Open the page, don't click". Check who Acme ID has heard about, even though nobody touched the button.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The four browsers are simulated. The last line checks the one you are using now, by looking for <code>IdentityCredential</code>.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Four people with different browsers using a sign-in button in an iframe (broken) or through FedCM with a redirect (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="fedcm-sign-in-button">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo opens a page with a sign-in button in four simulated browsers and shows who can sign in and who is reported.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            An iframe with a cookie
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            FedCM, then a redirect
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: FedCM, then a redirect</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:420px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Test sign-in with third-party cookies switched off. Most browsers have the setting, and it takes a minute.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A popup works without third-party cookies as well, because Acme ID's page is then the main page of its own window. Popups get blocked, though, and on a phone they open as a new tab.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Know a person by the issuer and subject in the token, <code>iss</code> and <code>sub</code> together. An email can be given to someone else later, so when a new sign-in matches an old account only by email, ask the person to sign in to the old account once before you link them.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A sign-in button that depends on a third-party cookie fails in some browsers.</div>
+        <div class="tone-mid">Use FedCM where it exists, and keep a redirect for everyone else.</div>
+        <div class="tone-staff">Check the whole token on the server, and link accounts by issuer and subject, never by email alone.</div>
+      </li>
+    </ul>
+  </div>
+</section>
