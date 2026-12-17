@@ -25,15 +25,15 @@ test('predict: a first-try answer locks the options and shows why', async ({ pag
 
 test('spot it: one miss shows the hint, a second-try answer is credited as late', async ({ page }) => {
   const box = page.locator('.case-check[data-check="spot"]');
-  await expect(box.locator('.case-check__hint')).toBeHidden();
+  const hint = box.locator('.case-check__hint');
+  await expect(hint).toBeHidden();
   await box.locator('.case-check__opt:not([data-correct])').first().click();
-  await expect(box.locator('.case-check__hint')).toBeVisible();
-  await expect(box.locator('.case-check__result')).toContainText('Not that one.');
+  await expect(box.locator('.case-check__result')).toHaveText(`Not that one. ${await hint.textContent()}`);
+  await expect(hint).toBeHidden();
   await expect(box.locator('.case-check__why')).toBeHidden();
   await box.locator('[data-correct]').click();
   await expect(box.locator('.case-check__result')).toHaveText('Got it, on the second try.');
   await expect(box).toHaveAttribute('data-answered', 'wrong');
-  await expect(box.locator('.case-check__hint')).toBeHidden();
 });
 
 test('your turn: the score counts first tries and the case joins the review deck', async ({ page }) => {

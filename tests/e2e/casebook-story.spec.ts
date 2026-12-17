@@ -17,11 +17,13 @@ test.beforeEach(async ({ page }) => { await resetCasebookStorage(page); });
 const STORY = [
   'inp-long-tasks', 'this-four-rules', 'peak-end-loading-states', 'key-prop-identity', 'focus-visible-not-outline-none', 'flex-min-width-zero', 'microtasks-before-render', 'fetch-race-abort',
   'stale-closure-use-effect', 'local-storage-quota', 'eslint-flat-config', 'shadow-dom-encapsulation', 'focus-trap-modal',
+  'bundle-analyzer-chunk', 'use-effect-runs-twice', 'aria-live-polite-errors', 'fake-loading-progress', 'font-loading-cls',
 ];
 
 test('only story cases offer story mode', async ({ page }) => {
+  test.slow();
   for (const slug of STORY) {
-    await page.goto(`/${slug}/`);
+    await page.goto(`/${slug}/`, { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#case-story-btn')).toBeVisible();
   }
   await page.goto('/closure-stale-state/');
@@ -31,8 +33,9 @@ test('only story cases offer story mode', async ({ page }) => {
 
 test('at 320 px no answer option runs past its card', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
+  test.slow();
   for (const slug of STORY) {
-    await page.goto(`/${slug}/`);
+    await page.goto(`/${slug}/`, { waitUntil: 'domcontentloaded' });
     const wide = await page.locator('.case-check').evaluateAll((cards) =>
       cards.filter((c) => c.scrollWidth > c.clientWidth || c.getBoundingClientRect().right > innerWidth).map((c) => c.querySelector('.case-check__q')?.textContent));
     expect(wide, slug).toEqual([]);

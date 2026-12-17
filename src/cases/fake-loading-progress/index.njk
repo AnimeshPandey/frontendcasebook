@@ -5,6 +5,7 @@ title: Fake Progress Bars and Trust
 description: Why fabricated percentage progress bars damage user trust, and what honest loading indicators look like instead.
 publishedAt: "2026-05-31T00:00:00Z"
 slug: fake-loading-progress
+story: true
 track: psychology-perception
 readMin: 7
 flagship: false
@@ -30,8 +31,18 @@ ogImage: https://frontendcasebook.com/brand/cases/fake-loading-progress-og.png
     <p>The psychology: a percentage bar sets a precise numerical expectation. The brain treats "95% done" as "5% remaining." When the remaining 5% takes 40% of the total time, the expectation is violated, and expectation violation feels significantly worse than a wait with no expectation set. An honest indeterminate indicator (a spinner, a pulse animation) sets no expectation and therefore cannot be violated.</p>
   </div>
   <div class="tone-staff">
-    <p>The research (Antonides et al., 2002 on wait experience; applied to UI loading by multiple UX teams) distinguishes between "wait experience" and "wait expectation violation." A spinner is a pure wait experience: uncomfortable but not betraying. A fake percentage bar adds expectation violation on top of the wait. Measurement: perceived wait time in violation conditions can run 40–60% longer than clock time, vs 10–20% longer for honest spinners.</p>
+    <p>In <a href="https://www.chrisharrison.net/projects/progressbars/ProgBarHarrison.pdf" rel="noopener noreferrer">a 2007 study</a>, 22 people compared progress bars that all took the same time. The three that paused near the end were each judged slower than a bar that moved steadily. A bar that races to 95% and then stalls is that pattern, built on purpose. A spinner is dull, but it makes no promise that can break.</p>
   </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">An upload bar follows the real bytes and reaches 100%. The server then needs 10 more seconds. What went wrong?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Nothing, the bar was honest</button>
+    <button class="case-check__opt" data-correct>The bar said "done" too early</button>
+    <button class="case-check__opt">The upload was too fast</button>
+  </div>
+  <p class="case-check__why">Upload events only count bytes leaving the browser. Name the stages, such as Uploading and then Processing, so nothing claims to be finished before the work is.</p>
+</div>
 </section>
 
 {# ── Chapter: Concept ── #}
@@ -71,6 +82,11 @@ xhr.upload.addEventListener('progress', (e) =&gt; {
     </ul>
     <p>The principle: every number you display is a promise. Only display numbers you can keep.</p>
   </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">In a study of 22 people, progress bars that paused near the end felt slower than a steady bar taking the same time.</p>
+  <p class="case-pin__src">Source: <a href="https://www.chrisharrison.net/projects/progressbars/ProgBarHarrison.pdf" rel="noopener noreferrer">Harrison et al.: Rethinking the Progress Bar (2007)</a></p>
+</aside>
 </section>
 
 {# ── Chapter: Story ── #}
@@ -88,7 +104,7 @@ xhr.upload.addEventListener('progress', (e) =&gt; {
   </div>
 
   <div class="tone-staff">
-    <p>Baymard Institute's checkout UX research identifies fake progress as one of the highest-friction patterns in payment flows: users mentally account for "almost done" as a promise. Stalling at 90%+ triggers the same anxiety response as an error message, often worse, because the expected action (confirmation) never arrives.</p>
+    <p><a href="https://baymard.com/blog/progress-indicator-ui-ux" rel="noopener noreferrer">Baymard's guide to progress indicators</a> lists fake progress, bars that jump ahead and then stall, among the mistakes to avoid. People read "almost done" as a promise. When the confirmation doesn't come, they start to wonder whether the payment failed, and some leave or pay again.</p>
     <p>The correct model: for operations with no real progress signal (payment gateway call, background job), use an indeterminate indicator. For operations with real progress events (file upload via <code>XHR.upload.progress</code>, multi-step server pipeline via SSE), bind to real events. The 95% fake stall is strictly worse than an honest spinner with elapsed time.</p>
   </div>
 </section>
@@ -162,7 +178,7 @@ xhr.upload.onprogress = (e) =&gt; {
 };
 xhr.open('POST', '/upload');
 xhr.send(formData);</code></pre>
-    <p>The key pitfall: <code>e.lengthComputable</code> is false when the server doesn't send a <code>Content-Length</code> header (common with chunked transfer encoding). Always check it before dividing; if it's false, fall back to an indeterminate animation.</p>
+    <p><code>e.lengthComputable</code> says whether the total is known. When you upload a file or <code>FormData</code>, it is. When you download, it's often <code>false</code>, because the server sent no <code>Content-Length</code> or compressed the response. Check it before dividing, and fall back to an indeterminate bar when it's false.</p>
   </div>
   <div class="tone-mid">
     <p>Two patterns for response-side progress (when the server's processing after the upload matters too):</p>
@@ -190,7 +206,7 @@ es.addEventListener('done', () =&gt; {
     <p>The SSE pattern is correct for multi-step server jobs (video transcoding, report generation, batch imports) where upload is instant but processing takes 10–60 seconds. Each stage emits a server event with its name and percentage. The client maps stage names to user-facing copy rather than displaying raw percentages.</p>
   </div>
   <div class="tone-staff">
-    <p>The production architecture for multi-step server progress via SSE: each processing stage on the server emits <code>data: {"stage": "transcoding", "percent": 45}</code> over the event stream. The client maintains a stage map (<code>{ transcoding: "Preparing your video", thumbnails: "Generating previews", indexing: "Almost done" }</code>) and displays stage names as milestones rather than raw percentages. This is trustworthy progress: users see "Preparing your video" for a real processing stage, not "47%" that could stall at any moment. Baymard Institute's checkout UX research identifies named milestone progress as significantly less anxiety-producing than percentage bars for operations where the total duration is variable. The design principle: name the stages, not the percentage: stages are honest because they correspond to real server events; percentages are only honest when they correspond to real byte ratios. Map stages to a percentage range (e.g., transcoding = 0–60%, thumbnails = 60–85%, indexing = 85–99%) for the visual bar, but surface stage names as the primary copy. Never let the bar reach 100% before the operation completes.</p>
+    <p>The production architecture for multi-step server progress via SSE: each processing stage on the server emits <code>data: {"stage": "transcoding", "percent": 45}</code> over the event stream. The client maintains a stage map (<code>{ transcoding: "Preparing your video", thumbnails: "Generating previews", indexing: "Almost done" }</code>) and displays stage names as milestones rather than raw percentages. This is trustworthy progress: users see "Preparing your video" for a real processing stage, not "47%" that could stall at any moment. The design principle: name the stages, not the percentage: stages are honest because they correspond to real server events; percentages are only honest when they correspond to real byte ratios. Map stages to a percentage range (e.g., transcoding = 0–60%, thumbnails = 60–85%, indexing = 85–99%) for the visual bar, but surface stage names as the primary copy. Never let the bar reach 100% before the operation completes.</p>
   </div>
 </section>
 
@@ -211,6 +227,17 @@ es.addEventListener('done', () =&gt; {
   <div class="tone-staff">
     <p>This is a textbook expectation-violation failure. The animation set a precise numerical promise (90% in 3 seconds), then held that promise frozen while reality diverged. The longer the stall, the larger the violation. A 45-second freeze at "90%" is worse than showing nothing: the user has been told they are almost done for the majority of the actual wait time, so any remaining wait is experienced as broken. The correct fix is not to tune the animation timing; it is to remove the decoupling between the visual and the actual state.</p>
   </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">The bar reaches 90% in 3 seconds on every connection. Which line is to blame?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct><code>bar.classList.add('fill-3s');</code></button>
+    <button class="case-check__opt"><code>xhr.send(formData);</code></button>
+    <button class="case-check__opt"><code>xhr.onload = () =&gt; showDone();</code></button>
+  </div>
+  <p class="case-check__hint">Which line moves the bar without asking the upload?</p>
+  <p class="case-check__why">The animation runs on a clock. Set the width from the bytes sent in <code>xhr.upload.onprogress</code>, and the bar can only move when the upload does.</p>
+</div>
 </section>
 
 {# ── Chapter: Story 2 ── #}
@@ -270,6 +297,41 @@ serverPoll.onComplete = () =&gt; activate('complete');</code></pre>
 </section>
 
 {# ── Chapter: Takeaway ── #}
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A payment takes 2 to 25 seconds and reports nothing on the way. What do you show?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A bar that slows down near the end</button>
+    <button class="case-check__opt" data-correct>A pulse and "Processing payment…"</button>
+    <button class="case-check__opt">A countdown from 25</button>
+  </div>
+  <p class="case-check__why">With no signal, every number is a guess. A moving indicator and a true sentence promise nothing you can't keep.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q"><code>e.lengthComputable</code> is <code>false</code>. What do you do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Show an indeterminate bar</button>
+    <button class="case-check__opt">Divide by <code>e.loaded</code></button>
+    <button class="case-check__opt">Assume a typical file size</button>
+  </div>
+  <p class="case-check__why">The total isn't known, so any percentage would be made up.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A video job runs in three server stages. What tells the user most?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A percentage from a timer</button>
+    <button class="case-check__opt">A spinner with no text</button>
+    <button class="case-check__opt" data-correct>The name of the stage that's running</button>
+  </div>
+  <p class="case-check__why">Each name matches something the server is doing now, so it can't promise more than is happening.</p>
+</div>
+</section>
 
 {# ── Chapter: References ── #}
 {% include 'partials/case-references.njk' %}

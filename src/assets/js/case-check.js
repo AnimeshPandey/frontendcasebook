@@ -27,7 +27,6 @@
         o.setAttribute('aria-disabled', 'true');
         if (o.hasAttribute('data-correct')) o.classList.add('is-right');
       });
-      if (hint) hint.hidden = true;
       if (why) why.hidden = false;
       result.textContent = right ? 'Right.' : late ? 'Got it, on the second try.' : 'Not quite. The marked answer is the one that holds.';
       box.dispatchEvent(new CustomEvent('case-check-answered', { bubbles: true, detail: { right: right } }));
@@ -42,7 +41,6 @@
         o.setAttribute('aria-disabled', 'true');
         misses++;
         if (box.dataset.check === 'spot' && misses === 1 && hint) {
-          hint.hidden = false;
           result.textContent = 'Not that one. ' + hint.textContent;
           return;
         }
