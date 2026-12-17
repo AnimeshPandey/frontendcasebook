@@ -365,6 +365,7 @@ var LibraryFilters = (function () {
     input.addEventListener('blur', closeList);
 
     input.addEventListener('keydown', function (e) {
+      if (e.isComposing) return;
       if (listbox.hidden && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) renderOptions(input.value);
       var options = listbox.querySelectorAll('.combobox-option');
       if (e.key === 'ArrowDown') {
@@ -406,60 +407,17 @@ var LibraryFilters = (function () {
 
     if (!toggle || !sheet) return;
 
-    var overlay = document.createElement('div');
-    overlay.className = 'filter-sheet__overlay';
-    document.body.appendChild(overlay);
-
-    var _sheetOpen = false;
-    var _prevFocus = null;
-
     function openSheet() {
-      _prevFocus = document.activeElement;
-      _sheetOpen = true;
-      sheet.hidden = false;
-      overlay.classList.add('is-visible');
-      requestAnimationFrame(function () {
-        sheet.classList.add('is-open');
-      });
-      toggle.setAttribute('aria-expanded', 'true');
-      // Populate sheet body from desktop controls
       populateSheetBody();
-      // Trap focus
-      var firstFocusable = sheet.querySelector('button, [href], input, select, [tabindex]:not([tabindex="-1"])');
-      if (firstFocusable) firstFocusable.focus();
-      document.addEventListener('keydown', sheetKeyHandler);
+      sheet.showModal();
+      toggle.setAttribute('aria-expanded', 'true');
     }
 
-    function closeSheet() {
-      _sheetOpen = false;
-      sheet.classList.remove('is-open');
-      overlay.classList.remove('is-visible');
-      toggle.setAttribute('aria-expanded', 'false');
-      setTimeout(function () {
-        sheet.hidden = true;
-      }, 240);
-      if (_prevFocus) _prevFocus.focus();
-      document.removeEventListener('keydown', sheetKeyHandler);
-    }
+    function closeSheet() { sheet.close(); }
 
-    function sheetKeyHandler(e) {
-      if (e.key === 'Escape') { closeSheet(); return; }
-      if (e.key === 'Tab') {
-        var focusable = Array.from(sheet.querySelectorAll(
-          'button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-        ));
-        if (focusable.length === 0) return;
-        var first = focusable[0];
-        var last = focusable[focusable.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
-    }
+    sheet.addEventListener('close', function () { toggle.setAttribute('aria-expanded', 'false'); });
+    // The sheet has no padding of its own, so a click on the element itself is on its backdrop.
+    sheet.addEventListener('click', function (e) { if (e.target === sheet) closeSheet(); });
 
     function populateSheetBody() {
       var body = sheet.querySelector('.filter-sheet__body');
@@ -521,10 +479,7 @@ var LibraryFilters = (function () {
       }
     }
 
-    toggle.addEventListener('click', function () {
-      if (_sheetOpen) closeSheet(); else openSheet();
-    });
-    overlay.addEventListener('click', closeSheet);
+    toggle.addEventListener('click', openSheet);
     if (closeBtn) closeBtn.addEventListener('click', closeSheet);
     if (clearBtn) {
       clearBtn.addEventListener('click', function () {
@@ -645,7 +600,7 @@ var LibraryFilters = (function () {
           var allItems = document.querySelectorAll('#' + _cfg.gridId + ' .library-grid__item:not([hidden])');
           showItems(Array.from(allItems), _currentPage);
           updatePagination(_filteredEntries.length, _currentPage);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          window.scrollTo({ top: 0, behavior: window.CasebookPrefs.reducedMotion() ? 'auto' : 'smooth' });
         }
       });
     }
@@ -657,7 +612,7 @@ var LibraryFilters = (function () {
           var allItems = document.querySelectorAll('#' + _cfg.gridId + ' .library-grid__item:not([hidden])');
           showItems(Array.from(allItems), _currentPage);
           updatePagination(_filteredEntries.length, _currentPage);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          window.scrollTo({ top: 0, behavior: window.CasebookPrefs.reducedMotion() ? 'auto' : 'smooth' });
         }
       });
     }
