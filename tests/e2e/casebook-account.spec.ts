@@ -35,6 +35,11 @@ test.describe('Casebook account, sign-in not open', () => {
   });
 });
 
+const PROGRESS = 'casebook-companion-v1';
+const progress = (page: Page) => page.evaluate((key) => JSON.parse(localStorage.getItem(key) || '{}'), PROGRESS);
+const stored = () => JSON.parse(api.env.DB.raw.prepare('SELECT json FROM progress').get()?.json ?? '{}');
+const synced = (page: Page) => page.waitForResponse((r) => r.url().endsWith('/progress') && r.request().method() === 'PUT');
+
 test.describe('Casebook account', () => {
   test.beforeEach(({ context }) => openSignIn(context));
 
@@ -102,5 +107,66 @@ test.describe('Casebook account', () => {
     await context.route(`${api.url}/**`, (route) => route.abort());
     await send.click();
     await expect(alert).toHaveText(/Check your connection/);
+  });
+
+  test('progress follows the account to a second device, settings do not', async ({ page, browser, baseURL }) => {
+    await page.addInitScript(([key]) => {
+      if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({ casesStarted: ['key-prop-identity'], casesCompleted: ['inp-long-tasks'], caseyIntensity: 'quiet', lastSlug: 'key-prop-identity', caseProgress: { 'key-prop-identity': { chapter: 'demo', pct: 0.5, at: 100 } } }));
+    }, [PROGRESS]);
+    await page.goto(await requestLink(page, 'two@casebook.dev'));
+    await expect.poll(() => stored().casesCompleted).toEqual(['inp-long-tasks']);
+
+    const second = await browser.newContext({ baseURL });
+    await openSignIn(second);
+    const laptop = await second.newPage();
+    await laptop.goto(await requestLink(laptop, 'two@casebook.dev'));
+    await expect(laptop.locator('#account-signed-in [data-casebook-account-stats]')).toHaveText('1 case completed, 1 started');
+    expect((await progress(laptop)).caseyIntensity ?? 'full').toBe('full');
+    await laptop.goto('/');
+    await expect(laptop.getByRole('link', { name: 'Continue last case · 50%' })).toBeVisible();
+    await second.close();
+  });
+
+  test('the hub picks up what another device did since', async ({ page }) => {
+    await page.goto(await requestLink(page, 'hub@casebook.dev'));
+    await expect.poll(() => stored().lastSlug).toBe(null);
+    api.env.DB.raw.prepare('UPDATE progress SET json = ?').run(JSON.stringify({ casesStarted: ['inp-long-tasks'], lastSlug: 'inp-long-tasks', caseProgress: { 'inp-long-tasks': { chapter: 'demo', pct: 0.4, at: Date.now() } } }));
+    await page.goto('/');
+    await expect(page.getByRole('link', { name: 'Continue last case · 40%' })).toHaveAttribute('href', '/inp-long-tasks/');
+  });
+
+  test('resetting while signed in clears the account too, and it stays cleared', async ({ page }) => {
+    await page.goto(await requestLink(page, 'reset@casebook.dev'));
+    await page.goto('/inp-long-tasks/');
+    await page.evaluate(() => (window as any).CaseyCompanion.recordEvent('case-completed', { slug: 'inp-long-tasks' }));
+    await page.goto('/');
+    await expect.poll(() => stored().casesCompleted).toEqual(['inp-long-tasks']);
+
+    const done = synced(page);
+    await page.evaluate(() => (window as any).CaseyCompanion.resetCompanion());
+    await done;
+    await expect.poll(() => stored().casesCompleted).toEqual([]);
+    await page.reload();
+    await expect.poll(async () => (await progress(page)).casesCompleted).toEqual([]);
+  });
+
+  test('a reset made offline still counts once the reader is back', async ({ page, context }) => {
+    await page.goto(await requestLink(page, 'offline@casebook.dev'));
+    await page.goto('/inp-long-tasks/');
+    await page.evaluate(() => (window as any).CaseyCompanion.recordEvent('case-completed', { slug: 'inp-long-tasks' }));
+    await page.goto('/');
+    await expect.poll(() => stored().casesCompleted).toEqual(['inp-long-tasks']);
+    await context.setOffline(true);
+    await page.evaluate(() => (window as any).CaseyCompanion.resetCompanion());
+    await context.setOffline(false);
+    await page.goto('/');
+    await expect.poll(() => stored().casesCompleted).toEqual([]);
+  });
+
+  test('a signed-out reader never calls the API', async ({ page }) => {
+    const calls: string[] = [];
+    page.on('request', (r) => { if (r.url().startsWith(api.url) || /casebook-sync|progress-merge/.test(r.url())) calls.push(r.url()); });
+    await page.goto('/inp-long-tasks/', { waitUntil: 'networkidle' });
+    expect(calls).toEqual([]);
   });
 });

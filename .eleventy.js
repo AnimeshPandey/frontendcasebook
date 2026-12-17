@@ -285,6 +285,7 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy('src/assets');
   eleventyConfig.addPassthroughCopy({ public: '/' });
   eleventyConfig.addPassthroughCopy({ 'lib/casebook-auth-core.js': 'assets/js/casebook-auth-core.js' });
+  eleventyConfig.addPassthroughCopy({ 'lib/progress-merge.mjs': 'assets/js/progress-merge.js' });
   eleventyConfig.addPassthroughCopy({ 'src/cases/**/images': 'cases' });
   eleventyConfig.addPassthroughCopy('src/cases/**/casey.json');
 

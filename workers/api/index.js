@@ -1,10 +1,12 @@
+import { mergeProgress } from '../../lib/progress-merge.mjs';
+
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 const TOKEN_TTL = 15 * MINUTE;
 const SESSION_TTL = 30 * DAY;
 const LINKS_PER_HOUR = 3;
-const MAX_BODY = 64 * 1024;
+const MAX_BODY = 256 * 1024;
 const COOKIE = '__Host-cb_session';
 
 const hex = (bytes) => [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -121,8 +123,24 @@ async function deleteMe({ env, user }) {
   return json({ ok: true }, 200, sessionCookie('', 0));
 }
 
+// Each reset starts a new epoch. A device still on the old one gets the reset instead of undoing it.
+// ponytail: two writes at the same moment can drop one; every device resends its full copy, so the next sync repairs it.
+async function putProgress({ env, user, body }) {
+  const row = await env.DB.prepare('SELECT epoch, json FROM progress WHERE user_id = ?').bind(user.id).first();
+  const reset = body.reset === true;
+  const missedReset = row && !reset && body.epoch !== undefined && body.epoch !== row.epoch;
+  const epoch = (row ? row.epoch : 0) + (reset ? 1 : 0);
+  const progress = mergeProgress(missedReset ? null : body.progress, row && !reset ? JSON.parse(row.json) : null);
+  const text = JSON.stringify(progress);
+  if (!row || row.epoch !== epoch || row.json !== text) {
+    await env.DB.prepare('INSERT OR REPLACE INTO progress (user_id, epoch, json, updated_at) VALUES (?, ?, ?, ?)')
+      .bind(user.id, epoch, text, Date.now()).run();
+  }
+  return json({ epoch, progress });
+}
+
 const PUBLIC = { 'POST /auth/send': sendLink, 'POST /auth/verify': verifyLink, 'POST /auth/signout': signOut };
-const SIGNED_IN = { 'GET /me': getMe, 'DELETE /me': deleteMe };
+const SIGNED_IN = { 'GET /me': getMe, 'DELETE /me': deleteMe, 'PUT /progress': putProgress };
 
 async function route(request, env) {
   const name = `${request.method} ${new URL(request.url).pathname}`;

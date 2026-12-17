@@ -46,7 +46,7 @@ describe('api worker: requests it accepts', () => {
     assert.equal((await call('GET', '/nope')).status, 404);
     assert.equal((await call('POST', '/auth/send', { body: '{' })).status, 400);
     assert.equal((await call('POST', '/auth/send', { body: 'null' })).status, 400);
-    assert.equal((await call('POST', '/auth/send', { body: JSON.stringify({ email: 'x'.repeat(70_000) }) })).status, 413);
+    assert.equal((await call('POST', '/auth/send', { body: JSON.stringify({ email: 'x'.repeat(300_000) }) })).status, 413);
   });
 });
 
@@ -156,12 +156,69 @@ describe('api worker: sessions', () => {
 
   it('deletes the account and everything stored about it, and nobody else', async () => {
     const cookie = await signIn('gone@b.co');
-    await signIn('stays@b.co');
+    const stays = await signIn('stays@b.co');
+    for (const c of [cookie, stays]) await call('PUT', '/progress', { cookie: c, body: { progress: { casesStarted: ['a'] } } });
     assert.equal((await call('DELETE', '/me', { cookie })).status, 200);
-    for (const table of ['users', 'sessions', 'login_tokens']) {
+    for (const table of ['users', 'sessions', 'login_tokens', 'progress']) {
       assert.ok(!JSON.stringify(rows(table)).includes('gone@b.co'));
       assert.equal(rows(table).length, 1, table);
     }
     assert.equal((await call('GET', '/me', { cookie })).status, 401);
+  });
+});
+
+describe('api worker: progress', () => {
+  let cookie;
+  const put = async (body, as = cookie) => (await call('PUT', '/progress', { cookie: as, body })).json();
+  beforeEach(async () => { cookie = await signIn(); });
+
+  it('needs a session', async () => {
+    assert.equal((await call('PUT', '/progress', { body: { progress: {} } })).status, 401);
+    assert.equal(rows('progress').length, 0);
+  });
+
+  it('joins what two devices send and keeps accounts apart', async () => {
+    const other = await signIn('other@b.co');
+    await put({ progress: { casesCompleted: ['a'] } });
+    const { epoch, progress } = await put({ progress: { casesCompleted: ['b'], tone: 'staff' } });
+    assert.equal(epoch, 0);
+    assert.deepEqual(progress.casesCompleted.sort(), ['a', 'b']);
+    assert.ok(!('tone' in progress));
+    assert.deepEqual((await put({ progress: {} }, other)).progress.casesCompleted, []);
+  });
+
+  it('survives a body with no progress in it', async () => {
+    await put({ progress: { casesCompleted: ['a'] } });
+    for (const progress of [undefined, null, 'x', 5, []]) {
+      assert.deepEqual((await put({ progress })).progress.casesCompleted, ['a']);
+    }
+  });
+
+  it('writes only when something changed', async () => {
+    await put({ progress: { casesCompleted: ['a'] } });
+    env.DB.raw.exec('UPDATE progress SET updated_at = 1');
+    await put({ progress: { casesCompleted: ['a'] } });
+    assert.equal(rows('progress')[0].updated_at, 1);
+    await put({ progress: { casesCompleted: ['b'] } });
+    assert.ok(rows('progress')[0].updated_at > 1);
+  });
+
+  it('a reset clears the account, and a device that missed it cannot bring the old progress back', async () => {
+    const phone = await put({ progress: { casesCompleted: ['a'] } });
+    const laptop = await put({ reset: true, progress: { casesStarted: ['b'] } });
+    assert.deepEqual([laptop.progress.casesCompleted, laptop.progress.casesStarted], [[], ['b']]);
+    const late = await put({ epoch: phone.epoch, progress: { casesCompleted: ['a'] } });
+    assert.deepEqual([late.epoch, late.progress.casesCompleted, late.progress.casesStarted], [laptop.epoch, [], ['b']]);
+    const fresh = await put({ progress: { casesCompleted: ['c'] } });
+    assert.deepEqual(fresh.progress.casesCompleted, ['c'], 'a browser that just signed in keeps what it has');
+  });
+
+  it('holds 500 cases, twice the catalogue', async () => {
+    const slugs = Array.from({ length: 500 }, (_, i) => `a-case-with-a-fairly-long-slug-${i}`);
+    const progress = {
+      casesStarted: slugs, casesCompleted: slugs, confettiSeenSlugs: slugs,
+      caseProgress: Object.fromEntries(slugs.map((s) => [s, { chapter: 'references', pct: 0.123456789, at: Date.now(), completedAt: new Date().toISOString() }])),
+    };
+    assert.equal(Object.keys((await put({ progress })).progress.caseProgress).length, 500);
   });
 });

@@ -72,3 +72,14 @@ test.describe('Casebook review queue', () => {
     expect(hasApi).toBe(true);
   });
 });
+
+test('opening a finished case again keeps its review date', async ({ page }) => {
+  const completedAt = '2026-12-01T00:00:00.000Z';
+  await page.addInitScript((at) => {
+    localStorage.setItem('casebook-companion-v1', JSON.stringify({ casesCompleted: ['inp-long-tasks'], caseProgress: { 'inp-long-tasks': { completedAt: at } } }));
+  }, completedAt);
+  await page.goto('/inp-long-tasks/');
+  const entry = () => page.evaluate(() => JSON.parse(localStorage.getItem('casebook-companion-v1')!).caseProgress['inp-long-tasks']);
+  await expect.poll(async () => (await entry()).chapter).toBeTruthy();
+  expect((await entry()).completedAt).toBe(completedAt);
+});

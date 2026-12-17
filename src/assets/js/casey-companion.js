@@ -135,11 +135,11 @@
   function recordProgress(slug, chapter, pct) {
     if (!slug) return;
     var state = loadState();
-    state.caseProgress[slug] = {
+    state.caseProgress[slug] = Object.assign({}, state.caseProgress[slug], {
       chapter: chapter || 'hook',
       pct: Math.max(0, Math.min(1, pct || 0)),
       at: Date.now(),
-    };
+    });
     saveState(state);
   }
 
@@ -155,6 +155,10 @@
     // silently left the tier picker on whatever the reader last chose,
     // even though the confirm prompt promises to reset Casey wholesale.
     if (window.CasebookTone) window.CasebookTone.setTone('junior');
+    try {
+      if (localStorage.getItem('casebook-auth-v1')) localStorage.setItem('casebook-sync-v1', '{"reset":true}');
+    } catch (e) { /* storage blocked: nobody is signed in */ }
+    document.dispatchEvent(new CustomEvent('casebook-progress-reset'));
   }
 
   if (typeof URLSearchParams !== 'undefined') {
@@ -1490,6 +1494,11 @@
         actionsEl.appendChild(li);
       });
     }
+
+    document.addEventListener('casebook-progress-sync', function () {
+      state = loadState();
+      renderHubActions();
+    });
 
     var visited;
     try { visited = !!localStorage.getItem(VISITED_KEY); } catch (e) { visited = false; }
