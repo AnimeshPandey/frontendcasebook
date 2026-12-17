@@ -3,35 +3,35 @@
   "hints": [
     {
       "chapter": "hook",
-      "junior": "When an app responds in under 400ms, users feel like they're in control: like they're thinking through the computer, not waiting for it. Over 400ms, that feeling breaks. The interaction stops being a conversation and starts being a request you filed and are waiting on.",
-      "mid": "The Doherty Threshold (Walter Doherty, IBM 1982): user productivity peaks when system response time is under 400ms. Above 400ms, users shift from 'flow' to 'wait mode': they look away, context-switch, or abandon. This is distinct from 100ms (perceived as instantaneous) and 1000ms (where the user loses the thread of thought).",
-      "staff": "The three latency thresholds: <100ms feels instantaneous (direct manipulation), 100–400ms feels responsive but not instant (user notices the gap), 400ms–1000ms breaks flow (the Doherty zone), >1000ms requires explicit feedback (spinner/progress). The Doherty Threshold is specifically the boundary where productivity degrades measurably."
+      "junior": "When an app answers quickly, you stay in the task. When it doesn't, you start wondering whether it heard you. Under 400ms is a good target to aim for.",
+      "mid": "Doherty and Thadani (IBM, 1982) saw programmers get through about 180 transactions an hour at 3 seconds and 371 at 0.3 seconds. The 400ms line is how that work is usually summed up today.",
+      "staff": "Keep two things apart: Nielsen's limits are 0.1, 1 and 10 seconds. The 400ms target comes from IBM's work on how much people got done. Neither is a cliff."
     },
     {
       "chapter": "demo",
-      "junior": "Try typing in both inputs. The slow input has a 600ms response delay; notice how it feels sluggish and unresponsive. The fast input responds in under 100ms. The difference in 'feel' is enormous even though both inputs accept your keystrokes.",
-      "mid": "The demo measures perceived responsiveness through a self-report scale after a 20-keystroke typing session. The 600ms input scores 3–4/10; the sub-100ms input scores 8–9/10. The task completion time is within 5% of each other.",
-      "staff": "Optimistic updates bypass the Doherty Threshold by applying state changes immediately (before server confirmation) and rolling back on failure. This is the correct pattern for most form submissions and toggle interactions: fail rate is low, and the UX benefit is enormous."
+      "junior": "Type in both inputs. The slow one shows nothing until 700 milliseconds after you stop. The fast one answers every key right away. Same typing, very different feel.",
+      "mid": "There's no server here, only timers. The slow input waits 700 milliseconds in silence. The fast one waits 200 and tells you it's searching.",
+      "staff": "Watch the searching label. It shows up with your first keystroke, well before the result, and that's what covers the rest of the wait."
     },
     {
       "chapter": "concept",
-      "junior": "Match your debounce to your server's actual round-trip time, not a number from 2014: 500ms made sense on old connections, but modern servers often respond in 80–150ms, and your debounce should track that, not tradition.",
+      "junior": "The wait is your debounce plus the request. Measure the request, decide on a total you're happy with, and give the debounce what's left.",
       "mid": "Optimistic updates sidestep the 400ms threshold entirely: apply the change immediately and roll back on failure. Toggles and saves fail rarely enough on a stable connection that most users never see a rollback, but 'rarely' still means you build the rollback path, not skip it because failures are uncommon.",
-      "staff": "Even when you can't respond inside 400ms, showing some signal fast (a disabled button, an animated border, a 'searching…' label) resets the psychological latency clock, because it tells the brain the system received the input at all. The signal only needs to beat the user's own sense of a pause; it doesn't need to be the real answer."
+      "staff": "When the answer takes longer than 400ms, show a signal within 100ms: a disabled button, a changed border, a 'searching…' label. It doesn't have to be the answer. It has to show that the app heard you."
     },
     {
       "chapter": "fe-depth",
       "junior": "If your search supports CJK languages, gate it on the compositionend event, not the raw input event: firing on every keystroke during character composition triggers search on incomplete, in-progress characters.",
-      "mid": "Build your local search index at idle time with requestIdleCallback so it never competes with initial page render, and cap it around 200 to 500 documents: enough for instant results without a noticeable memory cost.",
-      "staff": "Set your debounce to roughly 2x your measured p50 API response time, not a guessed constant, and recalibrate it whenever your infrastructure changes. A debounce tuned for last year's backend is actively wrong today."
+      "mid": "Build the local index at idle time so it stays out of the first render, and cap its size. A few hundred short entries is a sensible start; measure it on a slow phone.",
+      "staff": "Work the debounce out: your target total minus your API's p75. Check it again when the backend changes, because last year's number may be wrong today."
     }
   ],
   "anecdotes": [
     {
       "chapter": "concept",
-      "junior": "A search input I built had a 600ms debounce and then a 400ms API response time. Total latency: ~1000ms. Users complained the search was broken. Dropping debounce to 200ms and adding an optimistic 'searching…' state at 50ms reduced complaints to zero: same API speed, completely different perception.",
-      "mid": "The pattern I see most: `setTimeout(search, 500)` debounce on every keystroke. 500ms debounce made sense in 2014 on slow connections. On modern connections and servers, 150–200ms debounce is the sweet spot: responsive enough to feel live, rare enough to avoid hammering the API.",
-      "staff": "Input method composition events (IME, used for CJK languages) complicate debounce timing. The `compositionstart`/`compositionend` events must gate your debounce; debouncing during composition breaks character input for a billion users."
+      "junior": "A 600ms debounce on top of a 400ms API is a full second of nothing. Cut the debounce to 200ms, add a 'searching…' label, and the same API feels far quicker.",
+      "mid": "The pattern I see most is a 500ms debounce copied from somewhere, with no one sure why. Try 150 to 250ms and watch your request count: it usually grows less than people fear.",
+      "staff": "Input method composition (IME, used for Chinese, Japanese and Korean) complicates debounce timing. Gate it on `compositionend`, or you search for characters that are only half typed."
     }
   ],
   "voice": {
@@ -39,27 +39,27 @@
     "sections": [
       {
         "chapter": "hook",
-        "junior": "This case is about the Doherty Threshold: the magic 400ms line where your app either keeps users in flow or kicks them out of it.",
-        "mid": "We're covering the three latency perception tiers, the Doherty Threshold research, debounce timing, and optimistic update patterns.",
-        "staff": "We're covering Doherty 1982, the 100ms / 400ms / 1000ms tiers from Nielsen, optimistic updates as a Doherty bypass, and IME composition event handling."
+        "junior": "This case is about the Doherty Threshold: the idea that an app should answer in under 400 milliseconds, and what to do when it can't.",
+        "mid": "We're covering the 1982 IBM research behind the 400 millisecond rule, debounce timing, and optimistic updates.",
+        "staff": "We're covering what Doherty and Nielsen each said about waiting, how to work out a debounce, optimistic updates, and typing in Chinese, Japanese and Korean."
       },
       {
         "chapter": "concept",
-        "junior": "First thing to check: is your debounce timer way longer than it needs to be? A five-hundred-millisecond debounce made sense on old slow connections; today's servers usually respond in well under two hundred.",
+        "junior": "First thing to check: is your debounce longer than it needs to be? People wait for the debounce and then for the server, so a long timer makes a fast server feel slow.",
         "mid": "For anything mutating state, like a save or a toggle, apply the change immediately and roll back only if the server rejects it. Users see the result instantly instead of waiting on a round trip.",
-        "staff": "Even when you can't get a full response under four hundred milliseconds, you can still show feedback in under fifty. A 'searching' label or a border animation resets the user's perception clock even before real data arrives."
+        "staff": "Even when the full answer takes longer, show something within a hundred milliseconds. A searching label or a changed border tells people the app heard them."
       },
       {
         "chapter": "demo",
-        "junior": "Try typing in both inputs. The slow input has a 600ms response delay; notice how it feels sluggish and unresponsive. The fast input responds in under 100ms. The difference in 'feel' is enormous even though both inputs accept your keystrokes.",
-        "mid": "The demo measures perceived responsiveness through a self-report scale after a 20-keystroke typing session. The 600ms input scores 3–4/10; the sub-100ms input scores 8–9/10. The task completion time is within 5% of each other.",
-        "staff": "Optimistic updates bypass the Doherty Threshold by applying state changes immediately (before server confirmation) and rolling back on failure. This is the correct pattern for most form submissions and toggle interactions: fail rate is low, and the UX benefit is enormous."
+        "junior": "Type in both inputs. The slow one shows nothing until 700 milliseconds after you stop. The fast one answers every key right away. Same typing, very different feel.",
+        "mid": "There's no server here, only timers. The slow input waits 700 milliseconds in silence. The fast one waits 200 and tells you it's searching.",
+        "staff": "Watch the searching label. It shows up with your first keystroke, well before the result, and that's what covers the rest of the wait."
       },
       {
         "chapter": "takeaway",
-        "junior": "Four hundred milliseconds is the line between feeling alive and feeling slow. Even if you can't hit that for the full response, show some feedback within fifty milliseconds to reset that feeling.",
-        "mid": "Match your debounce to your actual server round-trip time. If your server responds in a hundred milliseconds, a two-hundred-millisecond debounce keeps you comfortably under the threshold.",
-        "staff": "Optimistic updates sidestep the Doherty threshold entirely for mutations. Failure rates on stable connections are typically under a tenth of a percent, so the rollback cost is well worth the universal speed win."
+        "junior": "Aim to answer in under four hundred milliseconds. If the full answer takes longer, show something within a hundred, so people know you heard them.",
+        "mid": "Add your debounce to your server's response time: that's the real wait. Decide on a total first, then give the debounce whatever is left.",
+        "staff": "Optimistic updates take the server out of the wait. Use them where failure is rare and easy to undo, and always build the rollback."
       }
     ]
   },

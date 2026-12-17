@@ -27,10 +27,10 @@ ogImage: https://frontendcasebook.com/brand/cases/doherty-threshold-input-latenc
     <p>The developer thought 500ms debounce was being kind: "don't hammer the server with every keystroke." But the user experienced it as: "I type. Nothing happens. The app is slow." The app wasn't slow; the latency was engineered in. The fix was 200ms debounce + an optimistic "searching…" state at 50ms. Same API speed. Completely different perception.</p>
   </div>
   <div class="tone-mid">
-    <p>The Doherty Threshold (Walter Doherty, IBM, 1982): when system response time falls below 400ms, users stay in a "flow" state: they feel like they're operating through the system, not waiting on it. Above 400ms, users shift mental modes. They look away, start a second task, or lose the thread of what they were doing.</p>
+    <p>The <strong>Doherty Threshold</strong> is named after Walter Doherty, who published a paper with Ahrvind Thadani at IBM in 1982. They reported that a programmer got through about 180 transactions an hour when the computer took 3 seconds to respond, and 371 when it took 0.3 seconds. Today it's usually quoted as a rule of thumb: respond in under 400ms.</p>
   </div>
   <div class="tone-staff">
-    <p>Three distinct latency tiers from Nielsen's research: &lt;100ms feels instantaneous (the system responds as fast as you think), 100–400ms is noticeable but doesn't break flow (you see the gap but stay engaged), 400ms–1000ms breaks flow (the Doherty zone, where most modern SPAs accidentally live), &gt;1000ms requires explicit feedback (spinner, progress) or users conclude the action failed.</p>
+    <p>Two sets of numbers often get mixed up. <strong>Jakob Nielsen's limits</strong> are 0.1 seconds (feels instant), 1 second (you notice the delay, but your train of thought survives) and 10 seconds (your attention goes elsewhere). The <strong>400ms</strong> line comes from the IBM work on how fast people got through their tasks. It's a good target, not a cliff: nothing sudden happens at 401ms.</p>
   </div>
 </section>
 
@@ -38,7 +38,7 @@ ogImage: https://frontendcasebook.com/brand/cases/doherty-threshold-input-latenc
 <section class="case-chapter" data-chapter="concept">
   <h2>The three tools for staying below 400ms</h2>
   <div class="tone-junior">
-    <p><strong>1. Tune your debounce.</strong> 500ms debounce made sense in 2014 on slow connections. Modern connections and servers can respond in 80–150ms. Match your debounce to your actual server round-trip time:</p>
+    <p><strong>1. Tune your debounce.</strong> A debounce waits for a pause in typing, and the user waits for the debounce <em>plus</em> the request. Pick the total you want, measure your real response time, and give the debounce what's left:</p>
     <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Aim: debounce + server RTT < 400ms
 // If server RTT is ~100ms, debounce to 200ms = 300ms total ✅
 // If server RTT is ~200ms, debounce to 150ms = 350ms total ✅
@@ -68,16 +68,16 @@ async function toggleFavorite(itemId) {
     showError('Could not save. Please try again.');
   }
 }</code></pre>
-    <p>Failure rates for toggle operations are typically under 0.1% on stable connections. The UX cost of waiting for server confirmation on every toggle is paid by 100% of users; the rollback cost is paid by 0.1%.</p>
+    <p>On a stable connection a toggle rarely fails, so most people never see the rollback. "Rarely" still means you have to build it. Measure your own failure rate before you rely on this for anything bigger than a toggle.</p>
   </div>
   <div class="tone-staff">
-    <p><strong>3. 50ms feedback threshold.</strong> Even when you can't respond under 400ms (large queries, complex computations), you can show a response under 50ms. Show "searching…", disable the button, or animate the input border at 50ms: these signals tell the brain "the system received your input" and reset the latency clock psychologically.</p>
+    <p><strong>3. Show something within 100ms.</strong> Even when the answer takes longer (large queries, heavy computation), you can say "searching…", disable the button or change the input's border straight away. Google's RAIL model asks for a visible response within 100ms, which leaves about 50ms for your own event handling. It tells people the app heard them.</p>
     <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Show immediate feedback; actual response can take longer
 function SearchInput({ onSearch }) {
   const [isSearching, setIsSearching] = useState(false);
 
   const handleChange = (e) => {
-    setIsSearching(true); // immediate, resets perception clock
+    setIsSearching(true); // immediate: the app heard you
     debouncedSearch(e.target.value, () => setIsSearching(false));
   };
 
@@ -97,11 +97,11 @@ function SearchInput({ onSearch }) {
 <section class="case-chapter" data-chapter="story-1">
   <h2>The search that users abandoned after three keystrokes</h2>
   <div class="tone-junior">
-    <p>A documentation site added a search-as-you-type component. The developer set a 600ms debounce ("conservative, to avoid server load") and the search API averaged 300ms response time. Total latency from keystroke to results: 900ms. On fast connections, which most users had, 900ms felt like a full second of nothing happening after each word. Users saw the cursor blinking in an empty input while results they had already typed ahead of appeared.</p>
-    <p>Session analytics showed that 23% of search sessions ended after 1–3 keystrokes with no click, far higher than comparable documentation sites. Exit rate on the search page was 41% within 10 seconds. The team had attributed this to poor content relevance. A latency analysis revealed the real cause: users gave up because the search felt broken, not because results were irrelevant.</p>
+    <p>A documentation site added a search-as-you-type component. The developer set a 600ms debounce ("conservative, to avoid server load") and the search API averaged 300ms. Total delay from the last keystroke to results: 900ms. After each word there was almost a second of nothing. By the time results appeared, many people had already typed something else.</p>
+    <p>Many searches ended after a few keystrokes with no click. The team first blamed the content: maybe the results weren't relevant. Then they measured the delay and saw that people were leaving before any results had appeared.</p>
   </div>
   <div class="tone-mid">
-    <p>The 600ms debounce was a copy-paste from a tutorial written in 2016 for slow mobile connections and servers with 400ms+ response times. Modern documentation stacks on fast CDN infrastructure have API response times of 50–150ms. A 600ms debounce on a 100ms API means the user waits 700ms by design, well above the 400ms Doherty Threshold, because of a configuration value that was never revisited. The server was not slow; the client was engineered to feel slow.</p>
+    <p>The 600ms debounce was copied from an old tutorial and never looked at again. Two thirds of the wait came from that one number. The server wasn't the slow part: the client was built to wait.</p>
   </div>
 </section>
 
@@ -109,11 +109,11 @@ function SearchInput({ onSearch }) {
 <section class="case-chapter" data-chapter="story-2">
   <h2>Optimistic local index: instant first, accurate last</h2>
   <div class="tone-junior">
-    <p>The fix had two parts. First, the debounce was reduced to 200ms, matching the actual server RTT plus a buffer. Second, and more impactfully, a lightweight local index was built at page load using <code>requestIdleCallback</code>. The local index held the titles, headings, and short descriptions of the top 200 most-visited docs pages. When a user typed, local results appeared in under 10ms. The API call with full-text search results overlaid them 250ms later.</p>
-    <p>Users saw results immediately on every keystroke: local results, clearly labelled as "Quick results." When the API results arrived, they replaced the local results smoothly. Abandonment rate on search dropped from 23% to 8%. Exit rate within 10 seconds dropped from 41% to 19%. Perceived response was immediate even though the full-fidelity results still took 250ms, because the first visible response happened in under 50ms.</p>
+    <p>The fix had two parts. First, the debounce dropped to 200ms. Second, and more useful, the page built a small local index in idle time with the titles, headings and short descriptions of the 200 most visited docs pages. As someone typed, matches from that index appeared almost at once. The full-text results replaced them about half a second after the last keystroke.</p>
+    <p>The local results were clearly labelled "Quick results", so nobody mistook them for the full list. The API didn't get any faster. People just stopped looking at an empty page while they waited for it.</p>
   </div>
   <div class="tone-mid">
-    <p>The architectural insight: the Doherty Threshold applies to the first perceptible response, not the final response. A user who sees partial results in 10ms and accurate results in 250ms experiences 10ms latency psychologically; their attention is engaged from the first keystroke. A user who sees nothing for 600ms and then sees results experiences 600ms latency: a full stop, a moment of wondering if the input registered. Same final results; completely different perception of responsiveness.</p>
+    <p>What counts is the <strong>first</strong> useful response, not the last one. Someone who sees good partial results straight away and complete ones half a second later has something to read the whole time. Someone who sees nothing for 900ms starts to wonder whether the search is working.</p>
   </div>
 </section>
 
@@ -128,7 +128,7 @@ function SearchInput({ onSearch }) {
 const debouncedSearch = debounce(async (query) =&gt; {
   const results = await searchAPI(query); // ~300ms RTT
   setResults(results);
-}, 600); // 600ms debounce, too slow for modern servers
+}, 600); // 600ms debounce: most of the wait
 
 function SearchInput() {
   return (
@@ -141,14 +141,14 @@ function SearchInput() {
     </figure>
     <figure>
       <figcaption>After: local index for instant first results; API for full results</figcaption>
-      <pre><code>// ✅ Local index (10ms) + debounce 200ms + API 300ms = 200ms perceived
+      <pre><code>// ✅ Local index answers at once; full results follow at 200ms + 300ms = 500ms
 // Users see instant local results; accurate API results follow smoothly
 const localIndex = buildLocalIndex(TOP_200_DOCS); // built at idle time
 
 const debouncedAPISearch = debounce(async (query) =&gt; {
   const results = await searchAPI(query);
   setResults(results); // replaces local results with accurate results
-}, 200); // 200ms debounce, matches actual server RTT
+}, 200); // 200ms: long enough to skip most keystrokes
 
 function SearchInput() {
   const handleChange = (e) =&gt; {
@@ -166,9 +166,9 @@ function SearchInput() {
 
 <section class="case-chapter" data-chapter="demo">
   <h2>Try it: fast vs slow input response</h2>
-  <div class="tone-junior"><p>Both inputs accept the same typing. The "Slow" input has a 700ms artificial delay before showing any response. The "Fast" input shows immediate feedback at 50ms and results at ~200ms. Type a few words in each and notice the psychological difference: the slow one feels like something might be wrong.</p></div>
-  <div class="tone-mid"><p>The demo asks you to complete a quick lookup task in both modes and rates your perceived frustration. 700ms inputs score 2–3/10 on satisfaction; sub-200ms inputs score 8–9/10. Same task, same result, different latency.</p></div>
-  <div class="tone-staff"><p>Observe the "searching…" indicator in the fast input: it appears within 50ms of your first keystroke, before any API call completes. This immediate acknowledgement is why the fast input feels responsive even though the actual data arrives 150ms later.</p></div>
+  <div class="tone-junior"><p>Both inputs accept the same typing. The "Slow" input shows nothing until 700ms after you stop. The "Fast" input echoes every key at once and shows its result after 200ms. Type a few words in each and notice which one makes you wonder if it's working.</p></div>
+  <div class="tone-mid"><p>Neither input talks to a server, so the only difference is the waiting. The slow one is a 700ms debounce with no feedback. The fast one is a 200ms debounce with a "Searching…" label in between.</p></div>
+  <div class="tone-staff"><p>Watch the "Searching…" label in the fast input: it appears with your first keystroke, long before the result. That quick reply covers the remaining wait. Remove it and 200ms starts to feel like a gap again.</p></div>
 
   <section class="case-demo" aria-label="Try it: slow vs fast input response" data-required="true" data-demo-type="toggle" data-demo-slug="doherty-threshold-input-latency">
     <div class="case-demo__header"><span class="case-demo__title">⚡ Interactive demo</span></div>
@@ -177,9 +177,9 @@ function SearchInput() {
       <div class="case-demo__interactive" hidden>
         <div class="case-demo__controls" role="group" aria-label="Demo controls">
           <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">Slow: 700ms delay</button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">Fast: 50ms feedback</button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">Fast: instant feedback</button>
         </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Fast, 50ms feedback</p>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Fast, instant feedback</p>
         <div class="case-demo__viewport" id="demo-viewport" style="min-height:160px;"></div>
       </div>
     </div>
@@ -190,7 +190,7 @@ function SearchInput() {
 <section class="case-chapter" data-chapter="fe-depth">
   <h2>Implementation depth</h2>
   <div class="tone-mid">
-    <p>Building a local search index at idle time with <code>requestIdleCallback</code> ensures the index build does not compete with the initial page render or user interaction. The index should be capped in size: 200–500 documents is enough for instant-feeling results without noticeable memory cost. Libraries like <code>lunr.js</code> (small, no dependencies) or <code>Pagefind</code> (WASM-based, pre-built at static site generation time) are the two most practical choices for documentation sites.</p>
+    <p>Building a local search index at idle time with <code>requestIdleCallback</code> keeps it away from the first render and from user input. Cap its size and measure it on a slow phone: a few hundred short entries is a sensible start. <code>lunr.js</code> (small, no dependencies) and <code>Pagefind</code> (WASM, built when the site is generated) are two good fits for documentation sites.</p>
     <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Build local index at idle, does not block interaction
 let localIndex = null;
 
@@ -213,11 +213,11 @@ function searchLocal(query) {
   <div class="tone-staff">
     <p>Debounce and search latency implementation pitfalls:</p>
     <ul>
-      <li><strong>Debounce value must be measured, not guessed.</strong> Measure your actual API p50 and p95 response times. Set debounce to roughly 2x p50 RTT. If p50 RTT is 80ms, debounce at 150–200ms. Recalibrate when your infrastructure changes.</li>
+      <li><strong>Work the debounce out, don't guess it.</strong> Total wait = debounce + response time. Measure your API's p75, decide on a total, and subtract. With a 150ms p75 and a 400ms target, the debounce can be up to 250ms. Check again when your backend changes.</li>
       <li><strong>Cancel in-flight requests on new input.</strong> Debounce prevents sending too many requests, but if a user types slowly, you may have multiple requests in flight. Use <code>AbortController</code> to cancel the previous request when a new debounced call fires.</li>
       <li><strong>IME composition for CJK languages.</strong> Debounce and local search must gate on <code>compositionend</code>, not <code>input</code> event. During CJK character composition, <code>input</code> fires for each intermediate keystroke before the character is assembled. Triggering search on each fires on partial characters.</li>
       <li><strong>Stale results from out-of-order API responses.</strong> If the 200ms debounce fires twice in quick succession, two API requests are in flight. The second request may resolve before the first. Use a request ID or abort controller to ensure only the most recent result is shown.</li>
-      <li><strong><code>requestIdleCallback</code> fallback.</strong> Safari did not support <code>requestIdleCallback</code> until 2023. Use <code>setTimeout(fn, 200)</code> as a fallback: <code>const schedule = typeof requestIdleCallback !== 'undefined' ? requestIdleCallback : (fn) =&gt; setTimeout(fn, 200)</code>.</li>
+      <li><strong><code>requestIdleCallback</code> fallback.</strong> Safari still keeps <code>requestIdleCallback</code> behind a flag, so iPhones need a fallback: <code>const schedule = typeof requestIdleCallback !== 'undefined' ? requestIdleCallback : (fn) => setTimeout(fn, 200)</code>.</li>
     </ul>
   </div>
 </section>
@@ -233,14 +233,14 @@ function searchLocal(query) {
     <h3>Key takeaways</h3>
     <ul>
       <li>
-        <div class="tone-junior">400ms is the threshold between "feels alive" and "feels slow." Even if you can't get a full API response in 400ms, show some feedback within 50ms; it resets the perception clock.</div>
-        <div class="tone-mid">Match your debounce to your actual server RTT. If server RTT is 100ms, debounce to 200ms = 300ms total (under threshold). The old 500ms default was for slow connections; recalibrate for your stack.</div>
-        <div class="tone-staff">Optimistic updates bypass the Doherty Threshold for mutations by applying state changes immediately. Failure rates on stable connections are typically under 0.1%, and the rollback cost is worth the universal latency improvement.</div>
+        <div class="tone-junior">Aim to respond in under 400ms. If the full answer takes longer, show something within 100ms so people know the app heard them.</div>
+        <div class="tone-mid">Total wait = debounce + response time. If your server takes 100ms, a 200ms debounce means 300ms in total. Work it out from your own numbers instead of copying a default.</div>
+        <div class="tone-staff">Optimistic updates take the server out of the wait: change the screen at once, and roll back if the request fails. Use them where failure is rare and easy to undo.</div>
       </li>
       <li>
-        <div class="tone-junior">The three latency tiers: &lt;100ms (instantaneous), 100–400ms (noticeable but fine), 400ms–1000ms (breaks flow), &gt;1000ms (requires explicit feedback). Most SPAs accidentally live in the 400–1000ms zone due to waterfall requests and generous debounce values.</div>
+        <div class="tone-junior">Nielsen's three limits: 0.1 seconds feels instant, 1 second keeps your train of thought, and after 10 seconds people move on to something else.</div>
         <div class="tone-mid">IME composition events: fire your search/debounce logic only after <code>compositionend</code>, not on every <code>input</code> event. CJK users compose multi-keystroke characters before submitting, and debouncing during composition breaks character input.</div>
-        <div class="tone-staff">Combine all three strategies: immediate 50ms visual feedback + debounce tuned to RTT + optimistic updates for mutations. Each one independently keeps you below the Doherty Threshold; together they make interactions feel native-app responsive.</div>
+        <div class="tone-staff">Use all three together: feedback within 100ms, a debounce worked out from your response time, and optimistic updates for small changes. Then measure INP and your search delay with real users.</div>
       </li>
     </ul>
   </div>

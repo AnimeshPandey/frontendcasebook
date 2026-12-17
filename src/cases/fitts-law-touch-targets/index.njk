@@ -24,13 +24,13 @@ ogImage: https://frontendcasebook.com/brand/cases/fitts-law-touch-targets-og.png
   <h2>The settings toggle that changed the wrong thing</h2>
   <div class="tone-junior">
     <p>A mobile settings screen had 12 toggle switches, each 20×20px, stacked 6px apart. Users were accidentally toggling the wrong settings. Support tickets poured in: "I turned off notifications but something else got turned off." The developer increased the visual toggle size. But the invisible hit area stayed 20×20px. The problem didn't go away.</p>
-    <p>The hit area is what Fitts's Law cares about, not the visual size of the element. A 44px minimum hit area means users can tap anywhere in a 44-pixel square and register a hit. A 20px visual element with a 20px hit area means every tap needs to be precise. On a moving phone, in a pocket, with a gloved hand, that precision fails constantly.</p>
+    <p>What you can press matters, not what you can see. With a 44px hit area, a tap anywhere in a 44-pixel square counts. With 20px, every tap has to be precise, and that's hard on a moving bus, with one hand, or with a tremor.</p>
   </div>
   <div class="tone-mid">
-    <p>Fitts's Law quantifies pointing time: MT = a + b·log₂(1 + D/W), where D is distance to the target and W is target width. Doubling target size (W) reduces acquisition time by roughly 30% for distant targets. The 44px minimum isn't aesthetic preference; it's the point where most users' fingertip contact areas produce acceptable error rates.</p>
+    <p><strong>Fitts's Law</strong> describes how long it takes to reach a target: <code>MT = a + b·log₂(1 + D/W)</code>, where D is the distance and W is the target's width. Because of the logarithm, doubling the width saves at most one <code>b</code>, however far away the target is. For touch, the bigger win is usually accuracy: a finger covers what it's aiming at, so small neighbours get hit by mistake.</p>
   </div>
   <div class="tone-staff">
-    <p>WCAG 2.5.5 (Success Criterion, Level AA) mandates 44×44 CSS pixels for all interactive controls. WCAG 2.5.8 (Level AA, added in WCAG 2.2) addresses the additional constraint: targets need adequate spacing between them. Two adjacent 44px targets with 0px gap effectively reduce actionable area, since the tap distribution overlaps the boundary.</p>
+    <p>WCAG has two rules, and they're often mixed up. <strong>2.5.8 Target Size (Minimum)</strong>, Level AA, added in WCAG 2.2, asks for <strong>24×24</strong> CSS pixels, or enough space around a smaller target. <strong>2.5.5 Target Size (Enhanced)</strong>, Level AAA, asks for <strong>44×44</strong>. Most teams have to meet AA. 44px is the better goal for anything people press often.</p>
   </div>
 </section>
 
@@ -60,17 +60,17 @@ ogImage: https://frontendcasebook.com/brand/cases/fitts-law-touch-targets-og.png
     <p>Four patterns where small touch targets hide in real codebases:</p>
     <ol>
       <li><strong>Checkbox/radio without label association</strong>: the input is 16×16px and the label isn't clickable. Fix: <code>&lt;label&gt;</code> wrapping both input and text with <code>min-height: 44px; display: flex; align-items: center;</code>.</li>
-      <li><strong>Icon buttons in toolbars</strong>: 16px or 24px SVG icons with no padding. Fix: <code>platform-icon-btn</code> pattern with <code>min-width: 44px; min-height: 44px</code>.</li>
+      <li><strong>Icon buttons in toolbars</strong>: 16px or 24px SVG icons with no padding. Fix: a button around the icon with <code>min-width: 44px; min-height: 44px</code>.</li>
       <li><strong>Inline links in dense text</strong>: unavoidably small hit areas when links are mid-sentence. Fix: increase line-height to give vertical tap room; avoid clustering multiple links per line on mobile.</li>
       <li><strong>Table row actions</strong>: edit/delete icon buttons at 24px. Fix: same padding approach, or switch to swipe-to-reveal actions on mobile.</li>
     </ol>
   </div>
   <div class="tone-staff">
-    <p>The OS gesture zone is an underappreciated Fitts's Law violation. On iOS, the bottom ~34px is reserved for home indicator. On Android, the gesture navigation area at the bottom varies by device. Bottom navigation bars that extend to the edge of the screen without <code>env(safe-area-inset-bottom)</code> padding effectively make the bottom tab target unreachable under normal thumb movement:</p>
+    <p>The bottom edge of a phone belongs partly to the operating system. On iPhones without a home button, about 34 points are kept for the home indicator, and Android's gesture area varies by device. A bottom bar that runs to the very edge, without <code>env(safe-area-inset-bottom)</code>, puts its tabs where a swipe means "go home":</p>
     <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>.bottom-nav {
   padding-bottom: max(env(safe-area-inset-bottom), 8px);
 }</code></pre>
-    <p>This is especially critical for the first and last tab in a bottom nav, since they're both at max distance from the ergonomic thumb zone on a large phone and competing with OS gestures.</p>
+    <p>Check it on a real phone with gestures turned on. Browser emulation doesn't show the conflict.</p>
   </div>
 </section>
 
@@ -79,28 +79,28 @@ ogImage: https://frontendcasebook.com/brand/cases/fitts-law-touch-targets-og.png
 <section class="case-chapter" data-chapter="story-1">
   <h2>The "Remove" link that deleted the wrong item</h2>
   <div class="tone-junior">
-    <p>A mobile shopping cart had a small "Remove" link next to each item, 18px tall, rendered as a plain text link with 4px of vertical padding. The links were stacked 6px apart. In a week of production data, the support team saw a pattern: "I didn't mean to remove that item." Customers were accidentally tapping "Remove" when they were trying to tap the quantity selector or the item image above it.</p>
-    <p>On a 390px-wide iPhone screen held loosely while commuting, an 18px tap target that sits 6px from another interactive element is essentially a coin flip. Users were not making mistakes. Physics was making mistakes for them.</p>
+    <p>A mobile shopping cart had a small "Remove" link next to each item: 18px of text with 4px of padding above and below, 6px from the next thing you could press. Support kept getting the same message: "I didn't mean to remove that item." People were aiming for the quantity buttons just above it.</p>
+    <p>Hold a phone in one hand, walk, and try to press something that small. The customers weren't being careless. The page gave them almost no room to be right.</p>
   </div>
   <div class="tone-mid">
-    <p>The developer who built the cart had sized the "Remove" link to match the design comp, which was a desktop mockup. On desktop, a mouse cursor can target a 16px element reliably. A fingertip contact patch is approximately 10mm wide, which at 163 DPI (standard iPhone) covers ~64 CSS pixels. An 18px tap target with 4px padding gives a 26px hit area, less than half a fingertip width. The visual design was correct for mouse; the CSS was incorrectly carried over to mobile without adaptation.</p>
+    <p>The developer had matched the design file, which was drawn for desktop. A mouse pointer can hit a 16px link. A fingertip touches a patch roughly 9 or 10mm wide, which is about 60 CSS pixels on an iPhone. The link was 26px tall including its padding, less than half of that.</p>
   </div>
   <div class="tone-staff">
-    <p>The impact was measurable: in the week before the fix, "Remove item" actions had a 22% follow-up "Add item back" rate, an industry proxy for accidental deletion. The expected accidental deletion rate for e-commerce carts is roughly 3–5%. The 22% figure represented hundreds of accidental cart clearings per day, some of which resulted in abandoned sessions rather than recovery. The support ticket volume was the visible tip; the conversion loss from cart-clearing was the unmeasured cost.</p>
+    <p>The team found a number to watch: how often "Remove" was followed straight away by "Add item back". It's a good sign of accidental taps, because few people change their mind within seconds. It also misses everyone who just gave up, so the real cost was higher.</p>
   </div>
 </section>
 
 <section class="case-chapter" data-chapter="story-2">
-  <h2>44px targets, 8px gaps, and an accidental-delete rate that collapsed</h2>
+  <h2>44px targets and 8px gaps</h2>
   <div class="tone-junior">
-    <p>The fix converted the "Remove" text link to a button with <code>min-height: 44px</code> and enough horizontal padding to make it comfortable. The trash icon inside stayed visually small (16px), but the tappable area expanded to meet the 44px minimum. The gap between the Remove button and the quantity stepper above it was increased from 4px to 8px.</p>
-    <p>Accidental "Add item back" rate fell from 22% to 4% in the first week. No user noticed a visual change: the icon looked identical. Only the invisible hit area changed. Support tickets about accidental removals stopped entirely within two weeks.</p>
+    <p>The fix converted the "Remove" text link to a button with <code>min-height: 44px</code> and enough horizontal padding to make it comfortable. The trash icon inside stayed visually small (16px), but the tappable area expanded to meet the 44px minimum. The gap between the Remove button and the quantity stepper above it was increased from 6px to 8px.</p>
+    <p>"Remove" followed by "Add item back" became rare, and the support messages stopped coming. Nobody noticed a visual change: the icon looked the same. Only the area you could press had grown.</p>
   </div>
   <div class="tone-mid">
-    <p>The implementation used the padding-extension technique: the button's visual icon is centered inside a larger clickable box using <code>display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px</code>. The outer box is the tap target; the inner icon is the visual. The gap between adjacent interactive elements was enforced with a design token (<code>--touch-gap: 8px</code>) applied via <code>gap</code> on the flex row containing quantity controls and remove button. This gap is a Fitts's Law buffer that prevents tap distributions from overlapping the boundary between targets.</p>
+    <p>The icon sits in the middle of a larger button: <code>display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px</code>. The button is what you press; the icon is what you see. A <code>gap</code> from a design token (<code>--touch-gap: 8px</code>) keeps it apart from the quantity buttons, so a slightly misplaced finger lands on nothing instead of on the wrong thing.</p>
   </div>
   <div class="tone-staff">
-    <p>The fix was also a WCAG compliance correction. WCAG 2.5.5 (Target Size, AA) requires 44×44 CSS pixels for interactive controls. WCAG 2.5.8 (Target Size Minimum, AA, added in WCAG 2.2) requires that when targets are smaller than 44×44, they must have adequate spacing to prevent overlap of their tap areas. The cart had been violating both. The design system team added automated axe-core audits to CI that flag interactive elements with reported offsetHeight or offsetWidth below 44px, catching this class of regression in PRs before they reach production.</p>
+    <p>Did the old link break WCAG? At 26px tall it met the 24px minimum (2.5.8, AA), as long as the word was at least 24px wide. So an accessibility checker would have passed it while customers kept deleting the wrong things. Meeting AA is a floor. The team added its own browser test for 44px on the controls that matter most.</p>
   </div>
 </section>
 
@@ -131,7 +131,7 @@ ogImage: https://frontendcasebook.com/brand/cases/fitts-law-touch-targets-og.png
           <span style="font-size: 12px; color: var(--casebook-ink-muted);">Socks (3-pack)</span>
           <button style="display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; background: none; border: 1px solid var(--casebook-border); border-radius: 6px; cursor: pointer; font-size: 15px;" title="Remove item">&#x1F5D1;</button>
         </div>
-        <p style="font-size: 11px; color: var(--casebook-ink-faint); text-align: center; margin-top: 8px;">44px hit area, 8px gap: precise, WCAG 2.5.5 compliant</p>
+        <p style="font-size: 11px; color: var(--casebook-ink-faint); text-align: center; margin-top: 8px;">44px hit area, 8px gap: room for a finger (WCAG 2.5.5, AAA)</p>
       </div>
     </div>
   </div>
@@ -139,9 +139,9 @@ ogImage: https://frontendcasebook.com/brand/cases/fitts-law-touch-targets-og.png
 
 <section class="case-chapter" data-chapter="demo">
   <h2>Try it: small vs large touch targets</h2>
-  <div class="tone-junior"><p>Both modes show the same settings screen. The "Small" mode uses 20×20px hit areas. The "Large" mode uses 44×44px hit areas. Try to accurately tap the third toggle from the top in both modes; notice how much more careful you have to be with the small targets.</p></div>
-  <div class="tone-mid"><p>The demo measures your error rate (wrong toggle activated) across 5 attempts per mode. Small targets typically produce 20–30% error rates. 44px targets drop below 2%. Identical visual design, radically different tap accuracy.</p></div>
-  <div class="tone-staff"><p>Check the spacing between targets in both modes. The small mode clusters items at 6px apart; even if each target were enlarged, the gap would create a boundary conflict. The large mode uses 8px between 44px targets, safely separated without requiring surgical precision.</p></div>
+  <div class="tone-junior"><p>Both versions show the same five mail actions. "Small" makes them 20px tall with 4px gaps. "Large" makes them 44px with 8px gaps. On a phone, try to press "Star" in each one with your thumb.</p></div>
+  <div class="tone-mid"><p>Press each action and the demo tells you which one you hit. Try it walking, or with your other hand. The labels are the same size in both versions; only the space you can press has changed.</p></div>
+  <div class="tone-staff"><p>Look at the gaps too. WCAG 2.5.8 lets a target be smaller than 24px if a 24px circle centred on it touches no other target. Here the small buttons are 20px tall with 4px between them, so when they wrap onto two lines they only just pass. That's what "passing" can look like.</p></div>
 
   <section class="case-demo" aria-label="Try it: small vs large touch targets" data-required="true" data-demo-type="toggle" data-demo-slug="fitts-law-touch-targets">
     <div class="case-demo__header"><span class="case-demo__title">⚡ Interactive demo</span></div>
@@ -212,7 +212,7 @@ ogImage: https://frontendcasebook.com/brand/cases/fitts-law-touch-targets-og.png
 }</code></pre>
   </div>
   <div class="tone-staff">
-    <p>At design system scale, enforce the 44px floor as a component-level constraint, not a per-instance responsibility. The <code>IconButton</code> base component should have <code>min-width: 44px; min-height: 44px</code> in its base styles, making it impossible to use with a smaller hit area without explicitly overriding it. For automated enforcement, add an axe-core custom rule or a Playwright accessibility check that queries all <code>button</code>, <code>a</code>, and <code>input[type=checkbox]</code> elements and asserts <code>offsetHeight >= 44 && offsetWidth >= 44</code> in your E2E test suite. WCAG 2.5.5 (Target Size, AA) and 2.5.8 (Target Size Minimum, AA in WCAG 2.2) are both testable automatically, so include them in your CI accessibility gate. Apple HIG specifies 44×44pt minimum; Material Design specifies 48×48dp (which maps to ~44px at standard density). Defaulting to 44px satisfies both platform HIGs and the WCAG spec simultaneously.</p>
+    <p>At design system scale, build the 44px floor into the component. If <code>IconButton</code> has <code>min-width: 44px; min-height: 44px</code> in its base styles, nobody has to remember it. For checks, axe-core's <code>target-size</code> rule covers the 24px minimum (it's off by default, so turn it on). For 44px, write a Playwright test that measures your buttons with <code>getBoundingClientRect()</code> and skips links inside sentences, which both WCAG rules exempt. Apple asks for at least 44×44 points. Google's Material and web.dev suggest 48, with about 8 between targets. If you build for both, use 48.</p>
   </div>
 </section>
 
@@ -232,9 +232,9 @@ ogImage: https://frontendcasebook.com/brand/cases/fitts-law-touch-targets-og.png
         <div class="tone-staff">Bottom navigation bars must account for OS gesture zones. Use <code>env(safe-area-inset-bottom)</code> to push content above the gesture area, otherwise bottom nav items compete with the OS swipe gesture.</div>
       </li>
       <li>
-        <div class="tone-junior">The 44px minimum is WCAG 2.5.5 (AA). Spacing between targets also matters: WCAG 2.5.8 requires targets to not overlap each other's touch area.</div>
-        <div class="tone-mid">Fitts's Law: MT = a + b·log₂(1 + D/W). Bigger targets (W) reduce movement time logarithmically. For touch UIs where thumb travel is short, W is the dominant variable; target size matters more than position.</div>
-        <div class="tone-staff">When targets must be small (inline links, dense data tables), reduce the adjacent target count and increase the line-height to compensate with vertical space. There's no way to fully comply with Fitts's Law for mid-sentence links, so keep them sparse.</div>
+        <div class="tone-junior">WCAG asks for 24×24px at Level AA (2.5.8) and 44×44px at Level AAA (2.5.5). Aim for 44 on anything people press often, and leave about 8px between targets.</div>
+        <div class="tone-mid">Fitts's Law (MT = a + b·log₂(1 + D/W)) says bigger and closer targets are quicker to reach. On touch screens, size matters most for hitting the right one.</div>
+        <div class="tone-staff">Links inside sentences are exempt from both WCAG size rules, because their size follows the text. Help people anyway: generous line height, and not too many links close together.</div>
       </li>
     </ul>
   </div>

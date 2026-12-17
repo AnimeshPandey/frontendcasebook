@@ -29,79 +29,41 @@ ogImage: https://frontendcasebook.com/brand/cases/skeleton-screens-perceived-spe
       You start wondering: <em>is it broken? Should I refresh?</em> By the time the content
       loads, you're already frustrated, even if it only took 2 seconds.
     </p>
-    <p>
-      Now imagine the same app. But instead of a spinner, you see grey placeholder shapes
-      that match where the content will appear. The same 2 seconds pass, but somehow
-      it feels shorter. You weren't left in the dark. You could see the layout forming.
-    </p>
-    <p>That's the skeleton screen difference. And it's not magic: it's psychology.</p>
+    <p>Now imagine the same app. But instead of a spinner, you see grey placeholder shapes that match where the content will appear. The same 2 seconds pass, but you can see the layout forming, and when the content arrives nothing jumps.</p>
+    <p>That's the idea behind skeleton screens. The part about nothing jumping is solid. Whether the wait <em>feels</em> shorter is less certain than most articles claim.</p>
   </div>
 
   <div class="tone-mid">
-    <p>
-      Perceived performance is distinct from measured performance. A 2-second TTFB feels
-      very different when users see a spinner versus a skeleton layout. The key variable
-      isn't load time; it's <em>uncertainty</em>.
-    </p>
-    <p>
-      Spinners communicate "I'm working, please wait." Skeletons communicate "here's the
-      layout: content is arriving." That shift from uncertainty to progress is measurable
-      in user perception studies.
-    </p>
+    <p>Perceived performance is how fast a page feels. Measured performance is what your tools report. A wait of the same length can feel different depending on what people look at meanwhile, and that's the part a loading state can change.</p>
+    <p>A spinner says "I'm working, please wait." A skeleton says "here's the layout, content is on its way." Designers often claim the second one makes the wait feel shorter. The evidence is mixed, so treat it as something to test.</p>
   </div>
 
   <div class="tone-staff">
-    <p>
-      Lab metrics (LCP, TTFB) don't capture user-perceived wait time. Two pages with
-      identical LCP can score differently on user satisfaction if one uses a spinner and
-      the other uses layout-preserving skeletons.
-    </p>
-    <p>
-      The mechanism: uncertainty amplifies perceived time (labor perception theory).
-      Skeleton screens reduce uncertainty by showing a meaningful loading state, anchoring
-      the user's expectation of the incoming layout.
-    </p>
+    <p>Lab metrics (LCP, TTFB) don't tell you how a wait feels. Two pages with the same LCP can leave people with different impressions, depending on what they looked at meanwhile.</p>
+    <p>Two claims get bundled together. <strong>Layout stability</strong> is measurable: a skeleton that matches the content prevents a shift. <strong>Feeling faster</strong> is a claim about people, and published tests disagree. Keep them apart when you argue for the work.</p>
   </div>
 </section>
 
 {# ── Chapter: Concept ── #}
 <section class="case-chapter" data-chapter="concept">
-  <h2>Labor perception: why effort makes time feel shorter</h2>
+  <h2>What a skeleton does, and what it might do</h2>
 
   <div class="tone-junior">
-    <p>
-      Psychologists call it <strong>labor perception</strong>: when we see progress or
-      effort happening, we feel less impatient. It's why progress bars on downloads feel
-      better than just a "loading…" message, even if both take the same time.
-    </p>
-    <p>
-      Skeleton screens apply this to UI loading. The grey placeholders show where content
-      will go; they look like effort is happening, layout is building. Users become
-      observers of the page taking shape.
-    </p>
+    <p>A skeleton holds the page's shape. The grey blocks take up the same space as the real content, so when it arrives, nothing moves and you don't lose your place.</p>
+    <p>Does it feel faster too? Maybe. NN/g says skeletons can make a wait seem shorter. When the agency Viget tested it with 136 people, the skeleton did <em>worse</em> than a plain spinner: people thought the wait was longer.</p>
   </div>
 
   <div class="tone-mid">
-    <p>
-      Labor perception theory (Buell & Norton, 2011) shows that visible effort increases
-      perceived value and reduces frustration. Applied to UI:
-    </p>
+    <p>Two sources worth knowing:</p>
     <ul>
-      <li>Spinner: no visible progress, high uncertainty</li>
-      <li>Skeleton: layout structure visible, low uncertainty, progress implied</li>
+      <li><strong>NN/g</strong> recommends skeletons for full-page loads, because they show the page's structure and suggest progress</li>
+      <li><strong>Viget (2017)</strong> showed 136 people the same wait three ways. 59% of the skeleton group agreed it loaded quickly, against 74% for the spinner and 66% for a blank screen</li>
     </ul>
-    <p>
-      A/B tests at companies like Facebook and LinkedIn showed meaningful improvements
-      in perceived load time with skeletons, without changing actual load time.
-    </p>
+    <p>You'll also see Buell and Norton's "labor illusion" (2011) quoted for skeletons. Their study was about sites that show the <em>work</em> being done, such as a travel search listing the airlines it's checking. A grey block doesn't show any work, so it's weak support here.</p>
   </div>
 
   <div class="tone-staff">
-    <p>
-      Beyond perception: skeleton screens have a secondary benefit for CLS. A well-designed
-      skeleton preserves final layout geometry, meaning content slots directly into place.
-      Spinners often cause content pop-in with CLS > 0.1, measurable in CrUX.
-    </p>
+    <p>The dependable benefit is CLS. A skeleton with the same size as the final content means nothing moves when it arrives. A spinner in a small box, replaced by a tall card, pushes everything below it down.</p>
     <p>
       Implementation tradeoffs: skeletons require layout contract between skeleton and
       real content. Design system primitives (skeleton tokens, size variants) pay dividends
@@ -120,20 +82,16 @@ ogImage: https://frontendcasebook.com/brand/cases/skeleton-screens-perceived-spe
       But they communicate nothing about <em>what</em> is loading or <em>where</em> it
       will appear. Every second with a spinner is a second of uncertainty.
     </p>
-    <p>Three things make spinners feel slow:</p>
+    <p>Three things make spinners a poor fit for content:</p>
     <ul>
-      <li><strong>No layout preview</strong>: users don't know what to expect</li>
+      <li>No layout preview: people can't see what's coming</li>
       <li><strong>Content pop-in</strong>: when content appears, it shifts the page (CLS)</li>
       <li><strong>No "almost there" signal</strong>: the spinner looks the same at 0.1s and 5s</li>
     </ul>
   </div>
 
   <div class="tone-mid">
-    <p>
-      The root issue: spinners are content-agnostic. They don't reflect what's loading,
-      making them feel like a stall rather than progress. When content arrives, it jumps
-      into place, causing CLS and a cognitive jolt.
-    </p>
+    <p>The root issue: a spinner knows nothing about the content. If it sits in a small box, the page jumps when the real content arrives, and that's a layout shift (CLS).</p>
     <p>
       For data-heavy dashboards (tables, charts, feed cards), spinners force users to
       hold their mental model in memory rather than seeing it anchor in the UI.
@@ -166,13 +124,10 @@ ogImage: https://frontendcasebook.com/brand/cases/skeleton-screens-perceived-spe
     </p>
     <ul>
       <li>They show the <strong>layout</strong> before data arrives</li>
-      <li>They imply <strong>progress</strong> (especially with shimmer)</li>
+      <li>They suggest that something is on its way</li>
       <li>They prevent <strong>layout shift</strong> when content loads in</li>
     </ul>
-    <p>
-      The shimmer animation is optional but helpful: it signals that something is actively
-      happening. Without it, a static skeleton can feel like a broken render.
-    </p>
+    <p>The shimmer animation is optional. It signals that something is happening; without it, a static skeleton can look like a broken page. Keep it slow and subtle: NN/g notes these animations can be distracting.</p>
   </div>
 
   <div class="tone-mid">
@@ -197,11 +152,7 @@ ogImage: https://frontendcasebook.com/brand/cases/skeleton-screens-perceived-spe
       <code>&lt;Card skeleton /&gt;</code> rather than ad hoc grey rectangles. This ensures
       geometry consistency and makes storybook states easy.
     </p>
-    <p>
-      Measurement: compare TBT (total blocking time) with spinner vs. skeleton in WebPageTest.
-      Skeleton doesn't change TBT, but user satisfaction scores (via survey injection) improve.
-      That gap is your perceived performance win.
-    </p>
+    <p>To find out whether it helps <em>your</em> users, run an A/B test of spinner against skeleton on the same page. Compare CLS, how many people leave during the wait, and what they say about speed.</p>
   </div>
 </section>
 
@@ -219,7 +170,7 @@ ogImage: https://frontendcasebook.com/brand/cases/skeleton-screens-perceived-spe
         <div style="display: flex; align-items: center; justify-content: center; height: 80px;">
           <div style="width: 28px; height: 28px; border: 2px solid var(--casebook-border); border-top-color: var(--casebook-accent); border-radius: 50%;" aria-label="spinner" role="img"></div>
         </div>
-        <p style="font-size: 11px; color: var(--casebook-ink-faint); text-align: center; margin-top: 8px;">No layout preview; high uncertainty</p>
+        <p style="font-size: 11px; color: var(--casebook-ink-faint); text-align: center; margin-top: 8px;">No layout preview; content jumps in</p>
       </div>
 
       {# Fixed state #}
@@ -228,7 +179,7 @@ ogImage: https://frontendcasebook.com/brand/cases/skeleton-screens-perceived-spe
         <div style="height: 12px; border-radius: 6px; background: var(--casebook-surface-2); margin-bottom: 8px; width: 60%;"></div>
         <div style="height: 8px; border-radius: 4px; background: var(--casebook-surface-2); margin-bottom: 6px;"></div>
         <div style="height: 8px; border-radius: 4px; background: var(--casebook-surface-2); width: 80%;"></div>
-        <p style="font-size: 11px; color: var(--casebook-ink-faint); text-align: center; margin-top: 8px;">Layout anchored; lower uncertainty</p>
+        <p style="font-size: 11px; color: var(--casebook-ink-faint); text-align: center; margin-top: 8px;">Space reserved; nothing moves</p>
       </div>
     </div>
   </div>
@@ -239,13 +190,13 @@ ogImage: https://frontendcasebook.com/brand/cases/skeleton-screens-perceived-spe
   <h2>Try it: spinner vs. skeleton</h2>
 
   <div class="tone-junior">
-    <p>Toggle between broken (spinner) and fixed (skeleton) below. Same simulated wait, different feel.</p>
+    <p>Toggle between the spinner and the skeleton. Both wait 2 seconds, then show the same card. Watch the line of text underneath.</p>
   </div>
   <div class="tone-mid">
-    <p>Notice how the skeleton anchors your expectation of the layout even before data arrives.</p>
+    <p>With the spinner, the text below gets pushed down when the card arrives. With the skeleton, it stays where it was. Now ask yourself honestly: did one feel faster?</p>
   </div>
   <div class="tone-staff">
-    <p>Observe the CLS difference: spinner → content pop-in shifts layout; skeleton → content slots in.</p>
+    <p>The demo prints how far the text moved. With the spinner it's the difference between the spinner's box and the card. With the skeleton it's 0, because the skeleton has the card's exact height.</p>
   </div>
 
   {# ── Demo shell ── #}
@@ -269,7 +220,7 @@ ogImage: https://frontendcasebook.com/brand/cases/skeleton-screens-perceived-spe
             <div style="height: 10px; border-radius: 5px; background: var(--casebook-surface-2); width: 75%;"></div>
           </div>
           <p style="font-size: 0.875rem; color: var(--casebook-ink-faint);">
-            Skeleton screens preserve layout geometry while data loads, reducing perceived wait time.
+            Skeleton screens hold the layout in place while data loads.
           </p>
         </div>
       </noscript>
@@ -277,14 +228,14 @@ ogImage: https://frontendcasebook.com/brand/cases/skeleton-screens-perceived-spe
       <div class="case-demo__interactive" hidden>
         <div class="case-demo__controls" role="group" aria-label="Demo controls">
           <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Broken (spinner)
+            Spinner
           </button>
           <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Fixed (skeleton)
+            Skeleton
           </button>
         </div>
         <p class="case-demo__state-label" aria-live="polite" id="demo-state-label">
-          Showing: Fixed (skeleton), recommended
+          Showing: Skeleton
         </p>
         <div class="case-demo__viewport" id="demo-viewport" style="min-height: 120px;"></div>
       </div>
@@ -337,11 +288,7 @@ ogImage: https://frontendcasebook.com/brand/cases/skeleton-screens-perceived-spe
       <code>--skeleton-h-title</code>, <code>--skeleton-h-body</code> ensure parity across
       component updates. A skeleton that mismatches live content height causes micro-CLS.
     </p>
-    <p>
-      Measurement approach: inject a user satisfaction prompt (1–5 stars) at 60s post-load
-      in your A/B tool. Compare spinner vs. skeleton cohorts for sessions where TTFB > 1s.
-      That's where skeleton ROI shows most clearly.
-    </p>
+    <p>If you want to claim it feels faster, ask people. Show a one-question survey right after the page loads, to spinner and skeleton groups, for loads longer than a second. Publish the result inside the team even if the spinner wins.</p>
   </div>
 </section>
 
@@ -356,18 +303,18 @@ ogImage: https://frontendcasebook.com/brand/cases/skeleton-screens-perceived-spe
     <h3>Key takeaways</h3>
     <ul>
       <li>
-        <div class="tone-junior">Skeleton screens feel faster even when they're not: it's psychology, not magic.</div>
-        <div class="tone-mid">Perceived wait ≠ measured wait: reduce uncertainty as well as TTFB.</div>
+        <div class="tone-junior">Skeletons keep the page from jumping. Whether they feel faster depends on the page and the people, so don't promise it.</div>
+        <div class="tone-mid">Keep two claims apart: a skeleton prevents layout shift (measurable), and a skeleton feels faster (test it).</div>
         <div class="tone-staff">Skeleton geometry must contract with live content to avoid CLS on swap.</div>
       </li>
       <li>
         <div class="tone-junior">Match the skeleton shape to where real content will go; size matters.</div>
         <div class="tone-mid">Use Suspense boundaries in React to isolate skeleton fallbacks per data dependency.</div>
-        <div class="tone-staff">Measure perceived performance separately from lab metrics: user satisfaction surveys at 60s post-load.</div>
+        <div class="tone-staff">Measure how a wait feels separately from lab metrics, with an A/B test and a short survey.</div>
       </li>
       <li>
         <div class="tone-junior">Always turn off shimmer animation when the user has "reduce motion" turned on.</div>
-        <div class="tone-mid">Disable shimmer under <code>prefers-reduced-motion</code>; static skeleton is still better than a spinner.</div>
+        <div class="tone-mid">Disable shimmer under <code>prefers-reduced-motion</code>. The static skeleton still holds the layout.</div>
         <div class="tone-staff">Define skeleton variants as first-class design system components, not one-off grey boxes.</div>
       </li>
     </ul>

@@ -1,17 +1,19 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-function row(overflowHidden) {
-  const items = Array.from({ length: 8 }, (_, i) => `<div style="flex:0 0 120px;height:64px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;">Card ${i + 1}</div>`).join('');
-  return `<div role="region" aria-label="Cards" ${overflowHidden ? '' : 'tabindex="0"'} style="overflow-x:${overflowHidden ? 'hidden' : 'auto'};display:flex;gap:8px;padding:4px;border:1px solid var(--casebook-border);border-radius:8px;-webkit-overflow-scrolling:touch;">${items}</div>`;
-}
-
 export function initDemo(root) {
+  function setup(vp, width) {
+    vp.innerHTML = `<div style="padding:16px;">
+<div role="region" aria-label="Small demo page" tabindex="0" style="overflow-x:auto;border:1px solid var(--casebook-border);border-radius:8px;background:var(--casebook-surface);">
+  <div style="width:${width};box-sizing:border-box;padding:24px 12px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);font-size:13px;font-weight:700;">Banner: width ${width.replace('calc(100% + 15px)', '100% + 15px')}</div>
+  <p style="margin:0;padding:12px;font-size:13px;color:var(--casebook-ink-muted);">The rest of the page fits.</p>
+</div>
+<p data-out style="margin:10px 0 0;font-size:12px;color:var(--casebook-ink);"></p></div>`;
+    const page = vp.querySelector('[role="region"]');
+    const extra = page.scrollWidth - page.clientWidth;
+    vp.querySelector('[data-out]').textContent = `scrollWidth ${page.scrollWidth}, clientWidth ${page.clientWidth}: ${extra > 0 ? `${extra}px sticks out` : 'nothing sticks out'}`;
+  }
   wireToggleDemo(root, {
-    renderBroken(vp) {
-      vp.innerHTML = `<div style="padding:16px;"><p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 8px;">1px overflow triggers page-level horizontal scroll.</p>${row(false)}<p style="font-size:11px;margin-top:8px;color:var(--casebook-critical);">Try scrolling the page sideways.</p></div>`;
-    },
-    renderFixed(vp) {
-      vp.innerHTML = `<div style="padding:16px;"><p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 8px;"><code>overflow-x: hidden</code> on carousel container. Scroll contained.</p>${row(true)}</div>`;
-    },
+    renderBroken: (vp) => setup(vp, 'calc(100% + 15px)'),
+    renderFixed: (vp) => setup(vp, '100%'),
   });
 }

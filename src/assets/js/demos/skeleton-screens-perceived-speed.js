@@ -1,75 +1,48 @@
-/**
- * demos/skeleton-screens-perceived-speed.js
- * Export: initDemo(root, { demoType })
- * Broken: centered spinner with jarring content pop-in (CLS, long wait feel).
- * Fixed:  skeleton blocks → content fade (layout stable, faster perceived load).
- */
+import { wireToggleDemo } from './_demo-utils.js';
 
-export function initDemo(root, { demoType } = {}) {
-  const prm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const WAIT_MS = 2000;
+const CARD = 'height:148px;box-sizing:border-box;padding:16px;display:flex;flex-direction:column;gap:10px;border:1px solid var(--casebook-border);border-radius:8px;background:var(--casebook-surface);';
 
-  const viewport  = root.querySelector('#demo-viewport');
-  const stateLabel = root.querySelector('#demo-state-label');
-  const brokenBtn = root.querySelector('[data-demo-state="broken"]');
-  const fixedBtn  = root.querySelector('[data-demo-state="fixed"]');
-  if (!viewport) return;
+const bar = (w, h = 12) => `<div class="cbk-skel" style="width:${w};height:${h}px;border-radius:6px;"></div>`;
 
-  /* ── Spinner HTML (broken state) ── */
-  function brokenHTML() {
-    return `
-<div style="display:flex;align-items:center;justify-content:center;
-            height:160px;background:var(--casebook-bg);">
-  ${prm ? '<span style="color:var(--casebook-ink-faint);font-size:13px;">Loading…</span>'
-        : '<div style="width:36px;height:36px;border:3px solid var(--casebook-border);\
-border-top-color:var(--casebook-accent);border-radius:50%;\
-animation:cbk-spin 0.8s linear infinite;" aria-label="Loading spinner" role="img"></div>'}
-</div>
-<style>@keyframes cbk-spin{to{transform:rotate(360deg)}}</style>`;
-  }
+const spinner = (still) => `<div style="height:56px;display:flex;align-items:center;justify-content:center;">
+  <div style="width:28px;height:28px;border:3px solid var(--casebook-border);border-top-color:var(--casebook-accent);border-radius:50%;${still ? '' : 'animation:cbk-spin .8s linear infinite;'}"></div></div>`;
 
-  /* ── Skeleton HTML (fixed state) ── */
-  function skeletonHTML() {
-    const shimmer = prm ? '' : `
-<style>
+const skeleton = `<div style="${CARD}">${bar('45%', 18)}${bar('92%')}${bar('78%')}${bar('35%', 32)}</div>`;
+
+const content = `<div style="${CARD}color:var(--casebook-ink);font-size:13px;line-height:1.5;">
+  <strong style="font-size:15px;">Weekly orders</strong><span>1,284 orders, 42 more than last week. Most of them came in on Friday evening.</span></div>`;
+
+export function initDemo(root) {
+  let timer;
+
+  function run(vp, loader, still) {
+    clearTimeout(timer);
+    vp.innerHTML = `<style>
+@keyframes cbk-spin{to{transform:rotate(360deg)}}
 @keyframes cbk-shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
-.cbk-skel{background:linear-gradient(90deg,
-  var(--casebook-surface-2) 25%,
-  var(--casebook-border) 50%,
-  var(--casebook-surface-2) 75%);
-  background-size:200% 100%;
-  animation:cbk-shimmer 1.4s ease-in-out infinite;}
-</style>`;
-    return `
-${shimmer}
-<div style="padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--casebook-bg);">
-  <div class="cbk-skel" style="height:14px;border-radius:7px;width:45%"></div>
-  <div class="cbk-skel" style="height:10px;border-radius:5px;width:90%"></div>
-  <div class="cbk-skel" style="height:10px;border-radius:5px;width:75%"></div>
-  <div style="display:flex;gap:10px;margin-top:6px;">
-    <div class="cbk-skel" style="height:60px;border-radius:8px;flex:1"></div>
-    <div class="cbk-skel" style="height:60px;border-radius:8px;flex:1"></div>
-    <div class="cbk-skel" style="height:60px;border-radius:8px;flex:1"></div>
-  </div>
-  <div class="cbk-skel" style="height:10px;border-radius:5px;width:60%"></div>
+.cbk-skel{background:linear-gradient(90deg,var(--casebook-surface-2) 25%,var(--casebook-border) 50%,var(--casebook-surface-2) 75%);background-size:200% 100%;${still ? '' : 'animation:cbk-shimmer 1.8s ease-in-out infinite;'}}
+</style>
+<div style="padding:16px;">
+  <div data-slot aria-busy="true">${loader}</div>
+  <p data-below style="margin:12px 0 0;font-size:13px;color:var(--casebook-ink);">Imagine you're reading this line while the card loads.</p>
+  <p role="status" style="margin:8px 0 12px;min-height:1.4em;font-size:12px;color:var(--casebook-ink-muted);">Loading…</p>
+  <button type="button" data-again style="padding:8px 16px;min-height:44px;border:1px solid var(--casebook-border);border-radius:6px;background:var(--casebook-surface-2);color:var(--casebook-ink);font-size:13px;cursor:pointer;">Load again</button>
 </div>`;
+    const below = vp.querySelector('[data-below]');
+    const before = below.offsetTop;
+    vp.querySelector('[data-again]').addEventListener('click', () => run(vp, loader, still));
+    timer = setTimeout(() => {
+      const slot = vp.querySelector('[data-slot]');
+      slot.innerHTML = content;
+      slot.removeAttribute('aria-busy');
+      const moved = below.offsetTop - before;
+      vp.querySelector('[role="status"]').textContent = moved ? `The line moved ${moved}px when the card arrived.` : 'The line didn\'t move.';
+    }, WAIT_MS);
   }
 
-  /* ── Render ── */
-  function render(state) {
-    viewport.innerHTML = state === 'broken' ? brokenHTML() : skeletonHTML();
-    if (stateLabel) {
-      stateLabel.textContent = state === 'broken'
-        ? 'Showing: Broken (spinner), poor perceived performance'
-        : 'Showing: Fixed (skeleton), layout-stable, faster feel';
-    }
-    if (brokenBtn) brokenBtn.setAttribute('aria-pressed', state === 'broken' ? 'true' : 'false');
-    if (fixedBtn)  fixedBtn.setAttribute('aria-pressed',  state === 'fixed'  ? 'true' : 'false');
-  }
-
-  /* ── Wire controls ── */
-  if (brokenBtn) brokenBtn.addEventListener('click', () => render('broken'));
-  if (fixedBtn)  fixedBtn.addEventListener('click',  () => render('fixed'));
-
-  /* Default: show fixed state first */
-  render('fixed');
+  wireToggleDemo(root, {
+    renderBroken: (vp, still) => run(vp, spinner(still), still),
+    renderFixed: (vp, still) => run(vp, skeleton, still),
+  });
 }
