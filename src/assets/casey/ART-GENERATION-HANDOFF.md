@@ -35,9 +35,9 @@ what already exists in this repo.
 **Raster PNGs are the only asset runtime actually uses.** All three call sites that
 build a pose URL (`casey-companion.js`, `casey-companion-prefs.js`) hardcode
 `assetExt = 'png'`. The 48 poses (16 poses × 3 tiers) were produced externally via an
-AI-generation pipeline documented in the sibling `ideas` repo
-(`ideas/projects/case-studies/assets/casey/reference/CASEY-AI-GENERATION.md` — not in
-this repo, see `STYLE-GUIDE.md`'s reference links) and installed via
+AI-generation pipeline. The prompts are in the private `ideas` repo
+(`projects/case-studies/assets/casey/CASEY-GENERATION-PLAYBOOK.md`) and the steps are in
+[REGENERATION.md](REGENERATION.md). The poses were installed via
 `scripts/install-casey-pngs.sh`. This session re-matted transparency issues on 45+ of
 those PNGs with `rembg` + `isnet-anime` (background removal, not art generation) — see
 git history around that work if you need the exact command line.

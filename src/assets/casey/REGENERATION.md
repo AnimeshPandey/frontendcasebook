@@ -1,9 +1,8 @@
 # Casey regeneration playbook (operational)
 
 **Audience:** agents and humans regenerating or extending Casey PNG assets.  
-**Product-level prompts:** [`ideas/.../CASEY-GENERATION-PLAYBOOK.md`](../../../../../../ideas/projects/case-studies/assets/casey/CASEY-GENERATION-PLAYBOOK.md) · [`CASEY-PROMPT.md`](../../../../../../ideas/projects/case-studies/assets/casey/CASEY-PROMPT.md)  
-**Palette:** [`style-anchor/PALETTE.md`](style-anchor/PALETTE.md) · **Art direction:** [`STYLE-GUIDE.md`](STYLE-GUIDE.md)  
-**Pipeline rule:** [`.cursor/rules/casey-asset-pipeline.mdc`](../../../../.cursor/rules/casey-asset-pipeline.mdc)
+**Prompts:** `CASEY-GENERATION-PLAYBOOK.md` and the shorter `CASEY-PROMPT.md`, in the private `ideas` repo under `projects/case-studies/assets/casey/`  
+**Palette:** [`style-anchor/PALETTE.md`](style-anchor/PALETTE.md) · **Art direction:** [`STYLE-GUIDE.md`](STYLE-GUIDE.md)
 
 Do **not** hand-edit PNG pixels. Always: AI export → `CASEY_SRC` → `scripts/install-casey-pngs.sh` → static asserts.
 
@@ -39,7 +38,7 @@ Do **not** hand-edit PNG pixels. Always: AI export → `CASEY_SRC` → `scripts/
 | **Guide** | `welcome` `present` `proud` `support` `read` | Hub / library / takeaway / demo (`casey-companion.js`, hub) |
 | **Companion** | `curious` `nod` `focus` | Demo idle / hub filter / CTA |
 
-Paths: `cases/src/assets/casey/{tier}/{pose}.png` (runtime). SVG siblings are fallbacks only.
+Paths: `src/assets/casey/{tier}/{pose}.png` (runtime). SVG siblings are fallbacks only.
 
 ### `CASEY_SRC` naming (pre-install)
 
@@ -181,7 +180,6 @@ subtle reading glasses #8B7355 (eyes still visible), neat sweater #D4C5B0, calm 
 5. **Install**
 
 ```bash
-cd cases
 export CASEY_SRC="$HOME/.cursor/projects/Users-animeshpandey-Documents-Codebases/assets"
 ./scripts/install-casey-pngs.sh
 ```
@@ -228,10 +226,10 @@ Do **not** weaken thresholds to greenwash a bad export.
 
 ## 8. Brand IP packs (beyond coach poses)
 
-Runtime coach still uses the 16 PNG poses. Brand packs live under `cases/src/assets/casey/brand/` and are generated from **approved junior poses** (no hand-pixel edits):
+Runtime coach still uses the 16 PNG poses. Brand packs live under `src/assets/casey/brand/` and are generated from **approved junior poses** (no hand-pixel edits):
 
 ```bash
-python3 cases/scripts/generate-casey-brand-pack.py
+python3 scripts/generate-casey-brand-pack.py
 ```
 
 | Pack | Path | Use |
@@ -255,7 +253,7 @@ Fresh AI exports for brand packs (optional quality bump): put sources in `CASEY_
 
 **QA scope:** Brand packs are **not** coach poses. The old enclosed-hole / stray-pixel / alpha unit scanners were removed (#81); do not reintroduce scanners that walk `brand/` as if it were `junior|mid|staff` pose dirs. Pose coverage stays on `tests/static/assert-casey-pose-coverage.mjs` (the 16 named poses × 3 tiers).
 
-**Deploy:** Repo-root `brand/` (favicon, PWA icons, `casebook.webmanifest`, themes OG) is outside Eleventy — `static-pages.yml` / `build-deploy.mjs` must rsync it into `_deploy/brand/`. Casebook stickers under `cases/src/assets/casey/brand/` ship via the cases Eleventy passthrough as `/cases/assets/casey/brand/`.
+**Deploy:** Repo-root `brand/` (favicon, PWA icons, `casebook.webmanifest`, themes OG) is outside Eleventy — `static-pages.yml` / `build-deploy.mjs` must rsync it into `_deploy/brand/`. Casebook stickers under `src/assets/casey/brand/` ship via the cases Eleventy passthrough as `/cases/assets/casey/brand/`.
 
 ---
 
