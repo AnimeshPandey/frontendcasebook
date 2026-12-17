@@ -34,7 +34,7 @@
     {
       pose: 'celebrate',
       title: 'Your progress sticks around',
-      body: "Completed cases, milestones, and review reminders are all tracked right here in your browser. No account needed. Find me in the header anytime to check in.",
+      body: "Completed cases, milestones, and review reminders are all tracked right here in your browser. No account needed. To check in, open Casey settings in the top bar, or in the menu on a phone.",
     },
   ];
 

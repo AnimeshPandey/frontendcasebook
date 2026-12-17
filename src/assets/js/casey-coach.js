@@ -24,10 +24,48 @@
     }
   }
 
+  initDock();
+
   // Listen for case completion and forward to CaseyGuide.
   document.addEventListener('case-case-completed', function () {
     if (window.CaseyGuide) {
       CaseyGuide.recordEvent('case-completed');
     }
   });
+
+  function initDock() {
+    var dock = document.getElementById('casey-dock');
+    if (!dock) return;
+    var toggle = dock.querySelector('.casey-coach__toggle');
+    var isOpen = false;
+    var openedAt = 0;
+
+    function setOpen(open) {
+      isOpen = open;
+      openedAt = window.scrollY;
+      dock.classList.toggle('casey-coach--open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+    }
+
+    toggle.addEventListener('click', function () { setOpen(!isOpen); });
+    dock.addEventListener('click', function (e) {
+      if (e.target.closest('a, .casey-coach__chip, .casey-coach__settings')) setOpen(false);
+    }, true);
+    document.addEventListener('pointerdown', function (e) {
+      if (isOpen && !dock.contains(e.target)) setOpen(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || !isOpen) return;
+      setOpen(false);
+      toggle.focus();
+    });
+    window.addEventListener('scroll', function () {
+      if (isOpen && Math.abs(window.scrollY - openedAt) > 240) setOpen(false);
+    }, { passive: true });
+
+    if (!window.ResizeObserver) return;
+    new ResizeObserver(function () {
+      if (!isOpen) document.documentElement.style.setProperty('--casey-dock-h', dock.offsetHeight + 'px');
+    }).observe(dock);
+  }
 }());

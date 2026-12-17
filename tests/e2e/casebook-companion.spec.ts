@@ -53,4 +53,17 @@ test.describe('Casey companion behavior', () => {
     const after = await page.locator('.casey-coach__bubble').first().textContent();
     expect(after?.length).toBeGreaterThan(0);
   });
+
+  test('a chapter with no line of its own keeps the last one instead of the opening line', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/key-prop-identity/');
+    await waitForCaseyCompanion(page);
+    const bubble = page.locator('.casey-coach__bubble').first();
+    const chapters = page.locator('.case-chapters').first();
+    await expect(bubble).toContainText('almost always an index key');
+    await chapters.getByRole('link', { name: 'Pattern at a glance' }).click();
+    await page.waitForTimeout(1500);
+    await expect(bubble).not.toBeEmpty();
+    await expect(bubble).not.toContainText("Today we're fixing");
+  });
 });
