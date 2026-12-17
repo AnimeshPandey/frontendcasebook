@@ -95,7 +95,15 @@ for (const width of [375, 320]) {
       await page.locator('#library-filter-toggle').tap();
       const sheet = page.locator('#library-filter-sheet');
       await expect(sheet).toBeVisible();
-      await expect(sheet).toHaveClass(/is-open/);
+      await page.keyboard.press('Escape');
+      await expect(sheet).toBeHidden();
+      await expect(page.locator('#library-filter-toggle')).toBeFocused();
+      await page.locator('#library-filter-toggle').tap();
+      await expect(sheet).toBeVisible();
+      expect(await sheet.locator('.chip-group').evaluate((g) => {
+        const box = g.getBoundingClientRect();
+        return [...g.children].filter((c) => c.getBoundingClientRect().bottom > box.bottom + 1).length;
+      })).toBe(0);
       await sheet.locator('.chip[data-filter="category"]:not([data-value=""])').first().tap();
       await page.locator('#lib-sheet-apply').tap();
       await expect(sheet).toBeHidden();
