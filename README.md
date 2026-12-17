@@ -11,7 +11,7 @@ Live at **[frontendcasebook.com](https://frontendcasebook.com/)**.
 | CSS | Vanilla custom properties (casebook-tokens + casebook-layout + casebook-components) |
 | JS | Vanilla ES modules (no bundler, no framework) |
 | Progress | `localStorage` (`casebook-companion-v1`) + hub/case UI via `casebook-progression.js` |
-| Sign-in (beta) | `/account/` — email magic-link flow; `casebook-auth.js` generates client-side link; transactional email provider not yet wired |
+| Sign-in (built, not switched on) | `/account/`: email link through the Worker in `workers/api/`; hidden until `api.enabled` is true in `site.json` |
 | Deploy | GitHub Actions → GitHub Pages (built in CI, output merged at `/cases/`) |
 
 ## Local development
@@ -123,7 +123,7 @@ Key contracts:
 - Casey preferences panel — tone/intensity radiogroups, live progress + milestones list, motion-status disclosure, reset-memory (fully audited or bug-fixed as of 2026-07-25 — see `CASE-AUTHORING-GUIDE.md`'s sibling PRs, not a stale claim)
 - Casey library strip — `casey-library-strip.njk` + `read` pose on `/cases/library/`
 - Progression — `casebook-companion-v1` localStorage: case progress, confetti milestones, hub strip, case continue CTAs
-- Email sign-in beta — `/account/` with copy-magic-link UX (client-side only)
+- Email sign-in: built in `workers/api/`, waiting for the API to be deployed
 - Regression tests — `tests/` static, unit (119), 87 e2e across 17 spec files including every live slug
 
 **In progress:** content polish across the 190 remaining idea-status cases (story chapters, UI strips, FE depth, references, demo modules) — `CASE-AUTHORING-GUIDE.md` is the reference for that pass.

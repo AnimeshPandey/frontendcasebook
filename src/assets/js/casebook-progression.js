@@ -93,12 +93,10 @@
       }
     }
 
-    var accountStats = document.getElementById('account-stats');
-    if (accountStats) {
-      accountStats.innerHTML =
-        '<p><strong>' + done + '</strong> / ' + total + ' live cases completed</p>' +
-        '<p>' + (state.casesStarted || []).length + ' started · tone: ' + (state.tone || 'junior') + '</p>';
-    }
+    var plural = function (n) { return '<strong>' + n + '</strong> case' + (n === 1 ? '' : 's'); };
+    document.querySelectorAll('[data-casebook-account-stats]').forEach(function (stats) {
+      stats.innerHTML = '<p>' + plural((state.casesCompleted || []).length) + ' completed, ' + (state.casesStarted || []).length + ' started</p>';
+    });
   }
 
   function onCaseCompleted(e) {
