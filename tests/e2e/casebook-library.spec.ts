@@ -81,3 +81,14 @@ for (const path of ['/library/', '/book/quiz/']) {
     expect(await page.evaluate(() => [...document.querySelectorAll('[hidden]')].filter((e) => getComputedStyle(e).display !== 'none').map((e) => e.className))).toEqual([]);
   });
 }
+
+test('a filter value from the address is shown as text', async ({ page }) => {
+  const value = '"><img src=x onerror="window.__ran=1">';
+  await page.goto('/library/?category=' + encodeURIComponent(value));
+  const pill = page.locator('.hub-filter-pill');
+  await expect(pill).toContainText(value);
+  await expect(pill.locator('img')).toHaveCount(0);
+  expect(await page.evaluate(() => (window as any).__ran)).toBeUndefined();
+  await pill.getByRole('button').click();
+  await expect(pill).toHaveCount(0);
+});
