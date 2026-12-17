@@ -24,7 +24,7 @@ ogImage: https://frontendcasebook.com/brand/cases/font-loading-cls-og.png
 <section class="case-chapter" data-chapter="hook">
   <h2>The headline that jumps</h2>
   <div class="tone-junior">
-    <p>You build a landing page. The headline looks perfect. In Lighthouse, your CLS score is 0.28: terrible. You can't figure out why until you watch the slow-motion filmstrip: the headline loads in system font first, then jumps when the custom font arrives. The text size is different, the layout reflows, and everything below shifts down. That's font-induced CLS.</p>
+    <p>You build a landing page. The headline looks perfect. In Lighthouse, your CLS score is 0.28, and anything over 0.25 is poor. You can't figure out why until you watch the slow-motion filmstrip: the headline loads in system font first, then jumps when the custom font arrives. The text size is different, the layout reflows, and everything below shifts down. That's font-induced CLS.</p>
   </div>
   <div class="tone-mid">
     <p>Font-induced Cumulative Layout Shift is caused by the Flash Of Unstyled Text (FOUT): the brief period where the browser renders text in a fallback font before the custom font loads. If the fallback and custom fonts have different metrics (size, line-height, x-height), text reflows, content shifts, and CLS accumulates.</p>
@@ -74,7 +74,7 @@ body {
     <p>When Inter loads and swaps in, the metrics match: text doesn't reflow, CLS stays near zero.</p>
   </div>
   <div class="tone-staff">
-    <p>Tools to calculate metric-match values: <a href="https://screenspan.net/fallback" rel="noopener noreferrer">screenspan.net/fallback</a> auto-computes the override values for any Google Font. For self-hosted fonts, fontpie CLI generates the @font-face override block. Target: visual difference between fallback and custom font should be imperceptible, so layout shift (even if it occurs) is below the CLS threshold of 0.1.</p>
+    <p>Don't work the values out by hand: <a href="https://screenspan.net/fallback" rel="noopener noreferrer">screenspan.net/fallback</a> does it for Google Fonts, and the fontpie CLI for self-hosted ones. Two limits. The match is an average over many letters, so a line that only just fits can still wrap differently. And Safari has had <code>size-adjust</code> since version 17, but the three override properties only since 27.3 (December 2026). For older versions, set a fixed <code>line-height</code> too: it keeps every line the same height without them.</p>
   </div>
 <aside class="case-pin">
   <p class="case-check__kind">Pin this</p>
@@ -90,10 +90,10 @@ body {
     <p>It was Black Friday. The e-commerce team had just launched a product page with a gorgeous new brand font. Traffic was high. Then support tickets started coming in: "I clicked Add to Cart but got the wrong item." After an hour of investigation, they found it on video: the price and button loaded in system font first, then the brand font arrived a half-second later. Everything shifted down 40 pixels. Users who clicked "Add to Cart" during that shift hit "Add to Wishlist" instead. Real orders. Real confusion. CLS score: 0.35.</p>
   </div>
   <div class="tone-mid">
-    <p>The technical cause: the brand font was loaded with <code>font-display: swap</code>, meaning the browser showed system font immediately, then swapped to the brand font when it finished downloading. The brand font had a taller x-height than Arial. When it swapped in, the price element grew by 18px, pushing the buttons below the fold momentarily. The Lighthouse CLS score of 0.35 was caused entirely by this single font swap event on the above-the-fold content block.</p>
+    <p>The technical cause: the brand font was loaded with <code>font-display: swap</code>, meaning the browser showed the system font immediately, then swapped to the brand font when it finished downloading. The brand font's letters are wider than Arial's, so the product name went from two lines to three and pushed the price and the buttons down.</p>
   </div>
   <div class="tone-staff">
-    <p>In CrUX data, this page had a 75th-percentile CLS of 0.28. Anything over 0.25 counts as poor. The <code>sources</code> array on the <code>layout-shift</code> entries named the price container as the element that moved. The shift was correlated with first-contentful-paint timing on 3G connections: users on slower connections experienced it on every visit.</p>
+    <p>CrUX, Google's data from real Chrome users, can tell you that a page shifts, but not what moved. For that they logged <code>layout-shift</code> entries in their own script. The <code>sources</code> array named the price container as the element that moved. It hit people on slow connections hardest, and mostly on a first visit, before the font was in the cache.</p>
   </div>
 <div class="case-check" data-check="spot">
   <p class="case-check__kind">Spot it</p>
@@ -112,10 +112,10 @@ body {
 <section class="case-chapter" data-chapter="story-2">
   <h2>Matching the fallback so the swap is invisible</h2>
   <div class="tone-junior">
-    <p>The fix wasn't to remove the custom font; that would hurt brand identity. Instead, the team made the fallback font look identical to the brand font in terms of size. When the brand font swapped in, there was nothing to reflow because the dimensions were already the same. CLS dropped from 0.35 to 0.02. The support tickets stopped.</p>
+    <p>The fix wasn't to remove the custom font; that would hurt brand identity. Instead, the team made the fallback take up the same space as the brand font. When the brand font swapped in, the letters changed shape but every line stayed where it was, and so did the buttons.</p>
   </div>
   <div class="tone-mid">
-    <p>They used the metric-matched fallback technique: a synthetic <code>@font-face</code> declaration for "BrandFont-Fallback" that loaded <code>local('Arial')</code> but applied <code>size-adjust</code>, <code>ascent-override</code>, and <code>descent-override</code> to match the brand font's exact metrics. Values were generated from <a href="https://screenspan.net/fallback" rel="noopener noreferrer">screenspan.net/fallback</a>. They also added <code>&lt;link rel="preload"&gt;</code> for the font file to cut the swap time from 800ms to under 200ms on 3G.</p>
+    <p>They used the metric-matched fallback technique: a synthetic <code>@font-face</code> declaration for "BrandFont-Fallback" that loaded <code>local('Arial')</code> but applied <code>size-adjust</code>, <code>ascent-override</code>, and <code>descent-override</code> to match the brand font's exact metrics. Values were generated from <a href="https://screenspan.net/fallback" rel="noopener noreferrer">screenspan.net/fallback</a>. They also added <code>&lt;link rel="preload"&gt;</code> for the font file, so the browser asks for it straight away instead of after it has read the CSS.</p>
     <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>@font-face {
   font-family: 'BrandFont-Fallback';
   src: local('Arial');
@@ -130,7 +130,7 @@ body {
 }</code></pre>
   </div>
   <div class="tone-staff">
-    <p>Post-fix CrUX measurement showed 75th-percentile CLS at 0.04, squarely in "good" territory. They added font metric matching to the design system's font token spec: every new typeface must ship with a calibrated fallback <code>@font-face</code> block before going to production. Lighthouse CI gates on CLS &lt; 0.1. The Black Friday incident became the internal case study that justified the tooling investment.</p>
+    <p>They added the fallback to the design system's font rules: every new typeface ships with a calibrated fallback <code>@font-face</code> block. Lighthouse CI fails a pull request when CLS goes over 0.1, with the network slowed down, because a fast test machine often has the font before the first paint and sees no shift at all.</p>
   </div>
 </section>
 
@@ -155,7 +155,7 @@ body {
 
 /* Result: Arial renders at ~14px line-height,
    BrandFont renders at ~18px; layout shifts
-   on swap, CLS = 0.35 */</code></pre>
+   on swap, the button moves */</code></pre>
         <p style="font-size: 11px; color: var(--casebook-ink-faint); text-align: center; margin-top: 8px;">Different fallback metrics: text reflows on swap</p>
       </div>
       <div style="border: 1px solid var(--casebook-border); border-radius: 8px; padding: 16px; background: var(--casebook-bg);">
@@ -177,7 +177,7 @@ body {
 }
 
 /* Result: fallback occupies same space as
-   BrandFont; swap is invisible, CLS = 0.02 */</code></pre>
+   BrandFont; every line stays put */</code></pre>
         <p style="font-size: 11px; color: var(--casebook-ink-faint); text-align: center; margin-top: 8px;">Matched metrics: swap is imperceptible</p>
       </div>
     </div>
@@ -187,8 +187,8 @@ body {
 <section class="case-chapter" data-chapter="demo">
   <h2>Try it: font swap with and without metric match</h2>
   <div class="tone-junior"><p>Watch the headline in "Broken" mode: it jumps when the font arrives. In "Fixed" mode the same swap happens but the text doesn't shift because the fallback metrics match.</p></div>
-  <div class="tone-mid"><p>The CLS difference is dramatic: broken mode typically scores 0.2–0.4 in Lighthouse; fixed mode with metric-matched fallback scores &lt;0.05.</p></div>
-  <div class="tone-staff"><p>Run Lighthouse in throttled mode with both versions. The filmstrip will show the FOUT moment clearly. The fixed version's filmstrip shows no visible difference at the swap frame.</p></div>
+  <div class="tone-mid"><p>The button position is measured, not scripted. Press "Load the page" in both modes: the same font file arrives 1.5 seconds late. In broken mode the headline goes from two lines to three. In fixed mode it takes three lines from the start.</p></div>
+  <div class="tone-staff"><p>The fallback here is Arial with <code>size-adjust: 106.1%</code>, worked out from the two font files for this one headline. You can still see the letters change at the swap. That's fine: CLS counts boxes that move, not letters that change shape.</p></div>
 
   <section class="case-demo" aria-label="Try it: font loading CLS" data-required="true" data-demo-type="toggle" data-demo-slug="font-loading-cls">
     <div class="case-demo__header"><span class="case-demo__title">⚡ Interactive demo</span></div>
@@ -210,7 +210,7 @@ body {
 <section class="case-chapter" data-chapter="fe-depth">
   <h2>Eliminating font-induced CLS: the full toolkit</h2>
   <div class="tone-junior">
-    <p>Step 1: preload the font. Step 2: match the fallback metrics. These two changes handle 90% of font CLS.</p>
+    <p>Step 1: preload the font. Step 2: match the fallback metrics. The first makes the swap early, the second makes it harmless.</p>
     <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>&lt;!-- In &lt;head&gt;: preload critical font file --&gt;
 &lt;link rel="preload" href="/fonts/brand.woff2"
       as="font" type="font/woff2" crossorigin&gt;
@@ -235,7 +235,7 @@ body {
     <ul>
       <li><strong>swap</strong>: show fallback immediately, swap when loaded. Causes FOUT + CLS unless you use metric-matched fallback</li>
       <li><strong>fallback</strong>: 100ms block period (invisible text), then swap if loaded fast enough, else keep fallback. Best middle ground</li>
-      <li><strong>optional</strong>: 100ms block, then skip if not loaded. Zero CLS guaranteed. Font may never render on slow connections</li>
+      <li><strong>optional</strong>: 100ms block, then keep the fallback for this visit. No late swap, so no shift. Slow connections may never see the font</li>
       <li><strong>block</strong>: hide text until font loads. Never use for body text; invisible content harms LCP and UX</li>
     </ul>
     <p>For non-critical decorative fonts (logos, display headings), <code>font-display: optional</code> is the safest choice. For body text where the custom font must render, use <code>swap</code> + metric-matched fallback.</p>
