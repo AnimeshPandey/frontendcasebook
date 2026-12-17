@@ -95,7 +95,7 @@ export function initDemo(root) {
       <label style="display:block;margin-top:8px;font-size:12.5px;color:var(--casebook-ink-muted);" for="cbk-tsv-args">Arguments (JSON, editable)</label>
       <textarea id="cbk-tsv-args" data-args rows="4" spellcheck="false" style="box-sizing:border-box;width:100%;margin-top:4px;padding:8px;border-radius:6px;border:1px solid var(--casebook-border);background:var(--casebook-bg);color:var(--casebook-ink);${MONO}"></textarea>
       <button type="button" data-run style="${BTN}margin-top:6px;">Handle the tool call</button>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:10px;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin-top:10px;">
         <section aria-label="Trusting the arguments" style="padding:10px;border:1px solid var(--casebook-border);border-radius:10px;">
           <div style="${MONO}color:var(--casebook-ink-muted);margin-bottom:6px;">args as Booking</div><div data-trust></div>
         </section>

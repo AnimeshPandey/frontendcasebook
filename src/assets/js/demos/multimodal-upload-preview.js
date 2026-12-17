@@ -37,7 +37,7 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
       <button type="button" data-sample style="${BTN}font-weight:600;">Attach a sample photo</button>
-      <label style="font-size:13px;">Or choose your own: <input type="file" accept="image/*" data-file style="font:inherit;font-size:12px;max-width:100%;"></label>
+      <label style="font-size:13px;max-width:100%;">Or choose your own: <input type="file" accept="image/*" data-file style="font:inherit;font-size:12px;max-width:100%;"></label>
     </div>
     <div data-composer style="margin-top:8px;min-height:90px;padding:8px;border:1px solid var(--casebook-border);border-radius:8px;font-size:13px;display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;">Message the assistant…</div>
     <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
