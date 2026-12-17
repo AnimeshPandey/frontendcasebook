@@ -12,7 +12,7 @@ export function initDemo(root) {
   <div data-main style="position:absolute;inset:0 0 0 40%;z-index:1;background:var(--casebook-surface);border-left:1px solid var(--casebook-border);padding:10px;box-sizing:border-box;font-size:12px;color:var(--casebook-ink);">Content<br>z-index: 1</div>
   ${portal ? panel : ''}
 </div>
-<button type="button" data-raise style="${btn}font-weight:600;margin-top:12px;">Give the menu a bigger z-index</button>
+<button type="button" data-raise style="${btn}font-weight:600;margin-top:12px;">Raise the menu's z-index</button>
 <p data-out aria-live="polite" style="font-size:13px;line-height:1.5;margin:10px 0 0;min-height:40px;color:var(--casebook-ink);"></p>
 </div>`;
 
@@ -28,7 +28,7 @@ export function initDemo(root) {
       const c = main.getBoundingClientRect();
       const at = document.elementsFromPoint((c.left + m.right) / 2, m.top + m.height / 2).find(e => e === main || menu.contains(e));
       const where = portal ? 'The menu sits outside the sidebar, next to the content.' : 'The menu sits inside the sidebar, and the whole sidebar is below the content.';
-      out.textContent = `On top where they cross: ${at === main ? 'the content' : at ? 'the menu' : 'scroll here to check'}. ${where}`;
+      out.textContent = `Menu z-index: ${z.toLocaleString('en')}. On top where they cross: ${at === main ? 'the content' : at ? 'the menu' : 'scroll here to check'}. ${where}`;
       raise.disabled = z >= MAX_Z;
     }
     const out = vp.querySelector('[data-out]');
