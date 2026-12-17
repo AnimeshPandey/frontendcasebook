@@ -5,6 +5,7 @@ title: "Stale Closures in useEffect"
 description: "An effect with an empty dependency array keeps reading the values from the render that created it. A timer that sticks at 1 and a shortcut that sends an empty message are the same bug, and React gives you four ways out."
 publishedAt: "2026-12-12T12:10:59Z"
 slug: stale-closure-use-effect
+story: true
 track: react
 readMin: 10
 flagship: false
@@ -36,6 +37,16 @@ ogImage: https://frontendcasebook.com/brand/cases/stale-closure-use-effect-og.pn
       This is ordinary JavaScript closure behavior meeting React's render model. <code>react-hooks/exhaustive-deps</code> flags it every time, and it's also the lint rule most often silenced with an <code>eslint-disable</code> comment. The useful question is whether the effect needs to read the latest value or to restart when it changes. Each answer has a different fix.
     </p>
   </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">The counter sticks at 1. Someone adds <code>count</code> to the dependency array, and the effect still cleans up its interval. What happens?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It still sticks at 1</button>
+    <button class="case-check__opt" data-correct>It counts, and the interval restarts every second</button>
+    <button class="case-check__opt">It counts faster and faster</button>
+  </div>
+  <p class="case-check__why">When a listed value changes, React cleans up and runs the effect again, so each callback gets its own render's <code>count</code>. The number is right, but you pay for a new interval every second.</p>
+</div>
 </section>
 
 {# ── Chapter: Concept ── #}
@@ -65,6 +76,11 @@ ogImage: https://frontendcasebook.com/brand/cases/stale-closure-use-effect-og.pn
       The fixes split on intent. If the callback only needs to change state, use a functional update. If it needs to read the latest value without reacting to it, use <code>useEffectEvent</code> (stable since React 19.2) or a ref. If the effect should restart when the value changes, list the value.
     </p>
   </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">A function created in a render keeps that render's values. With <code>[]</code>, the effect's callbacks read the first render's state for good.</p>
+  <p class="case-pin__src">Source: <a href="https://react.dev/reference/eslint-plugin-react-hooks/lints/exhaustive-deps" rel="noopener noreferrer">React docs: exhaustive-deps lint rule</a></p>
+</aside>
 </section>
 
 {# ── Chapter: Story ── #}
@@ -94,6 +110,17 @@ ogImage: https://frontendcasebook.com/brand/cases/stale-closure-use-effect-og.pn
       After that, the team treated a disable comment on that rule as needing a reviewer's sign-off, the same as a type assertion.
     </p>
   </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Ctrl+Enter sends an empty message. Which line of the effect is to blame?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>window.addEventListener('keydown', onKey);</code></button>
+    <button class="case-check__opt"><code>return () =&gt; window.removeEventListener('keydown', onKey);</code></button>
+    <button class="case-check__opt" data-correct><code>}, []);  // onKey calls send(draft)</code></button>
+  </div>
+  <p class="case-check__hint">Which line decides how often the effect gets a new <code>onKey</code>?</p>
+  <p class="case-check__why"><code>[]</code> keeps the first render's <code>onKey</code>, and its <code>draft</code> is an empty string. With the logic in <code>useEffectEvent</code>, one listener reads the current <code>draft</code>.</p>
+</div>
 </section>
 
 {# ── Chapter: UI strip ── #}
@@ -176,6 +203,41 @@ ogImage: https://frontendcasebook.com/brand/cases/stale-closure-use-effect-og.pn
       The ref pattern has a timing edge. If you assign <code>ref.current = value</code> during render, a render React later throws away (in concurrent rendering) can leave the ref holding a value that never committed. Assign it in an effect or layout effect instead.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">The interval only has to add one to the count. What's the smallest fix?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct><code>setCount(c =&gt; c + 1)</code></button>
+    <button class="case-check__opt">Add <code>count</code> to the array</button>
+    <button class="case-check__opt">Silence the lint rule</button>
+  </div>
+  <p class="case-check__why">React hands the updater the current count, so the callback reads nothing from its closure and <code>[]</code> is fine.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A chat effect must reconnect when <code>roomId</code> changes. What do you do with <code>roomId</code>?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Read it through a ref</button>
+    <button class="case-check__opt">Read it in a <code>useEffectEvent</code></button>
+    <button class="case-check__opt" data-correct>List it in the dependency array</button>
+  </div>
+  <p class="case-check__why">The effect should restart for a new room, and that's exactly what a listed dependency does.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Where can you call a function made by <code>useEffectEvent</code>?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Anywhere, like a stable callback</button>
+    <button class="case-check__opt" data-correct>Only from inside effects</button>
+    <button class="case-check__opt">In a child, passed as a prop</button>
+  </div>
+  <p class="case-check__why">The lint plugin enforces it. A function you pass to a child belongs in <code>useCallback</code> with honest dependencies.</p>
+</div>
 </section>
 
 {# ── Chapter: References ── #}
