@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Audit Events From the Browser Can Be Forged"
+description: "An app sent its audit events from the browser. Of 4 actions, 2 never reached the log and 1 was logged under someone else's name. Writing entries on the server as it handled each request recorded 4 of 4, and chaining each entry's hash to the one before showed exactly which line a database admin had edited."
+slug: browser-audit-events
+track: security
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Audit logs
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/browser-audit-events-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The export nobody made</h2>
+  <div class="tone-junior">
+    <p>
+      A bank asked its software vendor a simple question: who downloaded our full customer list in March? The vendor's audit log had no such download.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The list had been downloaded. The page built the file itself from rows it already had, then sent an audit event to say so. An ad blocker stopped the event.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The log had been filled in by the people it was meant to watch. Their browser decided what was reported, and nobody had noticed, because analytics works the same way and losing some of it is fine there.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Who writes the log</h2>
+  <div class="tone-junior">
+    <p>
+      An audit log answers who did what, and when. It is only useful if the people in it can't change the answer.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Anything the browser sends can be blocked, lost when the tab closes, or edited in DevTools. The server sees every request for data anyway, so it can write the entry while handling the request, using the session to name the person.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      That leaves work that never reaches the server. A CSV built in the browser from loaded rows is invisible, so exports have to be built on the server. And the log itself needs protection: give the app permission to add rows and none to change them.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The server keeps the record</h2>
+  <div class="tone-junior">
+    <p>
+      The team deleted the audit calls from the frontend. The server now writes an entry for every request that reads or changes customer data.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The Export button asks the server for a file. That let them add a row limit, and the entry lists the filters that produced the file.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Each entry stores a hash of its own text plus the previous entry's hash, so changing one line breaks every line after it. An admin could recompute the whole chain, so the latest hash is signed and copied to a separate account every hour, as AWS CloudTrail does with its digest files.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">The browser reports what happened (broken) vs. the server records what it did, in a hash chain (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Do four things, read the log</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Do four things" and compare each action with its log line.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the fixed version, press "Edit the log as a database admin". It rewrites entry 2, and then the demo checks the chain.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The hashes are real SHA-256, computed in your browser. Only the first 12 characters are shown.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Four actions and their audit log entries, reported by the browser (broken) or written by the server with a hash chain (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="browser-audit-events">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo performs four actions and compares the audit log written by the browser with one written by the server.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            The browser reports
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            The server records
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: The server records</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:420px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Keep browser events for analytics, where losing a few does no harm. Don't use them for anything someone may have to prove.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Log which records were returned, and leave their contents out. Never log passwords, session ids or access tokens, or the log becomes the next thing to steal.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      When support signs in as a customer, record both names: the engineer, and the person they acted for. Token exchange has an <code>act</code> claim for this. Without it, your own staff's clicks are logged as the customer's.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">The browser can't be the witness.</div>
+        <div class="tone-mid">Write audit entries on the server, and build exports there too.</div>
+        <div class="tone-staff">Record on the server, allow only additions, chain the hashes, and keep a signed copy elsewhere.</div>
+      </li>
+    </ul>
+  </div>
+</section>

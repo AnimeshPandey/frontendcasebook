@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Agent Runs That Survive a Refresh"
+description: "A sales agent's server restarted mid-run, the run started over, and two leads got the same email twice. Restarting at each of 16 possible moments repeated an email or CRM entry in 12 of them. A journal of finished steps and a key on every email brought that to 0, and the work redone from 4.5 steps to 0.5."
+slug: durable-agent-runs
+track: agent-architecture
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Durable execution
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/durable-agent-runs-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Two emails, word for word</h2>
+  <div class="tone-junior">
+    <p>
+      A sales team used an AI agent to write to new leads. One morning a lead replied, "You sent me this twice."
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The server had restarted for a deploy while the agent was working. The job queue saw an unfinished run and started it again, from the first step.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Retrying is the right reflex for a request that takes 200 ms. This run took twelve minutes and had already emailed people, so running it again meant emailing them again.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Write down what you finished</h2>
+  <div class="tone-junior">
+    <p>
+      Think of a recipe with a pencil beside it. Tick each step as you finish it, and after an interruption you carry on from the last tick.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Durable execution does this for code. Each step's result goes into a journal. When the run restarts, finished steps hand back their saved result and the first unfinished one runs. Temporal, Inngest and Cloudflare Workflows all work this way.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      One gap is left: the server can die after sending the email and before ticking the step. So each effect also carries an idempotency key built from the run and the step, such as <code>run-7:5</code>, and the email service treats a second request with that key as the same request.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>A journal and a key</h2>
+  <div class="tone-junior">
+    <p>
+      The team split the agent's work into named steps and saved each result to the database as it finished.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Every email and CRM call got a key made from the run's id and the step's number. They had first used a random key per attempt, which protected nothing, because the retry came with a new one.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Runs that wait for a manager's approval now stop completely: they save their place, free the server and wake when the answer arrives. The page follows a run by its id, so closing the tab or refreshing it shows the same run where it is now.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A restart runs everything again (broken) vs. a restart continues from the journal, and effects carry keys (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Restart the server mid-run</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Run it through a restart" and look for steps marked "done twice".
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The restart lands at the worst moment, after Ben's email went out and before the run could record it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The last line is exhaustive: the demo restarts the run after each of its 8 steps, once before the save and once after it, which makes 16 runs.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="An eight-step agent run that is cut off by a server restart, starting over (broken) or continuing from a journal (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="durable-agent-runs">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo restarts a server in the middle of an agent run and counts the emails and CRM entries that happen twice.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Start again from the top
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Journal and keys
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Journal and keys</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:400px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      The same thing happens with a "Pay" button. If the request times out you can't tell whether it worked, and a key makes pressing it again safe.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Code between steps runs again on every restart, so it has to make the same choices each time. Put the clock, random numbers and model calls inside steps, where their first answer is saved.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Deploys change the steps under runs that are still going. Pin each run to the version it started on, or branch on a version marker until the old runs finish, and cap how long a run may wait so that day comes.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Save each finished step, so a restart continues and nothing starts over.</div>
+        <div class="tone-mid">Give every email, payment and write a key made from the run and the step.</div>
+        <div class="tone-staff">Journal the steps, key the effects, and pin running jobs to their version.</div>
+      </li>
+    </ul>
+  </div>
+</section>

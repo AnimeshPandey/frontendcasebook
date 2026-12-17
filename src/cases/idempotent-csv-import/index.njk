@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Importing the Same CSV Twice"
+description: "A contact import lost its connection after the server had saved 600 of 1,000 rows, the person ran the file again, and 600 contacts were in the CRM twice. A key per batch made from the file let the server skip the batches it already had: 0 duplicates, and the 20 bad rows were listed before anything was sent."
+slug: idempotent-csv-import
+track: patterns-ux
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Idempotent imports
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/idempotent-csv-import-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Everyone is in here twice</h2>
+  <div class="tone-junior">
+    <p>
+      A sales manager imported a list of contacts on the train. In a tunnel the page said "Import failed", so they ran it again at home.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The next day they wrote to support: "I imported my contacts and now everyone is there twice."
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The page had said "failed" because it stopped hearing from the server. The server had saved 600 rows, and the second import had no way to say it was the same one.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>The same request, recognisable</h2>
+  <div class="tone-junior">
+    <p>
+      When a request times out, you know one thing: no answer came back. The work may be done or not.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      An idempotency key is a name for the work. The client sends it with the request, the server remembers it next to its answer, and a second request with the same key gets the first answer back and saves nothing.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The key has to be the same on the second try, even from another tab on another day. A random id made when the page loads isn't. A hash of the file plus the batch number is, because the same file always gives the same keys.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Check, then send, with a key</h2>
+  <div class="tone-junior">
+    <p>
+      The team made the page read the file before sending it. Bad rows show up with their line numbers while nothing has been saved yet.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Good rows go up in batches of 100, each with a key made from the file's hash and the batch number. Importing the same file again is now safe, and finishes what the first try started.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      For bigger files the page uploads the file once and the server works through it as a job, with progress on the page and a file of rejected rows at the end. A person who does want the same file twice gets a question, and a yes adds a suffix to the key.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A second import saves everything again (broken) vs. each batch has a key, so saved batches are skipped (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Lose the connection, try again</h2>
+  <div class="tone-junior">
+    <p>
+      Press the button. It imports the file, loses the connection, and imports the same file again.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Look at the gap between what the page thinks it saved, 500, and what the server saved, 600. The sixth batch landed and its answer didn't.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The file is real CSV with a comma inside every quoted name, and the demo parses and checks it in your browser. The key is a short checksum of the text. A real importer would use SHA-256.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A 1,000-row contact import that loses its connection and is run again, without keys (broken) or with a key per batch (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="idempotent-csv-import">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo imports the same 1,000-row file twice and counts the duplicate contacts, with and without idempotency keys.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Send the rows again
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Check first, key each batch
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Check first, key each batch</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:380px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Don't split a CSV line on commas. A name like <code>"Lee, Person 1"</code> has one inside it, and quoted fields can hold line breaks too.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Parse large files in a Web Worker so the page keeps responding, and share the checking rules with the server. The server still has to check every row, because requests don't have to come from your page.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A key that arrives while the first request is still running should get a <code>409</code>, and a known key with different contents a <code>422</code>, as the IETF draft for the <code>Idempotency-Key</code> header describes. Keep keys for longer than anyone waits before trying again.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">"Failed" may mean "saved, but you didn't hear about it".</div>
+        <div class="tone-mid">Check the file first, then send batches with a key made from the file.</div>
+        <div class="tone-staff">Derive the key from the content, so any retry, from any tab, is the same request.</div>
+      </li>
+    </ul>
+  </div>
+</section>

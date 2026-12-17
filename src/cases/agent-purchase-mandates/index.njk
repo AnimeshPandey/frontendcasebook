@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Approving Every Agent Purchase Stops Working"
+description: "A shopping agent asked for approval before each of 8 orders, and 2 that broke the person's own limits were easy to wave through. Writing the limits down once, as a mandate that every order is checked against, let 6 orders through without a question and asked about the 2 that didn't fit, with the reason."
+slug: agent-purchase-mandates
+track: agentic-ai
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Payment mandates
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/agent-purchase-mandates-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Approve, approve, approve</h2>
+  <div class="tone-junior">
+    <p>
+      A team gave an AI agent the job of ordering office supplies. To be safe, it asked before every order.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      By the third day people approved orders without reading them. A $148 toner cartridge went through, and so did an order from a shop whose name was one letter off.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      On paper a person had approved every purchase. In practice they had learned that the answer is always yes, which is what a prompt teaches when it is nearly always right.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Approve the rules</h2>
+  <div class="tone-junior">
+    <p>
+      People say what they want in general terms: office supplies, up to $60 an order, from these two shops, this week. That is easy to decide once and hard to check forty times.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A mandate is that sentence in a form software can check: a limit, a category, allowed shops and an end date. An order inside it goes through, and an order outside it stops and asks, naming the limit it breaks.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The check has to happen outside the agent, because text on a shop's page can talk an agent into things. In the Agent Payments Protocol, the mandate is signed by the person, and the shop and the payment provider verify it themselves.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Fewer questions, better ones</h2>
+  <div class="tone-junior">
+    <p>
+      The team replaced the prompts with a short form: what to buy, how much per order, which shops, until when.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The agent now asks only when an order doesn't fit, and the question leads with the reason: "$148 is over your $60 limit." People read those, because there is something to decide.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They stopped handing the agent a card number. It gets a one-time payment token tied to a shop, a maximum amount and an expiry, and the mandate can be spent once, so a retried payment can't charge twice.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A prompt before every order (broken) vs. limits signed once and a question only when an order breaks them (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Go shopping with an agent</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Start shopping" in the first version and answer all eight prompts. Then try the second version.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The limits stay on screen the whole time. Two of the eight orders break them, and you will know at the end whether you caught both.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Both versions run the same check on the same orders. In the first it runs after you have answered, to mark your answers, and in the second it decides whether to ask you at all.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Eight orders placed by a shopping agent, with a prompt for each (broken) or checked against limits set once (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="agent-purchase-mandates">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo lets you approve eight agent purchases one by one, then shows the same orders checked against limits you set once.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Ask about every order
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Set the limits once
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Set the limits once</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:380px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      The same goes for "Are you sure?" dialogs. If one appears for every action, people click through it, including the one time it mattered.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Show the mandate where people can find it later, with what has been spent against it and a button to end it. A limit nobody remembers setting is as bad as no limit.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Mandates don't catch everything. The right shop and the right price can still be the wrong size, so ask when the items differ from what the person named, and keep the record of what they approved apart from any one protocol, because these protocols are still changing.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Ask less often, and people will read the question.</div>
+        <div class="tone-mid">Turn approval into limits, and ask only when an order breaks one.</div>
+        <div class="tone-staff">Have the shop and the payment provider check the mandate, and don't rely on the agent to obey it.</div>
+      </li>
+    </ul>
+  </div>
+</section>
