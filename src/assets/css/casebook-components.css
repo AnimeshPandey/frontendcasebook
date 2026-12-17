@@ -42,10 +42,6 @@
   border-radius: 3px;
   padding: 2px 7px;
   transform: rotate(-3deg);
-  mix-blend-mode: multiply;
-}
-[data-theme="dark"] .case-cover__stamp {
-  mix-blend-mode: screen;
 }
 .case-cover__badge {
   display: inline-flex; align-items: center; gap: 5px;
@@ -129,53 +125,6 @@ html.casebook--reduce-motion .case-chapter.is-visible {
   border-radius: 4px; padding: 1px 5px;
 }
 .case-chapter pre code { background: none; border: 0; border-radius: 0; padding: 0; font-size: inherit; }
-
-/* === Chapter progress dots === */
-.chapter-progress {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 4px 0 0;
-  position: sticky;
-  top: var(--nav-h, 56px);
-  z-index: 10;
-  background: var(--casebook-bg, #fff);
-  border-bottom: 1px solid var(--casebook-border, #e5e7eb);
-  margin-bottom: 24px;
-}
-
-.chapter-progress__dot {
-  box-sizing: content-box;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  border: none;
-  background: var(--casebook-surface-2, #e5e7eb);
-  background-clip: content-box;
-  cursor: pointer;
-  padding: 8px;
-  transition: background 0.2s, width 0.2s, height 0.2s, padding 0.2s;
-}
-
-.chapter-progress__dot--active {
-  background: var(--casebook-accent, #4E7A68);
-  background-clip: content-box;
-  width: 12px;
-  height: 12px;
-  padding: 6px;
-}
-
-.chapter-progress__dot:hover:not(.chapter-progress__dot--active) {
-  background-color: var(--casebook-ink-muted, #6b7280);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .chapter-progress__dot,
-  .chapter-progress__dot--active {
-    transition: none;
-    transform: none;
-  }
-}
 
 /* ── UI strip (annotated mock) ── */
 .case-ui-strip {
@@ -313,65 +262,6 @@ html.casebook--reduce-motion .case-chapter.is-visible {
   font-size: 11px; color: var(--casebook-ink-faint);
 }
 
-/* ── Casey coach ── */
-.casey-coach {
-  display: none; /* hidden on mobile by default; JS toggles */
-}
-
-/* ── Desktop aside ── */
-@media (min-width: 820px) {
-  .casey-coach {
-    display: block;
-    position: sticky;
-    top: 72px;
-    align-self: start;
-    max-height: calc(100vh - 96px);
-    overflow-y: auto;
-  }
-}
-
-/* ── Mobile bottom dock ── */
-.casey-coach--dock-bottom {
-  display: flex; flex-direction: row; align-items: flex-end; gap: 10px;
-  position: fixed;
-  bottom: 0; left: 0; right: 0;
-  z-index: 20;
-  background: var(--casebook-header-bg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-top: 1px solid var(--casebook-border);
-  padding: 10px max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-bottom));
-  padding-right: max(12px, env(safe-area-inset-right));
-}
-@media (min-width: 820px) {
-  .casey-coach--dock-bottom { display: none; }
-}
-
-.casey-coach__avatar-frame {
-  width: 64px;
-  height: 64px;
-  flex-shrink: 0;
-  border: 2px solid var(--casebook-border);
-  background: transparent;
-}
-.casey-coach__avatar {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: center 55%;
-}
-
-@media (min-width: 820px) {
-  .casey-coach__avatar-frame {
-    width: 72px;
-    height: 72px;
-  }
-  .casey-coach__avatar {
-    object-position: center 55%;
-  }
-}
-
 /* Breathe — duration set via JS from casey-interactions.json tierMotion */
 @keyframes casey-breathe {
   0%, 100% { transform: translateY(0); }
@@ -418,89 +308,9 @@ html.casebook--reduce-motion .case-chapter.is-visible {
   .casey-hub__avatar-frame { transform: none; transition: none; }
 }
 
-.casey-coach__bubble {
-  background: var(--casey-bubble-bg);
-  border: 1px solid var(--casebook-border);
-  border-radius: 12px 12px 12px 4px;
-  padding: 10px 14px;
-  font-size: 0.875rem; color: var(--casebook-ink-muted);
-  line-height: 1.5;
-  flex: 1; min-width: 0;
-  max-width: min(28rem, 100%);
-}
-
-.casey-coach__caption {
-  margin: 8px 0 0;
-  padding: 2px 0 2px 10px;
-  border-left: 2px solid var(--casebook-accent);
-  font-size: 0.8125rem;
-  line-height: 1.45;
-  color: var(--casebook-ink);
-  max-width: min(28rem, 100%);
-}
-.casey-coach--dock-bottom .casey-coach__caption {
-  grid-column: 2 / -1;
-  grid-row: 1;
-  margin: 0;
-  max-width: none;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.casey-coach--dock-bottom .casey-coach__caption[hidden] { display: none; }
-.casey-coach--dock-bottom .casey-coach__bubble:has(+ .casey-coach__caption:not([hidden])) { display: none; }
 .case-chapter--voiced {
-  box-shadow: -14px 0 0 -11px var(--casebook-accent);
+  box-shadow: -9px 0 0 var(--casebook-bg), -12px 0 0 var(--casebook-accent);
   transition: box-shadow 0.3s ease;
-}
-
-@media (min-width: 768px) {
-  .casey-coach:not(.casey-coach--dock-bottom) .casey-coach__bubble {
-    max-width: min(28rem, calc(100vw - 24rem));
-  }
-}
-
-.casey-coach--compact .casey-coach__bubble,
-.casey-coach--compact .casey-coach__actions {
-  display: none !important;
-}
-.casey-coach--compact .casey-coach__card:not(:has(.casey-coach__caption:not([hidden]))) :is(.casey-coach__voice, .casey-coach__voice-all, .casey-coach__explain) {
-  grid-row: 1;
-}
-
-.casey-coach--compact.casey-coach--dock-bottom {
-  align-items: center;
-  padding: 8px 12px;
-}
-
-.casey-coach--dock-bottom .casey-coach__card {
-  flex: 1; min-width: 0;
-  display: grid; grid-template-columns: auto 1fr repeat(3, auto);
-  align-items: center; gap: 8px 10px;
-  padding: 0; border: 0; background: none;
-}
-.casey-coach--dock-bottom .casey-coach__card-header { grid-column: 1; grid-row: 1 / span 2; align-self: start; }
-.casey-coach--dock-bottom .casey-coach__name { display: none; }
-.casey-coach--dock-bottom .casey-coach__bubble {
-  grid-column: 2 / -1; margin: 0; max-width: none;
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
-  /* Border, not padding: overflow clips at the padding edge. */
-  border: 0; border-bottom: 10px solid transparent; padding-bottom: 0;
-  box-shadow: 0 0 0 1px var(--casebook-border);
-}
-.casey-coach--dock-bottom .casey-coach__actions { grid-column: 2; grid-row: 2; }
-.casey-coach--dock-bottom .casey-coach__voice,
-.casey-coach--dock-bottom .casey-coach__voice-all,
-.casey-coach--dock-bottom .casey-coach__explain { grid-row: 2; }
-.casey-coach--compact.casey-coach--dock-bottom .casey-coach__card-header { grid-row: 1; }
-
-.casey-coach--minimal .casey-coach__bubble,
-.casey-coach--minimal .casey-coach__actions,
-.casey-coach--minimal .casey-coach__voice,
-.casey-coach--minimal .casey-coach__voice-all,
-.casey-coach--minimal .casey-coach__explain {
-  display: none !important;
 }
 
 /* Avatar frame — fixed square, crossfade pose swaps */
@@ -512,12 +322,6 @@ html.casebook--reduce-motion .case-chapter.is-visible {
   overflow: hidden;
   border-radius: 50%;
   box-sizing: border-box;
-}
-
-/* Dock: slightly smaller frame on mobile */
-.casey-coach--dock-bottom .casey-avatar-frame {
-  width: 56px;
-  height: 56px;
 }
 
 .casey-hub__avatar-wrap .casey-avatar-frame,
@@ -538,18 +342,6 @@ html.casebook--reduce-motion .case-chapter.is-visible {
 
 @media (min-width: 900px) {
   .casey-hub__avatar-wrap .casey-avatar-frame { width: 128px; height: 128px; }
-}
-
-/* Header trigger: frame must match the trigger image's own size (see
-   .casey-panel__trigger-img below), or the default 64px frame overflows
-   the 44px-tall button — flexbox align-items:center centers the oversized
-   frame, clipping it above and below the button edge. Both this rule and
-   .casey-panel__trigger-img read --casey-trigger-avatar-size (defined on
-   .casebook-prefs__trigger.casey-panel__trigger below) so resizing the
-   trigger avatar can't desync the two declarations again. */
-.casey-panel__trigger .casey-avatar-frame {
-  width: var(--casey-trigger-avatar-size, 24px);
-  height: var(--casey-trigger-avatar-size, 24px);
 }
 
 .casey-library__img.casey-avatar-frame__img,
@@ -597,104 +389,8 @@ html.casebook--reduce-motion .case-chapter.is-visible {
     animation: none;
   }
 }
-.casey-coach__voice {
-  font-family: var(--mono, monospace); font-size: 11px;
-  background: transparent; border: none; cursor: pointer;
-  color: var(--casebook-ink-faint);
-  min-height: 44px; min-width: 44px;
-  display: inline-flex; align-items: center; justify-content: center;
-  border-radius: 8px;
-  transition: color 0.2s;
-  flex-shrink: 0;
-}
-.casey-coach__voice:hover { color: var(--casebook-accent-ink); }
-.casey-coach__voice[hidden],
-.casey-coach__voice-all[hidden],
-.casey-coach__explain[hidden] { display: none; }
-
-.casey-coach__explain {
-  font-family: var(--mono, monospace); font-size: 11px;
-  background: transparent; border: none; cursor: pointer;
-  color: var(--casebook-ink-faint);
-  min-height: 44px; min-width: 44px;
-  display: inline-flex; align-items: center; justify-content: center;
-  border-radius: 8px;
-  transition: color 0.2s;
-  flex-shrink: 0;
-}
-.casey-coach__explain:hover { color: var(--casebook-accent-ink); }
-.casey-coach__explain--active { color: var(--casebook-accent-ink); }
-.casey-coach__explain[hidden] { display: none; }
-
-.casey-coach__voice-all {
-  font-family: var(--mono, monospace); font-size: 11px;
-  background: transparent; border: none; cursor: pointer;
-  color: var(--casebook-ink-faint);
-  min-height: 44px; min-width: 44px;
-  display: inline-flex; align-items: center; justify-content: center;
-  border-radius: 8px;
-  transition: color 0.2s;
-  flex-shrink: 0;
-}
-.casey-coach__voice-all:hover { color: var(--casebook-accent-ink); }
-.casey-coach__voice-all--active { color: var(--casebook-accent-ink); }
-.casey-coach__voice-all[hidden] { display: none; }
-
-/* Desktop casey card */
-.casey-coach__card {
-  background: var(--casebook-surface);
-  border: 1px solid var(--casebook-border);
-  border-radius: 12px; padding: 16px;
-  display: flex; flex-direction: column; gap: 12px;
-}
-.casey-coach__card-header {
-  display: flex; align-items: center; gap: 10px;
-}
-.casey-coach__name {
-  font-family: var(--mono, monospace);
-  font-size: 11px; letter-spacing: .06em;
-  color: var(--casebook-ink-faint);
-}
-
 /* ── Preferences ── */
 .casebook-prefs { position: relative; }
-.casebook-prefs__trigger {
-  width: 44px; height: 44px;
-  border: 1px solid var(--casebook-border);
-  border-radius: 8px; background: transparent;
-  color: var(--casebook-ink-muted);
-  cursor: pointer;
-  display: inline-flex; align-items: center; justify-content: center;
-  transition: color 0.2s, border-color 0.2s, background 0.2s;
-}
-.casebook-prefs__trigger.casey-panel__trigger {
-  width: auto;
-  min-width: 44px;
-  padding: 0 10px 0 6px;
-  gap: 4px;
-  --casey-trigger-avatar-size: 24px;
-}
-.casey-panel__trigger-img {
-  width: var(--casey-trigger-avatar-size, 24px);
-  height: var(--casey-trigger-avatar-size, 24px);
-  border-radius: 50%;
-  object-fit: contain;
-  flex-shrink: 0;
-}
-/* casey-companion.js wraps every avatar <img> (including this header trigger's)
-   in a generic .casey-avatar-frame div for pose-swap crossfading. That frame
-   defaults to 64x64 (see base rule above) unless scoped down here, which made
-   the frame overflow this 44px-tall trigger button and poke above the header. */
-.casebook-prefs__trigger .casey-avatar-frame {
-  width: 24px;
-  height: 24px;
-}
-.casebook-prefs__trigger:hover,
-.casebook-prefs__trigger[aria-expanded="true"] {
-  color: var(--casebook-accent-ink);
-  border-color: var(--casebook-accent);
-  background: var(--casebook-surface-2);
-}
 .casebook-prefs__menu {
   position: absolute; top: calc(100% + 8px); right: 0;
   min-width: 200px;
@@ -717,22 +413,6 @@ html.casebook--reduce-motion .case-chapter.is-visible {
   transform-origin: top right;
   animation: casey-panel-pop 0.18s var(--casebook-ease-out);
 }
-.casebook-prefs__trigger-label {
-  font-family: var(--mono, monospace);
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  color: var(--casebook-ink-muted);
-  margin-left: 4px;
-}
-@media (max-width: 480px) {
-  .casebook-prefs__trigger-label { display: none; }
-}
-@media (max-width: 359px) {
-  .casebook-header__logo { flex: none; white-space: nowrap; }
-  .platform-header--casebook .nav-right,
-  .platform-header--casebook .nav-utilities { gap: 2px; }
-}
-
 .casebook-prefs__group {
   display: flex;
   flex-direction: column;
@@ -1078,8 +758,6 @@ html.casebook--reduce-motion .case-chapter.is-visible {
   }
   .platform-header:has(.casey-panel__menu:not([hidden])) {
     z-index: 400;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
   }
   html:has(.casey-panel__menu:not([hidden])) { overflow: hidden; }
   .casey-panel__header { padding-top: 22px; }
@@ -1110,33 +788,6 @@ html.casebook--reduce-motion .case-chapter.is-visible {
   border-radius: 50%;
   background: color-mix(in srgb, var(--casebook-accent) 12%, transparent);
 }
-.mobile-nav-footer__casey {
-  padding: 12px 16px 0;
-  border-top: 1px solid var(--casebook-border);
-}
-.casey-mobile-open {
-  width: 100%;
-  min-height: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 14px;
-  border: 1px solid var(--casebook-border);
-  border-radius: 10px;
-  background: var(--casebook-surface-2);
-  color: var(--casebook-ink);
-  font: 500 14px/1.3 var(--sans, system-ui, sans-serif);
-  cursor: pointer;
-}
-.casey-mobile-open::after {
-  content: '';
-  width: 7px;
-  height: 7px;
-  border-right: 1.5px solid var(--casebook-ink-muted);
-  border-bottom: 1.5px solid var(--casebook-ink-muted);
-  transform: rotate(-45deg);
-}
-
 /* ── Subscribe CTA ── */
 .casebook-subscribe__brand {
   display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
@@ -1171,11 +822,34 @@ html.casebook--reduce-motion .case-chapter.is-visible {
   border: 1px solid var(--casebook-border); border-radius: 8px;
   background: var(--casebook-bg); color: var(--casebook-ink);
 }
-.casebook-subscribe__form .btn--primary {
+.btn--primary {
   background: var(--casebook-accent);
   color: var(--casebook-accent-contrast);
   border-color: var(--casebook-accent);
 }
+.btn--secondary { color: var(--casebook-ink); border-color: var(--casebook-border-2); }
+.hub-select {
+  max-width: 100%;
+  padding: 0.45rem 2rem 0.45rem 0.75rem;
+  min-height: 36px;
+  background: var(--casebook-surface);
+  border: 1px solid var(--casebook-border);
+  border-radius: 6px;
+  color: var(--casebook-ink);
+  font-size: 0.85rem;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.6rem center;
+  cursor: pointer;
+}
+
+.hub-select:focus-visible {
+  outline: 3px solid var(--casebook-accent);
+  outline-offset: 2px;
+}
+input.hub-select { padding-right: 0.75rem; background-image: none; cursor: text; }
+
 .casebook-subscribe__rss {
   display: inline-flex; align-items: center; gap: 6px;
   font-family: var(--mono, monospace); font-size: 12px;
@@ -1191,8 +865,8 @@ html.casebook--reduce-motion .case-chapter.is-visible {
   margin: 0 0 -12px; padding: 12px 0;
 }
 .casebook-subscribe__rss:hover { color: var(--casebook-accent-ink); }
-.casebook-subscribe__privacy {
-  font-size: 11px; color: var(--casebook-ink-faint); margin-top: 10px;
+.casebook-subscribe .casebook-subscribe__privacy {
+  font-size: 11px; color: var(--casebook-ink-faint); margin: 10px 0 0;
 }
 /* Overrides the broader .casebook-about a rule below, which is sized for
    body-copy links and fails 4.5:1 at this widget's 11px caption size. */
@@ -1215,7 +889,7 @@ html.casebook--reduce-motion .case-chapter.is-visible {
 }
 .casebook-about p { color: var(--casebook-ink-muted); margin: 0 0 1em; }
 .casebook-about a { color: var(--casebook-accent-ink); }
-.casebook-about ul { padding-left: 1.4em; color: var(--casebook-ink-muted); }
+.casebook-about ul:not([class]) { padding-left: 1.4em; color: var(--casebook-ink-muted); }
 .casebook-about li { margin-bottom: 6px; }
 
 /* ── Glossary ── */
@@ -1224,9 +898,9 @@ html.casebook--reduce-motion .case-chapter.is-visible {
   display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px;
   border: 1px solid var(--casebook-border); border-radius: 10px; text-decoration: none; font-weight: 600;
 }
-.casebook-glossary .glossary-letter { scroll-margin-top: calc(var(--nav-h, 56px) + 16px); border-bottom: 1px solid var(--casebook-border); padding-bottom: 4px; }
+.casebook-glossary .glossary-letter { border-bottom: 1px solid var(--casebook-border); padding-bottom: 4px; }
 .glossary-list { margin: 0; }
-.glossary-term { padding: 12px 0; border-bottom: 1px dashed var(--casebook-border); scroll-margin-top: calc(var(--nav-h, 56px) + 16px); }
+.glossary-term { padding: 12px 0; border-bottom: 1px dashed var(--casebook-border); }
 .glossary-term:target { background: var(--casebook-surface-2); }
 .glossary-term dt { font-weight: 600; color: var(--casebook-ink); margin-bottom: 4px; }
 .glossary-term dd { margin: 0 0 4px; color: var(--casebook-ink-muted); overflow-wrap: anywhere; }
@@ -1440,10 +1114,9 @@ html.casebook--reduce-motion .case-chapter.is-visible {
   align-items: center;
   gap: 5px;
   padding: 7px 14px;
-  font-family: var(--mono, monospace);
-  font-size: 11.5px;
+  font-family: var(--sans, system-ui);
+  font-size: 0.875rem;
   font-weight: 500;
-  letter-spacing: .02em;
   color: var(--casebook-ink-2);
   background: var(--casebook-surface-2);
   border: 1px solid var(--casebook-border);
@@ -1630,43 +1303,6 @@ html.casebook--reduce-motion .case-chapter.is-visible {
   color: var(--casebook-ink-muted);
 }
 
-/* ── Casey coach action chips (case pages) ── */
-.casey-coach__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 10px;
-}
-
-.casey-coach__chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 5px 11px;
-  font-family: var(--mono, monospace);
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--casebook-accent-ink);
-  background: transparent;
-  border: 1px solid var(--casebook-accent);
-  border-radius: 6px;
-  cursor: pointer;
-  text-decoration: none;
-  transition: background .15s, color .15s;
-  min-height: 36px;
-}
-
-.casey-coach__chip:hover,
-.casey-coach__chip:focus-visible {
-  background: var(--casebook-accent);
-  color: var(--casebook-accent-contrast);
-}
-
-.casey-coach__chip:focus-visible {
-  outline: 3px solid var(--casebook-accent);
-  outline-offset: 2px;
-}
-
 /* ── Case illustrations (ui-strip) ── */
 .case-illustration {
   margin: 0;
@@ -1715,9 +1351,6 @@ html.casebook--reduce-motion .case-chapter.is-visible {
 .casey-hub__avatar-wrap {
   position: relative;
   flex-shrink: 0;
-}
-.casey-coach__avatar-wrap {
-  position: relative;
 }
 
 .casey-about-bubble {
@@ -1945,6 +1578,7 @@ a.casebook-search__result:hover {
   border-style: dashed;
 }
 .casebook-search__result-title {
+  overflow-wrap: anywhere;
   font-weight: 600;
   color: var(--casebook-ink);
 }
@@ -2026,23 +1660,6 @@ a.casebook-search__result:hover {
 }
 .casebook-interview-assess button:hover {
   background: rgba(255, 255, 255, 0.2);
-}
-
-/* Hints hidden by default in interview mode — the Casey coach card
-   carries the hint bubble; a "Show hints" toggle in the banner above
-   flips .casebook-interview-hints-shown back on. */
-html.casebook-interview-active .casey-coach {
-  display: none;
-}
-/* :not(.casey-coach--dock-bottom) matters: the mobile dock instance has
-   its own higher-specificity `display: none` at desktop widths (see
-   .casey-coach--dock-bottom above) that this reveal-toggle must not
-   override, or the fixed-position dock reappears on desktop and covers
-   the header/banner, intercepting clicks meant for elements beneath it
-   (confirmed via a real Playwright click failing with "intercepts
-   pointer events" against exactly this element). */
-html.casebook-interview-active.casebook-interview-hints-shown .casey-coach:not(.casey-coach--dock-bottom) {
-  display: unset; /* falls back to the normal cascade (hidden on mobile, block on desktop), not forced */
 }
 
 /* ── Interview setup / summary page ── */
@@ -2160,7 +1777,6 @@ html.casebook-interview-active.casebook-interview-hints-shown .casey-coach:not(.
 .casebook-about .article__toc ol { list-style: none; padding: 0; margin: 0; }
 .article__toc li { font-size: 0.9375rem; margin-bottom: 4px; }
 .article__toc .article__toc-item--h3 { padding-left: 1em; }
-.article__body h2, .article__body h3, .case-chapter { scroll-margin-top: calc(var(--nav-h, 56px) + 16px); }
 .article__body h3 { font-size: 1.125rem; font-weight: 600; color: var(--casebook-ink); margin: 28px 0 8px; }
 .article__body p, .article__body li { line-height: 1.7; }
 .article__body table { width: 100%; border-collapse: collapse; margin: 0 0 1.5em; font-size: 0.9375rem; line-height: 1.5; }
@@ -2217,16 +1833,12 @@ html.casebook-interview-active.casebook-interview-hints-shown .casey-coach:not(.
 .writing-list__item h2 a { color: var(--casebook-ink); text-decoration: none; }
 .writing-list__item h2 a:hover { text-decoration: underline; }
 
-.article-progress {
-  position: fixed; top: var(--nav-h, 56px); left: 0; right: 0; z-index: 90; height: 3px;
-  background: var(--casebook-accent); transform-origin: left; transform: scaleX(0);
-}
 @supports (animation-timeline: scroll()) {
   .article-progress { animation: article-progress linear both; animation-timeline: scroll(root); }
   @keyframes article-progress { to { transform: scaleX(1); } }
 }
 .article-progress__casey {
-  position: fixed; top: calc(var(--nav-h, 56px) - 7px); left: 0; right: 0; z-index: 101; height: 0;
+  position: fixed; top: calc(var(--nav-h, 56px) - 12px); left: 0; right: 0; z-index: 101; height: 0;
   pointer-events: none; transform: translateX(calc(-100% + 24px));
 }
 .article-progress__casey span {

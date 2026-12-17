@@ -162,10 +162,14 @@ var LibraryFilters = (function () {
       var pill = document.createElement('span');
       pill.className = 'hub-filter-pill';
       var label = (FILTER_LABELS[k] || k) + ': ' + filters[k];
-      pill.innerHTML =
-        '<span>' + label + '</span>' +
-        '<button class="hub-filter-pill__remove" aria-label="Remove ' + label + ' filter" data-key="' + k + '">' +
-        '×</button>';
+      var text = document.createElement('span');
+      text.textContent = label;
+      var remove = document.createElement('button');
+      remove.className = 'hub-filter-pill__remove';
+      remove.setAttribute('aria-label', 'Remove ' + label + ' filter');
+      remove.dataset.key = k;
+      remove.textContent = '×';
+      pill.append(text, remove);
       pillsEl.appendChild(pill);
     });
 
@@ -314,7 +318,10 @@ var LibraryFilters = (function () {
         li.setAttribute('aria-selected', 'false');
         li.setAttribute('id', 'combobox-opt-' + i);
         li.dataset.slug = c.slug;
-        li.innerHTML = c.name + '<span class="combobox-option__count">' + c.count + '</span>';
+        var count = document.createElement('span');
+        count.className = 'combobox-option__count';
+        count.textContent = c.count;
+        li.append(c.name, count);
         li.addEventListener('mousedown', function (e) {
           e.preventDefault();
           selectOption(c);

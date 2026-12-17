@@ -88,3 +88,20 @@ test.describe('Casebook hub', () => {
     await expect(header.getByRole('link', { name: /sign in|account/i })).toBeVisible();
   });
 });
+
+test('shared controls are styled on pages that do not load the hub styles', async ({ page }) => {
+  await page.goto('/book/cards/');
+  await expect(page.locator('#cards-part')).toHaveCSS('appearance', 'none');
+  await page.goto('/key-prop-identity/');
+  await expect(page.locator('#case-story-btn')).not.toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
+});
+
+test('badges on case cards pass contrast', async ({ page }) => {
+  await page.goto('/');
+  await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+  const bad = await page.evaluate(async () => {
+    const r = await (window as any).axe.run('#hub-grid li:nth-child(-n+30) .case-card__meta', { runOnly: ['color-contrast'] });
+    return r.violations.flatMap((v: any) => v.nodes.map((n: any) => n.html));
+  });
+  expect(bad).toEqual([]);
+});

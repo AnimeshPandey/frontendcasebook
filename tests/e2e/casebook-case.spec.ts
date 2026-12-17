@@ -96,13 +96,16 @@ test('two-panel UI strips stack at 320 px instead of clipping the second panel',
   expect(clipped).toEqual([]);
 });
 
-test('chapter dots say which chapter is current and jump without motion when asked', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/cache-control-static/');
-  const dots = page.locator('.chapter-progress__dot');
-  await expect(dots.first()).toHaveAttribute('aria-current', 'true');
-  const moved = await dots.nth(2).evaluate((dot: HTMLElement) => { const y = scrollY; dot.click(); return scrollY - y; });
-  expect(moved).toBeGreaterThan(100);
-  await expect(dots.nth(2)).toHaveAttribute('aria-current', 'true');
-  await expect(page.locator('.chapter-progress [aria-current]')).toHaveCount(1);
-});
+for (const width of [375, 1440]) {
+  test(`without JavaScript a case can be read and nothing dead is on show at ${width}px`, async ({ browser, baseURL }) => {
+    const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width, height: 812 }, baseURL });
+    const page = await ctx.newPage();
+    await page.goto('/key-prop-identity/');
+    await expect(page.locator('.case-chapter').first()).toHaveCSS('opacity', '1');
+    await expect(page.locator('.platform-header').getByRole('link', { name: 'Library' })).toBeVisible();
+    for (const dead of ['#hamburger', '#casey-dock', '.casey-coach__voice', '#theme-pick-btn-header', '#case-story-btn']) {
+      await expect(page.locator(dead).first()).toBeHidden();
+    }
+    await ctx.close();
+  });
+}

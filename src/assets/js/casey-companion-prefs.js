@@ -405,12 +405,15 @@
     if (!api) return;
     var closeBtn = menu.querySelector('[data-casey-panel-close]');
     if (closeBtn) closeBtn.addEventListener('click', api.close);
-    var openFromNav = document.querySelector('[data-casey-open-settings]');
-    if (openFromNav) openFromNav.addEventListener('click', function (e) {
-      e.stopPropagation();
-      var hamburger = document.getElementById('hamburger');
-      if (hamburger && hamburger.getAttribute('aria-expanded') === 'true') hamburger.click();
-      api.open();
+    document.querySelectorAll('[data-casey-open-settings]').forEach(function (opener) {
+      opener.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var hamburger = document.getElementById('hamburger');
+        var inDrawer = !!opener.closest('#mobile-nav');
+        if (inDrawer) hamburger.click();
+        api.open();
+        api.entry.returnTo = inDrawer ? hamburger : document.querySelector('.casey-coach__toggle[aria-controls="mobile-casey-more"]');
+      });
     });
     bindSwipeToClose(menu, api.close);
   }

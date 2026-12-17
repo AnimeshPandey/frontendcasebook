@@ -1,15 +1,15 @@
 {# ── case-related.njk ── Related cases list ── #}
-{% if relatedCases and relatedCases.length %}
+{% set related = relatedCases | relatedLinks(closestCases[slug], manifest.cases) %}
+{% if related.length %}
 <section class="case-related" aria-label="Related cases">
   <h2>Related cases</h2>
   <ul class="case-related__list">
-    {% for r in relatedCases %}
-      {% set relEntry = manifest.cases | selectattr("slug", "equalto", r.slug) | first %}
+    {% for r in related %}
       <li class="case-related__item">
-        {% if relEntry and relEntry.status == 'live' %}
-          <a href="{{ ('/' ~ r.slug ~ '/') | url }}">{{ r.title | default(relEntry.title) }}</a>
+        {% if r.live %}
+          <a href="{{ ('/' ~ r.slug ~ '/') | url }}">{{ r.title }}</a>
         {% else %}
-          {{ r.title | default(r.slug) }}
+          {{ r.title }}
           <span class="soon-badge">Coming soon</span>
         {% endif %}
       </li>
