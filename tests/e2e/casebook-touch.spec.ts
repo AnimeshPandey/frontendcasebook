@@ -52,7 +52,8 @@ test('flashcards: a tap flips the card, a swipe grades it', async ({ page }) => 
 
 test('Casey settings sheet closes on a swipe down from its header', async ({ page }) => {
   await page.goto('/about/');
-  await page.locator('#casebook-prefs-btn').tap();
+  await page.locator('#hamburger').tap();
+  await page.locator('#mobile-nav [data-casey-open-settings]').tap();
   const menu = page.locator('#casebook-prefs-menu');
   await expect(menu).toBeVisible();
   await menu.evaluate((e) => Promise.all(e.getAnimations({ subtree: true }).map((a) => a.finished)));

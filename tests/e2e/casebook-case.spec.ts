@@ -95,3 +95,17 @@ test('two-panel UI strips stack at 320 px instead of clipping the second panel',
   }
   expect(clipped).toEqual([]);
 });
+
+for (const width of [375, 1440]) {
+  test(`without JavaScript a case can be read and nothing dead is on show at ${width}px`, async ({ browser, baseURL }) => {
+    const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width, height: 812 }, baseURL });
+    const page = await ctx.newPage();
+    await page.goto('/key-prop-identity/');
+    await expect(page.locator('.case-chapter').first()).toHaveCSS('opacity', '1');
+    await expect(page.locator('.platform-header').getByRole('link', { name: 'Library' })).toBeVisible();
+    for (const dead of ['#hamburger', '#casey-dock', '.casey-coach__voice', '#theme-pick-btn-header', '#case-story-btn']) {
+      await expect(page.locator(dead).first()).toBeHidden();
+    }
+    await ctx.close();
+  });
+}

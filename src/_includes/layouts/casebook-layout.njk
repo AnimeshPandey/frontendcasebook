@@ -61,6 +61,13 @@
 
   {# ── Styles: shared foundation tokens → casebook, one file ── #}
   {% include 'partials/platform-shell-styles.njk' %}
+  <noscript><style>
+    .platform-header--casebook { height: auto; position: static; }
+    .platform-header--casebook .nav-inner { flex-wrap: wrap; gap: 0 24px; height: auto; padding-block: 4px; }
+    .platform-header--casebook .platform-header__nav { display: block; }
+    .platform-header--casebook .casebook-header__nav { flex-wrap: wrap; }
+    .hamburger, .platform-header .theme-picker, .platform-header .casebook-prefs { display: none !important; }
+  </style></noscript>
 
   {# ── Hub-only styles (hub, library, companies pages) ── #}
   {% if hubStyles %}
@@ -118,7 +125,8 @@
     </p>
   </footer>
 
-  {# ── Back-to-top button ── #}
+  {# ── Back-to-top button (cases have it in the chapter list) ── #}
+  {% if backTop !== false %}
   <button class="casebook-back-top" id="casebook-back-top" aria-label="Back to top" hidden>
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
       <path d="M8 12V4M8 4L4 8M8 4l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -129,10 +137,12 @@
     var btn = document.getElementById('casebook-back-top');
     if (!btn) return;
     btn.hidden = false;
-    var show = false;
+    var lastY = window.scrollY;
     function onScroll() {
-      var s = window.scrollY > 400;
-      if (s !== show) { show = s; btn.classList.toggle('visible', s); }
+      var y = window.scrollY;
+      if (Math.abs(y - lastY) < 8) return;
+      btn.classList.toggle('visible', y > 400 && y < lastY);
+      lastY = y;
     }
     window.addEventListener('scroll', onScroll, { passive: true });
     btn.addEventListener('click', function () {
@@ -142,6 +152,7 @@
     });
   })();
   </script>
+  {% endif %}
 
   {# ── Scroll-reveal for hub cards ── #}
   <script>

@@ -28,3 +28,15 @@ test('story cases carry well-formed checks and a 3-question Your turn', () => {
     assert.ok(src.indexOf('data-chapter="your-turn"') < src.indexOf('data-chapter="takeaway"'), `${slug}: Your turn must come before the takeaway`);
   }
 });
+
+test('the right answer does not give itself away by its length', () => {
+  const text = (s) => s.replace(/<[^>]+>/g, '').replace(/&\w+;/g, '_').trim().length;
+  for (const { slug, src } of stories) {
+    for (const check of src.split('<div class="case-check" ').slice(1)) {
+      const opts = [...check.split('\n</div>')[0].matchAll(/class="case-check__opt"( data-correct)?>([\s\S]*?)<\/button>/g)];
+      const right = text(opts.find((o) => o[1])[2]);
+      const longest = Math.max(...opts.filter((o) => !o[1]).map((o) => text(o[2])));
+      assert.ok(right <= longest + 25, `${slug}: "${opts.find((o) => o[1])[2]}" is ${right - longest} characters longer than any other option`);
+    }
+  }
+});

@@ -1,64 +1,33 @@
-// === chapter-progress.js ===
+/* chapter-progress.js: marks the chapter being read, in the panel and the dock. */
 (function () {
   'use strict';
+  var heads = Array.prototype.slice.call(document.querySelectorAll('.case-scroll .case-chapter h2[id]'));
+  var lists = document.querySelectorAll('.case-chapters ol');
+  if (!heads.length || !lists.length || !('IntersectionObserver' in window)) return;
 
-  // Only run on case pages (pages with .case-chapter elements)
-  var chapters = document.querySelectorAll('.case-chapter[data-chapter]');
-  if (chapters.length < 3) return; // not a case page
-
-  // Chapters to track (in order of appearance, max 5 meaningful ones)
-  var TRACK_NAMES = { 'hook': 'Intro', 'concept': 'Concept', 'story-1': 'Story',
-    'story': 'Story', 'demo': 'Demo', 'fe-depth': 'Depth',
-    'references': 'Refs', 'takeaway': 'Takeaway' };
-
-  // Pick up to 5 chapters to show dots for
-  var tracked = [];
-  chapters.forEach(function (el) {
-    var name = el.dataset.chapter;
-    if (TRACK_NAMES[name] && tracked.length < 5) {
-      tracked.push({ el: el, name: TRACK_NAMES[name] });
-    }
-  });
-  if (tracked.length < 2) return;
-
-  // Build the dot nav DOM
-  var nav = document.createElement('nav');
-  nav.className = 'chapter-progress';
-  nav.setAttribute('aria-label', 'Case progress');
-  nav.innerHTML = tracked.map(function (t, i) {
-    return '<button class="chapter-progress__dot" aria-label="Go to ' + t.name + '" data-idx="' + i + '" title="' + t.name + '"></button>';
-  }).join('');
-
-  // Insert after the case header (before first chapter)
-  var firstChapter = chapters[0];
-  firstChapter.parentNode.insertBefore(nav, firstChapter);
-
-  // Activate dot on click
-  nav.addEventListener('click', function (e) {
-    var btn = e.target.closest('[data-idx]');
-    if (!btn) return;
-    tracked[+btn.dataset.idx].el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  });
-
-  // IntersectionObserver to activate current dot
-  var dots = nav.querySelectorAll('.chapter-progress__dot');
-  var active = 0;
-
-  function setActive(i) {
-    dots[active].classList.remove('chapter-progress__dot--active');
-    active = i;
-    dots[active].classList.add('chapter-progress__dot--active');
-  }
-  setActive(0);
-
-  var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry) {
-      if (!entry.isIntersecting) return;
-      tracked.forEach(function (t, i) {
-        if (t.el === entry.target) setActive(i);
+  function mark(i) {
+    if (i < 0) return;
+    lists.forEach(function (ol) {
+      ol.querySelectorAll('a').forEach(function (a, n) {
+        if (n !== i) { a.removeAttribute('aria-current'); return; }
+        a.setAttribute('aria-current', 'location');
+        var box = a.closest('.casey-coach');
+        if (box.scrollHeight <= box.clientHeight) return;
+        var gap = a.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom;
+        if (gap > 0) box.scrollTop += gap + 8;
       });
     });
-  }, { threshold: 0.3, rootMargin: '-80px 0px 0px 0px' });
+    document.querySelectorAll('.casey-coach__pos').forEach(function (el) {
+      el.textContent = 'Chapter ' + (i + 1) + ' of ' + heads.length;
+    });
+  }
 
-  tracked.forEach(function (t) { io.observe(t.el); });
-})();
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      mark(heads.findIndex(function (h) { return e.target.contains(h); }));
+    });
+  }, { rootMargin: '-20% 0px -80% 0px' });
+  heads.forEach(function (h) { io.observe(h.closest('.case-chapter')); });
+  mark(0);
+}());

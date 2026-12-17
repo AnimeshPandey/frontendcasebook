@@ -28,6 +28,7 @@ const scripts = [
   'assert-critical-assets.mjs',
   'assert-html-contracts.mjs',
   'assert-seo-structured-data.mjs',
+  'assert-case-links-and-data.mjs',
   'assert-case-continue.mjs',
   'assert-no-em-dashes.mjs',
   'assert-manifest-consistency.mjs',

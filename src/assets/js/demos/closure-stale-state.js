@@ -27,7 +27,7 @@ export function initDemo(root) {
     <button id="cbk-reset" style="padding:5px 12px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;color:var(--casebook-ink-muted);">Reset</button>
   </div>
 </div>
-<div id="cbk-log" style="font-size:11px;color:var(--casebook-ink-faint);max-height:80px;overflow-y:auto;"></div>
+<div id="cbk-log" style="font-size:11px;color:var(--casebook-ink-faint);"></div>
 </div>`;
 
     // Wire buttons after initial render

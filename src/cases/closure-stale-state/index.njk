@@ -103,11 +103,20 @@ greetAlice(); // "Hello, Alice", always, even if nothing called 'Alice' exists a
   <h2>Three stale closure traps</h2>
 
   <div class="tone-junior">
-    <p><strong>Trap 1: setInterval with empty deps</strong></p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ❌ count is always 0 inside the interval
-useEffect(() => {
-  setInterval(() => setCount(count + 1), 1000);
-}, []); // captured count = 0, never updates</code></pre>
+    <p><strong>Trap 1: a handler created once</strong></p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>function Counter() {
+  const [count, setCount] = useState(0);
+  const add = useCallback(() => {
+    setCount(count + 1); // ❌ Always 0 + 1, so always 1
+  }, []); // the first handler is kept forever
+
+  return (
+    &lt;button onClick={add}&gt;
+      {count}
+    &lt;/button&gt;
+  );
+}</code></pre>
+    <p>A <code>setInterval</code> started in an Effect with empty deps goes stale in the same way. The glance further down shows that version.</p>
 
     <p><strong>Trap 2: async handler reading stale state</strong></p>
     <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ❌ Clicks during the fetch read the count from when the handler was created
@@ -131,10 +140,11 @@ useEffect(() => {
       context where state has moved forward. The function's backpack still holds the old state.
     </p>
     <p>
-      The eslint exhaustive-deps warning on trap 1 is: <em>React Hook useEffect has a missing
+      The eslint exhaustive-deps warning on trap 1 starts: <em>React Hook useCallback has a missing
       dependency: 'count'. Either include it or remove the dependency array.</em> Adding count to
-      deps "fixes" the lint warning but creates a new interval on every count change: a different
-      bug.
+      deps does fix the counter, but then the handler is new after every click, so
+      <code>useCallback</code> no longer does anything. The warning goes on to suggest the better
+      fix: a functional update.
     </p>
   </div>
 
@@ -150,12 +160,9 @@ useEffect(() => {
   <div class="tone-junior">
     <p><strong>Fix 1: functional state update (breaks the closure dependency)</strong></p>
     <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✅ The updater function receives the latest state as an argument
-useEffect(() => {
-  const id = setInterval(() => {
-    setCount(prev => prev + 1); // prev is always current, no closure on count
-  }, 1000);
-  return () => clearInterval(id);
-}, []); // safe with empty deps now</code></pre>
+const add = useCallback(() => {
+  setCount(prev => prev + 1);
+}, []); // safe: it never reads count</code></pre>
 
     <p><strong>Fix 2: useRef for latest value access</strong></p>
     <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✅ Ref is mutable: closures always see the latest .current
@@ -333,7 +340,7 @@ function ChatRoom({ roomId, theme }) {
         <div class="tone-staff">The stale closure pattern is specifically: function created in render N holds render N's state, called in render N+M, always reading N.</div>
       </li>
       <li>
-        <div class="tone-junior">Use <code>setCount(prev =&gt; prev + 1)</code> instead of <code>setCount(count + 1)</code> when updating state in async or interval callbacks.</div>
+        <div class="tone-junior">Use <code>setCount(prev =&gt; prev + 1)</code> instead of <code>setCount(count + 1)</code> when the new value depends on the old one, above all in handlers that are kept, timers and async callbacks.</div>
         <div class="tone-mid">Functional state updates break the closure dependency: the updater receives the latest state as its argument regardless of when it runs.</div>
         <div class="tone-staff">useRef is the stable mutable container for closures that need to read (not update) latest state; it survives re-renders without triggering them.</div>
       </li>

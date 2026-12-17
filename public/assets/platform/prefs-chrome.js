@@ -56,6 +56,12 @@
     if (i !== -1) openMenus.splice(i, 1);
   }
 
+  // A menu opened from somewhere else gives focus back to that control.
+  function focusBack(entry) {
+    (entry.returnTo || entry.btn).focus();
+    entry.returnTo = null;
+  }
+
   function closeAll(except) {
     openMenus.slice().forEach(function (entry) {
       if (entry !== except) closeEntry(entry);
@@ -84,7 +90,7 @@
       var last = openMenus[openMenus.length - 1];
       if (last) {
         closeEntry(last);
-        last.btn.focus();
+        focusBack(last);
       }
     });
   }
@@ -119,7 +125,7 @@
 
     function close() {
       closeEntry(entry);
-      btn.focus();
+      focusBack(entry);
     }
 
     btn.addEventListener('click', function (e) {

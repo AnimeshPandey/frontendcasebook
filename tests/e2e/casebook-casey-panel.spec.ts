@@ -1,7 +1,7 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { resetCasebookStorage, waitForCaseyCompanion } from './helpers';
 
-function caseyPanel(page: import('@playwright/test').Page) {
+function caseyPanel(page: Page) {
   return page.locator('#casebook-prefs-menu');
 }
 
@@ -99,14 +99,18 @@ test.describe('Casey settings on a phone', () => {
     await resetCasebookStorage(page);
   });
 
+  const openFromMenu = async (page: Page) => {
+    await page.locator('#hamburger').click();
+    await page.locator('#mobile-nav [data-casey-open-settings]').click();
+  };
+
   test('opens as a bottom sheet that the scrim, the close button and Escape close', async ({ page }) => {
     await page.goto('/');
     await waitForCaseyCompanion(page);
-    const trigger = page.locator('#casebook-prefs-btn');
     const panel = caseyPanel(page);
     const settled = () => panel.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
 
-    await trigger.click();
+    await openFromMenu(page);
     await expect(panel).toBeVisible();
     await settled();
     const box = await panel.boundingBox();
@@ -118,12 +122,12 @@ test.describe('Casey settings on a phone', () => {
     await page.mouse.click(187, 20);
     await expect(panel).toBeHidden();
 
-    await trigger.click();
+    await openFromMenu(page);
     await panel.locator('[data-casey-panel-close]').click();
     await expect(panel).toBeHidden();
-    await expect(trigger).toBeFocused();
+    await expect(page.locator('#hamburger')).toBeFocused();
 
-    await trigger.click();
+    await openFromMenu(page);
     await page.keyboard.press('Escape');
     await expect(panel).toBeHidden();
   });
@@ -143,7 +147,7 @@ test.describe('Casey settings on a phone', () => {
     });
     await page.goto('/');
     await waitForCaseyCompanion(page);
-    await page.locator('#casebook-prefs-btn').click();
+    await openFromMenu(page);
     const items = caseyPanel(page).locator('[data-casey-milestones] li');
     await expect(items).toHaveCount(5);
     await expect(items.first()).toHaveClass(/casey-milestone--done/);

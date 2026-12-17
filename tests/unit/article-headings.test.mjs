@@ -24,6 +24,12 @@ describe('article headings', () => {
     ]);
   });
 
+  it('keeps clear of ids the page already has, and lists only one level on request', () => {
+    const html = addHeadingIds('<section id="references"><h3>References</h3></section><h2>One</h2>');
+    assert.match(html, /<h3 id="references-2">/);
+    assert.deepEqual(toc(html, 2).map((h) => h.id), ['one']);
+  });
+
   it('counts reading time at 200 words a minute, at least 1', () => {
     assert.equal(readingMinutes('<p>hi</p>'), 1);
     assert.equal(readingMinutes(`<p>${'word '.repeat(401)}</p>`), 3);
