@@ -327,7 +327,8 @@
     var resetBtn = root.querySelector('[data-casey-reset]');
     if (resetBtn) {
       resetBtn.addEventListener('click', function () {
-        if (!window.confirm('Reset Casey memory and progress on this device?')) return;
+        var signedIn = window.CasebookAuth && window.CasebookAuth.load();
+        if (!window.confirm(signedIn ? 'Reset Casey memory and progress in your account, on all your devices?' : 'Reset Casey memory and progress on this device?')) return;
         if (window.CaseyCompanion && window.CaseyCompanion.resetCompanion) {
           window.CaseyCompanion.resetCompanion();
         }

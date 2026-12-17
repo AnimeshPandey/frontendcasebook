@@ -1,13 +1,7 @@
 /**
- * casebook-progress-store.js — swappable storage adapter for the
- * companion progress blob (cases started/completed, tone, intensity).
- *
- * Default (and only, today) implementation is localStorage, per explicit
- * instruction: progress persistence stays device-local for now, account
- * sync is a future project. The point of this file is the seam — when
- * that project happens, a backend-backed adapter drops in via setAdapter()
- * with zero changes to casey-companion.js or any other reader/writer of
- * progress state. Load this before casey-companion.js.
+ * casebook-progress-store.js: storage adapter for the companion progress blob.
+ * localStorage is always the working copy; casebook-sync.js copies it to the
+ * account while signed in. Load this before casey-companion.js.
  */
 (function (root, factory) {
   var api = factory();

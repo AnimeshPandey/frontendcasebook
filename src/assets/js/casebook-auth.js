@@ -25,7 +25,7 @@
     var before = loadAuth();
     try {
       if (profile) localStorage.setItem(core.AUTH_KEY, JSON.stringify({ email: profile.email, entitlements: profile.entitlements || [] }));
-      else localStorage.removeItem(core.AUTH_KEY);
+      else ['casebook-sync-v1', core.AUTH_KEY].forEach(function (key) { localStorage.removeItem(key); });
     } catch (e) { /* private mode: signed in for this page only */ }
     if (JSON.stringify(before) === JSON.stringify(loadAuth())) return;
     document.dispatchEvent(new CustomEvent('casebook-auth-change', { detail: profile }));
@@ -36,6 +36,7 @@
     if (method !== 'GET') {
       options.headers = { 'Content-Type': 'application/json' };
       options.body = JSON.stringify(body || {});
+      options.keepalive = options.body.length < 60000; // browsers refuse larger ones
     }
     return fetch(API + path, options).then(function (res) {
       if (res.status === 401) setAuth(null);
@@ -62,6 +63,11 @@
     }).catch(function () {
       if (token) linkError = NETWORK_ERROR;
     });
+  }
+
+  function sync() {
+    if (!loadAuth()) return;
+    import('./casebook-sync.js').then(function (m) { return m.sync(); }).catch(function () { /* offline: the next page view tries again */ });
   }
 
   function poseCasey() {
@@ -147,6 +153,7 @@
     });
 
     document.addEventListener('casebook-auth-change', refresh);
+    document.addEventListener('casebook-progress-sync', refresh);
     refresh();
     return refresh;
   }
@@ -161,9 +168,12 @@
   document.addEventListener('casebook-auth-change', updateNavLabels);
   updateNavLabels();
   var refreshPage = bindAccountPage();
-  function run() { return start().then(function () { if (refreshPage) refreshPage(); }); }
+  function run() { return start().then(function () { if (refreshPage) refreshPage(); sync(); }); }
   var ready = run();
   window.addEventListener('hashchange', function () { if (/^#token=/.test(location.hash)) run(); });
+
+  document.addEventListener('visibilitychange', function () { if (document.hidden) sync(); });
+  document.addEventListener('casebook-progress-reset', sync);
 
   window.CasebookAuth = { load: loadAuth, api: api, ready: ready };
 }());

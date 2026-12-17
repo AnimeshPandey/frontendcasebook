@@ -115,7 +115,7 @@
   function boot() {
     updateProgressUI();
     document.addEventListener('case-case-completed', onCaseCompleted);
-    document.addEventListener('casebook-auth-change', updateProgressUI);
+    document.addEventListener('casebook-progress-sync', updateProgressUI);
     if (window.CaseyCompanion) {
       var orig = window.CaseyCompanion.recordEvent;
       if (orig && !window.CaseyCompanion.__progressionHook) {

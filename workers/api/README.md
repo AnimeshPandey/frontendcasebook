@@ -8,9 +8,12 @@ The Worker behind `api.frontendcasebook.com`. It isn't deployed. The site hides 
 | `POST /auth/verify` `{ token }` | Uses up the link, creates the account if it's new, starts a 30-day session | |
 | `POST /auth/signout` | Ends this browser's session | |
 | `GET /me` | `{ email, entitlements }`; extends the session | session |
+| `PUT /progress` `{ progress, epoch, reset }` | Merges this browser's progress into the account and returns the result | session |
 | `DELETE /me` | Deletes the account and everything stored about it | session |
 
 Links and sessions are stored as SHA-256 hashes. The session is an HttpOnly cookie, and writes must come from the site's own origin.
+
+Progress is one JSON document per account. `lib/progress-merge.mjs` holds the merge rule, and the Worker and the browser both use it. Settings (reading level, Casey's volume) stay on each device. "Reset Casey memory" while signed in clears the account's copy, and every other signed-in device follows at its next visit. Signing in adds the progress already in that browser to the account, whoever made it.
 
 ## Switch it on
 
