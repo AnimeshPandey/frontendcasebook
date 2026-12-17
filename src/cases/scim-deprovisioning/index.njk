@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Gone on Friday, Signed In on Monday"
+description: "A contractor's account was disabled on Friday at 17:00. With single sign-on alone, 4 of their 5 ways into the app still worked an hour later and 3 on Monday morning. A SCIM update that also ended sessions, revoked tokens and signed out open tabs closed all 5 by 17:40."
+slug: scim-deprovisioning
+track: security
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Deprovisioning
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/scim-deprovisioning-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Gone on Friday</h2>
+  <div class="tone-junior">
+    <p>
+      A contractor's last day was Friday. On Monday morning they opened their laptop, and the company's customer list was still on the screen.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      They could also refresh the page, and it loaded. IT had disabled the account on Friday at five, and everyone assumed that was the end of it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Disabling the account worked as designed. It stops the next sign-in, and the contractor didn't need one.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Signing in is one door</h2>
+  <div class="tone-junior">
+    <p>
+      With single sign-on, the company's system decides who may sign in. After that, the app gives you its own pass, a session cookie, and checks only that.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      SCIM is the standard that lets the company's system tell the app about people: who joined, which groups they are in, and who left. A leaver arrives as an update that sets <code>active</code> to <code>false</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      What the app does with that update is up to the app. Many only refuse new sign-ins. Sessions, refresh tokens, personal API tokens and open tabs were all issued earlier, and each one needs its own ending.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Five doors, one list</h2>
+  <div class="tone-junior">
+    <p>
+      The team listed every way a person can stay in the app: signing in, the session, the remember-me cookie, API tokens and a tab that is already open.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      When <code>active</code> turns false, the app now ends all of them. Sessions live in a table the app can search by user, so ending them is one query, and access tokens last five minutes.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Open tabs get a sign-out message over the live connection they already have, and they clear the data on screen and in IndexedDB before showing the sign-in page. Revoking tokens broke two integrations that ran on the contractor's personal token, so integrations now get service accounts with a named owner.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Only the next sign-in is refused (broken) vs. every session, token and tab ends with the account (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Disable the account</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Disable the account" and read down the two columns: one hour later, and Monday morning.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Each way in has its own lifetime. The session cookie dies overnight by itself, and the other three outlast the weekend.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The fixed version isn't instant. Access ends at 17:40 because this identity provider sends SCIM updates every 40 minutes. A session-revoked event from the Shared Signals standards closes that gap too, if your provider sends them.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A table of five ways a former contractor can still use an app, with single sign-on only (broken) or full deprovisioning (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="scim-deprovisioning">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo disables a contractor's account and shows which sessions, tokens and tabs still work an hour later and on Monday.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Single sign-on only
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            End everything
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: End everything</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:400px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Sign in to your own app, have someone disable your account, and press refresh. That one test tells you most of it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Clear the screen on a 401. Many single-page apps show an error message and leave the old data behind it, which is how the customer list was still there on Monday.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Access added by hand inside the app never shows up in the company's system, so no sync removes it. Compare the two lists every week and ask an owner about the grants the groups don't explain.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Blocking sign-in doesn't sign anyone out.</div>
+        <div class="tone-mid">When <code>active</code> turns false, end the sessions, tokens and tabs too.</div>
+        <div class="tone-staff">List every credential your app issues, and give each one a way to end when the account does.</div>
+      </li>
+    </ul>
+  </div>
+</section>
