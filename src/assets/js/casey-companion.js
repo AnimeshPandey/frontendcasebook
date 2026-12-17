@@ -223,10 +223,7 @@
     out.width = img.width || 52;
     out.height = img.height || 52;
     out.alt = img.alt || '';
-    out.dataset.caseyAvatar = img.dataset.caseyAvatar || 'true';
-    if (img.dataset.caseyHubAvatar) out.dataset.caseyHubAvatar = 'true';
-    if (img.dataset.caseyLibraryAvatar) out.dataset.caseyLibraryAvatar = 'true';
-    if (img.dataset.caseyEmptyAvatar) out.dataset.caseyEmptyAvatar = 'true';
+    Object.assign(out.dataset, img.dataset);
     out.src = img.src;
     frame.appendChild(out);
     var picture = img.closest('picture');
