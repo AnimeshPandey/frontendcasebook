@@ -14,7 +14,7 @@ test.describe('Casey hub tour', () => {
     await expect(page.locator('[data-casey-tour]')).toBeVisible();
   });
 
-  test('opens from the hub button, focuses the card, and Tab cycles only Skip/Next', async ({ page }) => {
+  test('opens from the hub button, focuses the card, and Tab stays off the page behind', async ({ page }) => {
     await page.click('[data-casey-tour]');
     const card = page.locator('.casey-onboarding__card');
     await expect(card).toBeVisible();
@@ -24,8 +24,10 @@ test.describe('Casey hub tour', () => {
     await expect(page.locator('.casey-onboarding__skip')).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(page.locator('.casey-onboarding__next')).toBeFocused();
-    await page.keyboard.press('Tab');
-    await expect(page.locator('.casey-onboarding__skip')).toBeFocused();
+    for (let i = 0; i < 4; i++) {
+      await page.keyboard.press('Tab');
+      expect(await page.evaluate(() => document.activeElement === document.body || !!document.activeElement!.closest('dialog'))).toBe(true);
+    }
   });
 
   test('advancing through all steps ends with "Start exploring" and closes', async ({ page }) => {

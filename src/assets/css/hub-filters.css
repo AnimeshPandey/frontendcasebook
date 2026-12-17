@@ -559,42 +559,38 @@
 /* ── Mobile filter sheet ─────────────────────────────────────────────────── */
 
 .filter-sheet {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 400;
-  background: var(--casebook-surface);
+  inset: auto 0 0;
+  width: 100%;
+  max-width: none;
+  max-height: 85vh;
+  margin: 0;
+  padding: 0;
+  border: 0;
   border-top: 1px solid var(--casebook-border);
   border-radius: 12px 12px 0 0;
-  max-height: 85vh;
+  background: var(--casebook-surface);
+  color: inherit;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  transform: translateY(100%);
+  transition: transform 240ms ease, display 240ms, overlay 240ms;
+  transition-behavior: allow-discrete;
+}
+
+.filter-sheet[open] {
   display: flex;
   flex-direction: column;
-  transform: translateY(100%);
-  transition: transform 240ms ease;
+  transform: none;
 }
 
-.filter-sheet[aria-hidden="false"],
-.filter-sheet[hidden] { display: none; }
-
-.filter-sheet.is-open {
-  transform: translateY(0);
+@starting-style {
+  .filter-sheet[open] { transform: translateY(100%); }
 }
 
-.filter-sheet__overlay {
-  position: fixed;
-  inset: 0;
+.filter-sheet::backdrop {
   background: rgba(0,0,0,0.4);
-  z-index: 399;
-  opacity: 0;
-  transition: opacity 240ms ease;
-  pointer-events: none;
-}
-
-.filter-sheet__overlay.is-visible {
-  opacity: 1;
-  pointer-events: auto;
+  overflow: hidden;
+  overscroll-behavior: contain;
 }
 
 .filter-sheet__header {
@@ -643,6 +639,8 @@
   flex-direction: column;
   gap: 1.25rem;
 }
+
+.filter-sheet .chip-group { max-height: none; overflow: visible; flex-wrap: wrap; }
 
 .filter-sheet__section {
   display: flex;
@@ -1328,17 +1326,12 @@
   .hub-filter-toggle {
     display: none;
   }
-
-  .filter-sheet {
-    display: none;
-  }
 }
 
 /* ── Reduced motion ──────────────────────────────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
   .filter-sheet,
-  .filter-sheet__overlay,
   .seg-btn,
   .chip,
   .reading-card {

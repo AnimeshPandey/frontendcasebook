@@ -95,3 +95,14 @@ test('two-panel UI strips stack at 320 px instead of clipping the second panel',
   }
   expect(clipped).toEqual([]);
 });
+
+test('chapter dots say which chapter is current and jump without motion when asked', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/cache-control-static/');
+  const dots = page.locator('.chapter-progress__dot');
+  await expect(dots.first()).toHaveAttribute('aria-current', 'true');
+  const moved = await dots.nth(2).evaluate((dot: HTMLElement) => { const y = scrollY; dot.click(); return scrollY - y; });
+  expect(moved).toBeGreaterThan(100);
+  await expect(dots.nth(2)).toHaveAttribute('aria-current', 'true');
+  await expect(page.locator('.chapter-progress [aria-current]')).toHaveCount(1);
+});

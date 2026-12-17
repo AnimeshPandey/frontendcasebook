@@ -37,7 +37,7 @@
   nav.addEventListener('click', function (e) {
     var btn = e.target.closest('[data-idx]');
     if (!btn) return;
-    tracked[+btn.dataset.idx].el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    tracked[+btn.dataset.idx].el.scrollIntoView({ behavior: window.CasebookPrefs.reducedMotion() ? 'auto' : 'smooth', block: 'start' });
   });
 
   // IntersectionObserver to activate current dot
@@ -46,8 +46,10 @@
 
   function setActive(i) {
     dots[active].classList.remove('chapter-progress__dot--active');
+    dots[active].removeAttribute('aria-current');
     active = i;
     dots[active].classList.add('chapter-progress__dot--active');
+    dots[active].setAttribute('aria-current', 'true');
   }
   setActive(0);
 

@@ -40,7 +40,6 @@
 
   var idx = 0;
   var overlay = null;
-  var lastFocused = null;
 
   function assetBase() {
     return document.documentElement.dataset.assetBase || '/assets/casey/';
@@ -50,51 +49,22 @@
     return window.CaseyCompanion.readTier ? window.CaseyCompanion.readTier() : 'junior';
   }
 
-  function dismiss() {
-    if (!overlay) return;
+  function dismiss() { overlay.close(); }
+
+  function onClose() {
     overlay.remove();
     overlay = null;
-    document.removeEventListener('keydown', onKeydown, true);
     var s = window.CaseyCompanion.getState();
     s.dismissedTips = s.dismissedTips || [];
     if (s.dismissedTips.indexOf(TIP_KEY) === -1) s.dismissedTips.push(TIP_KEY);
     window.CaseyCompanion.saveState(s);
-    if (lastFocused && lastFocused.focus) lastFocused.focus();
-  }
-
-  function focusableIn(root) {
-    return Array.prototype.slice.call(
-      root.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
-    ).filter(function (el) { return !el.hasAttribute('disabled'); });
-  }
-
-  function onKeydown(e) {
-    if (!overlay) return;
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      dismiss();
-      return;
-    }
-    if (e.key === 'Tab') {
-      var items = focusableIn(overlay);
-      if (!items.length) return;
-      var first = items[0];
-      var last = items[items.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    }
   }
 
   function render() {
     var step = STEPS[idx];
     var isLast = idx === STEPS.length - 1;
     overlay.innerHTML =
-      '<div class="casey-onboarding__card" role="dialog" aria-modal="true" aria-labelledby="casey-onboarding-title" tabindex="-1">' +
+      '<div class="casey-onboarding__card" tabindex="-1">' +
       '<img class="casey-onboarding__img" src="' + assetBase() + tier() + '/' + step.pose + '.webp" width="64" height="64" alt="" />' +
       '<h2 class="casey-onboarding__title" id="casey-onboarding-title"></h2>' +
       '<p class="casey-onboarding__body"></p>' +
@@ -150,11 +120,12 @@
 
   function open() {
     if (overlay) return;
-    lastFocused = document.activeElement;
-    overlay = document.createElement('div');
+    overlay = document.createElement('dialog');
     overlay.className = 'casey-onboarding__overlay';
+    overlay.setAttribute('aria-labelledby', 'casey-onboarding-title');
+    overlay.addEventListener('close', onClose);
     document.body.appendChild(overlay);
-    document.addEventListener('keydown', onKeydown, true);
+    overlay.showModal();
     render();
   }
 
