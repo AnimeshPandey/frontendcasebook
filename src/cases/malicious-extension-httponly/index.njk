@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "A Malicious Extension Gets Past HttpOnly"
+description: "A coupon extension got a malicious update, and 4 of its 5 attacks on a banking app worked, including copying the HttpOnly session cookie to another computer. Tying the session to a key on the device and asking for a passkey before big changes left 1: reading the page that was open."
+slug: malicious-extension-httponly
+track: security
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Browser extensions
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/malicious-extension-httponly-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The coupon extension</h2>
+  <div class="tone-junior">
+    <p>
+      A customer told their bank that someone had changed the account their salary goes to. They hadn't clicked a strange link or shared a password.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      They did have a browser extension that finds coupon codes. Its author had sold it a month earlier, and the new owner's first update read the cookies of every bank it knew.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The session cookie was HttpOnly, and the security review had ticked that box. HttpOnly keeps a cookie away from scripts in the page, and an extension asks the browser for it directly.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>What an extension can reach</h2>
+  <div class="tone-junior">
+    <p>
+      An extension that can "read and change all your data on all websites" can do that. It sees the page you see, and it can press the buttons.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      With the <code>cookies</code> permission and access to a site, <code>chrome.cookies</code> returns that site's cookies, HttpOnly ones included. A copied session cookie then works on any computer.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Device Bound Session Credentials answer that part. The browser makes a key pair when you sign in, keeps the private key in secure hardware where it can, and has to prove it holds that key each time a short-lived cookie is renewed. A copied cookie is dead within minutes.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Assume the tab is watched</h2>
+  <div class="tone-junior">
+    <p>
+      The bank made two changes. The session now works only on the computer where you signed in, and changing your email or payout account asks for your fingerprint or face.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The second one is a passkey check, sent to the server with the change. An extension can fill in the form and press Save, and it can't produce the passkey's answer.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They also email the old address about every such change, and hold a new payout account for a day. An extension can wait for you to make a real change and swap the number on the page just before you confirm, so the message has to show the number the server received.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">An HttpOnly cookie alone (broken) vs. a session tied to the device and a passkey for big changes (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Install the update</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Install the update" and read the five things the extension tries.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Compare the first two. The page script gets nothing from <code>document.cookie</code>, and the extension gets the whole cookie from the browser.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The extension and the bank are simulated in this page, and no extension is installed. The device check is a real P-256 signature with a key that can't be exported. The demo asks for it on every request, while the browser feature asks when the short-lived cookie is renewed.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Five attacks by a malicious extension on a banking session with an HttpOnly cookie (broken) or a device-bound session and passkey checks (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="malicious-extension-httponly">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo simulates a malicious extension trying five attacks on a banking app, with and without a device-bound session.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            HttpOnly cookie
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Tied to the device
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Tied to the device</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:420px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Open your browser's extensions page and look for the ones that can read every site. Remove those you don't use.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      HttpOnly is still worth having. It stops an injected script from reading the cookie, which is the more common attack.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      If you ship an extension yourself, ask for less. <code>activeTab</code> gives access to one tab after the user clicks your extension, so a stolen update has far less to read, and people see a milder warning when they install it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">An extension with access to every site can read every site.</div>
+        <div class="tone-mid">HttpOnly stops page scripts, and extensions have their own way to the cookie.</div>
+        <div class="tone-staff">Tie the session to the device, ask for a passkey on changes that move money or access, and show less on the page.</div>
+      </li>
+    </ul>
+  </div>
+</section>

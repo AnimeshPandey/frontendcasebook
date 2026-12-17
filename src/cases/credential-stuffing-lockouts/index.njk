@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Lockouts Don't Stop Credential Stuffing"
+description: "A script tried 20,000 stolen passwords, one per account, and took over 225 accounts. The five-strike lockout never fired on it, and locked out 25 real people. Refusing passwords from known breaches and emailing a code to new devices left 1 account taken, at the cost of 537 password resets."
+slug: credential-stuffing-lockouts
+track: security
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Account takeover
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/credential-stuffing-lockouts-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Nobody guessed anything</h2>
+  <div class="tone-junior">
+    <p>
+      On Monday 225 people found that someone else had been in their account. The app locks an account after five wrong passwords, and not one of theirs had been locked.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The attacker had no need to guess. They had bought a list of emails and passwords stolen from other websites and tried each pair once. People reuse passwords, so some of them worked.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      One correct try per account, spread over thousands of home internet addresses, looks like a normal day. The lockout and the address limit both count failures in one place, and there was no such place.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A correct password from a stranger</h2>
+  <div class="tone-junior">
+    <p>
+      This is called credential stuffing. A password can be long and clever and still be useless, because another site lost it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      So check the password itself. The Pwned Passwords service lists passwords seen in breaches. Your app sends the first 5 characters of the password's hash, gets back every ending that matches, and compares them itself, so the password never leaves.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The lists are never complete, so a correct password from a device you haven't seen should need something more: a passkey, or a code by email. OWASP calls multi-factor authentication by far the best defence against password attacks, and a passkey leaves nothing to reuse.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Two checks at sign-in</h2>
+  <div class="tone-junior">
+    <p>
+      The team added two checks. Is this password on a breach list? Then you choose a new one. Is this device new? Then we email you a code.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      They ran the breach check at sign-in as well as sign-up, because the old passwords were the problem. The message explained it: "This password was stolen from another website, so please choose a new one."
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The lockout went too. Anyone who knows your email could lock you out with five wrong tries. It became a delay that grows with each failure, and the owner is let straight in from a device they have used before.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Limits that count failures (broken) vs. checking the password and the device (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Run the attack</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Run the day" and find the two limits in the list. Then try the fixed version.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the fixed version, look at the cost: hundreds of real people are asked for a new password or a code that day.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      It is a seeded model, with the same attack in both versions. 1.2% of pairs work, 80% of those passwords are on a breach list, and 4% of owners have lost their email account as well. The hash prefix is computed for real.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="One day of a credential stuffing attack against lockouts (broken) or against breach checks and new-device codes (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="credential-stuffing-lockouts">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo runs a day of stolen-password sign-ins and compares lockouts with breached-password checks and codes for new devices.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Count the failures
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Check password and device
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Check password and device</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:380px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Don't say "No account with that email". It tells an attacker which addresses to try, so use one message for both cases: "Wrong email or password".
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Check the sign-up and reset forms too. If sign-up says "That email is taken", the attacker asks there. Show the same page to everyone, and send the details by email.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Timing can tell as well. If the server hashes the password only when the account exists, real accounts answer more slowly. OWASP calls this the "quick exit" and the fix is to hash every time.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A lockout stops guessing, and stolen passwords need no guessing.</div>
+        <div class="tone-mid">Refuse breached passwords, and ask for more when the device is new.</div>
+        <div class="tone-staff">Check the password and the device, slow failures down instead of locking, and give every form the same answer.</div>
+      </li>
+    </ul>
+  </div>
+</section>

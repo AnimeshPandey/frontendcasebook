@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Lose the Key, Lose the Data"
+description: "A notes app encrypted everything in the browser and kept the key there too. One stolen laptop later, 0 of 3 notes could be read, and support had nothing to restore. Storing the key on the server, locked with a printed recovery code, brought back 3 of 3. Locked with a common password instead, it opened on a thief's 7th guess."
+slug: e2ee-key-backup
+track: security
+readMin: 10
+flagship: false
+demoType: toggle
+principle: End-to-end encryption
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/e2ee-key-backup-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The notes nobody can open</h2>
+  <div class="tone-junior">
+    <p>
+      A lawyer's laptop was stolen. They bought a new one, signed in to their notes app, and every note said "Can't be decrypted".
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The app advertised end-to-end encryption: notes were locked in the browser, and the company could never read them. That was true, and it meant the company couldn't help either.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The only key had been in that laptop's browser. All the notes were still on the server, complete and unreadable, for the person who wrote them as well.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Who holds the key</h2>
+  <div class="tone-junior">
+    <p>
+      End-to-end encryption means the notes are locked before they leave your device, and only your key opens them. So losing the key loses the notes.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Keeping a plain copy of the key on the server would fix that, and the server could then read everything. A safer copy is one that is locked itself, with something only you have: a recovery code, or a passkey.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Encrypt the content with a random key, and encrypt that key separately for each way back in. A passkey can do this through the WebAuthn <code>prf</code> extension, which gives the page a secret that stays the same for that passkey. Not every browser and passkey supports it, so keep a printed code as well.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>A code in the drawer</h2>
+  <div class="tone-junior">
+    <p>
+      The team added a step when people turn encryption on: here is your recovery code, print it, then type a part of it back.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Their first version used the person's password to lock the key. It was easy to remember, and a stolen copy of the server's data would have let a thief try passwords all day on their own computer.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They switched to a random 128-bit code, plus passkeys where <code>prf</code> works, and any signed-in device can approve a new one. The page shows which ways back exist and when each was last checked, because people find out that the code is missing on the day they need it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">The only key is on the laptop (broken) vs. a copy of the key on the server, locked with a recovery code (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Lose the laptop</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Sign in on a new laptop" in both versions and see how many notes come back.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the fixed version, press "Steal the server's data" next. A thief tries 20 common passwords on two copies of your key, one locked with the code and one with a password.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      This is real AES-GCM and PBKDF2 from Web Crypto, with new keys on every press. The demo uses 20,000 rounds to stay quick, and OWASP recommends 600,000 for PBKDF2 with SHA-256.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Three encrypted notes opened on a new laptop without the key (broken) or with a key backup and a recovery code (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="e2ee-key-backup">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo encrypts three notes, loses the laptop, and tries to open them on a new one with and without a key backup.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Key only on the laptop
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Key backup with a code
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Key backup with a code</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:400px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Tell people before they turn encryption on: if you lose every device and the code, nobody can get these notes back.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Create the key as non-extractable once the backup is made. Scripts on the page can then use it and can't copy it out, which limits what an injected script can take.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Features that read content on the server stop working: search, previews, spam checks. And a web app still downloads its code from the server it doesn't trust, so a breached server could send a script that leaks the key. Meta's Code Verify extension checks WhatsApp Web's scripts against hashes held by Cloudflare for this reason.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">If only you have the key, losing it loses the data.</div>
+        <div class="tone-mid">Back up the key locked with a random code or a passkey, and never with a password alone.</div>
+        <div class="tone-staff">Design the ways back in before the encryption, and list the server features you will lose.</div>
+      </li>
+    </ul>
+  </div>
+</section>
