@@ -19,9 +19,10 @@ for (const width of [412, 1350]) {
         (window as any).__cls = 0;
         (window as any).__moved = [];
         new PerformanceObserver((list) => {
+          const at = (r: DOMRectReadOnly) => `${Math.round(r.y)}+${Math.round(r.height)}`;
           for (const e of list.getEntries() as any[]) {
             (window as any).__cls += e.value;
-            (window as any).__moved.push(`${e.value.toFixed(3)} ${e.sources.map((s: any) => s.node?.className || s.node?.nodeName).join(', ')}`);
+            (window as any).__moved.push(`${e.value.toFixed(3)} ${e.sources.map((s: any) => `${s.node?.className || s.node?.nodeName} ${at(s.previousRect)} to ${at(s.currentRect)}`).join(', ')}`);
           }
         }).observe({ type: 'layout-shift', buffered: true });
       });
