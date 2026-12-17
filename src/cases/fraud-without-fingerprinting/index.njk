@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Fraud Signals Without Fingerprinting"
+description: "A shop blocked orders by browser fingerprint. It turned away 2 of 5 real customers, who shared a model of school laptop, and 2 of 3 thieves still got through. Looking at the order itself and asking the bank to confirm the odd ones blocked no customers and let 1 thief through."
+slug: fraud-without-fingerprinting
+track: security
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Fraud signals
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/fraud-without-fingerprinting-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Two pupils, one person</h2>
+  <div class="tone-junior">
+    <p>
+      Mia tried to buy a book on her school laptop and got "We can't accept this order". Her classmate Leo got the same message.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The shop read dozens of details from each browser, such as fonts, screen size and graphics card, and turned them into an id. Two laptops set up by the same school gave the same id, so the shop saw one person with two accounts.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      That same week a thief placed a dozen orders with stolen cards. They used a browser made for this, which shows a new set of details every time, and to the shop each order came from a brand-new customer.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>The order tells you more</h2>
+  <div class="tone-junior">
+    <p>
+      A shop already knows a lot about an order: how old the account is, how many cards were tried today, and where it is going. None of that needs a look inside the customer's computer.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A fingerprint recognises people who cleared their cookies so that they wouldn't be recognised. The W3C describes it as a harm to privacy, and in the EU reading those details from a device usually needs consent, which a thief will not give.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      An unusual order is a reason to ask, and a block is the last step. With 3-D Secure the customer's bank asks them to confirm, often in its app. An honest person loses half a minute, and most thieves stop there.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Ask, then decide</h2>
+  <div class="tone-junior">
+    <p>
+      The shop deleted the fingerprint script. It now scores each order on things it knows anyway, and when something looks odd it asks the bank to check with the customer.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Omar's first order was a $220 present for his sister's address. A new account, a large order and a new address is how fraud looks too. He confirmed it in his banking app, and the order went through.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They kept one measure next to the fraud rate: how many honest customers were stopped. The old system had never counted them, since people who are turned away rarely write in to say so.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Block any browser seen on another account (broken) vs. look at the order and ask the bank (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Take eight orders</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Take the orders" in both versions, and look at what happens to Leo and Mia.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Then follow the three thieves. The second one is the same person as the first, with a tool that fakes a new browser.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Eight orders make a story and no statistics. Each reason in the list comes from a simple rule, and the last thief passes all the checks because they have the owner's phone.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Eight orders, five honest and three fraudulent, checked by browser fingerprint (broken) or by order details and bank confirmation (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="fraud-without-fingerprinting">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo checks eight orders with a browser fingerprint, and then with details of the order and a confirmation from the bank.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Browser fingerprint
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            The order, then the bank
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: The order, then the bank</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:420px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Say what went wrong and what to do next. "We couldn't confirm this payment. Try another card or write to us" helps honest people, and tells a thief nothing new.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Limits per internet address are weak here for the same reason. A school or a phone network shares one address among many people, and a thief can use thousands. Count by card and by account instead.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Private State Tokens let a site that already trusts a browser vouch for it, without saying who the person is. Treat a token as a reason to ask less, and never as the only check. Whether fraud prevention needs consent where you sell is a question for your lawyers.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Looking alike doesn't make two people the same person.</div>
+        <div class="tone-mid">Judge the order by what you already know, and ask before you block.</div>
+        <div class="tone-staff">Leave the device alone, use a step-up for odd orders, and count the honest customers you stop.</div>
+      </li>
+    </ul>
+  </div>
+</section>

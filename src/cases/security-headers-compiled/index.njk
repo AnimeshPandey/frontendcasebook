@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "One Header Policy for Every Route"
+description: "A site set its security headers by hand in nginx, the CDN and one route, and 13 of 24 were missing: the checkout page lost three to its own extra line, and the 404 page had none. One policy file compiled into both places brought back all 24, and a typo in it stops the build."
+slug: security-headers-compiled
+track: security
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Security headers
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/security-headers-compiled-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The page with no headers</h2>
+  <div class="tone-junior">
+    <p>
+      A security tester sent a team two links to their own site: the checkout page and the 404 page. Both were missing the headers that the team was sure every page had.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      They opened the nginx config, and there the headers were, at the top, for the whole site. The home page had them. The 404 page had none.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Two rules in nginx explained it, and neither shows an error. <code>add_header</code> skips error responses unless the line ends in <code>always</code>. And a block that adds one header of its own stops inheriting all the others.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Headers come from many places</h2>
+  <div class="tone-junior">
+    <p>
+      Security headers are short instructions for the browser: always use HTTPS, only run our scripts, don't let other sites put this page in a frame. They work only on the responses that carry them.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A response can come from your server, from the CDN or from an error handler, and each of those has its own settings. Copy the headers into each by hand, and they drift apart with every change.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      So write the policy once, in a file with a type, and let a script produce the nginx lines and the CDN rules from it. The exceptions go in the same file, such as the checkout page's payment frame, and the script adds them to the shared policy so they replace nothing.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>One file and a robot that checks</h2>
+  <div class="tone-junior">
+    <p>
+      The team moved all the headers into one file. The build turns that file into the settings for nginx and the CDN, so nobody edits those by hand.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A test in CI starts the built site, asks for one of each kind of response (a page, an API call, a picture, a 404, a redirect) and compares the headers with the file. The 404 page would have failed it on the first day.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Another check runs every night against production and fetches each page twice through the CDN. CI can't see a CDN that drops a header or serves one saved page with the same script nonce to everyone, and the second fetch does.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Headers written by hand in three places (broken) vs. one policy file compiled into all of them (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Check every response</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Check every response" and look for the ones with missing headers.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the fixed version, press "Make a typo in the file". It leaves one letter out of <code>frame-ancestors</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The nginx part follows the two documented rules, error codes and inheritance. Since nginx 1.29.3 there is also <code>add_header_inherit merge</code>, which keeps the inherited headers.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Six kinds of response checked for four security headers, set by hand (broken) or compiled from one policy (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="security-headers-compiled">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo checks six kinds of response for four security headers, with settings written by hand and with one compiled policy.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Written by hand
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            One policy, compiled
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: One policy, compiled</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:400px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Check your own site in DevTools: open Network, click a request, and read Response Headers. Do it for a page that doesn't exist as well.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Start a stricter Content-Security-Policy with <code>Content-Security-Policy-Report-Only</code>. The browser reports what it would have blocked and blocks nothing, so you can fix those pages first.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A second CSP header never loosens the first, because the browser applies both. So a CDN that adds its own can break a page you allowed. Leave HSTS preload for last: it covers every subdomain, internal ones included, and takes months to undo.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A header protects only the responses that carry it.</div>
+        <div class="tone-mid">Write the headers once, generate the settings, and test every kind of response.</div>
+        <div class="tone-staff">Compile one policy into every layer, fail the build on unknown directives, and scan production through the CDN.</div>
+      </li>
+    </ul>
+  </div>
+</section>
