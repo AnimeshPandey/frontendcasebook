@@ -50,6 +50,50 @@ describe('api worker: requests it accepts', () => {
   });
 });
 
+describe('api worker: when something fails', () => {
+  it('answers JSON the site can read, and logs the error without the request', async () => {
+    const logged = [];
+    const log = console.error;
+    console.error = (line) => logged.push(line);
+    env.DB = { prepare: () => { throw new Error('D1 is down'); } };
+    const res = await call('POST', '/auth/send', { body: { email: 'a@b.co' } });
+    console.error = log;
+    assert.equal(res.status, 500);
+    assert.equal(res.headers.get('Access-Control-Allow-Origin'), SITE);
+    assert.ok((await res.json()).error);
+    assert.equal(logged.length, 1);
+    assert.equal(JSON.parse(logged[0]).error, 'D1 is down');
+    assert.ok(!logged[0].includes('a@b.co'));
+  });
+
+  it('stops reading a body once it is too large', async () => {
+    let pulled = 0;
+    const body = new ReadableStream({ pull(c) { pulled += 1; if (pulled > 1000) c.close(); else c.enqueue(new Uint8Array(64 * 1024).fill(32)); } });
+    const res = await worker.fetch(new Request('https://api.frontendcasebook.com/auth/send', {
+      method: 'POST', body, duplex: 'half', headers: { Origin: SITE, 'Content-Type': 'application/json' },
+    }), env);
+    assert.equal(res.status, 413);
+    assert.ok(pulled < 10, `read ${pulled} chunks`);
+  });
+
+  it('keeps characters that are split across two chunks', async () => {
+    const bytes = new TextEncoder().encode(JSON.stringify({ email: 'zoé@b.co' }));
+    const cut = bytes.indexOf(0xc3) + 1;
+    const body = new ReadableStream({ start(c) { c.enqueue(bytes.slice(0, cut)); c.enqueue(bytes.slice(cut)); c.close(); } });
+    await worker.fetch(new Request('https://api.frontendcasebook.com/auth/send', {
+      method: 'POST', body, duplex: 'half', headers: { Origin: SITE, 'Content-Type': 'application/json' },
+    }), env);
+    assert.deepEqual(env.mails[0].to, ['zoé@b.co']);
+  });
+
+  it('gives up on a mail service that never answers', async () => {
+    let signal;
+    globalThis.fetch = async (_url, init) => { signal = init.signal; return new Response('{}'); };
+    await call('POST', '/auth/send', { body: { email: 'a@b.co' } });
+    assert.ok(signal instanceof AbortSignal);
+  });
+});
+
 describe('api worker: sign-in email', () => {
   it('links to the account page and an image that exists, from the site domain', async () => {
     const res = await call('POST', '/auth/send', { body: { email: ' Reader@Casebook.dev ' } });
@@ -85,6 +129,23 @@ describe('api worker: sign-in email', () => {
     env.SEND_LIMIT = { limit: async ({ key }) => ({ success: key !== '203.0.113.7' }) };
     assert.equal((await call('POST', '/auth/send', { body: { email: 'a@b.co' } })).status, 429);
     assert.equal(rows('login_tokens').length, 0);
+  });
+
+  it('holds the hourly limit when requests arrive together', async () => {
+    const sent = await Promise.all(Array.from({ length: 8 }, () => call('POST', '/auth/send', { body: { email: 'a@b.co' } })));
+    assert.equal(sent.filter((r) => r.status === 200).length, 3);
+    assert.equal(env.mails.length, 3);
+  });
+
+  it('counts an IPv6 network as one connection', async () => {
+    const keys = new Set();
+    env.SEND_LIMIT = { limit: async ({ key }) => { keys.add(key); return { success: false }; } };
+    for (const ip of ['2001:db8:1:2:aaaa::1', '2001:db8:1:2:bbbb:1:2:3', '2001:db8:1:3::1', '2001:db8::1', '203.0.113.7', '203.0.113.8']) {
+      await worker.fetch(new Request('https://api.frontendcasebook.com/auth/send', {
+        method: 'POST', body: '{"email":"a@b.co"}', headers: { Origin: SITE, 'Content-Type': 'application/json', 'CF-Connecting-IP': ip },
+      }), env);
+    }
+    assert.deepEqual([...keys], ['2001:db8:1:2', '2001:db8:1:3', '2001:db8:0:0', '203.0.113.7', '203.0.113.8']);
   });
 
   it('does not count a link that could not be mailed', async () => {

@@ -6,6 +6,7 @@ const DAY = 24 * HOUR;
 const TOKEN_TTL = 15 * MINUTE;
 const SESSION_TTL = 30 * DAY;
 const LINKS_PER_HOUR = 3;
+const MAIL_TIMEOUT = 10_000;
 const MAX_BODY = 256 * 1024;
 const COOKIE = '__Host-cb_session';
 
@@ -18,6 +19,24 @@ const json = (body, status = 200, headers = {}) =>
 const fail = (status, error) => json({ error }, status);
 const sessionCookie = (value, ttl = SESSION_TTL) =>
   ({ 'Set-Cookie': `${COOKIE}=${value}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${ttl / 1000}` });
+
+async function readText(request) {
+  const decoder = new TextDecoder();
+  let text = '';
+  let size = 0;
+  for await (const chunk of request.body || []) {
+    size += chunk.byteLength;
+    if (size > MAX_BODY) return null;
+    text += decoder.decode(chunk, { stream: true });
+  }
+  return text + decoder.decode();
+}
+
+// One IPv6 connection owns a whole /64, so the limit counts the network.
+function connectionKey(request) {
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  return ip.includes(':') ? [...ip.split('::')[0].split(':'), '0', '0', '0'].slice(0, 4).join(':') : ip;
+}
 
 function sessionId(request) {
   const match = (request.headers.get('Cookie') || '').match(new RegExp(`(?:^|; )${COOKIE}=([0-9a-f]{64})(?:;|$)`));
@@ -44,6 +63,7 @@ async function profile(user, env) {
 function mailLink(env, email, token) {
   return fetch('https://api.resend.com/emails', {
     method: 'POST',
+    signal: AbortSignal.timeout(MAIL_TIMEOUT),
     headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       from: 'Casey <casey@frontendcasebook.com>',
@@ -63,18 +83,19 @@ async function sendLink({ request, env, body }) {
   const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
   if (email.length > 254 || !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(email)) return fail(400, 'Enter a valid email address.');
 
-  const { success } = await env.SEND_LIMIT.limit({ key: request.headers.get('CF-Connecting-IP') || 'unknown' });
+  const { success } = await env.SEND_LIMIT.limit({ key: connectionKey(request) });
   if (!success) return fail(429, 'Too many requests. Wait a minute, then try again.');
 
   const now = Date.now();
   await env.DB.prepare('DELETE FROM login_tokens WHERE created_at < ?').bind(now - HOUR).run();
-  const sent = await env.DB.prepare('SELECT COUNT(*) AS n FROM login_tokens WHERE email = ?').bind(email).first();
-  if (sent.n >= LINKS_PER_HOUR) return fail(429, 'Too many sign-in links. Wait an hour, then try again.');
 
   const token = randomId();
   const tokenHash = await hash(token);
-  await env.DB.prepare('INSERT INTO login_tokens (token_hash, email, created_at, expires_at) VALUES (?, ?, ?, ?)')
-    .bind(tokenHash, email, now, now + TOKEN_TTL).run();
+  const added = await env.DB.prepare(
+    'INSERT INTO login_tokens (token_hash, email, created_at, expires_at) SELECT ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM login_tokens WHERE email = ?) < ? RETURNING token_hash',
+  ).bind(tokenHash, email, now, now + TOKEN_TTL, email, LINKS_PER_HOUR).first();
+  if (!added) return fail(429, 'Too many sign-in links. Wait an hour, then try again.');
+
   const mailed = await mailLink(env, email, token).catch(() => null);
   if (!mailed || !mailed.ok) {
     await env.DB.prepare('DELETE FROM login_tokens WHERE token_hash = ?').bind(tokenHash).run();
@@ -152,8 +173,8 @@ async function route(request, env) {
     // A cross-site form can't send this pair, so it stops forged writes.
     const type = request.headers.get('Content-Type') || '';
     if (request.headers.get('Origin') !== env.SITE_URL || !type.startsWith('application/json')) return fail(403, 'Not allowed.');
-    const text = await request.text();
-    if (text.length > MAX_BODY) return fail(413, 'Too large.');
+    const text = await readText(request);
+    if (text === null) return fail(413, 'Too large.');
     try { body = JSON.parse(text); } catch { body = null; }
     if (!body || typeof body !== 'object') return fail(400, 'Send JSON.');
   }
@@ -170,7 +191,10 @@ export default {
         status: 204,
         headers: { 'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' },
       })
-      : await route(request, env);
+      : await route(request, env).catch((error) => {
+        console.error(JSON.stringify({ path: new URL(request.url).pathname, error: error.message }));
+        return fail(500, 'Something went wrong. Try again.');
+      });
     response.headers.set('Access-Control-Allow-Origin', env.SITE_URL);
     response.headers.set('Access-Control-Allow-Credentials', 'true');
     return response;

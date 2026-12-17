@@ -4,7 +4,7 @@ The Worker behind `api.frontendcasebook.com`. It isn't deployed. The site hides 
 
 | Method and path | Does | Needs |
 |---|---|---|
-| `POST /auth/send` `{ email }` | Emails a link that works once, for 15 minutes | 3 links an hour for one address, 10 requests a minute from one connection |
+| `POST /auth/send` `{ email }` | Emails a link that works once, for 15 minutes | 3 links an hour for one address, about 10 requests a minute from one connection |
 | `POST /auth/verify` `{ token }` | Uses up the link, creates the account if it's new, starts a 30-day session | |
 | `POST /auth/signout` | Ends this browser's session | |
 | `GET /me` | `{ email, entitlements }`; extends the session | session |
@@ -12,6 +12,10 @@ The Worker behind `api.frontendcasebook.com`. It isn't deployed. The site hides 
 | `DELETE /me` | Deletes the account and everything stored about it | session |
 
 Links and sessions are stored as SHA-256 hashes. The session is an HttpOnly cookie, and writes must come from the site's own origin.
+
+The limit per connection is counted in each Cloudflare location separately and can let a few extra requests through. The limit per address is exact, because the database holds it. An IPv6 connection counts as its whole /64 network.
+
+Logs hold errors only, with the path and the message. Request logs and traces stay off: they would record each reader's browser and location.
 
 Progress is one JSON document per account. `lib/progress-merge.mjs` holds the merge rule, and the Worker and the browser both use it. Settings (reading level, Casey's volume) stay on each device. "Reset Casey memory" while signed in clears the account's copy, and every other signed-in device follows at its next visit. Signing in adds the progress already in that browser to the account, whoever made it.
 
@@ -23,13 +27,14 @@ Progress is one JSON document per account. `lib/progress-merge.mjs` holds the me
 
    ```sh
    npm install
-   npx wrangler d1 create casebook           # put the id in wrangler.toml
+   npx wrangler d1 create casebook           # put the id in wrangler.toml; add --location to choose the region
    npx wrangler d1 migrations apply casebook --remote
    npx wrangler secret put RESEND_API_KEY
    npx wrangler deploy
    ```
 
-4. Set `api.enabled` to `true` in `src/_data/site.json` and merge.
+4. A sign-in makes several database calls in a row, so run the Worker near the database: add a `[placement]` section with its region to `wrangler.toml`, and compare the time of a sign-in before and after.
+5. Set `api.enabled` to `true` in `src/_data/site.json` and merge.
 
 ## Grant Pro by hand
 
