@@ -1960,8 +1960,8 @@
     var line = lineAt('about.once', tier);
     if (!line) return null;
 
-    var wrap = document.querySelector('.casebook-about');
-    if (!wrap) return null;
+    var heading = document.getElementById('casey');
+    if (!heading) return null;
 
     var bubble = document.createElement('aside');
     bubble.className = 'casey-about-bubble';
@@ -1973,7 +1973,7 @@
       '<p class="casey-about-bubble__text"></p>' +
       '<button type="button" class="casey-about-bubble__dismiss">Got it</button>';
     bubble.querySelector('.casey-about-bubble__text').textContent = line;
-    wrap.insertBefore(bubble, wrap.firstChild);
+    heading.after(bubble);
 
     bubble.querySelector('.casey-about-bubble__dismiss').addEventListener('click', function () {
       bubble.remove();
