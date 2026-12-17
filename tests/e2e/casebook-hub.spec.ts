@@ -89,6 +89,69 @@ test.describe('Casebook hub', () => {
   });
 });
 
+test.describe('home list', () => {
+  const cards = '#hub-grid > li:not([hidden])';
+
+  test('shows 24 cases from every topic, then 24 more, with focus on the first new one', async ({ page }) => {
+    await page.goto('/');
+    const live = await page.locator('#hub-grid > li[data-status="live"]').count();
+    const topics = (tracks: (string | undefined)[]) => new Set(tracks).size;
+    const shown = () => page.locator(cards).evaluateAll((els) => els.map((el) => (el as HTMLElement).dataset.track));
+    expect(await shown()).toHaveLength(24);
+    expect(topics((await shown()).slice(0, 18))).toBe(18);
+    await expect(page.locator('#hub-filter-count')).toHaveText(`${live} live`);
+    await expect(page.locator('#hub-more-count')).toHaveText(`24 of ${live} shown`);
+
+    await page.evaluate(() => document.addEventListener('casey-hub-filter', () => { (window as any).__filtered = true; }));
+    await page.locator('#hub-show-more').press('Enter');
+    expect(await shown()).toHaveLength(48);
+    expect(await page.evaluate(() => (window as any).__filtered)).toBeUndefined();
+    await expect(page.locator(cards).nth(24).locator('a')).toBeFocused();
+    await expect(page.locator('#hub-more-count')).toHaveText(`48 of ${live} shown`);
+
+    while (await page.locator('#hub-show-more').isVisible()) await page.locator('#hub-show-more').click();
+    expect(await shown()).toHaveLength(live);
+  });
+
+  test('keeps the longer list after opening a case and going back', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#hub-show-more').click();
+    await page.locator(cards).nth(40).locator('a').click();
+    await expect(page.locator('#hub-grid')).toHaveCount(0);
+    await page.goBack();
+    await expect(page.locator(cards)).toHaveCount(48);
+    await expect(page.locator(cards).nth(40)).toBeInViewport();
+  });
+
+  test('picking a topic lists all of it, and clearing starts again at 24', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#hub-show-more').click();
+    await page.selectOption('#track-filter', 'react');
+    await expect(page.locator(cards)).toHaveCount(await page.locator('#hub-grid > [data-track="react"][data-status="live"]').count());
+    await expect(page.locator('#hub-more')).toBeHidden();
+    await page.locator('#hub-clear-filter').click();
+    await expect(page.locator(cards)).toHaveCount(24);
+  });
+
+  test('upcoming cases come first once asked for, and go away again', async ({ page }) => {
+    await page.goto('/');
+    test.skip(!(await page.locator('#hub-show-upcoming').isVisible()), 'Nothing upcoming in the manifest');
+    await page.locator('#hub-show-upcoming').click();
+    await expect(page.locator(cards).first()).not.toHaveAttribute('data-status', 'live');
+    await page.locator('#hub-show-upcoming').click();
+    await expect(page.locator(cards).first()).toHaveAttribute('data-status', 'live');
+    await expect(page.locator(cards)).toHaveCount(24);
+  });
+
+  test('lists every case without JavaScript', async ({ browser }) => {
+    const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
+    await page.goto('/');
+    await expect(page.locator(cards)).toHaveCount(await page.locator('#hub-grid > li').count());
+    await expect(page.locator('#hub-more')).toBeHidden();
+    await page.context().close();
+  });
+});
+
 test('shared controls are styled on pages that do not load the hub styles', async ({ page }) => {
   await page.goto('/book/cards/');
   await expect(page.locator('#cards-part')).toHaveCSS('appearance', 'none');
