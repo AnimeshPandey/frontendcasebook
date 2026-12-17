@@ -140,6 +140,22 @@
         close();
         return;
       }
+      // Listboxes close on any Tab; dialog panels only when Tab would leave them.
+      if (e.key === 'Tab') {
+        var isDialog =
+          menu.getAttribute('role') === 'dialog' ||
+          btn.getAttribute('aria-haspopup') === 'dialog';
+        if (!isDialog) { close(); return; }
+        var stops = Array.prototype.filter.call(
+          menu.querySelectorAll('a[href], button, input, select, textarea, [tabindex]'),
+          function (el) { return el.tabIndex >= 0 && !el.disabled && el.offsetParent !== null; }
+        );
+        if (document.activeElement === stops[e.shiftKey ? 0 : stops.length - 1]) {
+          if (e.shiftKey) e.preventDefault();
+          close();
+        }
+        return;
+      }
       if (idx === -1) return;
       if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
         e.preventDefault();
@@ -152,14 +168,6 @@
       if ((e.key === 'Enter' || e.key === ' ') && options.onActivate) {
         e.preventDefault();
         options.onActivate(e, { close: close });
-      }
-      // Theme/lang listboxes close on Tab (quick pick). Dialog panels
-      // (Casey prefs) must keep Tab for moving between controls.
-      if (e.key === 'Tab') {
-        var isDialog =
-          menu.getAttribute('role') === 'dialog' ||
-          btn.getAttribute('aria-haspopup') === 'dialog';
-        if (!isDialog) close();
       }
     });
 

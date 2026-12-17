@@ -88,8 +88,8 @@
     if (b.hasAttribute('data-flip')) flip(); else if (flipped) grade(b.dataset.grade === '1'); else flip();
   });
   document.addEventListener('keydown', function (e) {
-    if (e.target.closest('input, select, textarea') || e.metaKey || e.ctrlKey) return;
-    if (e.key === ' ') { e.preventDefault(); flip(); }
+    if (e.defaultPrevented || e.target.closest('input, select, textarea') || e.metaKey || e.ctrlKey) return;
+    if (e.key === ' ') { if (e.target.closest('button, a, summary')) return; e.preventDefault(); flip(); }
     else if (flipped && e.key === 'ArrowRight') grade(true);
     else if (flipped && e.key === 'ArrowLeft') grade(false);
   });
