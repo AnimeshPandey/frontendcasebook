@@ -103,6 +103,14 @@ node scripts/scaffold-case.mjs new
 
 It asks for the title, track and a few other fields, adds the entry with `status: "idea"`, updates `stats` and creates the case's files. Don't set `status: "live"` or `publishedAt` by hand: step 6 above does that.
 
+## Coding challenges
+
+One so far, at `/challenges/departure-board/`. It is a pilot: noindex, and linked from nowhere.
+
+- Content lives in `src/challenges/<slug>/`: the brief, stages and hints in `challenge.json`, then `starter/`, `solutions/`, `stages/` (files for phones), `tape.js` (what happens, and when) and `tests.js`
+- The runner is `src/assets/js/challenges/`. A reader's code only ever runs in a sandboxed iframe with no network. Keep all three locks: no `allow-same-origin`, no nonce in the frame's policy (an import inherits it), and `frame-src 'none'` on the page itself. `tests/e2e/challenge-runner.spec.ts` tries the ways out in three browsers
+- `src/assets/vendor/` comes from `node scripts/build-vendor.mjs`. Run it after updating one of those packages
+
 ## Architecture reference
 
 Full architecture spec: `ideas/projects/case-studies/docs/platform/PLATFORM-ARCHITECTURE.md`

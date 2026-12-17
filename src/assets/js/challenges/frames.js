@@ -1,0 +1,88 @@
+import { buildDocument } from './prepare.js';
+
+const TEXT = 2000;
+const text = (v) => (v === undefined || v === null ? '' : String(v).slice(0, TEXT));
+const count = (v) => (Number.isFinite(v) ? v : 0);
+
+const SHAPES = {
+  ready: () => ({}),
+  stuck: (d) => ({ where: text(d.where) }),
+  error: (d) => ({ message: text(d.message), file: text(d.file), line: count(d.line) }),
+  log: (d) => ({ level: d.level === 'error' || d.level === 'warn' ? d.level : 'log', message: text(d.message) }),
+  step: (d) => ({ index: count(d.index), label: text(d.label), clock: count(d.clock) }),
+  still: () => ({}),
+  result: (d) => ({
+    pass: d.pass === true,
+    what: text(d.what),
+    expected: text(d.expected),
+    actual: text(d.actual),
+    steps: Array.isArray(d.steps) ? d.steps.slice(0, 60).map(text) : [],
+  }),
+};
+
+export function readMessage(event, frameWindow, token) {
+  const { data } = event;
+  if (!frameWindow || event.source !== frameWindow) return null;
+  if (!data || typeof data !== 'object' || data.token !== token) return null;
+  if (typeof data.type !== 'string' || !Object.hasOwn(SHAPES, data.type)) return null;
+  return { type: data.type, ...SHAPES[data.type](data) };
+}
+
+export const randomToken = () => Array.from(crypto.getRandomValues(new Uint32Array(4)), (n) => n.toString(36)).join('');
+
+export function openFrame(host, parts, { config = {}, title, onMessage, ...rest }) {
+  const token = randomToken();
+  const frame = document.createElement('iframe');
+  // allow-same-origin must never be added here: it would hand the site's storage to the reader's code.
+  frame.setAttribute('sandbox', 'allow-scripts allow-forms');
+  frame.title = title;
+  const listen = (event) => {
+    const message = readMessage(event, frame.contentWindow, token);
+    if (message) onMessage(message);
+  };
+  addEventListener('message', listen);
+  frame.srcdoc = buildDocument(parts, { ...rest, config: { ...config, token, origin: location.origin } });
+  host.append(frame);
+  return {
+    frame,
+    go: () => frame.contentWindow?.postMessage({ token, type: 'go' }, '*'),
+    close() {
+      removeEventListener('message', listen);
+      frame.remove();
+    },
+  };
+}
+
+const RUNTIME = ['frame.js', 'clock.js', '../../vendor/accessible-name.js', 'tester.js'];
+let runtime;
+export function loadRuntime() {
+  runtime ??= Promise.all(RUNTIME.map(async (file) => {
+    const res = await fetch(new URL(file, import.meta.url));
+    if (!res.ok) throw new Error(`${file}: ${res.status}`);
+    return res.text();
+  })).then(([frame, ...rest]) => ({ preview: frame, test: [frame, ...rest].join('\n') }));
+  runtime.catch(() => { runtime = null; });
+  return runtime;
+}
+
+const PATIENCE = 10_000;
+export function runTest(host, parts, { code, tape, tests, test }) {
+  return new Promise((resolve) => {
+    const problems = [];
+    let timer;
+    const finish = (outcome) => {
+      clearTimeout(timer);
+      opened.close();
+      resolve({ id: test.id, problems, ...outcome });
+    };
+    const opened = openFrame(host, parts, {
+      title: 'Tests', runtime: code.test, tape, tests, config: { test: test.id, reduced: Boolean(test.reduced) },
+      onMessage(message) {
+        if (message.type === 'error') problems.push(message);
+        if (message.type === 'stuck') finish({ pass: false, stuck: message.where });
+        if (message.type === 'result') finish(message);
+      },
+    });
+    timer = setTimeout(() => finish({ pass: false, what: 'The test never finished', expected: 'an answer within 10 seconds', actual: 'nothing', steps: [] }), PATIENCE);
+  });
+}

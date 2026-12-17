@@ -1,0 +1,146 @@
+{
+  "level": "Junior",
+  "area": "Animation, components",
+  "minutes": 45,
+  "goal": { "junior": 3, "mid": 4, "staff": 5 },
+  "demo": "mid",
+  "given": ["station.js"],
+  "cases": ["reduced-motion-respect", "css-transition-gpu", "layout-animation-flip", "prompt-injection-xss"],
+  "brief": "A small station is replacing its clattering split-flap board with a screen. People miss the old one. Trains change every few seconds, and the letters should flip over the way they used to. `station.js` gives you the trains and tells you when they change. Right now the board redraws everything each time. Make it a board people would stop to watch.",
+  "unclear": "One thing is left unclear on purpose. In an interview, asking about it counts for you.",
+  "stages": [
+    {
+      "title": "Letters on flaps",
+      "text": "Each column has a fixed number of flaps: time 5, destination 14, platform 2, status 10. Put one character on each flap, in capitals, and fill the rest of the column with empty flaps. Mark every flap with `data-flap`; the styles are ready for it. Show names exactly as the data gives them.",
+      "hints": [
+        "What does `innerHTML` do with `<via Goole>`?",
+        "Make the elements yourself and set their `textContent`.",
+        "`text.toUpperCase().padEnd(width)` gives you one character for each flap."
+      ],
+      "phone": {
+        "base": "stages/1.js",
+        "question": {
+          "ask": "In the starter, the train to Hull loses part of its name: the `<via Goole>` never shows. Why?",
+          "options": [
+            { "text": "The browser read `<via Goole>` as a tag", "right": true },
+            { "text": "The column is too narrow for the name" },
+            { "text": "`station.js` sends the name without it" }
+          ],
+          "why": "`innerHTML` turns text into elements, so anything in angle brackets becomes a tag. This stage sets `textContent` instead, which shows text as it is."
+        }
+      }
+    },
+    {
+      "title": "Flip what changed",
+      "text": "When a train changes, only the flaps whose character changed turn over: left to right, 40 ms apart, 300 ms each. Everything else stays still, and the right letter is showing when the flip ends. Use `element.animate()` or a CSS animation, so the browser does the moving.",
+      "hints": [
+        "Which elements survive an update today?",
+        "Keep the flaps in a map, by train and column, and compare old letters with new ones.",
+        "`if (flap.dataset.letter !== next) flip(flap, next, i * 40);`"
+      ],
+      "phone": {
+        "base": "stages/2.js",
+        "fn": "update(flap, next, delay)",
+        "blocks": [
+          "if (flap.dataset.letter === next) return;",
+          "flap.getAnimations().forEach((a) => a.cancel());",
+          "flap.dataset.letter = next;",
+          "const turn = flap.animate(FLIP, { duration: 300, delay });",
+          "turn.finished.then(() => { flap.textContent = next; }, () => {});"
+        ],
+        "extra": [
+          "flap.innerHTML = next;",
+          "setTimeout(() => { flap.textContent = next; }, 300);"
+        ]
+      }
+    },
+    {
+      "title": "Changed its mind",
+      "text": "A second change can arrive while flaps are still turning. The board must end on the latest news, and a flap must never go back to an older letter.",
+      "hints": [
+        "When two flips overlap, which one finishes last?",
+        "One flap, one animation. Cancel the old one before you start the next.",
+        "`flap.getAnimations().forEach((a) => a.cancel());`"
+      ],
+      "phone": {
+        "base": "stages/2.js",
+        "question": {
+          "ask": "One of these lines would let an old letter come back. Which?",
+          "options": [
+            { "text": "`flap.dataset.letter = next;`" },
+            { "text": "`setTimeout(() => { flap.textContent = next; }, 300);`", "right": true },
+            { "text": "`flap.animate(FLIP, { duration: 300 });`" }
+          ],
+          "why": "The timer belongs to the first change, and nothing cancels it when the second one arrives. Cancelling the animation stops its `finished` step too, so the old letter never lands."
+        }
+      }
+    },
+    {
+      "title": "For everyone",
+      "text": "With reduced motion on, letters change at once. A screen reader reads each cell as a word, not letter by letter, and hears one short message per update that says what changed. The empty paragraph with `role=\"status\"` is there for that message.",
+      "hints": [
+        "Turn on a screen reader. What does it say for Leeds?",
+        "Keep two copies: one to look at and one to read. The `.sr` style hides the second.",
+        "Compare the old list with the new one, then write one sentence: \"Leeds, 09:12, now platform 8.\""
+      ],
+      "phone": {
+        "base": "stages/4.js",
+        "question": {
+          "ask": "What should a screen reader hear for the flaps themselves?",
+          "options": [
+            { "text": "Each letter as it lands" },
+            { "text": "Nothing. It hears the hidden word instead", "right": true },
+            { "text": "The row number and the word \"flap\"" }
+          ],
+          "why": "Flaps carry `aria-hidden=\"true\"`, and the real word sits beside them once, hidden from sight. One copy to look at, one to read."
+        }
+      }
+    },
+    {
+      "title": "The manager rings",
+      "text": "\"Two things. Cancelled trains should drop to the bottom, but give people two seconds to see it first. And Weston-super-Mare does not fit.\" Cut long names so they end in a full stop, and keep the full name for screen readers.",
+      "hints": [
+        "Who remembers that a train is waiting to drop?",
+        "One timer per train, cleared if its status changes.",
+        "`timers.get(id) ?? setTimeout(() => moveToEnd(id), 2000)`"
+      ],
+      "phone": {
+        "base": "solutions/junior/main.js",
+        "question": {
+          "ask": "A train is cancelled, then runs again 1.5 seconds later. What must happen to its timer?",
+          "options": [
+            { "text": "Let it run, then move the train back up" },
+            { "text": "Start a second timer to undo the first" },
+            { "text": "Clear it, so the train never moves", "right": true }
+          ],
+          "why": "If the timer survives, the train drops to the bottom although it is running. Clearing it means nothing moves at all."
+        }
+      }
+    }
+  ],
+  "rubric": [
+    { "area": "Correct", "junior": "The board shows the right letters after every update.", "mid": "It stays right when updates overlap.", "staff": "It stays right when trains are added, removed and reordered while flaps turn." },
+    { "area": "Code", "junior": "Small functions with clear names.", "mid": "What the trains are is kept apart from how they are drawn.", "staff": "A second board with different columns would need no rewrite." },
+    { "area": "Motion", "junior": "Only the flaps that changed move.", "mid": "A flip can be interrupted, and reduced motion is respected.", "staff": "You can say what it costs with 40 rows, and how you would check." },
+    { "area": "Access", "junior": "The table is still a table.", "mid": "The word in each cell and the message are both right.", "staff": "You can explain why fewer messages are better." },
+    { "area": "Explaining", "junior": "You can say what each function does.", "mid": "You can name one trade-off you made.", "staff": "You can name what you left out, and why." }
+  ],
+  "mistakes": [
+    "Redrawing every row, so every flap flips.",
+    "Writing the new letter at the start of the flip, so it shows before the flap turns.",
+    "Using `setTimeout` beside an animation. The two drift apart, and only one gets cancelled.",
+    "Announcing every letter, or every row, on every update.",
+    "Cutting the name in the data, so the full name is lost for screen readers too."
+  ],
+  "followUps": [
+    { "ask": "The big screen has 40 rows and updates every second. What breaks first?", "covers": "That is about 1,240 flaps. Only the changed ones animate, and only their transform. Measure with the performance panel before changing anything." },
+    { "ask": "How would you test that this looks right?", "covers": "Check the final text in unit tests, take one screenshot with motion off, and use your eyes for the flip." },
+    { "ask": "The feed starts sending changes instead of full lists. What changes for you?", "covers": "Order and gaps start to matter. Number the updates, and ask for a full list after a gap." },
+    { "ask": "Why not use a canvas?", "covers": "Text, selection and screen readers come free in the page. Use a canvas only if measuring says you must." }
+  ],
+  "answers": {
+    "junior": "One map from train to row and flaps. `setText` compares letter by letter and calls `update`, which is the function from stage 2. The letter changes at the end of the flip. A new train is added at the end of the board.",
+    "mid": "Adds `diff`, which returns a list of changes. Drawing and announcing both read that list, so they can't disagree. The flip has two halves: the old letter folds away, then the new one folds in. Reduced motion is read at the moment of each flip, so changing the setting takes effect at once. A new train goes in its right place.",
+    "staff": "The columns are a small table, so another board is another list. Ordering is a separate function, `order(trains, cancelledAt, now)`, so the two second rule can be tested without a page. One timer waits for the next train due to drop, and a train that runs again goes back to its place."
+  }
+}
