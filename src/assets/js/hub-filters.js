@@ -286,6 +286,13 @@ var LibraryFilters = (function () {
 
     var activeIndex = -1;
 
+    function closeList() {
+      listbox.hidden = true;
+      input.setAttribute('aria-expanded', 'false');
+      input.setAttribute('aria-activedescendant', '');
+      activeIndex = -1;
+    }
+
     function renderOptions(query) {
       var q = query.trim().toLowerCase();
       var matches = q
@@ -296,8 +303,7 @@ var LibraryFilters = (function () {
 
       listbox.innerHTML = '';
       if (matches.length === 0) {
-        listbox.hidden = true;
-        input.setAttribute('aria-expanded', 'false');
+        closeList();
         return;
       }
 
@@ -323,9 +329,7 @@ var LibraryFilters = (function () {
 
     function selectOption(company) {
       input.value = company.name;
-      input.setAttribute('aria-activedescendant', '');
-      listbox.hidden = true;
-      input.setAttribute('aria-expanded', 'false');
+      closeList();
       _activeFilters.company = company.slug;
       applyFilters(_activeFilters);
       syncControlsToFilters(_activeFilters);
@@ -333,8 +337,7 @@ var LibraryFilters = (function () {
 
     function clearOption() {
       input.value = '';
-      listbox.hidden = true;
-      input.setAttribute('aria-expanded', 'false');
+      closeList();
       _activeFilters.company = '';
       applyFilters(_activeFilters);
       syncControlsToFilters(_activeFilters);
@@ -352,11 +355,10 @@ var LibraryFilters = (function () {
       renderOptions(input.value);
     });
 
-    input.addEventListener('blur', function () {
-      setTimeout(function () { listbox.hidden = true; input.setAttribute('aria-expanded', 'false'); }, 150);
-    });
+    input.addEventListener('blur', closeList);
 
     input.addEventListener('keydown', function (e) {
+      if (listbox.hidden && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) renderOptions(input.value);
       var options = listbox.querySelectorAll('.combobox-option');
       if (e.key === 'ArrowDown') {
         e.preventDefault();
@@ -366,25 +368,21 @@ var LibraryFilters = (function () {
         activeIndex = Math.max(activeIndex - 1, -1);
       } else if (e.key === 'Enter') {
         e.preventDefault();
-        if (activeIndex >= 0 && options[activeIndex]) {
+        if (!listbox.hidden && options[activeIndex]) {
           var slug = options[activeIndex].dataset.slug;
           var match = companies.find(function (c) { return c.slug === slug; });
           if (match) selectOption(match);
         }
       } else if (e.key === 'Escape') {
-        listbox.hidden = true;
-        input.setAttribute('aria-expanded', 'false');
-        activeIndex = -1;
+        closeList();
       }
 
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        input.setAttribute('aria-activedescendant', activeIndex < 0 ? '' : options[activeIndex].id);
         options.forEach(function (o, i) {
           var active = i === activeIndex;
           o.setAttribute('aria-selected', active ? 'true' : 'false');
-          if (active) {
-            input.setAttribute('aria-activedescendant', o.id);
-            o.scrollIntoView({ block: 'nearest' });
-          }
+          if (active) o.scrollIntoView({ block: 'nearest' });
         });
       }
     });
