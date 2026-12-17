@@ -164,12 +164,12 @@ CaseyGuide.getProgress()        // { completedCount, streak, firstVisit }
 
 **What:** Pro tier is pre-built but payments are disabled (`payments.enabled: false` in `site.json`). At 100 MAU, flip the gate.
 
-**Current state:** 81 cases show `case-card__badge--pro`; `pro-gate.js` honors a localStorage key; `unlock-cta.njk` shows a waitlist CTA.
+**Current state:** 81 cases show `case-card__badge--pro` and are readable by everyone. A lock has to start with the source: this repository is public, and each case's full text is also served at `/<case>/index.md` and in `/llms-full.txt`. Accounts can hold a Pro grant (`workers/api/README.md`). `unlock-cta.njk` is unused.
 
 **Steps to enable payments:**
 1. Choose payment processor: **Gumroad** (simplest — no custom checkout) or LemonSqueezy
 2. Create a "Pro" product listing with a `PRICE_ID`
-3. In `pro-gate.js`: replace waitlist CTA with checkout URL; on purchase webhook → set localStorage key (or verify via JWT)
+3. On the purchase webhook, add a row to the `entitlements` table in `workers/api`
 4. In `site.json`: set `"payments": { "enabled": true, "checkoutUrl": "https://..." }`
 5. Update `unlock-cta.njk` to show price + checkout CTA instead of waitlist form
 
@@ -241,7 +241,6 @@ Small, independent improvements that collectively raise the quality ceiling.
 | Dark/high-contrast toggle shortcut | `casebook-preferences.js` | Keyboard shortcut `D` to toggle dark mode on Casebook (matches portfolio `hire` shortcut pattern) |
 | ~~Chapter progress dots~~ | `chapter-progress.js` | **✅ Shipped**, and better than scoped: dots are built from whichever real `.case-chapter[data-chapter]` elements are actually present on the page (capped at 5), not a hardcoded 5-dot set — `IntersectionObserver`-driven active state as planned |
 | ~~Skeleton on library card load~~ | `reading-card.njk`, `casebook-components.css` | **✅ Shipped** — the old `.hub-grid--filtering .case-card` rule was dead code (never matched; that class only toggles on `/library/`'s `.reading-card`, not the hub's `.case-card`). Replaced with a real content-shaped skeleton (catalog stamp, chip row, two title lines, one body line) on `.reading-card` itself, reusing the existing shimmer demo's technique |
-| Confetti on Pro unlock | `pro-gate.js` | Fire confetti (same system as case completion) when user first unlocks Pro |
 | Resume CTA on hub 404 | `cases/src/404.njk` | Add Casey `curious` pose + "Explore all cases" CTA |
 | **Casey charm / brand IP** | `docs/superpowers/specs/2026-07-25-casey-charm-design.md` | **✅ Shipped (roadmap)** — pose crossfade + hub wave/welcome; teachable coach moments; Casey favicon/reactions/status/OG packs. Ops: `cases/src/assets/casey/REGENERATION.md` §8 |
 | Wire or delete hub hero WebPs | `cases/src/assets/casey/hub/`, hub templates | `casey-companion-hero.webp` (+ @2x) and `casey-empty.png` exist under `casey/hub/` but are **not** wired into hub templates — either `<picture>` them (see §5b) or delete to kill drift |

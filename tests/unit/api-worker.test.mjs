@@ -1,6 +1,6 @@
 import { describe, it, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import worker from '../../workers/api/index.js';
 import { createEnv } from '../helpers/api.mjs';
 
@@ -220,5 +220,29 @@ describe('api worker: progress', () => {
       caseProgress: Object.fromEntries(slugs.map((s) => [s, { chapter: 'references', pct: 0.123456789, at: Date.now(), completedAt: new Date().toISOString() }])),
     };
     assert.equal(Object.keys((await put({ progress })).progress.caseProgress).length, 500);
+  });
+});
+
+describe('api worker: Pro grants', () => {
+  const products = async (cookie) => (await (await call('GET', '/me', { cookie })).json()).entitlements;
+
+  it("the README's commands give Pro to one account and take it back", async () => {
+    const [reader, other] = [await signIn('reader@example.com'), await signIn('other@b.co')];
+    const [grant, revoke] = [...readFileSync('workers/api/README.md', 'utf8').matchAll(/--command "([^"]+)"/g)].map((m) => m[1]);
+    env.DB.raw.exec(grant);
+    env.DB.raw.exec(grant);
+    assert.deepEqual([await products(reader), await products(other)], [['pro'], []]);
+    env.DB.raw.exec(revoke);
+    assert.deepEqual(await products(reader), []);
+  });
+
+  it('counts a grant only between its start and its end', async () => {
+    const cookie = await signIn();
+    const [{ id }] = rows('users');
+    const add = env.DB.raw.prepare("INSERT OR REPLACE INTO entitlements VALUES (?, 'pro', 'manual', NULL, ?, ?)");
+    for (const [starts, ends, want] of [[-DAY, DAY, ['pro']], [DAY, null, []], [-2 * DAY, -DAY, []]]) {
+      add.run(id, Date.now() + starts, ends && Date.now() + ends);
+      assert.deepEqual(await products(cookie), want);
+    }
   });
 });
