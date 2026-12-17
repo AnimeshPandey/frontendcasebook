@@ -230,26 +230,12 @@ var LibraryFilters = (function () {
     filtered = sortEntries(filtered, filters.sort || 'newest');
     _filteredEntries = filtered;
 
-    // Show/hide grid items by slug
     var allItems = document.querySelectorAll('#' + _cfg.gridId + ' .library-grid__item');
-    var slugOrder = filtered.map(function (e) { return e.slug; });
-
-    // Re-order items in DOM to match sort, then show/hide for pagination
-    allItems.forEach(function (item) {
-      var card = item.querySelector('.reading-card');
-      var slug = card ? card.querySelector('[href]') : null;
-      // Use data-idx for mapping
-    });
-
     // Map by data-idx
     var idxToItem = {};
     allItems.forEach(function (item) {
       idxToItem[item.dataset.idx] = item;
     });
-
-    // Build slug→idx map from allEntries
-    var slugToIdx = {};
-    _allEntries.forEach(function (e, i) { slugToIdx[e.slug] = i; });
 
     // Sort items in DOM
     var grid = getEl(_cfg.gridId);
@@ -258,7 +244,7 @@ var LibraryFilters = (function () {
       if (_ready) grid.classList.add('hub-grid--filtering');
 
       var sortedItems = filtered.map(function (e) {
-        return idxToItem[String(slugToIdx[e.slug])];
+        return idxToItem[e.catalogNo - 1]; // slugs can repeat
       }).filter(Boolean);
 
       // Append in new order
@@ -267,12 +253,9 @@ var LibraryFilters = (function () {
       });
 
       // Hide items not in filtered set
-      var filteredSlugs = new Set(filtered.map(function (e) { return e.slug; }));
+      var shown = new Set(filtered);
       allItems.forEach(function (item) {
-        var idx = item.dataset.idx;
-        var entry = _allEntries[parseInt(idx, 10)];
-        var inFiltered = entry && filteredSlugs.has(entry.slug);
-        item.hidden = !inFiltered;
+        item.hidden = !shown.has(_allEntries[item.dataset.idx]);
       });
 
       // Apply pagination

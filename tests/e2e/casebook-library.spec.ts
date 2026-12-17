@@ -52,3 +52,32 @@ test('first load does not swap cards for skeletons (layout shift with no input)'
   await page.locator('#lib-category-chips .chip[data-filter="category"]').nth(1).click();
   await expect.poll(() => page.evaluate(() => (window as any).__skel)).toBeGreaterThan(0);
 });
+
+test('filters and paging show only the matching cards', async ({ page }) => {
+  const cards = page.locator('.library-grid__item:visible');
+  const indexes = () => cards.evaluateAll((els) => els.map((e) => Number((e as HTMLElement).dataset.idx)));
+  const range = (from: number) => Array.from({ length: 50 }, (_, i) => from + i);
+
+  await page.goto('/library/');
+  await expect(page.locator('#lib-pagination')).toBeVisible();
+  expect(await indexes()).toEqual(range(0));
+  await page.locator('#lib-next').click();
+  expect(await indexes()).toEqual(range(50));
+
+  await page.goto('/library/?year=2017');
+  await expect(page.locator('#lib-pagination')).toBeVisible();
+  await expect(cards).toHaveCount(50);
+  expect(await cards.evaluateAll((els) => [...new Set(els.map((e) => (e as HTMLElement).dataset.year))])).toEqual(['2017']);
+
+  await page.goto('/library/?company=financial-times');
+  await expect(page.locator('#lib-result-count')).toHaveText('16');
+  await expect(cards).toHaveCount(16);
+});
+
+for (const path of ['/library/', '/book/quiz/']) {
+  test(`${path} shows nothing marked hidden`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(path);
+    expect(await page.evaluate(() => [...document.querySelectorAll('[hidden]')].filter((e) => getComputedStyle(e).display !== 'none').map((e) => e.className))).toEqual([]);
+  });
+}
