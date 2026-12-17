@@ -20,18 +20,18 @@ test.describe('Casebook writing', () => {
     }
   });
 
-  test('writing index matches the posts, and stays out of search while empty', async ({ page, request }) => {
+  test('writing index matches the posts, and is open to search even while empty', async ({ page, request }) => {
     const posts = await writingPosts(request);
     await page.goto('/writing/');
     await expect(page.getByRole('heading', { level: 1, name: 'Writing' })).toBeVisible();
     const nav = page.getByRole('navigation', { name: 'Casebook navigation' });
     await expect(nav.getByRole('link', { name: 'Library' })).toBeVisible();
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /^index/);
+    expect(await (await request.get('/sitemap.xml')).text()).toContain('/writing/</loc>');
     if (posts.length === 0) {
-      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
       await expect(page.getByRole('status')).toContainText('first write-up');
       await expect(nav.getByRole('link', { name: 'Writing' })).toHaveCount(0);
     } else {
-      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /^index/);
       await expect(page.locator('.writing-list__item')).toHaveCount(posts.length);
       await expect(nav.getByRole('link', { name: 'Writing' })).toHaveAttribute('aria-current', 'page');
     }
