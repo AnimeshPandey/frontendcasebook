@@ -4,8 +4,8 @@
     {
       "chapter": "hook",
       "junior": "Paste just the error, the relevant 20 lines of code, and what you expected. That's enough. The model doesn't need your whole file.",
-      "mid": "Context window consumption is asymmetric: a full 500-line file uses 10× the budget but adds maybe 20% more signal than the relevant 50 lines. Curate before you paste.",
-      "staff": "In agentic pipelines, context budget is a hard constraint (128k, 200k tokens). Reserve headroom for chain-of-thought, tool outputs, and multi-turn history. Overfilling kills retrieval quality."
+      "mid": "A 500-line file costs about 5,500 tokens. The 50 lines around the bug cost about 550. Ask what the other 4,950 are for.",
+      "staff": "A one million token window is room, not a target. Give each part a limit: files, history, tool output, and space for the answer."
     },
     {
       "chapter": "demo",
@@ -16,7 +16,7 @@
     {
       "chapter": "concept",
       "junior": "The rule of thumb: paste the error, the 20 relevant lines, and what you expected, not the whole file. A model reading 500 lines to find the 1 that matters is doing its job worse than it would otherwise.",
-      "mid": "Context cost is asymmetric, not linear: a full 500-line file eats 10x the token budget of the relevant 50 lines while adding maybe 20% more real signal. Curate before you paste, every time.",
+      "mid": "Cost grows with every line. Usefulness doesn't. Start with the lines in the stack trace and add more only when the model asks.",
       "staff": "For agentic pipelines this becomes real engineering: retrieve by relevance, re-rank with a second pass, summarize long files to their API surface, and put your most important instructions at the start or end of context, not the middle, where recall measurably drops."
     },
     {
@@ -29,9 +29,9 @@
   "anecdotes": [
     {
       "chapter": "concept",
-      "junior": "I once pasted an entire 1,200-line component to fix a 3-line bug. The model suggested a refactor instead; it had too much to work with. Next try: paste the function plus the error. Fixed in one shot.",
-      "mid": "A team I consulted used an AI assistant that auto-included the full repo in every request. After capping each request to 5 most-relevant files via embeddings search, fix accuracy went from 60% to 85%.",
-      "staff": "The 'lost in the middle' paper (Liu et al., 2023) showed GPT-4 recall dropped to near-random for facts placed in the middle of long contexts. Design your context-assembly pipeline to put critical facts at the start or end."
+      "junior": "Paste a 1,200-line component to fix a 3-line bug, and you often get a refactor you didn't ask for. Paste the function and the error, and the answer is about the error.",
+      "mid": "Some assistants send open files by themselves. Check what yours adds to each request before you judge its answers.",
+      "staff": "People quote the lost in the middle paper as a GPT-4 result. It mostly tested GPT-3.5-Turbo, Claude 1.3 and two open models, with a small GPT-4 check on the side."
     }
   ],
   "voice": {
@@ -45,8 +45,8 @@
       },
       {
         "chapter": "concept",
-        "junior": "The concept chapter is the principle. Read it before the demo so the toggle makes sense.",
-        "mid": "Length costs tokens, and retrieval quality itself degrades as the window fills with low-relevance content, so a shorter, focused context often gets a better answer than a longer one.",
+        "junior": "Think of the window as a desk. Everything you paste takes up space on it, and the model has to look through all of it to find the one page that matters.",
+        "mid": "Everything shares one window: your files, the tool output, and the answer itself. Recall also gets worse as it fills, so a short, focused context often gets the better answer.",
         "staff": "For agentic tasks, assemble context programmatically: embed and retrieve the most relevant chunks, re-rank them for actual relevance, summarize long files down to their API surface, and put your most important instructions at the start or end, not buried in the middle."
       },
       {
@@ -59,7 +59,7 @@
         "chapter": "takeaway",
         "junior": "Send the error, the relevant function, and what you expected. Twenty focused lines beat four hundred lines of noise every time.",
         "mid": "Context quality degrades with noise. More tokens isn't more signal; it's often just more for the model to wade through before it finds what matters.",
-        "staff": "Budget context by role: system prompt, retrieved docs, conversation history, reasoning space, tool output. Reserve headroom, because overfilling the window measurably hurts recall on anything buried in the middle."
+        "staff": "Budget context by role: instructions, documents, history, tool output, and room for the answer. Put what matters most at the start or the end."
       }
     ]
   },

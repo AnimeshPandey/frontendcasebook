@@ -27,11 +27,11 @@ ogImage: https://frontendcasebook.com/brand/cases/context-window-budget-og.png
     <p>Context windows are not buckets you fill to the top for best results. The signal-to-noise ratio matters. The right context is surgical, not exhaustive.</p>
   </div>
   <div class="tone-mid">
-    <p>AI models have a finite context window (32k–200k tokens depending on model). Every token you use on irrelevant file content is a token not available for chain-of-thought reasoning, tool output, or conversation history. More critically: retrieval quality degrades as the window fills with low-relevance content.</p>
-    <p>The "lost in the middle" effect (Liu et al., 2023) showed GPT-4's recall for facts dropped significantly when those facts were placed in the middle of long contexts. Relevant information buried in a file dump is harder to retrieve than the same information presented alone.</p>
+    <p>AI models have a finite context window: from tens of thousands of tokens to about a million, depending on the model (December 2026). Everything shares it: instructions, files, tool output, the conversation and the answer itself. And a bigger window doesn't make a full one harmless. Anthropic's own docs say accuracy and recall drop as the token count grows.</p>
+    <p>The "lost in the middle" study (Liu et al., 2023) moved one useful document around inside a long prompt. Models used it best at the start or the end, and worst in the middle. In the worst case, GPT-3.5-Turbo did worse than with no documents at all. Those models are old now, so treat it as a reason to test yours, not as a number to quote.</p>
   </div>
   <div class="tone-staff">
-    <p>In agentic pipelines, context budget management is a first-class architectural concern. Multi-turn conversations, tool call histories, and retrieved documents all consume the window. Reserve headroom by design:</p>
+    <p>In agentic pipelines, context budget management is a first-class architectural concern. Multi-turn conversations, tool call histories and retrieved documents all consume the window. Give each part a limit. The sizes below are an example for a small window, not a standard:</p>
     <ul>
       <li><strong>System prompt</strong>: 2–8k tokens (fixed)</li>
       <li><strong>Retrieved context</strong>: 8–20k tokens (dynamic, RAG output)</li>
@@ -39,7 +39,7 @@ ogImage: https://frontendcasebook.com/brand/cases/context-window-budget-og.png
       <li><strong>Chain-of-thought reasoning</strong>: 2–8k for complex tasks</li>
       <li><strong>Tool outputs</strong>: variable, truncate long outputs</li>
     </ul>
-    <p>For single-shot code tasks, the principle is simpler: send the minimum sufficient context. Error + stack trace + relevant function + interface types = correct answer 80% of the time.</p>
+    <p>For single-shot code tasks, the principle is simpler: send the least that still answers the question. Usually that's the error, the stack trace, the function it points to and the types it uses.</p>
   </div>
 </section>
 
@@ -89,7 +89,7 @@ function ProductList({ products }) {
       <li><strong>Embedding search</strong>: retrieve the N most-relevant chunks by cosine similarity to the task description</li>
       <li><strong>Re-ranking</strong>: a second pass (cross-encoder or LLM-based) to reorder retrieved chunks by actual relevance</li>
       <li><strong>Summarization</strong>: compress long files to summaries before including them (file structure + exported API surface, not implementation)</li>
-      <li><strong>Instruction position</strong>: put the most important instructions at the start or end of the context, not in the middle, to exploit positional recall</li>
+      <li><strong>Instruction position</strong>: put the most important instructions and the question at the start or the end, not in the middle</li>
     </ul>
     <p>Context costs tokens, and it also costs latency (more tokens = slower TTFT) and quality (signal dilution). Design for minimum sufficient context as a hard constraint.</p>
   </div>
@@ -100,13 +100,13 @@ function ProductList({ products }) {
   <h2>10,000 lines for a 5-line bug</h2>
   <div class="tone-junior">
     <p>Marcus had a bug: a React component was crashing on undefined data. He copied his entire 10,000-line codebase (every component, every utility, every config file), pasted it into a single AI prompt, and asked "what's wrong?" The model gave a generic answer about null checks. It wasn't wrong, exactly, but it wasn't specific to his component either. He tried adding more context. Still generic. The bug shipped to staging.</p>
-    <p>A colleague looked over his shoulder, selected the 15 lines of the broken function, the error message, and the hook that called it, and pasted just that. The model identified the exact issue (missing default on a destructured prop) in one sentence. Same model, three minutes later.</p>
+    <p>A colleague looked over his shoulder, selected the 15 lines of the broken function, the error message, and the hook that called it, and pasted just that. The model named the exact problem (a missing default on a destructured prop) in one sentence. Same model, different context.</p>
   </div>
   <div class="tone-mid">
-    <p>What went wrong technically: the model's 10,000-line paste used most of the context window before the actual question even started. The relevant function was on line 4,847, roughly in the middle of the context. The "lost in the middle" effect (Liu et al., 2023) shows that retrieval accuracy for facts placed in the middle of long contexts drops significantly compared to facts placed at the start or end. The bug was there, but positionally disadvantaged. The model's attention was spread across thousands of unrelated lines.</p>
+    <p>What went wrong technically: code costs about 11 tokens a line (we counted 70,000 lines of JavaScript), so 10,000 lines is about 100,000 tokens. That's half of a 200,000 token window gone before the model has done anything, and it doesn't fit a smaller one at all. The broken function sat somewhere in the middle, the position where the "lost in the middle" study found models use information worst.</p>
   </div>
   <div class="tone-staff">
-    <p>Systemic impact: in a team of 10, if every developer is habitually pasting full files into AI sessions, you are burning collective context budget on noise at scale. More practically: large context pastes push the actual task content toward the middle of the window, reduce chain-of-thought headroom, and increase latency (TTFT scales with input token count). The result is systematically worse answers that take longer to arrive: a compounding tax on every AI-assisted debugging session.</p>
+    <p>At team scale, the habit costs more than money. Big pastes push the real question away from the start, leave less room for tool output, and make the first token arrive later, because the model has to read everything first. Prompt caching makes the repeated part cheaper. It doesn't give the room back.</p>
   </div>
 </section>
 
@@ -114,14 +114,14 @@ function ProductList({ products }) {
 <section class="case-chapter" data-chapter="story-2">
   <h2>Surgical context, exact answer</h2>
   <div class="tone-junior">
-    <p>After the staging incident, Marcus changed his approach. For the same class of bug, he now pastes: the exact error message and stack trace, the specific function that throws, the TypeScript types it depends on, and one example of how it's called. That's usually 15–30 lines and a type definition. The answers are specific, actionable, and correct. Response time dropped from 8 seconds to under 2.</p>
+    <p>After the staging incident, Marcus changed his approach. For the same class of bug, he now pastes: the exact error message and stack trace, the specific function that throws, the TypeScript types it depends on, and one example of how it's called. That's usually 15–30 lines. The answers are about his code, and he can check them in a minute.</p>
     <p>The rule he tells his team: "If you can't explain why every line you're pasting is necessary to answer the question, remove it."</p>
   </div>
   <div class="tone-mid">
-    <p>The curated context for his bug report looked like this: error message (3 lines), the crashing component function (12 lines), the TypeScript interface for its props (6 lines), the one hook call that feeds it (4 lines), and the question. Total: ~180 tokens vs ~7,800 tokens for the full file dump. The model answered correctly on the first attempt. The delta wasn't model capability; it was signal clarity. Relevant information at the start of a short context outperforms the same information buried in the middle of a large one, every time.</p>
+    <p>The curated context for his bug report looked like this: error message (3 lines), the crashing component function (12 lines), the TypeScript interface for its props (6 lines), the one hook call that feeds it (4 lines), and the question. About 25 lines, so a few hundred tokens against about 100,000 for everything. The model didn't get smarter. It had less to search through.</p>
   </div>
   <div class="tone-staff">
-    <p>Measurement angle: instrument your AI-assisted workflows with token counts (use <code>tiktoken</code> or the model API's usage response field). Track average input tokens per session and answer quality (proxied by "accepted first suggestion" rate). Teams that audit context discipline typically find a 5–10× difference in average input tokens between high-signal and low-signal prompters, with no corresponding quality improvement for larger inputs. Budget context as a first-class metric alongside latency and cost.</p>
+    <p>Measurement angle: log the token counts that every model API returns with its answer, next to a signal of quality, such as how often the first suggestion is accepted. Then test it on your own tasks: run the same 20 questions with a full paste and with a short one, and compare. That beats any number from a blog post, this one included.</p>
   </div>
 </section>
 
@@ -140,7 +140,7 @@ function ProductList({ products }) {
 function ProductList({ products }) {
   return products.map(p =&gt; ...);
 }</code></pre>
-        <p style="font-size: 11px; color: var(--casebook-ink-faint); text-align: center; margin-top: 8px;">~7,800 tokens: relevant function buried in middle; generic, non-specific answer</p>
+        <p style="font-size: 11px; color: var(--casebook-ink-faint); text-align: center; margin-top: 8px;">About 100,000 tokens: the relevant function is buried in the middle</p>
       </div>
       <div style="border: 1px solid var(--casebook-border); border-radius: 8px; padding: 16px; background: var(--casebook-bg);">
         <p style="font-family: var(--mono, monospace); font-size: 11px; color: var(--casebook-ink-faint); margin-bottom: 12px;">✅ FOCUSED SNIPPET</p>
@@ -153,7 +153,7 @@ function ProductList({ products }) {
 }
 // Props type: { products: Product[] }
 // Caller: &lt;ProductList {...useProducts()}/&gt;</code></pre>
-        <p style="font-size: 11px; color: var(--casebook-ink-faint); text-align: center; margin-top: 8px;">~180 tokens: error + function + types + caller; exact diagnosis on first attempt</p>
+        <p style="font-size: 11px; color: var(--casebook-ink-faint); text-align: center; margin-top: 8px;">About 100 tokens: error, function, types and caller</p>
       </div>
     </div>
   </div>
@@ -185,7 +185,7 @@ function ProductList({ products }) {
 <section class="case-chapter" data-chapter="fe-depth">
   <h2>Counting tokens and chunking context programmatically</h2>
   <div class="tone-junior">
-    <p>To count tokens before you send a prompt, use the <code>tiktoken</code> library (for OpenAI-family models) or the <code>anthropic.messages.count_tokens</code> API method. The key pitfall: whitespace and comments cost tokens too. Stripping them from code snippets before pasting can reduce token count by 15 to 30% with no loss of meaning for the model.</p>
+    <p>To count tokens before you send a prompt, use the <code>tiktoken</code> library for OpenAI models, or <code>client.messages.countTokens()</code> in Anthropic's SDK. Each model family counts differently, so use the matching one. Blank lines and comments cost tokens too, but less than you'd think: removing them from 70,000 lines of JavaScript saved 11%. Leaving out files you don't need saves far more.</p>
     <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Count tokens before sending (Node.js, tiktoken)
 import { encoding_for_model } from 'tiktoken';
 const enc = encoding_for_model('gpt-4o');
@@ -225,7 +225,7 @@ const tools = [{
       <li>
         <div class="tone-junior">Send the error, the relevant function, and what you expected, not the whole file. 20 lines beats 400 lines for debugging tasks.</div>
         <div class="tone-mid">Context window quality degrades with noise. The signal-to-noise ratio of your context directly affects answer specificity: more is not better.</div>
-        <div class="tone-staff">In agentic pipelines, budget context by role: system prompt, retrieved docs, history, reasoning, tool output. Reserve headroom. Overfilling the window degrades recall on middle-positioned content.</div>
+        <div class="tone-staff">In agentic pipelines, budget context by role: system prompt, retrieved docs, history, reasoning, tool output. Reserve headroom. The fuller the window, the worse recall gets.</div>
       </li>
       <li>
         <div class="tone-junior">Before pasting, ask: "does the model need this to answer my question?" If not, remove it.</div>
