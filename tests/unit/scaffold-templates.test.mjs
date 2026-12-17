@@ -109,9 +109,9 @@ describe('buildManifestEntry', () => {
       slug: 'test-case', title: 'Test Case', track: 'react', tier: 'free', wave: 2,
       readMin: 10, principle: 'Testing', demoType: 'toggle', storyType: 'generic', flagship: false,
     });
-    const realIdeaEntry = manifest.cases.find((c) => c.status === 'idea' || c.status === 'authored');
-    const keys = (o) => Object.keys(o).filter((k) => k !== 'fdmChapter').sort(); // book-derived ideas only
-    assert.deepEqual(keys(entry), keys(realIdeaEntry));
+    const addedLater = ['fdmChapter', 'confirmedAt', 'scheduledPublishAt', 'publishJitterDays', 'publishedAt'];
+    const keys = (o) => Object.keys(o).filter((k) => !addedLater.includes(k)).sort();
+    assert.deepEqual(keys(entry), keys(manifest.cases.at(-1)));
   });
 });
 
