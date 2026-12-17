@@ -6,12 +6,21 @@ import { fileURLToPath } from 'url';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const { caseNav, liveCases, liveCaseCount } = require(path.join(ROOT, 'lib/case-navigation.js'));
+const { caseNav, liveCases, liveCaseCount, hubGridCases } = require(path.join(ROOT, 'lib/case-navigation.js'));
 
 describe('case-navigation', () => {
   it('exports live case count', () => {
     assert.ok(liveCaseCount >= 31);
     assert.equal(liveCases.length, liveCaseCount);
+  });
+
+  it('home grid takes one case per topic in turn, in order within a topic, upcoming last', () => {
+    const live = hubGridCases.slice(0, liveCaseCount);
+    const topics = new Set(liveCases.map((c) => c.track));
+    assert.ok(live.every((c) => c.status === 'live'));
+    assert.equal(new Set(hubGridCases).size, hubGridCases.length);
+    assert.equal(new Set(live.slice(0, topics.size).map((c) => c.track)).size, topics.size);
+    topics.forEach((t) => assert.deepEqual(live.filter((c) => c.track === t), liveCases.filter((c) => c.track === t)));
   });
 
   it('returns null for unknown slug', () => {

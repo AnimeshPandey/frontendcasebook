@@ -91,16 +91,9 @@ permalink: /index.html
   {# ── Case catalog (grid or empty state, never both) ── #}
   <div class="hub-catalog" id="hub-catalog">
   <ul class="casebook-hub__grid" id="hub-grid" role="list">
-    {% set liveTally = [] %}
-    {% for case in manifest.cases %}
+    {% for case in hubGridCases %}
       {% set isLive = case.status == 'live' %}
       {% set isScheduled = case.status == 'scheduled' %}
-      {# Case No. is this case's real position among live/published cases, in
-         the same order the grid renders them, not a decorative fake number. #}
-      {% if isLive %}
-        {% set liveTally = (liveTally.push(1), liveTally) %}
-        {% set caseNo = liveTally.length %}
-      {% endif %}
 
       <li data-track="{{ case.track }}"
           data-status="{{ case.status }}"
@@ -110,7 +103,7 @@ permalink: /index.html
           <a href="{{ ('/' ~ case.slug ~ '/') | url }}"
              class="case-card__link">
             <article class="case-card" aria-label="{{ case.title }}">
-              <span class="case-card__stamp">No. {{ caseNo | pad3 }}</span>
+              <span class="case-card__stamp">No. {{ (case.slug | caseNav).liveIndex | pad3 }}</span>
         {% elif isScheduled %}
           <article class="case-card case-card--scheduled"
                    aria-label="{{ case.title }}: Scheduled"
@@ -156,6 +149,11 @@ permalink: /index.html
       </li>
     {% endfor %}
   </ul>
+
+  <div class="hub-more" id="hub-more" hidden>
+    <p class="hub-more__count" id="hub-more-count" aria-live="polite"></p>
+    <button type="button" class="btn btn--secondary" id="hub-show-more" aria-controls="hub-grid">Show more cases</button>
+  </div>
 
   <div class="hub-empty" id="hub-grid-empty" hidden aria-live="polite">
     <div class="casey-avatar-frame hub-empty__avatar" data-casey-tier="junior">
@@ -205,6 +203,18 @@ permalink: /index.html
   var upcomingVisible = false;
   var upcomingItems = [];
 
+  var STEP = 24;
+  var moreEl = document.getElementById('hub-more');
+  var moreCountEl = document.getElementById('hub-more-count');
+  var saved = history.state && history.state.hubList;
+  var limit = (saved && saved.limit) || STEP;
+  var lastTrack = (saved && saved.track) || '';
+
+  function setLimit(n) {
+    limit = n;
+    history.replaceState(Object.assign({}, history.state, { hubList: { limit: limit, track: lastTrack } }), '');
+  }
+
   function clearTrackFilter() {
     if (!sel) return;
     sel.value = '';
@@ -230,7 +240,7 @@ permalink: /index.html
       if (showUpcomingBtn) {
         showUpcomingBtn.addEventListener('click', function () {
           upcomingVisible = !upcomingVisible;
-          upcomingItems.forEach(function (item) { item.hidden = !upcomingVisible; });
+          grid[upcomingVisible ? 'prepend' : 'append'].apply(grid, upcomingItems);
           showUpcomingBtn.setAttribute('aria-expanded', String(upcomingVisible));
           var label = showUpcomingBtn.querySelector('.hub-toolbar__upcoming-label');
           if (label) {
@@ -262,22 +272,25 @@ permalink: /index.html
     });
   }
 
-  function filter() {
+  function filter(isMore) {
     if (!sel || !grid) return;
     var track = sel.value;
+    if (track !== lastTrack) { lastTrack = track; setLimit(STEP); }
     var items = grid.querySelectorAll('[data-track]');
-    var visible = 0;
+    var matched = 0;
     var liveVisible = 0;
     items.forEach(function (item) {
       var trackMatch = !track || item.dataset.track === track;
       var statusMatch = item.dataset.status === 'live' || upcomingVisible;
       var show = trackMatch && statusMatch;
-      item.hidden = !show;
       if (show) {
-        visible++;
+        matched++;
         if (item.dataset.status === 'live') liveVisible++;
       }
+      item.hidden = !show || matched > limit;
     });
+    moreEl.hidden = matched <= limit;
+    moreCountEl.textContent = moreEl.hidden ? '' : limit + ' of ' + matched + ' shown';
 
     var showEmpty = !!track && liveVisible === 0;
     if (emptyEl) emptyEl.hidden = !showEmpty;
@@ -293,6 +306,7 @@ permalink: /index.html
     }
     if (clearBtn) clearBtn.hidden = !track;
 
+    if (isMore === true) return;
     document.dispatchEvent(new CustomEvent('casey-hub-filter', {
       detail: { count: liveVisible, track: track || null }
     }));
@@ -301,7 +315,17 @@ permalink: /index.html
   if (sel) {
     annotateTrackOptions();
     sel.addEventListener('change', filter);
+    sel.value = lastTrack;
     filter();
+
+    document.getElementById('hub-show-more').addEventListener('click', function () {
+      var before = limit;
+      setLimit(limit + STEP);
+      filter(true);
+      var added = Array.from(grid.querySelectorAll('[data-track]:not([hidden])')).slice(before);
+      var first = added.find(function (item) { return item.querySelector('a'); });
+      if (first) first.querySelector('a').focus({ preventScroll: true });
+    });
   }
 
   // ── "New" badge — client-side date math ──────────────────────

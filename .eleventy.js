@@ -17,7 +17,7 @@ const hubLiveCases = require('./src/_data/hub-live-cases.json');
 const mvpQuality = require('./src/_data/mvp-quality.json');
 const guideLines = require('./src/_data/guide-lines.json');
 const mvpReferences = require('./src/_data/mvp-references.json');
-const { liveCases, liveCaseCount, caseNav, nextWave } = require('./lib/case-navigation');
+const { liveCases, liveCaseCount, caseNav, nextWave, hubGridCases } = require('./lib/case-navigation');
 const { lastCommitDate } = require('./lib/git-dates');
 const { caseyAside } = require('./lib/casey-aside');
 
@@ -309,6 +309,7 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addGlobalData('guideLines', guideLines);
   eleventyConfig.addGlobalData('liveCases', liveCases);
   eleventyConfig.addGlobalData('liveCaseCount', liveCaseCount);
+  eleventyConfig.addGlobalData('hubGridCases', hubGridCases);
   eleventyConfig.addGlobalData('mvpReferences', mvpReferences);
   eleventyConfig.addGlobalData('caseLastUpdated', caseLastUpdated);
   eleventyConfig.addGlobalData('mostCoveredCompanies', mostCoveredCompanies);
