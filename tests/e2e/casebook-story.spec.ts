@@ -29,6 +29,16 @@ test('only story cases offer story mode', async ({ page }) => {
   await expect(page.locator('script[src*="story-mode"]')).toHaveCount(0);
 });
 
+test('at 320 px no answer option runs past its card', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const slug of STORY) {
+    await page.goto(`/${slug}/`);
+    const wide = await page.locator('.case-check').evaluateAll((cards) =>
+      cards.filter((c) => c.scrollWidth > c.clientWidth || c.getBoundingClientRect().right > innerWidth).map((c) => c.querySelector('.case-check__q')?.textContent));
+    expect(wide, slug).toEqual([]);
+  }
+});
+
 test('keyboard: arrows step, a number jumps to a chapter, Escape returns to the text at that chapter', async ({ page }) => {
   await page.goto(PILOT, { waitUntil: 'networkidle' });
   const paras = await page.locator('section.case-chapter p').count();
