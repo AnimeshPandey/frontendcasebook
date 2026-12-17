@@ -39,6 +39,7 @@ const scripts = [
   'assert-library-slug-uniqueness.mjs',
   'assert-manifest-frontmatter-parity.mjs',
   'assert-category-chip-counts.mjs',
+  'assert-challenges-unlisted.mjs',
 ];
 
 let failed = 0;

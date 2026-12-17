@@ -1,0 +1,238 @@
+---
+layout: layouts/casebook-layout.njk
+---
+{% set levels = [['junior', 'Junior'], ['mid', 'Mid'], ['staff', 'Staff']] %}
+<script>document.documentElement.classList.add('ch-js');</script>
+<article class="challenge" data-challenge="{{ challenge.slug }}">
+  <header class="case-cover">
+    <p class="case-cover__track">Challenge · {{ challenge.area }}</p>
+    <h1 class="case-cover__title">{{ title }}</h1>
+    <div class="case-cover__meta">
+      <span>{{ challenge.minutes }} minutes</span>
+      <span>· From {{ challenge.level | lower }} up</span>
+      <span>· {{ challenge.stages | length }} stages</span>
+    </div>
+  </header>
+
+  {% include 'partials/case-tone-switcher.njk' %}
+
+  <section class="ch-intro" aria-labelledby="ch-brief">
+    <div class="casey-aside ch-brief">
+      <img class="casey-reaction-chip__img" src="/assets/casey/brand/reactions/point.png" width="48" height="48" alt="" decoding="async">
+      <div class="casey-aside__body">
+        <h2 class="casey-aside__label" id="ch-brief">The brief</h2>
+        <p>{{ challenge.brief | fdmInline | safe }}</p>
+        <p class="ch-quiet">{{ challenge.unclear }}</p>
+      </div>
+    </div>
+    <p class="ch-goal">
+      {% for level, name in levels %}<span class="tone-{{ level }}">At {{ name | lower }} level, stage {{ challenge.goal[level] }} is the finish line{% if level == 'staff' %}, then the follow-up questions{% endif %}.</span>{% endfor %}
+    </p>
+  </section>
+
+  <section class="ch-demo" aria-labelledby="ch-demo-title">
+    <h2 id="ch-demo-title">What you are building</h2>
+    <p class="ch-js-only">This is the finished board. Press play: Leeds changes platform, York changes its mind halfway, and two trains are cancelled.</p>
+    <noscript><p>The finished board, the editor and the tests need JavaScript. Everything else on this page reads without it: the brief, the stages, the hints and the answers.</p></noscript>
+    <div class="ch-js-only">
+      <div class="ch-screen" data-demo></div>
+      <div class="ch-row">
+        <button type="button" class="btn btn--ghost" data-demo-play>Play the board</button>
+        <p class="ch-quiet" data-demo-status role="status"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ch-start ch-js-only" aria-labelledby="ch-start-title" data-start>
+    <h2 id="ch-start-title">Your turn</h2>
+    <p>You get one stage at a time, and one of them changes an earlier rule. <span class="ch-phone-only">On a phone you arrange ready-made blocks of code; the full editor is one tap away.</span></p>
+    <p class="ch-notice" data-start-notice role="status" hidden></p>
+    <div class="ch-row">
+      <button type="button" class="btn btn--primary" data-begin>Start coding</button>
+      <button type="button" class="btn btn--ghost" data-begin-interview>Start a {{ challenge.minutes }} minute interview</button>
+    </div>
+    <p class="ch-quiet">The interview has a timer you can pause, and hints wait until the end. Your code stays in this browser, whichever you pick.</p>
+  </section>
+
+  <section class="ch-starter" aria-labelledby="ch-starter-title" data-starter>
+    <h2 id="ch-starter-title">The starter code</h2>
+    {% for name, code in challenge.starter %}
+    <details{% if name == 'main.js' or name == 'station.js' %} open{% endif %}>
+      <summary><code>{{ name }}</code>{% if name in challenge.given %} <span class="ch-quiet">given, not yours to change</span>{% endif %}</summary>
+      {{ code | highlightCode(name) | safe }}
+    </details>
+    {% endfor %}
+  </section>
+
+  <div class="ch-bench" data-bench>
+    <p class="visually-hidden" data-clock-news role="status"></p>
+    <div class="ch-test-host" data-test-host inert></div>
+    <div class="ch-timer" data-timer hidden>
+      <p><span class="ch-quiet">Time left</span> <strong data-time></strong></p>
+      <button type="button" class="ch-btn" data-pause>Pause</button>
+      <button type="button" class="ch-btn" data-end>Finish</button>
+    </div>
+    <div class="ch-bench__main">
+      <nav class="ch-tabs" aria-label="Stages" data-stage-nav hidden></nav>
+      <div data-stages>
+        {% for stage in challenge.stages %}
+        <section class="ch-stage" data-stage="{{ stage.number }}" aria-labelledby="ch-stage-{{ stage.number }}">
+          <p class="ch-label">Stage {{ stage.number }} of {{ challenge.stages | length }}</p>
+          <h2 id="ch-stage-{{ stage.number }}" tabindex="-1">{{ stage.title }}</h2>
+          <p>{{ stage.text | fdmInline | safe }}</p>
+          <div class="ch-hints" data-hints>
+            {% for hint in stage.hints %}
+            <details data-hint="{{ loop.index }}">
+              <summary>Hint {{ loop.index }} of {{ loop.length }}: {{ ['where to look', 'the idea', 'nearly the code'][loop.index0] }}</summary>
+              <p>{{ hint | fdmInline | safe }}</p>
+            </details>
+            {% endfor %}
+          </div>
+          <div class="ch-nojs">
+            <p class="ch-label">What the tests check</p>
+            <ul>{% for test in stage.tests %}<li>{{ test.name }}</li>{% endfor %}</ul>
+          </div>
+          {% if stage.phone.question %}
+          {% set q = stage.phone.question %}
+          <div class="ch-blocks-only">
+            <p>This stage is already solved for you. Answer the question, then press Run and watch it work.</p>
+            <div class="case-check" data-check="spot">
+              <p class="case-check__kind">{{ 'Spot it' if stage.number == 3 else 'Quick question' }}</p>
+              <p class="case-check__q" id="ch-q-{{ stage.number }}">{{ q.ask | fdmInline | safe }}</p>
+              <div class="case-check__options">
+                {% for option in q.options %}<button type="button" class="case-check__opt"{% if option.right %} data-correct{% endif %}><span>{{ option.text | fdmInline | safe }}</span></button>
+                {% endfor %}
+              </div>
+              <p class="case-check__why">{{ q.why | fdmInline | safe }}</p>
+            </div>
+          </div>
+          {% endif %}
+        </section>
+        {% endfor %}
+      </div>
+
+      <section class="ch-panel ch-js-only" aria-label="Your code" tabindex="-1" data-panel="code">
+        <div class="ch-tabs" role="group" aria-label="How you want to work">
+          <button type="button" class="ch-btn" data-mode="blocks">Blocks</button>
+          <button type="button" class="ch-btn" data-mode="type">Type code</button>
+        </div>
+        <div data-blocks hidden></div>
+        <div data-typing hidden>
+          <div class="ch-tabs" role="group" aria-label="Files" data-files></div>
+          <div class="ch-editor" data-editor></div>
+        </div>
+        <p class="ch-notice" data-save-notice role="alert" hidden></p>
+        <div class="ch-row ch-runbar">
+          <button type="button" class="btn btn--primary" data-run>Run</button>
+          <button type="button" class="ch-btn" data-reset>Start again</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="ch-bench__side ch-js-only">
+      <section class="ch-panel" aria-label="Preview" tabindex="-1" data-panel="preview">
+        <h3 class="ch-label" data-preview-title>Your board</h3>
+        <div class="ch-screen" data-preview>
+          <p class="ch-screen__empty" data-preview-empty>Press Run to see your board here.</p>
+        </div>
+        <div data-preview-tools>
+          <div class="ch-row">
+            <label class="ch-toggle"><input type="checkbox" data-calm> Reduced motion</label>
+            <label class="ch-toggle"><input type="checkbox" data-compare> Compare with the finished board</label>
+          </div>
+          <div class="ch-compare" data-compare-tools hidden>
+            <label for="ch-slide">Yours on the left, finished on the right</label>
+            <input type="range" id="ch-slide" min="0" max="100" value="50" data-slide>
+            <label class="ch-toggle"><input type="checkbox" data-difference> Show only the differences: what matches goes black</label>
+          </div>
+        </div>
+        <div class="ch-watch" data-watch hidden>
+          <p data-watch-step role="status"></p>
+          <dl class="ch-diff" data-watch-diff hidden></dl>
+          <div class="ch-row">
+            <button type="button" class="ch-btn" data-watch-back>Step back</button>
+            <button type="button" class="ch-btn" data-watch-next>Step forward</button>
+            <button type="button" class="ch-btn" data-watch-play>Play again</button>
+            <button type="button" class="ch-btn" data-watch-stop>Stop watching</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="ch-panel" aria-label="Results" tabindex="-1" data-panel="results">
+        <h3 class="ch-label">Results</h3>
+        <p class="ch-summary" data-summary role="status"></p>
+        <div class="ch-problem" data-problem hidden></div>
+        <ul class="ch-results" data-results></ul>
+        <div data-next hidden>
+          <button type="button" class="btn btn--primary" data-next-stage></button>
+        </div>
+        <details class="ch-console" data-console hidden><summary></summary><ol></ol></details>
+      </section>
+    </div>
+    <p class="ch-quiet ch-keys ch-js-only">Keyboard: <kbd>Ctrl</kbd> or <kbd>⌘</kbd> with <kbd>Enter</kbd> runs your code. <kbd>F6</kbd> moves between your code, the preview and the results. <kbd>Tab</kbd> always leaves the editor.</p>
+  </div>
+
+  <section class="ch-review" aria-labelledby="ch-review-title" data-review>
+    <h2 id="ch-review-title" tabindex="-1">Check yourself</h2>
+    <p>The tests see what the board does. Only you can see the rest. Tick what is true of your code.</p>
+    {% for level, name in levels %}
+    <details data-rubric="{{ level }}"{% if loop.first %} open{% endif %}>
+      <summary>{{ name }}</summary>
+      <ul class="ch-rubric">
+        {% for row in challenge.rubric %}
+        <li><label><input type="checkbox"> <span><strong>{{ row.area }}.</strong> {{ row[level] }}</span></label></li>
+        {% endfor %}
+      </ul>
+    </details>
+    {% endfor %}
+    <details>
+      <summary>Common mistakes</summary>
+      <ul>{% for mistake in challenge.mistakes %}<li>{{ mistake | fdmInline | safe }}</li>{% endfor %}</ul>
+    </details>
+    <div class="ch-js-only">
+      <p>Want a second opinion? This copies the brief, the checklist, your code and any failed tests as a prompt for the AI tool you already use. Nothing is sent from here.</p>
+      <div class="ch-row">
+        <button type="button" class="btn btn--ghost" data-copy>Copy a review prompt</button>
+        <p class="ch-quiet" data-copy-status role="status"></p>
+      </div>
+      <label class="ch-prompt" data-prompt hidden>The prompt, ready to copy by hand<textarea readonly rows="8"></textarea></label>
+    </div>
+  </section>
+
+  <section class="ch-followups" aria-labelledby="ch-followups-title">
+    <h2 id="ch-followups-title">What they ask next</h2>
+    <p>Say your answer out loud first. Then open the question to see what a good one covers.</p>
+    {% for q in challenge.followUps %}
+    <details><summary>{{ q.ask }}</summary><p>{{ q.covers }}</p></details>
+    {% endfor %}
+  </section>
+
+  <section class="ch-answers" aria-labelledby="ch-answers-title" data-answers>
+    <h2 id="ch-answers-title">Model answers</h2>
+    <p>Three ways to pass every test. Read the one for your level, then the next one up.</p>
+    <div class="ch-notice" data-answers-wait hidden>
+      <p>Finish checking yourself first. The answers read better after that.</p>
+      <button type="button" class="ch-btn" data-show-answers>Show the answers</button>
+    </div>
+    <div data-answers-list>
+      {% for level, name in levels %}
+      <details>
+        <summary>{{ name }}</summary>
+        <p>{{ challenge.answers[level] | fdmInline | safe }}</p>
+        {% for file, code in challenge.solutions[level] %}{{ code | highlightCode(file) | safe }}{% endfor %}
+      </details>
+      {% endfor %}
+    </div>
+    {% if challenge.cases.length %}
+    <p class="ch-label">The cases behind this challenge</p>
+    <ul>{% for c in challenge.cases %}<li><a href="{{ c.url | url }}">{{ c.title }}</a></li>{% endfor %}</ul>
+    {% endif %}
+    <p class="ch-quiet">The starter code, tests and answers are <a href="https://github.com/AnimeshPandey/frontendcasebook/blob/main/src/challenges/LICENSE">MIT licensed</a>. Keep what you write.</p>
+  </section>
+
+  {{ content | safe }}
+</article>
+
+<script type="application/json" id="challenge-data">{{ challenge.client | jsonLd | safe }}</script>
+<script src="{{ '/assets/js/case-check.js' | url }}" defer></script>
+<script type="module" src="{{ '/assets/js/challenges/runner.js' | url }}"></script>

@@ -289,6 +289,8 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ 'src/cases/**/images': 'cases' });
   eleventyConfig.addPassthroughCopy('src/cases/**/casey.json');
 
+  for (const dir of ['starter', 'solutions', 'stages']) eleventyConfig.ignores.add(`src/challenges/*/${dir}/**`);
+
   /* ── Global data ── */
   eleventyConfig.addFilter('trackLabel', trackLabel);
   eleventyConfig.addGlobalData('tracksProgress', tracksProgress);
@@ -336,6 +338,7 @@ module.exports = function (eleventyConfig) {
 
   /* ── Collections ── */
   eleventyConfig.addPlugin(syntaxHighlight, { preAttributes: { tabindex: 0 } });
+  eleventyConfig.addFilter('highlightCode', (code, file) => syntaxHighlight.pairedShortcode(code.trim(), file.split('.').pop()));
   let md;
   eleventyConfig.amendLibrary('md', (lib) => { md = lib; });
   eleventyConfig.addPairedShortcode('casey', (content, kind) => caseyAside(md, content, kind));
