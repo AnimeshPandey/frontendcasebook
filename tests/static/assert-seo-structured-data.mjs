@@ -6,9 +6,10 @@
  *   - Hub has WebSite + ItemList schema
  *   - A sample case page has LearningResource + BreadcrumbList schema
  *   - BreadcrumbList does not contain ?track= query URLs (broken breadcrumb regression)
- *   - Account page carries robots noindex
+ *   - Account page carries robots noindex, and robots.txt blocks no path
+ *   - Internal links use folder URLs, never index.html
  */
-import { readFileSync, existsSync } from 'fs';
+import { readFileSync, readdirSync, existsSync } from 'fs';
 import path from 'path';
 import { deployRoot } from './deploy-root.mjs';
 
@@ -85,9 +86,22 @@ if (accountHtml && !/noindex/.test(accountHtml)) {
   errors.push('account page: missing <meta name="robots" content="noindex"> — should not be crawled');
 }
 
+// A page blocked in robots.txt hides its noindex from crawlers
+const robots = readFileSync(path.join(DEPLOY, 'robots.txt'), 'utf8');
+for (const [, blocked] of robots.matchAll(/^Disallow:[ \t]*(\S+)/gim)) {
+  errors.push(`robots.txt: Disallow ${blocked} (use noindex on the page instead)`);
+}
+
+// ── Links use the canonical URL ───────────────────────────────────────────────
+for (const file of readdirSync(DEPLOY, { recursive: true })) {
+  if (!file.endsWith('.html')) continue;
+  const bad = readHtml(file).match(/href="\/(?:[^"]*\/)?index\.html[^"]*"/);
+  if (bad) errors.push(`${file}: ${bad[0]} should link to the folder URL`);
+}
+
 if (errors.length) {
   console.error('SEO structured data check FAILED:');
   errors.forEach((e) => console.error('  ✗', e));
   process.exit(1);
 }
-console.log('OK: JSON-LD schemas valid — WebSite, ItemList, LearningResource, BreadcrumbList, account noindex');
+console.log('OK: JSON-LD schemas valid — WebSite, ItemList, LearningResource, BreadcrumbList, account noindex, open robots.txt, folder links');
