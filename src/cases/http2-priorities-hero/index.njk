@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "HTTP/2 Painted the Hero Last"
+description: "A product page moved to HTTP/2 and its hero image went from 2.6 s to 3.1 s, arriving with the very last file, because it shared the connection with 24 other images. One attribute, fetchpriority=\"high\", put it on screen at 0.6 s with the same total download."
+slug: http2-priorities-hero
+track: networking
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Request priority
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/http2-priorities-hero-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>An upgrade made it slower</h2>
+  <div class="tone-junior">
+    <p>
+      A shop switched its site to HTTP/2, the newer way to load files, expecting everything to get faster. The big photo at the top of the product page came in later than before.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The hero went from 2.6 seconds to 3.1. It landed in the same moment as the last photo at the bottom of the page.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Total load time barely moved. The same bytes came down the same link, and the file that mattered most was now last in line.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Everything at once</h2>
+  <div class="tone-junior">
+    <p>
+      Over HTTP/1.1 a browser opens six connections to a site and loads one file on each. Being early in the page was enough to get one.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      HTTP/2 sends every request down one connection. Files with the same priority share the bandwidth, so 25 images that start together also finish close together.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The browser guesses priorities from the HTML. Images start low, and Chrome gives the first five large ones a medium priority. It raises the ones in the viewport only after layout, when most of the requests have already gone out.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>One attribute</h2>
+  <div class="tone-junior">
+    <p>
+      The team added <code>fetchpriority="high"</code> to the hero image. It tells the browser this one matters more than the others.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The hero now loads right after the stylesheet and is on screen at 0.6 seconds. The product photos start later, and nobody notices, because they are below the fold.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They also added <code>loading="lazy"</code> to the photos further down, so those requests stopped competing at all, and checked that their CDN honours priorities. Some servers ignore them and split the bandwidth evenly whatever the browser asks.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">The hero is one image among 25 (broken) vs. the hero marked fetchpriority="high" (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Load the product page</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Load the page". Each bar is one file, and the coloured bar is the hero. Watch where it ends.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The demo shares a 5 Mbps link between files, highest priority first and equally within a priority, the way an HTTP/2 server that honours priorities does.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The closed menu's promo pictures come first in the HTML, so they take Chrome's five medium-priority places and the hero gets none. Both versions finish at 3.1 seconds.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Download order for a product page over HTTP/2, with the hero at the default priority (broken) or fetchpriority high (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="http2-priorities-hero">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo simulates loading a product page over HTTP/2 and shows when the hero image arrives with and without fetchpriority.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            No hint
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            fetchpriority="high"
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: fetchpriority="high"</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:440px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Use the hint on one image. If every image is high priority, they share the link again and you are back where you started.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The hint changes the order of requests the browser already knows about. If the hero is a CSS background or comes from JavaScript, the browser finds it late: put it in the HTML or add a <code>preload</code> link for it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      HTTP/2 still runs on TCP, where one lost packet holds up every file on the connection. HTTP/3 recovers each file on its own and sets up faster, which helps most on mobile networks. It needs priorities just as much.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Tell the browser which image matters.</div>
+        <div class="tone-mid">Put <code>fetchpriority="high"</code> on the hero, and on nothing else.</div>
+        <div class="tone-staff">HTTP/2 moved the queue to the server, so set priorities and check that your CDN follows them.</div>
+      </li>
+    </ul>
+  </div>
+</section>

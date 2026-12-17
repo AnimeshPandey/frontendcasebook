@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Cross-Origin Isolation Without Broken Popups"
+description: "A photo editor sent two headers on every page to unlock SharedArrayBuffer. The filter got its 8 threads, and 4 of 6 embeds stopped loading while the sign-in and payment popups stopped reporting back. Isolating only the editor route, after fixing each embed the report-only headers listed, brought that to 0 and 0."
+slug: cross-origin-isolation-popups
+track: security
+readMin: 10
+flagship: false
+demoType: toggle
+principle: COOP and COEP
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/cross-origin-isolation-popups-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Fast filter, no sign-in</h2>
+  <div class="tone-junior">
+    <p>
+      A photo editor got its image filter running on eight threads by adding two lines to its server config. The same afternoon, people couldn't sign in.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The sign-in popup opened, accepted the password, and closed. The page behind it kept waiting. Photos, avatars and the help video had vanished too.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Both headers were doing their job. They cut the page off from other sites, and the sign-in popup, the payment popup and four of the six embeds were other sites.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>What isolation asks for</h2>
+  <div class="tone-junior">
+    <p>
+      Browsers hide <code>SharedArrayBuffer</code>, the memory that threads share, from ordinary pages. After the Spectre attack, shared memory became a way to read data that belongs to another site.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A page gets it back by being cross-origin isolated, which takes two headers. <code>Cross-Origin-Opener-Policy: same-origin</code> cuts the link to windows from other origins. <code>Cross-Origin-Embedder-Policy: require-corp</code> blocks any embed from another origin that hasn't agreed to be embedded.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      An embed agrees in one of three ways: a <code>Cross-Origin-Resource-Policy</code> header, CORS headers on a CORS request, or, for an iframe, its own embedder policy. Popups have no such opt-in under <code>same-origin</code>: <code>window.opener</code> is null, and the popup can't post its result back.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>One route, checked first</h2>
+  <div class="tone-junior">
+    <p>
+      The team took the headers off the site and sent them on the editor page alone, the only page that needed threads.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Before that they sent the report-only versions for a week. The reports named each embed that would break, and each got its own fix: a header on the two hosts they owned, the <code>crossorigin</code> attribute on the analytics script, and the <code>credentialless</code> attribute on the help video.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Sign-in and payment on that route became redirects, which need no opener. They kept the editor behind a full page load, because isolation is decided when a document loads and a client-side route change can't switch it on.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Both headers on every page (broken) vs. both headers on the editor route, after fixing its embeds (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Turn the headers on</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Load the editor". The list shows what the page embeds and whether it still works with both headers on.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The rule behind the list is the browser's: an embed from another origin needs a CORP header, CORS, or the <code>credentialless</code> attribute on an iframe.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The last line reads <code>crossOriginIsolated</code> from the page you are on. It is false here, so this site has no <code>SharedArrayBuffer</code> and its popups work.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="What a photo editor's embeds and popups do under COOP and COEP, sitewide (broken) or on one prepared route (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="cross-origin-isolation-popups">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo applies the cross-origin isolation headers to a page with six embeds and two popup flows, before and after fixing them.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Headers sitewide
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Editor route, embeds fixed
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Editor route, embeds fixed</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:480px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Check <code>crossOriginIsolated</code> in the console before you debug a missing <code>SharedArrayBuffer</code>. If it is false, one of the headers is missing or has a typo.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>Cross-Origin-Embedder-Policy: credentialless</code> is the gentler value: cross-origin images and scripts load without cookies and need no header. Iframes still need an opt-in, and the <code>credentialless</code> iframe attribute works only in Chromium so far, so give other browsers a link to the video.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      <code>Document-Isolation-Policy</code> is Chrome's newer header. It isolates a single document without touching its popups or its iframes' headers. It is not available in every browser, so treat it as an extra and keep a single-threaded path for the rest.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Shared memory has a price: every embed has to agree to it.</div>
+        <div class="tone-mid">Send the report-only headers first, then fix each embed they name.</div>
+        <div class="tone-staff">Isolate the one route that needs threads, and move its popups to redirects.</div>
+      </li>
+    </ul>
+  </div>
+</section>
