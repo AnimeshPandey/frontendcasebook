@@ -19,7 +19,7 @@ const BOX_STYLE = (depth) => `
 
 function template() {
   return `
-    <div style="display:flex;gap:16px;">
+    <div style="display:flex;flex-wrap:wrap;gap:16px;">
       <div id="cvb-outer" style="${BOX_STYLE(0)}" data-box="Outer">
         Outer
         <div id="cvb-middle" style="${BOX_STYLE(1)}" data-box="Middle">

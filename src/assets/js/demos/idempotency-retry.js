@@ -32,7 +32,7 @@ function setup(vp, mode) {
       <label style="display:flex;gap:6px;align-items:center;"><input type="checkbox" data-slow> Slow server (2.5 s)</label>
       <button type="button" data-reset style="${BTN}">Reset</button>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-top:10px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px;margin-top:10px;">
       <div style="${PANEL}">
         <div style="font-size:12.5px;font-weight:600;margin-bottom:6px;color:var(--casebook-ink);">App (client log)</div>
         <ol data-log style="margin:0;padding-left:18px;${MONO}color:var(--casebook-ink-muted);min-height:120px;"></ol>

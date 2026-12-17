@@ -30,7 +30,7 @@ export function initDemo(root) {
 <style>
 .cbk-zi-scene2{position:relative;height:160px;padding:16px;display:flex;gap:16px;align-items:flex-start;}
 .cbk-zi-card2{flex:1;padding:12px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;position:relative;}
-.cbk-zi-portal{position:absolute;top:26px;left:30px;background:var(--casebook-accent);color:var(--casebook-bg);font-size:11px;padding:4px 8px;border-radius:4px;white-space:nowrap;z-index:10;}
+.cbk-zi-portal{position:absolute;top:26px;left:30px;background:var(--casebook-accent);color:var(--casebook-bg);font-size:11px;padding:4px 8px;border-radius:4px;z-index:10;}
 </style>
 <div style="padding:14px 16px;">
 <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">Tooltip rendered at root level (portal). No stacking context traps it.</p>

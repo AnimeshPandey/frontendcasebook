@@ -30,7 +30,7 @@ function setup(vp, mode) {
 
   vp.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;">
-      <div aria-hidden="true" style="position:relative;flex:none;box-sizing:content-box;width:232px;height:${LARGE}px;border:9px solid #26231f;border-radius:30px;overflow:hidden;background:#fff;color:#1f1d1a;font:13px/1.4 system-ui,sans-serif;">
+      <div aria-hidden="true" style="position:relative;flex:none;box-sizing:content-box;width:232px;max-width:calc(100% - 18px);height:${LARGE}px;border:9px solid #26231f;border-radius:30px;overflow:hidden;background:#fff;color:#1f1d1a;font:13px/1.4 system-ui,sans-serif;">
         <div data-app style="position:absolute;left:0;right:0;top:0;height:${LARGE}px;display:flex;flex-direction:column;background:#fbfaf7;transition:${ease};">
           <div style="padding:14px 14px 8px;font-weight:600;font-size:15px;">Checkout</div>
           <div style="padding:0 14px;flex:1;">

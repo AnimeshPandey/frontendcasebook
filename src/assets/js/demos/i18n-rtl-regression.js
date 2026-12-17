@@ -68,7 +68,7 @@ function setup(vp, mode) {
 
   vp.innerHTML = `
     <style>
-      .cbk-rtl { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; }
+      .cbk-rtl { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:12px; }
       .cbk-rtl :where(section, div, p, ul, li, strong, span) { margin:0; padding:0; font:inherit; letter-spacing:normal; text-transform:none; }
       .cbk-rtl .pane { border:1px solid var(--casebook-border); border-radius:10px; padding:10px; background:var(--casebook-bg); font:13.5px/1.45 system-ui,'Segoe UI',Tahoma,sans-serif; color:var(--casebook-ink); }
       .cbk-rtl .tag { font:12px/1.4 var(--casebook-mono,monospace); color:var(--casebook-ink-muted); margin-bottom:6px; }

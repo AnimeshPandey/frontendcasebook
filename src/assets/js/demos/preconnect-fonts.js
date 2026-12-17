@@ -51,7 +51,7 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:13px;color:var(--casebook-ink);">
       <button type="button" data-replay style="${BTN}font-weight:600;">Replay the page load</button>
-      <label style="display:flex;gap:6px;align-items:center;">Network <select data-net style="font:inherit;font-size:16px;padding:2px 4px;"><option value="50">Fast, 50 ms round trip</option><option value="150" selected>Mobile, 150 ms</option><option value="300">Slow, 300 ms</option></select></label>
+      <label style="display:flex;gap:6px;align-items:center;max-width:100%;">Network <select data-net style="font:inherit;font-size:16px;padding:2px 4px;min-width:0;"><option value="50">Fast, 50 ms round trip</option><option value="150" selected>Mobile, 150 ms</option><option value="300">Slow, 300 ms</option></select></label>
       ${fixed ? '<label style="display:flex;gap:6px;align-items:center;"><input type="checkbox" data-self> Self-host the font and CSS</label>' : ''}
     </div>
     <p data-code style="margin:8px 0 0;font-size:12px;color:var(--casebook-ink-muted);overflow-wrap:anywhere;"></p>
