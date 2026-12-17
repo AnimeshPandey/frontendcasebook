@@ -58,6 +58,20 @@ test.describe('Casey settings panel', () => {
     await expect(page.locator('.casey-coach__name').first()).toContainText(/Staff/i);
   });
 
+  test('the header icon follows the level and Off, and never joins the coach poses', async ({ page }) => {
+    await page.goto('/key-prop-identity/');
+    await waitForCaseyCompanion(page);
+    const icon = page.locator('#casebook-prefs-btn img');
+    await expect(page.locator('.casey-coach__avatar').first()).toHaveAttribute('src', /\/perk\.webp/);
+    await expect(icon).toHaveAttribute('src', /\/junior\/idle\.webp/);
+
+    await page.locator('#casebook-prefs-btn').click();
+    await caseyPanel(page).locator('[data-casey-panel-tier="staff"]').click();
+    await expect(icon).toHaveAttribute('src', /\/staff\/idle\.webp/);
+    await caseyPanel(page).locator('[data-casey-intensity="off"]').click();
+    await expect(icon).toHaveAttribute('src', /\/staff\/sleep\.webp/);
+  });
+
   test('header trigger avatar is not clipped by the header row', async ({ page }) => {
     await page.goto('/');
     await waitForCaseyCompanion(page);
