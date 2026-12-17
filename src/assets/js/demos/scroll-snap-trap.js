@@ -1,7 +1,7 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = '#2F8A4A';
-const BAD = '#CC4B3C';
+const OK = 'var(--casebook-ok)';
+const BAD = 'var(--casebook-critical)';
 const BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const TILE = 'padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;';
 const TERMS = [

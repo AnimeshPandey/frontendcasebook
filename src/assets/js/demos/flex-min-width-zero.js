@@ -28,7 +28,7 @@ function labelStyle(minWidthZero) {
 
 function render(viewport, minWidthZero) {
   viewport.innerHTML = `
-    <div style="border: 1px dashed var(--casebook-border-strong, var(--casebook-border)); border-radius: 8px; padding: 10px; overflow-x: auto;">
+    <div style="border: 1px dashed var(--casebook-border-strong, var(--casebook-border)); border-radius: 8px; padding: 10px; overflow-x: auto;" ${minWidthZero ? '' : 'tabindex="0" role="region" aria-label="File row"'}>
       <div style="display: flex; gap: 10px; ${minWidthZero ? '' : 'width: max-content;'}">
         <div style="${cardStyle(minWidthZero)}">
           <strong style="${labelStyle(minWidthZero)}">Card 1</strong>

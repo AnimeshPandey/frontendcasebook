@@ -1,13 +1,13 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = '#2F8A4A';
-const BAD = '#CC4B3C';
+const OK = 'var(--casebook-ok)';
+const BAD = 'var(--casebook-critical)';
 const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const ACCENTS = ['#2F6FDE', '#0F7B6C', '#8A4FBF'];
 
 const HOST_CSS = `
 .sdh{font-family:Georgia,'Times New Roman',serif;line-height:1.7;color:var(--casebook-ink);}
-.sdh button{background:#E83E8C;color:#fff;text-transform:uppercase;letter-spacing:.14em;border:0;border-radius:0;padding:2px 4px;font-size:11px;}
+.sdh button{background:#C2185B;color:#fff;text-transform:uppercase;letter-spacing:.14em;border:0;border-radius:0;padding:2px 4px;font-size:11px;}
 .sdh .fw-title{font-size:17px;}`;
 
 const WIDGET_CSS = `

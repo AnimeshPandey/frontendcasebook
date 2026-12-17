@@ -1,7 +1,7 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = '#2F8A4A';
-const BAD = '#CC4B3C';
+const OK = 'var(--casebook-ok)';
+const BAD = 'var(--casebook-critical)';
 const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const START = [
   `const items = ['lamp', 'desk', 'chair']`,
@@ -38,7 +38,7 @@ ${mode === 'fixed' ? 'export default [js.configs.recommended, eslintConfigPretti
       <button type="button" data-fix style="${BTN}">eslint --fix</button>
       <button type="button" data-ci style="${BTN}font-weight:600;">Run CI</button>
     </div>
-    <pre data-code aria-label="cart.js" style="margin:8px 0 0;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;line-height:1.5;overflow:auto;"></pre>
+    <pre data-code tabindex="0" aria-label="cart.js" style="white-space:pre;margin:8px 0 0;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;line-height:1.5;overflow:auto;"></pre>
     <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
 
   const $ = (s) => vp.querySelector(s);

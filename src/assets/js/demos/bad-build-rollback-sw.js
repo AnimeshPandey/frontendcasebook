@@ -1,7 +1,7 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = 'color-mix(in srgb, #2F8A4A 70%, var(--casebook-ink))';
-const BAD = 'color-mix(in srgb, #CC4B3C 70%, var(--casebook-ink))';
+const OK = 'var(--casebook-ok)';
+const BAD = 'var(--casebook-critical)';
 export const BROWSERS = 100;
 export const TIMES = [{ h: 0, label: 'the fix deploys' }, { h: 0.25, label: '15 minutes later' }, { h: 1, label: '1 hour later' }, { h: 8, label: '8 hours later' }, { h: 24, label: '1 day later' }, { h: 72, label: '3 days later' }, { h: 168, label: '1 week later' }];
 const CHECK = 5 / 60;

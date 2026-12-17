@@ -2,7 +2,7 @@ import { wireToggleDemo, PRM, simulateAsync } from './_demo-utils.js';
 
 function stepRow(label, ms, color, done) {
   const barW = Math.min(100, Math.round((ms / 2000) * 100));
-  return `<div style="margin-bottom:6px;opacity:${done ? '1' : '0.35'};">
+  return `<div style="margin-bottom:6px;">
   <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--casebook-ink-faint);margin-bottom:2px;">
     <span>${label}</span><span>${done ? ms + 'ms' : '—'}</span>
   </div>
@@ -33,7 +33,7 @@ export function initDemo(root) {
 
     function drawSteps(done) {
       return `<div>${steps.map((s, i) => {
-        if (s.skipped) return `<div style="margin-bottom:6px;opacity:0.35;font-size:11px;color:var(--casebook-ink-faint);display:flex;justify-content:space-between;"><span>↷ ${s.label}</span><span>skipped at build time</span></div>`;
+        if (s.skipped) return `<div style="margin-bottom:6px;font-size:11px;color:var(--casebook-ink-faint);display:flex;justify-content:space-between;"><span>↷ ${s.label}</span><span>skipped at build time</span></div>`;
         return stepRow(s.label, s.ms, s.color, done > i);
       }).join('')}</div>`;
     }
@@ -44,7 +44,7 @@ export function initDemo(root) {
 </p>
 <div id="cbk-steps">${drawSteps(0)}</div>
 <div style="display:flex;gap:12px;align-items:center;margin-top:10px;flex-wrap:wrap;">
-  <button id="cbk-load" style="padding:6px 16px;background:var(--casebook-accent);color:var(--casebook-bg);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:34px;">Load page</button>
+  <button id="cbk-load" style="padding:6px 16px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:34px;">Load page</button>
   <span id="cbk-ttfb" style="font-size:12px;color:var(--casebook-ink-faint);"></span>
 </div>
 </div>`;

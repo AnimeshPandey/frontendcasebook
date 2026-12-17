@@ -1,7 +1,7 @@
 import { wireToggleDemo, PRM } from './_demo-utils.js';
 
-const OK = '#2F8A4A';
-const BAD = '#CC4B3C';
+const OK = 'var(--casebook-ok)';
+const BAD = 'var(--casebook-critical)';
 const LAYERS = [
   ['sky', 0.9, 'linear-gradient(#9fc5e8,#cfe2f3)', 0],
   ['hills', 0.5, '#7a9e7e', 70],

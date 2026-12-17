@@ -32,7 +32,7 @@ export function initDemo(root) {
       const msgEl = vp.querySelector('#cbk-msgs');
       if (!msgEl) return;
       const div = document.createElement('div');
-      div.style.cssText = `padding:6px 10px;border-radius:6px;font-size:12px;margin-bottom:4px;max-width:85%;${msg.role === 'user' ? 'align-self:flex-end;background:var(--casebook-accent);color:var(--casebook-bg);' : 'align-self:flex-start;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);color:var(--casebook-ink);'}`;
+      div.style.cssText = `padding:6px 10px;border-radius:6px;font-size:12px;margin-bottom:4px;max-width:85%;${msg.role === 'user' ? 'align-self:flex-end;background:var(--casebook-accent);color:var(--casebook-accent-contrast);' : 'align-self:flex-start;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);color:var(--casebook-ink);'}`;
       div.textContent = msg.text;
       msgEl.appendChild(div);
       msgEl.scrollTop = msgEl.scrollHeight;
@@ -55,7 +55,7 @@ export function initDemo(root) {
 </p>
 <div id="cbk-meter">${meterHTML(tokensUsed, TOTAL, 'Context window')}</div>
 <div id="cbk-msgs" style="display:flex;flex-direction:column;gap:4px;max-height:120px;overflow-y:auto;margin-bottom:8px;"></div>
-<div id="cbk-warn" style="display:none;font-size:11px;color:#e05;padding:6px 10px;background:color-mix(in srgb,#e05 8%,var(--casebook-surface-2));border:1px solid #e05;border-radius:6px;margin-bottom:8px;"></div>
+<div id="cbk-warn" style="display:none;font-size:11px;color:var(--casebook-critical);padding:6px 10px;background:color-mix(in srgb,#e05 8%,var(--casebook-surface-2));border:1px solid #e05;border-radius:6px;margin-bottom:8px;"></div>
 <button id="cbk-add-msg" style="padding:6px 14px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;min-height:34px;color:var(--casebook-ink-muted);">Add next message</button>
 </div>`;
 

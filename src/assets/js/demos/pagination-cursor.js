@@ -1,7 +1,7 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = '#2F8A4A';
-const BAD = '#CC4B3C';
+const OK = 'var(--casebook-ok)';
+const BAD = 'var(--casebook-critical)';
 const BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const TILE = 'padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;';
 const PAGE = 8;
@@ -33,7 +33,7 @@ function setup(vp, mode) {
       <button type="button" data-del style="${BTN}">Delete an event you've seen</button>
     </div>
     <p data-req style="margin:8px 0 0;font-size:12px;color:var(--casebook-ink-muted);overflow-wrap:anywhere;"></p>
-    <ol data-feed aria-label="Activity feed" style="position:relative;margin:8px 0 0;padding:4px 10px 4px 12px;list-style:none;max-height:270px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--casebook-border);border-radius:10px;background:var(--casebook-bg);font-size:12.5px;color:var(--casebook-ink);"></ol>
+    <ol data-feed tabindex="0" aria-label="Activity feed" style="position:relative;margin:8px 0 0;padding:4px 10px 4px 12px;list-style:none;max-height:270px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--casebook-border);border-radius:10px;background:var(--casebook-bg);font-size:12.5px;color:var(--casebook-ink);"></ol>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-top:8px;font-size:12px;">
       <div style="${TILE}"><div style="color:var(--casebook-ink-muted);">Events shown twice</div><div data-dup style="font-size:18px;font-weight:700;">0</div></div>
       <div style="${TILE}"><div style="color:var(--casebook-ink-muted);">Events never shown</div><div data-skip style="font-size:18px;font-weight:700;">0</div></div>

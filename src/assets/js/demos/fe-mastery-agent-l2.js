@@ -12,8 +12,8 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const CATEGORIES = [
   { key: 'logic', label: 'Agent logic (prompt, tools, triage rules)', color: 'var(--casebook-accent)' },
-  { key: 'retries', label: 'Debugging retries', color: 'var(--casebook-critical, #b23b3b)' },
-  { key: 'persistence', label: 'Lost-state / persistence bugs', color: 'var(--casebook-critical, #b23b3b)' },
+  { key: 'retries', label: 'Debugging retries', color: 'var(--casebook-critical)' },
+  { key: 'persistence', label: 'Lost-state / persistence bugs', color: 'var(--casebook-critical)' },
   { key: 'observability', label: 'Figuring out what a stuck run is doing', color: '#c98a2c' },
   { key: 'scaling', label: 'Worker-pool / queue firefighting', color: '#c98a2c' },
 ];

@@ -1,7 +1,7 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = '#2F8A4A';
-const BAD = '#CC4B3C';
+const OK = 'var(--casebook-ok)';
+const BAD = 'var(--casebook-critical)';
 const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const TREE = [
   { name: 'page.tsx', depth: 0, kb: 3, imports: [] },
@@ -21,7 +21,7 @@ function setup(vp, mode) {
     <pre style="margin:0;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;overflow:auto;"><code>${fixed
       ? "// LikeButton.tsx\n'use client';\nexport function LikeButton({ postId, initialLikes }) { … }\n\n// page.tsx (a Server Component)\n&lt;LikeButton postId={post.id} initialLikes={post.likes} /&gt;"
       : "// page.tsx\n'use client'; // added so LikeButton could use useState\nimport { marked } from 'marked';\nimport { highlight } from 'highlighter';\n…"}</code></pre>
-    <ul style="list-style:none;margin:8px 0 0;padding:0;font-size:12.5px;">${TREE.map((n) => `<li style="padding:3px 0 3px ${n.depth * 18}px;"><span style="display:inline-block;min-width:110px;">${n.name}</span> <span style="padding:1px 6px;border-radius:4px;font-size:11.5px;border:1px solid ${client(n) ? BAD : OK};color:${client(n) ? BAD : OK};">${client(n) ? 'client' : 'server'}</span>${n.imports.filter(([, k]) => k).map(([m, k]) => ` <span style="opacity:.75;">+ ${m} ${k} KB</span>`).join('')}</li>`).join('')}</ul>
+    <ul style="list-style:none;margin:8px 0 0;padding:0;font-size:12.5px;">${TREE.map((n) => `<li style="padding:3px 0 3px ${n.depth * 18}px;"><span style="display:inline-block;min-width:110px;">${n.name}</span> <span style="padding:1px 6px;border-radius:4px;font-size:11.5px;border:1px solid ${client(n) ? BAD : OK};color:${client(n) ? BAD : OK};">${client(n) ? 'client' : 'server'}</span>${n.imports.filter(([, k]) => k).map(([m, k]) => ` <span style="color:var(--casebook-ink-faint);">+ ${m} ${k} KB</span>`).join('')}</li>`).join('')}</ul>
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center;">
       <button type="button" data-like style="${BTN}">♥ <span data-n>12</span></button>
       ${fixed ? '<label style="font-size:13px;display:flex;gap:6px;align-items:center;"><input type="checkbox" data-fn> Pass <code>onLike</code> from the server page</label>' : ''}

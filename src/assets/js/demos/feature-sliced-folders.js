@@ -18,20 +18,20 @@ function setupBroken(vp) {
     ${tree(
 `src/
 ├── components/
-│   ├── <mark style="background:none;color:var(--casebook-accent);">SavedSearchList.jsx</mark>
+│   ├── <mark style="background:none;color:var(--casebook-accent-ink);">SavedSearchList.jsx</mark>
 │   ├── PriceAlertBanner.jsx
-│   ├── <mark style="background:none;color:var(--casebook-accent);">SavedSearchCard.jsx</mark>
+│   ├── <mark style="background:none;color:var(--casebook-accent-ink);">SavedSearchCard.jsx</mark>
 │   └── RecentViewsStrip.jsx
 ├── hooks/
-│   ├── <mark style="background:none;color:var(--casebook-accent);">useSavedSearches.js</mark>
+│   ├── <mark style="background:none;color:var(--casebook-accent-ink);">useSavedSearches.js</mark>
 │   ├── usePriceAlerts.js
 │   └── useRecentViews.js
 ├── utils/
 │   ├── formatPriceAlert.js
-│   ├── <mark style="background:none;color:var(--casebook-accent);">formatSavedSearchLabel.js</mark>
+│   ├── <mark style="background:none;color:var(--casebook-accent-ink);">formatSavedSearchLabel.js</mark>
 │   └── formatRecentView.js
 └── services/
-    ├── <mark style="background:none;color:var(--casebook-accent);">savedSearchApi.js</mark>
+    ├── <mark style="background:none;color:var(--casebook-accent-ink);">savedSearchApi.js</mark>
     └── priceAlertApi.js`
     )}
     <p style="font-size:11px;color:var(--casebook-ink-faint);margin:8px 0 0;">Highlighted = saved-searches' files. To delete the feature: open 4 folders, find 4 files, hope nothing else imports them.</p>
@@ -44,12 +44,12 @@ function setupFixed(vp) {
     ${tree(
 `src/
 ├── features/
-│   ├── <mark style="background:none;color:var(--casebook-accent);">saved-searches/</mark>
-│   │   ├── <mark style="background:none;color:var(--casebook-accent);">SavedSearchList.jsx</mark>
-│   │   ├── <mark style="background:none;color:var(--casebook-accent);">SavedSearchCard.jsx</mark>
-│   │   ├── <mark style="background:none;color:var(--casebook-accent);">useSavedSearches.js</mark>
-│   │   ├── <mark style="background:none;color:var(--casebook-accent);">formatSavedSearchLabel.js</mark>
-│   │   └── <mark style="background:none;color:var(--casebook-accent);">savedSearchApi.js</mark>
+│   ├── <mark style="background:none;color:var(--casebook-accent-ink);">saved-searches/</mark>
+│   │   ├── <mark style="background:none;color:var(--casebook-accent-ink);">SavedSearchList.jsx</mark>
+│   │   ├── <mark style="background:none;color:var(--casebook-accent-ink);">SavedSearchCard.jsx</mark>
+│   │   ├── <mark style="background:none;color:var(--casebook-accent-ink);">useSavedSearches.js</mark>
+│   │   ├── <mark style="background:none;color:var(--casebook-accent-ink);">formatSavedSearchLabel.js</mark>
+│   │   └── <mark style="background:none;color:var(--casebook-accent-ink);">savedSearchApi.js</mark>
 │   ├── price-alerts/
 │   │   ├── PriceAlertBanner.jsx
 │   │   ├── usePriceAlerts.js

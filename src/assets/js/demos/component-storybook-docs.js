@@ -35,7 +35,7 @@ function setupFixed(vp) {
         <tr><td style="padding:4px 8px 4px 0;"><code>variant</code></td><td style="padding:4px 0;">select: primary | secondary</td></tr>
         <tr><td style="padding:4px 8px 4px 0;"><code>onClick</code></td><td style="padding:4px 0;">action logger</td></tr>
       </table>
-      <p style="margin:10px 0 0;color:var(--casebook-accent);">size doesn't appear. There's no prop type to generate it from anymore.</p>
+      <p style="margin:10px 0 0;color:var(--casebook-accent-ink);">size doesn't appear. There's no prop type to generate it from anymore.</p>
     </div>
     <p style="font-size:11px;color:var(--casebook-ink-faint);margin:8px 0 0;">Rendered live from the real Button component, this panel can't show a prop that no longer exists.</p>
   `;

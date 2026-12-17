@@ -123,7 +123,7 @@ function setup(vp, mode) {
       renderList();
       status.innerHTML = item.draft
         ? `<p style="margin:0;font-size:13px;color:var(--casebook-ink-muted);">"${item.name}" deleted permanently.</p>`
-        : `<p style="margin:0;font-size:13px;color:#B2555D;font-weight:600;">"${item.name}" is gone. There is no undo and no trash.</p>`;
+        : `<p style="margin:0;font-size:13px;color:var(--casebook-critical);font-weight:600;">"${item.name}" is gone. There is no undo and no trash.</p>`;
     } else if (act === 'delete') {
       clicks++;
       item.deletedAt = Date.now();

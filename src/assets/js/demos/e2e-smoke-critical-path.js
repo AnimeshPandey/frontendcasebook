@@ -28,7 +28,7 @@ function shellBroken() {
     <div style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">
       40-test E2E suite (8 shown) · a config change has broken the live payment-provider connection
     </div>
-    <button id="cbk-e2e-run" type="button" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-bg);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:10px;">Run CI</button>
+    <button id="cbk-e2e-run" type="button" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:10px;">Run CI</button>
     <div id="cbk-e2e-list" style="display:flex;flex-direction:column;gap:4px;margin-bottom:10px;font-size:11.5px;font-family:var(--casebook-mono, monospace);"></div>
     <div id="cbk-e2e-log" style="font-size:11.5px;font-family:var(--casebook-mono, monospace);color:var(--casebook-ink-faint);padding:8px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;min-height:60px;white-space:pre-line;">Click "Run CI" to run the suite against the current build.</div>
   `;
@@ -39,7 +39,7 @@ function shellFixed() {
     <div style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">
       1 E2E smoke on the checkout critical path (edge cases covered separately by 12 fast unit/integration tests, not shown here) · same broken build
     </div>
-    <button id="cbk-e2e-run" type="button" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-bg);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:10px;">Run CI</button>
+    <button id="cbk-e2e-run" type="button" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:10px;">Run CI</button>
     <div id="cbk-e2e-list" style="display:flex;flex-direction:column;gap:4px;margin-bottom:10px;font-size:11.5px;font-family:var(--casebook-mono, monospace);"></div>
     <div id="cbk-e2e-log" style="font-size:11.5px;font-family:var(--casebook-mono, monospace);color:var(--casebook-ink-faint);padding:8px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;min-height:60px;white-space:pre-line;">Click "Run CI" to run the suite against the current build.</div>
   `;
@@ -47,7 +47,7 @@ function shellFixed() {
 
 function row(label, state) {
   const icon = state === 'pending' ? '…' : state === 'pass' ? '✓' : state === 'fail' ? '✗' : '↻';
-  const color = state === 'pass' ? 'var(--casebook-ink-faint)' : state === 'fail' ? '#c0392b' : 'var(--casebook-accent)';
+  const color = state === 'pass' ? 'var(--casebook-ink-faint)' : state === 'fail' ? 'var(--casebook-critical)' : 'var(--casebook-accent-ink)';
   return `<div style="color:${color};">${icon} ${label}</div>`;
 }
 

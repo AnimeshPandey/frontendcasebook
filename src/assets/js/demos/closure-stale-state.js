@@ -23,7 +23,7 @@ export function initDemo(root) {
     <p id="cbk-count" style="margin:0;font-size:32px;font-weight:700;color:var(--casebook-ink);">0</p>
   </div>
   <div style="display:flex;flex-direction:column;gap:6px;">
-    <button id="cbk-inc" style="padding:7px 16px;background:var(--casebook-accent);color:var(--casebook-bg);border:none;border-radius:6px;font-size:13px;cursor:pointer;min-height:36px;">+1</button>
+    <button id="cbk-inc" style="padding:7px 16px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:13px;cursor:pointer;min-height:36px;">+1</button>
     <button id="cbk-reset" style="padding:5px 12px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;color:var(--casebook-ink-muted);">Reset</button>
   </div>
 </div>

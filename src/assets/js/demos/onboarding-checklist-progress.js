@@ -1,7 +1,7 @@
 import { wireToggleDemo, PRM } from './_demo-utils.js';
 
-const OK = '#2F8A4A';
-const BAD = '#CC4B3C';
+const OK = 'var(--casebook-ok)';
+const BAD = 'var(--casebook-critical)';
 const BTN = 'min-height:36px;padding:4px 10px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const TASKS = {
   broken: [
@@ -48,7 +48,7 @@ function setup(vp, mode) {
     $('[data-bar]').style.width = `${pct}%`;
     $('[data-list]').innerHTML = tasks.map((t, i) => `
       <li style="display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-top:1px solid var(--casebook-border);font-size:13px;">
-        <span style="${t.done ? 'text-decoration:line-through;opacity:.7;' : ''}">${t.done ? '✓ ' : ''}${t.label}${fixed && !t.done ? ` <span style="opacity:.7;">· ${t.min} min</span>` : ''}</span>
+        <span style="${t.done ? 'text-decoration:line-through;color:var(--casebook-ink-faint);' : ''}">${t.done ? '✓ ' : ''}${t.label}${fixed && !t.done ? ` <span style="color:var(--casebook-ink-faint);">· ${t.min} min</span>` : ''}</span>
         ${t.done ? '' : `<button type="button" data-task="${i}" style="${BTN}">Do it</button>`}
       </li>`).join('');
     vp.querySelectorAll('[data-task]').forEach((b) => b.addEventListener('click', () => { tasks[+b.dataset.task].done = true; draw(); }));

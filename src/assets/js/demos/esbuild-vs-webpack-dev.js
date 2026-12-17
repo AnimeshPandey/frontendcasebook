@@ -43,7 +43,7 @@ function barRow(label, id) {
 function setupWebpack(vp) {
   vp.innerHTML = `
     <div style="padding:6px 4px;">
-      <button id="cbk-evw-run" type="button" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-bg);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:14px;">
+      <button id="cbk-evw-run" type="button" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:14px;">
         Run dev build (webpack)
       </button>
       <div id="cbk-evw-stages"></div>
@@ -86,13 +86,13 @@ function setupWebpack(vp) {
 function setupEsbuild(vp) {
   vp.innerHTML = `
     <div style="padding:6px 4px;">
-      <button id="cbk-evw-run" type="button" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-bg);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:14px;">
+      <button id="cbk-evw-run" type="button" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:14px;">
         Run dev build (esbuild)
       </button>
       <div style="font-size:11px;color:var(--casebook-ink-faint);margin-bottom:6px;">Parse + transform + print, 400 modules across ${ESBUILD_LANES} parallel lanes</div>
       <div id="cbk-evw-lanes" style="display:grid;grid-template-columns:repeat(${ESBUILD_LANES},1fr);gap:6px;margin-bottom:10px;"></div>
       <div id="cbk-evw-stages"></div>
-      <p id="cbk-evw-total" style="font-size:12px;font-weight:600;margin:10px 0 0;color:var(--casebook-accent);"></p>
+      <p id="cbk-evw-total" style="font-size:12px;font-weight:600;margin:10px 0 0;color:var(--casebook-accent-ink);"></p>
     </div>`;
   const btn = vp.querySelector('#cbk-evw-run');
   const lanesEl = vp.querySelector('#cbk-evw-lanes');

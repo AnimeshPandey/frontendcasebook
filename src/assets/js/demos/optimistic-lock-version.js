@@ -1,7 +1,7 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = '#2F8A4A';
-const BAD = '#CC4B3C';
+const OK = 'var(--casebook-ok)';
+const BAD = 'var(--casebook-critical)';
 const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const INPUT = 'width:5em;min-height:36px;padding:4px 6px;border:1px solid var(--casebook-border);border-radius:6px;font:inherit;background:var(--casebook-bg);color:var(--casebook-ink);';
 const START = { name: 'Desk lamp', price: 40, stock: 12, version: 3 };
@@ -20,7 +20,7 @@ function setup(vp, mode) {
     <div style="display:flex;flex-wrap:wrap;gap:8px;">${pane('ana', 'Ana edits the price', 'price')}${pane('ben', 'Ben edits the stock', 'stock')}</div>
     <p style="margin:8px 0 0;font-size:12px;color:var(--casebook-ink-muted);">Both opened the lamp at £40, stock 12. Ana typed £35 and Ben typed 8. Save Ana first.</p>
     <p data-server style="margin:6px 0 0;font-size:13px;color:var(--casebook-ink);"></p>
-    <ol data-log role="log" aria-label="Server log" style="margin:6px 0 0;padding-inline-start:20px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></ol>`;
+    <div role="log" aria-label="Server log"><ol data-log style="margin:6px 0 0;padding-inline-start:20px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></ol></div>`;
 
   const $ = (s) => vp.querySelector(s);
   const showServer = () => { $('[data-server]').innerHTML = `Server: <strong>${record.name}</strong>, £${record.price}, stock ${record.stock}, version ${record.version}`; };

@@ -1,5 +1,5 @@
-const OK = '#2F8A4A';
-const BAD = '#CC4B3C';
+const OK = 'var(--casebook-ok)';
+const BAD = 'var(--casebook-critical)';
 const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const TD = 'padding:4px 6px;border-top:1px solid var(--casebook-border);vertical-align:top;';
 
@@ -58,7 +58,7 @@ export function initDemo(root) {
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
       <button type="button" data-run style="${BTN}font-weight:600;">Run the same four steps on both modals</button>
     </div>
-    <div data-out role="status" style="margin-top:10px;font-size:12.5px;color:var(--casebook-ink);overflow-x:auto;"></div>`;
+    <div data-out role="status" tabindex="0" style="margin-top:10px;font-size:12.5px;color:var(--casebook-ink);overflow-x:auto;"></div>`;
 
   host.querySelector('[data-run]').addEventListener('click', () => {
     const a = runImperative();

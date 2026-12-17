@@ -1,6 +1,6 @@
 const FILTERS = ['Last 7 days', 'Last 14 days', 'Last 30 days', 'Last 90 days', 'Last year', 'All time'];
-const OK = '#2F8A4A';
-const BAD = '#CC4B3C';
+const OK = 'var(--casebook-ok)';
+const BAD = 'var(--casebook-critical)';
 const ROW_STYLE = { padding: 8 };
 
 const shallowEqual = (a, b) => {
@@ -59,7 +59,7 @@ export function initDemo(root) {
   host.innerHTML = `
     <div style="margin-top:14px;">
       <button type="button" data-run style="padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);">Run</button>
-      <div style="overflow-x:auto;margin-top:10px;">
+      <div role="region" tabindex="0" aria-label="Render counts" style="overflow-x:auto;margin-top:10px;">
         <table style="width:100%;min-width:520px;border-collapse:collapse;font-size:12.5px;color:var(--casebook-ink);">
           <caption style="text-align:left;color:var(--casebook-ink-muted);padding-bottom:6px;">A row through ${renders} parent re-renders, each with a new filter, then one click</caption>
           <thead><tr style="text-align:left;border-bottom:1px solid var(--casebook-border);">

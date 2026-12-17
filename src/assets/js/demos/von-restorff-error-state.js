@@ -1,7 +1,8 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = '#2F8A4A';
+const OK = 'var(--casebook-ok)';
 const RED = '#C42B1C';
+const RED_TEXT = 'color-mix(in srgb, #C42B1C 50%, var(--casebook-ink))';
 const BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const TILE = 'padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;';
 const FIELDS = [
@@ -38,14 +39,14 @@ function setup(vp, mode) {
     if (fixed) {
       return `<div data-field="${id}" style="padding:${err ? '6px 0 6px 10px' : '6px 0'};${err ? `border-left:4px solid ${RED};` : ''}">
         <label for="vr-${id}" style="font-weight:600;">${label}${optional ? ' <span style="font-weight:400;color:var(--casebook-ink-muted);">(optional)</span>' : ''}</label>
-        ${err ? `<p id="vr-${id}-err" data-red style="margin:4px 0 0;color:${RED};font-weight:700;">⚠ <span class="vr-sr">Error: </span>${msg}</p>` : ''}
+        ${err ? `<p id="vr-${id}-err" data-red style="margin:4px 0 0;color:${RED_TEXT};font-weight:700;">⚠ <span class="vr-sr">Error: </span>${msg}</p>` : ''}
         <input id="vr-${id}" value="${val}" ${err ? `aria-invalid="true" aria-describedby="vr-${id}-err"` : ''} style="${input}border:${err ? `2px solid ${RED}` : '1px solid var(--casebook-border)'};">
       </div>`;
     }
     return `<div data-field="${id}" style="padding:6px 0;">
-      <label for="vr-${id}" style="font-weight:600;">${label}${optional ? '' : ` <span data-red style="color:${RED};">*</span>`}</label>
+      <label for="vr-${id}" style="font-weight:600;">${label}${optional ? '' : ` <span data-red style="color:${RED_TEXT};">*</span>`}</label>
       <input id="vr-${id}" value="${val}" style="${input}border:1px solid ${RED}66;">
-      <p ${err ? 'data-err' : 'data-red'} style="margin:3px 0 0;font-size:11.5px;color:${RED};">${err ? msg : optional ? 'Optional' : 'Required'}</p>
+      <p ${err ? 'data-err' : 'data-red'} style="margin:3px 0 0;font-size:11.5px;color:${RED_TEXT};">${err ? msg : optional ? 'Optional' : 'Required'}</p>
     </div>`;
   };
 
@@ -54,11 +55,11 @@ function setup(vp, mode) {
       ${!fixed ? `<p data-red style="margin:0 0 8px;padding:6px 10px;border-radius:6px;background:${RED};color:#fff;font-size:12.5px;font-weight:700;">Free delivery ends tonight. Order in the next 3 hours.</p>` : ''}
       ${fixed && bad ? `<div data-summary tabindex="-1" role="alert" style="margin:0 0 8px;padding:8px 10px;border:3px solid ${RED};border-radius:6px;">
         <p style="margin:0 0 4px;font-weight:700;">There is a problem</p>
-        <a href="#vr-${bad}" data-red data-jump style="color:${RED};font-weight:700;">${FIELDS.find((f) => f[0] === bad)[3][1]}</a></div>` : ''}
+        <a href="#vr-${bad}" data-red data-jump style="color:${RED_TEXT};font-weight:700;">${FIELDS.find((f) => f[0] === bad)[3][1]}</a></div>` : ''}
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 14px;">${FIELDS.map(fieldHtml).join('')}</div>`;
     const reds = vp.querySelectorAll('[data-form] [data-red], [data-form] [data-err]').length + (fixed ? 0 : FIELDS.length);
     vp.querySelector('[data-reds]').textContent = reds;
-    vp.querySelector('[data-reds]').style.color = reds > 3 ? RED : OK;
+    vp.querySelector('[data-reds]').style.color = reds > 3 ? RED_TEXT : OK;
   };
 
   vp.innerHTML = `
@@ -89,12 +90,12 @@ function setup(vp, mode) {
       const s = ((performance.now() - t0) / 1000).toFixed(1);
       times[mode] = `${s} s${misses ? ` and ${misses} wrong` : ''}`;
       $('[data-time]').textContent = `${s} s`;
-      $('[data-time]').style.color = s > 2 ? RED : OK;
+      $('[data-time]').style.color = s > 2 ? RED_TEXT : OK;
       report();
     } else {
       misses++;
       $('[data-miss]').textContent = misses;
-      $('[data-miss]').style.color = RED;
+      $('[data-miss]').style.color = RED_TEXT;
     }
   };
 

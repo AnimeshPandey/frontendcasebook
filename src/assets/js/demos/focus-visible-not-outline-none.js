@@ -26,7 +26,7 @@ export function initDemo(root) {
 <div style="padding:16px;">
   <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">Tab through these. Can you tell where focus is?</p>
   <div>${ITEMS.map(i => makeEl(i, 'broken')).map(h => h.replace('<button ', '<button class="cbk-fv-broken" ').replace('<a ', '<a class="cbk-fv-broken" ')).join('')}</div>
-  <p style="font-size:11px;color:var(--casebook-accent);margin:10px 0 0;">No visible focus ring. Keyboard users are lost.</p>
+  <p style="font-size:11px;color:var(--casebook-accent-ink);margin:10px 0 0;">No visible focus ring. Keyboard users are lost.</p>
 </div>`;
   }
 

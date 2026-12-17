@@ -28,7 +28,7 @@ function articleMarkup(withBannerNow) {
         </p>
       </div>
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;">
-        <button id="cbk-ffl-run" type="button" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-bg);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">
+        <button id="cbk-ffl-run" type="button" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">
           Simulate page load
         </button>
         <span id="cbk-ffl-status" style="font-size:11.5px;color:var(--casebook-ink-faint);">${withBannerNow ? 'Flag resolved before paint: 0px shift' : 'Click to run'}</span>
@@ -59,7 +59,7 @@ function setupBroken(vp) {
       const after = para.getBoundingClientRect().top;
       const shift = Math.round(after - before);
       status.textContent = `Flag arrived after paint: layout shifted ${shift}px under the reader`;
-      status.style.color = '#c0392b';
+      status.style.color = 'var(--casebook-critical)';
       const banner = vp.querySelector('#cbk-ffl-banner');
       if (banner && !PRM) {
         banner.animate(

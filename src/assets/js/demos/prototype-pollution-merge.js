@@ -8,8 +8,8 @@ const IMPLS = [
   { id: 'protoOnly', label: 'Blocks __proto__ only' },
   { id: 'safe', label: 'safeMerge' },
 ];
-const OK = '#2F8A4A';
-const BAD = '#CC4B3C';
+const OK = 'var(--casebook-ok)';
+const BAD = 'var(--casebook-critical)';
 const BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const MONO = 'font-family:var(--casebook-mono,monospace);font-size:12px;';
 
@@ -83,7 +83,7 @@ export function initDemo(root) {
       <label style="display:block;margin-top:10px;font-size:12.5px;color:var(--casebook-ink-muted);" for="cbk-pp-json">JSON from the shared link</label>
       <textarea id="cbk-pp-json" data-json rows="2" spellcheck="false" style="box-sizing:border-box;width:100%;margin-top:4px;padding:8px;border-radius:6px;border:1px solid var(--casebook-border);background:var(--casebook-bg);color:var(--casebook-ink);${MONO}">${esc(PRESETS[1].json)}</textarea>
       <button type="button" data-run style="${BTN}margin-top:8px;">Merge</button>
-      <div style="overflow-x:auto;margin-top:10px;">
+      <div role="region" tabindex="0" aria-label="Merge results" style="overflow-x:auto;margin-top:10px;">
         <table style="width:100%;min-width:480px;border-collapse:collapse;font-size:12.5px;color:var(--casebook-ink);">
           <thead><tr style="text-align:left;border-bottom:1px solid var(--casebook-border);">
             <th scope="col" style="padding:6px 8px 6px 0;">Merge</th>

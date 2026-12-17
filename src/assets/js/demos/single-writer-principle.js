@@ -1,7 +1,7 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = '#2F8A4A';
-const BAD = '#CC4B3C';
+const OK = 'var(--casebook-ok)';
+const BAD = 'var(--casebook-critical)';
 const BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const TILE = 'padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;';
 const RANGES = { '7d': 'Last 7 days', '30d': 'Last 30 days', '90d': 'Last 90 days', '12m': 'Last 12 months' };
@@ -9,7 +9,7 @@ const URL_LAG = 350;
 const SAVED_AT = 600;
 const SAVED = '90d';
 const CLICKS = [[150, '30d'], [300, '90d'], [450, '12m']];
-const WRITER = { click: '#3B6EA5', url: '#8A5A9E', saved: '#B8562F', owner: OK };
+const WRITER = { click: 'color-mix(in srgb, #3B6EA5 60%, var(--casebook-ink))', url: 'color-mix(in srgb, #8A5A9E 60%, var(--casebook-ink))', saved: 'color-mix(in srgb, #B8562F 60%, var(--casebook-ink))', owner: OK };
 
 let teardown = null;
 

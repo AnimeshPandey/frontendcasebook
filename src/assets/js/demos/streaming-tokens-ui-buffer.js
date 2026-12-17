@@ -12,7 +12,7 @@ export function initDemo(root) {
 </p>
 <div id="cbk-stream-out" style="min-height:80px;padding:10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;font-size:13px;color:var(--casebook-ink);line-height:1.5;margin-bottom:8px;word-break:break-word;white-space:pre-wrap;"></div>
 <div style="display:flex;gap:8px;align-items:center;">
-  <button id="cbk-start-stream" style="padding:6px 14px;background:var(--casebook-accent);color:var(--casebook-bg);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:34px;">▶ Start stream</button>
+  <button id="cbk-start-stream" style="padding:6px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:34px;">▶ Start stream</button>
   <span id="cbk-frame-info" style="font-size:11px;color:var(--casebook-ink-faint);"></span>
 </div>
 </div>`;

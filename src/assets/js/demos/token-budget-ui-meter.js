@@ -1,7 +1,7 @@
 import { wireToggleDemo, PRM } from './_demo-utils.js';
 
-const OK = '#2F8A4A';
-const BAD = '#CC4B3C';
+const OK = 'var(--casebook-ok)';
+const BAD = 'var(--casebook-critical)';
 const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const WINDOW = 200_000;
 const PINNED = 'Budget must stay under £2,000, and the venue must be step-free.';
@@ -15,7 +15,7 @@ function setup(vp, mode) {
     <p style="margin:0;font-size:13px;">A long planning chat about a team offsite. Your first message: "${PINNED}"</p>
     <button type="button" data-play style="${BTN}font-weight:600;margin-top:8px;">Play a long session</button>
     <div data-meter style="margin-top:8px;min-height:44px;font-size:13px;"></div>
-    <ol data-msgs style="margin:4px 0 0;padding-inline-start:20px;font-size:12.5px;line-height:1.6;max-height:150px;overflow:auto;"></ol>
+    <ol data-msgs tabindex="0" aria-label="Messages" style="margin:4px 0 0;padding-inline-start:20px;font-size:12.5px;line-height:1.6;max-height:150px;overflow:auto;"></ol>
     <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
   const $ = (s) => vp.querySelector(s);
 

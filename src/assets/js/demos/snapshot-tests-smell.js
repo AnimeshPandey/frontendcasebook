@@ -1,7 +1,7 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = '#2F8A4A';
-const BAD = '#CC4B3C';
+const OK = 'var(--casebook-ok)';
+const BAD = 'var(--casebook-critical)';
 const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const PARTS = ['Checkout', 'Summary', 'Row', 'Price', 'Label', 'Total', 'Button', 'Coupon', 'Field', 'Hint'];
 const hash = (s, salt) => { let h = 7; for (const c of salt + s) h = Math.imul(h ^ c.charCodeAt(0), 2654435761) >>> 0; return h.toString(36).slice(-5); };
@@ -38,7 +38,7 @@ function setup(vp, mode) {
     const lines = diffLines();
     const started = performance.now();
     $('[data-review]').innerHTML = `
-      <p style="margin:0 0 4px;font-size:13px;">› 1 snapshot failed. Press <code>u</code> to update. <span style="opacity:.7;">(${lines.length} changed lines)</span></p>
+      <p style="margin:0 0 4px;font-size:13px;">› 1 snapshot failed. Press <code>u</code> to update. <span style="color:var(--casebook-ink-faint);">(${lines.length} changed lines)</span></p>
       <pre tabindex="0" aria-label="Snapshot diff" style="margin:0;height:170px;overflow:auto;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;">${lines.map(([s, l]) => `<span style="color:${s === '-' ? BAD : OK};">${s} ${l.replace(/</g, '&lt;')}</span>`).join('\n')}</pre>
       <button type="button" data-approve style="${BTN}margin-top:6px;">Approve (jest -u)</button>`;
     out.textContent = 'Review the snapshot diff, then approve it or stop.';

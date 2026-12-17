@@ -1,7 +1,7 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = '#2F8A4A';
-const BAD = '#CC4B3C';
+const OK = 'var(--casebook-ok)';
+const BAD = 'var(--casebook-critical)';
 const BTN = 'min-height:44px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const STEP = 240;
 const CSS = '.lpr-arrow{display:inline-block;}[dir=rtl] .lpr-arrow{transform:scaleX(-1);}';
@@ -14,7 +14,7 @@ function setup(vp, mode) {
     </div>
     <div data-frame dir="ltr" style="display:flex;align-items:center;gap:6px;margin-top:8px;">
       <button type="button" data-prev aria-label="Previous" style="${BTN}"><span class="lpr-arrow" aria-hidden="true">←</span></button>
-      <div data-row style="display:flex;gap:8px;overflow-x:auto;flex:1;padding:4px 0;border-radius:8px;"></div>
+      <div data-row role="group" tabindex="0" aria-label="Scrolling row" style="display:flex;gap:8px;overflow-x:auto;flex:1;padding:4px 0;border-radius:8px;"></div>
       <button type="button" data-next aria-label="Next" style="${BTN}"><span class="lpr-arrow" aria-hidden="true">→</span></button>
     </div>
     <p data-read style="margin:8px 0 0;font-size:12.5px;color:var(--casebook-ink);font-variant-numeric:tabular-nums;"></p>

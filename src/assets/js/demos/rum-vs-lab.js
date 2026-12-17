@@ -1,8 +1,8 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = '#2F8A4A';
-const WARN = '#B7791F';
-const BAD = '#CC4B3C';
+const OK = 'var(--casebook-ok)';
+const WARN = 'var(--casebook-warn)';
+const BAD = 'var(--casebook-critical)';
 const LAB = '#2F6FDE';
 const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const LAB_LCP = 1.9;

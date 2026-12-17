@@ -30,7 +30,7 @@ export function initDemo(root) {
 ${filtered.map(i => `<div style="padding:6px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;margin-bottom:4px;">${i.title} <span style="font-size:11px;color:var(--casebook-ink-faint);">${i.track}</span></div>`).join('')}`;
       vp.querySelectorAll('.cbk-track-btn').forEach(b => {
         b.style.background = b.dataset.track === active ? 'var(--casebook-accent)' : 'var(--casebook-surface-2)';
-        b.style.color      = b.dataset.track === active ? 'var(--casebook-bg)' : 'var(--casebook-ink-muted)';
+        b.style.color      = b.dataset.track === active ? 'var(--casebook-accent-contrast)' : 'var(--casebook-ink-muted)';
       });
     }
 

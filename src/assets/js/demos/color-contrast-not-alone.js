@@ -1,6 +1,6 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const COLORS = { passed: '#2F8A4A', failed: '#CC4B3C', flaky: '#9A7A1A' };
+const COLORS = { passed: '#2B8044', failed: '#CC4B3C', flaky: '#8A6D14' };
 const ICON = { passed: '✓', failed: '✕', flaky: '!' };
 const LABEL = { passed: 'Passed', failed: 'Failed', flaky: 'Flaky' };
 const CHECKS = [['Unit tests', 'passed'], ['Type check', 'passed'], ['E2E checkout', 'failed'], ['Visual diff', 'flaky'], ['Lint', 'passed']];
@@ -53,7 +53,7 @@ function setup(vp, mode) {
     </div>
     <p style="margin:10px 0 0;font-size:12px;font-family:var(--casebook-mono,monospace);color:var(--casebook-ink-muted);">
       vs white: failed ${ratio(COLORS.failed, '#FFFFFF')}:1 · passed ${ratio(COLORS.passed, '#FFFFFF')}:1 · flaky ${ratio(COLORS.flaky, '#FFFFFF')}:1<br>
-      failed vs passed: <strong style="color:#B2555D;">${ratio(COLORS.failed, COLORS.passed)}:1</strong>
+      failed vs passed: <strong style="color:color-mix(in srgb, ${COLORS.failed} 70%, var(--casebook-ink));">${ratio(COLORS.failed, COLORS.passed)}:1</strong>
     </p>`;
 
   vp.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => {

@@ -54,7 +54,7 @@ function renderPanel(vp, { heading, emailAutocomplete, passwordAutocomplete, idP
   vp.innerHTML = `
     <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">${heading}</p>
     ${buildForm({ emailAutocomplete, passwordAutocomplete })}
-    <button id="${idPrefix}-fill" style="margin-top:4px;padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-bg);border:none;border-radius:6px;font-size:12px;cursor:pointer;">▶ Simulate autofill</button>
+    <button id="${idPrefix}-fill" style="margin-top:4px;padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;">▶ Simulate autofill</button>
     <div id="${idPrefix}-result" style="font-size:12px;color:var(--casebook-ink-muted);margin-top:10px;min-height:34px;"></div>
   `;
   vp.querySelector(`#${idPrefix}-fill`).addEventListener('click', () => {

@@ -16,7 +16,7 @@ function renderMeter(vp, capped) {
       </div>
       ${capped ? '<div style="height:8px;border-radius:4px;background:var(--casebook-surface-2);overflow:hidden;margin-bottom:10px;"><div id="cbk-cost-bar" style="height:100%;width:0%;background:var(--casebook-accent);transition:width 150ms linear, background 200ms;"></div></div>' : ''}
       <p id="cbk-cost-status" style="font-size:12px;color:var(--casebook-ink-muted);min-height:36px;margin:0 0 10px;">Ready. Agent about to retry a failing tool call.</p>
-      <button id="cbk-cost-run" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-bg);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">▶ Simulate session</button>
+      <button id="cbk-cost-run" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">▶ Simulate session</button>
     </div>`;
 
   const valEl = vp.querySelector('#cbk-cost-val');

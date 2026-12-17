@@ -28,7 +28,7 @@ function tileHTML(app, state) {
   return `
     <div style="background:${styles.bg};border:1px solid ${styles.border};border-radius:6px;padding:8px 10px;font-size:11.5px;">
       <div style="font-weight:600;margin-bottom:2px;">${styles.icon} ${app}</div>
-      <div style="color:var(--casebook-ink-faint);line-height:1.4;">${styles.label}</div>
+      <div style="color:var(--casebook-ink-muted);line-height:1.4;">${styles.label}</div>
     </div>`;
 }
 
@@ -48,10 +48,10 @@ function setupBroken(vp) {
     vp.innerHTML = `
       <div style="padding:6px 4px;">
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
-          <button id="cbk-dsv-ship" type="button" ${shipped ? 'disabled' : ''} style="padding:7px 14px;background:${shipped ? 'var(--casebook-border)' : 'var(--casebook-accent)'};color:var(--casebook-bg);border:none;border-radius:6px;font-size:12px;cursor:${shipped ? 'default' : 'pointer'};min-height:36px;">
+          <button id="cbk-dsv-ship" type="button" ${shipped ? 'disabled' : ''} style="padding:7px 14px;background:${shipped ? 'var(--casebook-border)' : 'var(--casebook-accent)'};color:${shipped ? 'var(--casebook-ink)' : 'var(--casebook-accent-contrast)'};border:none;border-radius:6px;font-size:12px;cursor:${shipped ? 'default' : 'pointer'};min-height:36px;">
             ${shipped ? 'v3.0.0 shipped' : 'Ship v3.0.0 (hard cutover)'}
           </button>
-          <span style="font-size:11.5px;color:${downCount ? '#c0392b' : 'var(--casebook-ink-faint)'};font-weight:${downCount ? '600' : '400'};">
+          <span style="font-size:11.5px;color:${downCount ? 'var(--casebook-critical)' : 'var(--casebook-ink-faint)'};font-weight:${downCount ? '600' : '400'};">
             ${shipped ? `${downCount} of ${APPS.length} apps down` : 'All apps running v2 API'}
           </span>
         </div>
@@ -81,7 +81,7 @@ function setupFixed(vp) {
     vp.innerHTML = `
       <div style="padding:6px 4px;">
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
-          <button id="cbk-dsv-codemod" type="button" ${done ? 'disabled' : ''} style="padding:7px 14px;background:${done ? 'var(--casebook-border)' : 'var(--casebook-accent)'};color:var(--casebook-bg);border:none;border-radius:6px;font-size:12px;cursor:${done ? 'default' : 'pointer'};min-height:36px;">
+          <button id="cbk-dsv-codemod" type="button" ${done ? 'disabled' : ''} style="padding:7px 14px;background:${done ? 'var(--casebook-border)' : 'var(--casebook-accent)'};color:${done ? 'var(--casebook-ink)' : 'var(--casebook-accent-contrast)'};border:none;border-radius:6px;font-size:12px;cursor:${done ? 'default' : 'pointer'};min-height:36px;">
             ${done ? 'All apps migrated' : 'Run codemod on next app'}
           </button>
           <span style="font-size:11.5px;color:var(--casebook-ink-faint);">

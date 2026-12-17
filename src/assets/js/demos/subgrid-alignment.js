@@ -1,7 +1,7 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = '#2F8A4A';
-const BAD = '#CC4B3C';
+const OK = 'var(--casebook-ok)';
+const BAD = 'var(--casebook-critical)';
 const PLANS = [
   ['Starter', '$0', 'For trying it out on your own.', ['1 project', 'Community help']],
   ['Team', '$12 per seat', 'For small teams that share projects and need admin controls.', ['Unlimited projects', 'Admin roles', 'Email support']],

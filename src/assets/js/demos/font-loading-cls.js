@@ -3,8 +3,8 @@ import { wireToggleDemo, PRM, simulateAsync } from './_demo-utils.js';
 const COPY = 'The quick brown fox jumps over the lazy dog. This headline demonstrates font-induced layout shift.';
 
 function badge(cls, label) {
-  const color = cls === 'high' ? '#e05' : 'var(--casebook-accent)';
-  return `<span style="font-size:11px;background:${color};color:#fff;padding:2px 7px;border-radius:10px;font-weight:700;">${label}</span>`;
+  const color = cls === 'high' ? '#C2185B' : 'var(--casebook-accent)';
+  return `<span style="font-size:11px;background:${color};color:${cls === 'high' ? '#fff' : 'var(--casebook-accent-contrast)'};padding:2px 7px;border-radius:10px;font-weight:700;">${label}</span>`;
 }
 
 function renderScene(vp, shifted, prm) {

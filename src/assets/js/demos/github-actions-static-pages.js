@@ -1,7 +1,7 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = '#2F8A4A';
-const BAD = '#CC4B3C';
+const OK = 'var(--casebook-ok)';
+const BAD = 'var(--casebook-critical)';
 const BUILD = '#3B6EA5';
 const DEPLOY = '#8A5A9E';
 const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
@@ -33,7 +33,7 @@ function setup(vp, mode) {
   deploy: { needs: build, uses: actions/deploy-pages }</code></pre>
     <button type="button" data-run style="${BTN}font-weight:600;margin-top:8px;">Push A, B and C</button>
     <svg data-chart viewBox="0 0 340 120" role="img" aria-label="Timeline of three workflow runs" style="display:block;width:100%;max-width:560px;margin-top:8px;"></svg>
-    <ol data-log role="log" aria-label="Deploy log" style="margin:4px 0 0;padding-inline-start:20px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></ol>
+    <div role="log" aria-label="Deploy log"><ol data-log style="margin:4px 0 0;padding-inline-start:20px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></ol></div>
     <div data-out role="status" style="margin-top:4px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
 
   const $ = (s) => vp.querySelector(s);

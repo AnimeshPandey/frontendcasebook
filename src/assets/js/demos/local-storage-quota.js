@@ -45,7 +45,7 @@ function writeEntries(entries) {
 function shell() {
   return `
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
-      <button id="cbk-lsq-add" type="button" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-bg);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">Add draft entry</button>
+      <button id="cbk-lsq-add" type="button" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">Add draft entry</button>
       <button id="cbk-lsq-reset" type="button" style="padding:7px 14px;background:var(--casebook-surface-2);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">Reset</button>
     </div>
     <div id="cbk-lsq-bar-wrap" style="height:8px;border-radius:4px;background:var(--casebook-surface-2);overflow:hidden;margin-bottom:6px;">

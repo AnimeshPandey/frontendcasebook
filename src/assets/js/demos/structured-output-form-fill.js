@@ -1,8 +1,8 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = '#2F8A4A';
-const BAD = '#CC4B3C';
-const WARN = '#B7791F';
+const OK = 'var(--casebook-ok)';
+const BAD = 'var(--casebook-critical)';
+const WARN = 'var(--casebook-warn)';
 const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const EMAIL = 'Hi, order A-1042 came today but two of the mugs arrived broken. Can I get my money back? Thanks, Sam Okoro';
 const MODEL = { name: 'Sam Okoro', order: 'A-1042', reason: 'arrived broken', quantity: 'two' };

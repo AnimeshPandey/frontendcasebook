@@ -1,7 +1,7 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = '#2F8A4A';
-const BAD = '#CC4B3C';
+const OK = 'var(--casebook-ok)';
+const BAD = 'var(--casebook-critical)';
 const PANES = [
   { dir: 'ltr', lang: 'en', label: 'English', inbox: 'Inbox', preview: 'Did you review the new design?', files: 'new files' },
   { dir: 'rtl', lang: 'ar', label: 'العربية', inbox: 'البريد الوارد', preview: 'هل راجعت التصميم الجديد؟', files: 'ملفات جديدة' },

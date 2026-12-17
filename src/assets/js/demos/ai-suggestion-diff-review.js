@@ -16,7 +16,7 @@ function renderBroken(vp) {
   return ${(cents / 100).toFixed(2)};
 }</code></pre>
     <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;">
-      <button id="cbk-diff-run" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-bg);border:none;border-radius:6px;font-size:12px;cursor:pointer;">Render price while still loading</button>
+      <button id="cbk-diff-run" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;">Render price while still loading</button>
     </div>
     <div id="cbk-diff-result" style="font-size:13px;padding:8px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;min-height:20px;">Price: <span id="cbk-diff-price">—</span></div>
   `;
@@ -24,7 +24,7 @@ function renderBroken(vp) {
     const cents = null; // still loading
     const price = cents == null ? undefined : (cents / 100).toFixed(2);
     vp.querySelector('#cbk-diff-price').textContent = '$' + price; // "$undefined", the real bug
-    vp.querySelector('#cbk-diff-result').style.color = 'var(--casebook-critical, #b23b3b)';
+    vp.querySelector('#cbk-diff-result').style.color = 'var(--casebook-critical)';
   });
 }
 
@@ -34,7 +34,7 @@ function renderFixed(vp) {
   function renderDiff() {
     const lines = SOURCE_LINES.map((l) => {
       const bg = l.kind === 'removed' && decided !== 'accepted'
-        ? 'background:rgba(178,59,59,0.12);text-decoration:line-through;color:var(--casebook-critical, #b23b3b);'
+        ? 'background:rgba(178,59,59,0.12);text-decoration:line-through;color:var(--casebook-critical);'
         : '';
       const marker = l.kind === 'removed' ? (decided === 'accepted' ? '  ' : '- ') : '  ';
       return `<div style="${bg}padding:1px 4px;">${marker}${l.code}</div>`;
@@ -50,10 +50,10 @@ function renderFixed(vp) {
       ${renderDiff()}
       <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;">
         <button id="cbk-diff-reject" style="padding:7px 14px;background:var(--casebook-surface);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;" ${decided ? 'disabled' : ''}>Reject (keep the guard)</button>
-        <button id="cbk-diff-accept" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-bg);border:none;border-radius:6px;font-size:12px;cursor:pointer;" ${decided ? 'disabled' : ''}>Accept</button>
+        <button id="cbk-diff-accept" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;" ${decided ? 'disabled' : ''}>Accept</button>
       </div>
       <div id="cbk-diff-result" style="font-size:13px;padding:8px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;min-height:20px;">
-        ${decided === 'accepted' ? 'Accepted: guard removed. Price while loading: <strong style="color:var(--casebook-critical,#b23b3b);">$undefined</strong>' : decided === 'rejected' ? 'Rejected: guard kept. Price while loading: <strong>—</strong>' : 'Waiting for a decision…'}
+        ${decided === 'accepted' ? 'Accepted: guard removed. Price while loading: <strong style="color:var(--casebook-critical);">$undefined</strong>' : decided === 'rejected' ? 'Rejected: guard kept. Price while loading: <strong>—</strong>' : 'Waiting for a decision…'}
       </div>
     `;
     vp.querySelector('#cbk-diff-accept').addEventListener('click', () => { decided = 'accepted'; render(); });

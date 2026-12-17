@@ -1,8 +1,8 @@
 const RUNS = 3;
 const BLOCK_MS = 200;
-const OK = '#2F8A4A';
-const BAD = '#CC4B3C';
-const WAIT = '#9A7A1A';
+const OK = 'var(--casebook-ok)';
+const BAD = 'var(--casebook-critical)';
+const WAIT = 'var(--casebook-warn)';
 const APPROACHES = [
   ['await Promise.resolve()', () => Promise.resolve()],
   ['await setTimeout(0)', () => new Promise((r) => setTimeout(r, 0))],
@@ -21,7 +21,7 @@ export function initDemo(root) {
         <button type="button" data-run style="padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);">Run all three</button>
         <span data-label style="display:inline-block;min-width:9em;padding:5px 10px;border-radius:6px;border:1px dashed var(--casebook-border);font-family:var(--casebook-mono,monospace);font-size:12.5px;">Idle</span>
       </div>
-      <div style="overflow-x:auto;margin-top:10px;">
+      <div role="region" tabindex="0" aria-label="Results by wait used" style="overflow-x:auto;margin-top:10px;">
         <table style="width:100%;min-width:420px;border-collapse:collapse;font-size:12.5px;">
           <caption style="text-align:left;color:var(--casebook-ink-muted);padding-bottom:6px;">Runs where a frame started before the ${BLOCK_MS} ms of work, out of ${RUNS}</caption>
           <thead><tr style="text-align:left;border-bottom:1px solid var(--casebook-border);"><th scope="col" style="padding:6px 8px 6px 0;">Wait used</th><th scope="col" style="padding:6px 8px;">Label painted first</th></tr></thead>

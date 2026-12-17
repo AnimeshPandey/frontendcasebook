@@ -13,7 +13,7 @@ const SCENARIOS = {
   search: { label: 'Search with no matches', projects: SAMPLE, query: 'zebra', status: 'any', owner: 'anyone' },
   filters: { label: 'Filters that exclude everything', projects: SAMPLE, query: '', status: 'archived', owner: 'me' },
 };
-const OK = '#2F8A4A';
+const OK = 'var(--casebook-ok)';
 const BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const APP_BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;border:1px solid #c9c4ba;background:#fff;color:#1f1d1a;';
 const PRIMARY = 'padding:8px 14px;border-radius:6px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;border:0;background:#1f5f9f;color:#fff;';
@@ -75,7 +75,7 @@ function setup(vp, mode, scenarioKey = 'fresh') {
   const render = (initial = false) => {
     const list = visible();
     if (list.length) {
-      body.innerHTML = `<ul tabindex="-1" aria-label="Projects" style="margin:0;padding:0;list-style:none;outline-offset:2px;">${list.map((p) => `<li style="display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #eee;"><span>${p.name}</span><span style="color:#777;">${p.owner === 'me' ? 'You' : p.owner} · ${p.status}</span></li>`).join('')}</ul>`;
+      body.innerHTML = `<ul tabindex="-1" aria-label="Projects" style="margin:0;padding:0;list-style:none;outline-offset:2px;">${list.map((p) => `<li style="display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #eee;"><span>${p.name}</span><span style="color:#6b6b6b;">${p.owner === 'me' ? 'You' : p.owner} · ${p.status}</span></li>`).join('')}</ul>`;
       if (!initial && !recovered) {
         recovered = true;
         stepsOut.innerHTML = `<span style="color:${OK};font-weight:600;">Done in ${steps} step${steps === 1 ? '' : 's'}</span>`;
@@ -85,9 +85,9 @@ function setup(vp, mode, scenarioKey = 'fresh') {
     }
     if (!fixed) {
       body.innerHTML = s.projects.length
-        ? '<div style="display:grid;place-items:center;min-height:160px;color:#8a857b;">No data</div>'
+        ? '<div style="display:grid;place-items:center;min-height:160px;color:#6b665d;">No data</div>'
         : `<div style="text-align:center;padding:12px 0;">
-            <p style="margin:0 0 10px;color:#8a857b;">Nothing here yet</p>
+            <p style="margin:0 0 10px;color:#6b665d;">Nothing here yet</p>
             <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;">
               ${['Import', 'Create', 'Invite team', 'Watch tour', 'Read docs'].map((l) => `<button type="button" data-act="${l}" style="${APP_BTN}">${l}</button>`).join('')}
             </div>
@@ -97,7 +97,7 @@ function setup(vp, mode, scenarioKey = 'fresh') {
         <p style="margin:0 0 4px;font-size:15px;font-weight:700;">No projects yet</p>
         <p style="margin:0 0 12px;color:#555;">Projects keep a team's tasks, files and deadlines in one place.</p>
         <button type="button" data-act="Create" style="${PRIMARY}">Create a project</button>
-        <p style="margin:10px 0 0;font-size:12px;color:#777;">You can import from a spreadsheet later.</p>
+        <p style="margin:10px 0 0;font-size:12px;color:#6b6b6b;">You can import from a spreadsheet later.</p>
       </div>`;
     } else if (s.query.trim()) {
       body.innerHTML = `<div style="max-width:320px;margin:0 auto;text-align:center;padding:8px 0;">
@@ -133,7 +133,7 @@ function setup(vp, mode, scenarioKey = 'fresh') {
     render();
     if (fixed) body.querySelector('ul')?.focus();
     if (['Invite team', 'Watch tour', 'Read docs'].includes(act)) {
-      body.insertAdjacentHTML('beforeend', `<p style="margin:10px 0 0;text-align:center;font-size:12px;color:#777;">"${act}" leads somewhere else, and the list is still empty.</p>`);
+      body.insertAdjacentHTML('beforeend', `<p style="margin:10px 0 0;text-align:center;font-size:12px;color:#6b6b6b;">"${act}" leads somewhere else, and the list is still empty.</p>`);
     }
   }, { signal: ac.signal });
 

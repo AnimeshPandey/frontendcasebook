@@ -1,7 +1,7 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = '#2F8A4A';
-const BAD = '#CC4B3C';
+const OK = 'var(--casebook-ok)';
+const BAD = 'var(--casebook-critical)';
 const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const SOURCE = 'export const api = (path) => fetch(process.env.API_URL + path);';
 const ENVS = { production: 'https://api.shop.example', staging: 'https://staging-api.shop.example' };
@@ -19,7 +19,7 @@ turbo run build${mode === 'fixed' ? '' : ' --env-mode=loose'}</code></pre>
       <button type="button" data-env="production" style="${BTN}font-weight:600;">Build for production</button>
       <button type="button" data-env="staging" style="${BTN}font-weight:600;">Build for staging</button>
     </div>
-    <ol data-log role="log" aria-label="Build log" style="margin:8px 0 0;padding-inline-start:20px;font-size:13px;line-height:1.6;color:var(--casebook-ink);word-break:break-word;"></ol>`;
+    <div role="log" aria-label="Build log"><ol data-log style="margin:8px 0 0;padding-inline-start:20px;font-size:13px;line-height:1.6;color:var(--casebook-ink);word-break:break-word;"></ol></div>`;
 
   const $ = (s) => vp.querySelector(s);
   vp.querySelectorAll('[data-env]').forEach((btn) => btn.addEventListener('click', async () => {
