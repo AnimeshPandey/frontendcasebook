@@ -78,6 +78,9 @@
       '</div>';
     bubbleEl.querySelector('.casey-about-bubble__text').textContent = text;
   }
+  var initialQuery = new URLSearchParams(window.location.search).get('q');
+  var idleBubble = document.getElementById('search-casey-bubble');
+  if (idleBubble) idleBubble.hidden = !!initialQuery;
   renderIdleBubble();
 
   var TRACK_LABELS = {}; // populated lazily from data-track-label attrs if present
@@ -175,8 +178,6 @@
   input.addEventListener('input', onInput);
 
   // Support ?q= deep links (e.g. from the header trigger).
-  var params = new URLSearchParams(window.location.search);
-  var initialQuery = params.get('q');
   if (initialQuery) {
     input.value = initialQuery;
     onInput();
