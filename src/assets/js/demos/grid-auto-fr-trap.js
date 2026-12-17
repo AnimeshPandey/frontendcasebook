@@ -18,7 +18,7 @@ function setup(vp, mode) {
 
   vp.innerHTML = `
     <label style="display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:12.5px;color:var(--casebook-ink);">
-      Container width <input type="range" data-w min="180" max="${max}" value="${Math.min(600, max)}" style="flex:1 1 140px;"> <output data-wout style="${MONO}"></output>
+      Container width <input type="range" data-w min="140" max="${max}" value="${Math.min(600, max)}" style="flex:1 1 140px;"> <output data-wout style="${MONO}"></output>
     </label>
     <p style="margin:12px 0 4px;${MONO}color:var(--casebook-ink-muted);">grid-template-columns: ${cols}</p>
     <div data-frame role="region" tabindex="0" aria-label="Request grid" style="max-width:100%;overflow-x:auto;border:1px dashed var(--casebook-border);border-radius:8px;background:#fff;">

@@ -3,21 +3,21 @@
   "hints": [
     {
       "chapter": "hook",
-      "junior": "About 25% of iPhone users have Reduce Motion enabled. If your animations ignore it, you're running uninvited motion for millions of users.",
+      "junior": "Someone who turned on Reduce Motion has already told you what they need. The page only has to listen, and it takes one media query.",
       "mid": "The safe-by-default pattern wraps animation in prefers-reduced-motion: no-preference. Motion is opt-in: users who haven't set the preference still get it.",
-      "staff": "WCAG 2.1 SC 2.3.3 is AAA, but SC 2.3.1 (Three Flashes) is A, and flashing animations above 3Hz can trigger seizures. prefers-reduced-motion alone doesn't protect against 2.3.1."
+      "staff": "Three rules, three levels: 2.3.1 is about flashing (A), 2.2.2 about motion that starts by itself (A), 2.3.3 about motion from interaction (AAA). Reduce Motion support alone doesn't cover flashing."
     },
     {
       "chapter": "demo",
-      "junior": "The broken version has full animation with no media query check. The fixed version uses the no-preference guard so animation only runs when reduce motion is not set.",
-      "mid": "Notice that the fixed version keeps the loading state visible, just without the shimmer animation. Functional information is preserved; decorative motion is removed.",
-      "staff": "In JavaScript-driven animation (GSAP, Framer Motion), check window.matchMedia('(prefers-reduced-motion: reduce)').matches before starting animations, as well as in CSS."
+      "junior": "Turn the switch on in both versions. One page listens. The other one pretends it didn't hear you.",
+      "mid": "The fixed version doesn't just freeze the spinner. It swaps it for a count, so you still know the upload is going.",
+      "staff": "Animations that start from JavaScript need the same check. A CSS media query doesn't stop element.animate() or a GSAP timeline."
     },
     {
       "chapter": "concept",
       "junior": "Picture reduced motion as a light switch, not a dimmer: strategy 1 wraps animation in 'no preference' so it's off unless the switch says otherwise. Strategy 2 does the opposite.",
       "mid": "The no-preference guard is the safer default: motion is opt-in, so you can't ship a new animation without automatically getting the protection built in.",
-      "staff": "Parallax is the highest-risk case: it manufactures a sense of depth the vestibular system contradicts with physical stillness. Anything using translateZ or layered scroll rates needs the no-preference gate from the start."
+      "staff": "Parallax is the highest-risk case: your eyes say you're moving and your inner ear says you're not. Put layered scrolling behind the no-preference guard from the start."
     },
     {
       "chapter": "fe-depth",
@@ -29,9 +29,9 @@
   "anecdotes": [
     {
       "chapter": "concept",
-      "junior": "I added a CSS parallax hero to a project. A user with vestibular sensitivity reported it caused dizziness. One media query fixed it; I never skip this check now.",
+      "junior": "The copy-paste snippet with a 0.001ms duration has a catch: an endless spinner still loops, thousands of times a frame. In Firefox we saw it flicker.",
       "mid": "Skeleton shimmers are the most commonly-missed reduce-motion violation. They look subtle but they loop continuously, exactly what vestibular users set the preference to avoid.",
-      "staff": "Framer Motion's AnimatePresence and animation props accept a 'reduced-motion' mode. Libraries that don't have this require manual window.matchMedia checks."
+      "staff": "Motion's MotionConfig has a reducedMotion option. Its default is never, so installing the library doesn't give you this for free."
     }
   ],
   "voice": {
@@ -46,20 +46,20 @@
       {
         "chapter": "concept",
         "junior": "You've got two choices when reduce motion is on: turn animation off completely, or keep the functional stuff and just cut the decorative movement.",
-        "mid": "The no-preference query targets people who have NOT asked for reduced motion. Wrap your optional animation in it, and it's off by default for everyone else.",
+        "mid": "The no-preference query matches people who have not asked for less motion. Put your optional animation inside it, and everyone else gets a still page.",
         "staff": "Write animations behind the no-preference guard rather than adding a reduce override. That way anyone who never sets the OS preference still gets motion, and reduce-preference users never see it by accident."
       },
       {
         "chapter": "demo",
-        "junior": "The broken version has full animation with no media query check. The fixed version uses the no-preference guard so animation only runs when reduce motion is not set.",
-        "mid": "Notice that the fixed version keeps the loading state visible, just without the shimmer animation. Functional information is preserved; decorative motion is removed.",
-        "staff": "In JavaScript-driven animation (GSAP, Framer Motion), check window.matchMedia('(prefers-reduced-motion: reduce)').matches before starting animations, as well as in CSS."
+        "junior": "Turn the switch on in both versions. One page listens. The other one pretends it didn't hear you.",
+        "mid": "The fixed version doesn't just freeze the spinner. It swaps it for a count, so you still know the upload is going.",
+        "staff": "Animations that start from JavaScript need the same check. A CSS media query doesn't stop the Web Animations API or a GSAP timeline."
       },
       {
         "chapter": "takeaway",
         "junior": "Always wrap any animation that moves things around or loops forever in a check for the reduce-motion setting.",
         "mid": "The safe-by-default pattern: wrap animations in prefers-reduced-motion no-preference. Motion becomes opt-in, not opt-out.",
-        "staff": "WCAG 2.1 SC 2.3.3 requires that motion triggered by interaction can be disabled. The reduce query is how you meet that requirement in code."
+        "staff": "WCAG two point three point three covers motion from interaction, at level triple A. Motion that starts by itself falls under two point two point two, which is level A."
       }
     ]
   },
