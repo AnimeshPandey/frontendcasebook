@@ -31,6 +31,22 @@ Progress is one JSON document per account. `lib/progress-merge.mjs` holds the me
 
 4. Set `api.enabled` to `true` in `src/_data/site.json` and merge.
 
+## Grant Pro by hand
+
+The reader has to sign in once first. `GET /me` then lists `pro`, and the browser picks it up on their next page.
+
+```sh
+npx wrangler d1 execute casebook --remote --command "INSERT OR REPLACE INTO entitlements (user_id, product, source, starts_at) SELECT id, 'pro', 'manual', unixepoch() * 1000 FROM users WHERE email = 'reader@example.com'"
+```
+
+It has no end date. To take it back:
+
+```sh
+npx wrangler d1 execute casebook --remote --command "DELETE FROM entitlements WHERE product = 'pro' AND user_id = (SELECT id FROM users WHERE email = 'reader@example.com')"
+```
+
+Nothing on the site checks for Pro yet.
+
 ## Tests
 
 `npm test` runs the Worker over an in-memory SQLite with these migrations (`tests/helpers/api.mjs`). `tests/e2e/casebook-account.spec.ts` runs the site against it in a browser. Only the email is faked.
