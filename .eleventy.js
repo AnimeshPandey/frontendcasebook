@@ -334,7 +334,7 @@ module.exports = function (eleventyConfig) {
   });
 
   /* ── Collections ── */
-  eleventyConfig.addPlugin(syntaxHighlight);
+  eleventyConfig.addPlugin(syntaxHighlight, { preAttributes: { tabindex: 0 } });
   let md;
   eleventyConfig.amendLibrary('md', (lib) => { md = lib; });
   eleventyConfig.addPairedShortcode('casey', (content, kind) => caseyAside(md, content, kind));
