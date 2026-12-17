@@ -5,7 +5,7 @@
  * written to a real, namespaced localStorage key (cleared on reset/unmount
  * so the demo never leaves data behind). To make the failure reachable in
  * a few clicks instead of megabytes, the quota check itself is a small
- * simulated threshold standing in for the browser's real ~5-10MB per-origin
+ * simulated threshold standing in for the browser's real 5 MiB per-origin
  * cap — the surrounding read/write plumbing is real localStorage. In
  * "broken" mode, the write past the simulated quota throws and nothing
  * catches it (shown via a console-style log line, not a real uncaught
@@ -16,7 +16,7 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
 const KEY = 'cbk-lsq-demo-entries';
-const SIMULATED_QUOTA = 260; // characters: stands in for the real ~5-10MB per-origin cap
+const SIMULATED_QUOTA = 260; // characters: stands in for the real 5 MiB per-origin cap
 const ENTRY_TEXT = 'Draft note: "remember to follow up on the Q3 numbers..."';
 
 function readEntries() {

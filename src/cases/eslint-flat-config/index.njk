@@ -5,6 +5,7 @@ title: "ESLint Flat Config Migration"
 description: "A team moved to ESLint flat config and CI stayed green, because the new config never matched .tsx files and its dist ignore only applied to one object. A wider files glob and an ignores object of its own made ESLint lint what the team thought it linted."
 publishedAt: "2026-12-12T12:10:59Z"
 slug: eslint-flat-config
+story: true
 track: build-tooling
 readMin: 10
 flagship: false
@@ -33,6 +34,16 @@ ogImage: https://frontendcasebook.com/brand/cases/eslint-flat-config-og.png
       Two details of flat config caused it. The <code>files</code> glob listed <code>**/*.ts</code> only, and the <code>ignores</code> for <code>dist/</code> sat in an object that also had rules, so it ignored nothing globally and lint ran over the built bundle too.
     </p>
   </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">No <code>files</code> pattern matches <code>Button.tsx</code>. What does <code>eslint .</code> print about it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A warning</button>
+    <button class="case-check__opt">An error, and CI fails</button>
+    <button class="case-check__opt" data-correct>Nothing</button>
+  </div>
+  <p class="case-check__why"><code>eslint .</code> skips the file without a word. You only get a warning if you name it, as in <code>eslint Button.tsx</code>.</p>
+</div>
 </section>
 
 {# ── Chapter: Concept ── #}
@@ -53,6 +64,11 @@ ogImage: https://frontendcasebook.com/brand/cases/eslint-flat-config-og.png
       An object with only an <code>ignores</code> key holds global ignores. Add any other key, such as <code>rules</code>, and those <code>ignores</code> only exclude files from that one object, so the files are still linted by every other object.
     </p>
   </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">An object with only <code>ignores</code> applies to the whole config. Next to a key like <code>rules</code>, the same <code>ignores</code> covers that object only.</p>
+  <p class="case-pin__src">Source: <a href="https://eslint.org/docs/latest/use/configure/ignore" rel="noopener noreferrer">ESLint: Ignore Files</a></p>
+</aside>
 </section>
 
 {# ── Chapter: Story ── #}
@@ -73,6 +89,17 @@ ogImage: https://frontendcasebook.com/brand/cases/eslint-flat-config-og.png
       They now review config changes with the ESLint Config Inspector, which shows which objects apply to a file, and a test calls <code>calculateConfigForFile</code> on a sample <code>.tsx</code> file to check the TypeScript rules are on.
     </p>
   </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">The glob is fixed, but lint still runs on the built bundle. Which line of this object is to blame?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>files: ['**/*.{ts,tsx}'],</code></button>
+    <button class="case-check__opt" data-correct><code>ignores: ['dist/'],</code></button>
+    <button class="case-check__opt"><code>rules: { 'no-unused-vars': 'error' },</code></button>
+  </div>
+  <p class="case-check__hint">Which line only works the way you want when it's alone in its object?</p>
+  <p class="case-check__why">Beside <code>rules</code>, it only takes <code>dist/</code> out of this one object, so other objects still lint the bundle. Give it an object of its own.</p>
+</div>
 </section>
 
 {# ── Chapter: UI strip ── #}
@@ -152,6 +179,41 @@ ogImage: https://frontendcasebook.com/brand/cases/eslint-flat-config-og.png
       Flat config is plain JavaScript, so a shared config is a plain import. Publish the team's config as a package that exports an array, and let each repo spread it and add its own objects after it.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Your config has no <code>files</code> patterns at all. What does <code>eslint .</code> lint?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Every file in the folder</button>
+    <button class="case-check__opt" data-correct><code>.js</code>, <code>.mjs</code> and <code>.cjs</code> files</button>
+    <button class="case-check__opt"><code>.js</code>, <code>.ts</code> and <code>.tsx</code> files</button>
+  </div>
+  <p class="case-check__why">Those three are the default. TypeScript and JSX files need a pattern that matches them.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Two objects match a file and set the same rule. Which one wins?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The first one in the array</button>
+    <button class="case-check__opt">The stricter one</button>
+    <button class="case-check__opt" data-correct>The later one</button>
+  </div>
+  <p class="case-check__why">The array is read top to bottom, so a later object overrides an earlier one.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">How do you see which objects apply to <code>Button.tsx</code>?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Open the ESLint Config Inspector</button>
+    <button class="case-check__opt">Read the CI log</button>
+    <button class="case-check__opt">Run <code>eslint . --fix</code></button>
+  </div>
+  <p class="case-check__why"><code>npx @eslint/config-inspector</code> lists every object and the files it applies to. A test can check the same thing with <code>calculateConfigForFile</code>.</p>
+</div>
 </section>
 
 {# ── Chapter: References ── #}

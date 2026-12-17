@@ -16,7 +16,7 @@
     {
       "chapter": "concept",
       "junior": "Once a write would push the origin's total past its quota, the browser throws right there instead of shrinking or ignoring the value.",
-      "mid": "Clearing cookies does not reliably clear localStorage: it's a separate storage bucket most users don't know exists as a distinct thing to clear.",
+      "mid": "Expiring the session cookie leaves localStorage alone. Clear your own keys at sign-out, or the next person on that computer can read them.",
       "staff": "Storage can be partitioned per top-level site to block cross-site tracking, and some private-browsing modes have set the quota to zero rather than disabling localStorage outright."
     },
     {
@@ -38,8 +38,8 @@
       },
       {
         "chapter": "concept",
-        "junior": "Local storage gives each site a shared bucket, usually somewhere around five to ten megabytes, and once a write would go over that, the browser throws right there instead of shrinking the value.",
-        "mid": "A detail a lot of people don't expect: clearing cookies does not reliably clear local storage, it's a completely separate storage bucket with its own settings.",
+        "junior": "Local storage gives each site a shared bucket, up to about five megabytes, and once a write would go over that, the browser throws right there instead of shrinking the value.",
+        "mid": "A detail a lot of people don't expect: expiring the session cookie at sign-out leaves local storage alone, so the next person on that computer can read what's still there.",
         "staff": "Storage is increasingly partitioned per top-level site for tracking protection, and some private browsing modes have historically set the quota to zero, so the very first write throws, not the thousandth."
       },
       {
@@ -52,7 +52,7 @@
         "chapter": "takeaway",
         "junior": "A local storage write can throw once its quota is full, and that throw is real, not a silent truncation: wrap it in a try catch.",
         "mid": "Give every write an actual fallback: evict the oldest entries, cap what's stored, or fall back to memory for that session, don't just catch and ignore the error.",
-        "staff": "Local storage isn't cleared by a user's clear-cookies flow and can be quota-zeroed in private browsing: treat every write as fallible by construction."
+        "staff": "Local storage outlives the session cookie, and some private windows have given it a quota of zero. Treat every write as one that can fail, and clear your own keys at sign-out."
       }
     ]
   },

@@ -14,7 +14,10 @@ async function play(page: Page, url = PILOT) {
 
 test.beforeEach(async ({ page }) => { await resetCasebookStorage(page); });
 
-const STORY = ['inp-long-tasks', 'this-four-rules', 'peak-end-loading-states', 'key-prop-identity', 'focus-visible-not-outline-none', 'flex-min-width-zero', 'microtasks-before-render', 'fetch-race-abort'];
+const STORY = [
+  'inp-long-tasks', 'this-four-rules', 'peak-end-loading-states', 'key-prop-identity', 'focus-visible-not-outline-none', 'flex-min-width-zero', 'microtasks-before-render', 'fetch-race-abort',
+  'stale-closure-use-effect', 'local-storage-quota', 'eslint-flat-config', 'shadow-dom-encapsulation', 'focus-trap-modal',
+];
 
 test('only story cases offer story mode', async ({ page }) => {
   for (const slug of STORY) {
@@ -24,6 +27,16 @@ test('only story cases offer story mode', async ({ page }) => {
   await page.goto('/closure-stale-state/');
   await expect(page.locator('#case-story-btn')).toHaveCount(0);
   await expect(page.locator('script[src*="story-mode"]')).toHaveCount(0);
+});
+
+test('at 320 px no answer option runs past its card', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const slug of STORY) {
+    await page.goto(`/${slug}/`);
+    const wide = await page.locator('.case-check').evaluateAll((cards) =>
+      cards.filter((c) => c.scrollWidth > c.clientWidth || c.getBoundingClientRect().right > innerWidth).map((c) => c.querySelector('.case-check__q')?.textContent));
+    expect(wide, slug).toEqual([]);
+  }
 });
 
 test('keyboard: arrows step, a number jumps to a chapter, Escape returns to the text at that chapter', async ({ page }) => {

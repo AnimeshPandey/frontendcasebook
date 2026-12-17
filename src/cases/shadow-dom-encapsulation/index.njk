@@ -5,6 +5,7 @@ title: "Shadow DOM for Widget Isolation"
 description: "A feedback widget embedded on customer sites picked up their button styles, and its own .fw-title rule restyled one customer's headings. A shadow root scopes styles both ways; only inherited properties and custom properties cross the boundary."
 publishedAt: "2026-12-12T12:10:59Z"
 slug: shadow-dom-encapsulation
+story: true
 track: browser-dom
 readMin: 10
 flagship: false
@@ -33,6 +34,16 @@ ogImage: https://frontendcasebook.com/brand/cases/shadow-dom-encapsulation-og.pn
       The widget lived in the host page's light DOM, so both stylesheets applied to everything. Prefixing class names reduced collisions but couldn't stop element selectors like <code>button</code> or <code>h3</code> from the host, and the widget team couldn't control what customers wrote.
     </p>
   </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">The widget moves into a shadow root. The customer's page sets <code>body { font-family: Georgia }</code>. Which font does the widget get?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The browser's default font</button>
+    <button class="case-check__opt" data-correct>Georgia, from the page</button>
+    <button class="case-check__opt">None, so its text disappears</button>
+  </div>
+  <p class="case-check__why">The page's selectors stop at the shadow root, but inherited properties flow in. The widget resets them with <code>:host { all: initial; }</code> and sets its own font.</p>
+</div>
 </section>
 
 {# ── Chapter: Concept ── #}
@@ -53,6 +64,11 @@ ogImage: https://frontendcasebook.com/brand/cases/shadow-dom-encapsulation-og.pn
       For deeper theming, expose specific elements with the <code>part</code> attribute, and the host styles them with <code>::part(send)</code>. You choose which pieces are public. Everything else stays private, which means the widget's internal markup can change without breaking customers' CSS.
     </p>
   </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Page selectors can't reach into a shadow root. Inherited properties and CSS custom properties still flow in, which is how you offer theming.</p>
+  <p class="case-pin__src">Source: <a href="https://web.dev/articles/shadowdom-v1" rel="noopener noreferrer">web.dev: Shadow DOM v1</a></p>
+</aside>
 </section>
 
 {# ── Chapter: Story ── #}
@@ -73,6 +89,17 @@ ogImage: https://frontendcasebook.com/brand/cases/shadow-dom-encapsulation-og.pn
       The team added <code>:host { all: initial; }</code> and set their own font, so the host's inherited serif font and line height stopped leaking in. They documented the custom properties and two parts as the public styling surface, and versioned them like an API.
     </p>
   </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">A customer's page has these three rules. Which one still changes the widget inside its shadow root?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>button { background: hotpink; }</code></button>
+    <button class="case-check__opt"><code>.fw-title { color: red; }</code></button>
+    <button class="case-check__opt" data-correct><code>feedback-box { --fw-accent: teal; }</code></button>
+  </div>
+  <p class="case-check__hint">Which rule targets the element itself instead of something inside it?</p>
+  <p class="case-check__why">The first two look for elements the page can't reach. The custom property sits on the host element, and the widget reads it with <code>var(--fw-accent)</code>.</p>
+</div>
 </section>
 
 {# ── Chapter: UI strip ── #}
@@ -152,6 +179,41 @@ ogImage: https://frontendcasebook.com/brand/cases/shadow-dom-encapsulation-og.pn
       Use a closed root only if you have a reason: <code>mode: "closed"</code> hides <code>element.shadowRoot</code> but not the content, and it makes testing harder. Forms inside a shadow root don't submit with the host's <code>form</code> unless the element uses form-associated custom element APIs.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A customer wants to style only the Send button. What do you give them?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct><code>part="send"</code>, for <code>::part(send)</code></button>
+    <button class="case-check__opt">The button's class name</button>
+    <button class="case-check__opt">A root with <code>mode: "closed"</code></button>
+  </div>
+  <p class="case-check__why">You choose which pieces are public. The rest of the markup can change without breaking their CSS.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The page calls <code>document.querySelector('.fw-title')</code>. What does it get?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The widget's title</button>
+    <button class="case-check__opt" data-correct><code>null</code></button>
+    <button class="case-check__opt">An error</button>
+  </div>
+  <p class="case-check__why">Queries from the page stop at the shadow root. Offer attributes or events instead.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">How much of the widget does the shadow root hide from a screen reader?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">All of it</button>
+    <button class="case-check__opt">Its labels and roles</button>
+    <button class="case-check__opt" data-correct>None of it</button>
+  </div>
+  <p class="case-check__why">It only scopes styles and DOM queries, so labels and roles still have to be right.</p>
+</div>
 </section>
 
 {# ── Chapter: References ── #}

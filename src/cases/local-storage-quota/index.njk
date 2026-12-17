@@ -5,6 +5,7 @@ title: "localStorage Quota and Privacy"
 description: "An autosave that writes to localStorage on every keystroke works fine in testing, then throws an uncaught QuotaExceededError in production once a user's history piles up, and localStorage isn't cleared the way most users expect either."
 publishedAt: "2026-12-12T12:10:59Z"
 slug: local-storage-quota
+story: true
 track: state-architecture
 readMin: 10
 flagship: false
@@ -28,7 +29,7 @@ ogImage: https://frontendcasebook.com/brand/cases/local-storage-quota-og.png
   </div>
   <div class="tone-mid">
     <p>
-      <code>localStorage.setItem()</code> is not guaranteed to succeed. Every browser enforces a real per-origin quota, typically 5&ndash;10MB depending on the browser, and once a write would exceed it, <code>setItem</code> throws synchronously, a <code>QuotaExceededError</code> <code>DOMException</code>, it doesn't truncate the value or silently drop it. Code that calls <code>setItem</code> without a <code>try/catch</code> is one long-lived user session away from an uncaught exception in whatever handler happened to call it.
+      <code>localStorage.setItem()</code> is not guaranteed to succeed. Every browser enforces a real quota, up to 5 MiB per origin, and once a write would exceed it, <code>setItem</code> throws synchronously, a <code>QuotaExceededError</code> <code>DOMException</code>, it doesn't truncate the value or silently drop it. Code that calls <code>setItem</code> without a <code>try/catch</code> is one long-lived user session away from an uncaught exception in whatever handler happened to call it.
     </p>
   </div>
   <div class="tone-staff">
@@ -36,19 +37,29 @@ ogImage: https://frontendcasebook.com/brand/cases/local-storage-quota-og.png
       The failure mode compounds because it's rarely reproducible locally. QA sessions are short-lived and start from a clean profile, so the quota is never remotely close to being hit; the bug only shows up for real users after weeks of accumulated writes, or for anyone whose browser applies a smaller quota than the developer's, private browsing windows in some browsers have historically set the quota to zero, meaning the very first write throws, not the thousandth.
     </p>
   </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">The user signs out and the session cookie expires. What happens to the drafts in <code>localStorage</code>?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">They go with the session</button>
+    <button class="case-check__opt" data-correct>They stay on that computer</button>
+    <button class="case-check__opt">They go when the tab closes</button>
+  </div>
+  <p class="case-check__why">A cookie and <code>localStorage</code> are separate. Unless the app removes its own keys, the next person on that computer can read them.</p>
+</div>
 </section>
 
 {# ── Chapter: Concept ── #}
 <section class="case-chapter" data-chapter="concept">
-  <h2>The quota is real, the throw is synchronous, and localStorage isn't what "clear cookies" clears</h2>
+  <h2>The quota is real, the throw is synchronous, and signing out doesn't empty it</h2>
   <div class="tone-junior">
     <p>
-      <code>localStorage</code> gives each origin a shared bucket, typically 5&ndash;10MB total, for every key it ever writes, combined. Once a write would push the total past that limit, the browser doesn't shrink the value or ignore the call, it throws an exception right there, synchronously, and whatever called <code>setItem</code> needs to be ready to catch it. Handling it well means wrapping writes in <code>try/catch</code> and having an actual fallback ready: delete some older entries first, keep only the most important data, or fall back to holding that particular write in memory for the rest of the session instead of crashing.
+      <code>localStorage</code> gives each origin one bucket, up to 5 MiB, shared by every key it ever writes. Once a write would push the total past that limit, the browser doesn't shrink the value or ignore the call, it throws an exception right there, synchronously, and whatever called <code>setItem</code> needs to be ready to catch it. Handling it well means wrapping writes in <code>try/catch</code> and having an actual fallback ready: delete some older entries first, keep only the most important data, or fall back to holding that particular write in memory for the rest of the session instead of crashing.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      There's a separate, non-obvious gap most users (and plenty of engineers) don't expect: clearing cookies, the button most users reach for to "reset a site," does not reliably clear <code>localStorage</code>. It's a different storage bucket with its own settings surface, so data written months ago can outlive several rounds of a user "clearing everything" through the cookie-focused UI they know about.
+      A cookie and <code>localStorage</code> are separate, so expiring the session cookie at sign-out leaves every stored draft behind. On a shared computer, the next person who opens the site can read them. Remove your own keys at sign-out, or send <code>Clear-Site-Data: "cookies", "storage"</code> with the sign-out response. The browser's own "Cookies and site data" button does clear both.
     </p>
   </div>
   <div class="tone-staff">
@@ -56,6 +67,11 @@ ogImage: https://frontendcasebook.com/brand/cases/local-storage-quota-og.png
       Storage partitioning adds another layer worth knowing: modern browsers increasingly partition storage per top-level site to block cross-site tracking (Safari's Intelligent Tracking Prevention, Firefox's Enhanced Tracking Protection), so the same origin embedded as a third-party iframe on different sites gets separate, isolated <code>localStorage</code> instances rather than one shared bucket, data written in one embedding context is invisible in another. And some private/incognito browsing implementations have set the effective quota to zero rather than disabling <code>localStorage</code> outright, which means <code>setItem</code> is reachable and throws immediately, indistinguishable from a real quota-exceeded error unless the code is written to treat both the same way.
     </p>
   </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Browsers keep up to 5 MiB of <code>localStorage</code> per origin. A write past that throws a <code>QuotaExceededError</code> on the spot.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria" rel="noopener noreferrer">MDN: Storage quotas and eviction criteria</a></p>
+</aside>
 </section>
 
 {# ── Chapter: Story ── #}
@@ -76,6 +92,17 @@ ogImage: https://frontendcasebook.com/brand/cases/local-storage-quota-og.png
       The fix treated every <code>localStorage</code> write in the app as fallible by construction: a small wrapper function that tries <code>setItem</code>, and on any thrown error, whether from quota, private-browsing restrictions, or storage being disabled by policy, falls back to an in-memory <code>Map</code> for that session instead of propagating. The recently-viewed feature itself got a bound: cap at 50 entries, evict the oldest on overflow, so it would no longer be the thing eventually tripping the quota for long-lived users even once the crash-on-write bug was fixed.
     </p>
   </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">In a private window the quota was zero and the app never rendered. Which startup line stopped it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>const saved = localStorage.getItem('recent');</code></button>
+    <button class="case-check__opt" data-correct><code>localStorage.setItem('recent', '[]');</code></button>
+    <button class="case-check__opt"><code>render(JSON.parse(saved ?? '[]'));</code></button>
+  </div>
+  <p class="case-check__hint">Reading from an empty store is fine. What isn't?</p>
+  <p class="case-check__why">The write threw, nothing caught it, and <code>render</code> never ran. A wrapper that catches the error and keeps the data in memory lets the app start.</p>
+</div>
 </section>
 
 {# ── Chapter: UI strip ── #}
@@ -89,7 +116,7 @@ ogImage: https://frontendcasebook.com/brand/cases/local-storage-quota-og.png
 <section class="case-chapter" data-chapter="demo">
   <h2>Keep adding draft entries until the (simulated) quota is hit</h2>
   <div class="tone-junior">
-    <p>Click "Add draft entry" repeatedly in each mode and watch what happens once storage fills up. (This demo uses a small simulated quota so you can hit it in a few clicks: real localStorage limits are much larger, 5&ndash;10MB.)</p>
+    <p>Click "Add draft entry" repeatedly in each mode and watch what happens once storage fills up. (This demo uses a small simulated quota so you can hit it in a few clicks: real localStorage limits are much larger, up to 5 MiB.)</p>
   </div>
   <div class="tone-mid">
     <p>In broken mode, the write past quota throws and nothing catches it: the console-style log shows the uncaught error, and autosave stops updating from that point on. In fixed mode, the same condition is caught, the oldest entry is evicted to make room, and saving continues.</p>
@@ -136,7 +163,7 @@ ogImage: https://frontendcasebook.com/brand/cases/local-storage-quota-og.png
   <h2>Treat every write as fallible, and know what resets this data</h2>
   <div class="tone-junior">
     <p>
-      The simplest durable fix is a small wrapper around every <code>localStorage.setItem</code> call that catches any thrown error and falls back to doing nothing worse than "this particular write didn't persist," rather than letting the exception escape into whatever handler triggered it. Chrome DevTools can simulate a smaller storage quota (Application panel → Storage) specifically so this fallback path can be tested without waiting weeks for real data to accumulate.
+      The simplest durable fix is a small wrapper around every <code>localStorage.setItem</code> call that catches any thrown error and falls back to doing nothing worse than "this particular write didn't persist," rather than letting the exception escape into whatever handler triggered it. To test that path, fill the bucket yourself: write 100,000-character strings until one throws. The simulated storage quota in Chrome DevTools doesn't help here, because it doesn't change the <code>localStorage</code> limit.
     </p>
   </div>
   <div class="tone-mid">
@@ -146,9 +173,44 @@ ogImage: https://frontendcasebook.com/brand/cases/local-storage-quota-og.png
   </div>
   <div class="tone-staff">
     <p>
-      For data that needs to survive indefinitely and at real scale, IndexedDB is the better-suited API, it doesn't remove the need for error handling, but its quota is typically far larger and it wasn't designed as a small synchronous key-value scratchpad. For localStorage specifically, keep in mind that the browser's "clear browsing data" flows generally do offer a path to clear it (usually filed under "site data" or "cookies and other site data"), but that path is opt-in and separate from what most users think of as "clearing cookies," so don't rely on it as an implicit reset mechanism, and don't store anything in localStorage a user would reasonably expect to disappear when they clear cookies from the simpler, more visible control.
+      For data that needs to survive indefinitely and at real scale, IndexedDB is the better-suited API, it doesn't remove the need for error handling, but its quota is typically far larger and it wasn't designed as a small synchronous key-value scratchpad. Nothing in <code>localStorage</code> expires on its own either, so decide for each key when it goes: at sign-out, after a number of days, or when a newer entry replaces it.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A write would go over the limit. What does <code>setItem</code> do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Stores as much as fits</button>
+    <button class="case-check__opt">Returns <code>false</code></button>
+    <button class="case-check__opt" data-correct>Throws, and stores none of the new value</button>
+  </div>
+  <p class="case-check__why">It throws synchronously, so whatever called it stops right there unless it catches the error.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What should the <code>catch</code> block do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Evict old entries, or keep the data in memory</button>
+    <button class="case-check__opt">Nothing: the next write may work</button>
+    <button class="case-check__opt">Try the same write again</button>
+  </div>
+  <p class="case-check__why">Near the limit, every later write fails too. Swallowing the error only makes the failure silent again.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">How do you test the full-storage path?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Set a simulated quota in DevTools</button>
+    <button class="case-check__opt" data-correct>Write long strings until one throws</button>
+    <button class="case-check__opt">Open the site in a private window</button>
+  </div>
+  <p class="case-check__why">DevTools' simulated quota doesn't change the <code>localStorage</code> limit, and today's private windows usually have the normal one.</p>
+</div>
 </section>
 
 {# ── Chapter: References ── #}
@@ -165,7 +227,7 @@ ogImage: https://frontendcasebook.com/brand/cases/local-storage-quota-og.png
       <li>
         <div class="tone-junior">localStorage.setItem() can throw once its quota is full, and the throw is real, not silent truncation: wrap writes in try/catch or a long enough session will eventually hit an uncaught error.</div>
         <div class="tone-mid">Give every write a real fallback: evict the oldest entries, cap what's stored, or fall back to in-memory for that session. Don't just catch and ignore the error.</div>
-        <div class="tone-staff">localStorage isn't cleared by a user's "clear cookies" flow and can be partitioned per top-level site or quota-zeroed in private browsing: treat every write as fallible by construction, and never store data a user would expect to vanish with their cookies.</div>
+        <div class="tone-staff">localStorage outlives the session cookie, can be partitioned per top-level site, and has had a zero quota in some private windows: treat every write as fallible, and clear your own keys at sign-out.</div>
       </li>
     </ul>
   </div>
