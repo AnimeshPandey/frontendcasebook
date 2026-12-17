@@ -4,14 +4,14 @@
     {
       "chapter": "hook",
       "junior": "Every fetch that can be cancelled should have an AbortController. The three-line pattern (create, pass signal, abort on cleanup) prevents an entire category of bugs.",
-      "mid": "AbortError is expected, not an error. The catch block pattern: if AbortError, return null; else re-throw. Keep it consistent across your data layer.",
+      "mid": "AbortError is expected, not an error. In the catch block: if it's an AbortError, return null; otherwise re-throw. Keep it the same across your data layer.",
       "staff": "One signal can cancel multiple parallel fetches. Pass the same AbortController.signal to all fetch calls in a Promise.all: one abort() drops them all."
     },
     {
       "chapter": "demo",
-      "junior": "Start a request and cancel it in broken mode: it completes anyway. Fixed mode shows the cancelled request in the Network panel with an actual termination.",
-      "mid": "The Network panel strikethrough is the proof: the browser dropped the TCP connection. That's real bandwidth saved.",
-      "staff": "In production, cancelled search requests reduce server load significantly, especially for typeahead endpoints that fire 10+ requests per search session."
+      "junior": "Press Type \"react\" quickly in both modes. The oldest search is the slowest, so in broken mode it arrives last and wins.",
+      "mid": "Read the log, not only the results. In fixed mode the two old searches say aborted, which means their promises rejected and the render line never ran.",
+      "staff": "Abort saves the browser's work, not always the server's. Many backends finish the query anyway, so keep the debounce if you care about load."
     },
     {
       "chapter": "concept",
@@ -29,9 +29,9 @@
   "anecdotes": [
     {
       "chapter": "concept",
-      "junior": "My first AbortController use was a product detail page where navigating away left a 2-second fetch running and crashing the next page's state. Three lines fixed it.",
-      "mid": "The 'can't update state on unmounted component' React warning is almost always a fetch that needs an AbortController in the cleanup function.",
-      "staff": "Teams that use TanStack Query or SWR correctly get AbortController for free: the libraries pass the signal. The bugs appear when teams write custom fetch hooks without it."
+      "junior": "A classic: you open a product page, leave, and two seconds later the old page's data lands on the new one. Three lines fix it.",
+      "mid": "React used to warn when you set state after unmount. React 18 removed that warning, so a leftover fetch is quiet now. The race is still there.",
+      "staff": "TanStack Query hands your query function a signal. Forget to pass it to fetch and the library still keeps the data straight, but every old request runs to the end."
     }
   ],
   "voice": {
@@ -45,15 +45,15 @@
       },
       {
         "chapter": "concept",
-        "junior": "The concept chapter is the principle. Read it before the demo so the toggle makes sense.",
-        "mid": "Same AbortController pattern as the reconciliation case, just applied outside React: create it, pass the signal to fetch, call abort on cleanup.",
+        "junior": "Abort makes the fetch reject with an abort error. Catch it, return early, and carry on. It isn't a real error.",
+        "mid": "Three steps: create a controller, pass its signal to fetch, and call abort when a newer request starts or the component goes away.",
         "staff": "For parallel requests, share one controller across every fetch call in a Promise.all. One abort call cancels the whole batch at once."
       },
       {
         "chapter": "demo",
-        "junior": "Start a request and cancel it in broken mode: it completes anyway. Fixed mode shows the cancelled request in the Network panel with an actual termination.",
-        "mid": "The Network panel strikethrough is the proof: the browser dropped the TCP connection. That's real bandwidth saved.",
-        "staff": "In production, cancelled search requests reduce server load significantly, especially for typeahead endpoints that fire 10+ requests per search session."
+        "junior": "Press Type react quickly in broken mode. The oldest search is the slowest, so it arrives last and wins. Now try it in fixed mode.",
+        "mid": "Read the log under the results. In fixed mode the two old searches are aborted, so the line that renders them never runs.",
+        "staff": "Abort saves the browser's work, not always the server's. Many backends finish the query anyway, so keep the debounce if you care about load."
       },
       {
         "chapter": "takeaway",

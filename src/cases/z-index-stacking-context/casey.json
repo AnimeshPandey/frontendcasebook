@@ -5,19 +5,19 @@
       "chapter": "hook",
       "junior": "If a bigger z-index doesn't fix it, you're trapped in a stacking context. The fix isn't a number: it's moving the element outside the context.",
       "mid": "The first thing to check: does any ancestor have transform, opacity < 1, or will-change? Those silently create stacking contexts.",
-      "staff": "Audit your component library for transform: translateZ(0) on animation wrappers; that pattern creates stacking contexts that trap modals and tooltips."
+      "staff": "Audit your component library for transform: translateZ(0) on animation wrappers. And ask whether the overlay could be a dialog or popover element, which no ancestor can trap."
     },
     {
       "chapter": "demo",
-      "junior": "See how the modal hides behind the colored box in broken mode? That box has a transform on it, creating a stacking context. Portal mode renders the modal outside that context.",
-      "mid": "Check the DOM in Elements panel. Fixed mode: modal is a direct body child. Broken mode: modal is nested inside the transform container.",
-      "staff": "DevTools Layers panel (3D view) is the fastest way to visualize the stacking context tree: each composited layer is its own context."
+      "junior": "Press the button as often as you like in broken mode. The menu's number gets huge and the content still covers it.",
+      "mid": "The sidebar counts as 0 and the content as 1. The browser compares those two, and never looks at the menu's number.",
+      "staff": "The answer under the demo comes from elementsFromPoint, which returns everything at a point, top first. It's a handy check in a browser test too."
     },
     {
       "chapter": "fe-depth",
-      "junior": "isolation: isolate is the clean way to create a stacking context on purpose; it has zero visual effect unlike opacity or transform.",
-      "mid": "A z-index token scale prevents the 9999 arms race. Define --z-modal, --z-tooltip, --z-dropdown once and reference them everywhere.",
-      "staff": "Portal rendering is the architectural solution: it decouples component logical position from DOM physical position, which is the right mental model for overlay components."
+      "junior": "Go up from the trapped element, one parent at a time. The culprit is usually a transform or an opacity somebody added for an animation.",
+      "mid": "A z-index token scale ends the 9999 arms race. Define --z-modal and --z-tooltip once, and put the tooltip above the modal.",
+      "staff": "For new code, start with the top layer: dialog for modals, popover for menus. A portal fixes stacking. The top layer also gives you Escape to close."
     },
     {
       "chapter": "concept",
@@ -29,9 +29,9 @@
   "anecdotes": [
     {
       "chapter": "concept",
-      "junior": "I once spent three hours debugging a dropdown that was hidden by a card. The card had opacity: 0.99 (added by a designer to 'soften' a background). One stacking context, one missed dropdown.",
+      "junior": "A classic: a dropdown hidden by the next card, because someone set opacity: 0.99 on the first one to soften it. One stacking context, one missing dropdown.",
       "mid": "The will-change: transform pattern for GPU compositing is useful for animations but creates stacking contexts. Teams add it for perf and forget the side effect.",
-      "staff": "Headless UI and Radix UI both use portals for overlays by default. When teams fork those components and remove the portal, this bug reliably re-emerges."
+      "staff": "Headless UI's Dialog moves itself out of your tree. Radix gives you a Portal part, and it only works if you use it. Check which kind your library is."
     }
   ],
   "voice": {
@@ -41,7 +41,7 @@
         "chapter": "hook",
         "junior": "Hey! Today we're solving the 'z-index 9999 still doesn't work' mystery. It's about stacking contexts: they're not obvious, but once you understand them, modal bugs disappear.",
         "mid": "This case is about CSS stacking contexts: why z-index has no effect against them, what creates them accidentally, and the portal pattern that escapes them.",
-        "staff": "We're covering the full stacking context trigger list, isolation: isolate as the semantic solution, and the design system z-index token scale pattern."
+        "staff": "We're covering what creates a stacking context, what isolation isolate is really for, and why the browser's top layer beats any z-index."
       },
       {
         "chapter": "concept",
@@ -51,15 +51,15 @@
       },
       {
         "chapter": "demo",
-        "junior": "See how the modal hides behind the colored box in broken mode? That box has a transform on it, creating a stacking context. Portal mode renders the modal outside that context.",
-        "mid": "Check the DOM in Elements panel. Fixed mode: modal is a direct body child. Broken mode: modal is nested inside the transform container.",
-        "staff": "DevTools Layers panel (3D view) is the fastest way to visualize the stacking context tree: each composited layer is its own context."
+        "junior": "Press the button as often as you like in broken mode. The menu's number gets huge and the content still covers it.",
+        "mid": "The sidebar counts as zero and the content as one. The browser compares those two, and never looks at the menu's number.",
+        "staff": "The answer under the demo comes from the browser itself. It asks which element is on top at the point where the two cross."
       },
       {
         "chapter": "takeaway",
         "junior": "z-index only competes within its own stacking context. No number is big enough to escape a parent context it's trapped in.",
         "mid": "Transform, low opacity, filter, will-change, and isolation all create stacking contexts, often as an unintended side effect of something else you were trying to do.",
-        "staff": "Use isolation isolate to create stacking contexts on purpose, and audit overlay ancestors for the properties that create them by accident."
+        "staff": "Put isolation isolate on your app's root so its z-indexes stay inside, and keep transforms and filters off the ancestors of anything that must sit on top."
       }
     ]
   },

@@ -409,6 +409,7 @@ var LibraryFilters = (function () {
 
     function openSheet() {
       populateSheetBody();
+      toggle.focus(); // Safari doesn't focus a tapped button
       sheet.showModal();
       toggle.setAttribute('aria-expanded', 'true');
     }

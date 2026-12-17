@@ -5,13 +5,13 @@
       "chapter": "hook",
       "junior": "The input-stays-at-position-0 bug is almost always an index key. Your data moved; React's DOM node didn't follow it because the key didn't change.",
       "mid": "The key prop isn't just a React requirement: it's the identity contract reconciliation depends on for correctness. Get it wrong and React patches the wrong DOM nodes in place instead of tracking which element is which. It matters at scale.",
-      "staff": "Enable react/no-array-index-key lint rule before the next code review. Index keys are the kind of bug that appears subtle in dev and painful in prod."
+      "staff": "Turn on the react/no-array-index-key lint rule. Index keys look fine in a demo, because demo lists rarely get a new first row."
     },
     {
       "chapter": "demo",
       "junior": "Type your name in the first box before clicking 'Prepend item'. In broken mode your name stays at position 0. In fixed mode it moves with the item. That's the key difference.",
-      "mid": "Open Elements tab while clicking. In broken mode watch the DOM nodes get reused (same elements, updated props). In fixed mode watch the new node enter and existing ones shift.",
-      "staff": "The DOM reuse in broken mode is visible in the Elements panel: no mount animation fires on a node that's reused, even if it now represents a completely different list item."
+      "mid": "Watch where the outline appears. In broken mode the new row is created at the bottom, though the new item is at the top.",
+      "staff": "An enter animation plays only on a row that's really new. With index keys, that's the last one, not the one your user just added."
     },
     {
       "chapter": "fe-depth",
@@ -23,15 +23,15 @@
       "chapter": "concept",
       "junior": "The key prop is the item's name tag, not its seat number: with index keys, position 0 is always 'item 0' even when a completely different todo moves there, so your typed text stays behind with the position, not the item.",
       "mid": "React's diffing rule is exact: matching keys update in place, new keys mount fresh, removed keys unmount. With index keys, inserting at position 0 shifts every key below it, so React updates every element in place instead of recognizing they just moved.",
-      "staff": "The O(n) reconciliation guarantee assumes stable, predictable, unique keys: index satisfies uniqueness but fails both stability and predictability. That's not a complexity problem, it's a correctness one: React still runs its single O(n) pass, it just ends up patching the wrong DOM nodes in place instead of recognizing they moved."
+      "staff": "An index is unique, but it doesn't belong to the item. That's a correctness problem first: React updates the right number of rows with the wrong history."
     }
   ],
   "anecdotes": [
     {
       "chapter": "concept",
-      "junior": "I once had a drag-and-drop list where dragged items would 'lose' their input content on drop. Fixed by adding stable IDs. Hours of debugging, one-line fix.",
+      "junior": "A classic: a drag-and-drop list where a dragged card loses the note you typed in it. Stable ids fix it in one line.",
       "mid": "The animation break is subtle: enter/exit CSS transitions never fire on a reused DOM node. Teams often debug this as a Framer Motion or CSS issue when it's key identity.",
-      "staff": "I've seen teams add 'key={Math.random()}' to force re-renders, which works, but creates a new instance every render, defeating any memoization and causing focus loss."
+      "staff": "key={Math.random()} does force a fresh row, on every single render. Focus goes, typed text goes, and memo never helps."
     }
   ],
   "voice": {
@@ -41,25 +41,25 @@
         "chapter": "hook",
         "junior": "Hey! Today we're fixing that weird bug where to-do items lose their input text when you reorder the list. It's all about the key prop, promise it's simple once you see it.",
         "mid": "This case covers React reconciliation and key identity: why index keys cause input, checkbox, and animation bugs, and how to use stable IDs instead.",
-        "staff": "We're covering the reconciliation algorithm's key contract, performance implications of unstable keys, and the key-as-reset escape hatch pattern."
+        "staff": "We're covering what React promises about keys, what unstable keys cost in a memoized list, and how to use a key to reset state on purpose."
       },
       {
         "chapter": "concept",
         "junior": "Think of React's reconciliation like comparing two shopping lists. The key is each item's name tag: same key means update this one in place, different key means treat it as brand new.",
         "mid": "With index keys, inserting at the front means every item after it looks like it changed. React updates everything in place instead of just shifting the new one in.",
-        "staff": "React's docs are explicit that keys need to be stable, predictable, and unique. Index satisfies uniqueness but fails both stability and predictability, which is exactly what breaks reconciliation on reorder or insert."
+        "staff": "React asks two things of a key: unique among its siblings, and never changing. An index is unique, but after an insert it belongs to a different item."
       },
       {
         "chapter": "demo",
         "junior": "Type your name in the first box before clicking 'Prepend item'. In broken mode your name stays at position 0. In fixed mode it moves with the item. That's the key difference.",
-        "mid": "Open Elements tab while clicking. In broken mode watch the DOM nodes get reused (same elements, updated props). In fixed mode watch the new node enter and existing ones shift.",
-        "staff": "The DOM reuse in broken mode is visible in the Elements panel: no mount animation fires on a node that's reused, even if it now represents a completely different list item."
+        "mid": "Watch where the outline appears. In broken mode the new row is created at the bottom, though the new item is at the top.",
+        "staff": "An enter animation plays only on a row that's really new. With index keys, that's the last one, not the one your user just added."
       },
       {
         "chapter": "takeaway",
         "junior": "React treats the key prop like a name tag on each item. Same key means the same item, just update it. A different key means treat it as brand new.",
         "mid": "Index keys cause uncontrolled inputs, checkboxes, and animations to stick to their position on screen instead of following the actual data item they belong to.",
-        "staff": "Index keys drag reconciliation down from skipping unchanged items to updating almost everything on any list mutation. Stable keys let React skip real work entirely."
+        "staff": "Add one row to the top of a hundred memoized rows. With index keys React renders all of them. With stable ids, it renders one."
       }
     ]
   },

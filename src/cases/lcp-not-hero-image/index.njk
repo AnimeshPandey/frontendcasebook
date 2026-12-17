@@ -26,10 +26,10 @@ ogImage: https://frontendcasebook.com/brand/cases/lcp-not-hero-image-og.png
     <p>Your team spends two sprints optimizing the hero image: WebP, lazy loading, CDN, srcset. Lighthouse LCP score barely moves. You dig into the filmstrip and finally notice: the browser flagged the <em>headline text</em> as the Largest Contentful Paint element, not the image. All that image work had zero effect on LCP.</p>
   </div>
   <div class="tone-mid">
-    <p>LCP is whichever element has the largest visible area when it first renders, and that element is often text on content-heavy pages. Developers assume LCP = hero image because that's the biggest-looking thing. But "largest" is measured by area, not aesthetics. A wide page-width heading in a large font can easily outweigh a cropped or offscreen image.</p>
+    <p>LCP is whichever element has the largest visible area when it first renders. Usually that's an image, but not always: in the 2025 Web Almanac it was text on 23.7% of mobile pages and 14.4% of desktop ones. Only the visible part of an element counts, so a cropped or offscreen image shrinks. And an image that covers the whole screen doesn't count at all, because the browser treats it as background.</p>
   </div>
   <div class="tone-staff">
-    <p>LCP element identification should be the first step in any LCP improvement sprint, not an assumption. The Chrome Performance panel, PerformanceObserver with 'largest-contentful-paint', and CrUX's LCP breakdown all identify the actual element. Skipping this step is how teams spend weeks on image optimisation that doesn't move the metric.</p>
+    <p>Identifying the LCP element should be the first step in any LCP sprint, not an assumption. Chrome's Performance panel and a <code>PerformanceObserver</code> for <code>largest-contentful-paint</code> both name the element. CrUX, the data from real Chrome users, tells you how often it was text or an image, but not which element. Skipping this step is how teams spend weeks on image work that doesn't move the metric.</p>
   </div>
 </section>
 
@@ -39,12 +39,12 @@ ogImage: https://frontendcasebook.com/brand/cases/lcp-not-hero-image-og.png
   <div class="tone-junior">
     <p>Largest Contentful Paint measures when the biggest element visible in the viewport finishes rendering. The browser considers:</p>
     <ul>
-      <li>Images (including background-image)</li>
-      <li>Video poster images</li>
-      <li>Block-level text elements (p, h1-h6, div with text)</li>
-      <li>SVG elements</li>
+      <li>Images, and CSS backgrounds loaded with <code>url()</code></li>
+      <li>Video: the poster or the first frame</li>
+      <li>Blocks of text (headings, paragraphs, a <code>div</code> with text in it)</li>
+      <li>An <code>&lt;image&gt;</code> inside an SVG, but not the SVG's own shapes</li>
     </ul>
-    <p>It picks the largest one by area (<code>width × height</code>) among those that are in the viewport when they paint. That's often a heading in a large font, or a body paragraph that fills the full width.</p>
+    <p>It picks the largest one by visible area. For text, that's the smallest box that holds all the words. For an image, it's the size on screen or the file's own size, whichever is smaller. Anything outside the viewport doesn't count.</p>
   </div>
   <div class="tone-mid">
     <p>To identify your LCP element programmatically:</p>
@@ -53,10 +53,10 @@ ogImage: https://frontendcasebook.com/brand/cases/lcp-not-hero-image-og.png
   const last = entries[entries.length - 1];
   console.log('LCP element:', last.element, 'time:', last.startTime.toFixed(0) + 'ms');
 }).observe({ type: 'largest-contentful-paint', buffered: true });</code></pre>
-    <p>Or: Chrome DevTools Performance panel → filmstrip → hover the LCP marker → the highlighted element is your LCP target.</p>
+    <p>Or open Chrome DevTools, Performance panel: the LCP card shows the time and names the element, without recording anything.</p>
   </div>
   <div class="tone-staff">
-    <p>LCP is the composite of: resource load time (for images/video) or render-blocking time (for text waiting on fonts), plus DOM processing time, plus render time. For text LCP: if the font is render-blocking, LCP time = font load time. Preloading the font or using system fonts for the LCP element directly improves the metric without any image work.</p>
+    <p>LCP is the sum of four parts: time to first byte, resource load delay, resource load duration, and element render delay. Text has no file of its own in that breakdown, so tools such as the web-vitals library show the two middle parts as zero, even when the text was waiting for a font. The whole wait lands in element render delay. That's your clue: a text LCP with a long render delay is waiting for a font, a stylesheet, or a script, and no image work will help.</p>
   </div>
 </section>
 
@@ -66,7 +66,7 @@ ogImage: https://frontendcasebook.com/brand/cases/lcp-not-hero-image-og.png
   <div class="tone-junior">
     <p><strong>If LCP is an image:</strong></p>
     <ul>
-      <li>Add <code>&lt;link rel="preload" as="image" href="hero.webp"&gt;</code> in <code>&lt;head&gt;</code></li>
+      <li>Add <code>fetchpriority="high"</code> to the <code>&lt;img&gt;</code>. If the image is in CSS or added by a script, preload it instead: <code>&lt;link rel="preload" as="image" href="hero.webp"&gt;</code></li>
       <li>Remove <code>loading="lazy"</code> from the LCP image</li>
       <li>Use WebP/AVIF format</li>
       <li>Serve from CDN edge closest to user</li>
@@ -74,7 +74,7 @@ ogImage: https://frontendcasebook.com/brand/cases/lcp-not-hero-image-og.png
     <p><strong>If LCP is text:</strong></p>
     <ul>
       <li>Preload the font: <code>&lt;link rel="preload" as="font" href="font.woff2" crossorigin&gt;</code></li>
-      <li>Use <code>font-display: optional</code>: text renders in fallback immediately, no wait</li>
+      <li>Use <code>font-display: swap</code>, or <code>optional</code>: both show a fallback font almost at once</li>
       <li>Or: use a system font for above-fold headings</li>
     </ul>
   </div>
@@ -87,7 +87,7 @@ ogImage: https://frontendcasebook.com/brand/cases/lcp-not-hero-image-og.png
     </ol>
   </div>
   <div class="tone-staff">
-    <p>LCP attribution in CrUX (PageSpeed Insights → "Diagnose performance issues") breaks down LCP into: TTFB + resource load delay + resource load time + render delay. For text LCP, "resource load delay" is usually the font. "Render delay" is usually JS blocking the main thread. Both are individually addressable without touching image assets.</p>
+    <p>PageSpeed Insights shows two kinds of data. The field data at the top is from real users. The LCP breakdown further down comes from one lab run. CrUX also has the breakdown from real users, but only for image LCPs: its docs say the text parts were left out because they're less useful. For text, look at TTFB and First Contentful Paint instead, then at what sits between them: fonts, stylesheets, and scripts that hold up rendering.</p>
   </div>
 </section>
 
@@ -95,14 +95,14 @@ ogImage: https://frontendcasebook.com/brand/cases/lcp-not-hero-image-og.png
 <section class="case-chapter" data-chapter="story-2">
   <h2>The fix was a font preload, not an image</h2>
   <div class="tone-junior">
-    <p>The dev opened Chrome DevTools, went to the Performance tab, and recorded a page load. In the Web Vitals section of the filmstrip, the LCP marker appeared at 3.2 seconds. She hovered over it. The highlighted element was not the hero image; it was the large <code>&lt;h1&gt;</code> headline at the top of the page, set in a custom typeface called "Canela Display."</p>
-    <p>The font was loading from a CDN with no preload hint. The browser only discovered it when the CSS was parsed, which was after the HTML finished loading. The heading text was invisible (FOIT, Flash of Invisible Text) for 800ms while the font downloaded. That 800ms delay was the entire LCP problem. Adding one line to the <code>&lt;head&gt;</code> fixed it.</p>
+    <p>The dev asked the browser. She opened the Performance panel and read the LCP card: 3.2 seconds, and the element was the large <code>&lt;h1&gt;</code> headline, set in a custom typeface called "Canela Display". The hero image wasn't even in the running. It filled the whole first screen, and Chrome treats an image that covers the full viewport as background.</p>
+    <p>The font loaded from a CDN with no preload hint. The browser only found it after it had parsed the CSS, and until the file arrived it kept the heading invisible (FOIT, Flash of Invisible Text). Text you can't see yet doesn't count as painted, so LCP waited too. Adding one line to the <code>&lt;head&gt;</code> started the download earlier.</p>
     <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>&lt;link rel="preload" as="font"
   href="/fonts/canela-display.woff2"
   type="font/woff2" crossorigin&gt;</code></pre>
   </div>
   <div class="tone-mid">
-    <p>Adding <code>font-display: swap</code> to the <code>@font-face</code> rule let the browser render the heading immediately in a fallback system font, then swap to Canela Display when it loaded. This eliminated FOIT entirely. Combined with the preload hint (which moved font discovery from "after CSS parse" to "alongside HTML parse"), LCP dropped from 3.2s to 2.4s, an 800ms improvement with two changes, neither of which touched the hero image they'd been optimizing for two sprints.</p>
+    <p>Adding <code>font-display: swap</code> to the <code>@font-face</code> rule let the browser show the heading in a fallback font at once, then swap to Canela Display when it loaded. In Chrome, that first paint is the one that counts. We measured it on a test page with the font held back by 900 ms: the heading's LCP was 916 ms without <code>swap</code> and 12 ms with it. Neither change touched the hero image they'd been optimizing for two sprints.</p>
     <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>@font-face {
   font-family: 'Canela Display';
   src: url('/fonts/canela-display.woff2') format('woff2');
@@ -110,7 +110,7 @@ ogImage: https://frontendcasebook.com/brand/cases/lcp-not-hero-image-og.png
 }</code></pre>
   </div>
   <div class="tone-staff">
-    <p>The postmortem measurement: CrUX data for the page showed "resource load delay" as the dominant LCP phase: the interval between navigation start and when the browser began loading the LCP resource. For text LCP, this phase is the font discovery gap (time from navigation start to when the browser encounters the font reference). Preloading collapsed this phase from ~1.4s to ~0.1s. The "render delay" phase (time from resource load complete to LCP paint) was reduced by <code>font-display: swap</code>. Together, they addressed the two largest phases in the LCP attribution breakdown without touching image assets, CDN config, or any of the other optimizations the team had been working on.</p>
+    <p>Browsers don't agree here. On the same test page (Chromium 159, WebKit 27.2, Firefox 159, December 2026), WebKit reported the heading again after the swap, at 924 ms, because the new font made it bigger. Firefox reported it at about 12 ms with or without <code>swap</code>, even while the text was invisible. Google's field data comes from Chrome, so that's the number most teams are judged on, but compare browsers before you compare their LCP values. The preload still helps everywhere: it shortens the wait for the real font, whatever the metric says.</p>
   </div>
 </section>
 
@@ -119,9 +119,10 @@ ogImage: https://frontendcasebook.com/brand/cases/lcp-not-hero-image-og.png
   <div class="case-ui-strip">
     <p class="case-ui-strip__label">Before: hero image assumed to be LCP</p>
     <figure>
-      <pre><code>&lt;!-- Hero image: team added fetchpriority="high" --&gt;
-&lt;img src="/hero.webp" fetchpriority="high" loading="eager"
-     alt="Summer collection" width="1200" height="600" /&gt;
+      <pre><code>&lt;!-- Hero image: team added fetchpriority="high".
+     It covers the whole first screen. --&gt;
+&lt;img class="full-screen" src="/hero.webp"
+     fetchpriority="high" alt="Summer collection" /&gt;
 
 &lt;!-- Banner text: rendered by JS after A/B flag resolves --&gt;
 &lt;div id="promo-banner"&gt;&lt;/div&gt;
@@ -131,26 +132,26 @@ ogImage: https://frontendcasebook.com/brand/cases/lcp-not-hero-image-og.png
       '&lt;h1&gt;Summer sale, 40% off&lt;/h1&gt;';
   });
 &lt;/script&gt;</code></pre>
-      <figcaption>Actual LCP: the &lt;h1&gt; inside #promo-banner, blocked behind JS execution.</figcaption>
+      <figcaption>Actual LCP: the &lt;h1&gt; inside #promo-banner. The full-screen image counts as background, and the headline waits for a script.</figcaption>
     </figure>
     <p class="case-ui-strip__label">After: LCP element identified and unblocked</p>
     <figure>
       <pre><code>&lt;!-- Static headline: LCP element, no JS dependency --&gt;
 &lt;h1 class="promo-headline"&gt;Summer sale, 40% off&lt;/h1&gt;
 
-&lt;!-- Hero image: still optimised but no longer the LCP bottleneck --&gt;
-&lt;img src="/hero.webp" loading="eager"
-     alt="Summer collection" width="1200" height="600" /&gt;</code></pre>
-      <figcaption>LCP element is now static HTML; browser paints it in the first render frame.</figcaption>
+&lt;!-- Hero image: still worth optimizing, but it was never the LCP --&gt;
+&lt;img class="full-screen" src="/hero.webp"
+     alt="Summer collection" /&gt;</code></pre>
+      <figcaption>The headline is now in the HTML, so the browser can paint it without waiting for a script.</figcaption>
     </figure>
   </div>
 </section>
 
 <section class="case-chapter" data-chapter="demo">
   <h2>Try it: LCP element identification</h2>
-  <div class="tone-junior"><p>Toggle between "Broken" (lazy-loaded image + render-blocking font, LCP is slow) and "Fixed" (preloaded font + eager image + no render block). Open Lighthouse to see the LCP score difference.</p></div>
-  <div class="tone-mid"><p>The demo simulates a page where the heading is the LCP element. Notice the broken version waits for the font before rendering the heading: that delay is the LCP time.</p></div>
-  <div class="tone-staff"><p>Run the PerformanceObserver snippet in the console on both versions. Compare the startTime values; the element and root cause should both be clear in the output.</p></div>
+  <div class="tone-junior"><p>This is a real page in a frame, and your browser reports its own LCP below it. In "Broken", a script adds the headline after 1.2 seconds, the way an A/B test might. In "Fixed", it's already in the HTML.</p></div>
+  <div class="tone-mid"><p>Read the candidates. The browser reports a new one each time something bigger paints: the picture first, then the headline. The last one is your LCP.</p></div>
+  <div class="tone-staff"><p>The picture paints early in both modes. Only the headline's time moves, so you could make that picture ten times smaller and this number wouldn't change.</p></div>
 
   <section class="case-demo" aria-label="Try it: LCP optimization" data-required="true" data-demo-type="toggle" data-demo-slug="lcp-not-hero-image">
     <div class="case-demo__header"><span class="case-demo__title">⚡ Interactive demo</span></div>
@@ -158,10 +159,10 @@ ogImage: https://frontendcasebook.com/brand/cases/lcp-not-hero-image-og.png
       <noscript><div class="case-demo__noscript"><p><strong>Demo requires JavaScript.</strong></p></div></noscript>
       <div class="case-demo__interactive" hidden>
         <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">Broken: slow LCP</button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">Fixed: optimized LCP</button>
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">Broken: headline from a script</button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">Fixed: headline in the HTML</button>
         </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Fixed, optimized LCP</p>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Fixed, headline in the HTML</p>
         <div class="case-demo__viewport" id="demo-viewport" style="min-height:120px;"></div>
       </div>
     </div>
@@ -172,7 +173,7 @@ ogImage: https://frontendcasebook.com/brand/cases/lcp-not-hero-image-og.png
 <section class="case-chapter" data-chapter="fe-depth">
   <h2>Identifying your LCP element and fixing it</h2>
   <div class="tone-junior">
-    <p>Step 1: find your LCP element. Open Chrome DevTools → Performance tab → click Record → reload the page → stop recording. In the "Web Vitals" lane, find the LCP marker. Click it. The element is highlighted in the filmstrip and named in the details panel. That element (not the hero image, not what you think it is) is your LCP target.</p>
+    <p><strong>Step 1: find your LCP element.</strong> Open Chrome DevTools, then the Performance panel, and reload the page. The LCP card shows the time and names the element. That element (not the hero image, not what you think it is) is your target. Check it at a phone width too: a different element often wins there.</p>
     <p>Two common fixes by element type:</p>
     <ul>
       <li><strong>Text LCP (heading, paragraph)</strong>: add <code>&lt;link rel="preload" as="font"&gt;</code> for the font used, and <code>font-display: swap</code> or <code>font-display: optional</code> on the <code>@font-face</code> rule.</li>
@@ -191,10 +192,10 @@ ogImage: https://frontendcasebook.com/brand/cases/lcp-not-hero-image-og.png
 &lt;!-- fetchpriority: signals priority to the browser's
      preload scanner for &lt;img&gt; elements in HTML --&gt;
 &lt;img src="hero.webp" fetchpriority="high" alt="..."&gt;</code></pre>
-    <p>Critical distinction: <code>&lt;link rel="preload" as="font"&gt;</code> always requires <code>crossorigin</code>, even for same-origin fonts: without it, the browser fetches the font twice (once from the preload, once from the CSS). <code>fetchpriority="high"</code> on an <code>&lt;img&gt;</code> is different from preloading; it boosts priority within the browser's resource scheduler but doesn't move discovery earlier. Use both together for image LCP.</p>
+    <p>Critical distinction: <code>&lt;link rel="preload" as="font"&gt;</code> always requires <code>crossorigin</code>, even for same-origin fonts: without it, the browser fetches the font twice (once from the preload, once from the CSS). <code>fetchpriority="high"</code> is different from preloading: it raises the image's priority but doesn't help the browser find it sooner. An <code>&lt;img&gt;</code> that's in the HTML is found early anyway, so it only needs <code>fetchpriority</code>. Preload is for images the browser can't see in the HTML.</p>
   </div>
   <div class="tone-staff">
-    <p>The interaction between LCP and <code>font-display</code> is nuanced. <code>font-display: swap</code> eliminates FOIT (invisible text) but introduces FOUT (flash of unstyled text when the custom font swaps in). For LCP, <code>swap</code> is usually correct: the fallback text paints immediately, satisfying LCP. <code>font-display: optional</code> is stricter: if the font doesn't load within a very short window (~100ms), it's abandoned for that page load entirely, no swap, no FOUT, but the custom font may not appear. This makes <code>optional</code> the best choice when visual consistency matters less than LCP time. Use CrUX LCP attribution data (PageSpeed Insights → "Diagnose performance issues" → LCP breakdown) to see the four phases for your real users: TTFB, resource load delay, resource load time, and render delay. Address the largest phase. Font preload primarily attacks "resource load delay." <code>font-display</code> primarily attacks "render delay." They target different phases and compound when combined.</p>
+    <p><code>font-display: swap</code> removes invisible text but brings a flash when the custom font swaps in, and the swap can shift the layout. In Chrome the fallback's paint is what LCP records, so <code>swap</code> is usually the right choice. <code>font-display: optional</code> is stricter: if the font isn't ready within about 100ms, the page keeps the fallback and never swaps. Choose <code>optional</code> when a steady layout matters more than showing your brand font on the first visit. Then look at the parts: for an image LCP, work on the largest of the four. For a text LCP, everything after the first byte is render delay, so list what holds up rendering (fonts, stylesheets, scripts) and remove it one item at a time.</p>
   </div>
 </section>
 
@@ -209,9 +210,9 @@ ogImage: https://frontendcasebook.com/brand/cases/lcp-not-hero-image-og.png
     <h3>Key takeaways</h3>
     <ul>
       <li>
-        <div class="tone-junior">Always identify the actual LCP element before optimizing: use DevTools Performance filmstrip or the PerformanceObserver snippet.</div>
-        <div class="tone-mid">Text is frequently the LCP element on content pages. Preloading fonts or using font-display: optional often has more LCP impact than image optimization.</div>
-        <div class="tone-staff">LCP attribution in CrUX breaks down the metric into four phases; address the largest phase first, not the most obvious one.</div>
+        <div class="tone-junior">Always identify the actual LCP element before optimizing: use the LCP card in the DevTools Performance panel, or the PerformanceObserver snippet.</div>
+        <div class="tone-mid">Text was the LCP element on about 1 in 4 mobile pages in 2025. When it's yours, work on the font and the scripts in front of it, not on images.</div>
+        <div class="tone-staff">LCP has four parts. For an image, fix the largest one first. For text, the two load parts are zero, and the wait shows up as element render delay.</div>
       </li>
       <li>
         <div class="tone-junior">Never put loading="lazy" on the LCP image: eager loading is default and correct for above-the-fold images.</div>

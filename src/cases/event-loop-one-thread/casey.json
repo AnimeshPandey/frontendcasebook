@@ -5,33 +5,33 @@
       "chapter": "hook",
       "junior": "setTimeout(0) doesn't mean 'now'; it means 'after the current task and all microtasks finish.' That ordering is what trips everyone up.",
       "mid": "The execution order surprise is always: sync → microtasks → macrotask. Run the console snippet: seeing it once makes it permanent.",
-      "staff": "The surprise is usually microtask flood starving the renderer. Check LoAF entries in Chrome 123+; they show the full frame cost including microtask drain."
+      "staff": "If painting stops and no single function looks slow, suspect a chain of microtasks. In Chromium, a Long Animation Frames entry shows the whole frame and the scripts in it."
     },
     {
       "chapter": "demo",
-      "junior": "Click Blocking first, count in your head. The counter freezes because JavaScript is busy. Then click Yielding and see the difference.",
-      "mid": "Watch the counter rate in yielding mode. Each chunk yield gives the renderer a chance to update: that's how smooth progress UIs stay smooth.",
-      "staff": "Open DevTools Performance → record while clicking Blocking. Look for a red Long Task bar. Click Yielding: many short green tasks instead."
+      "junior": "Run it in Blocking first and try to type. Your letters show up all at once when the work ends. Then run it in Yielding.",
+      "mid": "Look at both numbers. Yielding makes the whole job slower and the longest freeze much shorter. People feel the freeze, not the total.",
+      "staff": "Most of the extra time in Yielding is the 4 millisecond minimum that browsers put on nested timers. scheduler.yield doesn't have it."
     },
     {
       "chapter": "fe-depth",
-      "junior": "The fix is just two lines: wrap the chunk in an async function and add await setTimeout(0). That's it.",
-      "mid": "scheduler.yield() is the modern version: it's in Chrome 94+ and cooperates with the browser's built-in priority system.",
-      "staff": "Reach for Web Workers when work is consistently >1s or involves binary data (WASM, ImageData). Chunk-yielding is for sporadic bursts of JS computation."
+      "junior": "Careful: await setTimeout(fn, 0) doesn't wait, because setTimeout returns a number. Wrap it in a Promise: await new Promise(r => setTimeout(r, 0)).",
+      "mid": "scheduler.yield() is the modern version. It's in Chrome 129 and Firefox 142, not in Safari yet, so keep the setTimeout fallback.",
+      "staff": "Reach for a Worker when the work is long and the data is cheap to move. Transferable objects such as an ArrayBuffer move without a copy."
     },
     {
       "chapter": "concept",
       "junior": "Think of JavaScript as a chef with one pair of hands: it finishes one order (a macrotask), clears every urgent ticket that came in during it (microtasks), then moves to the next order. Urgent tickets always jump the line.",
       "mid": "The spec's actual loop shape: run the oldest macrotask to completion, fully drain the microtask queue even if it keeps growing, paint if a frame is due, repeat. A Promise chain that keeps re-enqueuing itself can starve rendering entirely.",
-      "staff": "Long Animation Frames (LoAF) in Chrome DevTools now surfaces exactly when a task plus its full microtask drain exceeds 50ms: your production signal for event loop contention."
+      "staff": "Long Animation Frames report every frame over 50ms with the scripts that ran in it. Chromium only, so your Safari users won't show up there."
     }
   ],
   "anecdotes": [
     {
       "chapter": "concept",
-      "junior": "I once spent a day debugging why a button click handler wasn't working: it was a microtask flood from a Promise chain locking up the input listener.",
-      "mid": "The first time I saw the microtask/macrotask distinction it felt arcane. Then I fixed a janky animation by moving one line before a await: instant insight.",
-      "staff": "Org-wide: when teams add React.startTransition for input responsiveness without understanding why it works, they eventually regress it. The event loop mental model makes the why obvious."
+      "junior": "A button that ignores clicks isn't always broken. Sometimes its handler is fine, and a long loop somewhere else hasn't let it run yet.",
+      "mid": "Moving one line from after an await to before it can fix a flicker. The first part runs now. The rest runs as a microtask, after everything else in this task.",
+      "staff": "Teams add startTransition because a blog post said so, and remove it when someone tidies up. Write down which interaction it protects."
     }
   ],
   "voice": {
@@ -47,18 +47,18 @@
         "chapter": "concept",
         "junior": "Think of JavaScript as a chef with one pair of hands, working through three kinds of tickets: big ones like timers and clicks, urgent ones like promises, and paint tickets for rendering. Urgent tickets always jump the line ahead of the next big one.",
         "mid": "Each loop iteration: run the oldest macrotask to completion, drain every microtask that's queued, render a frame if one's due, repeat. A promise chain that keeps re-queuing itself can starve rendering entirely.",
-        "staff": "Chrome's Long Animation Frames entries now surface exactly when a task plus its microtask drain crosses fifty milliseconds. That's your real production signal for event loop contention, not a guess."
+        "staff": "Long Animation Frames report every frame that takes more than fifty milliseconds, with the scripts that ran in it. It's Chromium only, so Safari users won't show up there."
       },
       {
         "chapter": "demo",
-        "junior": "Click Blocking first, count in your head. The counter freezes because JavaScript is busy. Then click Yielding and see the difference.",
-        "mid": "Watch the counter rate in yielding mode. Each chunk yield gives the renderer a chance to update: that's how smooth progress UIs stay smooth.",
-        "staff": "Open DevTools Performance → record while clicking Blocking. Look for a red Long Task bar. Click Yielding: many short green tasks instead."
+        "junior": "Run it in Blocking first and try to type. Your letters show up all at once when the work ends. Then run it in Yielding.",
+        "mid": "Look at both numbers. Yielding makes the whole job slower and the longest freeze much shorter. People feel the freeze, not the total.",
+        "staff": "Most of the extra time in Yielding is the four millisecond minimum that browsers put on nested timers. scheduler dot yield doesn't have it."
       },
       {
         "chapter": "takeaway",
         "junior": "Microtasks, meaning promises, always run before the next macrotask, meaning things like setTimeout. That's the whole reason the ordering surprises you.",
-        "mid": "The microtask queue drains completely before the browser paints. A flood of chained then callbacks can block rendering just as badly as a synchronous loop.",
+        "mid": "The microtask queue drains completely before the browser paints. A loop that awaits promises that are already resolved freezes the page like a plain loop.",
         "staff": "Use Long Animation Frame entries and INP attribution in production monitoring to pinpoint exactly which task source is causing rendering gaps."
       }
     ]

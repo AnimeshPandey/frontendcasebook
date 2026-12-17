@@ -3,34 +3,34 @@
   "hints": [
     {
       "chapter": "hook",
-      "junior": "The 'works in dev, breaks in prod' pattern is almost always a hydration mismatch. The first thing to check: any Math.random(), Date.now(), or window reads in render.",
-      "mid": "Hydration errors in production are silent: no console warnings, just a flash of incorrect UI. That's why CLS is a useful proxy metric.",
-      "staff": "React 18's hydrateRoot gives you error boundaries around hydration failures. Use them to capture mismatch telemetry before users see the flash."
+      "junior": "Works on your laptop, breaks in production? Ask what's different there. Often it's the time zone or the language: your laptop was the server and the browser at once.",
+      "mid": "Production isn't silent about this. A text mismatch reports an error there too, number 418 in React 19. Check your error tracker for it.",
+      "staff": "Pass onRecoverableError to hydrateRoot and send it to your error tracker. It fires every time React had to rebuild a tree, in production too."
     },
     {
       "chapter": "demo",
-      "junior": "See how the ID changes every time you 're-render' in broken mode? That's the server ID and client ID being different. Fixed mode always shows the same stable value.",
-      "mid": "useId generates :rN: style IDs: the counter increments based on component tree position, which is identical on server and client.",
-      "staff": "useId is tied to the tree structure, not execution order. Conditional rendering can change the count; test useId in conditional branches."
+      "junior": "Type in the box before you press Load React. In broken mode your text goes with the old HTML. In fixed mode it stays.",
+      "mid": "Both first renders say --:--, so they match. The real time comes from an effect, after React has taken over.",
+      "staff": "Losing typed text is the part people notice on slow phones, because there's more time to type before React arrives."
     },
     {
       "chapter": "fe-depth",
-      "junior": "If you see 'Text content did not match' in the console, that's React telling you exactly which component has the mismatch.",
-      "mid": "Grep for Math.random and new Date in your render functions: those are the two most common culprits. Move them to useEffect or useMemo with stable deps.",
-      "staff": "Selective hydration in React 18 means not every mismatch blocks interactivity, but it's still worth eliminating them for CLS health."
+      "junior": "When the console says hydration failed, read the diff below it. It shows the line that differs, and what the server sent.",
+      "mid": "Grep for Math.random and new Date in your render functions: start with those two. Use useId for IDs, and an effect for times. useMemo won't help, because it runs on the server too.",
+      "staff": "Suspense boundaries limit the damage. A mismatch inside one rebuilds only that part, and the rest of the page keeps its state."
     },
     {
       "chapter": "concept",
-      "junior": "Two runs of React have to produce identical HTML (one on the server, one hydrating in the browser) and if they differ by even one character, you've got a mismatch React either patches silently or re-renders visibly.",
-      "mid": "Four sources cause almost every mismatch you'll see: new Date(), Math.random() or crypto.randomUUID(), any localStorage or window read during render, and browser extensions injecting HTML before React walks the tree.",
-      "staff": "React 18's hydrateRoot gives you real error boundaries around hydration failures plus suppressHydrationWarning at the element level for intentional mismatches. The principle: mismatches should be deliberately suppressed, never accidentally created."
+      "junior": "React runs twice: once on the server, once in your browser. If a piece of text comes out different, React builds that part of the page again.",
+      "mid": "Four usual sources: dates, random IDs, any localStorage or window read during render, and browser extensions that change the HTML before React walks the tree.",
+      "staff": "Text mismatches are loud, attribute mismatches are quiet. A wrong class name stays on the page until something else changes it, and production never tells you."
     }
   ],
   "anecdotes": [
     {
       "chapter": "concept",
-      "junior": "The first hydration mismatch I saw: a 'Last seen' timestamp that differed by one second between server and client. Moved it to useEffect; fixed immediately.",
-      "mid": "I've audited apps where every form had random IDs: dozens of hydration warnings on every page load, silently fixed by client re-render, causing measurable CLS.",
+      "junior": "The classic one is a 'last seen' time. The server says 08:00, the browser says 13:30, and the page blinks. Move it to an effect and it stops.",
+      "mid": "Forms with random IDs are easy to miss. Nothing blinks. The label points to the server's ID, and React carries on with another one in memory.",
       "staff": "The FOUC script pattern for themes is underappreciated: it's the cleanest way to read localStorage before React hydrates without any mismatch at all."
     }
   ],
@@ -39,27 +39,27 @@
     "sections": [
       {
         "chapter": "hook",
-        "junior": "Hey! Today we're figuring out why components work fine in development but flicker or show wrong stuff in production. It's about hydration. Don't worry, we'll make it simple.",
-        "mid": "This case covers React hydration mismatches: what causes them, why they're silent in production, and three clean patterns to prevent them.",
-        "staff": "We're covering the server/client tree matching constraint, React 18's selective hydration model, and CLS as a production signal for hydration regressions."
+        "junior": "Hey! Today we're figuring out why a component works on your laptop and then flickers in production. It's about hydration. Don't worry, we'll make it simple.",
+        "mid": "This case covers React hydration mismatches: what causes them, what React does about them, and three clean ways to prevent them.",
+        "staff": "We're covering what React does when the two trees differ, how to limit the damage with Suspense, and how to hear about it from production."
       },
       {
         "chapter": "concept",
         "junior": "Server-side rendering happens in two passes: the server renders HTML first for a fast initial paint, then React runs again in the browser and has to produce the exact same output to attach itself cleanly.",
-        "mid": "The two trees are the server's rendered HTML and the client's freshly-built virtual DOM during hydration. Anything that differs between them, even one character, counts as a mismatch.",
+        "mid": "The two trees are the server's HTML and the one React builds in the browser. If text differs, even by one character, React builds that part again.",
         "staff": "Common mismatch sources all share one trait: they read something environment-dependent during render. Date objects, Math.random, localStorage, anything from window. None of those exist identically on the server and in the browser."
       },
       {
         "chapter": "demo",
-        "junior": "See how the ID changes every time you 're-render' in broken mode? That's the server ID and client ID being different. Fixed mode always shows the same stable value.",
-        "mid": "useId generates :rN: style IDs: the counter increments based on component tree position, which is identical on server and client.",
-        "staff": "useId is tied to the tree structure, not execution order. Conditional rendering can change the count; test useId in conditional branches."
+        "junior": "Type in the box before you press Load React. In broken mode your text goes with the old HTML. In fixed mode it stays.",
+        "mid": "Both first renders show the same dashes, so they match. The real time comes from an effect, after React has taken over.",
+        "staff": "Losing typed text is the part people notice on slow phones, because there's more time to type before React arrives."
       },
       {
         "chapter": "takeaway",
-        "junior": "The server's HTML and React's client render have to match exactly. Any difference triggers a mismatch warning and a possible flicker.",
+        "junior": "The server's HTML and React's first render have to match. If the text differs, React builds that part again, and whatever people typed there is lost.",
         "mid": "Hydration mismatches almost always come from reading something environment-dependent during render: dates, random values, or anything from window or localStorage.",
-        "staff": "React 18 downgrades a subtree mismatch to a recoverable warning instead of a hard crash. A CLS spike in production is often your first real signal that hydration is silently re-rendering."
+        "staff": "Send onRecoverableError to your error tracker, and put Suspense boundaries around big parts of the page. Then one mismatch rebuilds a part, not everything."
       }
     ]
   },

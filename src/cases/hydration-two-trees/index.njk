@@ -24,35 +24,16 @@ ogImage: https://frontendcasebook.com/brand/cases/hydration-two-trees-og.png
   <h2>The component that works in dev but breaks in prod</h2>
 
   <div class="tone-junior">
-    <p>
-      You build a date display component. It works perfectly in development. You deploy to
-      production. Users see the page flicker, or see a timestamp that's wrong for a split
-      second, or the browser console fills with warnings you never saw locally.
-    </p>
-    <p>
-      The culprit: <strong>hydration mismatch</strong>. The HTML your server rendered doesn't
-      match what React rendered in the browser, and React throws away the server HTML and
-      re-renders from scratch.
-    </p>
+    <p>You build a component that shows the time of the last update. On your laptop it works perfectly. You deploy, and users see the time change a moment after the page appears. Some of them had started typing in the search box, and their text is gone.</p>
+    <p>The culprit: <strong>hydration mismatch</strong>. Your laptop was both the server and the browser, in one time zone. In production the server's clock is on UTC. The HTML it rendered doesn't match what React rendered in the browser, so React throws the server's HTML away and builds it again.</p>
   </div>
 
   <div class="tone-mid">
-    <p>
-      Hydration is the process where React takes server-rendered HTML and "attaches" event
-      listeners and React state to it, making the page interactive without re-rendering everything.
-      When the server HTML doesn't match what React would render client-side, React must
-      discard the server HTML and render fresh, defeating the purpose of SSR.
-    </p>
+    <p>Hydration is the process where React takes server-rendered HTML and "attaches" event listeners and state to it, making the page interactive without building it again. When a piece of text doesn't match what React renders in the browser, React discards the server's HTML up to the nearest <code>&lt;Suspense&gt;</code> boundary and renders that part fresh. With no boundary, that's the whole page, and the point of server rendering is lost.</p>
   </div>
 
   <div class="tone-staff">
-    <p>
-      React 18 changed hydration failure behavior: in strict mode, it throws a recoverable
-      error and replaces the subtree. In production builds, it silently hydrates with the
-      client render, and users see a flash. Suppressing that flash requires ensuring the trees
-      match at the point of hydration, not after. This is a correctness constraint, not a
-      performance one.
-    </p>
+    <p>What happens depends on what differs. Wrong <strong>text</strong> or a wrong element is an error: React rebuilds that tree in the browser and reports it, in production builds too (<code>Minified React error #418</code> in React 19). A wrong <strong>attribute</strong> is quieter and lasts longer: you get a warning in development, nothing in production, and React leaves the server's value on the page. We checked both with React 18.3 and 19.3.</p>
   </div>
 </section>
 
@@ -68,36 +49,22 @@ ogImage: https://frontendcasebook.com/brand/cases/hydration-two-trees-og.png
       <li><strong>Server renders HTML</strong>: React runs on the server and generates HTML string. Browser receives and displays it immediately (fast first paint).</li>
       <li><strong>React "hydrates" the HTML</strong>: React runs in the browser, builds its virtual DOM, and attaches to the server HTML.</li>
     </ol>
-    <p>
-      These two runs must produce identical HTML. If they differ, even by one character, you
-      have a mismatch. React either ignores it (silent, with a potential flash) or re-renders
-      the whole subtree (visible flicker).
-    </p>
+    <p>These two runs must produce the same output. If a piece of text differs, even by one character, you have a mismatch, and React builds that part of the page again. If only an attribute differs, such as a class name, React leaves the server's version in place.</p>
   </div>
 
   <div class="tone-mid">
-    <p>
-      The two trees are: (1) the server VDOM, serialised to HTML, and (2) the client VDOM
-      built during hydration. React walks both trees simultaneously. Any attribute or text
-      node that differs triggers a warning in dev and a silent patch or subtree re-render in prod.
-    </p>
+    <p>The two trees are: (1) the server's render, sent as HTML, and (2) the tree React builds in the browser during hydration. React walks both together. Different text or a different element makes it throw away the server's part and render it fresh. A different attribute only gets a warning in development.</p>
     <p>Common mismatch sources:</p>
     <ul>
       <li><strong>Date/time:</strong> <code>new Date()</code> returns different values on server and client</li>
       <li><strong>Random IDs:</strong> <code>Math.random()</code> or <code>crypto.randomUUID()</code> produce different values each run</li>
       <li><strong>localStorage/window reads:</strong> not available on server, available on client</li>
-      <li><strong>Browser extensions:</strong> inject HTML into the page, confusing React's tree walk</li>
+      <li><strong>Browser extensions:</strong> add elements or attributes to the page before React loads</li>
     </ul>
   </div>
 
   <div class="tone-staff">
-    <p>
-      React 18's <code>hydrateRoot</code> API introduced better error boundaries for hydration
-      failures and the ability to suppress mismatches with <code>suppressHydrationWarning</code>
-      at the element level. React 19 extends this with full-document hydration improvements.
-      The architectural principle: mismatches should be intentionally suppressed, not accidentally
-      created.
-    </p>
+    <p><code>hydrateRoot</code> takes an <code>onRecoverableError</code> callback. React calls it each time it had to rebuild a tree, in production too, so it's the place to send mismatches to your error tracker. For differences you intend, <code>suppressHydrationWarning</code> goes on the element itself and works one level deep. It also changes meaning between versions: in our test, React 18 updated the suppressed text to the browser's value and React 19 left the server's text on the page.</p>
   </div>
 </section>
 
@@ -142,12 +109,7 @@ function FormField({ label }) {
   </div>
 
   <div class="tone-staff">
-    <p>
-      Browser extensions are a fourth source teams rarely account for: ad-blockers, password
-      managers, and accessibility tools inject HTML nodes that React doesn't expect. The correct
-      response is <code>suppressHydrationWarning</code> on the container element, not changing
-      your component tree.
-    </p>
+    <p>Browser extensions are a fourth source teams rarely account for: ad blockers, password managers and translators change the HTML before React sees it. React 19 skips unexpected tags in <code>&lt;head&gt;</code> and <code>&lt;body&gt;</code>. For attributes added to <code>&lt;html&gt;</code> or <code>&lt;body&gt;</code>, put <code>suppressHydrationWarning</code> on that one element. For anything else, group the errors by browser before you change your components.</p>
   </div>
 </section>
 
@@ -181,33 +143,21 @@ function FormField({ label }) {
 }</code></pre>
 
     <p><strong>Fix 3: suppress intentional mismatches</strong></p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✅ Tell React this element will differ: intentional, documented
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✅ Tell React this text may differ, on purpose.
+// React 19 keeps the server's text, so follow up with an effect
+// if you want the visitor's own format
 &lt;time dateTime={date.toISOString()} suppressHydrationWarning&gt;
   {date.toLocaleString()} {/* locale may differ server/client */}
 &lt;/time&gt;</code></pre>
   </div>
 
   <div class="tone-mid">
-    <p>
-      <code>useId()</code> generates incrementing IDs that are consistent between server and
-      client because both start from the same component tree structure. It's the correct
-      replacement for <code>Math.random()</code> IDs in forms, tooltips, and ARIA associations.
-    </p>
-    <p>
-      The useEffect pattern works because React intentionally runs effects only on the client:
-      the server render is "committed" HTML, and effects update it post-mount. The cost: a brief
-      flash of the server value, acceptable for non-critical UI.
-    </p>
+    <p><code>useId()</code> builds its ID from the component's place in the tree, so the server and the browser get the same one even if they render in a different order. It's the correct replacement for <code>Math.random()</code> IDs in forms, tooltips, and ARIA associations.</p>
+    <p>The <code>useEffect</code> pattern works because effects only run in the browser, after hydration. Both first renders give the same placeholder, so they match. The cost: the real value arrives a moment later, so give the placeholder the same size to avoid a jump.</p>
   </div>
 
   <div class="tone-staff">
-    <p>
-      For theme-from-localStorage: the correct pattern is an inline FOUC script in
-      <code>&lt;head&gt;</code> that reads localStorage and sets a data attribute before React
-      hydrates. The React component then reads the attribute (already set by the script), so
-      both server and client render the same attribute value. This is how the portfolio's
-      theme system works.
-    </p>
+    <p>For a theme kept in <code>localStorage</code>: put a small inline script in <code>&lt;head&gt;</code> that reads it and sets a data attribute on <code>&lt;html&gt;</code> before the first paint. Let CSS use that attribute, and add <code>suppressHydrationWarning</code> to <code>&lt;html&gt;</code>, because the server couldn't have known it. This site sets its dark theme with the same kind of script.</p>
   </div>
 </section>
 
@@ -239,7 +189,7 @@ function FormField({ label }) {
       <div style="display:flex;align-items:flex-start;gap:12px;">
         <span style="font-family:var(--mono,monospace);font-size:11px;min-width:60px;color:var(--casebook-critical);padding-top:2px;">MISMATCH</span>
         <div style="flex:1;background:#ffebee;border-radius:6px;padding:10px 12px;font-size:0.8125rem;color:#b71c1c;">
-          React re-renders subtree → user sees flash → console warning in dev
+          Text differs → React rebuilds that part → typed text and focus are lost
         </div>
       </div>
     </div>
@@ -251,13 +201,13 @@ function FormField({ label }) {
   <h2>Try it: mismatch vs stable hydration</h2>
 
   <div class="tone-junior">
-    <p>Toggle "Broken" to see a component using Math.random(): it renders differently each time (simulating server vs client mismatch). "Fixed" uses useId and stays stable.</p>
+    <p>Type a few letters in the search box, then press <strong>Load React</strong>. In "Broken", the server and your browser disagree about the time, so the card is built again and your text disappears. In "Fixed", your text stays.</p>
   </div>
   <div class="tone-mid">
-    <p>Notice the ID values. Broken generates a new random ID on every "render", so the server and client IDs never match. Fixed uses a stable, incrementing ID.</p>
+    <p>The fixed version sends <code>--:--</code> from the server and renders <code>--:--</code> first in the browser, so the two match. An effect then fills in your local time.</p>
   </div>
   <div class="tone-staff">
-    <p>In a real app, inspect the warning in Chrome DevTools Console (dev build): "Warning: Prop 'id' did not match. Server: 'xyz123'. Client: 'abc456'." That's the signal to investigate.</p>
+    <p>React itself isn't loaded here. The demo copies what React 18.3 and 19.3 did when we ran this component: they replaced the card element, and the typed text went with it. Wrap the card in <code>&lt;Suspense&gt;</code> and only the card is rebuilt, not the page around it.</p>
   </div>
 
   <section class="case-demo"
@@ -273,20 +223,20 @@ function FormField({ label }) {
     <div class="case-demo__body">
       <noscript>
         <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> Shows the difference between a random ID (mismatch on hydration) vs React's stable useId.</p>
+          <p><strong>Demo requires JavaScript.</strong> Shows what happens to a half-filled search box when the server and the browser render different times.</p>
         </div>
       </noscript>
 
       <div class="case-demo__interactive" hidden>
         <div class="case-demo__controls" role="group" aria-label="Demo controls">
           <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Broken (random ID)
+            Broken (time from each clock)
           </button>
           <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Fixed (stable useId)
+            Fixed (time after mount)
           </button>
         </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Fixed (stable useId)</p>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Fixed (time after mount)</p>
         <div class="case-demo__viewport" id="demo-viewport" style="min-height:120px;"></div>
       </div>
     </div>
@@ -306,10 +256,10 @@ function FormField({ label }) {
   </div>
 
   <div class="tone-mid">
-    <p>React 18 improved hydration error messages. Look for:</p>
+    <p>React 19 prints one message with a diff of the two trees. Look for:</p>
     <ul>
-      <li><em>"Warning: Text content did not match. Server: X, Client: Y"</em></li>
-      <li><em>"Warning: Prop did not match. X Server: Y, Client: Z"</em></li>
+      <li><em>"Hydration failed because the server rendered text didn't match the client"</em>: the tree was rebuilt</li>
+      <li><em>"A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up"</em>: the server's attribute stays</li>
     </ul>
     <p>
       The message tells you which prop and which component. From there: check if that prop's
@@ -323,17 +273,8 @@ function FormField({ label }) {
   </div>
 
   <div class="tone-staff">
-    <p>
-      For complex SSR apps, React 18's <code>startTransition</code> during hydration allows
-      the server HTML to remain interactive while React hydrates in the background,
-      a technique called "selective hydration." Mismatches in selectively-hydrated subtrees
-      are demoted to warnings rather than causing full re-renders, reducing the visible impact.
-    </p>
-    <p>
-      Metrics to track: CLS (Cumulative Layout Shift). Hydration mismatches are a top
-      source of unexpected CLS in SSR apps. A spike in CLS correlates directly with
-      hydration re-renders in production.
-    </p>
+    <p>Put <code>&lt;Suspense&gt;</code> around parts of the page that load or hydrate on their own. React can then hydrate them separately, starting with the one the visitor touches (selective hydration). It also limits the damage: a mismatch inside a boundary rebuilds that part only. In our test, text typed outside the boundary survived and text typed inside it didn't.</p>
+    <p>What to track: send <code>onRecoverableError</code> to your error tracker and count mismatches per route. Don't wait for layout shift to tell you. A rebuilt card of the same size moves nothing, so CLS stays at zero while people lose what they typed.</p>
   </div>
 </section>
 
@@ -350,7 +291,7 @@ function FormField({ label }) {
       <li>
         <div class="tone-junior">Server-rendered HTML and React's client render must match exactly; any difference causes a mismatch warning and potential flicker.</div>
         <div class="tone-mid">Hydration mismatches come from environment-dependent values in render: Date, Math.random(), window, localStorage.</div>
-        <div class="tone-staff">React 18 selective hydration demotes subtree mismatch to a warning; CLS spikes in production are a reliable signal for hydration re-renders.</div>
+        <div class="tone-staff">Report mismatches with onRecoverableError, and use Suspense boundaries so one mismatch rebuilds a part, not the page.</div>
       </li>
       <li>
         <div class="tone-junior">Use <code>useId()</code> instead of <code>Math.random()</code> for stable IDs: React generates the same ID on server and client.</div>
@@ -360,7 +301,7 @@ function FormField({ label }) {
       <li>
         <div class="tone-junior">The theme-from-localStorage FOUC fix is an inline script in head that sets a class before React runs, so server and client agree.</div>
         <div class="tone-mid">React Server Components (Next.js App Router) don't hydrate; they eliminate this category for components that don't need client-side interactivity.</div>
-        <div class="tone-staff">Treat hydration mismatches like type errors: zero tolerance in CI (React's --verbose flag surfaces them as exit-code failures in test suites).</div>
+        <div class="tone-staff">Treat hydration mismatches like type errors. In your browser tests, fail the run when the page reports one, and run the tests with the browser in a different time zone from the server.</div>
       </li>
     </ul>
   </div>

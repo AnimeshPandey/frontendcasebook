@@ -1,42 +1,55 @@
-import { wireToggleDemo, PRM, simulateAsync } from './_demo-utils.js';
+import { wireToggleDemo } from './_demo-utils.js';
+
+const WORK_MS = 1500;
+const CHUNK_MS = 10;
+
+const spin = ms => { const end = performance.now() + ms; while (performance.now() < end); };
+const pause = ms => new Promise(r => setTimeout(r, ms));
+const num = n => Math.round(n).toLocaleString('en');
 
 export function initDemo(root) {
   function setup(vp, yielding) {
+    const box = 'padding:8px 10px;border:1px solid var(--casebook-border);border-radius:6px;min-height:44px;box-sizing:border-box;';
     vp.innerHTML = `<div style="padding:14px 16px;">
-<p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">
-  ${yielding ? '✓ Chunked with setTimeout, input stays responsive' : '✗ Synchronous loop, blocks main thread'}
-</p>
-<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
-  <input id="cbk-el-input" type="text" placeholder="Type while task runs…"
-    style="flex:1;min-width:120px;padding:7px 10px;border:1px solid var(--casebook-border);border-radius:6px;background:var(--casebook-surface);color:var(--casebook-ink);font-size:13px;">
-  <button id="cbk-el-run" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;white-space:nowrap;">Run heavy task</button>
+<p style="font-size:12px;color:var(--casebook-ink-faint);margin:0 0 10px;">${yielding ? `1.5 seconds of work in ${WORK_MS / CHUNK_MS} pieces of ${CHUNK_MS} ms, with a pause after each.` : '1.5 seconds of work in one piece.'} Press the button, then try to type.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+  <button type="button" data-run style="${box}padding:5px 14px;background:var(--casebook-surface-2);font-size:13px;font-weight:600;cursor:pointer;color:var(--casebook-ink);">Run the work</button>
+  <input type="text" aria-label="Type here while it runs" placeholder="Type while it runs" autocomplete="off" style="${box}flex:1;min-width:150px;font-size:16px;background:var(--casebook-surface);color:var(--casebook-ink);">
 </div>
-<div id="cbk-el-status" style="font-size:12px;color:var(--casebook-ink-faint);padding:8px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;min-height:36px;">Idle. Click "Run heavy task"</div>
+<p style="margin:0;font-size:12px;color:var(--casebook-ink-muted);">Stopwatch <span data-clock style="display:block;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--casebook-ink);">0 ms</span></p>
+<p data-out aria-live="polite" style="font-size:13px;line-height:1.5;min-height:60px;margin:8px 0 0;color:var(--casebook-ink);">The stopwatch is drawn once per frame. If it stops, the page can't paint.</p>
 </div>`;
 
-    const CHUNKS = 40;
-    const CHUNK_WORK = 5; // ms per chunk for synchronous sim
+    const run = vp.querySelector('[data-run]');
+    const clock = vp.querySelector('[data-clock]');
+    const out = vp.querySelector('[data-out]');
 
-    vp.querySelector('#cbk-el-run').addEventListener('click', async () => {
-      const status = vp.querySelector('#cbk-el-status');
-      const btn = vp.querySelector('#cbk-el-run');
-      btn.disabled = true;
+    run.addEventListener('click', async () => {
+      run.disabled = true;
+      out.textContent = '';
+      const t0 = performance.now();
+      let last = t0, gap = 0, frames = 0, on = true;
+      requestAnimationFrame(function tick() {
+        const now = performance.now();
+        gap = Math.max(gap, now - last);
+        last = now;
+        frames++;
+        clock.textContent = num(now - t0) + ' ms';
+        if (on) requestAnimationFrame(tick);
+      });
 
+      await pause(400);
+      const start = performance.now();
       if (yielding) {
-        for (let i = 0; i < CHUNKS; i++) {
-          await simulateAsync(PRM ? 0 : 16); // yield per chunk
-          if (status) status.textContent = `Chunk ${i + 1}/${CHUNKS}: thread free between chunks`;
-        }
-        if (status) status.textContent = '✓ Done: input was responsive throughout';
+        for (let done = 0; done < WORK_MS; done += CHUNK_MS) { spin(CHUNK_MS); await pause(0); }
       } else {
-        if (status) status.textContent = '⏳ Thread BLOCKED: try typing in the input…';
-        // Synchronous busy work
-        const end = Date.now() + (PRM ? 0 : 1800);
-        while (Date.now() < end) { /* busy wait */ }
-        if (status) status.textContent = '✗ Done: input was frozen for ~1.8s';
+        spin(WORK_MS);
       }
-
-      btn.disabled = false;
+      const took = performance.now() - start;
+      await pause(300);
+      on = false;
+      out.innerHTML = `The same 1,500 ms of work took <strong>${num(took)} ms</strong>. The longest the page went without painting: <strong>${num(gap)} ms</strong>. Frames drawn: ${frames}.`;
+      run.disabled = false;
     });
   }
 

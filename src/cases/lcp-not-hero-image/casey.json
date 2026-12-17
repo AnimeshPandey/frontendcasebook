@@ -4,34 +4,34 @@
     {
       "chapter": "hook",
       "junior": "Before starting any LCP optimization, run the PerformanceObserver snippet to see what element the browser flagged. It's often not what you think.",
-      "mid": "The filmstrip in Chrome DevTools Performance panel shows a yellow marker for LCP. Hover it: the highlighted element is your target. Start there, not with the hero image.",
-      "staff": "CrUX LCP attribution is more valuable than lab data here; real users on real devices may have a different LCP element than your dev machine shows."
+      "mid": "The LCP card in Chrome's Performance panel names the element as soon as the page loads. Start there, not with the hero image.",
+      "staff": "Check the field too. CrUX reports what share of visits had text or an image as the LCP element, and phones often differ from your laptop."
     },
     {
       "chapter": "demo",
-      "junior": "The broken demo simulates a page waiting for a font before the heading renders; that wait is measured as LCP time. The fixed version preloads the font so the heading renders immediately.",
-      "mid": "The LCP score difference between the two modes is typically 1-2 seconds on Slow 3G, the difference between 'Good' and 'Needs Improvement' in CWV.",
-      "staff": "The four-phase LCP breakdown (TTFB + load delay + load time + render delay) is in PageSpeed Insights under 'Diagnose performance issues'. Address the largest phase first."
+      "junior": "The frame is a real page, and the numbers are your browser's own. Switch to broken and watch the headline's time jump past a second.",
+      "mid": "Read the candidates line. A new one appears each time something bigger paints, and the last one is the LCP.",
+      "staff": "The picture paints early in both modes. That's two sprints of image work in one line: it was never the number you were measuring."
     },
     {
       "chapter": "concept",
-      "junior": "LCP isn't always the hero image. The browser just measures whichever visible element paints largest, and a big heading in a large font routinely wins that contest against a smaller image.",
-      "mid": "Don't guess your LCP element: open DevTools Performance panel, hover the yellow LCP marker in the filmstrip, and the highlighted element is your actual target, not whatever you assumed.",
-      "staff": "For text LCP specifically, the metric collapses to font load time if the font is render-blocking, which means preloading the font, or falling back to a system font for that one element, fixes LCP with zero image work at all."
+      "junior": "LCP isn't always the hero image. The browser measures whichever visible element covers the most space, and a big heading can beat a small picture.",
+      "mid": "Don't guess your LCP element. Open the Performance panel and read the LCP card, or run the snippet on this page.",
+      "staff": "For text, the load parts of LCP are zero by definition. Waiting for a font shows up as render delay, so that's the part to look at."
     },
     {
       "chapter": "fe-depth",
       "junior": "For text LCP, preload the font. For image LCP, add fetchpriority='high' and remove loading='lazy'. The fix depends entirely on which element type DevTools flagged.",
-      "mid": "fetchpriority='high' and preloading are not the same lever: fetchpriority boosts an image's place in the browser's fetch queue, preload moves its discovery earlier in parsing. Use both together for image LCP: one alone leaves gains on the table.",
-      "staff": "Preload and font-display attack two different phases of the CrUX four-phase LCP breakdown: preload shrinks resource load delay, font-display shrinks render delay. Check PageSpeed Insights' phase breakdown before assuming either fix alone will move the number."
+      "mid": "fetchpriority and preload do different jobs. An image in the HTML only needs fetchpriority. Preload is for images hidden in CSS or JavaScript, where the browser finds them late.",
+      "staff": "font-display decides when the text can paint, and preload decides when the font starts loading. In Chrome, swap fixes the metric. Preload fixes what people see."
     }
   ],
   "anecdotes": [
     {
       "chapter": "concept",
-      "junior": "I spent a week compressing images for a marketing site. LCP didn't budge because the actual LCP element was an h1 waiting on a 350KB font file. Preloading the font fixed it.",
-      "mid": "Every performance sprint I've seen assume LCP = hero image. The PerformanceObserver check takes 30 seconds; add it to your perf audit checklist first.",
-      "staff": "For a product with text-heavy above-fold content (news, docs, SaaS dashboards), text LCP is nearly always the case. Image-focused optimization is often a red herring."
+      "junior": "Picture a week spent compressing images while the LCP doesn't budge, because the element was an h1 waiting for its font. One line in the head would have done more.",
+      "mid": "Asking the browser which element it picked takes 30 seconds. Put it first on your performance checklist, before anyone opens an image editor.",
+      "staff": "Text was the LCP element on 14.4% of desktop pages and 23.7% of mobile ones in the 2025 Web Almanac. On docs and news pages, check before you touch an image."
     }
   ],
   "voice": {
@@ -41,25 +41,25 @@
         "chapter": "hook",
         "junior": "Hey! Today we're solving the mystery of LCP: why optimizing the hero image doesn't always help, and how to find the actual element that's slowing your score.",
         "mid": "This case covers LCP element identification: why it's often text, how to measure it with PerformanceObserver, and the right optimization for each element type.",
-        "staff": "We're covering LCP attribution phases in CrUX, font-loading impact on text LCP, and SSR as the fastest path to low LCP for text elements."
+        "staff": "We're covering the four parts of LCP, what fonts do to a text LCP, and why putting the headline in the HTML is the fastest path."
       },
       {
         "chapter": "concept",
         "junior": "The browser measures LCP by the biggest visible element when it renders, and that's measured by area, not by how important it looks. A wide heading in a big font can easily outweigh a small image.",
-        "mid": "To find your actual LCP element, open the DevTools Performance panel, look at the filmstrip, and hover the yellow LCP marker. Whatever highlights is your real target.",
+        "mid": "To find your LCP element, open the Performance panel in Chrome and read the LCP card. It names the element. That's your real target.",
         "staff": "LCP time for a text element is really about render-blocking time. If the font is blocking render, your LCP time is basically your font load time, and no amount of image optimization touches that."
       },
       {
         "chapter": "demo",
-        "junior": "The broken demo simulates a page waiting for a font before the heading renders; that wait is measured as LCP time. The fixed version preloads the font so the heading renders immediately.",
-        "mid": "The LCP score difference between the two modes is typically 1-2 seconds on Slow 3G, the difference between 'Good' and 'Needs Improvement' in CWV.",
-        "staff": "The four-phase LCP breakdown (TTFB + load delay + load time + render delay) is in PageSpeed Insights under 'Diagnose performance issues'. Address the largest phase first."
+        "junior": "The frame is a real page, and the numbers are your browser's own. Switch to broken and watch the headline's time jump past a second.",
+        "mid": "Read the candidates line. A new one appears each time something bigger paints, and the last one is the LCP.",
+        "staff": "The picture paints early in both modes. Only the headline's time moves, so image work could never have changed this number."
       },
       {
         "chapter": "takeaway",
-        "junior": "Always check what your actual LCP element is before optimizing anything. Use the DevTools filmstrip, don't just assume it's the hero image.",
-        "mid": "Text is very often the real LCP element on content-heavy pages. Preloading fonts frequently moves the needle more than any image work.",
-        "staff": "LCP breaks into four measurable phases. Find your largest phase first and fix that one, rather than optimizing whichever part feels most obvious."
+        "junior": "Always check what your LCP element is before you optimize anything. Ask the browser. Don't assume it's the hero image.",
+        "mid": "Text was the LCP element on about one in four mobile pages in 2025. When it's yours, work on the font and the scripts in front of it, not on images.",
+        "staff": "LCP has four parts. For an image, fix the largest one first. For text, the wait shows up as render delay, so look at fonts and scripts."
       }
     ]
   },

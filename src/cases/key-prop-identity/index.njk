@@ -28,7 +28,7 @@ ogImage: https://frontendcasebook.com/brand/cases/key-prop-identity-og.png
     <p>
       You build a to-do list. User types in the first input field. You sort the list alphabetically.
       The text they typed doesn't move with the item; it stays in the first position.
-      You prepend a new item. All the checked checkboxes shift down by one.
+      You prepend a new item. The tick you put on "Buy milk" is now on the new item.
     </p>
     <p>
       The bug isn't in your sort logic. It's in your <code>key</code> prop.
@@ -47,12 +47,7 @@ ogImage: https://frontendcasebook.com/brand/cases/key-prop-identity-og.png
   </div>
 
   <div class="tone-staff">
-    <p>
-      The reconciliation algorithm is O(n) because it assumes keys are stable across the
-      list. When keys are indices, any reorder, insert, or delete at position &lt; end causes
-      React to treat every subsequent element as changed, triggering unnecessary DOM updates
-      and discarding existing DOM state (input values, focus, scroll position).
-    </p>
+    <p>React compares the old and new list in one pass, and keys are how it knows which child is which. When keys are indices, an insert, a delete or a reorder gives existing keys new data. React doesn't throw anything away. It does the opposite: it keeps every row's DOM and state (input values, focus, scroll position) and hands them to a different item.</p>
   </div>
 <div class="case-check" data-check="predict">
   <p class="case-check__kind">Predict</p>
@@ -93,21 +88,11 @@ ogImage: https://frontendcasebook.com/brand/cases/key-prop-identity-og.png
       elements with new keys are mounted fresh (existing DOM discarded); elements with
       removed keys are unmounted.
     </p>
-    <p>
-      With index keys, inserting at position 0 means every subsequent element has a "changed"
-      key; React updates all of them in-place rather than shifting them. Uncontrolled input
-      values, CSS transitions in-progress, and scroll positions all belong to the DOM node,
-      not to React state, so they don't follow the data when reused incorrectly.
-    </p>
+    <p>With index keys, inserting at position 0 leaves every existing key where it was, but with different props. React updates every row in place and adds one new row at the end. Uncontrolled input values, CSS transitions in progress and scroll positions all belong to the DOM node, not to your data, so they stay with the row.</p>
   </div>
 
   <div class="tone-staff">
-    <p>
-      The O(n) reconciliation assumption explicitly requires key stability: from the React
-      reconciliation docs, "keys should be stable, predictable, and unique." Index satisfies
-      uniqueness but fails stability (reorder) and predictability (insert). The algorithm's
-      worst case with index keys degrades to O(n²) effective DOM operations on list mutations.
-    </p>
+    <p>React's rules for keys are short: unique among siblings, and never changing. An index is unique, but it changes hands on every reorder or insert. The cost stays linear; it's the work per row that differs. We added one row to the top of a 100-row list in React 18 and 19. With index keys React made 101 DOM changes, with ids it made 1.</p>
   </div>
 <aside class="case-pin">
   <p class="case-check__kind">Pin this</p>
@@ -128,35 +113,22 @@ ogImage: https://frontendcasebook.com/brand/cases/key-prop-identity-og.png
     <p>Consequences:</p>
     <ul>
       <li><strong>Uncontrolled inputs lose their content</strong> when items reorder</li>
-      <li><strong>Checkboxes shift</strong> when an item is prepended or inserted</li>
+      <li><strong>Ticks stay behind</strong>: add an item at the top, and the tick sits on the wrong to-do</li>
       <li><strong>Animations break</strong>: enter/exit CSS transitions fire on the wrong element</li>
     </ul>
   </div>
 
   <div class="tone-mid">
-    <p>
-      The input value bug is the most confusing because it appears to be a React bug, not
-      a user error. The input IS controlled, but <code>defaultValue</code> on an input
-      is only read once at mount. If React reuses the input DOM node (because the key didn't
-      change), the <code>defaultValue</code> doesn't update: the DOM value stays.
-    </p>
-    <p>
-      The animation bug is harder to see: React reuses the element, so a "new" list item
-      entering never fires a CSS enter animation; React thinks it was there all along.
-    </p>
+    <p>The input value bug is the most confusing because it looks like a React bug. The input is uncontrolled: <code>defaultValue</code> is only read once, at mount. If React reuses the input's DOM node (because the key didn't change), a new <code>defaultValue</code> doesn't show: the old value stays.</p>
+    <p>The animation bug is harder to see: add an item at the top, and the enter animation plays on the last row. That's the only DOM node that's new. The row with your new item was there all along, as far as React knows.</p>
   </div>
 
   <div class="tone-staff">
-    <p>
-      The performance cost: with index keys, any mutation to the list head triggers
-      <code>key: 0</code> through <code>key: n-1</code> to all be "changed" keys on
-      subsequent renders. React diffs all of them against the new props even though
-      most data didn't change. Stable keys allow React to skip unchanged elements entirely.
-    </p>
+    <p>The performance cost shows when rows are wrapped in <code>memo</code>. Add one row to the top of 100: with ids, React renders 1 row; with index keys it renders all 101, because every row got new props. Without <code>memo</code>, all 101 render either way. Stable keys don't skip renders by themselves; they're what makes <code>memo</code> work in a list.</p>
   </div>
 <div class="case-check" data-check="spot">
   <p class="case-check__kind">Spot it</p>
-  <p class="case-check__q">Checked boxes shift down one row whenever a to-do is added to the top. Which line causes it?</p>
+  <p class="case-check__q">You tick "Buy milk", then add a to-do at the top. The tick is now on the new to-do. Which line causes it?</p>
   <div class="case-check__options">
     <button class="case-check__opt"><code>setTodos([newTodo, ...todos]);</code></button>
     <button class="case-check__opt" data-correct><code>todos.map((todo, index) =&gt; &lt;TodoItem key={index} todo={todo} /&gt;)</code></button>
@@ -193,9 +165,9 @@ function createTodo(text) {
     </p>
     <ul>
       <li><strong>Database ID</strong>: always stable, always unique. Best choice.</li>
-      <li><strong>crypto.randomUUID()</strong>: stable within a session; generate once on item creation, not on render.</li>
+      <li><strong>crypto.randomUUID()</strong>: generate it once, when the item is created, not on render. Browsers only offer it on HTTPS pages and localhost.</li>
       <li><strong>Composite key</strong>: <code>{`${type}-${id}`}</code> when IDs collide across types in the same list.</li>
-      <li><strong>Content hash</strong>: for static, immutable lists with no IDs. Stable as long as content doesn't change.</li>
+      <li><strong>The content itself</strong>: for a static list of unique strings, the string can be the key. Two equal strings would clash.</li>
     </ul>
     <p>What NOT to use: index, Math.random() on each render, Date.now() on each render.</p>
   </div>
@@ -245,10 +217,10 @@ function createTodo(text) {
     <p>Type something in the first input. Click "Prepend item." In "Broken" mode, your text stays at position 0, but the item it was attached to moved. In "Fixed" mode, your text moves with the item.</p>
   </div>
   <div class="tone-mid">
-    <p>Notice the component mount/unmount behavior in fixed mode: prepending creates a new DOM node for the new item, and the existing nodes shift. In broken mode, all nodes are updated in-place.</p>
+    <p>In "Fixed", prepending creates one new row, at the top, and the other rows just move down. In "Broken", every row gets new text and the new row is created at the bottom. The outline marks the row that's really new.</p>
   </div>
   <div class="tone-staff">
-    <p>Open DevTools Elements panel. Inspect the input elements' "id" attributes before and after prepending. In broken mode you'll see the same DOM nodes reused with different data props: that's the reconciliation reuse in action.</p>
+    <p>Inspect the inputs in the Elements panel: each one gets a numbered <code>id</code> when it's created. In "Broken", <code>kp-node</code> 1 stays at the top with a different label. The demo is plain JavaScript that follows React's rule of one DOM row per key; we checked the same steps in React 18 and 19.</p>
   </div>
 
   <section class="case-demo"
@@ -304,7 +276,8 @@ function createTodo(text) {
       state; useful for profile pages, wizard steps, and any "load a different entity"
       pattern.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Wizard: each step is a fresh form
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Wizard: two steps in a row may use the same component,
+// so the key is what makes each one a fresh form
 function Wizard({ steps, currentStep }) {
   const Step = steps[currentStep];
   return &lt;Step key={currentStep} /&gt;;
@@ -375,7 +348,7 @@ function Wizard({ steps, currentStep }) {
       <li>
         <div class="tone-junior">React uses key as an item's name tag: same key means "same item, update it"; different key means "new item, mount fresh."</div>
         <div class="tone-mid">Index keys cause uncontrolled inputs, checkboxes, and animations to stick to position rather than move with their data item.</div>
-        <div class="tone-staff">Index keys degrade reconciliation from O(n) skips to O(n) updates on list mutations; stable keys allow React to skip unchanged items entirely.</div>
+        <div class="tone-staff">Add one row to the top of 100 memoized rows: with index keys React renders 101, with ids it renders 1. Stable keys are what makes memo work in a list.</div>
       </li>
       <li>
         <div class="tone-junior">Use a stable ID from your data as the key, not index, not Math.random(), not Date.now() on each render.</div>

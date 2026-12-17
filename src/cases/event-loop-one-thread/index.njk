@@ -24,11 +24,7 @@ ogImage: https://frontendcasebook.com/brand/cases/event-loop-one-thread-og.png
   <h2>Zero milliseconds, but not zero wait</h2>
 
   <div class="tone-junior">
-    <p>
-      You write <code>setTimeout(fn, 0)</code> expecting <code>fn</code> to run immediately.
-      It doesn't. Something else runs first. You add <code>await</code> to a fetch, and a Promise
-      you never awaited resolves before your next line. The console logs come out in the wrong order.
-    </p>
+    <p>It doesn't. Something else runs first. You <code>await</code> a fetch, and code from another Promise runs before your next line. The console logs come out in the wrong order.</p>
     <p>
       JavaScript has exactly one thread. Yet it can handle user clicks, network responses,
       animations, and timers all at once, without crashing or mixing them up.
@@ -47,21 +43,11 @@ ogImage: https://frontendcasebook.com/brand/cases/event-loop-one-thread-og.png
       before the next macrotask, and before the browser paints. This ordering is specified, not
       accidental, and it has real consequences for perceived responsiveness.
     </p>
-    <p>
-      The bugs it produces are subtle: a DOM update that doesn't render because it's inside a
-      microtask flood; a "stale" event listener value; a progress bar that jumps to 100% without
-      intermediate steps.
-    </p>
+    <p>The bugs it produces are subtle: a DOM update that never shows because the next microtask changes it again before the paint, or a progress bar that jumps to 100% without intermediate steps.</p>
   </div>
 
   <div class="tone-staff">
-    <p>
-      The HTML Living Standard defines the event loop processing model precisely: run the oldest
-      macrotask from the task queue, drain all microtasks, optionally run rendering steps, repeat.
-      That "optionally" is controlled by the browser's rendering pipeline: typically aligned to
-      vsync (~16.7ms at 60fps). The gap between "task runs" and "user sees the result" is where
-      perceived latency lives.
-    </p>
+    <p>The HTML Living Standard defines the processing model precisely: choose a task queue that has something ready, run its oldest task, drain all microtasks, update the rendering if a frame is due, repeat. There can be several task queues, and the browser picks which one goes next. That's how it can let input go ahead of timers. Frames follow the screen: about every 16.7ms at 60Hz, 8.3ms at 120Hz. The gap between "task runs" and "user sees the result" is where perceived latency lives.</p>
   </div>
 </section>
 
@@ -90,15 +76,12 @@ ogImage: https://frontendcasebook.com/brand/cases/event-loop-one-thread-og.png
       The event loop spec has this shape per iteration:
     </p>
     <ol>
-      <li>Pick the oldest task from the <strong>task queue</strong> (macrotask); run it to completion</li>
+      <li>Pick a task queue and run its oldest task (macrotask) to completion</li>
       <li>Drain the <strong>microtask queue</strong> completely (each microtask can enqueue more microtasks)</li>
       <li>If a frame is due: run <strong>requestAnimationFrame</strong> callbacks, then update rendering</li>
       <li>If nothing is pending: wait; otherwise repeat</li>
     </ol>
-    <p>
-      The implication: a Promise chain that resolves synchronously can starve the rendering
-      pipeline if it keeps enqueuing more microtasks. This is the microtask flood anti-pattern.
-    </p>
+    <p>The implication: a Promise chain that keeps adding microtasks keeps the browser from painting or handling clicks until it ends. The count doesn't matter, the work does: 500 empty microtasks take less than a millisecond. Microtasks that each do real work add up to one long task.</p>
   </div>
 
   <div class="tone-staff">
@@ -106,22 +89,14 @@ ogImage: https://frontendcasebook.com/brand/cases/event-loop-one-thread-og.png
       Two additional layers matter in production:
     </p>
     <ul>
-      <li>
-        <strong>Scheduler API (<code>scheduler.postTask</code>):</strong> Chrome 94+ allows
-        explicit priority hints (<code>user-blocking</code>, <code>user-visible</code>,
-        <code>background</code>) to influence task ordering, giving you coarse control over the
-        macrotask queue beyond the single-queue model.
-      </li>
+      <li><strong>Scheduler API</strong>: <code>scheduler.postTask</code> takes a priority (<code>user-blocking</code>, <code>user-visible</code>, <code>background</code>), so you can tell the browser what can wait. Chrome 94+ and Firefox 142+ have it; Safari doesn't (checked December 2026).</li>
       <li>
         <strong>Web Workers:</strong> Separate event loop on a separate thread. Offload CPU-bound
         work (parsing, compression, heavy computation) without blocking the main loop. Message
         passing via <code>postMessage</code> triggers a macrotask on the receiving end.
       </li>
     </ul>
-    <p>
-      Long Animation Frames (LoAF) in Chrome DevTools now surfaces when a single task + microtask
-      drain exceeds 50ms: this is your production signal for event loop contention.
-    </p>
+    <p>For production, the Long Animation Frames API (LoAF) reports every frame that took longer than 50ms, with the scripts that caused it. It's in Chromium browsers only, from Chrome 123.</p>
   </div>
 </section>
 
@@ -149,25 +124,12 @@ function processAll(items) {
   </div>
 
   <div class="tone-mid">
-    <p>
-      Long tasks prevent the browser from responding to user input and updating the display.
-      The Performance panel shows them as red blocks in the main thread timeline. Total Blocking
-      Time (TBT), the INP successor metric's cousin, measures this directly.
-    </p>
-    <p>
-      The subtler version: a Promise chain that never yields. Each <code>.then()</code> is a
-      microtask; they drain before rendering. A chain of 500 tight microtasks is as blocking
-      as a tight for-loop from the rendering pipeline's perspective.
-    </p>
+    <p>Long tasks prevent the browser from responding to input and updating the display. Chrome's Performance panel marks them with a red triangle and shades the part over 50ms in red. Lighthouse adds those parts up while the page loads, and calls the sum Total Blocking Time (TBT).</p>
+    <p>The subtler version: a loop with <code>await</code> that never yields. <code>await</code> on a Promise that's already resolved continues in a microtask, and microtasks all run before the next paint. So a loop that awaits cached results freezes the page exactly like a plain <code>for</code> loop.</p>
   </div>
 
   <div class="tone-staff">
-    <p>
-      The Long Tasks API (<code>PerformanceObserver</code> + <code>longtask</code> entry type)
-      surfaces tasks > 50ms in production. Combined with attribution timing, you can identify
-      which script caused the blockage. LoAF (Long Animation Frames) extends this to include
-      the full rendering update blocked by long tasks.
-    </p>
+    <p>The Long Tasks API (<code>PerformanceObserver</code> with the <code>longtask</code> entry type) reports tasks over 50ms from real users, but says little about the cause. LoAF replaces it for that job: it covers the whole frame, rendering included, and names the script and function. Both are Chromium only.</p>
   </div>
 </section>
 
@@ -189,11 +151,7 @@ async function processInChunks(items, chunkSize = 100) {
     await new Promise(r => setTimeout(r, 0)); // yield
   }
 }</code></pre>
-    <p>
-      Each <code>await setTimeout(0)</code> pauses execution, returns control to the event loop
-      (letting it render and handle events), then comes back. The work takes the same total time,
-      but the page stays responsive.
-    </p>
+    <p>Each pause ends the current task, so the browser can paint and handle clicks before the next chunk. The work takes a little longer in total, but the page stays responsive.</p>
   </div>
 
   <div class="tone-mid">
@@ -212,11 +170,7 @@ async function processInChunks(items) {
     await yieldToMain();
   }
 }</code></pre>
-    <p>
-      <code>scheduler.yield()</code> is prioritized differently from a 0ms timeout; it
-      cooperates with the browser's scheduling without the artificial 1ms minimum delay browsers
-      clamp setTimeout(0) to.
-    </p>
+    <p><code>setTimeout(0)</code> has a cost: once timers are nested five deep, the HTML standard makes each one wait at least 4ms. We measured 4.3ms per pause in Chromium, so 100 pauses add about 0.4 seconds. <code>scheduler.yield()</code> has no such delay, and your code continues ahead of other waiting tasks. Chrome 129+ and Firefox 142+ have it. Safari doesn't yet, so keep the fallback.</p>
   </div>
 
   <div class="tone-staff">
@@ -234,10 +188,7 @@ self.onmessage = ({ data: items }) => {
 const worker = new Worker('/worker.js');
 worker.postMessage(items);
 worker.onmessage = ({ data: results }) => updateUI(results);</code></pre>
-    <p>
-      Decision heuristic: use chunked processing when total work is &lt;1s; use a Worker when
-      > 1s or when work can be easily serialized.
-    </p>
+    <p>How to choose: if the work touches the DOM, or comes in short bursts, yield between chunks. If it's long, pure computation on data that's cheap to copy, use a Worker. Copying has its own cost, so measure with your real data.</p>
   </div>
 </section>
 
@@ -274,13 +225,13 @@ console.log('5: synchronous');
   <h2>Try it: blocking vs yielding</h2>
 
   <div class="tone-junior">
-    <p>Click "Blocking": the counter freezes while work runs. Click "Yielding": the counter keeps ticking because the loop yields to the event loop between chunks.</p>
+    <p>Run the work in both modes and watch the stopwatch. In "Blocking", it stops dead and your typing waits. In "Yielding", it keeps going and you can type.</p>
   </div>
   <div class="tone-mid">
-    <p>Notice how yielding maintains frame budget (≤16ms per task). The counter update is a rAF callback; it only runs when the event loop reaches render steps.</p>
+    <p>Both modes do the same 1.5 seconds of work. Compare the two numbers under the stopwatch: yielding takes longer in total, and the longest freeze drops from about 1,500ms to a few frames.</p>
   </div>
   <div class="tone-staff">
-    <p>Open DevTools Performance while clicking "Blocking": you'll see a long task ≥50ms and TBT accumulation. "Yielding" shows many short tasks below the 50ms threshold.</p>
+    <p>Record it in the Performance panel. "Blocking" is one task of about 1.5 seconds, with everything past 50ms shaded red. "Yielding" is 150 tasks of about 10ms. The extra time you see is mostly the 4ms timer delay, 150 times over.</p>
   </div>
 
   <section class="case-demo"
@@ -296,8 +247,8 @@ console.log('5: synchronous');
     <div class="case-demo__body">
       <noscript>
         <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> The demo shows a counter updating while
-          heavy work runs: blocked (counter freezes) vs yielding (counter stays live).</p>
+          <p><strong>Demo requires JavaScript.</strong> The demo shows a stopwatch running while
+          heavy work runs: blocked (the stopwatch stops) vs yielding (it keeps going).</p>
         </div>
       </noscript>
 
@@ -322,11 +273,7 @@ console.log('5: synchronous');
   <h2>Measuring and fixing event loop pressure</h2>
 
   <div class="tone-junior">
-    <p>
-      The simplest rule: if your page ever freezes or drops frames, check for synchronous loops
-      over large data. Use the browser's Performance tab → look for long red blocks in the
-      main thread timeline.
-    </p>
+    <p>The simplest rule: if your page ever freezes or drops frames, look for a loop over a lot of data. Record it in the browser's Performance panel and look for tasks marked with a red triangle.</p>
     <p>To fix: add <code>await new Promise(r =&gt; setTimeout(r, 0))</code> inside long loops.</p>
   </div>
 
@@ -353,15 +300,11 @@ observer.observe({ type: 'longtask', buffered: true });</code></pre>
     </p>
     <ul>
       <li><strong>Long Tasks API:</strong> entry.duration &gt; 50ms threshold</li>
-      <li><strong>Long Animation Frames (LoAF):</strong> Chrome 123+, whole frame duration including microtask drain + render work</li>
-      <li><strong>INP (Interaction to Next Paint):</strong> measures the worst input delay including event handling + style/paint, directly tied to event loop health</li>
-      <li><strong>scheduler.postTask:</strong> explicit task priority hints (Chrome 94+)</li>
+      <li><strong>Long Animation Frames (LoAF)</strong>: Chrome 123+, frames over 50ms, with the scripts that ran in them</li>
+      <li><strong>INP (Interaction to Next Paint)</strong>: the slowest interaction of the visit (ignoring rare outliers), from the tap to the next paint</li>
+      <li><strong>scheduler.postTask</strong>: explicit task priorities (Chrome 94+, Firefox 142+)</li>
     </ul>
-    <p>
-      The mental model for production: every macrotask &gt; 50ms is a potential INP regression.
-      Every microtask flood is a potential invisible rendering pause. Measure first, optimize
-      where it shows in RUM.
-    </p>
+    <p>Any task over 50ms can make an interaction that lands on it slow. Measure first, then fix the ones that real users hit.</p>
   </div>
 </section>
 
@@ -377,13 +320,13 @@ observer.observe({ type: 'longtask', buffered: true });</code></pre>
     <ul>
       <li>
         <div class="tone-junior">Microtasks (Promises) always run before the next macrotask (setTimeout); that's why order surprises you.</div>
-        <div class="tone-mid">Microtask queue drains completely before rendering. A flood of .then() callbacks is as blocking as a for-loop.</div>
+        <div class="tone-mid">The microtask queue drains completely before rendering, so awaiting resolved Promises in a loop freezes the page like a plain for-loop.</div>
         <div class="tone-staff">Use LoAF and INP attribution in production RUM to pinpoint which task sources cause rendering gaps.</div>
       </li>
       <li>
         <div class="tone-junior">Break big loops into chunks with setTimeout(0); the page stays responsive while you process.</div>
         <div class="tone-mid">Use scheduler.yield() over setTimeout(0) where available; it cooperates better with browser scheduling priorities.</div>
-        <div class="tone-staff">CPU-bound work &gt;1s belongs in a Web Worker: message passing adds one macrotask round-trip but keeps the main loop completely free.</div>
+        <div class="tone-staff">Long, pure computation belongs in a Web Worker: you pay for copying the data, and the main thread stays free.</div>
       </li>
       <li>
         <div class="tone-junior">requestAnimationFrame runs just before the browser paints; use it for smooth visual updates, not data processing.</div>
