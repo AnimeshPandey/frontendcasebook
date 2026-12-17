@@ -18,7 +18,7 @@ function rng(seed) {
 }
 
 // A test fails only if every attempt fails; real bugs always fail.
-export function simulate(retries, seed = 54) {
+export function simulate(retries, seed = 380) {
   const r = rng(seed);
   const flakes = new Map();
   let red = 0;
