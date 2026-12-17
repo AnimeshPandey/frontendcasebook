@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { generateToken, verifyToken } from '../../workers/magic-link/index.js';
+import { existsSync, readFileSync } from 'node:fs';
+import worker, { generateToken, verifyToken } from '../../workers/magic-link/index.js';
 
 const SECRET = 'test-secret-do-not-use-in-prod';
 
@@ -62,5 +63,25 @@ describe('casebook-magic-link worker token signing', () => {
     const malformed = btoa(JSON.stringify({ payload: 'not-valid-base64!!!', sig: 'AAAA' }));
     const result = await verifyToken(malformed, SECRET);
     assert.equal(result, null);
+  });
+});
+
+describe('casebook-magic-link worker sign-in email', () => {
+  const siteUrl = readFileSync('workers/magic-link/wrangler.toml', 'utf8').match(/SITE_URL = "(.+)"/)[1];
+
+  it('links to the account page and the header image on the live domain', async (t) => {
+    let sent;
+    t.mock.method(globalThis, 'fetch', async (_url, init) => { sent = JSON.parse(init.body); return new Response('{}'); });
+    const res = await worker.fetch(
+      new Request('https://worker.test/', { method: 'POST', body: JSON.stringify({ email: 'reader@casebook.dev' }) }),
+      { SITE_URL: siteUrl, RESEND_API_KEY: 'test', JWT_SECRET: SECRET },
+    );
+
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get('Access-Control-Allow-Origin'), 'https://frontendcasebook.com');
+    assert.match(sent.from, /<casey@frontendcasebook\.com>/);
+    assert.match(sent.html, /href="https:\/\/frontendcasebook\.com\/account\/\?token=/);
+    const image = sent.html.match(/src="https:\/\/frontendcasebook\.com\/(assets\/[^"]+)"/)[1];
+    assert.ok(existsSync(`src/${image}`), `${image} is not in the site`);
   });
 });

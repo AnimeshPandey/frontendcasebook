@@ -2,7 +2,7 @@
  * Cloudflare Worker — magic link email sender + verifier
  * Environment variables required (set in Cloudflare dashboard):
  *   RESEND_API_KEY  — Resend.com API key
- *   SITE_URL        — e.g. "https://anmshpndy.com"
+ *   SITE_URL        — e.g. "https://frontendcasebook.com"
  *   JWT_SECRET      — any random string for signing tokens
  *
  * Token verification MUST stay server-side. JWT_SECRET never leaves this
@@ -10,10 +10,10 @@
  * the secret to the browser to check the signature, which defeats the
  * signature's entire purpose (anyone could then forge a token for any
  * email). The site's own client code calls POST /verify below instead of
- * parsing tokens itself — see cases/src/assets/js/casebook-auth.js.
+ * parsing tokens itself — see src/assets/js/casebook-auth.js.
  */
 
-const ALLOWED_ORIGIN = 'https://anmshpndy.com';
+const ALLOWED_ORIGIN = 'https://frontendcasebook.com';
 const TOKEN_TTL_MS = 15 * 60 * 1000; // 15 minutes
 
 function json(body, status, extraHeaders) {
@@ -90,17 +90,17 @@ async function handleSend(request, env) {
   }
 
   const token = await generateToken(email, env.JWT_SECRET);
-  const magicLink = `${env.SITE_URL}/cases/account/?token=${encodeURIComponent(token)}`;
+  const magicLink = `${env.SITE_URL}/account/?token=${encodeURIComponent(token)}`;
 
   const emailRes = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { 'Authorization': `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      from: 'Casey <casey@anmshpndy.com>',
+      from: 'Casey <casey@frontendcasebook.com>',
       to: [email],
       subject: 'Your Frontend Casebook sign-in link',
       html: `<div style="font-family:system-ui,sans-serif;max-width:480px;margin:0 auto;padding:24px;">
-               <img src="${env.SITE_URL}/cases/assets/casey/brand/status/email-header.png" width="600" height="200" alt="Casey" style="display:block;width:100%;max-width:360px;height:auto;margin-bottom:16px;border-radius:12px;" />
+               <img src="${env.SITE_URL}/assets/casey/brand/status/email-header.png" width="600" height="200" alt="Casey" style="display:block;width:100%;max-width:360px;height:auto;margin-bottom:16px;border-radius:12px;" />
                <p>Click below to sign in to The Frontend Casebook:</p>
                <p><a href="${magicLink}" style="background:#4E7A68;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;display:inline-block;">Sign in to Casebook</a></p>
                <p style="color:#888;font-size:12px;">Link expires in 15 minutes. If you didn't request this, ignore this email.</p>
