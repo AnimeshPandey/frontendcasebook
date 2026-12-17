@@ -1,61 +1,63 @@
-{# ── casey-coach.njk ── Avatar + hint bubble ── #}
-{# Rendered twice: in desktop aside + mobile dock. JS targets both. #}
-<div class="casey-coach__card" data-casey-tier="junior" data-casey-state="idle">
-  <div class="casey-coach__card-header casey-coach__avatar-wrap">
+{# Rendered twice: the side panel and the phone dock. JS targets both. #}
+<div class="casey-coach__card" data-casey-tier="junior" data-casey-state="idle" data-voice-state="idle">
+  <button type="button" class="casey-coach__toggle" aria-expanded="false" aria-controls="{{ caseyIdPrefix }}casey-more">
+    <span class="visually-hidden">Casey's notes and chapters</span>
+    <svg aria-hidden="true"><use href="#i-chevron-up"/></svg>
+  </button>
+
+  <div class="casey-coach__avatar-wrap">
     <div class="casey-avatar-frame casey-coach__avatar-frame" data-casey-tier="junior">
       <img class="casey-coach__avatar casey-avatar-frame__img"
            src="{{ '/assets/casey/junior/idle.webp' | url }}?v=__AP_BUILD_ID__"
            alt="Casey, junior (idle)"
-           width="64" height="64"
+           width="104" height="104"
            data-casey-avatar="true"
            data-casey-frame-ready="1" />
     </div>
-    <span class="casey-coach__name">Casey · Junior</span>
   </div>
 
-  <p class="casey-coach__bubble" aria-live="polite" id="{{ caseyIdPrefix | default('') }}casey-bubble">
-    Hey! I'm Casey. Scroll through the case and I'll chime in with hints.
-  </p>
+  <div class="casey-coach__say">
+    <p class="casey-coach__name">Casey · Junior</p>
+    <p class="casey-coach__status">
+      <span class="casey-coach__bars" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="casey-coach__now"></span>
+      <span class="casey-coach__pos">Chapter 1 of {{ caseChapters | length }}</span>
+    </p>
+    <p class="casey-coach__bubble" aria-live="polite" id="{{ caseyIdPrefix }}casey-bubble">
+      Hey! I'm Casey. Scroll through the case and I'll chime in with hints.
+    </p>
+  </div>
 
-  {# Action chips — rendered by casey-coach.js from casey.json actions array #}
-  <div class="casey-coach__actions" role="group" aria-label="Casey's suggested actions" hidden></div>
-
-  <button type="button" class="casey-coach__voice" aria-label="Listen with Casey (text-to-speech)"
-          title="Listen with Casey">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
-      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
-    </svg>
-    <span class="visually-hidden">Listen with Casey</span>
+  <button type="button" class="casey-coach__btn casey-coach__voice">
+    <svg aria-hidden="true"><use href="#i-play"/></svg>
+    <span class="casey-coach__btn-label">Listen</span>
   </button>
 
-  {# Auto-advances through every chapter this case has voice content for,
-     at the reader's current tone: hidden by JS when the case has one or
-     fewer voice-enabled chapters (nothing to queue). #}
-  <button type="button" class="casey-coach__voice-all" aria-label="Listen to whole case"
-          title="Listen to whole case" hidden>
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <polygon points="5 3 19 12 5 21 5 3"/>
-      <line x1="19" y1="3" x2="19" y2="21"/>
-    </svg>
-    <span class="visually-hidden">Listen to whole case</span>
-  </button>
+  <div class="casey-coach__more" id="{{ caseyIdPrefix }}casey-more">
+    <div class="casey-coach__more-in">
+      <div class="casey-coach__tools">
+        <button type="button" class="casey-coach__btn casey-coach__voice-all" hidden>
+          <svg aria-hidden="true"><use href="#i-play-all"/></svg>
+          <span class="casey-coach__btn-label">Listen to whole case</span>
+        </button>
+        <button type="button" class="casey-coach__btn casey-coach__explain" hidden>
+          <svg aria-hidden="true"><use href="#i-cycle"/></svg>
+          <span>Explain differently<span class="casey-coach__level"></span></span>
+        </button>
+        <div class="casey-coach__actions" role="group" aria-label="Casey's suggested actions" hidden></div>
+      </div>
 
-  {# Cycles the same hint's other reading-level phrasings without changing
-     the reader's chosen tone for the rest of the page: hidden by JS when
-     the current chapter's hint only has one usable tone. #}
-  <button type="button" class="casey-coach__explain" aria-label="Explain differently"
-          title="Explain differently" hidden>
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <polyline points="17 1 21 5 17 9"/>
-      <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
-      <polyline points="7 23 3 19 7 15"/>
-      <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
-    </svg>
-    <span class="visually-hidden">Explain differently</span>
-  </button>
+      <nav class="case-chapters" aria-label="Chapters in this case">
+        <p class="case-chapters__title" aria-hidden="true">In this case</p>
+        <ol role="list">
+          {%- for h in caseChapters %}
+          <li><a href="#{{ h.id }}">{{ h.text | safe }}</a></li>
+          {%- endfor %}
+        </ol>
+        <a class="case-chapters__top" href="#top"><svg aria-hidden="true"><use href="#i-arrow-up"/></svg>Back to top</a>
+      </nav>
+
+      <button type="button" class="casey-coach__btn casey-coach__settings" data-casey-open-settings>Casey settings</button>
+    </div>
+  </div>
 </div>

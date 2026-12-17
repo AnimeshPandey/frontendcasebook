@@ -114,14 +114,16 @@ Flat by default. Cards lift 2px on hover (`0 4px 16px rgba(0,0,0,.10)`). Sheets,
 
 ## Shapes
 
-Cards and demos are 12px, blocks inside them 8 to 10px, controls 7px, badges fully round. Circles belong to Casey and icon buttons.
+Cards and demos are 12px, blocks inside them 8 to 10px, controls 7px, badges fully round. Circles belong to icon buttons and Casey's small portraits.
 
 ## Components
 
+- **Top bar:** paper with one hairline under it, as wide as the page grid. Text fades out beneath it, never sliced. Wordmark and search are always there; from 1024px the links, Theme and Casey join them, each an icon with its word and no border. Below that they live in the menu. Reading progress fills the hairline.
 - **Case card:** serif title, one mono meta line, badges. The whole card is the link. A clay bar draws across the top on hover.
 - **Interactive demo:** a header, two buttons (broken and fixed) with `aria-pressed`, a status line, then the viewport. It must do what its text says, hold its height when you switch, and work at 320px.
 - **Badges:** "Advanced" for harder topics, "New", and a dashed outline for scheduled cases.
-- **Casey:** one bubble at a time, never covering the demo, always dismissible. Poses change with a cut, not a crossfade.
+- **Casey:** one line at a time, never covering the demo, always dismissible. Poses change with a cut, not a crossfade. In a case they stand on a hairline, with no box around them: a side panel from 820px, a dock at the bottom of the phone below it.
+- **Casey's panel and dock:** one partial, rendered twice (`casey-coach.njk`, styled in `casebook-shell.css`). Casey's line, the player, the other ways to explain, then every chapter by its full name. The player always says what it is doing in words: "Listen", "Playing chapter 2 of 9", "Paused, chapter 2 of 9". The dock keeps its height while you read, opens upwards on a tap, and leaves while you type.
 - **Story mode:** a full-screen dialog over the same chapters. The text page stays the canonical one.
 
 ## Do's and Don'ts

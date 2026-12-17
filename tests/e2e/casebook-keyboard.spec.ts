@@ -6,7 +6,13 @@ test('back to top works from the keyboard and keeps focus on the page', async ({
   await page.goto('/glossary/');
   const btn = page.locator('#casebook-back-top');
   await expect(btn).toBeHidden();
-  await page.evaluate(() => window.scrollTo(0, 2000));
+  const scrollTo = (top: number) => page.evaluate((y) => new Promise((done) => {
+    addEventListener('scroll', () => requestAnimationFrame(done), { once: true });
+    window.scrollTo({ top: y, behavior: 'instant' });
+  }), top);
+  await scrollTo(2000);
+  await expect(btn).toBeHidden();
+  await scrollTo(1800);
   await expect(btn).toBeVisible();
   await btn.focus();
   await page.keyboard.press('Enter');
@@ -14,7 +20,7 @@ test('back to top works from the keyboard and keeps focus on the page', async ({
   expect(await focused(page)).toContain('casebook-header__logo');
 });
 
-for (const width of [375, 1440]) {
+for (const width of [1024, 1440]) {
   test(`Tab past either end of Casey's settings closes them at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 812 });
     await page.goto('/writing/', { waitUntil: 'networkidle' });
@@ -69,9 +75,10 @@ test('flashcard shortcuts leave Space to the control that has focus', async ({ p
   const answer = page.locator('.book-card__a');
   const question = page.locator('.book-card__q');
   const theme = page.locator('#theme-pick-btn-header');
+  const control = (await theme.isVisible()) ? theme : page.locator('#hamburger');
 
-  await theme.press('Space');
-  await expect(theme).toHaveAttribute('aria-expanded', 'true');
+  await control.press('Space');
+  await expect(control).toHaveAttribute('aria-expanded', 'true');
   await expect(answer).toBeHidden();
   await page.keyboard.press('Escape');
 

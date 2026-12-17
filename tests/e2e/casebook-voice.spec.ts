@@ -15,27 +15,57 @@ test.describe('Casey voice playback', () => {
     await page.goto('/key-prop-identity/');
     const voiceBtn = page.locator('.casey-coach__voice').first();
     await expect(voiceBtn).toBeVisible();
-    await expect(voiceBtn).not.toHaveAttribute('aria-pressed', 'true');
+    await expect(voiceBtn).toHaveAccessibleName('Listen');
 
     await voiceBtn.click();
-    await expect(voiceBtn).toHaveAttribute('aria-pressed', 'true');
-    await expect(voiceBtn).toHaveAttribute('aria-label', 'Stop Casey voice');
+    await expect(voiceBtn).toHaveAccessibleName('Pause');
+    await expect(page.locator('.casey-coach__now').first()).toHaveText('Playing chapter 1 of 9');
 
     // Request events reach the test process asynchronously; poll instead of reading once.
     await expect.poll(() => audioRequests.length).toBe(1);
     expect(audioRequests[0]).toContain('key-prop-identity/hook-junior.mp3');
   });
 
-  test('clicking Listen again stops playback and resets button state', async ({ page }) => {
+  test('Pause holds the place, Resume carries on from it, Stop goes back to the start', async ({ page }) => {
+    const audioRequests: string[] = [];
+    page.on('request', (r) => {
+      if (r.url().includes('/assets/casey/voice/')) audioRequests.push(r.url());
+    });
     await page.goto('/key-prop-identity/');
     const voiceBtn = page.locator('.casey-coach__voice').first();
+    const stopBtn = page.locator('.casey-coach__voice-all').first();
+    const status = page.locator('.casey-coach__now').first();
 
     await voiceBtn.click();
-    await expect(voiceBtn).toHaveAttribute('aria-pressed', 'true');
+    await expect(voiceBtn).toHaveAccessibleName('Pause');
+    await expect.poll(() => audioRequests.length).toBeGreaterThan(0);
 
     await voiceBtn.click();
-    await expect(voiceBtn).toHaveAttribute('aria-pressed', 'false');
-    await expect(voiceBtn).toHaveAttribute('aria-label', 'Listen with Casey (text-to-speech)');
+    await expect(voiceBtn).toHaveAccessibleName('Resume');
+    await expect(status).toHaveText('Paused, chapter 1 of 9');
+
+    const requested = audioRequests.length;
+    await voiceBtn.click();
+    await expect(voiceBtn).toHaveAccessibleName('Pause');
+    expect(audioRequests.slice(requested).every((u) => u.includes('hook-junior'))).toBe(true);
+
+    await expect(stopBtn).toHaveAccessibleName('Stop');
+    await stopBtn.click();
+    await expect(voiceBtn).toHaveAccessibleName('Listen');
+    await expect(stopBtn).toHaveAccessibleName('Listen to whole case');
+  });
+
+  test('Listen in a chapter with no recording plays the nearest one before it', async ({ page }) => {
+    const audioRequests: string[] = [];
+    page.on('request', (r) => {
+      if (r.url().includes('/assets/casey/voice/')) audioRequests.push(r.url());
+    });
+    await page.goto('/key-prop-identity/');
+    const fourth = page.locator('.case-chapters').first().getByRole('link', { name: 'Stable, unique keys from your data' });
+    await fourth.click();
+    await expect(fourth).toHaveAttribute('aria-current', 'location');
+    await page.locator('.casey-coach__voice').first().click();
+    await expect.poll(() => audioRequests[0] ?? '').toContain('key-prop-identity/concept-junior.mp3');
   });
 
   test('falls back gracefully when the pre-generated audio file is missing', async ({ page }) => {
@@ -67,7 +97,7 @@ test.describe('Casey voice playback', () => {
 
     // Whatever state speechSynthesis leaves it in, the button must reflect
     // a real, stable value — not stuck, not throwing.
-    await expect(voiceBtn).toHaveAttribute('aria-pressed', /^(true|false)$/);
+    await expect(voiceBtn).toHaveAccessibleName(/^(Listen|Pause)$/);
   });
 
   test('"listen to whole case" starts with the first chapter and is visible when multiple voice chapters exist', async ({ page }) => {
@@ -79,11 +109,11 @@ test.describe('Casey voice playback', () => {
     await page.goto('/key-prop-identity/'); // has hook/concept/demo/takeaway voice content
     const allBtn = page.locator('.casey-coach__voice-all').first();
     await expect(allBtn).toBeVisible();
-    await expect(allBtn).not.toHaveAttribute('aria-pressed', 'true');
+    await expect(allBtn).toHaveAccessibleName('Listen to whole case');
 
     await allBtn.click();
-    await expect(allBtn).toHaveAttribute('aria-pressed', 'true');
-    await expect(allBtn).toHaveAttribute('aria-label', 'Stop listening to whole case');
+    await expect(allBtn).toHaveAccessibleName('Stop');
+    await expect(page.locator('.casey-coach__now').first()).toHaveText('Playing whole case, 1 of 9');
 
     await expect.poll(() => audioRequests[0] ?? '').toContain('key-prop-identity/hook-junior.mp3');
   });
@@ -97,13 +127,13 @@ test.describe('Casey voice playback', () => {
     await page.goto('/key-prop-identity/');
     const allBtn = page.locator('.casey-coach__voice-all').first();
     await allBtn.click();
-    await expect(allBtn).toHaveAttribute('aria-pressed', 'true');
+    await expect(allBtn).toHaveAccessibleName('Stop');
 
     // Stop immediately — this is exactly the race the shared playToken
     // guard exists for: a naive implementation could still let the
     // in-flight chapter's completion handler queue up the next one.
     await allBtn.click();
-    await expect(allBtn).toHaveAttribute('aria-pressed', 'false');
+    await expect(allBtn).toHaveAccessibleName('Listen to whole case');
 
     // Give a real second chapter every chance to have started if the stop
     // leaked — it must not have.
@@ -112,15 +142,16 @@ test.describe('Casey voice playback', () => {
     expect(audioRequests[0]).toContain('hook-junior.mp3');
   });
 
-  test('clicking the per-chapter Listen button while "listen to whole case" is active stops the sequence', async ({ page }) => {
+  test('Pause works on "listen to whole case" too, and keeps the sequence', async ({ page }) => {
     await page.goto('/key-prop-identity/');
     const allBtn = page.locator('.casey-coach__voice-all').first();
     const oneBtn = page.locator('.casey-coach__voice').first();
 
     await allBtn.click();
-    await expect(allBtn).toHaveAttribute('aria-pressed', 'true');
-
     await oneBtn.click();
-    await expect(allBtn).toHaveAttribute('aria-pressed', 'false');
+    await expect(oneBtn).toHaveAccessibleName('Resume');
+    await expect(page.locator('.casey-coach__now').first()).toHaveText('Whole case paused, 1 of 9');
+    await oneBtn.click();
+    await expect(page.locator('.casey-coach__now').first()).toHaveText('Playing whole case, 1 of 9');
   });
 });

@@ -40,7 +40,7 @@ test.describe('Casey delight', () => {
     await expect.poll(src, { intervals: [40], timeout: 10_000 }).toMatch(/\/talk\.webp/);
     await expect.poll(src, { intervals: [40], timeout: 10_000 }).toMatch(/\/idle\.webp/);
 
-    await voice.click();
+    await page.locator('.casey-coach__voice-all').first().click();
     await expect(page.locator('.casey-talking')).toHaveCount(0);
     const pose = await page.locator('.casey-coach__card').first().getAttribute('data-casey-state');
     await expect(head).toHaveAttribute('src', new RegExp(`/${pose}\\.webp`));

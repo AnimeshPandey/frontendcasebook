@@ -40,7 +40,7 @@ test.describe('Casey preferences', () => {
     await expect(caption).not.toBeEmpty();
     await expect(page.locator('.case-chapter--voiced')).toHaveCount(1);
 
-    await page.locator('.casey-coach__voice').first().click();
+    await page.locator('.casey-coach__voice-all').first().click();
     await expect(caption).toBeHidden();
     await expect(page.locator('.case-chapter--voiced')).toHaveCount(0);
   });

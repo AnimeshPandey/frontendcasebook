@@ -22,18 +22,9 @@ function getStoredTone() {
 }
 
 function getVisibleChapter() {
-  const chapters = document.querySelectorAll('.case-chapter[data-chapter]');
-  let best = null;
-  chapters.forEach((ch) => {
-    const rect = ch.getBoundingClientRect();
-    const vh = window.innerHeight;
-    const visible = Math.max(0, Math.min(rect.bottom, vh) - Math.max(rect.top, 0));
-    const ratio = visible / Math.min(rect.height, vh);
-    if (ratio >= 0.25 && (!best || ratio > best.ratio)) {
-      best = { id: ch.dataset.chapter, ratio };
-    }
-  });
-  return best ? best.id : 'hook';
+  const link = document.querySelector('.case-chapters [aria-current]');
+  const heading = link && document.getElementById(link.hash.slice(1));
+  return heading ? heading.closest('.case-chapter').dataset.chapter : 'hook';
 }
 
 function getVoiceProfile(tone) {
@@ -86,7 +77,8 @@ function initCaseyVoice() {
   let lineIndex = -1;
   let currentChapter = null;
 
-  let speaking = false;
+  // idle, playing or paused
+  let state = 'idle';
   // Ordered chapter ids still queued for "listen to whole case" playback,
   // or null when not in continuous mode. Deliberately NOT touched by the
   // shared stop() below — stop() runs at the top of every speak() call
@@ -121,14 +113,50 @@ function initCaseyVoice() {
     return `${pathPrefix}assets/casey/voice/${caseyData.slug}/${chapter}-${tone}.mp3`;
   }
 
-  function setSpeaking(active) {
-    speaking = active;
-    voiceBtns.forEach((btn) => {
-      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-      btn.setAttribute('aria-label', active ? 'Stop Casey voice' : 'Listen with Casey (text-to-speech)');
-      const hidden = btn.querySelector('.visually-hidden');
-      if (hidden) hidden.textContent = active ? 'Stop' : 'Listen with Casey';
+  function setButton(btn, icon, label) {
+    btn.querySelector('use').setAttribute('href', '#i-' + icon);
+    btn.querySelector('.casey-coach__btn-label').textContent = label;
+  }
+
+  function statusLine() {
+    const heads = Array.from(document.querySelectorAll('.case-scroll .case-chapter h2[id]'));
+    const n = heads.findIndex((h) => h.closest('.case-chapter').dataset.chapter === currentChapter) + 1;
+    const where = n ? ` ${n} of ${heads.length}` : '';
+    if (continuousChapters !== null) return state === 'playing' ? `Playing whole case,${where}` : `Whole case paused,${where}`;
+    return state === 'playing' ? `Playing chapter${where}` : `Paused, chapter${where}`;
+  }
+
+  function setState(next) {
+    state = next;
+    const line = next === 'idle' ? '' : statusLine();
+    document.querySelectorAll('.casey-coach__card').forEach((card) => {
+      card.dataset.voiceState = next;
+      card.querySelector('.casey-coach__now').textContent = line;
     });
+    voiceBtns.forEach((btn) => {
+      if (next === 'playing') setButton(btn, 'pause', 'Pause');
+      else setButton(btn, 'play', next === 'paused' ? 'Resume' : 'Listen');
+    });
+    continuousBtns.forEach((btn) => {
+      if (next === 'idle') setButton(btn, 'play-all', 'Listen to whole case');
+      else setButton(btn, 'stop', 'Stop');
+      btn.hidden = next === 'idle' && !canPlayWholeCase();
+    });
+  }
+
+  function pause() {
+    // Pausing speech synthesis is unreliable on Android, so the fallback voice stops instead.
+    if (window.speechSynthesis && window.speechSynthesis.speaking) {
+      stopAll();
+      return;
+    }
+    setState('paused');
+    audioEl.pause();
+  }
+
+  function resume() {
+    setState('playing');
+    audioEl.play().catch(() => {});
   }
 
   function showLine(i) {
@@ -188,8 +216,13 @@ function initCaseyVoice() {
     audioEl.onended = null;
     audioEl.pause();
     audioEl.removeAttribute('src');
-    setSpeaking(false);
+    setState('idle');
     document.dispatchEvent(new CustomEvent('casey-voice-stop'));
+  }
+
+  function stopAll() {
+    continuousChapters = null;
+    stop();
   }
 
   function speakWithSynthesis(text, tone, token, onEnded) {
@@ -208,17 +241,17 @@ function initCaseyVoice() {
     utt.pitch = profile.pitch ?? 1.05;
     utt.onend = () => {
       if (token !== playToken) return;
-      setSpeaking(false);
+      setState('idle');
       clearCaption();
       document.dispatchEvent(new CustomEvent('casey-voice-stop'));
       if (onEnded) onEnded();
     };
     utt.onerror = () => {
       if (token !== playToken) return;
-      setSpeaking(false);
+      setState('idle');
       document.dispatchEvent(new CustomEvent('casey-voice-stop'));
     };
-    setSpeaking(true);
+    setState('playing');
     document.dispatchEvent(new CustomEvent('casey-voice-start'));
     window.speechSynthesis.speak(utt);
   }
@@ -256,47 +289,28 @@ function initCaseyVoice() {
     const thisToken = ++playToken;
     let fellBack = false;
     const onAudioError = () => {
-      if (fellBack || thisToken !== playToken) return;
+      if (fellBack || thisToken !== playToken || state === 'paused') return;
       fellBack = true;
       speakWithSynthesis(text, tone, thisToken, onEnded);
     };
     audioEl.onerror = onAudioError;
     audioEl.onended = () => {
       if (thisToken !== playToken) return;
-      setSpeaking(false);
+      setState('idle');
       clearCaption();
       document.dispatchEvent(new CustomEvent('casey-voice-stop'));
       if (onEnded) onEnded();
     };
     audioEl.src = audioUrl;
     audioEl.defaultPlaybackRate = audioEl.playbackRate = pref('speed', 1);
-    setSpeaking(true);
+    setState('playing');
     document.dispatchEvent(new CustomEvent('casey-voice-start', { detail: { chapter, audio: audioEl } }));
     audioEl.play().catch(onAudioError);
   }
 
-  function setContinuousUi(active) {
-    continuousBtns.forEach((btn) => {
-      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-      btn.setAttribute('aria-label', active ? 'Stop listening to whole case' : 'Listen to whole case');
-      btn.classList.toggle('casey-coach__voice-all--active', active);
-    });
-  }
-
-  // Called whenever playback starts from a source OTHER than the
-  // continuous queue itself (the per-chapter button, a tone/color change,
-  // etc.) so an in-progress "listen to whole case" run doesn't keep
-  // running invisibly with its button still showing "active".
-  function interruptContinuous() {
-    if (continuousChapters === null) return;
-    continuousChapters = null;
-    setContinuousUi(false);
-  }
-
   function playNextContinuous(tone) {
     if (!continuousChapters || !continuousChapters.length) {
-      continuousChapters = null;
-      setContinuousUi(false);
+      stopAll();
       return;
     }
     const chapter = continuousChapters.shift();
@@ -316,55 +330,60 @@ function initCaseyVoice() {
     speak(text, tone, chapter, () => playNextContinuous(tone));
   }
 
+  function chapterOrder() {
+    return Array.from(document.querySelectorAll('.case-chapter[data-chapter]')).map((el) => el.dataset.chapter);
+  }
+
   function voiceChaptersForTone(tone) {
     const sections = (caseyData && caseyData.voice && caseyData.voice.sections) || [];
-    const order = Array.from(document.querySelectorAll('.case-chapter[data-chapter]'))
-      .map((el) => el.dataset.chapter);
-    return order.filter((chapter) => {
+    return chapterOrder().filter((chapter) => {
       const section = sections.find((s) => s.chapter === chapter);
       return section && (section[tone] || section.junior);
     });
   }
 
+  // Only some chapters are recorded: use the nearest one at or before the reader.
+  function nearestVoiced(chapter, tone) {
+    const voiced = voiceChaptersForTone(tone);
+    const order = chapterOrder();
+    return order.slice(0, order.indexOf(chapter) + 1).reverse().find((c) => voiced.includes(c)) || voiced[0] || chapter;
+  }
+
+  function canPlayWholeCase() {
+    return canUseVoice() && voiceChaptersForTone(getStoredTone()).length > 1;
+  }
+
   voiceBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      // setSpeaking() flips every .casey-coach__voice button's state
-      // whenever ANY playback is active, including chapters driven by the
-      // continuous queue — so `speaking` alone can't tell this click apart
-      // from "stop the sequence I'm mid-way through". Check continuous
-      // mode first and treat a click here as "stop everything" for it,
-      // same as clicking the continuous button itself would.
-      if (continuousChapters !== null) {
-        stop();
-        interruptContinuous();
-        return;
-      }
-      if (speaking) {
-        stop();
-        return;
-      }
+      if (state === 'playing') return pause();
+      if (state === 'paused') return resume();
       const tone = getStoredTone();
-      const chapter = getVisibleChapter();
+      const chapter = nearestVoiced(getVisibleChapter(), tone);
       if (pref('autoNext', false)) {
         const all = voiceChaptersForTone(tone);
         const from = all.indexOf(chapter);
         if (from !== -1 && from < all.length - 1) {
           continuousChapters = all.slice(from);
-          setContinuousUi(true);
-          playNextContinuous(tone);
-          return;
+          return playNextContinuous(tone);
         }
       }
-      const text = getChapterVoice(chapter, tone);
-      speak(text, tone, chapter);
+      speak(getChapterVoice(chapter, tone), tone, chapter);
     });
   });
 
   audioEl.addEventListener('timeupdate', () => {
     if (lines.length && audioEl.duration) showLine(lineAt(audioEl.currentTime / audioEl.duration));
   });
-  audioEl.addEventListener('play', () => { if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing'; });
-  audioEl.addEventListener('pause', () => { if ('mediaSession' in navigator && speaking) navigator.mediaSession.playbackState = 'paused'; });
+  // The lock screen can pause and resume too, so the state follows the element.
+  audioEl.addEventListener('play', () => {
+    if (state === 'paused') setState('playing');
+    if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
+  });
+  audioEl.addEventListener('pause', () => {
+    if (state === 'idle' || audioEl.ended || !audioEl.paused) return;
+    setState('paused');
+    if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
+  });
 
   function skipToNext() {
     if (!currentChapter) return;
@@ -382,7 +401,7 @@ function initCaseyVoice() {
     const actions = {
       play: () => audioEl.play().catch(() => {}),
       pause: () => audioEl.pause(),
-      stop: () => { stop(); interruptContinuous(); },
+      stop: stopAll,
       nexttrack: skipToNext,
     };
     Object.keys(actions).forEach((a) => {
@@ -392,43 +411,28 @@ function initCaseyVoice() {
 
   function syncAvailability() {
     const on = canUseVoice();
-    if (!on && (speaking || continuousChapters !== null)) {
-      stop();
-      interruptContinuous();
-    }
+    if (!on && state !== 'idle') stopAll();
     voiceBtns.forEach((btn) => { btn.hidden = !on; });
-    const eligible = on && voiceChaptersForTone(getStoredTone()).length > 1;
-    continuousBtns.forEach((btn) => { btn.hidden = !eligible; });
+    if (state === 'idle') continuousBtns.forEach((btn) => { btn.hidden = !canPlayWholeCase(); });
   }
 
-  if (continuousBtns.length) {
-    continuousBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (continuousChapters !== null) {
-          stop();
-          continuousChapters = null;
-          setContinuousUi(false);
-          return;
-        }
-        const tone = getStoredTone();
-        const chapters = voiceChaptersForTone(tone);
-        if (!chapters.length) return;
-        continuousChapters = chapters;
-        setContinuousUi(true);
-        playNextContinuous(tone);
-      });
+  continuousBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (state !== 'idle') return stopAll();
+      const tone = getStoredTone();
+      continuousChapters = voiceChaptersForTone(tone);
+      playNextContinuous(tone);
     });
-  }
+  });
 
   document.addEventListener('casebook-tone-change', () => {
-    stop();
-    interruptContinuous();
+    stopAll();
     syncAvailability();
   });
-  document.addEventListener('casebook-color-change', () => stop());
+  document.addEventListener('casebook-color-change', stopAll);
   document.addEventListener('casey-companion-event', (e) => {
     if (e.detail && e.detail.type === 'casey-intensity-change') {
-      stop();
+      stopAll();
       syncAvailability();
     }
   });

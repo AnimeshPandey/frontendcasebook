@@ -651,9 +651,6 @@
     var voice = caseyData && caseyData.voice;
     if (!voice || !voice.sections) return null;
     var section = voice.sections.filter(function (s) { return s.chapter === chapter; })[0];
-    if (!section) {
-      section = voice.sections[0];
-    }
     return section ? (section[tone] || section.junior || null) : null;
   }
 
@@ -671,7 +668,7 @@
   }
 
   function sparkle() {
-    var frame = Array.prototype.filter.call(document.querySelectorAll('.casey-coach__avatar-frame'), function (f) {
+    var frame = Array.prototype.filter.call(document.querySelectorAll('.casey-coach__avatar-frame, [data-casey-trigger-avatar]'), function (f) {
       var r = f.getBoundingClientRect();
       return r.width && r.bottom > 0 && r.top < window.innerHeight;
     })[0];
@@ -795,10 +792,8 @@
     var explainBtns = document.querySelectorAll('.casey-coach__explain');
     var explainCycle = null; // { chapter, tones: [...], idx }, reset on chapter change
     var dock = document.getElementById('casey-dock');
-    var scrollRoot = document.querySelector('.case-scroll');
     var intensityOff = getIntensity() === 'off';
     var focusPoseTimer = null;
-    var peekY = null;
 
     avatars.forEach(ensureAvatarFrame);
 
@@ -842,25 +837,12 @@
       var backToOriginal = tone === currentTone;
       explainBtns.forEach(function (btn) {
         btn.classList.toggle('casey-coach__explain--active', !backToOriginal);
-        btn.setAttribute(
-          'aria-label',
-          backToOriginal ? 'Explain differently' : 'Explained at the ' + tone + ' level. Tap to cycle'
-        );
+        btn.querySelector('.casey-coach__level').textContent = backToOriginal ? '' : ' · ' + tone + ' level';
       });
     }
     explainBtns.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        peekDock();
-        cycleExplainDifferently();
-      });
+      btn.addEventListener('click', cycleExplainDifferently);
     });
-    if (dock && window.ResizeObserver) {
-      new ResizeObserver(function () {
-        document.documentElement.style.setProperty('--casey-dock-h', dock.offsetHeight + 'px');
-      }).observe(dock);
-    }
-    var dockAvatar = dock && dock.querySelector('.casey-coach__avatar-frame');
-    if (dockAvatar) dockAvatar.addEventListener('click', peekDock);
 
     function setPose(pose, opts) {
       opts = opts || {};
@@ -960,8 +942,8 @@
       }
 
       setPose(pose, { preload: false });
-      if (hint) setBubble(hint, true);
-      else setBubble(voiceLineForChapter(caseyData, chapterId, currentTone) || '', true);
+      var line = hint || voiceLineForChapter(caseyData, chapterId, currentTone);
+      if (line) setBubble(line, true);
 
       explainCycle = null;
       var entryForExplain = getHintEntry(caseyData, chapterId);
@@ -971,7 +953,7 @@
       explainBtns.forEach(function (btn) {
         btn.hidden = distinctTones < 2;
         btn.classList.remove('casey-coach__explain--active');
-        btn.setAttribute('aria-label', 'Explain differently');
+        btn.querySelector('.casey-coach__level').textContent = '';
       });
 
       if (shouldShowCaseyBehavior('chips')) {
@@ -1079,22 +1061,22 @@
     if ('IntersectionObserver' in window) {
       var pendingChapter = null;
       var debounceTimer = null;
+      // In page order, so of two chapters fully on screen the upper one wins.
+      var shown = {};
       var io = new IntersectionObserver(function (entries) {
-        var best = null;
-        entries.forEach(function (entry) {
-          if (!entry.isIntersecting) return;
-          if (!best || entry.intersectionRatio > best.ratio) {
-            best = { id: entry.target.dataset.chapter, ratio: entry.intersectionRatio };
-          }
-        });
-        if (!best || best.ratio < 0.3) return;
-        pendingChapter = best.id;
+        entries.forEach(function (entry) { shown[entry.target.dataset.chapter] = entry.intersectionRatio; });
+        var best = Object.keys(shown).reduce(function (a, b) { return shown[b] > shown[a] ? b : a; });
+        if (shown[best] < 0.3) {
+          if (currentChapter || pendingChapter) return;
+          best = Object.keys(shown)[0];
+        }
+        pendingChapter = best;
         clearTimeout(debounceTimer);
         debounceTimer = setTimeout(function () {
           if (pendingChapter) onChapterEnter(pendingChapter);
         }, 150);
-      }, { threshold: [0.3, 0.5, 0.7] });
-      document.querySelectorAll('.case-chapter[data-chapter]').forEach(function (ch) {
+      }, { threshold: [0.3, 0.5, 0.7, 1] });
+      document.querySelectorAll('.case-chapter[data-chapter]:not([data-chapter="references"])').forEach(function (ch) {
         io.observe(ch);
       });
     }
@@ -1195,25 +1177,6 @@
         el.addEventListener('mouseleave', fromFocus);
         el.addEventListener('focusout', fromFocus);
       });
-    }
-
-    function peekDock() {
-      if (!dock || !dock.classList.contains('casey-coach--compact')) return;
-      peekY = window.scrollY;
-      dock.classList.remove('casey-coach--compact');
-    }
-
-    function updateCoachCompact() {
-      if (!shouldShowCaseyBehavior('bubble') || !scrollRoot) return;
-      if (peekY !== null && Math.abs(window.scrollY - peekY) < 240) return;
-      peekY = null;
-      // The window scrolls, not .case-scroll; only the phone dock compacts.
-      if (dock) dock.classList.toggle('casey-coach--compact', window.scrollY > 120);
-    }
-
-    if (scrollRoot) {
-      window.addEventListener('scroll', updateCoachCompact, { passive: true });
-      updateCoachCompact();
     }
 
     if (intensityOff) {
