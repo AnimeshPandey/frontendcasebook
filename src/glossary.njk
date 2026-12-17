@@ -13,8 +13,11 @@ permalink: /glossary/index.html
   </nav>
   {% for g in glossary.groups %}
   {% set lid = 'letter-' ~ ('other' if g.letter == '#' else g.letter | lower) %}
-  <section aria-labelledby="{{ lid }}">
-    <h2 id="{{ lid }}" class="glossary-letter">{{ g.letter }}</h2>
+  <details class="glossary-group" id="{{ lid }}">
+    <summary class="glossary-letter">
+      <h2>{{ g.letter }}</h2>
+      <span class="glossary-letter__count">{{ g.terms | length }} principle{{ 's' if g.terms | length != 1 }}</span>
+    </summary>
     <dl class="glossary-list">
       {% for t in g.terms %}
       <div class="glossary-term" id="{{ t.id }}">
@@ -23,7 +26,35 @@ permalink: /glossary/index.html
       </div>
       {% endfor %}
     </dl>
-  </section>
+  </details>
   {% endfor %}
 </div>
+<script>
+(function () {
+  var page = document.querySelector('.casebook-glossary');
+  function groupOf(hash) {
+    var el = document.getElementById(hash.slice(1));
+    return el && el.closest('.glossary-group');
+  }
+  function openLinked() {
+    var group = groupOf(location.hash);
+    if (!group || group.open) return;
+    group.open = true;
+    document.getElementById(location.hash.slice(1)).scrollIntoView();
+  }
+  ((history.state && history.state.letters) || []).forEach(function (id) {
+    var group = groupOf('#' + id);
+    if (group) group.open = true;
+  });
+  page.addEventListener('toggle', function () {
+    var open = Array.from(page.querySelectorAll('.glossary-group[open]'), function (g) { return g.id; });
+    history.replaceState(Object.assign({}, history.state, { letters: open }), '');
+  }, true);
+  page.querySelector('.glossary-az').addEventListener('click', function (e) {
+    if (e.target.hash) groupOf(e.target.hash).open = true;
+  });
+  window.addEventListener('hashchange', openLinked);
+  openLinked();
+}());
+</script>
 <script type="application/ld+json">{{ glossary.ld | jsonLd | safe }}</script>
