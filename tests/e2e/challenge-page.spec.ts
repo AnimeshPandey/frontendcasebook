@@ -269,6 +269,15 @@ test('the keyboard can run the code, leave the editor and move between panels', 
   await expect(page.locator('[data-panel="results"]')).toBeFocused();
 });
 
+test('the ring round a panel is for the keyboard, not for a click inside it', async ({ page }) => {
+  await start(page, 'type');
+  await run(page, '0 of 2 passed');
+  const code = page.locator('[data-panel="code"]');
+  await expect(code).toHaveCSS('outline-style', 'none');
+  await page.keyboard.press('F6');
+  await expect(page.locator('.ch-panel:focus')).toHaveCSS('outline-style', 'solid');
+});
+
 test('the interview keeps time, hides hints and holds the answers', async ({ page }) => {
   await seed(page, { mode: 'type', interview: { used: 35 * 60_000 - 1500, since: null, done: false } });
   await page.goto(PAGE);
