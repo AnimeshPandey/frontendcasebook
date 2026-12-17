@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Eight Tabs, Eight Sockets, One User"
+description: "A support inbox opened a live stream in every tab. With 8 tabs on HTTP/1.1, 6 took every connection, 2 got no messages, and each message played 6 sounds. Letting the browser pick one tab with a Web Lock cut that to 1 stream and 1 sound, and when that tab closed, another took over within milliseconds."
+slug: many-tabs-one-socket
+track: browser-dom
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Tab coordination
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/many-tabs-one-socket-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Six dings for one message</h2>
+  <div class="tone-junior">
+    <p>
+      A support agent keeps the inbox open in eight tabs, one per customer. A message arrives and the laptop dings six times.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Two of the tabs never ding and never update. In the others, replies take forever to send, as if the site were down.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Every tab was a full copy of the app that thought it was alone. Between them they held every connection the browser allows to the site, and held them for as long as the tabs stayed open.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Six connections, shared by all tabs</h2>
+  <div class="tone-junior">
+    <p>
+      The inbox used server-sent events: each tab keeps a connection open and the server writes messages into it. An open stream never hands its connection back.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Over HTTP/1.1 a browser allows six connections to one site, counted across all its tabs. Six streams use them all, so tabs seven and eight wait, and so does every other request.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      HTTP/2 lifts the limit, usually to about 100 streams, and leaves the rest: eight copies of every message from the server, eight sounds, and eight tabs refreshing the same sign-in token, where the second one to use it can look like a thief and end the session.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>One tab does the talking</h2>
+  <div class="tone-junior">
+    <p>
+      The team let one tab hold the connection and pass messages to the others.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Every tab asks for the same named lock with <code>navigator.locks.request()</code>. The browser gives it to one and queues the rest. The tab with the lock opens the stream, plays the sound, and posts each message to a <code>BroadcastChannel</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      When that tab closes, the browser releases the lock and the next tab in line takes over. They also release it in the <code>freeze</code> event, because a frozen background tab runs no code and would otherwise sit on the lock while nobody gets messages.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Every tab opens its own stream (broken) vs. the tab with the Web Lock opens one and shares it (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Open eight tabs</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Open 8 tabs, get a message" and count the sounds.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the fixed version, press "Close the tab with the stream" and watch which tab takes over.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The tabs are simulated and the lock is real: the fixed version makes eight requests for one Web Lock in your browser, and the time shown is how long your browser took to hand it over.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Eight tabs of a support inbox, each with its own event stream (broken) or sharing one through a Web Lock (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="many-tabs-one-socket">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo opens eight tabs of one app and compares a stream per tab with one stream shared through a Web Lock.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            A stream per tab
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            One tab holds the lock
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: One tab holds the lock</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:400px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Try your own app with eight tabs open. The Network panel shows requests stuck on "Stalled" when the connections run out.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A <code>SharedWorker</code> is the other way to do it: one worker for all tabs holds the stream, so no tab has to be in charge. Check that the mobile browsers you support have it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Use a second lock around the token refresh, so a tab that waited for it reads the new token and skips its own refresh. Announcing "I'm refreshing" over a <code>BroadcastChannel</code> doesn't do the job: two tabs can both announce before either hears the other.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Your app is open in more tabs than you think.</div>
+        <div class="tone-mid">Let one tab hold the stream, and let a Web Lock pick which.</div>
+        <div class="tone-staff">Elect one tab with a Web Lock, release it on freeze, and refresh tokens under a lock too.</div>
+      </li>
+    </ul>
+  </div>
+</section>

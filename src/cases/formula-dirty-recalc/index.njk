@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Recalculate Only the Dirty Cells"
+description: "A quote sheet recalculated all 30,202 formulas after every edit, about 151 ms of frozen typing if each takes 5 µs. Following the dependencies from the edited cell brought one price change down to 6 formulas, and evaluating those in dependency order kept every total right."
+slug: formula-dirty-recalc
+track: advanced-frontend
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Incremental computation
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/formula-dirty-recalc-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Typing in slow motion</h2>
+  <div class="tone-junior">
+    <p>
+      A sales team built quotes in a spreadsheet inside their web app. At 10,000 rows, each number they typed took a moment to appear.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Changing one price recalculated the whole sheet: 30,202 formulas, when 6 of them used that price.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The first fix was fast and wrong. It recalculated only the affected cells, in the order it found them, and after an exchange rate change the total in the home currency was one edit behind.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Follow the arrows</h2>
+  <div class="tone-junior">
+    <p>
+      A formula reads other cells. Turn those links around and each cell knows who reads it, so a change can be followed forward: price, row total, subtotal, grand total.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The cells you reach that way are dirty: their value may be out of date. Everything else is still right, so leave it alone.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Order matters as much as the list. A cell must wait until every input it reads is up to date, which is a topological order. Excel calls its version the calculation chain.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Dirty cells, in order</h2>
+  <div class="tone-junior">
+    <p>
+      The team kept a map from each cell to the formulas that read it. An edit marked the cells downstream and recalculated those.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Then they fixed the order. The home currency total reads the exchange rate directly, so a simple search reached it first, before the grand total it also needs. Sorting the dirty cells so that inputs come first put it last.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      One edit stayed slow: the exchange rate feeds every formula, so all 30,202 were dirty. They moved the engine to a Web Worker, as Google Sheets does. Typing stays smooth, and the numbers arrive a moment later.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Every formula recalculated after every edit (broken) vs. only the dirty cells, inputs first (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Edit a 10,000-row quote</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Change one price" in both versions and compare how many formulas ran.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Then press "Change the exchange rate". Every formula depends on it, so the fixed version has to do all the work too.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The sheet is real and both versions end on the same totals. The time is an estimate, formulas multiplied by 5 µs, so it doesn't change with your device.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A 10,000-row quote sheet that recalculates every formula (broken) or only the dependent cells (fixed) after an edit"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="formula-dirty-recalc">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo edits a 10,000-row quote sheet and counts how many formulas are recalculated, with and without dependency tracking.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Recalculate everything
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Dirty cells only
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Dirty cells only</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:300px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      You have used this idea already: signals, <code>computed</code> values and memoised selectors all track who reads what, and rerun those readers.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Some functions break the map. <code>NOW()</code> and <code>RAND()</code> can change on their own, so a spreadsheet recalculates them, and everything that reads them, after every edit. A few hundred of them undo most of the saving.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Ranges are the hard part at scale. A sum over 10,000 rows is 10,000 links if you store one per cell. Engines store the range as a single node and look up which ranges contain the edited cell.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Recalculate what changed, and leave the rest.</div>
+        <div class="tone-mid">Track who reads each cell, mark those dirty, and evaluate inputs first.</div>
+        <div class="tone-staff">Dirty cells in topological order, and a worker for the edits that touch everything.</div>
+      </li>
+    </ul>
+  </div>
+</section>
