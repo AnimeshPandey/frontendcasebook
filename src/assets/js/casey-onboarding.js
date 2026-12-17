@@ -104,9 +104,10 @@
   }
 
   // Each step re-renders the card; decoded poses keep Casey from blinking out between steps.
-  function start() {
+  function start(e) {
     if (overlay || starting) return;
     starting = true;
+    e.currentTarget.focus(); // Safari doesn't focus a tapped button
     function cancel(e) { if (e.key === 'Escape') starting = false; }
     document.addEventListener('keydown', cancel, true);
     var poses = Promise.all(STEPS.map(function (s) { return decoded(assetBase() + tier() + '/' + s.pose + '.webp'); }));
