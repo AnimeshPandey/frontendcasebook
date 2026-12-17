@@ -160,21 +160,21 @@ function ProductList({ products }) {
 </section>
 
 <section class="case-chapter" data-chapter="demo">
-  <h2>Try it: overloaded vs curated context</h2>
-  <div class="tone-junior"><p>The "Overloaded" mode pastes a full 300-line component to ask about a 5-line bug. Watch the model's answer quality. The "Curated" mode sends the same question with just the relevant excerpt. Compare the specificity of the answers.</p></div>
-  <div class="tone-mid"><p>Count the tokens in each mode. The overloaded context uses ~2,400 tokens; the curated context uses ~180 tokens, 13× less. The answer quality is equal or better because the model isn't distracted by irrelevant code.</p></div>
-  <div class="tone-staff"><p>This simulates the retrieval degradation effect: in the overloaded context, the bug is on line 47 of 300. In a real 128k window, burying the relevant code in the middle of a large context produces exactly this answer quality difference.</p></div>
+  <h2>One crash, two ways to fill the window</h2>
+  <div class="tone-junior"><p>Press Play and watch the window fill up. In the first run, everything gets pasted before the first question. In the second, the model asks for one file at a time. Both need the same test log to find the answer, and only one has room for it.</p></div>
+  <div class="tone-mid"><p>Compare two numbers at the end of each run: how much room is left, and how many tokens were sent. Fetching leaves far more room. It sends about the same total, because every call carries the whole conversation again.</p></div>
+  <div class="tone-staff"><p>The tool result decides this run. The paste looks fine at 27,500 tokens, and fails one step later on an 8,000 token log. Budget for what the tools will return, as well as for what you send.</p></div>
 
-  <section class="case-demo" aria-label="Try it: overloaded vs curated context" data-required="true" data-demo-type="toggle" data-demo-slug="context-window-budget">
+  <section class="case-demo" aria-label="A replay of one debugging run, with every file pasted first or with files fetched when needed" data-required="true" data-demo-type="toggle" data-demo-slug="context-window-budget">
     <div class="case-demo__header"><span class="case-demo__title">⚡ Interactive demo</span></div>
     <div class="case-demo__body">
-      <noscript><div class="case-demo__noscript"><p><strong>Demo requires JavaScript.</strong></p></div></noscript>
+      <noscript><div class="case-demo__noscript"><p><strong>Demo requires JavaScript.</strong> It replays one debugging run in a 32,000 token window. Pasting 40 files first leaves no room for the test log, so the second call is refused. Fetching two files when they are needed leaves room for the log and ends with an answer, after four calls that send 27,100 tokens between them.</p></div></noscript>
       <div class="case-demo__interactive" hidden>
         <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">Overloaded: file dump</button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">Curated: targeted context</button>
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="true">Paste everything</button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="false">Fetch when needed</button>
         </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Curated, targeted context</p>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Paste everything</p>
         <div class="case-demo__viewport" id="demo-viewport" style="min-height:120px;"></div>
       </div>
     </div>

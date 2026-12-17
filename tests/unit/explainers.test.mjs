@@ -27,3 +27,15 @@ test('bundle-analyzer-chunk: boxes fill the map by size, and the checks trip whe
   const first = (check) => Array.from({ length: MAX }, (_, i) => i + 1).find((n) => model(n)[check]);
   assert.deepEqual(['grew', 'biggest', 'overBudget'].map(first), [13, 65, 107]);
 });
+
+test('context-window-budget: the same log only fits when files were fetched, and the page quotes the real totals', async () => {
+  const { RUNS, WINDOW, frame } = await demo('context-window-budget');
+  const end = (run) => frame(run, RUNS[run].length - 1);
+  const paste = end('paste');
+  const fetched = end('fetch');
+  assert.equal(paste.parts.log, fetched.parts.log);
+  assert.ok(paste.refused && paste.used > WINDOW && paste.calls === 1);
+  assert.ok(!fetched.refused && fetched.used < WINDOW && fetched.calls === 4);
+  assert.deepEqual([paste.sent, fetched.sent], [27500, 27100]);
+  for (const run of Object.keys(RUNS)) RUNS[run].forEach((_, i) => { const f = frame(run, i); assert.equal(Object.values(f.parts).reduce((a, b) => a + b), f.used); });
+});

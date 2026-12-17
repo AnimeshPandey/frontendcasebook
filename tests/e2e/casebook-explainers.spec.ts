@@ -48,3 +48,28 @@ test('bundle size: the slider shows which check notices first', async ({ page })
   await expect(demo.getByText('Nothing here tells you.')).toBeVisible();
   await checkFit(page);
 });
+
+test('context window: play, pause and step through both runs', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/context-window-budget/');
+  const demo = page.locator('.case-demo');
+  const slider = demo.getByRole('slider', { name: 'Step in the run' });
+  await demo.getByRole('button', { name: 'Play' }).click();
+  await page.clock.runFor(2500);
+  await expect(slider).toHaveValue('1');
+  await demo.getByRole('button', { name: 'Pause' }).click();
+  await page.clock.runFor(5000);
+  await expect(slider).toHaveValue('1');
+  await slider.press('End');
+  await expect(demo.getByText('35,700 of 32,000, 3,700 over')).toBeVisible();
+  await expect(demo.getByText('No answer.')).toBeVisible();
+  await checkFit(page);
+  await demo.getByRole('button', { name: 'Fetch when needed' }).click();
+  await expect(demo.getByText('Answered')).toHaveCount(0);
+  await demo.getByRole('slider').press('End');
+  await expect(demo.getByText('Answered, with 18,000 tokens of room left.')).toBeVisible();
+  await expect(demo.getByText('27,100 tokens in 4 calls')).toBeVisible();
+  await checkFit(page);
+  await demo.getByRole('button', { name: 'Replay' }).click();
+  await expect(demo.getByRole('slider')).toHaveValue('0');
+});
