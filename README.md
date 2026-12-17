@@ -115,7 +115,7 @@ Key contracts:
 - 233 live interactive cases with working demos; 27 more book-derived ideas planned (`status: idea`). The manifest is the source of truth for counts
 - Reading library — 779 English articles, faceted filters (category, company, year, sort)
 - Company pages — 167 company index pages (`/cases/companies/`)
-- Pro: 81 cases carry a badge and everyone can read them. Nothing is locked; `payments.enabled: false`
+- Advanced: 81 cases on harder topics (`tier: pro` in the manifest) carry an "Advanced" badge. Nothing is locked; `payments.enabled: false`
 - SEO — sitemap, JSON-LD, CSS/JS route-scoping, Lighthouse check script
 - Casey companion — FSM hub/case/library, hub hero motion (float/sparkles/glow), intensity prefs, coach peek, library bounce, confetti, pre-generated-audio voice with `speechSynthesis` fallback, continuous "listen to whole case" playback
 - Casey smart guide (`casey-guide.js`) — hub greeting decision tree: first-visit, streak, high/low completion count, long-absence welcome-back, track-affinity nudge, plus a review-due greeting sourced from the spaced-review ladder
@@ -153,3 +153,7 @@ Key contracts:
 
 **Future UX**
 - `case-share.njk` Web Share API (partial built, not wired)
+
+## Licence
+
+All rights reserved: the repository is public to read, not to reuse. Short quotes with a link are welcome. See [LICENSE](LICENSE) for the parts with their own terms.

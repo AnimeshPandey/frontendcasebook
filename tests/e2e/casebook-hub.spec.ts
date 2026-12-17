@@ -14,6 +14,14 @@ test.describe('Casebook hub', () => {
     await expect(page.locator('#track-filter')).toBeVisible();
   });
 
+  test('harder cases are marked "Advanced", with no lock', async ({ page }) => {
+    await page.goto('/');
+    const badges = page.locator('.case-card__badge--advanced');
+    await expect(badges.first()).toHaveText('Advanced');
+    expect(await badges.count()).toBeGreaterThan(50);
+    await expect(page.locator('#hub-grid')).not.toContainText('🔒');
+  });
+
   test('progress strip stays hidden until a case is started', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('[data-casebook-hub-progress]')).toBeHidden();

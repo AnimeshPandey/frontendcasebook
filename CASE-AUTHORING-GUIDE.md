@@ -301,7 +301,8 @@ hook → concept → story → ui-strip → demo → fe-depth → references →
 - **hook** — the surprising/broken behavior, motivates why this matters
 - **concept** — the mechanism/pattern that fixes it
 - **story** (`story-1` in markup) — a concrete scenario grounding the concept in
-  a real team/situation, not abstract
+  one made-up team and situation, not abstract. Never say it really happened, and
+  keep measured results out of it unless a reference on the page backs them
 - **ui-strip** — the one-line scannable summary (see above)
 - **demo** — hands-on (see "The demo" above)
 - **fe-depth** — the follow-on concern: edge cases, cleanup, adjacent footguns,
