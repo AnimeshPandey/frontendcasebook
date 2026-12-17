@@ -66,10 +66,10 @@ ogImage: https://frontendcasebook.com/brand/cases/z-index-stacking-context-og.pn
     </p>
     <p>Common triggers that create a new stacking context:</p>
     <ul>
-      <li><code>position: relative/absolute/fixed/sticky</code> + any <code>z-index</code> value (including 0)</li>
+      <li><code>position: relative</code> or <code>absolute</code> with a <code>z-index</code> other than <code>auto</code> (0 counts)</li>
+      <li><code>position: fixed</code> or <code>sticky</code>, with or without a <code>z-index</code></li>
       <li><code>opacity</code> less than 1</li>
-      <li><code>transform</code> (any value)</li>
-      <li><code>filter</code> (any value)</li>
+      <li><code>transform</code>, <code>filter</code> or <code>backdrop-filter</code> (anything but <code>none</code>)</li>
       <li><code>will-change: transform</code> or <code>will-change: opacity</code></li>
       <li><code>isolation: isolate</code></li>
     </ul>
@@ -81,21 +81,11 @@ ogImage: https://frontendcasebook.com/brand/cases/z-index-stacking-context-og.pn
       ("hardware acceleration hack"), but it also creates a stacking context. If your animation
       container has this, every modal inside it is trapped.
     </p>
-    <p>
-      <code>will-change: transform</code> (pre-promoting elements for animation performance)
-      also creates a stacking context. So does any non-auto <code>z-index</code> on a positioned
-      element.
-    </p>
+    <p><code>will-change: transform</code> (pre-promoting elements for animation performance) also creates a stacking context. So does a <code>z-index</code> on a flex or grid item, even when it has no <code>position</code> at all.</p>
   </div>
 
   <div class="tone-staff">
-    <p>
-      The full list is in the CSS spec (CSS2 spec + CSS Transforms + CSS Filters). Worth knowing:
-      <code>contain: layout</code> and <code>contain: paint</code> also create stacking contexts.
-      The proliferation of stacking context triggers in modern CSS makes this class of bug
-      increasingly common, particularly in component libraries that use transform-based animation
-      and will-change for performance.
-    </p>
+    <p>MDN keeps the full list. Worth knowing: <code>contain: layout</code>, <code>contain: paint</code>, <code>clip-path</code> and <code>mask</code> also create stacking contexts. Component libraries that animate with <code>transform</code> and <code>will-change</code> make this bug more common, because the line that causes it looks like performance work.</p>
   </div>
 </section>
 
@@ -113,11 +103,7 @@ ogImage: https://frontendcasebook.com/brand/cases/z-index-stacking-context-og.pn
   position: fixed;
   z-index: 9999; /* trapped inside .sidebar's context, won't go above */
 }</code></pre>
-    <p>
-      The <code>transform: translateX(0)</code> was added to fix a jank issue on a sidebar
-      animation. It silently created a stacking context, trapping the modal behind everything
-      in the sidebar's "group."
-    </p>
+    <p>The <code>transform: translateX(0)</code> was added to fix a jank issue on a sidebar animation. It silently created a stacking context, so the modal can only be stacked against other things inside the sidebar. It did something else too: a transformed ancestor becomes the box that <code>position: fixed</code> measures from, so the modal isn't even fixed to the screen any more.</p>
   </div>
 
   <div class="tone-mid">
@@ -138,13 +124,7 @@ ogImage: https://frontendcasebook.com/brand/cases/z-index-stacking-context-og.pn
   </div>
 
   <div class="tone-staff">
-    <p>
-      The pattern that catches teams by surprise: <code>opacity: 0.99</code> on a fade-out
-      container. Non-1 opacity creates a stacking context. A modal inside a fade-out wrapper
-      gets trapped during the transition. The workaround: use <code>opacity: 1</code> and
-      animate with GSAP's <code>alpha</code>, or remove the fade from the modal's ancestor.
-      Either way, the root fix is portal rendering.
-    </p>
+    <p>The pattern that catches teams by surprise is a fade. While a wrapper's opacity is below 1, it's a stacking context; at exactly 1, it isn't. So a menu inside a wrapper that's fading in sits behind its neighbor for the length of the fade, then pops to the front. No animation library changes this, because they all set the same CSS. Move the fade off the menu's ancestors, or move the menu out.</p>
   </div>
 </section>
 
@@ -163,12 +143,14 @@ function Modal({ children }) {
     document.body // direct child of body, no ancestor stacking context
   );
 }</code></pre>
-    <p><strong>Fix 2: use <code>isolation: isolate</code> to explicitly contain stacking</strong></p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>/* Make the stacking context intentional and documented */
-.sidebar {
-  isolation: isolate; /* explicit, creates context intentionally */
-}
-/* Modal is now in body, not inside .sidebar */</code></pre>
+    <p><strong>Fix 2: let the browser do it with <code>&lt;dialog&gt;</code> or <code>popover</code></strong></p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>&lt;dialog id="confirm"&gt;Delete this file?&lt;/dialog&gt;
+
+&lt;script&gt;
+  // showModal() puts it in the top layer, above every z-index,
+  // wherever the element sits in the HTML
+  document.getElementById('confirm').showModal();
+&lt;/script&gt;</code></pre>
   </div>
 
   <div class="tone-mid">
@@ -178,20 +160,11 @@ function Modal({ children }) {
       still work, but the DOM output is at <code>document.body</code> level, escaping all
       stacking contexts.
     </p>
-    <p>
-      In non-React code: the same pattern is manual. Append the modal element to body via
-      JavaScript rather than leaving it as a descendant of a positioned ancestor.
-    </p>
+    <p>Without React, use the top layer: <code>showModal()</code> on a <code>&lt;dialog&gt;</code> for modals, the <code>popover</code> attribute for menus and tooltips. We put both inside a transformed element with a neighbor at <code>z-index: 99999</code>, and they came out on top in Chromium, WebKit and Firefox.</p>
   </div>
 
   <div class="tone-staff">
-    <p>
-      <code>isolation: isolate</code> is the semantic, intentional stacking context creator.
-      Unlike <code>transform: translateZ(0)</code> or <code>z-index: 0</code>, it has no
-      visual effect; it only creates the context. Use it to isolate component layers
-      deliberately, and remove accidental context creators (<code>transform</code>,
-      <code>will-change</code>) from containers that should be transparent to stacking.
-    </p>
+    <p><code>isolation: isolate</code> creates a stacking context and does nothing else. It won't free a trapped modal; it stops the opposite bug. Put it on your app's root element, and every <code>z-index</code> inside the app stays inside. A modal rendered next to the root then sits on top without needing a <code>z-index</code> of its own.</p>
   </div>
 </section>
 
@@ -243,13 +216,13 @@ function Modal({ children }) {
   <h2>Try it: z-index trapped vs portal</h2>
 
   <div class="tone-junior">
-    <p>Click "Open modal" in broken mode: the modal appears, but behind the accidental stacking context container. In fixed mode, the modal portal renders outside the container and appears correctly on top.</p>
+    <p>The menu is wider than the sidebar, so it should cross over the content. In "Broken" it's cut off by the content. Press the button to give it a bigger <code>z-index</code> and watch nothing change. In "Fixed" the same menu sits outside the sidebar.</p>
   </div>
   <div class="tone-mid">
-    <p>Inspect the DOM in DevTools. In broken mode, the modal div is inside the container with transform. In fixed mode, it's a direct child of body.</p>
+    <p>The line under the demo isn't written by hand: it asks the browser, with <code>elementsFromPoint()</code>, which element is on top where the two cross.</p>
   </div>
   <div class="tone-staff">
-    <p>The stacking context tree is visible in DevTools → Layers panel: each context shows as a separate composited layer. The broken modal is a sublayer of its container; the portal modal is at the root context.</p>
+    <p>In "Broken" the menu's <code>z-index</code> goes up to 2,147,483,647, the largest number browsers store. The sidebar has a <code>transform</code> and no <code>z-index</code>, so it counts as 0, and the content has 1. That's the only comparison that matters.</p>
   </div>
 
   <section class="case-demo"
@@ -290,21 +263,26 @@ function Modal({ children }) {
   <h2>Auditing stacking contexts</h2>
 
   <div class="tone-junior">
-    <p>
-      To find accidental stacking contexts: open DevTools → Elements panel, select the
-      problem element, and look for any ancestor with <code>transform</code>,
-      <code>opacity &lt; 1</code>, <code>filter</code>, or <code>will-change</code> in the
-      Computed styles tab.
-    </p>
+    <p>To find accidental stacking contexts: select the problem element in DevTools, then go up through its parents. In the Computed tab, look for <code>transform</code>, <code>opacity</code> below 1, <code>filter</code>, <code>will-change</code>, or a <code>position</code> of <code>fixed</code> or <code>sticky</code>.</p>
   </div>
 
   <div class="tone-mid">
-    <p>
-      The browser DevTools Layers panel (3D view) shows every composited layer; each stacking
-      context is a separate tile. Elements that share a stacking context are on the same tile.
-      A modal on a different tile from the content it should cover is the visual confirmation
-      of a stacking context bug.
-    </p>
+    <p>Or let a snippet do it. Select the trapped element in the Elements panel and paste this in the Console. It lists every ancestor that may be a stacking context, and why. Don't use the Layers panel for this: it shows compositing layers, which are a different thing.</p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>for (let e = $0.parentElement; e; e = e.parentElement) {
+  const s = getComputedStyle(e), why = [];
+  for (const p of ["transform", "translate", "scale", "rotate", "filter",
+    "backdropFilter", "perspective", "clipPath", "maskImage"])
+    if (s[p] &amp;&amp; s[p] !== "none") why.push(p);
+  if (s.zIndex !== "auto") why.push("z-index");
+  if (/fixed|sticky/.test(s.position)) why.push(s.position);
+  if (s.opacity &lt; 1) why.push("opacity");
+  if (s.isolation === "isolate") why.push("isolation");
+  if (s.mixBlendMode !== "normal") why.push("mix-blend-mode");
+  if (s.willChange !== "auto") why.push("will-change");
+  if (/layout|paint|strict|content/.test(s.contain)) why.push("contain");
+  if (why.length) console.log(e, why.join(", "));
+}</code></pre>
+    <p>The list can name a parent that's innocent, such as a <code>z-index</code> on an element with no <code>position</code>, where it does nothing. Check from the top of the list down.</p>
   </div>
 
   <div class="tone-staff">
@@ -313,14 +291,10 @@ function Modal({ children }) {
       datepickers, popovers) should either:
     </p>
     <ol>
-      <li>Render in a portal at <code>document.body</code> level (best: escapes all contexts)</li>
+      <li>Use the top layer (<code>&lt;dialog&gt;</code>, <code>popover</code>) or render in a portal at <code>document.body</code></li>
       <li>Use a top-level overlay container with a documented z-index scale</li>
     </ol>
-    <p>
-      The z-index scale pattern: define tokens <code>--z-modal: 1000</code>, <code>--z-tooltip: 900</code>,
-      <code>--z-overlay: 800</code>. All overlay components use these tokens, so teams don't reach
-      for arbitrary large numbers.
-    </p>
+    <p>The z-index scale pattern: define tokens such as <code>--z-overlay: 800</code>, <code>--z-modal: 900</code>, <code>--z-tooltip: 1000</code>. Tooltips go last, because a modal can contain one. The scale only works if all of these elements share one stacking context, so render them in the same place.</p>
   </div>
 </section>
 
@@ -337,10 +311,10 @@ function Modal({ children }) {
       <li>
         <div class="tone-junior">Z-index only competes within the same stacking context; no number is big enough to escape a parent context.</div>
         <div class="tone-mid">transform, opacity &lt; 1, filter, will-change, and isolation all create stacking contexts, and many of them are side effects you didn't intend.</div>
-        <div class="tone-staff">Use isolation: isolate to create stacking contexts intentionally, and remove accidental context-creating properties from overlay ancestors.</div>
+        <div class="tone-staff">Put isolation: isolate on the app root so its z-indexes stay inside, and keep transform, filter and will-change off the ancestors of anything that must sit on top.</div>
       </li>
       <li>
-        <div class="tone-junior">For modals, tooltips, and dropdowns: render them in a portal at document.body level to escape all ancestor stacking contexts.</div>
+        <div class="tone-junior">For modals, tooltips, and dropdowns: use a dialog or popover element, or render them in a portal at document.body, so no ancestor can trap them.</div>
         <div class="tone-mid">React portals render DOM output at a different node while keeping the component in the React tree; props, context, and event bubbling still work.</div>
         <div class="tone-staff">Define a z-index token scale (--z-modal, --z-tooltip): teams shouldn't reach for arbitrary numbers, and the scale documents the intended layering hierarchy.</div>
       </li>

@@ -40,5 +40,6 @@ export function initDemo(root) {
 </div>`;
   }
 
+  root.addEventListener('click', e => { if (e.target.closest('.cbk-fv-broken, .cbk-fv-fixed')) e.preventDefault(); });
   wireToggleDemo(root, { renderBroken, renderFixed });
 }
