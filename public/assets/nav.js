@@ -284,7 +284,7 @@
     ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (t) {
       addEventListener(t, function () { moved = true; }, { once: true, passive: true });
     });
-    function go() { if (!moved) el.scrollIntoView({ block: 'start', behavior: 'instant' }); }
+    function go() { if (!moved && window.location.hash === hash) el.scrollIntoView({ block: 'start', behavior: 'instant' }); }
     requestAnimationFrame(go);
     // Font swaps and late demos resize the page above the target.
     var resized = new ResizeObserver(go);

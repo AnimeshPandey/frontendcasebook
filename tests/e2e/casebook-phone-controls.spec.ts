@@ -117,3 +117,53 @@ for (const width of [375, 320]) {
     });
   });
 }
+
+test.describe('glossary letters', () => {
+  const belowHeader = (page: import('@playwright/test').Page, sel: string) => expect.poll(() =>
+    page.locator(sel).evaluate((e) => { const t = e.getBoundingClientRect().top; return t >= 56 && t < 120; }), { message: sel }).toBe(true);
+
+  test('start closed, and each shows how many principles it holds', async ({ page }) => {
+    await page.goto('/glossary/');
+    await expect(page.locator('.glossary-group[open]')).toHaveCount(0);
+    await expect(page.locator('#images')).toBeHidden();
+    const groups = await page.locator('.glossary-group').evaluateAll((els) => els.map((el) => [
+      parseInt(el.querySelector('.glossary-letter__count')!.textContent!, 10), el.querySelectorAll('.glossary-term').length]));
+    for (const [says, has] of groups) expect(says).toBe(has);
+    await page.locator('#letter-i summary').click();
+    await expect(page.locator('#images')).toBeVisible();
+  });
+
+  test('the A to Z opens a letter, even one closed again by hand', async ({ page }) => {
+    await page.goto('/glossary/');
+    for (let i = 0; i < 2; i++) {
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+      await page.locator('.glossary-az a[href="#letter-c"]').click();
+      await expect(page.locator('#letter-c')).toHaveAttribute('open', '');
+      await belowHeader(page, '#letter-c');
+      await page.locator('#letter-c summary').click();
+      await expect(page.locator('#letter-c')).not.toHaveAttribute('open', '');
+    }
+  });
+
+  test('a link to one principle opens its letter and lands on it', async ({ page }) => {
+    await page.goto('/glossary/#images');
+    await expect(page.locator('#images')).toBeVisible();
+    await belowHeader(page, '#images');
+    const other = await page.locator('#letter-s .glossary-term').nth(5).getAttribute('id');
+    await page.evaluate((id) => { location.hash = id!; }, other);
+    await expect(page.locator(`#${other}`)).toBeVisible();
+    await belowHeader(page, `#${other}`);
+  });
+
+  test('open letters stay open after reading a case and going back', async ({ page }) => {
+    await page.goto('/glossary/');
+    await page.locator('#letter-a summary').click();
+    await page.locator('#letter-p summary').click();
+    const link = page.locator('#letter-p dd a').nth(6);
+    await link.click();
+    await expect(page.locator('.casebook-glossary')).toHaveCount(0);
+    await page.goBack();
+    await expect(page.locator('.glossary-group[open]')).toHaveCount(2);
+    await expect(link).toBeInViewport();
+  });
+});

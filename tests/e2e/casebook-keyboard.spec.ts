@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 const focused = (page: import('@playwright/test').Page) => page.evaluate(() => document.activeElement?.className ?? '');
 
 test('back to top works from the keyboard and keeps focus on the page', async ({ page }) => {
-  await page.goto('/glossary/');
+  await page.goto('/book/01-debounce-throttle/');
   const btn = page.locator('#casebook-back-top');
   await expect(btn).toBeHidden();
   const scrollTo = (top: number) => page.evaluate((y) => new Promise((done) => {
