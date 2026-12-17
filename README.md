@@ -40,7 +40,7 @@ CI runs all of these on every pull request.
 
 ## Content
 
-- **`src/_data/manifest.json`** — auto-generated list of every planned case; its `stats` block has the counts. Only entries with `status: "live"` get permalinks, sitemap entries, and RSS items.
+- **`src/_data/manifest.json`** — the list of every planned case; its `stats` block has the counts. Only entries with `status: "live"` get permalinks, sitemap entries, and RSS items.
 - **`src/cases/<slug>/index.njk`** — one Nunjucks file per case; uses `case-layout.njk`
 - **`src/cases/<slug>/casey.json`** — tier-aware hints, anecdotes, and voice script for Casey
 - **`src/writing/<slug>/index.md`** — a Writing post (Markdown, `article-layout.njk`). Front matter `cases: [slug, …]` lists the live cases it extends; Casey links them at the end. Asides in Casey's voice: `{% casey "tip" %}…{% endcasey %}` (`tldr` for the opening summary, `tip`, `gotcha` or `staff`). Share and Substack cover card: `python3 scripts/casey-images.py og-posts`.
@@ -93,16 +93,15 @@ command sequence.
    repo schedules the case, then `.github/workflows/casebook-publish-scheduled.yml`
    flips `status`, `permalink` and `publishedAt` hourly once it is due. Never do this as part of authoring
 
-## Refreshing the manifest
+## Adding a case to the manifest
 
-The manifest is generated from the planning repo track files. After adding cases in `ideas/projects/case-studies/`, regenerate it:
+`src/_data/manifest.json` is edited in this repo; nothing generates it. To add a case that isn't in it yet:
 
 ```bash
-python3 ../ideas/projects/case-studies/scripts/merge-tracks-to-manifest.py \
-  > src/_data/manifest.json
+node scripts/scaffold-case.mjs new
 ```
 
-Run from the repo root. Then set `status: "live"` and `publishedAt` on the flagship entry before committing.
+It asks for the title, track and a few other fields, adds the entry with `status: "idea"`, updates `stats` and creates the case's files. Don't set `status: "live"` or `publishedAt` by hand: step 6 above does that.
 
 ## Architecture reference
 

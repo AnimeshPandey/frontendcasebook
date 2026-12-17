@@ -1,7 +1,7 @@
 # Casey STYLE-GUIDE (reference-harmonized)
 
-**References:** `ideas/projects/case-studies/assets/casey/reference/`  
-**Harmonization:** [HARMONIZATION.md](../../../../../../ideas/projects/case-studies/assets/casey/reference/HARMONIZATION.md)  
+**Identity references:** the approved front views, `style-anchor/casey-{junior,mid,staff}-front.png`  
+**Prompts and install steps:** [REGENERATION.md](REGENERATION.md)  
 **Palette:** [style-anchor/PALETTE.md](style-anchor/PALETTE.md)
 
 ## Art direction
