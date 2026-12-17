@@ -1,8 +1,8 @@
 ---
 layout: layouts/casebook-layout.njk
 navActive: account
-title: "Sign in"
-description: Save your Casebook progress with a simple email sign-in link. No password required.
+title: "Your account"
+description: "Your Frontend Casebook progress, and email sign-in to keep it on every device. No password."
 permalink: /account/index.html
 noindex: true
 ---
@@ -11,39 +11,31 @@ noindex: true
   <header class="casebook-page__hero">
     <h1 class="casebook-page__title">Your Casebook account</h1>
     <p class="casebook-page__lead">
-      Progress (cases started, completed, tone, and Casey prefs) lives in your browser today.
-      Sign in with email to get a magic link that brings your progress back. Syncing across devices comes later.
+      {% if site.api.enabled %}Sign in with your email to keep your progress on every device. There's no password.{% else %}Your progress is saved in this browser.{% endif %}
     </p>
   </header>
 
-  <section class="account-card" id="account-signed-out">
-    <form class="account-form" id="account-email-form" novalidate>
-      <label for="account-email" class="account-form__label">Email</label>
-      <input type="email" id="account-email" name="email" class="account-form__input"
-             autocomplete="email" required
-             placeholder="you@example.com" />
-      <button type="submit" class="account-form__submit">Send sign-in link</button>
-    </form>
+  <section class="account-card" id="account-closed"{% if site.api.enabled %} hidden{% endif %}>
+    <div class="account-stats" data-casebook-account-stats></div>
     <p class="account-form__note">
-      Beta: links are generated in your browser (no server yet). Copy the link to reopen Casebook
-      signed in on this or another device. A real email provider can be wired later.
+      Sign-in isn't open yet. To take your progress to another device, open Casey's settings in the header, then "Save, load or reset progress".
     </p>
   </section>
 
-  <section class="account-card account-card--link" id="account-link-sent" hidden>
-    <h2 class="account-card__title">Open your sign-in link</h2>
-    <p class="account-card__text">Use this URL to sign in as <strong id="account-email-display"></strong>:</p>
-    <div class="account-link-row">
-      <input type="text" class="account-form__input account-link-row__input" id="account-magic-url" readonly />
-      <button type="button" class="account-form__submit account-link-row__copy" id="account-copy-link">
-        Copy
-      </button>
-    </div>
-    <p class="account-form__note">
-      Bookmark it or paste into another browser. Tokens are tied to a hash of your email.
-      They remember progress and protect nothing secret.
+  <section class="account-card" id="account-signed-out"{% if not site.api.enabled %} hidden{% endif %}>
+    <form class="account-form" id="account-email-form" novalidate>
+      <label for="account-email" class="account-form__label">Email</label>
+      <input type="email" id="account-email" name="email" class="account-form__input"
+             autocomplete="email" required maxlength="254"
+             aria-describedby="account-error account-note"
+             placeholder="you@example.com" />
+      <button type="submit" class="account-form__submit">Send sign-in link</button>
+    </form>
+    <p class="account-form__success" id="account-sent" role="status"></p>
+    <p class="account-form__error" id="account-error" role="alert"></p>
+    <p class="account-form__note" id="account-note">
+      We store your email address and your progress, nothing else. You can delete both here at any time.
     </p>
-    <a href="{{ '/' | url }}" class="account-form__ghost">←&nbsp;Back to cases</a>
   </section>
 
   <section class="account-card account-card--signed-in" id="account-signed-in" hidden>
@@ -58,11 +50,13 @@ noindex: true
     <h2 class="account-card__title">Signed in</h2>
     <p class="account-card__text">You're signed in as <strong id="account-signed-in-email"></strong>.</p>
     <p class="account-card__text account-card__milestone" id="account-casey-milestone" hidden></p>
-    <div class="account-stats" id="account-stats" data-casebook-progress-strip></div>
+    <div class="account-stats" data-casebook-account-stats></div>
     <div class="account-actions">
       <a href="{{ '/' | url }}" class="account-form__submit account-form__submit--inline">Continue learning</a>
       <button type="button" class="account-form__ghost" id="account-sign-out">Sign out</button>
+      <button type="button" class="account-form__ghost" id="account-delete">Delete account</button>
     </div>
+    <p class="account-form__error" id="account-signed-in-error" role="alert"></p>
   </section>
 </div>
 

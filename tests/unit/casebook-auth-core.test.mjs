@@ -27,8 +27,8 @@ describe('casebook-auth-core', () => {
   // salt + non-cryptographic hash — forgeable from the browser console for
   // any email, with no relationship to the real signed token the magic-link
   // worker issues. Token generation and verification now live server-side
-  // only, in workers/magic-link/index.js (see
-  // tests/unit/casebook-magic-link-worker.test.mjs) — this module must
+  // only, in workers/api/index.js (see
+  // tests/unit/api-worker.test.mjs) — this module must
   // never grow them back.
   it('does not expose client-side token generation or verification', () => {
     assert.equal(core.makeToken, undefined);
