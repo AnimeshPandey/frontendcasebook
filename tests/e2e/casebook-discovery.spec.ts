@@ -69,6 +69,17 @@ test.describe('Casebook agent and search discovery', () => {
     }
   });
 
+  test('a deep link to the takeaway stays there once the demo has rendered and the case is marked complete', async ({ page }) => {
+    const slug = liveSlugs[0];
+    await page.route(`**/demos/${slug}.js`, async (route) => { await new Promise((r) => setTimeout(r, 800)); await route.continue(); });
+    await page.goto(`/${slug}/#takeaway`, { waitUntil: 'load' });
+    await expect(page.locator('#case-continue')).toHaveClass(/case-continue--completed/, { timeout: 10000 });
+    await page.waitForTimeout(800);
+    const top = await page.locator('[data-chapter="takeaway"]').evaluate((e) => e.getBoundingClientRect().top);
+    expect(top).toBeGreaterThanOrEqual(56);
+    expect(top).toBeLessThan(120);
+  });
+
   test('the library index is indexable and in the sitemap; company pages stay out', async ({ page, request }) => {
     await page.goto('/library/');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /^index/);
