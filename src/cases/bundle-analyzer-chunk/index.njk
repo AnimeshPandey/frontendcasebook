@@ -5,6 +5,7 @@ title: "Bundle Analyzer: Find the Chunk"
 description: "A bundle size regression lands in CI and nobody can point at the import that caused it: how to read a bundle analyzer treemap to find the dependency behind the growth."
 publishedAt: "2026-12-12T12:10:59Z"
 slug: bundle-analyzer-chunk
+story: true
 track: build-tooling
 readMin: 10
 flagship: false
@@ -33,6 +34,16 @@ ogImage: https://frontendcasebook.com/brand/cases/bundle-analyzer-chunk-og.png
       This is the same class of problem as a memory leak: an aggregate metric moved, and the fix requires switching from "what's the number" to "what's inside the thing producing the number." A bundle analyzer is that instrument. Most teams have one installed and never open the output until a regression forces them to.
     </p>
   </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q"><code>main.js</code> grew by 170 KB after a merge that touched five files. What is most of that likely to be?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Code the team wrote</button>
+    <button class="case-check__opt" data-correct>A library pulled in whole</button>
+    <button class="case-check__opt">Source maps</button>
+  </div>
+  <p class="case-check__why">It's very often a dependency imported more broadly than anyone meant: the whole library for one function, or every language for an app that uses two.</p>
+</div>
 </section>
 
 {# ── Chapter: Concept ── #}
@@ -53,6 +64,11 @@ ogImage: https://frontendcasebook.com/brand/cases/bundle-analyzer-chunk-og.png
       Toggle the analyzer's size mode between "stat" (source size), "parsed" (post-minification), and "gzip": a module can look large in stat size but compress away almost entirely (repetitive generated code), or the reverse (already-dense binary-like data that gzip can't shrink). Which mode you should trust depends on what you're optimizing for: parse/execute cost cares about parsed size, network transfer cares about gzip size.
     </p>
   </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">A size number tells you the bundle grew. A treemap draws every module by its bytes, so you can see which one grew.</p>
+  <p class="case-pin__src">Source: <a href="https://github.com/webpack-contrib/webpack-bundle-analyzer" rel="noopener noreferrer">webpack-bundle-analyzer</a></p>
+</aside>
 </section>
 
 {# ── Chapter: Story ── #}
@@ -73,6 +89,17 @@ ogImage: https://frontendcasebook.com/brand/cases/bundle-analyzer-chunk-og.png
       They added a CI step that regenerates the treemap JSON on every PR and diffs the top-10-by-size module list against main, flagging any module whose size increased by more than 10 KB. That catches the next version of this same mistake automatically, instead of waiting for someone to notice the aggregate number drifted and go spelunking after the fact.
     </p>
   </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">The app needs two languages, but 200 went into the bundle. Which import did it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>import en from 'date-picker-lib/locale/en';</code></button>
+    <button class="case-check__opt"><code>import { formatDate } from './dates';</code></button>
+    <button class="case-check__opt" data-correct><code>import { DateRangePicker } from 'date-picker-lib';</code></button>
+  </div>
+  <p class="case-check__hint">Which one goes through the package's front door?</p>
+  <p class="case-check__why">The package's default entry pulls in every locale file. The import line looks harmless, and the treemap shows the pile at once. Import the locale-scoped entry instead.</p>
+</div>
 </section>
 
 {# ── Chapter: UI strip ── #}
@@ -146,6 +173,41 @@ ogImage: https://frontendcasebook.com/brand/cases/bundle-analyzer-chunk-og.png
       Watch for the same module appearing twice in the treemap at different sizes: that's usually two different versions of the same transitive dependency, resolved separately because of how your package manager's dependency tree collapsed (or didn't). Deduplicating that (a lockfile fix, a resolutions/overrides entry) often recovers more size than any single import-path fix.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">You care about download time. Which size do you read in the treemap?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Stat</button>
+    <button class="case-check__opt">Parsed</button>
+    <button class="case-check__opt" data-correct>Gzip</button>
+  </div>
+  <p class="case-check__why">Gzip is close to what travels over the network. Parsed size is the one for parse and run cost.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The same module shows up twice, at two different sizes. What does that usually mean?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Two versions of one dependency</button>
+    <button class="case-check__opt">It's used in two places</button>
+    <button class="case-check__opt">The analyzer counted it twice</button>
+  </div>
+  <p class="case-check__why">The package manager resolved two versions. Getting it down to one often saves more than any single import fix.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">CI fails with "bundle exceeded 300 KB". What does it leave out?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The size of the bundle</button>
+    <button class="case-check__opt" data-correct>Which module grew</button>
+    <button class="case-check__opt">Whether the build passed</button>
+  </div>
+  <p class="case-check__why">A budget only says that it grew. Compare the biggest modules with the ones on main to see which import to fix.</p>
+</div>
 </section>
 
 {# ── Chapter: References ── #}

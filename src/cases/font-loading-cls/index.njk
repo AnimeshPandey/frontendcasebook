@@ -5,6 +5,7 @@ title: The Layout Shift You Forgot (Fonts)
 description: "Custom fonts are the hidden source of CLS on most marketing sites, and font-display: swap isn't always the right fix."
 publishedAt: "2026-05-31T00:00:00Z"
 slug: font-loading-cls
+story: true
 track: performance-cwv
 readMin: 10
 flagship: false
@@ -29,8 +30,18 @@ ogImage: https://frontendcasebook.com/brand/cases/font-loading-cls-og.png
     <p>Font-induced Cumulative Layout Shift is caused by the Flash Of Unstyled Text (FOUT): the brief period where the browser renders text in a fallback font before the custom font loads. If the fallback and custom fonts have different metrics (size, line-height, x-height), text reflows, content shifts, and CLS accumulates.</p>
   </div>
   <div class="tone-staff">
-    <p>CLS from fonts is measurable in CrUX as "layout shift with source: text." It's disproportionate for the top-of-page hero and heading elements: larger text means a larger shift area, which means higher CLS impact. The fix set: font-display: optional (for non-critical fonts), size-adjust + ascent-override + descent-override for metric-matched fallbacks, and preload for critical fonts.</p>
+    <p>Field data in CrUX gives you a page's CLS score but not its cause. For that, read the <code>layout-shift</code> entries: in Chromium, each one lists the elements that moved. Fonts weigh most on hero text and headings, because larger text moves a larger area. The fix set: font-display: optional (for non-critical fonts), size-adjust + ascent-override + descent-override for metric-matched fallbacks, and preload for critical fonts.</p>
   </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">You switch to <code>font-display: optional</code>. What does a reader on a slow connection see?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">No text until the font loads</button>
+    <button class="case-check__opt" data-correct>The fallback font, and no jump</button>
+    <button class="case-check__opt">The fallback font, then a late jump</button>
+  </div>
+  <p class="case-check__why"><code>optional</code> gives the font about 100 ms. If it misses that, the fallback stays until the next page load, so nothing moves.</p>
+</div>
 </section>
 
 {# -- Chapter: Concept -- #}
@@ -41,8 +52,8 @@ ogImage: https://frontendcasebook.com/brand/cases/font-loading-cls-og.png
       <li><strong>auto</strong>: browser decides (usually same as block)</li>
       <li><strong>block</strong>: hide text until font loads (invisible text = bad for UX)</li>
       <li><strong>swap</strong>: show fallback immediately, swap when loaded (causes FOUT and CLS)</li>
-      <li><strong>fallback</strong>: short block period (100ms), then swap if not loaded (best of both)</li>
-      <li><strong>optional</strong>: very short block (100ms), skip if not fast enough (no CLS guarantee)</li>
+      <li><strong>fallback</strong>: invisible for about 100 ms, then the fallback font; the real one swaps in only if it arrives within about 3 seconds</li>
+      <li><strong>optional</strong>: invisible for about 100 ms, then the fallback font stays if the real one is late. No swap, so no shift</li>
     </ul>
     <p><code>font-display: swap</code> is often recommended but causes CLS. <code>font-display: optional</code> prevents CLS by not swapping at all if the font is slow, but users may see fallback font more often.</p>
   </div>
@@ -65,6 +76,11 @@ body {
   <div class="tone-staff">
     <p>Tools to calculate metric-match values: <a href="https://screenspan.net/fallback" rel="noopener noreferrer">screenspan.net/fallback</a> auto-computes the override values for any Google Font. For self-hosted fonts, fontpie CLI generates the @font-face override block. Target: visual difference between fallback and custom font should be imperceptible, so layout shift (even if it occurs) is below the CLS threshold of 0.1.</p>
   </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">A font swap moves the page only when the two fonts differ in size. <code>size-adjust</code> and the metric overrides make the fallback match.</p>
+  <p class="case-pin__src">Source: <a href="https://web.dev/articles/font-best-practices" rel="noopener noreferrer">web.dev: Font best practices</a></p>
+</aside>
 </section>
 
 {# -- Chapter: Story 1 -- #}
@@ -77,8 +93,19 @@ body {
     <p>The technical cause: the brand font was loaded with <code>font-display: swap</code>, meaning the browser showed system font immediately, then swapped to the brand font when it finished downloading. The brand font had a taller x-height than Arial. When it swapped in, the price element grew by 18px, pushing the buttons below the fold momentarily. The Lighthouse CLS score of 0.35 was caused entirely by this single font swap event on the above-the-fold content block.</p>
   </div>
   <div class="tone-staff">
-    <p>In CrUX data, this page had a 65th-percentile CLS of 0.28, squarely in "needs improvement" territory. Chrome 108+ CLS attribution (via <code>PerformanceObserver</code> with <code>sources</code> array) pinpointed the layout shift element as the price container with shift fraction 0.7. The shift was correlated with first-contentful-paint timing on 3G connections: users on slower connections experienced it on every visit.</p>
+    <p>In CrUX data, this page had a 75th-percentile CLS of 0.28. Anything over 0.25 counts as poor. The <code>sources</code> array on the <code>layout-shift</code> entries named the price container as the element that moved. The shift was correlated with first-contentful-paint timing on 3G connections: users on slower connections experienced it on every visit.</p>
   </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">The brand font has to stay, and so does the swap. Which line do you change to stop the jump?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>src: url('/fonts/brand.woff2');</code></button>
+    <button class="case-check__opt"><code>font-display: swap;</code></button>
+    <button class="case-check__opt" data-correct><code>font-family: 'BrandFont', Arial, sans-serif;</code></button>
+  </div>
+  <p class="case-check__hint">The jump comes from two fonts that differ. Where is the second one named?</p>
+  <p class="case-check__why">Plain Arial takes up different space than the brand font. Put a matched fallback <code>@font-face</code> in its place, and the swap has nothing to move.</p>
+</div>
 </section>
 
 {# -- Chapter: Story 2 -- #}
@@ -212,10 +239,10 @@ body {
       <li><strong>block</strong>: hide text until font loads. Never use for body text; invisible content harms LCP and UX</li>
     </ul>
     <p>For non-critical decorative fonts (logos, display headings), <code>font-display: optional</code> is the safest choice. For body text where the custom font must render, use <code>swap</code> + metric-matched fallback.</p>
-    <p>Tools: <a href="https://screenspan.net/fallback" rel="noopener noreferrer">screenspan.net/fallback</a> for Google Fonts values; <code>fontpie</code> CLI for self-hosted fonts. In Chrome DevTools, Rendering panel has "Emulate CSS media type"; switch to "prefers-reduced-data" to simulate font-blocked state.</p>
+    <p>Tools: <a href="https://screenspan.net/fallback" rel="noopener noreferrer">screenspan.net/fallback</a> for Google Fonts values; <code>fontpie</code> CLI for self-hosted fonts. To see the fallback on its own, block the font's URL in the Network panel of Chrome DevTools and reload.</p>
   </div>
   <div class="tone-staff">
-    <p>CLS attribution in Chrome 108+: use <code>PerformanceObserver</code> with the <code>sources</code> array to identify the exact element causing shift:</p>
+    <p>To find the element behind a shift in Chromium, use <code>PerformanceObserver</code> with the <code>sources</code> array:</p>
     <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>new PerformanceObserver((list) =&gt; {
   for (const entry of list.getEntries()) {
     if (!entry.hadRecentInput) {
@@ -225,11 +252,46 @@ body {
     }
   }
 }).observe({ type: 'layout-shift', buffered: true });</code></pre>
-    <p>At design system scale: encode metric-override values as design tokens. Ship a <code>fontpie</code>-generated fallback <code>@font-face</code> block alongside every typeface token. Gate font merges on a Lighthouse CI check with <code>--budget-path</code> enforcing CLS &lt; 0.1. In Next.js 13+, <code>next/font</code> generates metric-matched fallbacks automatically; it is the zero-config solution for Next.js apps. For non-Next apps, the manual approach above applies.</p>
+    <p>At design system scale: encode metric-override values as design tokens. Ship a <code>fontpie</code>-generated fallback <code>@font-face</code> block alongside every typeface token. Gate font merges on a Lighthouse CI assertion that keeps <code>cumulative-layout-shift</code> at 0.1 or less. In Next.js 13+, <code>next/font</code> generates metric-matched fallbacks automatically; it is the zero-config solution for Next.js apps. For non-Next apps, the manual approach above applies.</p>
   </div>
 </section>
 
 {# -- Chapter: Takeaway -- #}
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">How do you get the override values?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">By eye, until it looks right</button>
+    <button class="case-check__opt">From the font file's name</button>
+    <button class="case-check__opt" data-correct>From a tool such as fontpie or <code>next/font</code></button>
+  </div>
+  <p class="case-check__why">They come from the two fonts' metrics, so a tool can work them out exactly.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Which value never swaps a late font in?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct><code>optional</code></button>
+    <button class="case-check__opt"><code>swap</code></button>
+    <button class="case-check__opt"><code>fallback</code></button>
+  </div>
+  <p class="case-check__why">It has no swap period. <code>fallback</code> can still swap for about 3 seconds.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">You preload your own font and leave out <code>crossorigin</code>. What happens?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The preload is blocked</button>
+    <button class="case-check__opt" data-correct>The font downloads twice</button>
+    <button class="case-check__opt">Nothing changes</button>
+  </div>
+  <p class="case-check__why">Fonts are always fetched in CORS mode. Without the attribute the preload doesn't match, so the browser fetches the file again.</p>
+</div>
+</section>
 
 {# ── Chapter: References ── #}
 {% include 'partials/case-references.njk' %}
@@ -247,7 +309,7 @@ body {
       <li>
         <div class="tone-junior">Preload critical fonts with &lt;link rel="preload"&gt;. This shortens the time to swap so fewer users see the fallback font at all.</div>
         <div class="tone-mid">font-display: optional is the CLS-safe choice for non-critical fonts; it never swaps after the initial short block period, guaranteeing zero CLS.</div>
-        <div class="tone-staff">Measure font-induced CLS in CrUX with source attribution. Chrome 108+ labels CLS shift sources, making font-vs-image-vs-other breakdown visible in real user data.</div>
+        <div class="tone-staff">CrUX shows that CLS is bad, not why. Send the sources of your layout-shift entries with your own field data to tell a font swap from an image or an ad.</div>
       </li>
     </ul>
   </div>
