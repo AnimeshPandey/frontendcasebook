@@ -368,6 +368,19 @@ module.exports = function (eleventyConfig) {
     JSON.stringify(obj).replace(/</g, '\\u003c')
   );
 
+  /* A case's own related list, topped up to three with its closest live cases */
+  eleventyConfig.addFilter('relatedLinks', (own, closest, cases) => {
+    const bySlug = new Map(cases.map((c) => [c.slug, c]));
+    const picked = [...(own || [])];
+    for (const slug of closest || []) {
+      if (picked.length < 3 && !picked.some((r) => r.slug === slug)) picked.push({ slug });
+    }
+    return picked.map(({ slug, title }) => {
+      const entry = bySlug.get(slug);
+      return { slug, title: title || (entry ? entry.title : slug), live: Boolean(entry && entry.status === 'live') };
+    });
+  });
+
   /* Format ISO date as human-readable */
   eleventyConfig.addFilter('readableDate', (dateStr) => {
     if (!dateStr) return '';
