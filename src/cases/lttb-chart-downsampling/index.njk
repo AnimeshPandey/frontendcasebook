@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "A Million Points and Every Spike Kept"
+description: "A latency dashboard drew 1,000,000 readings in a 2,000-pixel chart by keeping every 500th, which dropped all 20 spikes and showed 9% of the data's range. Downsampling with Largest-Triangle-Three-Buckets kept all 20 spikes and the full range in the same 2,000 points."
+slug: lttb-chart-downsampling
+track: performance-cwv
+readMin: 10
+flagship: false
+demoType: toggle
+principle: Downsampling
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/lttb-chart-downsampling-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>A calm chart during an outage</h2>
+  <div class="tone-junior">
+    <p>
+      An on-call engineer opened a latency dashboard during an outage. Users were reporting requests that took over a second, and the chart showed a calm line around 120 ms.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The data had the spikes. The chart did not: it asked for a million readings, could only draw about 2,000, and kept every 500th.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A spike is one reading. Keeping one reading in 500 keeps a given spike with a chance of 1 in 500, so the chart almost never shows what people open it to find.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Pick points that change the shape</h2>
+  <div class="tone-junior">
+    <p>
+      A chart about 2,000 pixels wide cannot show a million points, and drawing them all costs a million line segments per frame. So it has to pick about 2,000.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Min/max downsampling splits the data into buckets and keeps each bucket's lowest and highest reading, so no extreme is ever lost. It costs two points per bucket.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Largest-Triangle-Three-Buckets (LTTB) keeps one point per bucket: the one that makes the largest triangle with the last point kept and the average of the next bucket. That is the point that changes the line's shape most.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Downsample by shape</h2>
+  <div class="tone-junior">
+    <p>
+      The team switched the chart from every 500th reading to LTTB, with the same budget of 2,000 points.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The spikes came back, and the chart still drew 2,000 points. Picking them is one pass over the data: a few milliseconds for a million readings.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They also moved the downsampling into a Web Worker, so loading a week of data stopped freezing the dashboard, and for long ranges asked the metrics server for one point per pixel-wide step, so the browser stopped downloading points it would throw away.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Every 500th reading kept (broken) vs. LTTB keeps the point that most changes the line in each bucket (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Load a million points</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Load 1,000,000 points and draw". The circles under the chart are the 20 real spikes: filled if the chart drew it, hollow if it was dropped.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Both versions draw exactly 2,000 points. Only the choice of which ones changes.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The demo builds the series in your browser and times the downsampling. LTTB over a million points takes a few milliseconds.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="A latency chart drawn from 2,000 of 1,000,000 readings, picked by stride (broken) or by LTTB (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="lttb-chart-downsampling">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo draws 1,000,000 latency readings with 2,000 points, picked by keeping every 500th or by LTTB.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Every 500th point
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            LTTB
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: LTTB</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:400px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Never export or total numbers from a downsampled series. It is for drawing; the raw data is the record.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Real data has gaps where nothing was recorded. Break the line at a gap instead of joining across it, or the chart draws readings that never happened.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      LTTB depends on the point it kept in the previous bucket, so a database cannot compute it bucket by bucket from data it has already aggregated. For that, use min/max, or M4 (first, last, min and max per pixel column), which work per bucket.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A chart that drops points can drop the one that matters.</div>
+        <div class="tone-mid">Downsample by shape, with LTTB or min/max, never by stride.</div>
+        <div class="tone-staff">Downsample by shape, off the main thread, and fetch only what the zoom needs.</div>
+      </li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,172 @@
+---
+layout: layouts/case-layout.njk
+permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
+title: "Two People Typing in One Paragraph"
+description: "A notes app sent edits as \"insert at index 4\", so when two people edited one sentence at once, each copy applied the other's edit at a position that had moved, and a third reader saw 240 different texts over 1,000 delivery orders. Giving each character an id and the id of the character it follows, a sequence CRDT, made every copy read the same with both edits kept."
+slug: crdt-concurrent-edits
+track: advanced-frontend
+readMin: 10
+flagship: false
+demoType: toggle
+principle: CRDTs
+schemaType: Article
+relatedCases: []
+ogImage: https://frontendcasebook.com/brand/cases/crdt-concurrent-edits-og.png
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>"The catck fox jumps."</h2>
+  <div class="tone-junior">
+    <p>
+      Two people had the same note open. Ana typed "quick" after "The", and at the same moment Ben replaced "fox" with "cat".
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Ben's screen read "The quick cat jumps." Ana's read "The catck fox jumps." A third person reading along saw something different again.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Neither edit was wrong. The app sent each edit as a position, and a position means something different once the other person's edit has landed first.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Positions move, ids don't</h2>
+  <div class="tone-junior">
+    <p>
+      "Delete the character at index 4" works on your own copy. On Ana's copy, after she typed " quick", index 4 is the "q", not the "f" Ben meant.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      There are two standard fixes. Operational transformation (OT) keeps positions and shifts each incoming edit past the ones already applied, which in practice needs a server to put every edit in one order.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A sequence CRDT, a conflict-free replicated data type, gives every character a unique id and records which character it was typed after. The text depends only on the set of edits, not the order they arrived in, so every copy with the same edits reads the same.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Each letter knows its neighbour</h2>
+  <div class="tone-junior">
+    <p>
+      The team moved the note to a CRDT. Ben's "c" now says "after the space after The", and Ana's space before "quick" says "after the e of The".
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      When two people type after the same character, a fixed rule decides the order: newer first by a counter, then by person. Every copy applies the same rule, so every copy gets the same text.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Deleted characters stay as tombstones, hidden but kept, because someone may still send a letter typed after one. They used Yjs, a CRDT library that stores runs of characters compactly instead of one record per letter.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Edits sent as positions (broken) vs. edits sent as character ids with the character they follow (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Sync three copies</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Sync the three copies". Ana and Ben each edit their own copy, then receive the other's edit. Cleo only reads, and gets both streams mixed.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A ✓ means the copy reads "The quick cat jumps.", with both edits as meant. The broken version sends positions; the fixed one sends CRDT operations.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Below the copies, the demo mixes the two streams in 1,000 random orders and counts how many different texts Cleo ends up with.
+    </p>
+  </div>
+
+  <section class="case-demo"
+           aria-label="Three copies of a sentence edited at the same time by two people, synced as positions (broken) or as CRDT operations (fixed)"
+           data-required="true"
+           data-demo-type="toggle"
+           data-demo-slug="crdt-concurrent-edits">
+
+    <div class="case-demo__header">
+      <span class="case-demo__title">⚡ Interactive demo</span>
+    </div>
+
+    <div class="case-demo__body">
+      <noscript>
+        <div class="case-demo__noscript">
+          <p><strong>Demo requires JavaScript.</strong> This demo syncs two people's simultaneous edits to one sentence across three copies, as positions and as CRDT operations.</p>
+        </div>
+      </noscript>
+
+      <div class="case-demo__interactive" hidden>
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
+            Index edits
+          </button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
+            Sequence CRDT
+          </button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Sequence CRDT</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:360px;"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Last writer wins, keeping one person's whole copy, does make every copy agree. It agrees by throwing the other person's edit away.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A CRDT guarantees the copies match, not that the result means what either person wanted. Two people typing at the same spot get both words side by side, in an order the rule picked.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Tombstones grow with every delete and can only be removed once every copy has seen the delete, which means knowing who all the copies are. Long-lived documents need a plan for that, such as compaction on a server every client syncs through.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include 'partials/case-references.njk' %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A position in shared text moves when someone else types.</div>
+        <div class="tone-mid">Send edits that name the character they follow, not an index.</div>
+        <div class="tone-staff">Use a CRDT or OT for shared text, never raw positions.</div>
+      </li>
+    </ul>
+  </div>
+</section>
