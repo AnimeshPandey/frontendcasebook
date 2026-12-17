@@ -167,3 +167,13 @@ test.describe('glossary letters', () => {
     await expect(link).toBeInViewport();
   });
 });
+
+test("closing Casey's tour returns to the button that opened it", async ({ page }) => {
+  await page.goto('/');
+  const btn = page.locator('[data-casey-tour]');
+  await btn.click();
+  await expect(page.locator('.casey-onboarding__overlay')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.casey-onboarding__overlay')).toHaveCount(0);
+  await expect(btn).toBeFocused();
+});
