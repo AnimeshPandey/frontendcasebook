@@ -20,7 +20,6 @@
     document.addEventListener('case-case-completed', function (e) {
       if (!e.detail || e.detail.slug !== slug) return;
       section.classList.add('case-continue--completed');
-      section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
   }
 

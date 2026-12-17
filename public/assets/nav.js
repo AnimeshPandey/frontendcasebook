@@ -281,13 +281,15 @@
     var el = document.getElementById(id) || document.querySelector('[data-chapter="' + CSS.escape(id) + '"]');
     if (!el) return;
     var moved = false;
-    ['wheel', 'touchstart', 'keydown'].forEach(function (t) {
+    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (t) {
       addEventListener(t, function () { moved = true; }, { once: true, passive: true });
     });
     function go() { if (!moved) el.scrollIntoView({ block: 'start', behavior: 'instant' }); }
     requestAnimationFrame(go);
-    // Font swap re-wraps text above the target, so anchor again once fonts settle.
-    addEventListener('load', function () { (document.fonts ? document.fonts.ready : Promise.resolve()).then(go); });
+    // Font swaps and late demos resize the page above the target.
+    var resized = new ResizeObserver(go);
+    resized.observe(document.body);
+    addEventListener('load', function () { setTimeout(function () { resized.disconnect(); }, 10000); });
   }
 
   function initResumeModal() {
