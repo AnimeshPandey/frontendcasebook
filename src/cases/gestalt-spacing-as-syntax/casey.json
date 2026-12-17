@@ -4,24 +4,24 @@
     {
       "chapter": "hook",
       "junior": "Spacing isn't decoration; it's a claim about which elements belong together. A label that's 4px above its input and 20px below the previous input group clearly belongs to this field, not the last one. Flip that spacing and users will fill in the wrong fields.",
-      "mid": "Gestalt proximity principle: elements closer together are perceived as belonging to the same group. In forms, the critical ratio is: distance between label and its field should be less than half the distance to the next field group. Violate this ratio and the label looks unanchored.",
+      "mid": "Gestalt proximity: things close together look like they belong together. In a form that means a label should be clearly nearer its own field than the one above it.",
       "staff": "Proximity interacts with similarity: elements that are both close and visually similar group most strongly. For design systems, the spacing scale should encode grouping semantics: --space-1/2 for in-group, --space-4/5 for between-group, --space-6/7/8 for between-sections. Arbitrary spacing breaks the grammar."
     },
     {
       "chapter": "demo",
-      "junior": "The 'broken' version has equal spacing between all elements: label and field are the same distance apart as field and next-label. Your brain can't tell which label belongs to which field. The 'fixed' version tightens the label-to-field gap and widens the field-to-next-label gap. Instantly readable.",
-      "mid": "Try filling out the broken form. Notice you slow down to consciously parse the structure. The fixed form has no parsing step: the grouping is pre-attentive (perceived before conscious awareness). That pre-attentive parsing is the goal of well-applied spacing.",
-      "staff": "The proximity principle is most violated in data-dense UIs: settings panels, data tables, filter sidebars. The correction: audit spacing in terms of ratios, not absolute values. The label-field gap should be ≤50% of the field-group gap, regardless of your specific scale values."
+      "junior": "In the first version every gap is the same, so a label could belong to the field above or below. In the second, each label hugs its own field.",
+      "mid": "Squint at both. In the second one you can still see which label goes with which field, even when you can't read a word.",
+      "staff": "Settings panels, tables and filter sidebars have the same problem. Check the difference between gaps, not the pixel values. Half or less is a good rule of thumb, though nobody has measured an exact line."
     },
     {
       "chapter": "concept",
       "junior": "The ratio is the whole rule: the gap between a label and its field should be less than half the gap to the next field group. The exact pixel values don't matter: only that relationship does.",
-      "mid": "Password labels equidistant from both the email field above and the password field below are the single most common Gestalt violation in real login forms: proximity alone can't tell a user which label belongs to which input when the spacing on both sides is symmetric.",
+      "mid": "The password label is the one to check first. If it's as far from the email field above as from the password field below, nothing on the page says which one it belongs to.",
       "staff": "Semantic spacing tokens (--space-intra-group vs --space-inter-group) preserve the grouping ratio even when absolute values change during a density update, while a plain numeric scale (--space-2, --space-4) gives developers no signal about which gap encodes which relationship."
     },
     {
       "chapter": "fe-depth",
-      "junior": "A global CSS reset that sets uniform margin-bottom on everything collapses your label-to-field ratio to 1:1 by accident. Always apply form-specific spacing after any reset runs: never rely on the reset's defaults.",
+      "junior": "One even margin on every form element makes both gaps equal by accident. Set the label gap and the field gap separately.",
       "mid": "The blur test is a real QA step, not a metaphor: screenshot the form, apply a 4px CSS blur in DevTools, and if you still can't tell which label belongs to which field, the spacing ratio is wrong. Fix it before it ships, not after a user complains.",
       "staff": "A Stylelint rule that flags margin-bottom set to the same value on .form-label and .form-input within one rule block catches the equal-spacing accident at authoring time, before it ever reaches a design review."
     }
@@ -29,8 +29,8 @@
   "anecdotes": [
     {
       "chapter": "concept",
-      "junior": "I audited a settings page where every section had 16px between all elements. Users tested at 60% accuracy matching labels to fields. Adding 4px label-to-field / 24px field-to-nextlabel differentiation brought accuracy to 97% with no other changes.",
-      "mid": "The pattern I see most: a CSS reset or base stylesheet that applies `margin-bottom: 16px` to all form elements. This creates identical spacing for both in-group and between-group gaps. Always override with a form-specific layout that differentiates the two distances.",
+      "junior": "I look at settings pages with my eyes half closed. If I can't tell which label goes with which switch, neither can somebody in a hurry.",
+      "mid": "The pattern I see most: a base stylesheet that puts `margin-bottom: 16px` on every form element. Both gaps come out the same. Give the label and the field their own spacing.",
       "staff": "Typography creates a secondary spacing grammar alongside whitespace. A label in --text-xs bold + field in --text-base creates a visual hierarchy that partially compensates for poor spacing. But this compounds complexity: the reliable pattern is correct spacing + correct type scale, not one compensating for the other."
     }
   ],
@@ -41,7 +41,7 @@
         "chapter": "hook",
         "junior": "This case is about Gestalt proximity: how spacing between elements tells users what belongs together, and how getting it wrong breaks comprehension.",
         "mid": "We're covering the proximity principle, the label-field spacing ratio rule, and how spacing systems should encode grouping semantics.",
-        "staff": "We're covering Gestalt proximity, pre-attentive processing, the spacing ratio audit method, and how typography and whitespace interact in dense UIs."
+        "staff": "We're covering Gestalt proximity, how quickly people group things by distance, and how to name spacing tokens so the grouping survives."
       },
       {
         "chapter": "concept",
@@ -51,9 +51,9 @@
       },
       {
         "chapter": "demo",
-        "junior": "The 'broken' version has equal spacing between all elements: label and field are the same distance apart as field and next-label. Your brain can't tell which label belongs to which field. The 'fixed' version tightens the label-to-field gap and widens the field-to-next-label gap. Instantly readable.",
-        "mid": "Try filling out the broken form. Notice you slow down to consciously parse the structure. The fixed form has no parsing step: the grouping is pre-attentive (perceived before conscious awareness). That pre-attentive parsing is the goal of well-applied spacing.",
-        "staff": "The proximity principle is most violated in data-dense UIs: settings panels, data tables, filter sidebars. The correction: audit spacing in terms of ratios, not absolute values. The label-field gap should be ≤50% of the field-group gap, regardless of your specific scale values."
+        "junior": "In the first version every gap is the same, so a label could belong to the field above or below. In the second, each label hugs its own field.",
+        "mid": "Squint at both. In the second one you can still see which label goes with which field, even when you can't read a word.",
+        "staff": "Settings panels, tables and filter sidebars have the same problem. Check the difference between the gaps, not the pixel values."
       },
       {
         "chapter": "takeaway",

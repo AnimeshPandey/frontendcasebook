@@ -15,7 +15,7 @@ export function initDemo(root) {
 
     vp.innerHTML = `<div style="padding:14px 16px;">
 <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 12px;">
-  ${useRef ? '✓ Functional update, always reads current count' : '✗ Stale closure, captures initial 0'}
+  ${useRef ? '✓ Updater function: always starts from the latest count' : '✗ Handler created once: it only ever sees 0'}
 </p>
 <div style="display:flex;align-items:center;gap:16px;margin-bottom:14px;">
   <div style="text-align:center;">
@@ -36,11 +36,11 @@ export function initDemo(root) {
     vp.querySelector('#cbk-inc').addEventListener('click', () => {
       if (useRef) {
         stateRef.count += 1;
-        log.unshift(`+1 → ${stateRef.count} (from ref: ${stateRef.count - 1} + 1)`);
+        log.unshift(`+1 → ${stateRef.count} (latest: ${stateRef.count - 1} + 1)`);
       } else {
         // Stale closure: always adds 1 to the captured 0
         const next = capturedBase + 1;
-        log.unshift(`+1 → ${next} (stale: 0 + 1 every time)`);
+        log.unshift(`+1 → ${next} (stale: 0 + 1 again)`);
         closureCount = next;
       }
       draw();

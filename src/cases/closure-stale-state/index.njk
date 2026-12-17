@@ -24,16 +24,8 @@ ogImage: https://frontendcasebook.com/brand/cases/closure-stale-state-og.png
   <h2>The counter that always says 1</h2>
 
   <div class="tone-junior">
-    <p>
-      You build a click counter. You click the button 5 times quickly. The count says 1.
-      You add a console.log: it prints the right number inside the handler. But the state
-      update only shows the last value you started with. What's happening?
-    </p>
-    <p>
-      You've hit a <strong>stale closure</strong>. Your event handler captured an old version
-      of <code>count</code> when it was created, and every click is updating from that
-      same old starting point instead of the latest value.
-    </p>
+    <p>You build a click counter and wrap the click handler in <code>useCallback</code> with an empty dependency array. You click the button 5 times. The count says 1. Every click runs, and every click sets the same number. What's happening?</p>
+    <p>You've hit a <strong>stale closure</strong>. The handler was created once, in the first render, when <code>count</code> was 0. Every click adds 1 to that same old 0 instead of to the latest value.</p>
   </div>
 
   <div class="tone-mid">
@@ -46,12 +38,7 @@ ogImage: https://frontendcasebook.com/brand/cases/closure-stale-state-og.png
   </div>
 
   <div class="tone-staff">
-    <p>
-      The closure is working correctly: it's a design decision that closures capture bindings
-      at creation time, not lazily. The bug is in assuming that a closure over a <code>let</code>
-      binding in a React component's render scope stays fresh across renders. It doesn't.
-      Each render creates a new scope; old closures hold the old scope's values.
-    </p>
+    <p>The closure is working correctly. It holds on to the variable itself, not a copy of the value. But each render calls your component again and creates a <em>new</em> <code>count</code>. A function from an old render keeps pointing at the old render's <code>count</code>, and that one never changes again.</p>
   </div>
 </section>
 
@@ -152,11 +139,7 @@ useEffect(() => {
   </div>
 
   <div class="tone-staff">
-    <p>
-      Trap 3 is common in legacy code migrated from class components, where <code>this.state</code>
-      was always read fresh. Function components don't have <code>this</code>; each render's
-      function scope is its own frame on the call stack, not a shared mutable object.
-    </p>
+    <p>Trap 3 is common in legacy code migrated from class components, where <code>this.state</code> was always read fresh. Function components don't have <code>this</code>: every render has its own variables, and they stay in memory for as long as some function still refers to them.</p>
   </div>
 </section>
 
@@ -207,12 +190,7 @@ useEffect(() => {
   </div>
 
   <div class="tone-staff">
-    <p>
-      A fourth pattern, <code>useEffectEvent</code> (React 19 / experimental), creates
-      an event handler that always reads the latest state without being a dependency. It
-      formalises the "ref to latest callback" pattern into a first-class primitive. Watch
-      for it landing in stable React.
-    </p>
+    <p>A fourth pattern is <code>useEffectEvent</code>, stable since React 19.2. It gives an Effect a function that always reads the latest props and state, without listing them as dependencies. You can only call it from inside an Effect or another Effect Event, so it suits timers and subscriptions, not a click handler.</p>
   </div>
 </section>
 
@@ -246,7 +224,7 @@ useEffect(() => {
   }, 1000);
   return () =&gt; clearInterval(id);
 }, []); // safe, no dep on count</code></pre>
-        <p style="font-size: 11px; color: var(--casebook-ink-faint); text-align: center; margin-top: 8px;">Functional update: closure always captures current value via prev</p>
+        <p style="font-size: 11px; color: var(--casebook-ink-faint); text-align: center; margin-top: 8px;">Functional update: React passes the latest value in as prev</p>
       </div>
 
     </div>
@@ -257,13 +235,13 @@ useEffect(() => {
   <h2>Try it: stale vs fresh counter</h2>
 
   <div class="tone-junior">
-    <p>Click "Broken" and rapidly click the +1 button many times: you'll see the stale closure effect. Switch to "Fixed" and the same fast clicking works correctly.</p>
+    <p>Click "Broken", then press +1 several times: the count stops at 1, because every click adds 1 to the first render's 0. Switch to "Fixed" and each click counts.</p>
   </div>
   <div class="tone-mid">
-    <p>The broken version uses <code>setCount(count + 1)</code>; the fixed version uses <code>setCount(prev => prev + 1)</code>. That one word, "prev," breaks the closure dependency.</p>
+    <p>The broken version is <code>setCount(count + 1)</code> inside a handler that was created once. The fixed version is <code>setCount(prev => prev + 1)</code>. It never reads <code>count</code>, so there is nothing to go stale.</p>
   </div>
   <div class="tone-staff">
-    <p>Under the hood: React batches state updates in event handlers. The broken version reads the same <code>count</code> value for every batched call. The functional updater queues correctly regardless of batching.</p>
+    <p>Batching isn't the cause here. React finishes updating the page after each click before it handles the next one, so an ordinary handler, recreated on every render, would count correctly. Batching matters when <em>one</em> handler calls <code>setCount(count + 1)</code> several times: each call reads the same <code>count</code>, and the updater form fixes that too.</p>
   </div>
 
   <section class="case-demo"
@@ -304,11 +282,7 @@ useEffect(() => {
   <h2>React's exhaustive-deps rule is your best friend</h2>
 
   <div class="tone-junior">
-    <p>
-      Install <code>eslint-plugin-react-hooks</code> (it ships with Create React App and Vite
-      React templates). It warns you about missing dependencies. Don't suppress the warnings:
-      they're almost always pointing at a real bug.
-    </p>
+    <p>Install <code>eslint-plugin-react-hooks</code> (many React starter templates include it). It warns you about missing dependencies. Don't suppress the warnings: they're almost always pointing at a real bug.</p>
   </div>
 
   <div class="tone-mid">
@@ -325,23 +299,18 @@ useEffect(() => {
   </div>
 
   <div class="tone-staff">
-    <p>
-      <code>useEffectEvent</code> (RFC #220, available behind <code>experimental_useEffectEvent</code>
-      in React 18.3) resolves the long-standing tension between exhaustive deps and stable
-      callback identity. It wraps a function so it always reads fresh state while remaining
-      stable as a reference:
-    </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// React 19 (experimental_useEffectEvent in 18.3)
-import { experimental_useEffectEvent as useEffectEvent } from 'react';
+    <p><code>useEffectEvent</code>, stable since React 19.2, settles the old tension between complete dependency lists and Effects that re-run too often. The function it returns always sees the latest values. It does <strong>not</strong> have a stable identity, and that's deliberate: the linter keeps it out of dependency arrays, and you shouldn't pass it to other components.</p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// React 19.2 and later
+import { useEffectEvent } from 'react';
 
 function ChatRoom({ roomId, theme }) {
   const onConnected = useEffectEvent(() => {
-    showNotification('Connected!', theme); // reads latest theme, stable identity
+    showNotification('Connected!', theme); // reads the latest theme
   });
 
   useEffect(() => {
     const connection = createConnection(roomId);
-    connection.on('connected', onConnected); // safe: onConnected is stable
+    connection.on('connected', () => onConnected()); // called from inside the Effect
     return () => connection.disconnect();
   }, [roomId]); // theme NOT in deps, but always reads latest
 }</code></pre>
@@ -359,7 +328,7 @@ function ChatRoom({ roomId, theme }) {
     <h3>Key takeaways</h3>
     <ul>
       <li>
-        <div class="tone-junior">A closure captures the value of a variable when the function is created, not when it's called.</div>
+        <div class="tone-junior">A closure remembers the variables from where it was created. Each React render makes new ones, so an old function keeps seeing old values.</div>
         <div class="tone-mid">Each React render creates a new scope; closures over state from one render don't auto-update when state changes in a later render.</div>
         <div class="tone-staff">The stale closure pattern is specifically: function created in render N holds render N's state, called in render N+M, always reading N.</div>
       </li>
@@ -371,7 +340,7 @@ function ChatRoom({ roomId, theme }) {
       <li>
         <div class="tone-junior">The exhaustive-deps ESLint rule is almost always right, so don't suppress it without understanding why.</div>
         <div class="tone-mid">Three valid responses to a missing-deps warning: add the dep, use functional update, or use a ref. Suppressing is rarely the right answer.</div>
-        <div class="tone-staff">useEffectEvent (React 19) formalises the "ref to latest callback" pattern; watch for it stabilising as the canonical solution to this class of bug.</div>
+        <div class="tone-staff"><code>useEffectEvent</code> (stable since React 19.2) replaces the "ref to latest callback" pattern inside Effects. For click handlers, use the updater function or a ref.</div>
       </li>
     </ul>
   </div>

@@ -23,14 +23,14 @@ ogImage: https://frontendcasebook.com/brand/cases/gestalt-spacing-as-syntax-og.p
 <section class="case-chapter" data-chapter="hook">
   <h2>The label that belonged to the wrong field</h2>
   <div class="tone-junior">
-    <p>A sign-up form had a CSS reset that applied <code>margin-bottom: 16px</code> to every element. Every label, every input, every field group: all spaced 16px apart. In a user test, 30% of participants initially associated the "Password" label with the email field above it, not the password field below it. They were the same distance from both.</p>
-    <p>The fix took 10 minutes: change label margin-bottom to 4px (tight to its field) and field margin-bottom to 24px (spacious gap before the next label). Nothing else changed. Label-field association accuracy jumped to 98%.</p>
+    <p>A sign-up form had one spacing rule: <code>margin-bottom: 16px</code> on every element. Every label, every input, every field group sat 16px apart. In a user test, people paused at "Password" and looked up at the email field, then down. The label was exactly as far from one as from the other.</p>
+    <p>The fix took 10 minutes: 4px under each label, so it sits tight against its field, and 24px under each field, so there's a clear gap before the next label. Nothing else changed, and the pauses stopped.</p>
   </div>
   <div class="tone-mid">
     <p>Gestalt proximity principle: elements that are physically close to each other are perceived as belonging to the same group. In forms, the critical ratio is: distance from label to its field must be less than distance from field to the next label. When those two distances are equal, the label appears unanchored, equidistant from two possible "owners."</p>
   </div>
   <div class="tone-staff">
-    <p>Proximity is a pre-attentive feature: it's processed before conscious awareness, in parallel with the visual scene. A correctly-spaced form is parsed without cognitive effort. An equally-spaced form requires serial attention to disambiguate label ownership. The former is design; the latter is a puzzle the user didn't ask to solve.</p>
+    <p>People group things by distance quickly and without trying, usually before they've read a word. Well-spaced forms use that. When every gap is the same, the layout says nothing, and people have to read the labels in order to work out which belongs to which.</p>
   </div>
 </section>
 
@@ -38,7 +38,7 @@ ogImage: https://frontendcasebook.com/brand/cases/gestalt-spacing-as-syntax-og.p
 <section class="case-chapter" data-chapter="concept">
   <h2>The spacing ratio rule</h2>
   <div class="tone-junior">
-    <p>The rule: label-to-field distance should be ≤50% of field-to-next-label distance. The absolute values don't matter; the ratio does.</p>
+    <p><strong>The rule of thumb:</strong> keep the label-to-field gap at half the field-to-next-label gap or less. The exact pixels matter less than the difference being obvious. It's a working rule, not a measured threshold.</p>
     <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>/* ❌ Equal spacing: label ownership is ambiguous */
 .form-field {
   margin-bottom: 16px; /* applies to both labels and inputs */
@@ -51,12 +51,12 @@ ogImage: https://frontendcasebook.com/brand/cases/gestalt-spacing-as-syntax-og.p
 .form-input {
   margin-bottom: 24px; /* wide gap before next label */
 }
-/* Ratio: 4/24 = 0.17, well under the 0.5 threshold */</code></pre>
+/* 4 against 24: nobody has to wonder */</code></pre>
   </div>
   <div class="tone-mid">
     <p>Three contexts where equal spacing creates the worst grouping problems:</p>
     <ol>
-      <li><strong>Multi-field form groups</strong>: the email/password pairing. If password label is equidistant from email input and password input, 30% of users misread it.</li>
+      <li><strong>Form fields:</strong> a password label halfway between the email input and the password input could belong to either.</li>
       <li><strong>Settings panels</strong>: a label, toggle, and description text. The description should be visually attached to its toggle, not floating between toggles.</li>
       <li><strong>Data tables with row headers</strong>: the header should be visually closer to the cells in its row than to the header above or below it.</li>
     </ol>
@@ -82,11 +82,11 @@ ogImage: https://frontendcasebook.com/brand/cases/gestalt-spacing-as-syntax-og.p
 <section class="case-chapter" data-chapter="story-1">
   <h2>The label that floated between two fields</h2>
   <div class="tone-junior">
-    <p>During a user test for a new sign-up form, the facilitator watched a participant pause at the password field for almost eight seconds. "Which label is for which?" the user muttered. The form had a CSS reset that applied <code>margin-bottom: 16px</code> to every element: every label, every input, every wrapper. Everything was evenly spaced. The "Password" label sat exactly halfway between the email input above it and the password input below it.</p>
-    <p>The user guessed correctly, but that pause happened on every form field. By the last field, three users in the test had given up. The form looked clean. The spacing felt balanced. But users couldn't parse it without consciously working at it.</p>
+    <p>During a user test for a new sign-up form, the facilitator watched someone stop at the password field. "Which label is for which?" they muttered. The form's stylesheet put <code>margin-bottom: 16px</code> on every label, every input and every wrapper. The "Password" label sat exactly halfway between the email input above it and the password input below it.</p>
+    <p>They guessed right, but the same pause came back at every field, and other testers did it too. The form looked clean. The spacing felt balanced. Nobody could read it at a glance.</p>
   </div>
   <div class="tone-mid">
-    <p>The technical cause was a CSS reset pattern common in component libraries: applying a uniform spacing variable (<code>--space-4: 16px</code>) to all child elements of a form. This flattened the visual hierarchy completely. The label-to-field distance equaled the field-to-next-label distance. At the Gestalt level, the label had two equally probable "owners" (the field above it and the field below it) because proximity to both was identical. The parser in the human visual system resolved the ambiguity by falling through to serial reading, which is slower and more error-prone.</p>
+    <p>The cause was one spacing variable (<code>--space-4: 16px</code>) applied to every child of the form. It's an easy habit: real CSS resets set margins to <em>zero</em>, and then someone adds one even gap back everywhere. With equal distance on both sides, the label had two possible owners, so people fell back on reading in order, which is slower.</p>
   </div>
   <div class="tone-staff">
     <p>The form had passed a design review and a visual QA pass. No one caught it because designers and engineers reviewing the form knew which labels belonged to which fields: the ambiguity is invisible to people with full context. It only surfaces under test with users who don't know the form. This is a systematic gap: spacing problems that only manifest for uninitiated users won't appear in code review or in QA by people who built the form.</p>
@@ -94,13 +94,13 @@ ogImage: https://frontendcasebook.com/brand/cases/gestalt-spacing-as-syntax-og.p
 </section>
 
 <section class="case-chapter" data-chapter="story-2">
-  <h2>The 10-minute fix that hit 98% label accuracy</h2>
+  <h2>The 10-minute fix</h2>
   <div class="tone-junior">
-    <p>The fix was two CSS changes. Label margin-bottom went from 16px to 4px, tight against its field. Input margin-bottom went from 0 to 24px, wide gap before the next label. Nothing else changed. No visual redesign. No new components. The form looked almost identical, but the spacing now told a story: "this label belongs to the thing directly below it."</p>
-    <p>Re-running the same user test, label-field association accuracy went from 70% to 98%. The eight-second pauses disappeared. Users moved through the form without stopping to orient themselves; the structure was pre-attentively obvious.</p>
+    <p>The fix was two CSS changes. Label margin-bottom went from 16px to 4px, tight against its field. Input margin-bottom went from 16px to 24px, wide gap before the next label. Nothing else changed. No visual redesign. No new components. The form looked almost identical, but the spacing now told a story: "this label belongs to the thing directly below it."</p>
+    <p>In the next round of testing nobody stopped to ask which label was which. People moved down the form without pausing, because the spacing had already answered the question.</p>
   </div>
   <div class="tone-mid">
-    <p>The implementation change also involved updating the design tokens. Instead of <code>--space-4</code> (16px) applied uniformly, the team introduced two new semantic tokens: <code>--space-in-group: 4px</code> (for label-to-field within a group) and <code>--space-between-groups: 24px</code> (for field-to-next-label between groups). The ratio of 4/24 = 0.17 is well below the 0.5 threshold where ambiguity begins. The token rename was intentional: it encoded the grouping purpose directly in the name, preventing future developers from accidentally collapsing the distinction.</p>
+    <p>The team also changed the design tokens. Instead of <code>--space-4</code> everywhere, they added two names: <code>--space-in-group: 4px</code> (label to field) and <code>--space-between-groups: 24px</code> (field to next label). The names carry the purpose, so the next developer is less likely to make both gaps the same by accident.</p>
   </div>
   <div class="tone-staff">
     <p>The design system team added a Storybook story called "Form group spacing: blur test." It rendered a form with both patterns and provided instructions: "Squint until text is illegible. Can you still identify label/field groups?" The blur test became part of the design review checklist for any new form component. At scale, this kind of embedded linting in the design process is more reliable than post-hoc review; it makes the correct spacing the obvious default and the wrong spacing visibly wrong.</p>
@@ -138,9 +138,9 @@ ogImage: https://frontendcasebook.com/brand/cases/gestalt-spacing-as-syntax-og.p
 
 <section class="case-chapter" data-chapter="demo">
   <h2>Try it: equal spacing vs ratio spacing</h2>
-  <div class="tone-junior"><p>Both forms have the same labels and fields. The "Equal" mode uses 16px spacing between every element. The "Ratio" mode uses 4px label-to-field and 24px field-to-next-label. Try to quickly identify which label belongs to which field in each mode; the equal version requires a conscious parse.</p></div>
+  <div class="tone-junior"><p>Both forms have the same labels and fields. "Equal" puts 16px between everything. "Ratio" puts 4px between a label and its field and 24px before the next label. In each one, try to see at a glance which label belongs to which field.</p></div>
   <div class="tone-mid"><p>Try the blur test: squint at both forms until the text is blurry. In the ratio version, you can still identify the groupings by the spacing patterns. In the equal version, every element appears as an isolated row with no group membership.</p></div>
-  <div class="tone-staff"><p>Notice the compound effect: the ratio form also applies a subtle horizontal indent to field descriptions, attaching them visually to their parent toggle. This is the same proximity principle applied on the horizontal axis: proximity → grouping → comprehension.</p></div>
+  <div class="tone-staff"><p>Look at the groups in the ratio version too. The gap before "Contact" is bigger than the gap between fields, so you can see three levels: label with field, field from field, group from group. Spacing can carry that whole structure without a single line or box.</p></div>
 
   <section class="case-demo" aria-label="Try it: equal vs ratio spacing" data-required="true" data-demo-type="toggle" data-demo-slug="gestalt-spacing-as-syntax">
     <div class="case-demo__header"><span class="case-demo__title">⚡ Interactive demo</span></div>
@@ -177,7 +177,7 @@ ogImage: https://frontendcasebook.com/brand/cases/gestalt-spacing-as-syntax-og.p
   width: 100%;
   margin-bottom: var(--space-inter-group);
 }</code></pre>
-    <p>Key pitfall: applying a uniform margin-bottom from a CSS reset (e.g. <code>* { margin-bottom: 16px }</code>) collapses this ratio to 1:1 and makes labels equidistant from adjacent fields. Always override with form-specific spacing after any reset.</p>
+    <p>Key pitfall: one rule such as <code>.form &gt; * { margin-bottom: 16px }</code> makes both gaps the same, and every label ends up equally far from two fields. Set the two gaps separately.</p>
   </div>
   <div class="tone-mid">
     <p>For component-based systems (React, Vue, Svelte), enforce the ratio inside a <code>&lt;FormGroup&gt;</code> wrapper component rather than relying on consumers to use the right tokens. Three implementation notes:</p>
@@ -215,14 +215,14 @@ ogImage: https://frontendcasebook.com/brand/cases/gestalt-spacing-as-syntax-og.p
     <h3>Key takeaways</h3>
     <ul>
       <li>
-        <div class="tone-junior">Label-to-field spacing should be ≤50% of field-to-next-label spacing. The ratio communicates ownership: a label belongs to the element it's closest to.</div>
+        <div class="tone-junior">Keep the gap between a label and its field at half the gap before the next label, or less. A label looks like it belongs to whatever it's closest to.</div>
         <div class="tone-mid">The blur test: squint at your form until text is illegible. If you can still identify label/field groupings from spacing alone, the proximity is correct. If groupings are ambiguous, fix the ratio.</div>
         <div class="tone-staff">Semantic spacing tokens prevent equal-spacing accidents. Map token names to use cases (--space-in-group, --space-between-groups, --space-section) rather than abstract sizes; the semantic layer encodes the grouping intent.</div>
       </li>
       <li>
-        <div class="tone-junior">The problem is common because CSS resets apply equal margin-bottom to all elements. Always override with form-specific spacing that differentiates in-group distance from between-group distance.</div>
+        <div class="tone-junior">It usually starts with one even margin on every element. Give labels and fields their own spacing, so the two gaps are never the same by accident.</div>
         <div class="tone-mid">Proximity applies on both axes: use horizontal indent (padding-left) to attach description text to its parent control, just as vertical spacing attaches labels to their fields.</div>
-        <div class="tone-staff">Proximity is pre-attentive: it's processed before conscious reading. Correct spacing means users parse structure without effort; incorrect spacing means every form interaction requires a parsing step the user didn't budget for.</div>
+        <div class="tone-staff">People group by distance before they read. When the spacing answers "which label goes with this field?", nobody has to work it out.</div>
       </li>
     </ul>
   </div>

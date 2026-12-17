@@ -3,25 +3,25 @@
   "hints": [
     {
       "chapter": "hook",
-      "junior": "The counter always says 1 because every click reads the same old 'count = 0' from when the handler was created. The fix is one word: 'prev'.",
+      "junior": "The counter stops at 1 because every click runs the same old handler, and that handler only ever saw count = 0. The fix is one word: 'prev'.",
       "mid": "Stale closures in React almost always show up in useEffect with empty deps or in async callbacks. The exhaustive-deps lint rule is your early warning.",
       "staff": "The bug is conceptually simple: a function scope is frozen at creation. Recognising it across indirection layers in complex effect graphs is harder."
     },
     {
       "chapter": "demo",
-      "junior": "Click the broken button 5 times fast. See? Always 1. Now try fixed: same fast clicking, correct count. That's the functional updater doing its job.",
-      "mid": "The broken version batches 5 calls of setCount(0 + 1). The fixed version queues setCount(prev => prev + 1) 5 times; each sees the result of the last.",
-      "staff": "React 18 automatic batching makes this worse in concurrent mode: multiple state updates in a batch all read the same stale closure value."
+      "junior": "Click the broken button a few times. It stops at 1. Now try fixed: every click counts. That's the updater function doing its job.",
+      "mid": "In the broken version the handler was created once, so every click sets zero plus one. The fixed version asks React for the latest value each time, so nothing can go stale.",
+      "staff": "This one isn't about batching. React updates the page after each click, before the next. The handler is stale because it was created once and never replaced."
     },
     {
       "chapter": "fe-depth",
       "junior": "Install eslint-plugin-react-hooks if you don't have it. It will catch these before they hit production.",
       "mid": "Think of useRef as a shared notebook everyone writes to; closures read from the notebook, not their private copy.",
-      "staff": "useEffectEvent is worth tracking in React 19: it's the principled resolution to the exhaustive-deps vs. stable-callback tension."
+      "staff": "useEffectEvent is stable since React 19.2. It always sees the latest values, but its identity changes on every render, so keep it out of dependency arrays and call it only from Effects."
     },
     {
       "chapter": "concept",
-      "junior": "A closure is a function carrying a backpack of variables from the moment it was created: the bug happens when the backpack should hold today's value but is still carrying yesterday's.",
+      "junior": "A closure is a function carrying a backpack of variables from where it was created. Each render packs a new backpack, so an old function is still carrying yesterday's.",
       "mid": "Every render in React is its own function call, so a handler created in that render closes over that render's values. Call it later from a stale setTimeout or an unremoved listener, and it hands you the past, not the present.",
       "staff": "Suppressing eslint-plugin-react-hooks's exhaustive-deps rule is an explicit choice to accept a stale closure: sometimes correct (stable refs), but the two real fixes work at different layers: functional updates remove the dependency entirely, refs give you a container that's always fresh."
     }
@@ -31,7 +31,7 @@
       "chapter": "concept",
       "junior": "I once debugged a form submission bug for hours: the async handler was sending the initial empty form data. Refs fixed it in one line.",
       "mid": "The pattern that finally made closures click for me: each React render is a snapshot. The handler carries that snapshot as a backpack forever.",
-      "staff": "Teams I've worked with often suppress exhaustive-deps warnings wholesale. That's usually when closure bugs start accumulating silently in prod."
+      "staff": "When a team turns off exhaustive-deps warnings everywhere, closure bugs pile up quietly. Treat each disabled line as something to explain in review."
     }
   ],
   "voice": {
@@ -39,9 +39,9 @@
     "sections": [
       {
         "chapter": "hook",
-        "junior": "Hey! Today we're fixing a sneaky bug where your click counter always shows 1 even when you click 5 times. It's about closures, I promise it'll make sense.",
+        "junior": "Hey! Today we're fixing a sneaky bug where your click counter gets stuck at 1 however many times you click. It's about closures, I promise it'll make sense.",
         "mid": "This case is about stale closures in React hooks: why event handlers and intervals read old state, and three clean patterns to fix it.",
-        "staff": "We're covering the closure capture model, why React's exhaustive-deps rule exists, and the upcoming useEffectEvent primitive for stable callbacks."
+        "staff": "We're covering what a closure really holds on to, why React's exhaustive-deps rule exists, and where useEffectEvent fits now that it's stable."
       },
       {
         "chapter": "concept",
@@ -51,13 +51,13 @@
       },
       {
         "chapter": "demo",
-        "junior": "Click the broken button 5 times fast. See? Always 1. Now try fixed: same fast clicking, correct count. That's the functional updater doing its job.",
-        "mid": "The broken version batches 5 calls of setCount(0 + 1). The fixed version queues setCount(prev => prev + 1) 5 times; each sees the result of the last.",
-        "staff": "React 18 automatic batching makes this worse in concurrent mode: multiple state updates in a batch all read the same stale closure value."
+        "junior": "Click the broken button a few times. It stops at 1. Now try fixed: every click counts. That's the updater function doing its job.",
+        "mid": "In the broken version the handler was created once, so every click sets zero plus one. The fixed version asks React for the latest value each time, so nothing can go stale.",
+        "staff": "This one isn't about batching. React updates the page after each click, before the next. The handler is stale because it was created once and never replaced."
       },
       {
         "chapter": "takeaway",
-        "junior": "A closure captures a variable's value at the moment the function was created, not at the moment it runs.",
+        "junior": "A closure remembers the variables from where it was created. Each React render makes new ones, so an old function keeps seeing old values.",
         "mid": "Every React render creates a fresh scope. A closure holding onto one render's state doesn't automatically update when state changes later.",
         "staff": "The pattern is specific: a function created during render N holds render N's state, and if it's called during render N plus some number, it's still reading N."
       }
