@@ -58,7 +58,8 @@ const TIERS = {
     pupilRx: 5,
     pupilRy: 6,
     catchR: 2.2,
-    body: '#7CA897',
+    body: '#5073A0',
+    collar: '#5073A0',
     bodyPath:
       'M24,68 C20,72 20,90 30,95 L70,95 C80,90 80,72 76,68 C68,60 57,58 50,58 C43,58 32,60 24,68 Z',
     armStroke: '#6B9585',
@@ -96,9 +97,9 @@ const POSES = [
 
 const ANCHOR_POSE = { junior: 'idle', mid: 'think', staff: 'wave' };
 
-function collar(cx = 50) {
+function collar(cx = 50, fill = P.collar) {
   return `
-  <rect x="${cx - 16}" y="61" width="32" height="5" rx="2.5" fill="${P.collar}"/>
+  <rect x="${cx - 16}" y="61" width="32" height="5" rx="2.5" fill="${fill}"/>
   <rect x="${cx - 3}" y="64" width="6" height="7" rx="1.5" fill="${P.tag}"/>
   <text x="${cx}" y="69.5" text-anchor="middle" font-family="monospace" font-size="3" fill="${P.tagSym}">&lt;&gt;</text>`;
 }
@@ -213,7 +214,7 @@ function poseContent(tierKey, pose) {
   ${peekLine}
   <g${peekShift}>
   <path d="${t.bodyPath}" fill="${t.body}" stroke="${P.outline}" stroke-width="2.2" stroke-linejoin="round"/>
-  ${collar(cx)}`;
+  ${collar(cx, t.collar)}`;
 
   const bodyClose = '</g>';
 
@@ -333,17 +334,5 @@ for (const tier of Object.keys(TIERS)) {
 }
 
 fs.writeFileSync(path.join(ROOT, 'hub', 'casey-empty.svg'), buildEmptyHub());
-
-const refSrc = path.join(
-  __dirname,
-  '../../../../ideas/projects/case-studies/assets/casey/reference'
-);
-const refDst = path.join(ROOT, 'style-anchor/reference');
-if (fs.existsSync(refSrc)) {
-  fs.mkdirSync(refDst, { recursive: true });
-  for (const f of fs.readdirSync(refSrc)) {
-    if (f.endsWith('.png')) fs.copyFileSync(path.join(refSrc, f), path.join(refDst, f));
-  }
-}
 
 console.log('Generated', POSES.length * 3, 'pose SVGs + 3 tier anchors + casey-empty.svg');
