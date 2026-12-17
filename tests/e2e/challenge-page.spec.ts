@@ -138,6 +138,29 @@ test('blocks can be arranged from the keyboard and pass the stage', async ({ pag
   await expect(page.locator('.cm-content')).toContainText(right[4]);
 });
 
+test('running before a slow editor arrives runs the starter, not the solved blocks', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'phones start with blocks');
+  await page.route('**/vendor/codemirror.js', async (route) => {
+    await new Promise((done) => setTimeout(done, 3_000));
+    await route.continue();
+  });
+  await page.goto(PAGE);
+  await $(page, 'begin').click();
+  await run(page, '0 of 2 passed');
+  await expect(page.locator('.cm-content')).toBeVisible();
+  await expect($(page, 'summary')).toContainText('0 of 2 passed');
+});
+
+test('the keyboard help never sits under the results', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(PAGE);
+  await $(page, 'begin').click();
+  await run(page, '0 of 2 passed');
+  const help = (await page.locator('.ch-keys').boundingBox())!;
+  const side = (await page.locator('.ch-bench__side').boundingBox())!;
+  expect(help.x + help.width).toBeLessThanOrEqual(side.x);
+});
+
 test('a wrong block is caught, or pointed out', async ({ page }) => {
   await seed(page, { mode: 'blocks', opened: 2, view: 2, order: { 2: [0, 1, 2, 3, 4, 5] } });
   await page.goto(PAGE);

@@ -76,15 +76,31 @@ test.describe('the answers', () => {
   const animate = `const turn = flap.animate(FLIP, { duration: 300, delay });
   turn.finished.then(() => { flap.textContent = next; }, () => {});`;
 
+  const withCssAnimation = () => ({
+    'styles.css': `${read('starter/styles.css')}\n@keyframes turn { to { transform: rotateX(-90deg); } }\n.turning { animation: turn 300ms both; }`,
+    'main.js': swap(junior, animate, `flap.classList.remove('turning'); void flap.offsetWidth;
+      flap.style.animationDelay = delay + 'ms'; flap.classList.add('turning');
+      flap.onanimationend = () => { flap.classList.remove('turning'); flap.textContent = next; };`),
+  });
+
+  test('a test waits until its frame has a size', async ({ page }) => {
+    await openLab(page);
+    const outcome = await page.evaluate(async (files) => {
+      const { lab } = window as any;
+      const { data } = lab;
+      const host = document.createElement('div');
+      host.style.display = 'none';
+      document.body.append(host);
+      setTimeout(() => { host.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:1px;overflow:hidden;opacity:0'; }, 1_000);
+      const parts = lab.prepareFiles({ ...data.starter, ...files }, { trusted: data.given });
+      return lab.runTest(host, parts, { code: lab.code, tape: data.tape, tests: data.testSource, test: { id: 'lands-right' } });
+    }, withCssAnimation());
+    expect(outcome).toMatchObject({ pass: true });
+  });
+
   test('other right answers pass', async ({ page }) => {
-    const css = read('starter/styles.css');
     const right: Record<string, Record<string, string>> = {
-      'a CSS animation and a class': {
-        'styles.css': `${css}\n@keyframes turn { to { transform: rotateX(-90deg); } }\n.turning { animation: turn 300ms both; }`,
-        'main.js': swap(junior, animate, `flap.classList.remove('turning'); void flap.offsetWidth;
-          flap.style.animationDelay = delay + 'ms'; flap.classList.add('turning');
-          flap.onanimationend = () => { flap.classList.remove('turning'); flap.textContent = next; };`),
-      },
+      'a CSS animation and a class': withCssAnimation(),
       'a CSS transition': {
         'main.js': swap(junior, animate, `flap.style.transition = 'transform 300ms ' + delay + 'ms'; flap.style.transform = 'rotateX(90deg)';
           flap.ontransitionend = () => { flap.style.transition = 'none'; flap.style.transform = ''; flap.textContent = next; };`),

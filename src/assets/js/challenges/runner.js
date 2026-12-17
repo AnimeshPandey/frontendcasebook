@@ -66,7 +66,7 @@ document.addEventListener('visibilitychange', () => {
 // Code
 
 function currentFiles() {
-  if (state.mode === 'type') return { ...data.starter, ...state.files };
+  if (state.mode !== 'blocks') return { ...data.starter, ...state.files };
   const { base } = data.stages[state.view - 1];
   return { ...data.starter, 'main.js': blocks ? assemble(base, blocks.lines()) : base };
 }
@@ -528,14 +528,14 @@ async function begin(timed) {
   started = true;
   root.classList.add('is-started');
   $('calm').checked = calmSite();
-  await setMode(state.mode ?? (onPhone.matches ? 'blocks' : 'type'));
-  if (state.mode === null) await setMode('blocks');
   if (state.interview && !state.interview.done) {
     state.interview = interview.resume(state.interview, Date.now());
     holdAnswers(true);
     startClock();
   }
   showStage(state.view, true);
+  await setMode(state.mode ?? (onPhone.matches ? 'blocks' : 'type'));
+  if (state.mode === null) await setMode('blocks');
 }
 
 function reset() {
