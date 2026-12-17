@@ -16,11 +16,11 @@ function shell(policyLine, ownResult, ownGood, attackerResult, attackerGood) {
     </div>
     <div style="border:1px solid var(--casebook-border);border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:12px;background:var(--casebook-surface-2);">
       <strong>Your inline script</strong>: <code>&lt;script&gt;initDropdown()&lt;/script&gt;</code><br>
-      <span style="color:${ownGood ? 'var(--casebook-accent)' : 'inherit'};">${ownGood ? '✓' : '✗'} ${ownResult}</span>
+      <span style="color:${ownGood ? 'var(--casebook-accent-ink)' : 'inherit'};">${ownGood ? '✓' : '✗'} ${ownResult}</span>
     </div>
     <div style="border:1px solid var(--casebook-border);border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:12px;background:var(--casebook-surface-2);">
       <strong>Attacker-injected script</strong>: <code>&lt;script&gt;stealCookies()&lt;/script&gt;</code><br>
-      <span style="color:${attackerGood ? 'var(--casebook-accent)' : 'inherit'};">${attackerGood ? '✓' : '✗'} ${attackerResult}</span>
+      <span style="color:${attackerGood ? 'var(--casebook-accent-ink)' : 'inherit'};">${attackerGood ? '✓' : '✗'} ${attackerResult}</span>
     </div>
   `;
 }

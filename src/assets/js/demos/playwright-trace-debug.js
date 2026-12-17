@@ -8,8 +8,8 @@ function renderBroken(vp) {
         <div style="color:#f28b82;">1) checkout.spec.ts:47:9 › completes checkout with saved card</div>
         <div style="color:#9aa0a6;margin-top:6px;">TimeoutError: locator.click: Target closed</div>
         <div style="color:#9aa0a6;">waiting for locator('[data-testid="place-order"]')</div>
-        <div style="color:#5f6368;margin-top:6px;">at checkout.spec.ts:47:26</div>
-        <div style="color:#5f6368;">1 failed, 23 passed (1.4m)</div>
+        <div style="color:#9aa0a6;margin-top:6px;">at checkout.spec.ts:47:26</div>
+        <div style="color:#9aa0a6;">1 failed, 23 passed (1.4m)</div>
       </div>
       <p style="font-size:12px;color:var(--casebook-ink-muted);margin:12px 0 0;">Was it a crash? A redirect? An overlay? Slow render? Nothing here tells you, and it passes every time you re-run it locally.</p>
     </div>`;
@@ -37,16 +37,16 @@ function renderFixed(vp) {
         <div style="background:#F4E3B2;color:#6B4E1A;font-size:11px;padding:6px 10px;border-radius:4px;margin-bottom:8px;">🍪 We use cookies, <u>Accept</u></div>
         <div style="opacity:.35;pointer-events:none;">
           <div style="font-size:12px;color:var(--casebook-ink-muted);">Order summary, $84.20</div>
-          <button style="margin-top:8px;padding:6px 12px;font-size:11px;border-radius:5px;border:none;background:var(--casebook-accent);color:var(--casebook-bg);">Place order</button>
+          <button style="margin-top:8px;padding:6px 12px;font-size:11px;border-radius:5px;border:none;background:var(--casebook-accent);color:var(--casebook-accent-contrast);">Place order</button>
         </div>
-        <div style="position:absolute;top:4px;right:6px;font-size:11px;color:#B2555D;">↖ click landed here, not on the button</div>
+        <div style="position:absolute;top:4px;right:6px;font-size:11px;color:var(--casebook-critical);">↖ click landed here, not on the button</div>
       </div>
       <p style="margin:10px 0 0;color:var(--casebook-ink-muted);">Root cause: the consent banner rendered on top of the order button and ate the click. Never appears in the log line.</p>`,
     net: `
       <p style="margin:0 0 8px;color:var(--casebook-ink);font-weight:600;">Requests around the failure</p>
       <div style="font-family:ui-monospace,monospace;font-size:11px;line-height:1.8;color:var(--casebook-ink-muted);">
         <div>GET /api/cart · 200 · 41ms</div>
-        <div style="color:#A8721F;">GET /consent/banner.js · 200 · <strong>612ms</strong> (usual: ~270ms)</div>
+        <div style="color:var(--casebook-warn);">GET /consent/banner.js · 200 · <strong>612ms</strong> (usual: ~270ms)</div>
         <div>POST /api/checkout/init · 200 · 88ms</div>
       </div>
       <p style="margin:10px 0 0;color:var(--casebook-ink-muted);">The consent script loaded 340ms slower than usual on this run. Just slow enough for the banner to still be sliding in when the click fired.</p>`,
@@ -54,7 +54,7 @@ function renderFixed(vp) {
       <p style="margin:0 0 8px;color:var(--casebook-ink);font-weight:600;">Console output</p>
       <div style="font-family:ui-monospace,monospace;font-size:11px;line-height:1.8;color:var(--casebook-ink-muted);">
         <div>[consent-sdk] banner mounted</div>
-        <div style="color:#B2555D;">[app] click event target: DIV.consent-banner__accept (expected BUTTON#place-order)</div>
+        <div style="color:var(--casebook-critical);">[app] click event target: DIV.consent-banner__accept (expected BUTTON#place-order)</div>
       </div>`,
   };
 

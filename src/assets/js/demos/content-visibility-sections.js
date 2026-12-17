@@ -29,7 +29,7 @@ function setup(vp, useContain) {
           : '✗ content-visibility: auto alone, off-screen sections collapse to near-zero height'}
       </p>
       <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap;">
-        <button id="cbk-cv-scroll" style="padding:6px 12px;background:var(--casebook-accent);color:var(--casebook-bg);border:none;border-radius:6px;font-size:11px;cursor:pointer;min-height:32px;">▶ Auto-scroll</button>
+        <button id="cbk-cv-scroll" style="padding:6px 12px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:11px;cursor:pointer;min-height:32px;">▶ Auto-scroll</button>
         <span id="cbk-cv-jumps" style="font-size:11px;color:var(--casebook-ink-faint);">Layout jumps detected: 0</span>
       </div>
       <div id="cbk-cv-scroller" style="height:200px;overflow-y:auto;border:1px solid var(--casebook-border);border-radius:6px;background:var(--casebook-surface-2);" tabindex="0" aria-label="Scrollable 8-section mini page, content-visibility: auto applied to each section">${buildSections()}</div>
@@ -57,7 +57,7 @@ function setup(vp, useContain) {
     if (Math.abs(toHeight - fromHeight) > JUMP_TOLERANCE_PX) {
       jumps++;
       jumpsEl.textContent = `Layout jumps detected: ${jumps}`;
-      jumpsEl.style.color = '#B2555D';
+      jumpsEl.style.color = 'var(--casebook-critical)';
       scroller.style.boxShadow = 'inset 0 0 0 2px #B2555D';
       setTimeout(() => { scroller.style.boxShadow = 'none'; }, 180);
     }

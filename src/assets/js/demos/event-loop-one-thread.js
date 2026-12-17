@@ -9,7 +9,7 @@ export function initDemo(root) {
 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
   <input id="cbk-el-input" type="text" placeholder="Type while task runs…"
     style="flex:1;min-width:120px;padding:7px 10px;border:1px solid var(--casebook-border);border-radius:6px;background:var(--casebook-surface);color:var(--casebook-ink);font-size:13px;">
-  <button id="cbk-el-run" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-bg);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;white-space:nowrap;">Run heavy task</button>
+  <button id="cbk-el-run" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;white-space:nowrap;">Run heavy task</button>
 </div>
 <div id="cbk-el-status" style="font-size:12px;color:var(--casebook-ink-faint);padding:8px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;min-height:36px;">Idle. Click "Run heavy task"</div>
 </div>`;

@@ -47,7 +47,7 @@ function setupBroken(vp) {
       <div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;padding:10px;margin-bottom:6px;">
         const API_URL = "${bakedUrl}"; <span style="color:var(--casebook-ink-faint);">// baked in at build time</span>
       </div>
-      <p style="font-size:11.5px;margin:0;color:${mismatch ? '#c0392b' : 'var(--casebook-ink-faint)'};font-weight:${mismatch ? '600' : '400'};">
+      <p style="font-size:11.5px;margin:0;color:${mismatch ? 'var(--casebook-critical)' : 'var(--casebook-ink-faint)'};font-weight:${mismatch ? '600' : '400'};">
         ${mismatch
           ? `⚠️ Running in production, but this build still talks to ${bakedUrl}: wrong backend.`
           : `Currently talking to ${bakedUrl} (matches this environment by coincidence).`}
@@ -70,7 +70,7 @@ function setupFixed(vp) {
       <div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;padding:10px;margin-bottom:6px;">
         const API_URL = await fetch('/config.json').then(r =&gt; r.json()).then(c =&gt; c.apiUrl);
       </div>
-      <p style="font-size:11.5px;margin:0;color:${fetching ? 'var(--casebook-ink-faint)' : 'var(--casebook-accent)'};font-weight:${fetching ? '400' : '600'};">
+      <p style="font-size:11.5px;margin:0;color:${fetching ? 'var(--casebook-ink-faint)' : 'var(--casebook-accent-ink)'};font-weight:${fetching ? '400' : '600'};">
         ${fetching ? 'Fetching /config.json…' : `✓ Correct backend for this environment: ${resolvedUrl}`}
       </p>`);
     vp.querySelectorAll('.cbk-evb-env').forEach((btn) => {

@@ -9,7 +9,7 @@ const USERS = [
 function profileCard(user, reqId) {
   return `<div style="padding:12px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:8px;">
   <div style="display:flex;gap:10px;align-items:center;">
-    <div style="width:36px;height:36px;border-radius:50%;background:var(--casebook-accent);color:var(--casebook-bg);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;">${user.avatar}</div>
+    <div style="width:36px;height:36px;border-radius:50%;background:var(--casebook-accent);color:var(--casebook-accent-contrast);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;">${user.avatar}</div>
     <div>
       <p style="margin:0;font-size:13px;font-weight:600;">${user.name}</p>
       <p style="margin:2px 0 0;font-size:11px;color:var(--casebook-ink-faint);">${user.role}</p>

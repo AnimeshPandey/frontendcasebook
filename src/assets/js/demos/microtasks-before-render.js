@@ -1,8 +1,8 @@
 const RUNS = 3;
 const BLOCK_MS = 200;
-const OK = 'color-mix(in srgb, #2F8A4A 70%, var(--casebook-ink))';
-const BAD = 'color-mix(in srgb, #CC4B3C 70%, var(--casebook-ink))';
-const WAIT = 'color-mix(in srgb, #9A7A1A 70%, var(--casebook-ink))';
+const OK = 'var(--casebook-ok)';
+const BAD = 'var(--casebook-critical)';
+const WAIT = 'var(--casebook-warn)';
 const APPROACHES = [
   ['await Promise.resolve()', () => Promise.resolve()],
   ['await setTimeout(0)', () => new Promise((r) => setTimeout(r, 0))],

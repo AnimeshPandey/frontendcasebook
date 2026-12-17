@@ -1,7 +1,7 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = 'color-mix(in srgb, #2F8A4A 70%, var(--casebook-ink))';
-const BAD = 'color-mix(in srgb, #CC4B3C 70%, var(--casebook-ink))';
+const OK = 'var(--casebook-ok)';
+const BAD = 'var(--casebook-critical)';
 const MONO = 'font-family:var(--casebook-mono,monospace);font-size:12px;';
 const URL = 'https://api.example.com/v2/reports/export?from=2026-01-01&amp;to=2026-12-31&amp;format=csv';
 

@@ -73,7 +73,7 @@ function shell(mode) {
     : '✓ Every load also writes into a real IndexedDB object store. Reload reads that back first.'}
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
-      <button id="cbk-idb-load" type="button" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-bg);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">Load projects</button>
+      <button id="cbk-idb-load" type="button" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">Load projects</button>
       <button id="cbk-idb-reload" type="button" style="padding:7px 14px;background:var(--casebook-surface-2);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">Simulate reload</button>
       <label style="display:flex;align-items:center;gap:6px;font-size:12px;">
         <input id="cbk-idb-offline" type="checkbox"> Go offline

@@ -11,7 +11,7 @@ function inputHTML(f, retain) {
   <label for="${f.id}" style="display:block;font-size:12px;font-weight:600;color:var(--casebook-ink-muted);margin-bottom:3px;">${f.label}</label>
   <input id="${f.id}" type="${f.type}" placeholder="${f.placeholder}" value="${retain ? f.val : ''}"
     style="width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid var(--casebook-border);border-radius:6px;background:var(--casebook-surface);color:var(--casebook-ink);font-size:13px;outline:none;">
-  <p id="${f.id}-err" role="alert" style="font-size:11px;color:var(--casebook-accent);margin:3px 0 0;min-height:14px;"></p>
+  <p id="${f.id}-err" role="alert" style="font-size:11px;color:var(--casebook-accent-ink);margin:3px 0 0;min-height:14px;"></p>
 </div>`;
 }
 
@@ -20,7 +20,7 @@ export function initDemo(root) {
     vp.innerHTML = `<div style="padding:14px 16px;">
   <div id="cbk-banner" role="alert" style="display:none;padding:8px 12px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;margin-bottom:12px;"></div>
   ${FIELDS.map(f => inputHTML(f, false)).join('')}
-  <button id="cbk-sub" style="padding:8px 18px;background:var(--casebook-accent);color:var(--casebook-bg);border:none;border-radius:6px;font-size:13px;cursor:pointer;min-height:36px;">Submit</button>
+  <button id="cbk-sub" style="padding:8px 18px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:13px;cursor:pointer;min-height:36px;">Submit</button>
 </div>`;
     vp.querySelector('#cbk-sub').addEventListener('click', () => {
       vp.querySelectorAll('input').forEach(i => { i.value = ''; });
@@ -32,9 +32,9 @@ export function initDemo(root) {
 
   function renderFixed(vp) {
     vp.innerHTML = `<div style="padding:14px 16px;">
-  <p id="cbk-summary" role="alert" style="font-size:12px;color:var(--casebook-accent);margin:0 0 10px;display:none;"></p>
+  <p id="cbk-summary" role="alert" style="font-size:12px;color:var(--casebook-accent-ink);margin:0 0 10px;display:none;"></p>
   ${FIELDS.map(f => inputHTML(f, true)).join('')}
-  <button id="cbk-sub" style="padding:8px 18px;background:var(--casebook-accent);color:var(--casebook-bg);border:none;border-radius:6px;font-size:13px;cursor:pointer;min-height:36px;">Submit</button>
+  <button id="cbk-sub" style="padding:8px 18px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:13px;cursor:pointer;min-height:36px;">Submit</button>
 </div>`;
 
     vp.querySelector('#cbk-sub').addEventListener('click', () => {

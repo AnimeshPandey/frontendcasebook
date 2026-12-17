@@ -48,7 +48,7 @@ function renderFixed(vp) {
   vp.innerHTML = `
     <div style="padding:14px 16px;">
       <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✓ Type to filter, ↑↓ to move, Enter to select, Esc to close and restore focus. Tab stays trapped inside.</p>
-      <button type="button" id="cpk-fixed-trigger" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-bg);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">⌘K Open palette</button>
+      <button type="button" id="cpk-fixed-trigger" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">⌘K Open palette</button>
       <div id="cpk-fixed-panel" role="dialog" aria-modal="true" aria-label="Command palette" hidden style="margin-top:10px;border:1px solid var(--casebook-border);border-radius:8px;background:var(--casebook-bg);padding:10px;">
         <input type="text" id="cpk-fixed-input" role="combobox" aria-expanded="true" aria-controls="cpk-fixed-list" aria-autocomplete="list" placeholder="Type a command…" style="width:100%;box-sizing:border-box;padding:8px 10px;border-radius:6px;border:1px solid var(--casebook-border);background:var(--casebook-surface-2);color:var(--casebook-ink);font-size:13px;margin-bottom:8px;">
         <ul id="cpk-fixed-list" role="listbox" style="list-style:none;margin:0;padding:0;max-height:150px;overflow-y:auto;"></ul>

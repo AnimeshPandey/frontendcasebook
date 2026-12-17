@@ -1,7 +1,7 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = 'color-mix(in srgb, #2F8A4A 70%, var(--casebook-ink))';
-const BAD = 'color-mix(in srgb, #CC4B3C 70%, var(--casebook-ink))';
+const OK = 'var(--casebook-ok)';
+const BAD = 'var(--casebook-critical)';
 const BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 // ponytail: fixed dark red so white text holds 4.5:1 in dark themes too
 const RED = `${BTN}background:#B3261E;color:#fff;border-color:#B3261E;`;

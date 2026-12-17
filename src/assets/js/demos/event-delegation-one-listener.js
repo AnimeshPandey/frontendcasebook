@@ -9,7 +9,7 @@ export function initDemo(root) {
       return Array.from({ length: n }, (_, i) =>
         `<li data-item="${i + 1}" style="padding:6px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:4px;cursor:pointer;font-size:12px;display:flex;justify-content:space-between;align-items:center;">
           <span>Row ${i + 1}</span>
-          ${delegated ? '' : `<span style="font-size:11px;color:var(--casebook-accent);">listener</span>`}
+          ${delegated ? '' : `<span style="font-size:11px;color:var(--casebook-accent-ink);">listener</span>`}
         </li>`
       ).join('');
     }
@@ -22,7 +22,7 @@ export function initDemo(root) {
   <button id="cbk-add10" style="padding:5px 12px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;min-height:32px;color:var(--casebook-ink-muted);">+ Add 10 rows</button>
   <span id="cbk-listener-badge" style="font-size:11px;color:var(--casebook-ink-faint);">Listeners: <strong id="cbk-lcount">0</strong></span>
 </div>
-<ul id="cbk-list" style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:160px;overflow-y:auto;"></ul>
+<ul id="cbk-list" tabindex="0" aria-label="Rows" style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:160px;overflow-y:auto;"></ul>
 <p id="cbk-clicked" style="font-size:11px;color:var(--casebook-ink-faint);margin:8px 0 0;"></p>
 </div>`;
 
@@ -39,7 +39,7 @@ export function initDemo(root) {
         li.style.cssText = 'padding:6px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:4px;cursor:pointer;font-size:12px;display:flex;justify-content:space-between;align-items:center;';
         li.innerHTML = `<span>Row ${count}</span>`;
         if (!delegated) {
-          li.innerHTML += `<span style="font-size:11px;color:var(--casebook-accent);">listener</span>`;
+          li.innerHTML += `<span style="font-size:11px;color:var(--casebook-accent-ink);">listener</span>`;
           li.addEventListener('click', () => {
             vp.querySelector('#cbk-clicked').textContent = 'Clicked: Row ' + li.dataset.item;
           });

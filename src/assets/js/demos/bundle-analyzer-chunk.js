@@ -6,9 +6,9 @@ const MODULES = [
   { name: 'date-picker-lib (all locales)', kb: 178, color: '#B2555D' },
   { name: 'chart-lib (one sparkline)', kb: 58, color: '#8A5A9C' },
   { name: 'react + react-dom', kb: 45, color: '#3F7A5C' },
-  { name: 'app code', kb: 62, color: '#BF5A32' },
-  { name: 'lodash-es (full import)', kb: 24, color: '#A8721F' },
-  { name: 'other deps', kb: 13, color: '#5B7FA6' },
+  { name: 'app code', kb: 62, color: '#A84E2A' },
+  { name: 'lodash-es (full import)', kb: 24, color: '#8F6119' },
+  { name: 'other deps', kb: 13, color: '#4C6E93' },
 ];
 const TOTAL = MODULES.reduce((sum, m) => sum + m.kb, 0);
 

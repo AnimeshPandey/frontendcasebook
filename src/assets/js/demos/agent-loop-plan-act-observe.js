@@ -60,7 +60,7 @@ function renderBroken(vp) {
         left: { label: 'OBSERVE', pos: 'left', disabled: true },
       }, 'top')}
       <p id="alpo-broken-status" style="font-size:12px;color:var(--casebook-ink-muted);min-height:38px;margin:0 0 10px;">Ready, task: "restart the payments service."</p>
-      <button id="alpo-broken-run" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-bg);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">▶ Run agent</button>
+      <button id="alpo-broken-run" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">▶ Run agent</button>
     </div>`;
 
   const status = vp.querySelector('#alpo-broken-status');
@@ -80,7 +80,7 @@ function renderBroken(vp) {
     setActive(vp, 'right', true);
     status.textContent = 'Executing… command exits 0.';
     await wait(600);
-    status.innerHTML = 'Reported: <strong>"Done."</strong> <span style="color:#B2555D;">Payments is still down. Nothing ever observed the real result.</span>';
+    status.innerHTML = 'Reported: <strong>"Done."</strong> <span style="color:var(--casebook-critical);">Payments is still down. Nothing ever observed the real result.</span>';
     btn.disabled = false;
   });
 }
@@ -95,7 +95,7 @@ function renderFixed(vp) {
         left: { label: 'OBSERVE', pos: 'left' },
       }, 'top')}
       <p id="alpo-fixed-status" style="font-size:12px;color:var(--casebook-ink-muted);min-height:38px;margin:0 0 10px;">Ready, task: "restart the payments service."</p>
-      <button id="alpo-fixed-run" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-bg);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">▶ Run loop</button>
+      <button id="alpo-fixed-run" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">▶ Run loop</button>
     </div>`;
 
   const status = vp.querySelector('#alpo-fixed-status');
@@ -123,7 +123,7 @@ function renderFixed(vp) {
     }
 
     ['top', 'right', 'left'].forEach((k) => setActive(vp, k, false));
-    status.innerHTML = '<strong style="color:var(--casebook-accent);">Task complete</strong>. Verified against a real observation, not the first guess.';
+    status.innerHTML = '<strong style="color:var(--casebook-accent-ink);">Task complete</strong>. Verified against a real observation, not the first guess.';
     btn.disabled = false;
   });
 }

@@ -24,7 +24,7 @@ function setup(vp, eager) {
         </div>
       </div>
       <p id="cbk-lcp-status" style="font-size:12px;color:var(--casebook-ink-muted);min-height:34px;margin:0 0 10px;">Ready.</p>
-      <button id="cbk-lcp-run" style="padding:6px 14px;background:var(--casebook-accent);color:var(--casebook-bg);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:34px;">▶ Load page</button>
+      <button id="cbk-lcp-run" style="padding:6px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:34px;">▶ Load page</button>
     </div>`;
 
   const heroBar = vp.querySelector('#cbk-lcp-hero-bar');

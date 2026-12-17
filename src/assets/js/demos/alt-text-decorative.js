@@ -20,7 +20,7 @@ function shell(bannerMarkup, chartMarkup) {
         <strong>Chart:</strong> <code style="font-family:var(--casebook-mono, monospace);">${chartMarkup}</code>
       </div>
     </div>
-    <button id="cbk-alt-run" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-bg);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:10px;">Run screen reader pass</button>
+    <button id="cbk-alt-run" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:10px;">Run screen reader pass</button>
     <button id="cbk-alt-reset" style="padding:7px 14px;background:var(--casebook-surface-2);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:10px;margin-left:8px;">Reset</button>
     <div id="cbk-alt-log" style="font-size:11.5px;font-family:var(--casebook-mono, monospace);color:var(--casebook-ink-faint);padding:8px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;min-height:110px;white-space:pre-line;">Click "Run screen reader pass" to simulate the announcement.</div>
   `;

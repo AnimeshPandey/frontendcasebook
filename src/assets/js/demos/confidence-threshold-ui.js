@@ -12,11 +12,11 @@ function rowHTML(s, applied, reviewing) {
   const pct = Math.round(s.confidence * 100);
   let statusHTML;
   if (applied) {
-    statusHTML = '<span style="color:var(--casebook-ok, #3f7a5c);">✓ Applied</span>';
+    statusHTML = '<span style="color:var(--casebook-ok);">✓ Applied</span>';
   } else if (reviewing) {
-    statusHTML = '<span style="color:var(--casebook-warn, #a8721f);">⏸ Needs review</span>';
+    statusHTML = '<span style="color:var(--casebook-warn);">⏸ Needs review</span>';
   } else {
-    statusHTML = '<span style="color:var(--casebook-critical, #b23b3b);">✓ Applied (unreviewed)</span>';
+    statusHTML = '<span style="color:var(--casebook-critical);">✓ Applied (unreviewed)</span>';
   }
   return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:6px;margin-bottom:6px;font-size:12px;">
     <span>${s.label} <span style="color:var(--casebook-ink-faint);">(confidence ${pct}%)</span></span>

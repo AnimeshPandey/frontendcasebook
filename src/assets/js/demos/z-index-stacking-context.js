@@ -8,7 +8,7 @@ export function initDemo(root) {
 .cbk-zi-card{flex:1;padding:12px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;position:relative;}
 .cbk-zi-card--transform{transform:translateZ(0);}
 .cbk-zi-card--sibling{background:var(--casebook-surface);z-index:1;}
-.cbk-zi-tooltip{position:absolute;top:8px;right:-8px;background:var(--casebook-accent);color:var(--casebook-bg);font-size:11px;padding:4px 8px;border-radius:4px;white-space:nowrap;z-index:9999;}
+.cbk-zi-tooltip{position:absolute;top:8px;right:-8px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);font-size:11px;padding:4px 8px;border-radius:4px;white-space:nowrap;z-index:9999;}
 </style>
 <div style="padding:14px 16px;">
 <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">Tooltip has z-index:9999 but is trapped inside a <code style="font-size:11px;">transform</code> parent.</p>
@@ -21,7 +21,7 @@ export function initDemo(root) {
     <strong>Card B</strong><br><span style="font-size:11px;color:var(--casebook-ink-faint);">z-index: 1</span>
   </div>
 </div>
-<p style="font-size:11px;color:var(--casebook-accent);margin:6px 16px 0;">Tooltip disappears behind Card B: z-index can't escape the stacking context created by transform.</p>
+<p style="font-size:11px;color:var(--casebook-accent-ink);margin:6px 16px 0;">Tooltip disappears behind Card B: z-index can't escape the stacking context created by transform.</p>
 </div>`;
   }
 
@@ -30,7 +30,7 @@ export function initDemo(root) {
 <style>
 .cbk-zi-scene2{position:relative;height:160px;padding:16px;display:flex;gap:16px;align-items:flex-start;}
 .cbk-zi-card2{flex:1;padding:12px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;position:relative;}
-.cbk-zi-portal{position:absolute;top:26px;left:30px;background:var(--casebook-accent);color:var(--casebook-bg);font-size:11px;padding:4px 8px;border-radius:4px;z-index:10;}
+.cbk-zi-portal{position:absolute;top:26px;left:30px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);font-size:11px;padding:4px 8px;border-radius:4px;z-index:10;}
 </style>
 <div style="padding:14px 16px;">
 <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">Tooltip rendered at root level (portal). No stacking context traps it.</p>

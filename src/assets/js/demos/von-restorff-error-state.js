@@ -1,6 +1,6 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = 'color-mix(in srgb, #2F8A4A 70%, var(--casebook-ink))';
+const OK = 'var(--casebook-ok)';
 const RED = '#C42B1C';
 const RED_TEXT = 'color-mix(in srgb, #C42B1C 50%, var(--casebook-ink))';
 const BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';

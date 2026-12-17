@@ -8,7 +8,7 @@ export function initDemo(root) {
   ${hashed ? '✓ app.<hash>.js, cached forever, invalidated by renaming' : '✗ app.js, same name every deploy, short cache window'}
 </p>
 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
-  <button id="cbk-cc-load" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-bg);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;white-space:nowrap;">Simulate page load</button>
+  <button id="cbk-cc-load" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;white-space:nowrap;">Simulate page load</button>
   <button id="cbk-cc-deploy" style="padding:7px 14px;background:var(--casebook-surface-2);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;white-space:nowrap;">Simulate deploy</button>
 </div>
 <div id="cbk-cc-log" style="font-size:12px;font-family:var(--casebook-mono, monospace);color:var(--casebook-ink-faint);padding:8px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;min-height:90px;white-space:pre-line;">Click "Simulate page load" a few times, then "Simulate deploy."</div>

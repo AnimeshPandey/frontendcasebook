@@ -74,7 +74,7 @@ function setup(vp, mode) {
     stats.textContent = `keystrokes ${s.keys} · requests ${s.sent}` + (mode === 'broken' ? ` · stale results shown ${s.stale}` : ` · aborted ${s.aborted}`);
     const stale = shownFor && shownFor !== input.value;
     forLine.textContent = shownFor ? `Results for "${shownFor}"${stale ? `, but the box says "${input.value}"` : ''}` : '';
-    forLine.style.color = stale ? '#B2555D' : 'var(--casebook-ink)';
+    forLine.style.color = stale ? 'var(--casebook-critical)' : 'var(--casebook-ink)';
   };
 
   const renderTimeline = () => {

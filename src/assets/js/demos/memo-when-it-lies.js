@@ -1,6 +1,6 @@
 const FILTERS = ['Last 7 days', 'Last 14 days', 'Last 30 days', 'Last 90 days', 'Last year', 'All time'];
-const OK = 'color-mix(in srgb, #2F8A4A 70%, var(--casebook-ink))';
-const BAD = 'color-mix(in srgb, #CC4B3C 70%, var(--casebook-ink))';
+const OK = 'var(--casebook-ok)';
+const BAD = 'var(--casebook-critical)';
 const ROW_STYLE = { padding: 8 };
 
 const shallowEqual = (a, b) => {

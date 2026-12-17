@@ -1,7 +1,7 @@
 import { wireToggleDemo, PRM } from './_demo-utils.js';
 
 const ITEM_COUNT = 6;
-const COLORS = ['#BF5A32', '#3F7A5C', '#A8721F', '#5B7FA6', '#8A5A9C', '#B2555D'];
+const COLORS = ['#A84E2A', '#3F7A5C', '#8F6119', '#4C6E93', '#8A5A9C', '#B2555D'];
 
 function shuffle(arr) {
   const out = arr.slice();
@@ -17,7 +17,7 @@ function renderList(vp, order, useFlip) {
     <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">
       ${useFlip ? '✓ FLIP, animates only transform' : '✗ Direct top animation, forces layout every frame'}
     </p>
-    <button id="cbk-flip-shuffle" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-bg);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:12px;">Shuffle</button>
+    <button id="cbk-flip-shuffle" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:12px;">Shuffle</button>
     <div id="cbk-flip-list" style="position:relative;height:${ITEM_COUNT * 34}px;"></div>
   `;
   const list = vp.querySelector('#cbk-flip-list');

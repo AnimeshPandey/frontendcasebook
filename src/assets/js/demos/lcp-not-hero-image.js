@@ -19,12 +19,12 @@ export function initDemo(root) {
   function renderBroken(vp) {
     vp.innerHTML = `<div style="padding:14px 16px;">
 <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap;">
-  ${badge(1400,'#e05')}
+  ${badge(1400,'#C2185B')}
   <span style="font-size:11px;color:var(--casebook-ink-faint);">LCP = headline text, loaded last</span>
 </div>
 <p style="font-size:11px;font-weight:600;color:var(--casebook-ink-muted);margin:0 0 6px;text-transform:uppercase;letter-spacing:.04em;">Load order</p>
 ${timelineBar('Hero image (large PNG)', 'var(--casebook-accent)', 55, 550)}
-${timelineBar('Headline text (render-blocked)', '#e05', 95, 1400)}
+${timelineBar('Headline text (render-blocked)', '#C2185B', 95, 1400)}
 <p style="font-size:11px;color:var(--casebook-ink-faint);margin:10px 0 0;">Hero image loads first but headline is the actual LCP element.</p>
 </div>`;
   }
@@ -32,11 +32,11 @@ ${timelineBar('Headline text (render-blocked)', '#e05', 95, 1400)}
   function renderFixed(vp) {
     vp.innerHTML = `<div style="padding:14px 16px;">
 <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap;">
-  ${badge(120,'#0a5')}
+  ${badge(120,'#277540')}
   <span style="font-size:11px;color:var(--casebook-ink-faint);">LCP = headline text, prioritised</span>
 </div>
 <p style="font-size:11px;font-weight:600;color:var(--casebook-ink-muted);margin:0 0 6px;text-transform:uppercase;letter-spacing:.04em;">Load order</p>
-${timelineBar('Headline text (fetchpriority="high")', '#0a5', 12, 120)}
+${timelineBar('Headline text (fetchpriority="high")', '#277540', 12, 120)}
 ${timelineBar('Hero image (lazy, lower priority)', 'var(--casebook-accent)', 55, 550)}
 <p style="font-size:11px;color:var(--casebook-ink-faint);margin:10px 0 0;">Text rendered first: browser paints text before network-heavy images.</p>
 </div>`;

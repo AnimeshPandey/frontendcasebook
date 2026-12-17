@@ -11,7 +11,7 @@
 import { wireToggleDemo, simulateAsync, PRM } from './_demo-utils.js';
 
 const GOLDEN_SET = [
-  { id: 'diff-1', label: 'Missing alt on <img>', oldPass: true, newPass: true },
+  { id: 'diff-1', label: 'Missing alt on &lt;img&gt;', oldPass: true, newPass: true },
   { id: 'diff-2', label: 'Low-contrast button text', oldPass: true, newPass: true },
   { id: 'diff-3', label: 'Unlabeled icon button', oldPass: true, newPass: false },
   { id: 'diff-4', label: 'Ambiguous case. Should suggest nothing', oldPass: true, newPass: true },
@@ -30,12 +30,12 @@ function renderBroken(vp) {
         <p style="font-size:12px;margin:0;">Prompt change: <em>"make suggestions more concise"</em></p>
       </div>
       <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
-        <button id="eud-broken-ship" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-bg);border:none;border-radius:6px;font-size:12px;cursor:pointer;" ${shipped ? 'disabled' : ''}>${shipped ? '✓ Shipped' : 'Ship prompt change'}</button>
+        <button id="eud-broken-ship" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;" ${shipped ? 'disabled' : ''}>${shipped ? '✓ Shipped' : 'Ship prompt change'}</button>
         <button id="eud-broken-later" style="padding:7px 14px;background:var(--casebook-surface);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;" ${!shipped ? 'disabled' : ''}>Simulate: 2 weeks later</button>
       </div>
       <div id="eud-broken-result" style="font-size:12px;color:var(--casebook-ink-muted);min-height:40px;">
         ${laterRevealed
-          ? '<strong style="color:var(--casebook-critical,#b23b3b);">⚠ 7 complaints filed: "suggestions have been kind of bad lately."</strong><br>No record of which inputs regressed or why. The only signal is the aggregate complaint count.'
+          ? '<strong style="color:var(--casebook-critical);">⚠ 7 complaints filed: "suggestions have been kind of bad lately."</strong><br>No record of which inputs regressed or why. The only signal is the aggregate complaint count.'
           : shipped
             ? 'Live now. No scores, no comparison: quality is unknown until someone notices.'
             : ''}
@@ -68,7 +68,7 @@ function renderFixed(vp) {
       return `<tr>
         <td style="padding:4px 8px;font-size:12px;">${c.label}</td>
         <td style="padding:4px 8px;font-size:12px;text-align:center;">${c.oldPass ? '✓' : '✗'}</td>
-        <td style="padding:4px 8px;font-size:12px;text-align:center;${regressed ? 'color:var(--casebook-critical,#b23b3b);font-weight:600;' : ''}">${c.newPass ? '✓' : '✗'}${regressed ? ' ⚠' : ''}</td>
+        <td style="padding:4px 8px;font-size:12px;text-align:center;${regressed ? 'color:var(--casebook-critical);font-weight:600;' : ''}">${c.newPass ? '✓' : '✗'}${regressed ? ' ⚠' : ''}</td>
       </tr>`;
     }).join('');
     const regressedCount = GOLDEN_SET.filter((c) => c.oldPass && !c.newPass).length;
@@ -83,7 +83,7 @@ function renderFixed(vp) {
         </thead>
         <tbody>${rows}</tbody>
       </table>
-      <p style="font-size:12px;font-weight:600;${regressedCount ? 'color:var(--casebook-critical,#b23b3b);' : 'color:var(--casebook-ink);'}margin:0;">
+      <p style="font-size:12px;font-weight:600;${regressedCount ? 'color:var(--casebook-critical);' : 'color:var(--casebook-ink);'}margin:0;">
         ${regressedCount ? `⛔ Merge blocked, ${regressedCount} of ${GOLDEN_SET.length} cases regressed.` : '✓ All cases pass, safe to merge.'}
       </p>
     `;
@@ -95,7 +95,7 @@ function renderFixed(vp) {
       <div style="padding:10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;margin-bottom:10px;">
         <p style="font-size:12px;margin:0;">Prompt change: <em>"make suggestions more concise"</em></p>
       </div>
-      <button id="eud-fixed-run" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-bg);border:none;border-radius:6px;font-size:12px;cursor:pointer;">${ran ? 'Re-run golden-set eval' : 'Run golden-set eval'}</button>
+      <button id="eud-fixed-run" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;">${ran ? 'Re-run golden-set eval' : 'Run golden-set eval'}</button>
       <div id="eud-fixed-result">${ran ? resultsTable() : ''}</div>
     `;
     vp.querySelector('#eud-fixed-run').addEventListener('click', async () => {

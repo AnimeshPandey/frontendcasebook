@@ -17,7 +17,7 @@ function shell() {
       Tab through the dialog with your keyboard. Try Tab from the Delete button, or Shift+Tab from the Name field.
     </div>
     <div style="position:relative;border:1px solid var(--casebook-border);border-radius:8px;padding:14px;background:var(--casebook-surface-2);min-height:170px;">
-      <button id="cbk-ftm-trigger" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-bg);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">Open "Delete project" dialog</button>
+      <button id="cbk-ftm-trigger" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">Open "Delete project" dialog</button>
 
       <div id="cbk-ftm-dialog" role="dialog" aria-modal="true" aria-label="Delete project" hidden
            style="margin-top:12px;border:1px solid var(--casebook-accent);border-radius:8px;padding:12px;background:var(--casebook-bg);">

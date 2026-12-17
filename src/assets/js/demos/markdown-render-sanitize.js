@@ -78,7 +78,7 @@ function shell() {
   return `
     <div id="cbk-mrs-banner" style="padding:8px 12px;border-radius:6px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);font-size:12.5px;margin-bottom:10px;">Waiting for render…</div>
     <div style="font-size:11px;color:var(--casebook-ink-faint);margin-bottom:6px;">Raw "model reply" (markdown source):</div>
-    <pre style="font-size:11px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;padding:8px 10px;overflow-x:auto;white-space:pre-wrap;margin-bottom:12px;">${MODEL_REPLY.replace(/</g, '&lt;')}</pre>
+    <pre tabindex="0" aria-label="Model reply" role="region" style="font-size:11px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;padding:8px 10px;overflow-x:auto;white-space:pre-wrap;margin-bottom:12px;">${MODEL_REPLY.replace(/</g, '&lt;')}</pre>
     <div style="font-size:11px;color:var(--casebook-ink-faint);margin-bottom:6px;">Rendered output:</div>
     <div id="cbk-mrs-render" style="border:1px solid var(--casebook-border);border-radius:6px;padding:10px 12px;font-size:13px;min-height:70px;"></div>
   `;

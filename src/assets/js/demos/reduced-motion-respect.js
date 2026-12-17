@@ -11,7 +11,7 @@ function badgeHTML(animate) {
   const bounceStyle = animate && !PRM
     ? 'animation:cbk-bounce 0.6s ease-in-out infinite alternate;'
     : '';
-  return `<span style="background:var(--casebook-accent);color:var(--casebook-bg);font-size:11px;font-weight:700;padding:2px 7px;border-radius:10px;display:inline-block;${bounceStyle}">3 new</span>`;
+  return `<span style="background:var(--casebook-accent);color:var(--casebook-accent-contrast);font-size:11px;font-weight:700;padding:2px 7px;border-radius:10px;display:inline-block;${bounceStyle}">3 new</span>`;
 }
 
 export function initDemo(root) {
@@ -30,7 +30,7 @@ export function initDemo(root) {
       ${badgeHTML(true)}
     </div>
   </div>
-  <p style="font-size:11px;color:var(--casebook-accent);margin:12px 0 0;">Motion plays unconditionally, which can cause vestibular issues.</p>
+  <p style="font-size:11px;color:var(--casebook-accent-ink);margin:12px 0 0;">Motion plays unconditionally, which can cause vestibular issues.</p>
 </div>`;
   }
 

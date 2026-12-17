@@ -33,7 +33,7 @@ function setup(vp, script, mode) {
     <div style="padding:6px 4px;">
       <div id="cbk-dc-log" style="display:flex;flex-direction:column;gap:8px;min-height:170px;margin-bottom:12px;" aria-live="polite"></div>
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-        <button id="cbk-dc-next" type="button" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-bg);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">
+        <button id="cbk-dc-next" type="button" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">
           ${mode === 'broken' ? 'Paste stack trace' : 'Send stack trace'}
         </button>
         <span id="cbk-dc-status" style="font-size:11.5px;color:var(--casebook-ink-faint);"></span>
@@ -48,7 +48,7 @@ function setup(vp, script, mode) {
   function bubble(turn) {
     const el = document.createElement('div');
     const isUser = turn.from === 'user';
-    el.style.cssText = `align-self:${isUser ? 'flex-end' : 'flex-start'};max-width:88%;padding:8px 12px;border-radius:10px;font-size:12.5px;line-height:1.45;border:1px solid var(--casebook-border);background:${isUser ? 'var(--casebook-accent)' : 'var(--casebook-surface-2)'};color:${isUser ? 'var(--casebook-bg)' : 'var(--casebook-ink)'};`;
+    el.style.cssText = `align-self:${isUser ? 'flex-end' : 'flex-start'};max-width:88%;padding:8px 12px;border-radius:10px;font-size:12.5px;line-height:1.45;border:1px solid var(--casebook-border);background:${isUser ? 'var(--casebook-accent)' : 'var(--casebook-surface-2)'};color:${isUser ? 'var(--casebook-accent-contrast)' : 'var(--casebook-ink)'};`;
     el.textContent = turn.text;
     log.appendChild(el);
     log.scrollTop = log.scrollHeight;

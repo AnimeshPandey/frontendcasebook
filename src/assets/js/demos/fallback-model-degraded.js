@@ -29,7 +29,7 @@ function simulateSummarizeRequest() {
 function shell() {
   return `
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
-      <button id="cbk-fmd-run" type="button" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-bg);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">Summarize</button>
+      <button id="cbk-fmd-run" type="button" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">Summarize</button>
       <button id="cbk-fmd-reset" type="button" style="padding:7px 14px;background:var(--casebook-surface-2);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">Reset</button>
     </div>
     <div id="cbk-fmd-panel" style="border:1px solid var(--casebook-border);border-radius:8px;padding:14px;min-height:120px;font-size:13px;"></div>
@@ -90,7 +90,7 @@ async function runFixed(panel, runBtn) {
   }
 
   panel.innerHTML = `
-    <p style="margin:0 0 8px;color:#c0392b;">⚠️ Couldn't generate a summary (${lastError.message}). Retries exhausted.</p>
+    <p style="margin:0 0 8px;color:var(--casebook-critical);">⚠️ Couldn't generate a summary (${lastError.message}). Retries exhausted.</p>
     <div style="border:1px dashed var(--casebook-border);border-radius:6px;padding:10px;margin-bottom:8px;">
       <div style="font-size:11px;color:var(--casebook-ink-faint);margin-bottom:4px;">Fallback. Raw notes:</div>
       <div>${NOTES}</div>
