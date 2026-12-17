@@ -9,7 +9,7 @@ const URL_LAG = 350;
 const SAVED_AT = 600;
 const SAVED = '90d';
 const CLICKS = [[150, '30d'], [300, '90d'], [450, '12m']];
-const WRITER = { click: '#3B6EA5', url: '#8A5A9E', saved: '#B8562F', owner: OK };
+const WRITER = { click: 'color-mix(in srgb, #3B6EA5 60%, var(--casebook-ink))', url: 'color-mix(in srgb, #8A5A9E 60%, var(--casebook-ink))', saved: 'color-mix(in srgb, #B8562F 60%, var(--casebook-ink))', owner: OK };
 
 let teardown = null;
 

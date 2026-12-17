@@ -7,7 +7,7 @@ const ACCENTS = ['#2F6FDE', '#0F7B6C', '#8A4FBF'];
 
 const HOST_CSS = `
 .sdh{font-family:Georgia,'Times New Roman',serif;line-height:1.7;color:var(--casebook-ink);}
-.sdh button{background:#E83E8C;color:#fff;text-transform:uppercase;letter-spacing:.14em;border:0;border-radius:0;padding:2px 4px;font-size:11px;}
+.sdh button{background:#C2185B;color:#fff;text-transform:uppercase;letter-spacing:.14em;border:0;border-radius:0;padding:2px 4px;font-size:11px;}
 .sdh .fw-title{font-size:17px;}`;
 
 const WIDGET_CSS = `

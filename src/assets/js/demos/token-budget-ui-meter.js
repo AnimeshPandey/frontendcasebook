@@ -15,7 +15,7 @@ function setup(vp, mode) {
     <p style="margin:0;font-size:13px;">A long planning chat about a team offsite. Your first message: "${PINNED}"</p>
     <button type="button" data-play style="${BTN}font-weight:600;margin-top:8px;">Play a long session</button>
     <div data-meter style="margin-top:8px;min-height:44px;font-size:13px;"></div>
-    <ol data-msgs style="margin:4px 0 0;padding-inline-start:20px;font-size:12.5px;line-height:1.6;max-height:150px;overflow:auto;"></ol>
+    <ol data-msgs tabindex="0" aria-label="Messages" style="margin:4px 0 0;padding-inline-start:20px;font-size:12.5px;line-height:1.6;max-height:150px;overflow:auto;"></ol>
     <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
   const $ = (s) => vp.querySelector(s);
 

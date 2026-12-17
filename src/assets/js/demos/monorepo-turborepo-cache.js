@@ -19,7 +19,7 @@ turbo run build${mode === 'fixed' ? '' : ' --env-mode=loose'}</code></pre>
       <button type="button" data-env="production" style="${BTN}font-weight:600;">Build for production</button>
       <button type="button" data-env="staging" style="${BTN}font-weight:600;">Build for staging</button>
     </div>
-    <ol data-log role="log" aria-label="Build log" style="margin:8px 0 0;padding-inline-start:20px;font-size:13px;line-height:1.6;color:var(--casebook-ink);word-break:break-word;"></ol>`;
+    <div role="log" aria-label="Build log"><ol data-log style="margin:8px 0 0;padding-inline-start:20px;font-size:13px;line-height:1.6;color:var(--casebook-ink);word-break:break-word;"></ol></div>`;
 
   const $ = (s) => vp.querySelector(s);
   vp.querySelectorAll('[data-env]').forEach((btn) => btn.addEventListener('click', async () => {

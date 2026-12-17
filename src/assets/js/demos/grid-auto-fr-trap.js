@@ -21,7 +21,7 @@ function setup(vp, mode) {
       Container width <input type="range" data-w min="180" max="${max}" value="${Math.min(600, max)}" style="flex:1 1 140px;"> <output data-wout style="${MONO}"></output>
     </label>
     <p style="margin:12px 0 4px;${MONO}color:var(--casebook-ink-muted);">grid-template-columns: ${cols}</p>
-    <div data-frame style="max-width:100%;overflow-x:auto;border:1px dashed var(--casebook-border);border-radius:8px;background:#fff;">
+    <div data-frame role="region" tabindex="0" aria-label="Request grid" style="max-width:100%;overflow-x:auto;border:1px dashed var(--casebook-border);border-radius:8px;background:#fff;">
       <div data-a style="display:grid;grid-template-columns:${cols};gap:10px;padding:10px;color:#1f1d1a;font:13px/1.4 system-ui,sans-serif;">
         <div style="padding:8px;border-radius:6px;background:#eef3f8;"><strong>Request</strong><div style="${MONO}margin-top:4px;${fixed ? 'overflow-wrap:anywhere;' : ''}">${URL}</div></div>
         <div style="padding:8px;border-radius:6px;background:#f3efe6;"><strong>Status</strong><div style="margin-top:4px;">200 OK in 182 ms</div></div>
@@ -29,7 +29,7 @@ function setup(vp, mode) {
     </div>
     <p data-aout style="margin:6px 0 0;font-size:12.5px;"></p>
     <p style="margin:14px 0 4px;${MONO}color:var(--casebook-ink-muted);">grid-template-columns: ${cards}</p>
-    <div data-frame style="max-width:100%;overflow-x:auto;border:1px dashed var(--casebook-border);border-radius:8px;background:#fff;">
+    <div data-frame role="region" tabindex="0" aria-label="Plans grid" style="max-width:100%;overflow-x:auto;border:1px dashed var(--casebook-border);border-radius:8px;background:#fff;">
       <div data-b style="display:grid;grid-template-columns:${cards};gap:10px;padding:10px;color:#1f1d1a;font:13px/1.4 system-ui,sans-serif;">
         <div style="padding:10px;border-radius:6px;background:#eef3f8;"><strong>Starter</strong><div>$9 a month</div></div>
         <div style="padding:10px;border-radius:6px;background:#eef3f8;"><strong>Team</strong><div>$29 a month</div></div>

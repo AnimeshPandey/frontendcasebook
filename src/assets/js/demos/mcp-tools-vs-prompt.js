@@ -33,7 +33,7 @@ function setup(vp, mode) {
       <button type="button" data-ship style="${BTN}">Warehouse ships A-1042</button>
       <button type="button" data-ask style="${BTN}font-weight:600;">Ask: where is order A-1042?</button>
     </div>
-    <pre data-call style="margin:8px 0 0;padding:6px 8px;border:1px solid var(--casebook-border);border-radius:6px;font-size:11.5px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:150px;overflow:auto;">${fixed ? JSON.stringify(TOOL, null, 1) : `${snapshot.slice(0, 160)}…\n(${db.size.toLocaleString('en-GB')} rows)`}</pre>
+    <pre data-call tabindex="0" aria-label="Call" style="margin:8px 0 0;padding:6px 8px;border:1px solid var(--casebook-border);border-radius:6px;font-size:11.5px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:150px;overflow:auto;">${fixed ? JSON.stringify(TOOL, null, 1) : `${snapshot.slice(0, 160)}…\n(${db.size.toLocaleString('en-GB')} rows)`}</pre>
     <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
   const $ = (s) => vp.querySelector(s);
 

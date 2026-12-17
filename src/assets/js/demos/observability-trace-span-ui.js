@@ -2,7 +2,7 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'color-mix(in srgb, #2F8A4A 70%, var(--casebook-ink))';
 const BAD = 'color-mix(in srgb, #CC4B3C 70%, var(--casebook-ink))';
-const WARN = '#B7791F';
+const WARN = 'color-mix(in srgb, #B7791F 65%, var(--casebook-ink))';
 const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const SPANS = [
   { id: 'run', name: 'agent.run', start: 0, end: 9200, depth: 0 },
@@ -31,7 +31,7 @@ function flatLog() {
 
 function setup(vp, mode) {
   const fixed = mode === 'fixed';
-  const row = 'display:block;width:100%;text-align:start;font:inherit;background:none;border:0;color:inherit;cursor:pointer;padding:2px 0;';
+  const row = 'display:block;width:100%;text-align:start;font:inherit;background:none;border:0;color:inherit;cursor:pointer;padding:2px 0;min-height:24px;';
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;"><strong>Your task:</strong> an agent run took 9.2 s. Press Start, then click the step that made it slow.</p>
     <button type="button" data-start style="${BTN}font-weight:600;margin-top:8px;">Start</button>

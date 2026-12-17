@@ -25,7 +25,7 @@ function setup(vp, mode) {
       ${Array.from({ length: 36 }, (_, i) => `
         <div style="display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid #eee;">
           <div aria-hidden="true" style="flex:0 0 48px;height:36px;border-radius:6px;background:hsl(${(i * 47) % 360} 35% 78%);"></div>
-          <div><div style="font-weight:600;">${STORIES[i % STORIES.length]}</div><div style="font-size:12px;color:#777;">Story ${i + 1} · ${2 + (i % 7)} min read</div></div>
+          <div><div style="font-weight:600;">${STORIES[i % STORIES.length]}</div><div style="font-size:12px;color:#6b6b6b;">Story ${i + 1} · ${2 + (i % 7)} min read</div></div>
         </div>`).join('')}
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px;">

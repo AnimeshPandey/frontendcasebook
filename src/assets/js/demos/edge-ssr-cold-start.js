@@ -50,7 +50,7 @@ function setup(vp, mode) {
         await new Promise((ok) => setTimeout(ok, ms * SCALE));
       }
       if (vp._run !== run) return;
-      if (label) $('[data-log]').insertAdjacentHTML('beforeend', `<li>${label}: ${label.startsWith('Query') ? `${ms * 2} ms round trip` : `${ms} ms`} <span style="opacity:.7;">(at ${t} ms)</span></li>`);
+      if (label) $('[data-log]').insertAdjacentHTML('beforeend', `<li>${label}: ${label.startsWith('Query') ? `${ms * 2} ms round trip` : `${ms} ms`} <span style="color:var(--casebook-ink-faint);">(at ${t} ms)</span></li>`);
     }
     dot.style.opacity = '0';
     $('[data-out]').innerHTML = mode === 'fixed'

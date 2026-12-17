@@ -1,6 +1,6 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const COLORS = { passed: '#2F8A4A', failed: '#CC4B3C', flaky: '#9A7A1A' };
+const COLORS = { passed: '#2B8044', failed: '#CC4B3C', flaky: '#8A6D14' };
 const ICON = { passed: '✓', failed: '✕', flaky: '!' };
 const LABEL = { passed: 'Passed', failed: 'Failed', flaky: 'Flaky' };
 const CHECKS = [['Unit tests', 'passed'], ['Type check', 'passed'], ['E2E checkout', 'failed'], ['Visual diff', 'flaky'], ['Lint', 'passed']];
@@ -46,14 +46,14 @@ function setup(vp, mode) {
       <label for="cbk-ccna-email" style="display:block;font-size:12.5px;font-weight:600;margin-bottom:4px;">Work email</label>
       <input id="cbk-ccna-email" type="email" value="sam@" ${fixed ? 'aria-invalid="true" aria-describedby="cbk-ccna-err"' : ''}
         style="width:100%;box-sizing:border-box;padding:8px 10px;border-radius:8px;font-size:14px;border:2px solid ${COLORS.failed};background:#fff;color:#1C1714;">
-      ${fixed ? `<p id="cbk-ccna-err" style="margin:6px 0 0;font-size:12.5px;font-weight:600;color:color-mix(in srgb, ${COLORS.failed} 70%, var(--casebook-ink));">✕ Enter a full email address, like sam@example.com</p>` : ''}
+      ${fixed ? `<p id="cbk-ccna-err" style="margin:6px 0 0;font-size:12.5px;font-weight:600;color:${COLORS.failed};">✕ Enter a full email address, like sam@example.com</p>` : ''}
       <label for="cbk-ccna-name" style="display:block;font-size:12.5px;font-weight:600;margin:12px 0 4px;">Full name</label>
       <input id="cbk-ccna-name" type="text" value="Sam Rivera"
         style="width:100%;box-sizing:border-box;padding:8px 10px;border-radius:8px;font-size:14px;border:2px solid ${COLORS.passed};background:#fff;color:#1C1714;">
     </div>
     <p style="margin:10px 0 0;font-size:12px;font-family:var(--casebook-mono,monospace);color:var(--casebook-ink-muted);">
       vs white: failed ${ratio(COLORS.failed, '#FFFFFF')}:1 · passed ${ratio(COLORS.passed, '#FFFFFF')}:1 · flaky ${ratio(COLORS.flaky, '#FFFFFF')}:1<br>
-      failed vs passed: <strong style="color:#B2555D;">${ratio(COLORS.failed, COLORS.passed)}:1</strong>
+      failed vs passed: <strong style="color:color-mix(in srgb, ${COLORS.failed} 70%, var(--casebook-ink));">${ratio(COLORS.failed, COLORS.passed)}:1</strong>
     </p>`;
 
   vp.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => {

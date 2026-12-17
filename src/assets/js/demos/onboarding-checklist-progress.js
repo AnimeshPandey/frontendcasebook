@@ -48,7 +48,7 @@ function setup(vp, mode) {
     $('[data-bar]').style.width = `${pct}%`;
     $('[data-list]').innerHTML = tasks.map((t, i) => `
       <li style="display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-top:1px solid var(--casebook-border);font-size:13px;">
-        <span style="${t.done ? 'text-decoration:line-through;opacity:.7;' : ''}">${t.done ? '✓ ' : ''}${t.label}${fixed && !t.done ? ` <span style="opacity:.7;">· ${t.min} min</span>` : ''}</span>
+        <span style="${t.done ? 'text-decoration:line-through;color:var(--casebook-ink-faint);' : ''}">${t.done ? '✓ ' : ''}${t.label}${fixed && !t.done ? ` <span style="color:var(--casebook-ink-faint);">· ${t.min} min</span>` : ''}</span>
         ${t.done ? '' : `<button type="button" data-task="${i}" style="${BTN}">Do it</button>`}
       </li>`).join('');
     vp.querySelectorAll('[data-task]').forEach((b) => b.addEventListener('click', () => { tasks[+b.dataset.task].done = true; draw(); }));

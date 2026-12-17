@@ -14,7 +14,7 @@ function setup(vp, mode) {
     </div>
     <div data-frame dir="ltr" style="display:flex;align-items:center;gap:6px;margin-top:8px;">
       <button type="button" data-prev aria-label="Previous" style="${BTN}"><span class="lpr-arrow" aria-hidden="true">←</span></button>
-      <div data-row style="display:flex;gap:8px;overflow-x:auto;flex:1;padding:4px 0;border-radius:8px;"></div>
+      <div data-row role="group" tabindex="0" aria-label="Scrolling row" style="display:flex;gap:8px;overflow-x:auto;flex:1;padding:4px 0;border-radius:8px;"></div>
       <button type="button" data-next aria-label="Next" style="${BTN}"><span class="lpr-arrow" aria-hidden="true">→</span></button>
     </div>
     <p data-read style="margin:8px 0 0;font-size:12.5px;color:var(--casebook-ink);font-variant-numeric:tabular-nums;"></p>

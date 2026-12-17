@@ -18,7 +18,7 @@ function setup(vp, mode) {
     <button type="button" data-post style="${BTN}font-weight:600;margin-top:6px;">Post</button>
     <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;color:var(--casebook-ink);">Type a few letters.</div>
     <p data-side style="margin:8px 0 0;font-size:12px;color:var(--casebook-ink-muted);"></p>
-    <div data-list aria-label="Comments" style="margin-top:6px;max-height:160px;overflow:auto;border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;"></div>`;
+    <div data-list role="region" tabindex="0" aria-label="Comments" style="margin-top:6px;max-height:160px;overflow:auto;border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;"></div>`;
 
   const $ = (s) => vp.querySelector(s);
   const renderList = () => {

@@ -37,7 +37,7 @@ function setup(vp, mode) {
       <button type="button" data-steal style="${BTN}" disabled>Attacker redeems the leaked code</button>
       <button type="button" data-app style="${BTN}" disabled>App redeems the code</button>
     </div>
-    <ol data-log role="log" aria-label="OAuth steps" style="margin:10px 0 0;padding-inline-start:20px;font-size:13px;line-height:1.6;color:var(--casebook-ink);word-break:break-word;"></ol>
+    <div role="log" aria-label="OAuth steps"><ol data-log style="margin:10px 0 0;padding-inline-start:20px;font-size:13px;line-height:1.6;color:var(--casebook-ink);word-break:break-word;"></ol></div>
     <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
 
   const $ = (s) => vp.querySelector(s);

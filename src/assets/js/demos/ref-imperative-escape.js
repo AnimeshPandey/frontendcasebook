@@ -58,7 +58,7 @@ export function initDemo(root) {
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
       <button type="button" data-run style="${BTN}font-weight:600;">Run the same four steps on both modals</button>
     </div>
-    <div data-out role="status" style="margin-top:10px;font-size:12.5px;color:var(--casebook-ink);overflow-x:auto;"></div>`;
+    <div data-out role="status" tabindex="0" style="margin-top:10px;font-size:12.5px;color:var(--casebook-ink);overflow-x:auto;"></div>`;
 
   host.querySelector('[data-run]').addEventListener('click', () => {
     const a = runImperative();

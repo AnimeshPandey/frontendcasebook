@@ -38,7 +38,7 @@ ${mode === 'fixed' ? 'export default [js.configs.recommended, eslintConfigPretti
       <button type="button" data-fix style="${BTN}">eslint --fix</button>
       <button type="button" data-ci style="${BTN}font-weight:600;">Run CI</button>
     </div>
-    <pre data-code aria-label="cart.js" style="margin:8px 0 0;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;line-height:1.5;overflow:auto;"></pre>
+    <pre data-code tabindex="0" aria-label="cart.js" style="white-space:pre;margin:8px 0 0;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;line-height:1.5;overflow:auto;"></pre>
     <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
 
   const $ = (s) => vp.querySelector(s);
