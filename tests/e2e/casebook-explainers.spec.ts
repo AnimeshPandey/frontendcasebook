@@ -30,3 +30,21 @@ test('progress bars: guess with the keyboard, then see the study', async ({ page
   await demo.getByRole('button', { name: 'Start again' }).click();
   await expect(demo.getByRole('button', { name: 'Play both' })).toBeFocused();
 });
+
+test('bundle size: the slider shows which check notices first', async ({ page }) => {
+  await page.goto('/bundle-analyzer-chunk/');
+  const demo = page.locator('.case-demo');
+  const slider = demo.getByRole('slider', { name: /Languages packed/ });
+  const notices = demo.getByText('Notices', { exact: true });
+  await expect(slider).toHaveAttribute('aria-valuetext', '200 languages, main.js is 380 KB, 3 of 3 checks notice');
+  await checkFit(page);
+  await slider.focus();
+  await page.keyboard.press('Home');
+  await expect(slider).toHaveAttribute('aria-valuetext', '1 language, main.js is 210 KB, 0 of 3 checks notice');
+  await expect(notices).toHaveCount(0);
+  for (let i = 0; i < 12; i++) await page.keyboard.press('ArrowRight');
+  await expect(notices).toHaveCount(1);
+  await demo.getByRole('button', { name: 'Raw size number' }).click();
+  await expect(demo.getByText('Nothing here tells you.')).toBeVisible();
+  await checkFit(page);
+});
