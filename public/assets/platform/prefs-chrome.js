@@ -140,20 +140,13 @@
         close();
         return;
       }
-      // Listboxes close on any Tab; dialog panels only when Tab would leave them.
+      // Listboxes close on any Tab; dialog panels keep it, see focusout below.
       if (e.key === 'Tab') {
         var isDialog =
           menu.getAttribute('role') === 'dialog' ||
           btn.getAttribute('aria-haspopup') === 'dialog';
-        if (!isDialog) { close(); return; }
-        var stops = Array.prototype.filter.call(
-          menu.querySelectorAll('a[href], button, input, select, textarea, [tabindex]'),
-          function (el) { return el.tabIndex >= 0 && !el.disabled && el.offsetParent !== null; }
-        );
-        if (document.activeElement === stops[e.shiftKey ? 0 : stops.length - 1]) {
-          if (e.shiftKey) e.preventDefault();
-          close();
-        }
+        if (!isDialog) close();
+        else if (e.shiftKey && idx === 0) { e.preventDefault(); close(); }
         return;
       }
       if (idx === -1) return;
@@ -169,6 +162,12 @@
         e.preventDefault();
         options.onActivate(e, { close: close });
       }
+    });
+
+    // Safari's Tab skips buttons, so no "last control" can be relied on.
+    menu.addEventListener('focusout', function (e) {
+      var to = e.relatedTarget;
+      if (to && !menu.contains(to) && !btn.contains(to)) closeEntry(entry);
     });
 
     var api = { open: open, close: close, entry: entry };

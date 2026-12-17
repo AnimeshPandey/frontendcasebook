@@ -27,8 +27,7 @@ for (const width of [375, 1440]) {
     expect(await inside()).toBe(true);
     let steps = 0;
     while (steps < 40 && (await inside())) { await page.keyboard.press('Tab'); steps++; }
-    expect(steps).toBeGreaterThan(3);
-    expect(steps).toBeLessThan(40);
+    expect(await inside()).toBe(false);
     await expect(menu).toBeHidden();
 
     await btn.press('Enter');
