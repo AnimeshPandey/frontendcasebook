@@ -28,7 +28,7 @@ ogImage: https://frontendcasebook.com/brand/cases/fe-mastery-agent-l2-og.png
   </div>
   <div class="tone-mid">
     <p>
-      The team's core agent logic (prompt, tools, triage rules) had been stable for months. Nearly all of their recent engineering time on this feature had gone into orchestration concerns that have nothing to do with triage specifically: at-least-once vs. exactly-once tool execution, surviving a mid-run deploy, and giving a human a way to see where a given run currently stood. Those are the same problems every team running an agent in production eventually hits, solved from scratch, again, by a team whose actual job was ticket triage.
+      The team's core agent logic (prompt, tools, triage rules) had been stable for months. Nearly all of their recent engineering time on this feature had gone into orchestration concerns that have nothing to do with triage specifically: at-least-once vs. exactly-once tool execution, surviving a mid-run deploy, and giving a human a way to see where a given run currently stood. Those are the same problems most teams running an agent in production hit sooner or later, solved from scratch, again, by a team whose actual job was ticket triage.
     </p>
   </div>
   <div class="tone-staff">
@@ -85,24 +85,24 @@ ogImage: https://frontendcasebook.com/brand/cases/fe-mastery-agent-l2-og.png
 <section class="case-chapter" data-chapter="ui-strip">
   <h2>Pattern at a glance</h2>
   <div class="case-ui-strip">
-    <p class="case-ui-strip__label">Engineering time going into hand-rolled retries, lost state, and invisible run status instead of agent logic (premature/stuck) vs. persistence, retries, and observability handled by a hosted platform so the team ships agent features again (graduated)</p>
+    <p class="case-ui-strip__label">Run state kept in memory and retries with no key, so a redeploy repeats steps and sends replies twice (hand-rolled) vs. every step saved when it finishes and every side effect keyed, so a run resumes where it stopped and a retry is dropped (durable)</p>
   </div>
 </section>
 
 <section class="case-chapter" data-chapter="demo">
-  <h2>Compare where the week went</h2>
+  <h2>Redeploy in the middle of twelve runs</h2>
   <div class="tone-junior">
-    <p>Toggle between a team still hand-rolling orchestration and one that graduated to a hosted platform, and watch what each spent last week's engineering time on.</p>
+    <p>Twelve triage runs, three steps each: read the ticket, look up the order, send the reply. A redeploy lands while they are in flight, and two of the sends time out after the email has already gone. Switch between the two loops and count the customers who get the reply twice.</p>
   </div>
   <div class="tone-mid">
-    <p>Same feature, same team size. The hand-rolled column is dominated by infra debugging; the hosted-platform column is dominated by actual agent-logic work: the four recurring needs stop being anyone's weekly problem.</p>
+    <p>The hand-rolled loop keeps run state in memory, so the redeploy sends every run back to step 1, and a run that had sent its reply but not closed sends it again. Its retry carries no key, so a timed-out send goes out twice. The durable loop saves each step when it finishes and sends the reply with the key <code>reply-&lt;ticket&gt;</code>, which the mail service uses to drop a repeat.</p>
   </div>
   <div class="tone-staff">
-    <p>Notice this isn't "hosted platform is strictly better": it's a reallocation. The total effort didn't vanish, it moved off this team's plate and onto the platform's, which is exactly the trade a graduation decision should be evaluated on.</p>
+    <p>The "Step on record" column is the observability half: with state in memory, nobody can say which step a run was on when it stopped. The demo is a model: the tickets, the deploy and the timeouts are fixed in its code, and every count is computed from them. A hosted platform gives you the checkpointing; the key is still yours to add.</p>
   </div>
 
   <section class="case-demo"
-           aria-label="A team's engineering time dominated by hand-rolled retry, persistence, and observability debugging (premature/stuck) vs. the same team's time after graduating to a hosted agent platform (graduated)"
+           aria-label="Twelve agent runs hit by a redeploy: a hand-rolled loop restarts them and sends some replies twice (broken), a durable loop resumes each from its saved step and drops repeated sends by key (fixed)"
            data-required="true"
            data-demo-type="toggle"
            data-demo-slug="fe-mastery-agent-l2">
@@ -114,20 +114,20 @@ ogImage: https://frontendcasebook.com/brand/cases/fe-mastery-agent-l2-og.png
     <div class="case-demo__body">
       <noscript>
         <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo compares a team's weekly engineering-time breakdown before and after graduating a hand-rolled agent loop to a hosted platform; it requires JavaScript to run in your browser.</p>
+          <p><strong>Demo requires JavaScript.</strong> This demo replays twelve agent runs through a redeploy, with state kept in memory versus saved per step with keyed sends, and counts the replies sent twice; it requires JavaScript to run in your browser.</p>
         </div>
       </noscript>
 
       <div class="case-demo__interactive" hidden>
         <div class="case-demo__controls" role="group" aria-label="Demo controls">
           <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Hand-rolled (stuck)
+            Hand-rolled loop
           </button>
           <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Hosted platform (graduated)
+            Durable runs
           </button>
         </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Hosted platform (graduated)</p>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Durable runs</p>
         <div class="case-demo__viewport" id="demo-viewport" style="min-height:220px;"></div>
       </div>
     </div>
@@ -146,10 +146,29 @@ ogImage: https://frontendcasebook.com/brand/cases/fe-mastery-agent-l2-og.png
     <p>
       A useful gut check before graduating: list every incident or debugging session from the last quarter related to this agent feature, and tag each one "agent logic" (the prompt made a bad decision, a tool call had wrong parameters) or "orchestration" (a retry misfired, state was lost, a run appeared stuck with no visibility). If orchestration tags dominate, that's the concrete evidence for the graduation call, not a vague sense that "this feels like it needs to be more robust."
     </p>
+    <p>
+      Whether the loop is yours or a platform's, two pieces of code decide what a redeploy does: where a step's result is saved, and what key a side effect carries.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>async function runStep(run, i, step) {
+  const saved = await store.get(run.id, i);
+  if (saved) return saved;              // finished before the redeploy
+  const result = await step(run, { idempotencyKey: `${run.id}:${i}` });
+  await store.put(run.id, i, result);   // save before moving on
+  return result;
+}
+
+// the mail service drops a second send with the same key
+await mail.send(reply, { idempotencyKey: `reply-${ticket.id}` });</code></pre>
+    <p>
+      To check it, write the test the incident would have been, in Vitest or Jest: start a run, stop the worker after the send step, start a new worker on the same store, and expect one reply and step 1 never run twice. With LangGraph, use a database checkpointer for that test; its docs warn that <code>MemorySaver</code> "does not persist between restarts."
+    </p>
   </div>
   <div class="tone-staff">
     <p>
       Watch for the reverse anti-pattern too: treating "we're on a hosted platform now" as license to stop thinking about failure modes at the agent-logic layer. A platform gives you durable execution of whatever steps you defined: it won't notice that a tool call's retry is semantically unsafe to repeat (a payment charge, an email send) unless you've explicitly designed that step to be idempotent or gated the platform's retry behavior around it. Graduating solves the orchestration-layer problems; it doesn't retroactively make every step in your agent safe to retry.
+    </p>
+    <p>
+      When not to graduate: an internal tool with a handful of users, steps that are safe to repeat (reads, drafts nobody sends), or runs short enough to restart from scratch. There, a checkpoint table and keyed sends in your own loop cover the failures above, and a platform adds concepts to learn without removing a problem you have. Anthropic's advice for agents is to find "the simplest solution possible" and add complexity only when needed.
     </p>
   </div>
 </section>
