@@ -37,10 +37,14 @@ for (const touch of [true, false]) {
   });
 }
 
-test("the dock's Listen button keeps its accessible name", async ({ page }) => {
+test("the flagship's dock waits below the demo, then keeps its Listen button's name", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/hydration-two-trees/');
-  await expect(page.locator('#casey-dock .casey-coach__voice')).toHaveAccessibleName('Listen');
+  const dock = page.locator('#casey-dock');
+  await expect(dock).toBeHidden();
+  await page.locator('[data-chapter="hook"] h2').evaluate((h) => h.scrollIntoView({ behavior: 'instant' }));
+  await expect(dock).toBeVisible();
+  await expect(dock.locator('.casey-coach__voice')).toHaveAccessibleName('Listen');
 });
 
 test.describe('decided exceptions', () => {

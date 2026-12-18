@@ -36,7 +36,7 @@ export function wireToggleDemo(root, { renderBroken, renderFixed, defaultState =
 
   brokenBtn && brokenBtn.addEventListener('click', () => render('broken'));
   fixedBtn  && fixedBtn.addEventListener('click',  () => render('fixed'));
-  render(defaultState);
+  render(root.dataset.start || defaultState);
   return { render };
 }
 

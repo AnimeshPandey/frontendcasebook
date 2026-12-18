@@ -3,7 +3,8 @@ layout: layouts/casebook-layout.njk
 backTop: false
 ---
 {% set body = content | headingIds %}
-{% set caseChapters = body | toc(2) %}
+{% set parts = body | demoFirst if flagship else false %}
+{% set caseChapters = (parts.h2 ~ parts.rest if parts else body) | toc(2) %}
 <noscript><style>.case-chapter { opacity: 1; transform: none; } .casey-coach__btn, .casey-coach__bubble, #casey-dock, .case-tone, .case-story-btn { display: none !important; }</style></noscript>
 {# ── Progress bar ── #}
 <div class="casebook-progress" id="casebook-progress" aria-hidden="true"></div>
@@ -14,6 +15,9 @@ backTop: false
     {# ── Breadcrumb ── #}
     {% include 'partials/case-header.njk' %}
 
+    {% if parts %}
+    {% include 'partials/case-top-a.njk' %}
+    {% else %}
     {# ── Cover ── #}
     {% set nav = slug | caseNav %}
     <header class="case-cover">
@@ -74,34 +78,12 @@ backTop: false
     {# ── Tone switcher ── #}
     {% include 'partials/case-tone-switcher.njk' %}
 
-    {% if story %}
-    <button type="button" class="btn btn--secondary case-story-btn" id="case-story-btn"
-            data-src="{{ '/assets/js/story-mode.js' | url }}" data-css="{{ '/assets/css/story-mode.css' | url }}">
-      <span aria-hidden="true">▶</span> Play as story
-    </button>
-    <script>
-    (function () {
-      var b = document.getElementById('case-story-btn');
-      function play() {
-        if (window.CasebookStory) return window.CasebookStory.open(b);
-        var l = document.createElement('link');
-        l.rel = 'stylesheet'; l.href = b.dataset.css;
-        l.onload = function () {
-          var s = document.createElement('script');
-          s.src = b.dataset.src;
-          s.onload = function () { window.CasebookStory.open(b); };
-          document.head.append(s);
-        };
-        document.head.append(l);
-      }
-      b.addEventListener('click', play);
-      if (new URLSearchParams(location.search).get('story') === '1') addEventListener('load', play);
-    }());
-    </script>
-    {% endif %}
+    {% include 'partials/case-story-button.njk' %}
 
     {# ── Case content (chapters from per-case index.njk) ── #}
     {{ body | safe }}
+
+    {% endif %}
 
     {# ── Share ── #}
     {% include 'partials/case-share.njk' %}

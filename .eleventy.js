@@ -1,6 +1,7 @@
 const fs = require('fs');
 const syntaxHighlight = require('@11ty/eleventy-plugin-syntaxhighlight');
 const { addHeadingIds, toc, readingMinutes } = require('./lib/article-headings');
+const { demoFirst } = require('./lib/demo-first');
 const { stripBalancedToneBlocks, caseMarkdown } = require('./lib/case-markdown');
 const { chaptersForCase } = require('./lib/fdm-links');
 const path = require('path');
@@ -352,6 +353,7 @@ module.exports = function (eleventyConfig) {
   );
   eleventyConfig.addFilter('headingIds', addHeadingIds);
   eleventyConfig.addFilter('toc', toc);
+  eleventyConfig.addFilter('demoFirst', demoFirst);
   eleventyConfig.addFilter('readingMinutes', readingMinutes);
   eleventyConfig.addFilter('isoDate', (d) => new Date(d).toISOString());
   eleventyConfig.addFilter('caseMarkdown', (c) =>
