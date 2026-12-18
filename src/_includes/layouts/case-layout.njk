@@ -51,7 +51,7 @@ look: a
            available at build time (see git-dates.js) so an unavailable
            date is simply omitted rather than shown as a wrong one. #}
         {% set lastUpdated = caseLastUpdated[slug] %}
-        {% if lastUpdated and lastUpdated != publishedAt %}
+        {% if lastUpdated %}
           <span title="Real last-commit date for this case's content file">· Updated {{ lastUpdated | readableDate }}</span>
         {% endif %}
         {# Real "what you'll teach yourself" principle (design-backlog idea #25)
@@ -85,6 +85,8 @@ look: a
     {{ body | safe }}
 
     {% endif %}
+
+    <p class="case-byline">Written by <a href="{{ site.author.home }}" rel="author">{{ site.author.name }}</a>{% if caseLastUpdated[slug] %}, last changed <time datetime="{{ caseLastUpdated[slug] }}">{{ caseLastUpdated[slug] | readableDate }}</time>{% endif %}.</p>
 
     {# ── Share ── #}
     {% include 'partials/case-share.njk' %}
