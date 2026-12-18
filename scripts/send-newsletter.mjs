@@ -1,31 +1,22 @@
 #!/usr/bin/env node
 /**
- * Send a Buttondown newsletter email for each newly-live case.
+ * Weekly Buttondown digest: one email listing the cases that went live in the last 7 days.
  *
- * Idempotency: a sent record is stored in .newsletter-sent.json (in manifest dir)
- * keyed by `${slug}:${publishedAt}` — re-running never double-sends.
- *
- * Required env vars (set via GitHub Actions secrets):
- *   BUTTONDOWN_API_KEY       — Buttondown API key
- *
- * Optional env vars:
- *   DRY_RUN=1                — print what would be sent, do not call Buttondown API
- *   SLUGS=a,b,c              — only send for these slugs (comma-separated)
- *
- * Run by casebook-publish-scheduled.yml after flip-scheduled-live.mjs.
- *
- * Spec: ../docs/platform/AUDIENCE-GROWTH-AND-PUBLISHING.md
+ * Idempotency: .newsletter-sent.json records each `${slug}:${publishedAt}` sent.
+ * Env: BUTTONDOWN_API_KEY (secret), DRY_RUN=1 to print instead of sending.
+ * Run by casebook-newsletter-weekly.yml.
  */
 
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const __dir = dirname(fileURLToPath(import.meta.url));
 const MANIFEST = resolve(__dir, '../src/_data/manifest.json');
 const SITE_JSON = resolve(__dir, '../src/_data/site.json');
 const SENT_LEDGER = resolve(__dir, '../src/_data/.newsletter-sent.json');
-const BUTTONDOWN_API = 'https://api.buttondown.email/v1/emails';
+const BUTTONDOWN_API = 'https://api.buttondown.com/v1/emails';
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 function readJson(path) {
   return JSON.parse(readFileSync(path, 'utf8'));
@@ -35,7 +26,7 @@ function writeLedger(ledger) {
   writeFileSync(SENT_LEDGER, JSON.stringify(ledger, null, 2) + '\n', 'utf8');
 }
 
-async function sendEmail({ apiKey, subject, body, slug }) {
+async function sendEmail({ apiKey, subject, body }) {
   const res = await fetch(BUTTONDOWN_API, {
     method: 'POST',
     headers: {
@@ -45,9 +36,7 @@ async function sendEmail({ apiKey, subject, body, slug }) {
     body: JSON.stringify({
       subject,
       body,
-      email_type: 'public',
-      // Buttondown supports idempotency-key header to deduplicate
-      // but we also maintain our own ledger for resilience
+      status: 'about_to_send',
     }),
   });
   if (!res.ok) {
@@ -57,86 +46,64 @@ async function sendEmail({ apiKey, subject, body, slug }) {
   return res.json();
 }
 
-function buildEmailBody(c, siteUrl) {
-  const url = `${siteUrl}${c.slug}/`;
-  const track = (c.track ?? '').replace(/-/g, ' ');
-  const readMin = c.readMin ?? 5;
-  return [
-    `# ${c.title}`,
+// Only the last week: the 233 cases flipped live on 12 Dec must never go out as one email.
+export function pickDigest(cases, ledger, now = Date.now()) {
+  return cases.filter((c) => {
+    if (c.status !== 'live' || !c.publishedAt) return false;
+    const at = Date.parse(c.publishedAt);
+    return now - at <= WEEK_MS && at <= now && !ledger.sent[`${c.slug}:${c.publishedAt}`];
+  });
+}
+
+export function buildDigest(cases, siteUrl) {
+  const n = cases.length;
+  const subject = n === 1 ? `New case: ${cases[0].title}` : `${n} new cases this week`;
+  const items = cases.map((c) => {
+    const track = (c.track ?? '').replace(/-/g, ' ');
+    return [`## [${c.title}](${siteUrl}${c.slug}/)`, '', `${track} · ${c.readMin ?? 5} min read`, '', c.description ?? c.meta ?? ''].join('\n');
+  });
+  const body = [
+    ...items.flatMap((i) => [i, '']),
+    `[All cases](${siteUrl}) · [RSS feed](${siteUrl}feed.xml)`,
     '',
-    `*${track} · ${readMin} min read*`,
-    '',
-    c.description ?? c.meta ?? '',
-    '',
-    `[Read the case study →](${url})`,
-    '',
-    '---',
-    '_You received this because you subscribed to The Frontend Casebook._',
-    '_[Unsubscribe]({unsubscribe_url}) · [RSS feed](' + siteUrl + 'feed.xml)_',
+    'You get this because you subscribed to The Frontend Casebook. [Unsubscribe]({{ unsubscribe_url }})',
   ].join('\n');
+  return { subject, body };
 }
 
 async function main() {
   const apiKey = process.env.BUTTONDOWN_API_KEY ?? '';
   const dryRun = process.env.DRY_RUN === '1';
-  const filterSlugs = process.env.SLUGS ? new Set(process.env.SLUGS.split(',').map(s => s.trim())) : null;
-
   if (!apiKey && !dryRun) {
-    console.error('error: BUTTONDOWN_API_KEY not set. Set DRY_RUN=1 to test without sending.');
-    process.exit(1);
+    console.log('BUTTONDOWN_API_KEY not set: nothing sent.');
+    return;
   }
-
-  const data = readJson(MANIFEST);
   const site = readJson(SITE_JSON);
-
   if (!site.newsletter?.enabled) {
-    console.log('Newsletter not enabled in site.json — nothing to send.');
+    console.log('Newsletter not enabled in site.json: nothing sent.');
     return;
   }
-
   const ledger = existsSync(SENT_LEDGER) ? readJson(SENT_LEDGER) : { sent: {} };
-
-  const live = (data.cases ?? []).filter(c => {
-    if (c.status !== 'live') return false;
-    if (!c.publishedAt) return false;
-    if (filterSlugs && !filterSlugs.has(c.slug)) return false;
-    const key = `${c.slug}:${c.publishedAt}`;
-    return !ledger.sent[key];
-  });
-
-  if (live.length === 0) {
-    console.log('No unsent live cases found.');
+  const picked = pickDigest(readJson(MANIFEST).cases ?? [], ledger);
+  if (!picked.length) {
+    console.log('No new cases this week.');
     return;
   }
-
   const siteUrl = site.url.endsWith('/') ? site.url : site.url + '/';
-
-  for (const c of live) {
-    const subject = `New case: ${c.title}`;
-    const body = buildEmailBody(c, siteUrl);
-    const key = `${c.slug}:${c.publishedAt}`;
-
-    if (dryRun) {
-      console.log(`[DRY RUN] Would send: "${subject}"`);
-      console.log(`  slug: ${c.slug}`);
-      console.log(`  publishedAt: ${c.publishedAt}`);
-      console.log(`  ledger key: ${key}`);
-      continue;
-    }
-
-    try {
-      const result = await sendEmail({ apiKey, subject, body, slug: c.slug });
-      ledger.sent[key] = { sentAt: new Date().toISOString(), id: result.id };
-      writeLedger(ledger);
-      console.log(`sent: ${c.slug} (id: ${result.id})`);
-    } catch (err) {
-      console.error(`error sending ${c.slug}: ${err.message}`);
-      process.exit(1);
-    }
+  const { subject, body } = buildDigest(picked, siteUrl);
+  if (dryRun) {
+    console.log(`[DRY RUN] ${subject}\n\n${body}`);
+    return;
   }
+  const result = await sendEmail({ apiKey, subject, body });
+  for (const c of picked) ledger.sent[`${c.slug}:${c.publishedAt}`] = { sentAt: new Date().toISOString(), id: result.id };
+  writeLedger(ledger);
+  console.log(`sent ${picked.length} case(s) (id: ${result.id})`);
 }
 
-main().catch(err => {
-  console.error(err);
-  process.exit(1);
-});
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}
