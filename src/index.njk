@@ -12,9 +12,41 @@ permalink: /index.html
 <div class="casebook-hub">
 
   {# ── Hero + Casey (side-by-side on wide screens) ── #}
+  {% set bench = ['hydration-two-trees', 'debounce-vs-throttle-search', 'key-prop-identity', 'closure-stale-state', 'fetch-race-abort', 'optimistic-ui-rollback', 'dropdown-z-index-war', 'toast-stack-limit'] %}
+  {% macro benchFrom(slug) %}{% set n = slug | caseNav %}<p class="home-bench__from">This bug is case {{ n.liveIndex }}, <a href="{{ n.current.href | url }}">{{ n.current.title }}</a>. Why it broke takes {{ caseReadingStats[slug].minutes }} minutes to read.</p>{% endmacro %}
+  {% macro benchDemo(slug) %}{{ slug | caseDemo | replace('class="case-demo"', 'class="case-demo" data-start="broken"', 1) | replace('class="case-demo__state-label"', 'class="case-demo__state-label visually-hidden"', 1) | safe }}{{ benchFrom(slug) }}{% endmacro %}
+  <noscript><style>[data-look="a"] .case-demo .case-demo__interactive[hidden] { display: none !important; }</style></noscript>
+  <section class="home-bench" aria-labelledby="home-title">
+    <h1 id="home-title" class="casebook-hub__title">Break a real frontend bug. Then fix it.</h1>
+    <div class="home-bench__slot" data-bench-slot>{{ benchDemo(bench[0]) }}</div>
+    <button type="button" class="home-bench__next" data-bench-next hidden>Show me another bug</button>
+    <p class="visually-hidden" aria-live="polite" data-bench-said></p>
+    {% for slug in bench %}<template data-bench>{{ benchDemo(slug) }}</template>{% endfor %}
+    <script>
+      (function () {
+        var t = document.querySelectorAll('template[data-bench]'), slot = document.querySelector('[data-bench-slot]'), i = Math.floor(Math.random() * t.length);
+        if (i) slot.replaceChildren(t[i].content.cloneNode(true));
+        slot.dataset.i = i;
+        ['demo-loader', 'demos/_demo-utils', 'demos/' + slot.querySelector('.case-demo').dataset.demoSlug].forEach(function (m) {
+          var l = document.createElement('link'); l.rel = 'modulepreload'; l.href = '{{ "/assets/js/" | url }}' + m + '.js'; document.head.appendChild(l);
+        });
+      })();
+    </script>
+    <script type="module">
+      import { load } from '{{ "/assets/js/demo-loader.js" | url }}';
+      const slot = document.querySelector('[data-bench-slot]'), t = document.querySelectorAll('template[data-bench]'), next = document.querySelector('[data-bench-next]');
+      next.hidden = false;
+      next.addEventListener('click', () => {
+        slot.dataset.i = (+slot.dataset.i + 1) % t.length;
+        slot.replaceChildren(t[slot.dataset.i].content.cloneNode(true));
+        document.querySelector('[data-bench-said]').textContent = 'Now showing ' + slot.querySelector('.home-bench__from a').textContent;
+        load(slot.querySelector('.case-demo'));
+      });
+    </script>
+  </section>
+
   <div class="casebook-hub__hero-stage">
     <header class="casebook-hub__hero">
-      <h1 class="casebook-hub__title">The Frontend Casebook</h1>
       <p class="casebook-hub__subtitle">{{ site.tagline }}</p>
       <p class="casebook-hub__dek">Each case is a production bug told as a short scroll story: a broken demo you can try, the fix, and the principle behind it, at junior, mid or staff depth. {{ collections.liveCases | length }} cases so far.</p>
       <button type="button" class="btn btn--ghost btn--sm casebook-hub__tour" data-casey-tour hidden>Take the tour with Casey</button>

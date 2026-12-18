@@ -13,12 +13,11 @@ function runnerFirst(root) {
   if (run) vp.insertBefore(run, pre);
 }
 
-const root = document.querySelector('.case-demo[data-demo-slug]');
-if (root) {
+export function load(root) {
   const slug = root.dataset.demoSlug;
   const interactive = root.querySelector('.case-demo__interactive');
 
-  import(`./demos/${slug}.js`)
+  return import(`./demos/${slug}.js`)
     .then(m => {
       if (typeof m.initDemo === 'function') {
         if (interactive) interactive.removeAttribute('hidden');
@@ -29,3 +28,6 @@ if (root) {
       console.warn('[Casebook] Demo failed to load:', slug, err);
     });
 }
+
+const first = document.querySelector('.case-demo[data-demo-slug]');
+if (first) load(first);
