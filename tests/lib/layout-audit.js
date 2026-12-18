@@ -51,7 +51,9 @@ function layoutAudit({ width, touch }) {
   for (const el of document.querySelectorAll('input[placeholder]')) {
     const cs = getComputedStyle(el);
     pen.font = `${getComputedStyle(el, '::placeholder').fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-    if (el.clientWidth && !el.closest('dialog:not([open])') && pen.measureText(el.placeholder).width > el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) + 1) out.add(`hint cut short: ${el.placeholder}`);
+    // An input's clientWidth already leaves out its padding in Chromium.
+    const room = el.getBoundingClientRect().width - ['borderLeftWidth', 'borderRightWidth', 'paddingLeft', 'paddingRight'].reduce((s, k) => s + parseFloat(cs[k]), 0);
+    if (el.clientWidth && !el.closest('dialog:not([open])') && pen.measureText(el.placeholder).width > room + 1) out.add(`hint cut short: ${el.placeholder}`);
   }
 
   for (const el of document.querySelectorAll('body *')) {
