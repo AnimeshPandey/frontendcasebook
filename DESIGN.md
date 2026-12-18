@@ -120,6 +120,7 @@ Controls and cards 10 px. The demo body 6 px inside its frame. Figures, badges a
 - **Counts and tracks:** every kind of content as an outlined count that links to it, then the tracks as a two-up wall (three from 40em, six from 64em) of name plus case count, each opening `/cases/?track=`.
 - **Checked:** the three latest fact-checks with their date, linking to `/checked/`, which lists what each check changed (`src/_data/checks.json`).
 - **Chapter:** "Try it" with the first related case's demo, a ruled "What the demo proves" line, figures under an ink rule with bars that grow once when reached, then "Check yourself" quiz cards.
+- **Demo numbers** (`/book/numbers/`): one ruled section per part, each chapter's headline figure as a line under its link, always led by "In the book's model:" in `ink-muted` so no figure reads as a field benchmark when quoted.
 - **Theme menu:** preview cards (an "Aa" swatch over a Broken and Fixed strip) in a grid, Auto first. In the phone menu the cards open in place under Theme. Picking one floods the page from the card with a view transition.
 - **Casey:** one line at a time, never covering the demo; the phone dock waits until the demo has scrolled away. In the side panel, Listen and Whole case are one paired control; Explain differently and Casey's suggestions are full-width rows with an icon, 44 px tall, no border until hovered.
 

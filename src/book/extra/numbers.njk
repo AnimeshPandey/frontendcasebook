@@ -1,0 +1,23 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: book
+bookStyles: true
+title: "Demo numbers: what each chapter's model measures"
+description: "The headline figure from every chapter demo in frontend-design-mastery, by part. Each comes from the book's own model, not from a field benchmark."
+permalink: /book/numbers/index.html
+---
+{% set heading = "Demo numbers" %}{% set source = fdm.meta.repo ~ "/tree/" ~ fdm.meta.tag ~ "/chapters" %}
+{% set lede = "Every chapter has a demo that runs a small model in Node and prints what it measured (`npm run demo -- 04` runs chapter 04). This page lists the headline figure from each one. They come from the book's model, not from a field benchmark: they show the size of an effect under the model's assumptions, not what your app will see." %}
+<div class="casebook-hub book book-flags book-numbers">
+  {% include 'partials/book-head.njk' %}
+  {% for part in fdm.parts %}{% set pp = ('0' if part.n < 10) ~ part.n %}
+  <section class="book-flags__chapter" id="part-{{ pp }}">
+    <h2><a href="{{ ('/book/part-' ~ pp ~ '/') | url }}">Part {{ part.n }} · {{ part.name | safe }}</a></h2>
+    <ul class="book-numbers__list">
+      {% for ch in fdm.chapters %}{% if ch.part == part.n and ch.proves %}
+      <li><a href="{{ ('/book/' ~ ch.slug ~ '/') | url }}">{{ ch.num }} · {{ ch.title }}</a><p><span class="book-numbers__label">In the book's model:</span> {{ ch.proves | fdmInline | safe }}</p></li>
+      {% endif %}{% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+</div>
