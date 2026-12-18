@@ -6,12 +6,15 @@ const SIZES = '280x653,320x568,344x882,360x640,375x812,390x844,412x915,430x932,4
   .split(',').map((s) => s.split('x').map(Number));
 const PAGES = ['/', '/hydration-two-trees/', '/ab-test-peeking/', '/xss-innerhtml-trap/', '/book/', '/book/01-debounce-throttle/', '/book/quiz/', '/book/cards/', '/challenges/departure-board/', '/writing/', '/whats-new/', '/glossary/', '/search/', '/interview/', '/review/', '/library/', '/companies/', '/about/', '/contact/', '/404.html'];
 
+// Decided exceptions; the test at the end checks each still holds.
+const EXCEPT = [{ selector: '#mobile-casey-bubble', reason: '2-line preview, tap opens the rest, Animesh 18 Dec' }];
+
 async function sweep(page: Page, sizes: number[][]) {
   const found: string[] = [];
   for (const [width, height] of sizes) {
     await page.setViewportSize({ width, height });
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 60))));
-    for (const p of await page.evaluate(layoutAudit, { width, touch: width < 1024 })) found.push(`${width}x${height}: ${p}`);
+    for (const p of await page.evaluate(layoutAudit, { width, touch: width < 1024, except: EXCEPT })) found.push(`${width}x${height}: ${p}`);
   }
   return found;
 }
@@ -38,4 +41,30 @@ test("the dock's Listen button keeps its accessible name", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/hydration-two-trees/');
   await expect(page.locator('#casey-dock .casey-coach__voice')).toHaveAccessibleName('Listen');
+});
+
+test.describe('decided exceptions', () => {
+  test.use({ isMobile: true, hasTouch: true });
+  for (const text of [100, 200]) {
+    test(`${EXCEPT[0].selector} at ${text}% text: ${EXCEPT[0].reason}`, async ({ page, browserName }) => {
+      test.skip(text === 200 && browserName !== 'chromium', 'text size needs CDP');
+      if (text === 200) await (await page.context().newCDPSession(page)).send('Page.setFontSizes' as any, { fontSizes: { standard: 32, fixed: 26 } } as any);
+      for (const path of ['/hydration-two-trees/', '/xss-innerhtml-trap/']) for (const [width, height] of [[280, 653], [375, 812], [430, 932]]) {
+        await page.setViewportSize({ width, height });
+        await page.goto(path);
+        const dock = page.locator('#casey-dock'), bubble = page.locator(EXCEPT[0].selector);
+        expect(await bubble.evaluate((b) => getComputedStyle(b).webkitLineClamp), `${path} ${width}: a 2-line preview`).toBe('2');
+        // Casey's line changes after load; compare the two reads of the same line.
+        await expect.poll(async () => {
+          const ax = (await bubble.ariaSnapshot()).replace(/^- paragraph: /, '');
+          return (ax.startsWith('"') ? JSON.parse(ax) : ax).replace(/\s+/g, ' ') === (await bubble.textContent())!.replace(/\s+/g, ' ').trim();
+        }, { message: 'screen readers get the whole line' }).toBe(true);
+        const box = (await bubble.boundingBox())!;
+        await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height - 6);
+        await expect(dock).toHaveClass(/casey-coach--open/);
+        // Open, the line is no longer clamped; a long one scrolls in its own box.
+        expect(await bubble.evaluate((b) => { const cs = getComputedStyle(b); return cs.webkitLineClamp === 'none' && (b.scrollHeight - b.clientHeight <= 1 || cs.overflowY === 'auto'); }), 'opened, the whole line can be read').toBe(true);
+      }
+    });
+  }
 });

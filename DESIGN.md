@@ -123,7 +123,7 @@ Cards and demos are 12px, blocks inside them 8 to 10px, controls 7px, badges ful
 - **Interactive demo:** a header, two buttons (broken and fixed) with `aria-pressed`, a status line, then the viewport. It must do what its text says, hold its height when you switch, and work at 320px.
 - **Badges:** "Advanced" for harder topics, "New", and a dashed outline for scheduled cases.
 - **Casey:** one line at a time, never covering the demo, always dismissible. Poses change with a cut, not a crossfade. In a case they stand on a hairline, with no box around them: a side panel from 820px, a dock at the bottom of the phone below it.
-- **Casey's panel and dock:** one partial, rendered twice (`casey-coach.njk`, styled in `casebook-shell.css`). Casey's line, the player, the other ways to explain, then every chapter by its full name. The player always says what it is doing in words: "Listen", "Playing chapter 2 of 9", "Paused, chapter 2 of 9". The dock shows Casey's whole line, so its height follows the line (below 24em the line takes its own row under Casey). It opens upwards on a tap and leaves while you type.
+- **Casey's panel and dock:** one partial, rendered twice (`casey-coach.njk`, styled in `casebook-shell.css`). Casey's line, the player, the other ways to explain, then every chapter by its full name. The player always says what it is doing in words: "Listen", "Playing chapter 2 of 9", "Paused, chapter 2 of 9". The dock keeps its height while you read, opens upwards on a tap, and leaves while you type.
 - **Story mode:** a full-screen dialog over the same chapters. The text page stays the canonical one.
 
 ## Do's and Don'ts
