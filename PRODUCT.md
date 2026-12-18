@@ -38,7 +38,7 @@ Every case has a working demo, with the broken and the fixed version side by sid
 
 - Casey, a white cat, is the guide. Casey helps and jokes a little, and never claims results or experience.
 - Voice: plain, short sentences, spoken to the reader. No em dashes in site copy.
-- Shares its paper-and-ink look with anmshpndy.com, with a warmer palette.
+- Look A: white page, black ink, one typeface (Atkinson Hyperlegible Next), and two colours that mean Broken and Fixed. It shares anmshpndy.com's themes, not its look. DESIGN.md has the details.
 
 ## Evidence on Hand
 

@@ -123,7 +123,7 @@ test.describe('Casebook account', () => {
     await expect(laptop.locator('#account-signed-in [data-casebook-account-stats]')).toHaveText('1 case completed, 1 started');
     expect((await progress(laptop)).caseyIntensity ?? 'full').toBe('full');
     await laptop.goto('/');
-    await expect(laptop.getByRole('link', { name: 'Continue last case · 50%' })).toBeVisible();
+    await expect(laptop.getByRole('link', { name: 'Continue last case, 50%' })).toBeVisible();
     await second.close();
   });
 
@@ -132,7 +132,7 @@ test.describe('Casebook account', () => {
     await expect.poll(() => stored().lastSlug).toBe(null);
     api.env.DB.raw.prepare('UPDATE progress SET json = ?').run(JSON.stringify({ casesStarted: ['inp-long-tasks'], lastSlug: 'inp-long-tasks', caseProgress: { 'inp-long-tasks': { chapter: 'demo', pct: 0.4, at: Date.now() } } }));
     await page.goto('/');
-    await expect(page.getByRole('link', { name: 'Continue last case · 40%' })).toHaveAttribute('href', '/inp-long-tasks/');
+    await expect(page.getByRole('link', { name: 'Continue last case, 40%' })).toHaveAttribute('href', '/inp-long-tasks/');
   });
 
   test('resetting while signed in clears the account too, and it stays cleared', async ({ page }) => {
