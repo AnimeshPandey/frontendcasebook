@@ -449,6 +449,22 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addFilter('bookChaptersFor', (slug) => bookLinks.get(slug) || []);
   eleventyConfig.addFilter('bookCasesFor', (num) =>
     manifest.cases.filter((c) => c.status === 'live' && (bookLinks.get(c.slug) || []).some((ch) => ch.num === num)));
+  eleventyConfig.addFilter('bookSection', (body, name) => (String(body).split(/^## /m).find((sec) => sec.startsWith(`${name}\n`)) || '').slice(name.length).trim());
+  const fdmDocs = fdmData('docs.json');
+  eleventyConfig.addGlobalData('kitPages', [...fdmDocs.kit.templates, ...fdmDocs.kit.adrs]);
+  eleventyConfig.addFilter('absLinks', (md) => String(md).replace(/\]\(\//g, `](${require('./src/_data/site.json').origin}/`));
+  eleventyConfig.addFilter('bookLeadsTo', (num) => fdmChapters.filter((c) => c.buildsOn.includes(num)).map((c) => c.num));
+  eleventyConfig.addFilter('bookMapSvg', (chapters) => {
+    const col = 56, row = 40, pad = 24, at = {}, seen = {};
+    for (const ch of chapters) { const i = (seen[ch.part] = (seen[ch.part] || 0) + 1) - 1; at[ch.num] = [pad + (ch.part - 1) * col, pad + i * row]; }
+    const w = pad * 2 + (Math.max(...chapters.map((c) => c.part)) - 1) * col, h = pad * 2 + (Math.max(...Object.values(seen)) - 1) * row;
+    const nodes = chapters.map((ch) => {
+      const [x, y] = at[ch.num];
+      const edges = ch.buildsOn.filter((n) => at[n]).map((n) => { const [x1, y1] = at[n]; return `<path d="M${x1} ${y1}C${(x1 + x) / 2} ${y1} ${(x1 + x) / 2} ${y} ${x} ${y}"/>`; }).join('');
+      return `<g class="book-map__node">${edges}<circle cx="${x}" cy="${y}" r="13"/><text x="${x}" y="${y + 3.5}">${ch.num}</text></g>`;
+    }).join('');
+    return `<svg class="book-map__svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true" focusable="false">${nodes}</svg>`;
+  });
   eleventyConfig.addFilter('chapterByNum', (num) => fdmChapters.find((c) => c.num === String(num).padStart(2, '0')));
 
   const demoHeights = require('./src/_data/demoHeights.json');

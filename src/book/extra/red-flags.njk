@@ -1,0 +1,22 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: book
+bookStyles: true
+title: "Frontend code review red flags, chapter by chapter"
+description: "Every red flag from the 143 chapters of frontend-design-mastery as one code-review checklist, grouped by part, each linked to the chapter that explains it."
+permalink: /book/red-flags/index.html
+---
+{% set heading = "Red flags checklist" %}{% set source = fdm.meta.repo %}{% set lede = "What a reviewer should stop on, from every chapter's Red flags section. Each heading links the chapter with the demo behind it." %}
+<div class="casebook-hub book book-flags">
+  {% include 'partials/book-head.njk' %}
+  <p class="book-kit__actions"><a href="{{ '/book/red-flags/index.md' | url }}">The whole checklist as Markdown</a> · <button type="button" class="btn btn--secondary" onclick="print()">Print</button></p>
+  {% for part in fdm.parts %}
+  <h2 class="book__section-title">Part {{ part.n }}: {{ part.name }}</h2>
+  {% for ch in fdm.chapters %}{% if ch.part == part.n %}{% set flags = ch.body | bookSection('Red flags') %}{% if flags %}
+  <section class="book-flags__chapter">
+    <h3><a href="{{ ('/book/' ~ ch.slug ~ '/') | url }}">{{ ch.num }} · {{ ch.title }}</a></h3>
+    <div class="book-prose">{{ flags | fdmMarkdown | safe }}</div>
+  </section>
+  {% endif %}{% endif %}{% endfor %}
+  {% endfor %}
+</div>

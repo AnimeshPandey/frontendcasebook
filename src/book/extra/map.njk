@@ -1,0 +1,24 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: book
+bookStyles: true
+title: "Book map: which chapter builds on which"
+description: "The 143 chapters of frontend-design-mastery by part, with what each one builds on and what builds on it."
+permalink: /book/map/index.html
+---
+{% set heading = "Book map" %}{% set source = fdm.meta.repo %}{% set lede = "Parts run left to right. A line joins a chapter to each chapter it builds on; hover a chapter to see its lines." %}
+<div class="casebook-hub book">
+  {% include 'partials/book-head.njk' %}
+  <div class="book-map" tabindex="0" role="region" aria-label="Chapter graph, scrolls sideways">{{ fdm.chapters | bookMapSvg | safe }}</div>
+  {% for part in fdm.parts %}
+  <h2 class="book__section-title"><a href="{{ ('/book/part-' ~ ('0' if part.n < 10) ~ part.n ~ '/') | url }}">Part {{ part.n }}: {{ part.name }}</a></h2>
+  <ul class="book-map__list" role="list">
+    {% for ch in fdm.chapters %}{% if ch.part == part.n %}
+    <li>
+      <a href="{{ ('/book/' ~ ch.slug ~ '/') | url }}">{{ ch.num }} · {{ ch.title }}</a>
+      <span class="book-map__rel">{% if ch.buildsOn.length %}Builds on {{ ch.buildsOn | join(', ') }}.{% else %}Starts fresh.{% endif %}{% set leads = ch.num | bookLeadsTo %}{% if leads.length %} Leads to {{ leads | join(', ') }}.{% endif %}</span>
+    </li>
+    {% endif %}{% endfor %}
+  </ul>
+  {% endfor %}
+</div>

@@ -55,13 +55,31 @@ export function num(cell = '') {
   return m ? Number(m[1].replace(/,/g, '')) : null;
 }
 
+export function pageFor(abs) {
+  const p = abs.replace(/\/?(README\.md)?$/, '');
+  if (p === 'architecture-kit') return '/book/kit/';
+  let m = p.match(/^architecture-kit\/(?:worked-adrs\/)?([a-z0-9-]+)\.md$/);
+  if (m) return `/book/kit/${m[1]}/`;
+  if (p === 'docs/CHEATSHEET.md') return '/book/cheatsheet/';
+  if (p === 'docs/STUDY_PLAN.md') return '/book/plan/';
+  if (p === 'docs/COMPANY_MAPPING.md') return '/interview/#loops';
+  m = p.match(/^interviews\/(\d{2}-[a-z0-9-]+)\.md$/);
+  if (m) return `/book/rounds/${m[1]}/`;
+  m = p.match(/^designs\/(\d{2}-[a-z0-9-]+)$/);
+  if (m) return `/book/designs/${m[1]}/`;
+  return null;
+}
+
 function rewriteLinks(md, chapterDir, slugByNum) {
   return md.replace(/\]\(([^)\s]+)\)/g, (all, href) => {
     if (/^(https?:|#|mailto:)/.test(href)) return all;
     if (href === 'diagram.svg') return `](/fdm/diagrams/${path.basename(chapterDir)}.svg)`;
+    const [file, hash = ''] = href.split('#');
+    const abs = path.posix.normalize(path.posix.join(chapterDir, file)).replace(/^\/+/, '');
+    const page = pageFor(abs);
+    if (page) return `](${page}${hash ? `#${hash}` : ''})`;
     const ch = href.match(/(?:^|\/)(\d{2,3})-[a-z0-9-]+\/?(?:README\.md)?$/);
-    if (ch && slugByNum[ch[1]]) return `](/book/${slugByNum[ch[1]]}/)`;
-    const abs = path.posix.normalize(path.posix.join(chapterDir, href)).replace(/^\/+/, '');
+    if (ch && slugByNum[ch[1]] && !abs.startsWith('designs/')) return `](/book/${slugByNum[ch[1]]}/)`;
     return `](${/\.[a-z]+$/.test(abs) ? BLOB : TREE}/${abs})`;
   });
 }
@@ -111,6 +129,40 @@ function chapters(dir) {
   return { parts, chapters: list };
 }
 
+function doc(dir, file, slugByNum) {
+  const md = read(dir, file);
+  const title = md.match(/^# (?:Design \d+ · )?(.+)$/m)[1].trim();
+  const summary = (md.match(/^> (.+)$/m) || [, ''])[1].trim();
+  const body = rewriteLinks(md.replace(/^# .+\n+/, ''), path.posix.dirname(file), slugByNum);
+  return { title, summary, md, body, source: `${/README\.md$/.test(file) ? TREE : BLOB}/${file.replace(/\/?README\.md$/, '')}` };
+}
+
+function docs(dir, slugByNum) {
+  const kitDir = path.join(dir, 'architecture-kit');
+  const named = (sub) => fs.readdirSync(path.join(kitDir, sub)).filter((f) => f.endsWith('.md') && f !== 'README.md').sort();
+  const rows = Object.fromEntries([...read(dir, 'architecture-kit/README.md').matchAll(/^\| \[([^\]]+)\]\(([^)]+)\) \| ([^|]+) \|/gm)].map((m) => [path.basename(m[2], '.md'), { name: m[1].trim(), use: m[3].trim() }]));
+  const kitPage = (file, kind) => {
+    const slug = path.basename(file, '.md');
+    const page = doc(dir, file, slugByNum);
+    const row = rows[slug] || {};
+    return { slug, kind, ...page, title: kind === 'adr' ? page.title : row.name || page.title, summary: !row.use ? page.summary : kind === 'adr' ? `${row.use.replace(/\.$/, '')}.` : `${row.name}, for ${row.use[0].toLowerCase()}${row.use.slice(1).replace(/\.$/, '')}.` };
+  };
+  const designs = fs.readdirSync(path.join(dir, 'designs')).filter((d) => /^\d{2}-/.test(d)).sort().map((d) => {
+    const page = doc(dir, `designs/${d}/README.md`, slugByNum);
+    const demo = (page.md.match(/<!-- demo-output:start -->\s*```text\n([\s\S]*?)```\s*<!-- demo-output:end -->/) || [, ''])[1].trimEnd();
+    const tests = [...read(dir, `designs/${d}/${fs.readdirSync(path.join(dir, 'designs', d)).find((f) => f.endsWith('.test.ts'))}`).matchAll(/\bit\(\s*["'`]([^"'`]+)["'`]/g)].map((m) => m[1]);
+    const body = page.body.replace(/^> .+\n+/m, '').replace(/## Run it[\s\S]*?<!-- demo-output:end -->\s*/, '');
+    return { slug: d, num: d.slice(0, 2), ...page, body, demo, tables: parseDemoTables(demo), tests };
+  });
+  return {
+    kit: { ...doc(dir, 'architecture-kit/README.md', slugByNum), templates: named('.').map((f) => kitPage(`architecture-kit/${f}`, 'template')), adrs: named('worked-adrs').map((f) => kitPage(`architecture-kit/worked-adrs/${f}`, 'adr')) },
+    cheatsheet: doc(dir, 'docs/CHEATSHEET.md', slugByNum),
+    plan: doc(dir, 'docs/STUDY_PLAN.md', slugByNum),
+    loops: doc(dir, 'docs/COMPANY_MAPPING.md', slugByNum),
+    designs,
+  };
+}
+
 function quiz(dir) {
   const ts = read(dir, 'quiz/questions.ts');
   const body = ts.slice(ts.indexOf('= [', ts.indexOf('QUESTIONS')) + 2, ts.lastIndexOf('];') + 1);
@@ -155,6 +207,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     flashcards: flashcards(dir),
     concepts: JSON.parse(read(dir, 'concepts.json')),
     interviews: interviews(dir),
+    docs: docs(dir, Object.fromEntries(list.map((c) => [c.num, c.slug]))),
   };
   for (const [k, v] of Object.entries(out)) fs.writeFileSync(path.join(OUT, `${k}.json`), JSON.stringify(v) + '\n');
   fs.rmSync(dir, { recursive: true, force: true });

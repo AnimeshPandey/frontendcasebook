@@ -99,9 +99,29 @@ assertContains(
   'library'
 );
 
+for (const [file, needles] of Object.entries({
+  'book/kit/index.html': ['href="/book/kit/adr-template/"', 'href="/book/kit/0001-rendering-strategy/"'],
+  'book/kit/adr-template/index.html': ['id="kit-copy"', 'data-md="/book/kit/adr-template/index.md"', 'Read the source on GitHub'],
+  'book/kit/0014-devices-hold-only-what-their-user-may-read/index.html': ['ADR 0014', 'Read the source on GitHub'],
+  'book/cheatsheet/index.html': ['Cheat sheet', 'href="/book/01-debounce-throttle/"'],
+  'book/plan/index.html': ['id="plan-progress"', 'Week 22'],
+  'book/designs/01-typeahead/index.html': ['What the demo prints', 'What the tests guarantee', 'designs/01-typeahead'],
+  'book/red-flags/index.html': ['class="book-flags__chapter"', 'href="/book/143-'],
+  'book/challenges/index.html': ['Solve it on GitHub', 'challenges.test.ts'],
+  'book/map/index.html': ['class="book-map__svg"', 'Leads to'],
+  'book/part-13/index.html': ['Part 13:', 'href="/book/42-state-taxonomy-and-ownership/"'],
+  'interview/index.html': ['id="loops"', 'href="/book/rounds/01-typeahead/"'],
+})) assertContains(path.join(DEPLOY, file), needles, `book-page ${file}`);
+for (const [file, n] of [['book/red-flags/index.html', 143], ['book/challenges/index.html', 143]]) {
+  const got = (fs.readFileSync(path.join(DEPLOY, file), 'utf8').match(/class="book-flags__chapter"/g) || []).length;
+  if (got !== n) errors.push(`${file}: ${got} chapter sections, expected ${n}`);
+}
+if (!fs.existsSync(path.join(DEPLOY, 'book/kit/adr-template/index.md')) || !fs.existsSync(path.join(DEPLOY, 'book/red-flags/index.md'))) errors.push('book Markdown copies missing');
+
 if (errors.length) {
   console.error('HTML contract failures:');
   errors.forEach((e) => console.error('  -', e));
   process.exit(1);
 }
 console.log('OK: HTML contracts for hub,', sampleSlugs.length, 'cases, account, library');
+
