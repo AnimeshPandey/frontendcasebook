@@ -19,7 +19,7 @@ function setup(vp, mode) {
 ${mode === 'fixed' ? 'npx lint-staged\n# tsc and tests run in CI' : 'npm run lint && npm run typecheck && npm test'}</code></pre>
     <button type="button" data-commit style="${BTN}font-weight:600;margin-top:8px;">Commit 3 changed files</button>
     <div data-bar aria-hidden="true" style="height:8px;margin-top:8px;border-radius:4px;background:var(--casebook-border);overflow:hidden;"><div style="height:100%;width:0;background:currentColor;"></div></div>
-    <pre data-log aria-label="Hook output" style="margin:8px 0 0;padding:8px 10px;min-height:48px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;line-height:1.5;white-space:pre-wrap;"></pre>
+    <pre data-log style="margin:8px 0 0;padding:8px 10px;min-height:48px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;line-height:1.5;white-space:pre-wrap;"></pre>
     <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
 
   const $ = (s) => vp.querySelector(s);
