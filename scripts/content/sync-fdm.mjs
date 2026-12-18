@@ -6,7 +6,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-export const FDM_TAG = 'v3.0.0';
+export const FDM_TAG = 'release/v3.0.1';
 const REPO = 'AnimeshPandey/frontend-design-mastery';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const OUT = path.join(ROOT, 'src/_data/fdm');
@@ -193,6 +193,25 @@ function interviews(dir) {
   });
 }
 
+const ENGINES = ['chromium', 'firefox', 'webkit'];
+export function labs(dir, slugByNum) {
+  if (!fs.existsSync(path.join(dir, 'labs/results.json'))) return null;
+  const res = JSON.parse(read(dir, 'labs/results.json'));
+  const rows = Object.fromEntries([...read(dir, 'labs/README.md').matchAll(/^\| (\d{2,3}) \| (.+) \| (.+) \|$/gm)].map((m) => [m[1], { claim: m[2].trim(), engines: m[3].trim() }]));
+  return {
+    run: res.run,
+    playwright: res.playwright,
+    labs: res.labs.map((l) => ({
+      num: l.chapter,
+      slug: slugByNum[l.chapter],
+      ...rows[l.chapter],
+      source: `${BLOB}/${l.file}`,
+      checks: l.checks.map((c) => ({ title: c.title.replace(/^lab \d+\s*/i, ''), ...Object.fromEntries(ENGINES.map((e) => [e, c[e]])) })),
+      passed: Object.fromEntries(ENGINES.map((e) => [e, l.checks.filter((c) => c[e] === 'passed').length])),
+    })),
+  };
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const dir = source();
   fs.mkdirSync(OUT, { recursive: true });
@@ -208,6 +227,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     concepts: JSON.parse(read(dir, 'concepts.json')),
     interviews: interviews(dir),
     docs: docs(dir, Object.fromEntries(list.map((c) => [c.num, c.slug]))),
+    labs: labs(dir, Object.fromEntries(list.map((c) => [c.num, c.slug]))),
   };
   for (const [k, v] of Object.entries(out)) fs.writeFileSync(path.join(OUT, `${k}.json`), JSON.stringify(v) + '\n');
   fs.rmSync(dir, { recursive: true, force: true });

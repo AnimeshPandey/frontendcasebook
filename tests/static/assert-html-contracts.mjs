@@ -112,6 +112,8 @@ for (const [file, needles] of Object.entries({
   'book/red-flags/index.html': ['class="book-flags__chapter"', 'href="/book/143-'],
   'book/challenges/index.html': ['Solve it on GitHub', 'challenges.test.ts'],
   'book/map/index.html': ['class="book-map__svg"', 'Leads to'],
+  'book/labs/index.html': ['id="lab-72"', 'Chromium:', 'WebKit:', 'The lab\'s code on GitHub'],
+  'book/77-cross-origin-isolation/index.html': ['<strong>Browser lab:</strong>', 'href="/book/labs/#lab-77"'],
   'book/part-13/index.html': ['Part 13:', 'href="/book/42-state-taxonomy-and-ownership/"'],
   'interview/index.html': ['id="loops"', 'href="/book/rounds/01-typeahead/"'],
 })) assertContains(path.join(DEPLOY, file), needles, `book-page ${file}`);
