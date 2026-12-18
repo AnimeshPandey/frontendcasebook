@@ -30,7 +30,7 @@ function roughShell() {
         <option selected>Mentions only</option>
         <option>None</option>
       </select>
-      <button id="cbk-aue-save" type="button" style="padding:4px 10px;background:#ddd;color:#1f1d1a;border:1px solid #999;font-size:12px;cursor:pointer;">Save</button>
+      <button id="cbk-aue-save" type="button" style="padding:4px 10px;background:#ddd;color:#1f1d1a;border:1px solid #999;font-size:12px;cursor:pointer;">Save changes</button>
       <span id="cbk-aue-status" style="font-size:11px;margin-left:8px;color:#333;"></span>
     </div>
   `;
@@ -64,7 +64,7 @@ function setup(vp, mode) {
     // the friction itself (an unannounced delay) is unchanged.
     btn.disabled = true;
     saveSettings().then(() => {
-      status.textContent = mode === 'broken' ? 'saved.' : '✓ Saved';
+      status.textContent = 'Saved';
       btn.disabled = false;
     });
   });

@@ -4,34 +4,34 @@
     {
       "chapter": "hook",
       "junior": "Skeletons work when you know the shape of what's loading. Spinners work when you don't. A skeleton for a search result with unknown count is the wrong choice: use a spinner.",
-      "mid": "The 200ms rule applies to both: don't flash a skeleton or spinner for fast loads. Add a delay: only show the indicator if the load takes longer than 200ms.",
-      "staff": "Skeleton screens improve perceived performance by giving the brain a prediction to confirm. But they fail when the layout doesn't match the skeleton: mismatched skeletons are worse than spinners because they create wrong expectations."
+      "mid": "Don't flash an indicator for fast loads. Wait a moment before showing it (200ms is a common start; NN/g puts the line for a looping indicator at about a second), and once it's up, keep it long enough not to flicker.",
+      "staff": "A skeleton gives the reader a layout to expect. When the real content doesn't match, the page moves as it swaps. A spinner promises nothing, so it has nothing to get wrong."
     },
     {
       "chapter": "demo",
-      "junior": "Toggle between the same content loading with a spinner vs a skeleton. Notice how the skeleton feels faster even when both have the same 1.2s load time.",
-      "mid": "The skeleton version eliminates the 'blank void' phase: the brain sees structure and starts processing. The spinner version is pure waiting. This is why skeleton improves perceived performance without changing real performance.",
-      "staff": "The effect is strongest for content-heavy layouts (feeds, cards, tables). For single-element loads (a modal, a button state), a spinner is more honest: no structure to predict. Match the indicator to the loading shape."
+      "junior": "Choose 4 results or no results, then press Search in each mode. The readout says how far the line below the results moved.",
+      "mid": "With 4 results the skeleton matches and nothing moves. With none, its four cards vanish and the page jumps up, while the spinner barely moves.",
+      "staff": "The demo measures movement, not feelings. Whether skeletons feel faster isn't settled: one study found no significant difference, another favoured the spinner."
     },
     {
       "chapter": "concept",
       "junior": "Use a skeleton when you know the shape of what's coming, like a profile or an article. Use a spinner when you don't, like an unknown-count search result: a skeleton for unknown content sets a shape promise you can't keep.",
-      "mid": "The 200ms delay rule applies to both indicators equally: don't flash either one for a load that finishes fast, since a brief flash reads as more broken than no indicator at all.",
-      "staff": "A mismatched skeleton is worse than a spinner: it sets a specific layout expectation, and when the real content doesn't match it, that violated prediction costs more trust than the honest uncertainty of a spinner would have."
+      "mid": "Delay both indicators equally. A brief flash reads as more broken than no indicator at all.",
+      "staff": "A mismatched skeleton sets a layout the content then breaks, so the page moves. A spinner only says something is coming, which can't turn out wrong."
     },
     {
       "chapter": "fe-depth",
       "junior": "Don't show a skeleton for loads under 200ms: a quick flash of shimmer reads as a glitch, not as helpful feedback.",
-      "mid": "Match the shimmer's animation direction to reading direction, left to right in LTR, and keep the duration between 1.4 and 1.8 seconds. Faster reads as erratic, slower reads as just static.",
+      "mid": "Shimmer left to right in left-to-right languages. Around 1.4 to 1.8 seconds is a common speed; that's taste, not a rule.",
       "staff": "If your feed sometimes returns 3 items and sometimes 8, a fixed 5-card skeleton is a prediction violation either way: use a single generic loading state for variable-count content instead of guessing a number."
     }
   ],
   "anecdotes": [
     {
       "chapter": "concept",
-      "junior": "Facebook popularized skeleton screens in 2013 for the News Feed. Before: spinner while feed loaded. After: gray boxes in card shapes. Perceived load time dropped significantly with zero change to actual load time.",
-      "mid": "The team I worked with applied skeleton screens to a dashboard, but the API sometimes returned 0, 1, or 10 items. The skeleton always showed 4 cards. When 0 cards loaded, the layout shift was jarring. We switched to a spinner for that endpoint.",
-      "staff": "Lukew Wroblewski's research on skeleton screens distinguishes 'known-shape content' (profile, article, feed row) from 'unknown-shape content' (search results, dynamic lists). The rule: use skeletons only for known shapes, spinners for unknown counts."
+      "junior": "Luke Wroblewski described skeleton screens in 2013: his team replaced spinners with them in the Polar app after people said it felt like they were always waiting for things to load.",
+      "mid": "A common story: a dashboard's API returns 0, 1 or 10 items, but the skeleton always shows 4 cards. When nothing comes back, the four cards vanish and the page jumps. That endpoint is better with a spinner.",
+      "staff": "The known-shape rule isn't from a study. It follows from what a skeleton is, a promise about layout. NN/g points the same way: skeletons for loading pages, progress bars for processes like uploads."
     }
   ],
   "actions": [
@@ -141,26 +141,26 @@
       {
         "chapter": "hook",
         "junior": "Hey! Today we're figuring out when to use skeleton screens vs spinners, and why the wrong choice makes loading feel worse.",
-        "mid": "This case covers the skeleton vs spinner decision matrix, the 200ms threshold rule, and how the 'predicted shape' is what makes skeletons work.",
-        "staff": "We're covering the psychology of predictive loading, the known-shape vs unknown-shape heuristic, and the failure modes of mismatched skeletons."
+        "mid": "This case covers when to use a skeleton or a spinner, why fast loads should show neither, and why a skeleton is a promise about shape.",
+        "staff": "We're covering what the research does and doesn't show about skeletons, and how a skeleton with the wrong shape moves the page."
       },
       {
         "chapter": "concept",
         "junior": "The concept chapter is the principle. Read it before the demo so the toggle makes sense.",
-        "mid": "Don't flash any loading indicator for anything under two hundred milliseconds. A brief flash reads as a bug, not as feedback.",
-        "staff": "React's useTransition paired with Suspense and a delay prop handles this natively: the fallback only shows if the wait crosses your configured threshold."
+        "mid": "Don't flash an indicator for a fast load. Wait a moment before showing it, and once it's up, keep it long enough not to flicker.",
+        "staff": "React has no delay option for Suspense. A transition keeps what's already on screen while new data loads, but a first load still shows its fallback straight away."
       },
       {
         "chapter": "demo",
-        "junior": "Toggle between the same content loading with a spinner vs a skeleton. Notice how the skeleton feels faster even when both have the same 1.2s load time.",
-        "mid": "The skeleton version eliminates the 'blank void' phase: the brain sees structure and starts processing. The spinner version is pure waiting. This is why skeleton improves perceived performance without changing real performance.",
-        "staff": "The effect is strongest for content-heavy layouts (feeds, cards, tables). For single-element loads (a modal, a button state), a spinner is more honest: no structure to predict. Match the indicator to the loading shape."
+        "junior": "Choose 4 results or no results, then press Search in each mode. The readout says how far the line below the results moved.",
+        "mid": "With 4 results the skeleton matches and nothing moves. With none, its four cards vanish and the page jumps up, while the spinner barely moves.",
+        "staff": "The demo measures movement, not feelings. Whether skeletons feel faster isn't settled: one study found no significant difference, another favoured the spinner."
       },
       {
         "chapter": "takeaway",
         "junior": "Skeletons only work when you know the shape of what's loading. If the content might come back empty or with a different count, use a spinner instead.",
-        "mid": "The rule of thumb: profiles, articles, and settings panels get a skeleton. Search results and anything with a variable count gets a spinner.",
-        "staff": "A skeleton that predicts the wrong layout is measurably worse than a plain spinner at the same load time. The mismatch itself is what hurts, not the wait."
+        "mid": "The rule of thumb: profiles and articles get a skeleton. Search results and anything with a variable count get a spinner.",
+        "staff": "A skeleton that predicts the wrong layout makes the page jump when the content arrives. A spinner promises nothing, so it can't be wrong."
       }
     ]
   }

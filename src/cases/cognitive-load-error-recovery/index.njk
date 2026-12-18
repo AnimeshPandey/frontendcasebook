@@ -24,13 +24,13 @@ ogImage: https://frontendcasebook.com/brand/cases/cognitive-load-error-recovery-
   <h2>Four errors at the top, zero idea where to fix them</h2>
   <div class="tone-junior">
     <p>A checkout form showed all validation errors in a red summary box at the top of the page on submit. The box listed: "Email is invalid. Phone number is required. Card number is incorrect format. Billing address required." The user who submitted the form had just filled in 12 fields. Their working memory was empty; everything they'd typed was now "saved" in the form.</p>
-    <p>Reading the error box meant re-loading 4 new facts into working memory, then scrolling down to find each of the 4 fields, then reinterpreting what they'd entered, then fixing each one. Support called it "form rage." Switching to inline errors (red text appearing immediately below the offending field) cut form-related support tickets by 60%.</p>
+    <p>Reading the error box meant holding four new facts in mind, scrolling down to find each of the four fields, working out what was wrong with what they'd typed, then fixing each one. Support called it "form rage."</p>
   </div>
   <div class="tone-mid">
-    <p>Cognitive Load Theory (John Sweller, 1988) distinguishes three types of load: intrinsic (the task itself, filling in the form), extraneous (caused by poor UI design, finding and interpreting errors), and germane (learning and understanding). Error messages are extraneous load: they redirect working memory from the goal to debugging the UI. Inline errors reduce extraneous load by presenting the error adjacent to the cause.</p>
+    <p>Cognitive load theory began with John Sweller's 1988 paper on problem solving. A 1998 paper with van Merriënboer and Paas set out three kinds of load: intrinsic (the task itself), extraneous (caused by how it's presented) and germane (building understanding). The theory is about learning, so applying it to a form is an analogy, but a useful one: hunting for which field an error belongs to is extraneous load, and an error next to its field removes the hunt.</p>
   </div>
   <div class="tone-staff">
-    <p>The two distinct sub-problems in error recovery: <strong>discoverability</strong> (user notices an error exists) and <strong>actionability</strong> (user knows how to fix it). A red border fails discoverability on mobile (color alone is insufficient per WCAG 1.4.1). "Invalid email" fails actionability, since it describes the problem but doesn't prescribe the fix. "Enter a valid email like name@example.com" solves both.</p>
+    <p>The two distinct sub-problems in error recovery: <strong>discoverability</strong> (user notices an error exists) and <strong>actionability</strong> (user knows how to fix it). A red border alone fails discoverability for anyone who can't tell the colours apart (WCAG 1.4.1, Use of Color). "Invalid email" fails actionability, since it describes the problem but doesn't prescribe the fix. "Enter a valid email like name@example.com" fixes actionability; putting it next to the field fixes discoverability.</p>
   </div>
 </section>
 
@@ -38,7 +38,7 @@ ogImage: https://frontendcasebook.com/brand/cases/cognitive-load-error-recovery-
 <section class="case-chapter" data-chapter="concept">
   <h2>The inline error pattern</h2>
   <div class="tone-junior">
-    <p>The pattern: validate on blur (when the user leaves a field), not on submit and not on every keystroke. Validating on submit is too late, since the user has lost context. Validating on keystroke is too aggressive: it marks fields invalid before the user has had a chance to finish typing.</p>
+    <p>When to validate is where the big guides disagree. Baymard's checkout research recommends checking a field when the user leaves it, then re-checking as they type once an error shows, so it disappears the moment the input is right. The GOV.UK Design System says don't validate when the user leaves a field: wait until they submit, then show an error summary at the top that links to each field, plus a message next to each field. Both agree on the rest: never validate before the user has finished typing, keep what they typed, and put each error next to its field. The example below checks on blur.</p>
 {% raw %}<pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>function EmailField() {
   const [error, setError] = useState('');
 
@@ -95,13 +95,13 @@ ogImage: https://frontendcasebook.com/brand/cases/cognitive-load-error-recovery-
   <h2>The checkout that just said "Error 422"</h2>
   <div class="tone-junior">
     <p>Priya spent ten minutes filling out a checkout form: name, address, card number, everything. She hit "Place Order." The page reloaded and a red box at the top read: <strong>Error 422.</strong> That's all. No field highlighted. No explanation. No suggestion for what to do next.</p>
-    <p>She scrolled up and down looking for something wrong. Nothing looked wrong to her. She tried submitting again. Same message. She closed the tab and bought from a competitor. The session recording showed 23 other users doing exactly the same thing that week.</p>
+    <p>She scrolled up and down looking for something wrong. Nothing looked wrong to her. She tried submitting again. Same message. She closed the tab and bought from a competitor. The session recordings showed other people doing exactly the same.</p>
   </div>
   <div class="tone-mid">
-    <p>The technical cause: a server-side 422 Unprocessable Entity fired because the card number failed a Luhn check. But the frontend swallowed the API error body and displayed only the HTTP status code. No field was marked invalid, no message was rendered inline, and no action was offered. The error was correct at the API layer; the failure was purely in the UI's error-handling contract.</p>
+    <p>The technical cause: a server-side 422 Unprocessable Entity came back because the payment provider declined the card, with a clear message in the response body. But the frontend swallowed the API error body and displayed only the HTTP status code. No field was marked invalid, no message was rendered inline, and no action was offered. The error was correct at the API layer; the failure was purely in the UI's error-handling contract.</p>
   </div>
   <div class="tone-staff">
-    <p>In production analytics, "Error 422" checkout abandonment had been logged as "payment failure," masking the UX root cause in the data. The real failure rate was 18% of checkout attempts. Because no error-specific funnel existed, the team had spent two quarters investigating payment provider issues instead of the display layer. The systemic lesson: vague error messages corrupt your analytics as much as they frustrate your users.</p>
+    <p>In production analytics, "Error 422" checkout abandonment had been logged as "payment failure," masking the UX root cause in the data. Because no error-specific funnel existed, the team spent weeks investigating the payment provider instead of the display layer. The systemic lesson: vague error messages corrupt your analytics as much as they frustrate your users.</p>
   </div>
 </section>
 
@@ -109,13 +109,13 @@ ogImage: https://frontendcasebook.com/brand/cases/cognitive-load-error-recovery-
   <h2>The message that showed exactly what to do</h2>
   <div class="tone-junior">
     <p>After the redesign, the same card failure scenario showed a message directly below the card number field: <strong>"Your card was declined. Try a different card or contact your bank."</strong> Below the message, a button: "Try a different card." The field was highlighted with a red border and an error icon, so color wasn't the only signal.</p>
-    <p>Priya's scenario now resolved in under 30 seconds. She saw the message, understood what happened, switched to her other card, and completed the purchase. Support tickets for checkout errors dropped 60% in the first month.</p>
+    <p>Now Priya would see the message, understand what happened, switch to her other card and complete the purchase.</p>
   </div>
   <div class="tone-mid">
     <p>The fix involved two changes: (1) the API contract was updated to return structured errors, namely <code>{ field: "cardNumber", code: "CARD_DECLINED", message: "Your card was declined. Try a different card or contact your bank." }</code>; (2) the frontend error handler mapped field codes to inline error placement with ARIA attributes. Neither change alone would have worked; the UX fix required both the API signal and the rendering logic.</p>
   </div>
   <div class="tone-staff">
-    <p>Post-fix measurement: median error-to-resubmit time fell from 94 seconds to 18 seconds. The funnel now had an "error recovery" step tracked separately from "payment failure." The analytics improvement was as valuable as the UX improvement: teams could now distinguish card-declined-recovered from card-declined-abandoned, enabling targeted recovery flows like "try saved card" suggestions on repeat declines.</p>
+    <p>The funnel now had an "error recovery" step tracked separately from "payment failure." The analytics improvement was as valuable as the UX improvement: teams could now distinguish card-declined-recovered from card-declined-abandoned, enabling targeted recovery flows like "try saved card" suggestions on repeat declines.</p>
   </div>
 </section>
 
@@ -153,9 +153,9 @@ ogImage: https://frontendcasebook.com/brand/cases/cognitive-load-error-recovery-
 
 <section class="case-chapter" data-chapter="demo">
   <h2>Try it: summary errors vs inline errors</h2>
-  <div class="tone-junior"><p>Fill out both forms incompletely and hit submit. The "Summary" mode shows all errors at the top in a red box. The "Inline" mode shows errors directly below the offending field. Notice how much easier it is to find and fix errors in the inline version.</p></div>
-  <div class="tone-mid"><p>The demo measures time-to-successful-resubmit from the first failed submit attempt. Inline errors are typically 55–70% faster on recovery, since users don't need to context-switch between the error list and the fields.</p></div>
-  <div class="tone-staff"><p>Pay attention to the error copy in both modes. The summary mode uses short labels ("Invalid email"). The inline mode uses actionable copy with examples. Even if both were inline, the actionable copy would be faster, since discoverability and actionability are separate dimensions.</p></div>
+  <div class="tone-junior"><p>Submit each form as it is, then fix the three errors and submit again. In "Summary" mode the errors are listed at the top as short labels. In "Inline" mode each one appears under its field with an example of what to type, and focus moves to the first.</p></div>
+  <div class="tone-mid"><p>The demo times you from the first failed submit to the one that works, and counts your tries. Try both and compare: it's one person's time, not a study.</p></div>
+  <div class="tone-staff"><p>The inline errors clear as you type the fix, as Baymard recommends. GOV.UK would also put a summary at the top with a link to each field, and that's fine. The broken pattern is a summary that only lists the errors, with nothing next to the fields.</p></div>
 
   <section class="case-demo" aria-label="Try it: summary vs inline form errors" data-required="true" data-demo-type="toggle" data-demo-slug="cognitive-load-error-recovery">
     <div class="case-demo__header"><span class="case-demo__title">⚡ Interactive demo</span></div>
@@ -164,9 +164,9 @@ ogImage: https://frontendcasebook.com/brand/cases/cognitive-load-error-recovery-
       <div class="case-demo__interactive" hidden>
         <div class="case-demo__controls" role="group" aria-label="Demo controls">
           <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">Summary: errors at top</button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">Inline: errors on blur</button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">Inline: errors next to fields</button>
         </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Inline, errors on blur</p>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Inline: errors next to fields</p>
         <div class="case-demo__viewport" id="demo-viewport" style="min-height:260px;"></div>
       </div>
     </div>
@@ -197,7 +197,7 @@ ogImage: https://frontendcasebook.com/brand/cases/cognitive-load-error-recovery-
     &lt;/div&gt;
   );
 }</code></pre>
-    <p>Key pitfall: omitting <code>role="alert"</code> means screen readers won't announce the error when it appears. Without it, the error text exists in the DOM but is silent to assistive technology.</p>
+    <p>Key pitfall: without <code>role="alert"</code> (or another live region), screen readers won't announce the error when it appears. It's still read out when the user goes back to the field, through <code>aria-describedby</code>, but they may not know to go back.</p>
   </div>
   <div class="tone-mid">
     <p>In React Hook Form, wire inline errors through the <code>errors</code> object from <code>useFormState</code> and display them in a consistent <code>&lt;FieldError&gt;</code> component. Four implementation rules:</p>
@@ -216,7 +216,7 @@ ogImage: https://frontendcasebook.com/brand/cases/cognitive-load-error-recovery-
 // setError('cardNumber', { message: apiError.message });</code></pre>
   </div>
   <div class="tone-staff">
-    <p>At design system scale, error messages need a typed contract between API and UI. The API should return a structured error schema: <code>{ errors: [{ field: string, code: string, message: string }] }</code>. The UI maps <code>field</code> to a form field name and renders <code>message</code> inline. This contract prevents the "something went wrong" fallback from being the only error state. Enforce the contract with a shared TypeScript type in a monorepo package, and write a Zod schema for runtime validation at the API boundary. For lint tooling, add an ESLint rule (or Biome custom rule) that warns when <code>aria-describedby</code> is set without a corresponding element ID. This catches the most common ARIA wiring mistake at authoring time.</p>
+    <p>At design system scale, error messages need a typed contract between API and UI. The API should return a structured error schema: <code>{ errors: [{ field: string, code: string, message: string }] }</code>. The UI maps <code>field</code> to a form field name and renders <code>message</code> inline. This contract prevents the "something went wrong" fallback from being the only error state. Enforce the contract with a shared TypeScript type in a monorepo package, and write a Zod schema for runtime validation at the API boundary. A lint rule can only check IDs written as literal strings. A component test that looks up every <code>aria-describedby</code> ID in the rendered DOM catches the rest.</p>
   </div>
 </section>
 
@@ -231,8 +231,8 @@ ogImage: https://frontendcasebook.com/brand/cases/cognitive-load-error-recovery-
     <h3>Key takeaways</h3>
     <ul>
       <li>
-        <div class="tone-junior">Validate on blur, not on submit and not on every keystroke. Inline errors that appear when you leave a field are the least disruptive and easiest to act on.</div>
-        <div class="tone-mid">Actionable error copy: describe what to do + provide an example. "Enter a valid email like name@example.com" solves both discoverability and actionability. "Invalid email" solves neither.</div>
+        <div class="tone-junior">Put each error next to its field and keep what the user typed. Check fields when they leave them or when they submit (the big guides disagree on which), but never while they're still typing.</div>
+        <div class="tone-mid">Actionable error copy: say what to do and give an example. "Enter a valid email like name@example.com" tells people how to succeed; "Invalid email" only tells them they failed.</div>
         <div class="tone-staff">Link the error to the field with aria-invalid and aria-describedby: visual proximity works for sighted users but not for screen reader users. Both attributes are required for accessible error recovery.</div>
       </li>
       <li>
