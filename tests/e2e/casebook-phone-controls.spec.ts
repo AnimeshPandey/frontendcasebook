@@ -31,7 +31,7 @@ for (const width of [375, 320]) {
       await expect(dock.locator('.case-chapters')).toBeVisible();
       const explain = dock.locator('.casey-coach__explain');
       await explain.tap();
-      await expect(explain).toHaveText(/Explain differently · \w+ level/);
+      await expect(explain).toHaveText(/Explain differently, \w+ level/);
       await expect(toggle).toHaveAttribute('aria-expanded', 'true');
 
       await page.keyboard.press('Escape');
