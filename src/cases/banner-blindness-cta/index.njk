@@ -50,7 +50,7 @@ ogImage: https://frontendcasebook.com/brand/cases/banner-blindness-cta-og.png
   </div>
   <div class="tone-staff">
     <p>
-      Making a message louder can backfire. Bright colours and a style unlike the rest of the app make it look more like an ad, which is the exact thing people have learned to skip.
+      Making a message louder can backfire. Bright colours and a style unlike the rest of the app make it look more like an ad, which is the exact thing people have learned to skip. NN/g's advice is blunt: making content look different from the rest of the site to raise its salience "often has the opposite effect."
     </p>
   </div>
 </section>
@@ -70,7 +70,7 @@ ogImage: https://frontendcasebook.com/brand/cases/banner-blindness-cta-og.png
   </div>
   <div class="tone-staff">
     <p>
-      They kept one quiet notice on the account page for admins, and sent an email a week before expiry. Failed exports caused by billing dropped to almost none.
+      They kept one quiet notice on the account page for admins, and sent an email a week before expiry. Nobody has to find the reason any more: it appears where the export failed.
     </p>
   </div>
 </section>
@@ -144,12 +144,31 @@ ogImage: https://frontendcasebook.com/brand/cases/banner-blindness-cta-og.png
   </div>
   <div class="tone-mid">
     <p>
-      Use <code>role="alert"</code> for a message that appears because an action failed, so screen readers announce it. A banner that sits on every page shouldn't be an alert.
+      Use <code>role="alert"</code> for a message that appears because an action failed, so screen readers announce it. A banner that sits on every page shouldn't be an alert. MDN puts it plainly: the alert role is "for content that is dynamically displayed, not for content that appears on page load."
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>&lt;button id="export" aria-describedby="export-error"&gt;Export CSV&lt;/button&gt;
+&lt;div id="export-error"&gt;&lt;/div&gt;
+
+async function onExport() {
+  const res = await fetch('/api/export');
+  if (res.status === 402) {
+    const { cardLast4, expiredOn } = await res.json();
+    const box = document.getElementById('export-error');
+    box.setAttribute('role', 'alert');
+    box.innerHTML = `Export needs an active plan. Your card ending ${cardLast4}
+      expired on ${expiredOn}. &lt;a href="/billing"&gt;Update card&lt;/a&gt;`;
+  }
+}</code></pre>
+    <p>
+      To check it, write a Playwright test that answers the export with a 402 and expects <code>page.getByRole('alert')</code> to contain "expired" and an "Update card" link, right after the click. A vague "Something went wrong" fails it.
     </p>
   </div>
   <div class="tone-staff">
     <p>
       Keep a small, consistent set of message styles: inline errors, page-level notices and toasts. If every warning gets its own design, people can't learn which ones matter.
+    </p>
+    <p>
+      When not to: a site-wide banner is still right for news that touches every page and has no single action to sit beside, such as planned downtime. Keep it in the app's own notice style, one at a time, and let people dismiss it.
     </p>
   </div>
 </section>
