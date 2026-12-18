@@ -77,6 +77,8 @@ if (caseHtml) {
   for (const r of lr) {
     if (!r.isAccessibleForFree) errors.push(`${SAMPLE_SLUG}: LearningResource missing isAccessibleForFree`);
     if (!r.learningResourceType) errors.push(`${SAMPLE_SLUG}: LearningResource missing learningResourceType`);
+    if (!Array.isArray(r.citation) || !r.citation.length || r.citation.some((c) => !/^https?:\/\//.test(c.url) || !c.name)) errors.push(`${SAMPLE_SLUG}: LearningResource citation missing or malformed`);
+    if (!r.dateModified || r.dateModified.slice(0, 10) < String(r.datePublished).slice(0, 10)) errors.push(`${SAMPLE_SLUG}: dateModified earlier than datePublished`);
   }
 }
 
@@ -106,6 +108,8 @@ const firstHeading = hubHtml.match(/<h([1-6])[\s>]/);
 if (firstHeading?.[1] !== '1') errors.push(`hub: first heading in the source is an h${firstHeading?.[1]}, not the h1`);
 const people = [hubHtml, caseHtml, readHtml('about/index.html')].flatMap((h) => extractJsonLd(h)).flatMap((s) => [s, s.author, ...(s['@graph'] || [])]).filter((n) => n?.['@type'] === 'Person');
 if (!people.length || people.some((n) => !n.description)) errors.push('Person JSON-LD without a description');
+if (people.some((n) => n['@id'] !== 'https://anmshpndy.com/#person' || n.url !== 'https://anmshpndy.com/')) errors.push('Person JSON-LD without the shared portfolio @id and url');
+if (!/class="case-byline">Case written by <a href="https:\/\/anmshpndy\.com\/" rel="author">/.test(caseHtml)) errors.push(`${SAMPLE_SLUG}: no "Case written by" line linking the portfolio`);
 const orgs = extractJsonLd(hubHtml).flatMap((s) => [s, s.publisher]).filter((n) => n?.['@type'] === 'Organization');
 if (!orgs.length || orgs.some((n) => !n.contactPoint?.url)) errors.push('hub: Organization JSON-LD without a contactPoint');
 const contactText = readHtml('contact/index.html').replace(/<(script|style)[\s\S]*?<\/\1>|<[^>]+>/g, ' ').replace(/\s+/g, ' ');
