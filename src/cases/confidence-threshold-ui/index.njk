@@ -28,7 +28,7 @@ ogImage: https://frontendcasebook.com/brand/cases/confidence-threshold-ui-og.png
   </div>
   <div class="tone-mid">
     <p>
-      Every model call that drives an auto-applied UI action returns a confidence score alongside its output, most integrations just never read it. Treating every output as equally trustworthy throws away a signal the model is already computing for you.
+      A classifier returns a score with every label, and most integrations never read it. A chat model gives you no score by default: OpenAI's API returns token log-probabilities only when you ask for them, Anthropic's Messages API doesn't return them at all, and a confidence the model writes in its own reply tends to run high (Xiong et al., 2023, five models including GPT-4). Either way, treating every output as equally trustworthy throws away a signal you could have had.
     </p>
   </div>
   <div class="tone-staff">
@@ -92,7 +92,7 @@ ogImage: https://frontendcasebook.com/brand/cases/confidence-threshold-ui-og.png
 <section class="case-chapter" data-chapter="demo">
   <h2>Watch which suggestions apply themselves</h2>
   <div class="tone-junior">
-    <p>Four simulated AI suggestions, each with its own confidence score. Toggle between the two modes and watch which ones apply instantly versus which wait for you.</p>
+    <p>Four simulated AI suggestions, each with its own confidence score. Toggle between the two modes and watch which ones apply instantly and which wait for you to accept or reject them.</p>
   </div>
   <div class="tone-mid">
     <p>The threshold in this demo is fixed for clarity: in a real system it's tuned per action, not a single global constant.</p>
@@ -144,12 +144,12 @@ ogImage: https://frontendcasebook.com/brand/cases/confidence-threshold-ui-og.png
   </div>
   <div class="tone-mid">
     <p>
-      Track the outcome of every reviewed item, not just whether it was accepted or rejected. If reviewers are accepting the vast majority of below-threshold suggestions, the threshold is probably set too conservatively and just adding friction; if they're rejecting a lot of above-threshold ones, it's set too loosely.
+      Track the outcome of every reviewed item, not just whether it was accepted or rejected. If reviewers are accepting the vast majority of below-threshold suggestions, the threshold is probably set too conservatively and just adding friction; above-threshold ones never reach a reviewer, so check a random sample of them by hand: if that sample turns up many wrong tags, it's set too loosely.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      Confidence scores from different model versions or providers aren't always calibrated the same way, a 0.8 from one model release doesn't necessarily mean the same real-world accuracy as 0.8 from the next. Re-validate the threshold against actual review outcomes whenever the underlying model changes, don't assume the old cutoff still means what it used to.
+      Confidence scores from different model versions or providers aren't always calibrated the same way, a 0.8 from one model release doesn't necessarily mean the same real-world accuracy as 0.8 from the next. Re-validate the threshold against actual review outcomes whenever the underlying model changes, don't assume the old cutoff still means what it used to. Guo et al. (2017) found modern neural networks overconfident, and that one fitted setting, temperature scaling, fixes most of it on held-out data.
     </p>
   </div>
 </section>
