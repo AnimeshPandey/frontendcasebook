@@ -17,7 +17,7 @@ const WIDGET_CSS = `
 .fw-body textarea{display:block;box-sizing:border-box;width:100%;font:inherit;font-size:16px;border:1px solid #c4c8ce;border-radius:6px;padding:6px;}
 .fw-send{margin-top:8px;padding:8px 14px;border:0;border-radius:8px;background:var(--fw-accent,#2F6FDE);color:#fff;font:600 13px system-ui,sans-serif;cursor:pointer;}`;
 
-const WIDGET = `<div class="fw"><h4 class="fw-title">Send feedback</h4><div class="fw-body"><textarea rows="2" aria-label="Your feedback">Love the new checkout</textarea><button type="button" class="fw-send" part="send">Send</button></div></div>`;
+const WIDGET = `<div class="fw"><h3 class="fw-title">Send feedback</h3><div class="fw-body"><textarea rows="2" aria-label="Your feedback">Love the new checkout</textarea><button type="button" class="fw-send" part="send">Send</button></div></div>`;
 
 function setup(vp, mode) {
   vp.innerHTML = `<style>${HOST_CSS}</style>
@@ -26,7 +26,7 @@ function setup(vp, mode) {
     </div>
     <div class="sdh" data-host style="margin-top:10px;padding:12px;border:1px solid var(--casebook-border);border-radius:10px;background:var(--casebook-bg);">
       <div style="font-size:11px;font-family:system-ui,sans-serif;color:var(--casebook-ink-muted);">A customer's page, with its own CSS</div>
-      <h4 class="fw-title" data-page-title style="margin:4px 0 6px;">Our spring collection</h4>
+      <h3 class="fw-title" data-page-title style="margin:4px 0 6px;">Our spring collection</h3>
       <p style="margin:0 0 10px;font-size:14px;">New jackets and boots, in store now.</p>
       <div data-slot></div>
     </div>

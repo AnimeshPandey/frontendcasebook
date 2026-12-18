@@ -29,7 +29,7 @@ function cardMarkup(mode) {
         background: linear-gradient(135deg, var(--casebook-accent), var(--casebook-border));
       }
       .cbk-cq-card__body { padding: 10px; min-width: 0; }
-      .cbk-cq-card__body h4 { margin: 0 0 4px; font-size: 13px; }
+      .cbk-cq-card__body h3 { margin: 0 0 4px; font-size: 13px; }
       .cbk-cq-card__body p { margin: 0 0 8px; font-size: 12px; color: var(--casebook-ink-faint); }
       .cbk-cq-card__body button {
         font-size: 11px; padding: 4px 8px; border-radius: 5px;
@@ -60,7 +60,7 @@ function cardMarkup(mode) {
         <article class="cbk-cq-card cbk-cq-card--${mode}">
           <div class="cbk-cq-card__media" aria-hidden="true"></div>
           <div class="cbk-cq-card__body">
-            <h4>Wireless Headphones</h4>
+            <h3>Wireless Headphones</h3>
             <p>Noise-cancelling, 30-hour battery.</p>
             <button type="button" tabindex="-1">Add to cart</button>
           </div>

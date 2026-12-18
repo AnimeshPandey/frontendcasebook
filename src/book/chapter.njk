@@ -30,6 +30,17 @@ permalink: "/book/{{ ch.slug }}/index.html"
     </p>
   </header>
 
+  {% set bench = related | firstBench %}
+  {% if bench %}{% set n = bench | caseNav %}
+  <section class="book-try" aria-labelledby="try-h">
+    <h2 id="try-h">Try it</h2>
+    {{ bench | benchDemo | safe }}
+    <p class="home-bench__from">This bug is case {{ n.liveIndex }}, <a href="{{ n.current.href | url }}">{{ n.current.title }}</a>.</p>
+  </section>
+  <noscript><style>[data-look="a"] .case-demo .case-demo__interactive[hidden] { display: none !important; }</style></noscript>
+  <script type="module" src="{{ '/assets/js/demo-loader.js' | url }}"></script>
+  {% endif %}
+
   {% if ch.proves %}
   <p class="book-proves"><strong>What the demo proves:</strong> {{ ch.proves }}</p>
   {% endif %}
@@ -48,7 +59,7 @@ permalink: "/book/{{ ch.slug }}/index.html"
                 {% for b in s.bars %}
                   <li class="book-bar">
                     <span class="book-bar__label">{{ b.label }}</span>
-                    <span class="book-bar__track" aria-hidden="true"><span class="book-bar__fill" style="--w: {{ b.pct }}%"></span></span>
+                    <span class="book-bar__track" aria-hidden="true"><span class="book-bar__fill" style="--w: {{ b.pct }}%; --i: {{ loop.index0 }}"></span></span>
                     <span class="book-bar__value">{{ b.text }}</span>
                   </li>
                 {% endfor %}

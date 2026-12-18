@@ -25,7 +25,7 @@ function setup(vp, mode) {
   const ac = new AbortController();
   teardown = () => ac.abort();
   const fixed = mode === 'fixed';
-  const section = (title, inner) => `<section data-sec style="box-sizing:border-box;min-height:100%;padding:12px 14px;border-bottom:1px solid var(--casebook-border);${fixed ? 'scroll-snap-align:start;' : ''}"><h4 style="margin:0 0 8px;font-size:14px;${fixed ? '' : 'scroll-snap-align:start;'}">${title}</h4>${inner}</section>`;
+  const section = (title, inner) => `<section data-sec style="box-sizing:border-box;min-height:100%;padding:12px 14px;border-bottom:1px solid var(--casebook-border);${fixed ? 'scroll-snap-align:start;' : ''}"><h3 style="margin:0 0 8px;font-size:14px;${fixed ? '' : 'scroll-snap-align:start;'}">${title}</h3>${inner}</section>`;
 
   vp.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">

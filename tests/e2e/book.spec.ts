@@ -8,6 +8,24 @@ test('chapter check: an answer reveals the right option and the reasoning', asyn
   await expect(q.locator('.book-q__why')).toBeVisible();
 });
 
+test('a chapter opens on a live case demo, and a chart below the screen grows once it is scrolled to', async ({ page }) => {
+  await page.goto('/book/01-debounce-throttle/');
+  const bench = page.locator('.book-try .case-demo');
+  await expect(bench.locator('[data-demo-state="broken"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(bench.locator('.case-demo__interactive')).toBeVisible();
+  await expect(page.locator('.book-try a[href="/debounce-vs-throttle-search/"]')).toBeVisible();
+  const chart = page.locator('.book-chart').last();
+  await expect(chart).toHaveAttribute('data-grow', '');
+  await chart.scrollIntoViewIfNeeded();
+  await expect(chart).not.toHaveAttribute('data-grow', '');
+});
+
+test('a chapter with no matching case demo has no demo section', async ({ page }) => {
+  await page.goto('/book/09-normalized-cache/');
+  await expect(page.locator('.book-try')).toHaveCount(0);
+  await expect(page.locator('.book-chart').first()).toBeVisible();
+});
+
 test('quiz feedback is one live region that exists before the answer', async ({ page }) => {
   await page.goto('/book/quiz/');
   await expect(page.locator('[data-quiz-root]')).not.toHaveAttribute('aria-live', /.*/);

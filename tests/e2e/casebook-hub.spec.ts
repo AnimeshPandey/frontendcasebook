@@ -179,3 +179,19 @@ test('badges on case cards pass contrast', async ({ page }) => {
   });
   expect(bad).toEqual([]);
 });
+
+for (const k of [4, 7]) {
+  test(`the home bench does not move the page when its demo script is slow (demo ${k})`, async ({ page, context }) => {
+    await page.setViewportSize({ width: 412, height: 823 });
+    await context.addInitScript((k) => {
+      Math.random = () => (k + 0.5) / 8;
+      (window as any).__shift = 0;
+      new PerformanceObserver((l) => { for (const e of l.getEntries() as any) if (!e.hadRecentInput) (window as any).__shift += e.value; }).observe({ type: 'layout-shift', buffered: true });
+    }, k);
+    await context.route(/\/assets\/js\/(demo-loader|demos\/)/, (r) => setTimeout(() => r.continue(), 1000));
+    await page.goto('/');
+    await expect(page.locator('[data-bench-slot] .case-demo__interactive')).toBeVisible({ timeout: 10_000 });
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => (window as any).__shift)).toBeLessThan(0.01);
+  });
+}
