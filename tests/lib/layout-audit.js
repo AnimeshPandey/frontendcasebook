@@ -1,14 +1,16 @@
 /** Runs inside the page. Returns what a person would call broken at this size. */
-function layoutAudit({ width, touch }) {
+// except: [{ selector, reason }]; only their own clipping is excused.
+function layoutAudit({ width, touch, except = [] }) {
   const out = new Set();
   const name = (el) => `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}${el.classList[0] ? '.' + el.classList[0] : ''} "${(el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 32)}"`;
+  const excused = (el) => except.some((x) => el.matches(x.selector));
   const shown = (el) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
   // What scrolls or ends in an ellipsis on purpose only counts as far as its own box.
   const boxes = (el) => {
     const found = [];
     for (let p = el; p && p !== document.body; p = p.parentElement) {
       const cs = getComputedStyle(p);
-      if (/auto|scroll/.test(cs.overflowX + cs.overflowY) || cs.textOverflow === 'ellipsis') found.push(p.getBoundingClientRect());
+      if (/auto|scroll/.test(cs.overflowX + cs.overflowY) || cs.textOverflow === 'ellipsis' || excused(p)) found.push(p.getBoundingClientRect());
     }
     return found;
   };
@@ -58,7 +60,7 @@ function layoutAudit({ width, touch }) {
 
   for (const el of document.querySelectorAll('body *')) {
     const cs = getComputedStyle(el);
-    if (!/hidden|clip/.test(cs.overflowX + cs.overflowY) || el.clientWidth < 3 || !el.textContent.trim() || hiddenText(el) || !shown(el) || cs.clipPath !== 'none') continue;
+    if (!/hidden|clip/.test(cs.overflowX + cs.overflowY) || excused(el) || el.clientWidth < 3 || !el.textContent.trim() || hiddenText(el) || !shown(el) || cs.clipPath !== 'none') continue;
     const box = el.getBoundingClientRect();
     const held = pinned(el);
     if (all.some((r) => el.contains(r.el) && (held || !r.fixed) && (r.r > box.right + 2 || r.l < box.left - 2 || r.b > box.bottom + 2 || r.t < box.top - 2))) out.add(`cut off: ${name(el)}`);
