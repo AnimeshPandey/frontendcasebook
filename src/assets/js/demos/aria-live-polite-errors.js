@@ -14,7 +14,7 @@ import { wireToggleDemo } from './_demo-utils.js';
 function formMarkup({ errorId, liveAttrs }) {
   return `
     <label for="alp-email" style="font-size:12px;color:var(--casebook-ink-muted);display:block;margin-bottom:4px;">Email</label>
-    <input id="alp-email" type="text" placeholder="you@example.com" style="width:100%;padding:8px 10px;border-radius:6px;border:1px solid var(--casebook-border);background:var(--casebook-bg);color:var(--casebook-ink);font-size:13px;box-sizing:border-box;" />
+    <input id="alp-email" type="text" placeholder="you@mail.com" style="width:100%;padding:8px 10px;border-radius:6px;border:1px solid var(--casebook-border);background:var(--casebook-bg);color:var(--casebook-ink);font-size:13px;box-sizing:border-box;" />
     <p id="${errorId}" ${liveAttrs} style="font-size:12px;color:var(--casebook-critical);margin:6px 0 0;min-height:16px;"></p>
     <button id="${errorId}-submit" style="margin-top:10px;padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;">Submit</button>
   `;

@@ -12,8 +12,8 @@ function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
     <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:13px;">
-      <label style="display:flex;gap:6px;align-items:center;min-height:36px;"><input type="checkbox" data-reduce> My OS asks for reduced motion</label>
-      ${fixed ? '<label style="display:flex;gap:6px;align-items:center;min-height:36px;"><input type="checkbox" data-pause> Pause motion on this site</label>' : ''}
+      <label style="display:flex;gap:6px;align-items:center;min-height:44px;"><input type="checkbox" data-reduce> My OS asks for reduced motion</label>
+      ${fixed ? '<label style="display:flex;gap:6px;align-items:center;min-height:44px;"><input type="checkbox" data-pause> Pause motion on this site</label>' : ''}
     </div>
     <div data-scroll tabindex="0" aria-label="Travel page, scrollable" style="margin-top:6px;height:240px;overflow:auto;border:1px solid var(--casebook-border);border-radius:8px;">
       <div style="position:relative;height:200px;overflow:hidden;">

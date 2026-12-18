@@ -4,6 +4,15 @@
  * Keeps case-layout.njk unchanged as new demos are added.
  */
 
+// A long listing would push the runner off a phone screen, so the runner goes first.
+function runnerFirst(root) {
+  const vp = root.querySelector('.case-demo__viewport');
+  const pre = vp && vp.firstElementChild;
+  if (!pre || pre.tagName !== 'PRE') return;
+  const run = [...vp.children].find((e) => e !== pre && e.querySelector('button, input, select, textarea'));
+  if (run) vp.insertBefore(run, pre);
+}
+
 const root = document.querySelector('.case-demo[data-demo-slug]');
 if (root) {
   const slug = root.dataset.demoSlug;
@@ -13,7 +22,7 @@ if (root) {
     .then(m => {
       if (typeof m.initDemo === 'function') {
         if (interactive) interactive.removeAttribute('hidden');
-        m.initDemo(root, root.dataset);
+        return Promise.resolve(m.initDemo(root, root.dataset)).then(() => runnerFirst(root));
       }
     })
     .catch(err => {

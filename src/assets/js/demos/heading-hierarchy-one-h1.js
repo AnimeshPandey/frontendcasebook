@@ -12,7 +12,7 @@ const page = (fixed) => {
   return `
     <header class="hd">${fixed ? '<a href="#" class="t-site">Acme Docs</a>' : '<h1 class="t-site">Acme Docs</h1>'}<span>Guides · API · Changelog</span></header>
     <div class="cols">
-      <main>
+      <div class="hh-main">
         ${t('h1', 't-page', 'Install the CLI')}
         <p>The CLI deploys and inspects your Acme projects from a terminal.</p>
         ${sec('Requirements')}
@@ -25,7 +25,7 @@ const page = (fixed) => {
         ${sec('Configure')}
         <p>Run <code>acme login</code> once. Your token is stored in the system keychain.</p>
         <div class="tip">${fixed ? '<strong class="t-tip">Tip</strong>' : '<h5 class="t-tip">Tip</h5>'} Set <code>ACME_PROFILE</code> to switch accounts per shell.</div>
-      </main>
+      </div>
       <aside>
         ${fixed ? t('h2', 't-side', 'Related articles') : t('h4', 't-side', 'Related articles')}
         <ul><li><a href="#">Deploy from CI</a></li><li><a href="#">Rotate tokens</a></li><li><a href="#">Uninstall</a></li></ul>
@@ -47,7 +47,7 @@ function setup(vp, mode) {
       .cbk-hh .hd { display:flex; flex-wrap:wrap; gap:4px 14px; align-items:baseline; padding:8px 12px; background:#f3f1ec; border-bottom:1px solid #ddd8ce; color:#6b665d; font-size:12px; }
       .cbk-hh .t-site { font-size:14px; font-weight:700; color:#1f1d1a; text-decoration:none; }
       .cbk-hh .cols { display:flex; flex-wrap:wrap; gap:8px 20px; padding:10px 12px 14px; }
-      .cbk-hh main { flex:1 1 240px; min-width:0; }
+      .cbk-hh .hh-main { flex:1 1 240px; min-width:0; }
       .cbk-hh aside { flex:1 1 140px; }
       .cbk-hh p { margin:4px 0 10px; }
       .cbk-hh .t-page { font-size:20px; font-weight:700; }

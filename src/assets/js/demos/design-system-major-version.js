@@ -28,7 +28,7 @@ function tileHTML(app, state) {
   return `
     <div style="background:${styles.bg};border:1px solid ${styles.border};border-radius:6px;padding:8px 10px;font-size:11.5px;">
       <div style="font-weight:600;margin-bottom:2px;">${styles.icon} ${app}</div>
-      <div style="color:var(--casebook-ink-muted);line-height:1.4;">${styles.label}</div>
+      <div style="color:var(--casebook-ink);line-height:1.4;">${styles.label}</div>
     </div>`;
 }
 

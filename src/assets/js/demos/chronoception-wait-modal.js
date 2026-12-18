@@ -17,7 +17,7 @@ function setup(vp, mode) {
     <style>@keyframes cbk-spin{to{transform:rotate(360deg)}}</style>
     <div data-app style="position:relative;min-height:230px;padding:10px;border:1px solid var(--casebook-border);border-radius:8px;font-size:13px;overflow:hidden;">
       <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;"><strong>Launch video</strong><button type="button" data-export style="${BTN}font-weight:600;">Export video</button></div>
-      <ul style="list-style:none;margin:8px 0 0;padding:0;">${NOTES.map((n, i) => `<li style="padding:4px 0;border-top:1px solid var(--casebook-border);"><label style="display:flex;gap:8px;align-items:center;min-height:32px;"><input type="checkbox" data-note="${i}"> ${n}</label></li>`).join('')}</ul>
+      <ul style="list-style:none;margin:8px 0 0;padding:0;">${NOTES.map((n, i) => `<li style="padding:4px 0;border-top:1px solid var(--casebook-border);"><label style="display:flex;gap:8px;align-items:center;min-height:44px;"><input type="checkbox" data-note="${i}"> ${n}</label></li>`).join('')}</ul>
       <div data-layer></div>
     </div>
     <div data-timer aria-hidden="true" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>
@@ -42,7 +42,7 @@ function setup(vp, mode) {
     if (t >= WAIT) {
       started = 0;
       layer.innerHTML = fixed
-        ? `<div style="position:absolute;right:8px;bottom:8px;left:8px;padding:8px 10px;border:1px solid ${OK};border-radius:8px;background:var(--casebook-bg);">Export ready. <button type="button" style="${BTN}min-height:32px;">Download</button></div>`
+        ? `<div style="position:absolute;right:8px;bottom:8px;left:8px;padding:8px 10px;border:1px solid ${OK};border-radius:8px;background:var(--casebook-bg);">Export ready. <button type="button" style="${BTN}min-height:44px;">Download</button></div>`
         : '';
       out.innerHTML = fixed
         ? `The export finished in the background. You did <strong style="color:${OK};">${doneWhile} ${doneWhile === 1 ? 'task' : 'tasks'}</strong> while it ran.`

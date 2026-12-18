@@ -4,7 +4,7 @@ const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
 const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const STEPS = [
-  { id: 'details', label: 'Details', fields: [['name', 'Full name', 'Dana Reyes'], ['email', 'Email', 'dana@example.com']] },
+  { id: 'details', label: 'Details', fields: [['name', 'Full name', 'Dana Reyes'], ['email', 'Email', 'dana@co.uk']] },
   { id: 'address', label: 'Address', fields: [['street', 'Street', '12 Mill Lane'], ['postcode', 'Postcode', 'LS1 4AB']] },
   { id: 'review', label: 'Review', fields: [] },
 ];
