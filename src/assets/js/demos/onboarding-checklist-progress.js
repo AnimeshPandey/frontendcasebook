@@ -53,6 +53,7 @@ function setup(vp, mode) {
       </li>`).join('');
     vp.querySelectorAll('[data-task]').forEach((b) => b.addEventListener('click', () => { tasks[+b.dataset.task].done = true; draw(); }));
     const next = tasks.find((t) => !t.done);
+    if (!next && fixed) vp.firstElementChild.hidden = true;
     $('[data-out]').innerHTML = next
       ? `Progress <strong style="color:${done ? OK : BAD};">${pct}%</strong>. The next task takes about <strong style="color:${next.min > 5 ? BAD : OK};">${next.min} ${next.min === 1 ? 'minute' : 'minutes'}</strong>: ${next.label}.${fixed && done === 2 ? ' The two ticked steps were really done at sign-up.' : ''}`
       : `<strong style="color:${OK};">All done.</strong>${fixed ? ' The checklist hides itself now.' : ' The checklist stays on every page until someone deletes it.'}`;
