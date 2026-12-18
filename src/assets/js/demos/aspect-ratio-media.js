@@ -67,7 +67,7 @@ function setup(vp, mode) {
           ? `<img data-thumb="${i}" alt="" style="${shell}aspect-ratio:1;object-fit:cover;">`
           : `<img data-thumb="${i}" alt="" style="${shell}height:auto;">`).join('')}
       </div>
-      <p style="margin:12px 0 0;"><a href="#" data-cta style="display:inline-block;padding:8px 14px;border-radius:8px;background:#B8562F;color:#fff;font-weight:600;text-decoration:none;">Book this trip</a></p>
+      <p style="margin:12px 0 0;"><a href="#" data-cta style="display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;box-sizing:border-box;border-radius:8px;background:#B8562F;color:#fff;font-weight:600;text-decoration:none;">Book this trip</a></p>
       <p style="margin:10px 0 0;color:#666;">Three nights from €340, flights not included.</p>`;
     cta = page.querySelector('[data-cta]');
     cta.addEventListener('click', (e) => e.preventDefault());

@@ -12,8 +12,8 @@ const column = (parent) => `
     <div style="padding:10px;border:1px dashed var(--casebook-border);border-radius:8px;background:#fff;color:#1f1d1a;font:13px/1.4 system-ui,sans-serif;">
       <div class="stack ${parent}" data-stack>
         <p class="intro" data-intro>Two plans, billed monthly.</p>
-        <section class="card" data-card><h4 data-h>Starter</h4><p>For one person.</p></section>
-        <section class="card" data-card><h4>Team</h4><p>For up to ten people.</p></section>
+        <section class="card" data-card><h3 data-h>Starter</h3><p>For one person.</p></section>
+        <section class="card" data-card><h3>Team</h3><p>For up to ten people.</p></section>
       </div>
     </div>
     <table style="width:100%;margin-top:8px;border-collapse:collapse;font-size:12.5px;color:var(--casebook-ink);"><tbody data-out></tbody></table>
@@ -34,14 +34,14 @@ function setup(vp, mode) {
       .cbk-mc .intro { margin:0; }
       .cbk-mc .stack > * + * { margin-block-start:24px; }
       .cbk-mc .card { display:flow-root; padding:16px 14px; }
-      .cbk-mc .card h4 { margin:0 0 8px; font-size:15px; }` : `
+      .cbk-mc .card h3 { margin:0 0 8px; font-size:15px; }` : `
       .cbk-mc .intro { margin:0 0 16px; }
       .cbk-mc .card { margin:24px 0; padding:0 14px 14px; }
-      .cbk-mc .card h4 { margin:20px 0 8px; font-size:15px; }`}
+      .cbk-mc .card h3 { margin:20px 0 8px; font-size:15px; }`}
     </style>
     <pre style="margin:0 0 10px;padding:8px 10px;border-radius:6px;background:var(--casebook-bg);border:1px solid var(--casebook-border);${MONO}color:var(--casebook-ink);overflow-x:auto;">${fixed
-      ? '.stack > * + * { margin-block-start: 24px; }\n.card { display: flow-root; padding: 16px 14px; }\n.card h4 { margin: 0 0 8px; }'
-      : '.intro { margin: 0 0 16px; }\n.card { margin: 24px 0; padding: 0 14px 14px; }\n.card h4 { margin: 20px 0 8px; }'}</pre>
+      ? '.stack > * + * { margin-block-start: 24px; }\n.card { display: flow-root; padding: 16px 14px; }\n.card h3 { margin: 0 0 8px; }'
+      : '.intro { margin: 0 0 16px; }\n.card { margin: 24px 0; padding: 0 14px 14px; }\n.card h3 { margin: 20px 0 8px; }'}</pre>
     <div class="cbk-mc" style="display:flex;flex-wrap:wrap;gap:16px;">${column('block')}${column('flex')}</div>
     <p data-summary role="status" style="margin:10px 0 0;font-size:13px;color:var(--casebook-ink);"></p>`;
 

@@ -32,7 +32,7 @@ function setup(vp, useContain) {
         <button id="cbk-cv-scroll" style="padding:6px 12px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:11px;cursor:pointer;min-height:32px;">▶ Auto-scroll</button>
         <span id="cbk-cv-jumps" style="font-size:11px;color:var(--casebook-ink-faint);">Layout jumps detected: 0</span>
       </div>
-      <div id="cbk-cv-scroller" style="height:200px;overflow-y:auto;border:1px solid var(--casebook-border);border-radius:6px;background:var(--casebook-surface-2);" tabindex="0" aria-label="Scrollable 8-section mini page, content-visibility: auto applied to each section">${buildSections()}</div>
+      <div id="cbk-cv-scroller" style="height:12.5rem;overflow-y:auto;border:1px solid var(--casebook-border);border-radius:6px;background:var(--casebook-surface-2);" tabindex="0" aria-label="Scrollable 8-section mini page, content-visibility: auto applied to each section">${buildSections()}</div>
     </div>`;
 
   const scroller = vp.querySelector('#cbk-cv-scroller');

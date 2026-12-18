@@ -32,7 +32,7 @@ export function initDemo(root) {
         ${['innerHTML', 'textContent'].map((sink) => `
           <div>
             <div style="font-family:var(--casebook-mono,monospace);font-size:12px;color:var(--casebook-ink-muted);margin-bottom:4px;">${sink}</div>
-            <iframe data-sink="${sink}" title="Preview rendered with ${sink}" sandbox="allow-scripts" style="width:100%;height:64px;border:1px solid var(--casebook-border);border-radius:6px;background:#fff;"></iframe>
+            <iframe data-sink="${sink}" title="Preview rendered with ${sink}" tabindex="-1" sandbox="allow-scripts" style="width:100%;height:64px;border:1px solid var(--casebook-border);border-radius:6px;background:#fff;"></iframe>
             <p data-result="${sink}" aria-live="polite" style="margin:4px 0 0;font-size:12.5px;min-height:1.4em;"></p>
           </div>`).join('')}
       </div>

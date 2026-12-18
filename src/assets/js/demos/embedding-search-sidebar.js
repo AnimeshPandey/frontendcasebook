@@ -30,7 +30,8 @@ function renderBroken(vp) {
   vp.innerHTML = `
     <div style="padding:14px 16px;">
       <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✗ Every query round-trips to a server, even for this small fixed set of 8 docs.</p>
-      <input id="es-input-broken" type="text" placeholder="Search docs… try 'password' or 'billing'" style="width:100%;padding:8px 10px;border-radius:6px;border:1px solid var(--casebook-border);background:var(--casebook-bg);color:var(--casebook-ink);font-size:13px;box-sizing:border-box;" />
+      <input id="es-input-broken" type="text" placeholder="Search docs" aria-label="Search docs" aria-describedby="es-hint-broken" style="width:100%;padding:8px 10px;border-radius:6px;border:1px solid var(--casebook-border);background:var(--casebook-bg);color:var(--casebook-ink);font-size:13px;box-sizing:border-box;" />
+      <p id="es-hint-broken" style="margin:6px 0 0;font-size:13px;color:var(--casebook-ink-muted);">Try "password" or "billing".</p>
       <div id="es-status-broken" style="font-size:11px;color:var(--casebook-ink-faint);margin-top:6px;min-height:14px;"></div>
       <div id="es-results-broken" style="margin-top:4px;min-height:20px;"></div>
     </div>`;
@@ -74,7 +75,8 @@ function renderFixed(vp) {
         <p id="es-load-status" style="font-size:12px;color:var(--casebook-ink-muted);margin:0;">Loading embedding model (≈25MB, quantized)…</p>
       </div>
       <div id="es-search-fixed" hidden>
-        <input id="es-input-fixed" type="text" placeholder="Search docs… try 'password' or 'billing'" style="width:100%;padding:8px 10px;border-radius:6px;border:1px solid var(--casebook-border);background:var(--casebook-bg);color:var(--casebook-ink);font-size:13px;box-sizing:border-box;" />
+        <input id="es-input-fixed" type="text" placeholder="Search docs" aria-label="Search docs" aria-describedby="es-hint-fixed" style="width:100%;padding:8px 10px;border-radius:6px;border:1px solid var(--casebook-border);background:var(--casebook-bg);color:var(--casebook-ink);font-size:13px;box-sizing:border-box;" />
+      <p id="es-hint-fixed" style="margin:6px 0 0;font-size:13px;color:var(--casebook-ink-muted);">Try "password" or "billing".</p>
         <div id="es-status-fixed" style="font-size:11px;color:var(--casebook-ink-faint);margin-top:6px;min-height:14px;"></div>
         <div id="es-results-fixed" style="margin-top:4px;min-height:20px;"></div>
       </div>

@@ -37,7 +37,7 @@ function setup(vp, mode, scenarioKey = 'fresh') {
     <div style="margin-top:10px;border:1px solid var(--casebook-border);border-radius:10px;background:#fff;color:#1f1d1a;font:13px/1.45 system-ui,sans-serif;overflow:hidden;">
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;background:#f3f1ec;border-bottom:1px solid #ddd8ce;">
         <strong style="margin-right:auto;">Projects</strong>
-        <input type="search" data-q aria-label="Search projects" placeholder="Search projects" style="${INPUT}width:130px;">
+        <input type="search" data-q aria-label="Search projects" placeholder="Search" style="${INPUT}width:130px;">
         <select data-status aria-label="Status" style="${INPUT}"><option value="any">Any status</option><option value="active">Active</option><option value="archived">Archived</option></select>
         <select data-owner aria-label="Owner" style="${INPUT}"><option value="anyone">Anyone</option><option value="me">Mine</option></select>
       </div>

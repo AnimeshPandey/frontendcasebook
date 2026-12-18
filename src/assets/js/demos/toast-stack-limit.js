@@ -25,13 +25,16 @@ function setup(vp, mode) {
 
   vp.innerHTML = `
     <button type="button" data-upload style="${BTN}font-weight:600;">Upload 12 photos</button>
-    <div data-app style="position:relative;height:300px;margin-top:10px;border:1px solid var(--casebook-border);border-radius:10px;overflow:hidden;background:var(--casebook-bg);">
+    <div data-app style="position:relative;display:flex;flex-direction:column;height:19rem;margin-top:10px;border:1px solid var(--casebook-border);border-radius:10px;overflow:hidden;background:var(--casebook-bg);">
       <div style="padding:8px 12px;border-bottom:1px solid var(--casebook-border);font-size:13px;font-weight:700;color:var(--casebook-ink);">Project photos</div>
-      <ul data-files tabindex="0" aria-label="Uploaded photos" style="position:absolute;top:37px;bottom:48px;left:0;right:0;overflow:auto;list-style:none;margin:0;padding:4px 12px;font-size:12.5px;color:var(--casebook-ink);columns:2 110px;column-gap:16px;"></ul>
-      <div style="position:absolute;left:0;right:0;bottom:0;height:48px;display:flex;justify-content:flex-end;align-items:center;padding:0 12px;border-top:1px solid var(--casebook-border);background:var(--casebook-bg);">
+      <div style="position:relative;flex:1;min-height:0;display:flex;flex-direction:column;">
+        <ul data-files tabindex="0" aria-label="Uploaded photos" style="flex:1;min-height:0;overflow:auto;list-style:none;margin:0;padding:4px 12px;font-size:12.5px;color:var(--casebook-ink);columns:2 110px;column-gap:16px;"></ul>
+        ${fixed ? `<div data-region role="group" aria-label="Notifications" style="position:absolute;right:10px;bottom:8px;width:min(250px, calc(100% - 20px));display:flex;flex-direction:column-reverse;gap:6px;z-index:2;"></div>` : ''}
+      </div>
+      <div style="flex-shrink:0;min-height:48px;box-sizing:border-box;display:flex;justify-content:flex-end;align-items:center;padding:6px 12px;border-top:1px solid var(--casebook-border);background:var(--casebook-bg);">
         <button type="button" data-save style="${BTN}background:#B8562F;color:#fff;border-color:#B8562F;">Save changes</button>
       </div>
-      <div data-region aria-label="Notifications" style="position:absolute;right:10px;bottom:${fixed ? 58 : 8}px;width:min(250px, calc(100% - 20px));display:flex;flex-direction:column-reverse;gap:6px;z-index:2;"></div>
+      ${fixed ? '' : `<div data-region role="group" aria-label="Notifications" style="position:absolute;right:10px;bottom:8px;width:min(250px, calc(100% - 20px));display:flex;flex-direction:column-reverse;gap:6px;z-index:2;"></div>`}
     </div>
     <div data-live aria-live="polite" style="${SR}"></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;margin-top:8px;font-size:12px;">
@@ -68,8 +71,11 @@ function setup(vp, mode) {
   };
   const checkCover = () => {
     const r = save.getBoundingClientRect();
-    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-    if (hit && !save.contains(hit)) stats.covered = true;
+    const over = [...region.children].some((t) => {
+      const q = t.getBoundingClientRect();
+      return q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top;
+    });
+    if (over) stats.covered = true;
   };
   const render = () => {
     const shown = fixed ? toasts.slice(-MAX) : toasts;
