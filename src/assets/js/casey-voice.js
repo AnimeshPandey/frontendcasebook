@@ -113,9 +113,11 @@ function initCaseyVoice() {
     return `${pathPrefix}assets/casey/voice/${caseyData.slug}/${chapter}-${tone}.mp3`;
   }
 
-  function setButton(btn, icon, label) {
+  function setButton(btn, icon, label, short) {
     btn.querySelector('use').setAttribute('href', '#i-' + icon);
     btn.querySelector('.casey-coach__btn-label').textContent = label;
+    const shortEl = btn.querySelector('.casey-coach__btn-short');
+    if (shortEl) shortEl.textContent = short || label;
   }
 
   function statusLine() {
@@ -138,7 +140,7 @@ function initCaseyVoice() {
       else setButton(btn, 'play', next === 'paused' ? 'Resume' : 'Listen');
     });
     continuousBtns.forEach((btn) => {
-      if (next === 'idle') setButton(btn, 'play-all', 'Listen to whole case');
+      if (next === 'idle') setButton(btn, 'play-all', 'Listen to whole case', 'Whole case');
       else setButton(btn, 'stop', 'Stop');
       btn.hidden = next === 'idle' && !canPlayWholeCase();
     });

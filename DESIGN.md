@@ -118,7 +118,7 @@ Controls and cards 10 px. The demo body 6 px inside its frame. Figures, badges a
 - **Home bench:** the title, a random demo from eight curated cases, "This bug is case N, Title", and "Show me another bug".
 - **Chapter:** "Try it" with the first related case's demo, a ruled "What the demo proves" line, figures under an ink rule with bars that grow once when reached, then "Check yourself" quiz cards.
 - **Theme menu:** preview cards (an "Aa" swatch over a Broken and Fixed strip) in a grid, Auto first. In the phone menu the cards open in place under Theme. Picking one floods the page from the card with a view transition.
-- **Casey:** one line at a time, never covering the demo; the phone dock waits until the demo has scrolled away.
+- **Casey:** one line at a time, never covering the demo; the phone dock waits until the demo has scrolled away. In the side panel, Listen and Whole case are one paired control; Explain differently and Casey's suggestions are full-width rows with an icon, 44 px tall, no border until hovered.
 
 ## Do's and Don'ts
 
