@@ -418,6 +418,11 @@ module.exports = function (eleventyConfig) {
     if (!m) throw new Error(`caseDemo: no demo in ${slug}`);
     return m[0].replace(/ id="demo-viewport"/, '');
   });
+  eleventyConfig.addFilter('benchDemo', (slug) => eleventyConfig.getFilter('caseDemo')(slug)
+    .replace('class="case-demo"', 'class="case-demo" data-start="broken"')
+    .replace('class="case-demo__state-label"', 'class="case-demo__state-label visually-hidden"'));
+  eleventyConfig.addFilter('firstBench', (cases) => (cases.find((c) =>
+    /<section class="case-demo"[\s\S]*?data-demo-state="broken"[\s\S]*?<\/section>/.test(fs.readFileSync(path.join(__dirname, 'src/cases', c.slug, 'index.njk'), 'utf8'))) || {}).slug || '');
 
   const fdmMd = require('markdown-it')({ html: true });
   const fdmData = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, 'src/_data/fdm', f), 'utf8'));
@@ -427,13 +432,19 @@ module.exports = function (eleventyConfig) {
   // An empty top-left header means the first column labels each row.
   const rowHeaders = (html) => html.replace(/<thead>\n<tr>\n<th><\/th>([\s\S]*?)<\/table>/g, (m, rest) =>
     '<thead>\n<tr>\n<td></td>' + rest.replace(/<tr>\n<td>([\s\S]*?)<\/td>/g, '<tr>\n<th scope="row">$1</th>') + '</table>');
-  eleventyConfig.addFilter('fdmMarkdown', (s) => rowHeaders(fdmMd.render(String(s || ''))));
+  eleventyConfig.addFilter('fdmMarkdown', (s) => rowHeaders(fdmMd.render(String(s || ''))).replace(/<table>/g, '<table tabindex="0">'));
   eleventyConfig.addFilter('fdmInline', (s) => fdmMd.renderInline(String(s || '')));
   eleventyConfig.addFilter('bookChaptersFor', (slug) => bookLinks.get(slug) || []);
   eleventyConfig.addFilter('bookCasesFor', (num) =>
     manifest.cases.filter((c) => c.status === 'live' && (bookLinks.get(c.slug) || []).some((ch) => ch.num === num)));
   eleventyConfig.addFilter('chapterByNum', (num) => fdmChapters.find((c) => c.num === String(num).padStart(2, '0')));
 
+  const demoHeights = require('./src/_data/demoHeights.json');
+  eleventyConfig.addTransform('demo-heights', (content, outputPath) =>
+    outputPath && outputPath.endsWith('.html') ? content.replace(/data-demo-slug="([^"]+)"/g, (m, slug) => {
+      const h = demoHeights[slug];
+      return h ? `${m} style="--dh-n:${h[0] / 16}rem;--dh:${h[1] / 16}rem;--dh-w:${h[2] / 16}rem"` : m;
+    }) : content);
   // Code blocks scroll sideways on phones, so keyboards must reach them.
   eleventyConfig.addTransform('focusable-pre', (content, outputPath) =>
     outputPath && outputPath.endsWith('.html') ? content.replace(/<pre(?![^>]*tabindex)(?=[\s>])/g, '<pre tabindex="0"') : content);

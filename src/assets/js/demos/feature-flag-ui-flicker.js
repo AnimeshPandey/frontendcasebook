@@ -22,7 +22,7 @@ function articleMarkup(withBannerNow) {
     <div style="padding:6px 4px;">
       <div id="cbk-ffl-page" style="border:1px solid var(--casebook-border);border-radius:8px;padding:14px;background:var(--casebook-bg);max-width:420px;">
         <div id="cbk-ffl-banner-slot"></div>
-        <h4 style="margin:0 0 6px;font-size:14px;">Q3 Release Notes</h4>
+        <h3 style="margin:0 0 6px;font-size:14px;">Q3 Release Notes</h3>
         <p id="cbk-ffl-para" style="margin:0;font-size:12.5px;line-height:1.6;color:var(--casebook-ink-muted);">
           This section is what the reader is looking at. If a banner is inserted above it later, this paragraph, and everything below it, moves down by exactly the banner's height.
         </p>

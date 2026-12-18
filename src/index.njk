@@ -14,34 +14,31 @@ permalink: /index.html
   {# ── Hero + Casey (side-by-side on wide screens) ── #}
   {% set bench = ['hydration-two-trees', 'debounce-vs-throttle-search', 'key-prop-identity', 'closure-stale-state', 'fetch-race-abort', 'optimistic-ui-rollback', 'dropdown-z-index-war', 'toast-stack-limit'] %}
   {% macro benchFrom(slug) %}{% set n = slug | caseNav %}<p class="home-bench__from">This bug is case {{ n.liveIndex }}, <a href="{{ n.current.href | url }}">{{ n.current.title }}</a>. Why it broke takes {{ caseReadingStats[slug].minutes }} minutes to read.</p>{% endmacro %}
-  {% macro benchDemo(slug) %}{{ slug | caseDemo | replace('class="case-demo"', 'class="case-demo" data-start="broken"', 1) | replace('class="case-demo__state-label"', 'class="case-demo__state-label visually-hidden"', 1) | safe }}{{ benchFrom(slug) }}{% endmacro %}
+  {% macro benchDemo(slug) %}{{ slug | benchDemo | safe }}{{ benchFrom(slug) }}{% endmacro %}
   <noscript><style>[data-look="a"] .case-demo .case-demo__interactive[hidden] { display: none !important; }</style></noscript>
   <section class="home-bench" aria-labelledby="home-title">
     <h1 id="home-title" class="casebook-hub__title">Break a real frontend bug. Then fix it.</h1>
-    <div class="home-bench__slot" data-bench-slot>{{ benchDemo(bench[0]) }}</div>
+    {% for slug in bench %}<template data-bench>{{ benchDemo(slug) }}</template>{% endfor %}
+    <div class="home-bench__slot" data-bench-slot><noscript>{{ benchFrom(bench[0]) }}</noscript></div>
     <button type="button" class="home-bench__next" data-bench-next hidden>Show me another bug</button>
     <p class="visually-hidden" aria-live="polite" data-bench-said></p>
-    {% for slug in bench %}<template data-bench>{{ benchDemo(slug) }}</template>{% endfor %}
     <script>
       (function () {
-        var t = document.querySelectorAll('template[data-bench]'), slot = document.querySelector('[data-bench-slot]'), i = Math.floor(Math.random() * t.length);
-        if (i) slot.replaceChildren(t[i].content.cloneNode(true));
+        var t = document.querySelectorAll('template[data-bench]'), slot = document.querySelector('[data-bench-slot]'), next = document.querySelector('[data-bench-next]'), i = Math.floor(Math.random() * t.length);
+        slot.replaceChildren(t[i].content.cloneNode(true));
         slot.dataset.i = i;
         ['demo-loader', 'demos/_demo-utils', 'demos/' + slot.querySelector('.case-demo').dataset.demoSlug].forEach(function (m) {
           var l = document.createElement('link'); l.rel = 'modulepreload'; l.href = '{{ "/assets/js/" | url }}' + m + '.js'; document.head.appendChild(l);
         });
+        var loader = import('{{ "/assets/js/demo-loader.js" | url }}');
+        next.hidden = false;
+        next.addEventListener('click', function () {
+          slot.dataset.i = (+slot.dataset.i + 1) % t.length;
+          slot.replaceChildren(t[slot.dataset.i].content.cloneNode(true));
+          document.querySelector('[data-bench-said]').textContent = 'Now showing ' + slot.querySelector('.home-bench__from a').textContent;
+          loader.then(function (m) { m.load(slot.querySelector('.case-demo')); });
+        });
       })();
-    </script>
-    <script type="module">
-      import { load } from '{{ "/assets/js/demo-loader.js" | url }}';
-      const slot = document.querySelector('[data-bench-slot]'), t = document.querySelectorAll('template[data-bench]'), next = document.querySelector('[data-bench-next]');
-      next.hidden = false;
-      next.addEventListener('click', () => {
-        slot.dataset.i = (+slot.dataset.i + 1) % t.length;
-        slot.replaceChildren(t[slot.dataset.i].content.cloneNode(true));
-        document.querySelector('[data-bench-said]').textContent = 'Now showing ' + slot.querySelector('.home-bench__from a').textContent;
-        load(slot.querySelector('.case-demo'));
-      });
     </script>
   </section>
 

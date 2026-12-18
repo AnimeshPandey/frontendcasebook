@@ -17,3 +17,12 @@
     why.setAttribute('role', 'status');
   });
 })();
+(function () {
+  if (!window.IntersectionObserver) return;
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.removeAttribute('data-grow'); io.unobserve(e.target); } });
+  }, { threshold: 0.35 });
+  document.querySelectorAll('.book-chart').forEach(function (c) {
+    if (c.getBoundingClientRect().top > innerHeight) { c.setAttribute('data-grow', ''); io.observe(c); }
+  });
+})();

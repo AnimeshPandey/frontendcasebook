@@ -14,6 +14,8 @@ function runnerFirst(root) {
 }
 
 export function load(root) {
+  if (root.dataset.loaded) return;
+  root.dataset.loaded = '1';
   const slug = root.dataset.demoSlug;
   const interactive = root.querySelector('.case-demo__interactive');
 
