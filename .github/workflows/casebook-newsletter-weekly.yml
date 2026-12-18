@@ -1,0 +1,40 @@
+name: Casebook weekly newsletter
+
+# One digest a week of the cases that went live in the last 7 days.
+on:
+  schedule:
+    - cron: '30 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: casebook-publish
+  cancel-in-progress: false
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    env:
+      BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Send the digest
+        run: node scripts/send-newsletter.mjs
+
+      - name: Commit the newsletter ledger
+        env:
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          [ -f src/_data/.newsletter-sent.json ] || exit 0
+          git add src/_data/.newsletter-sent.json
+          git diff --cached --quiet || { git commit -m "Record newsletter sends"; git push; }
