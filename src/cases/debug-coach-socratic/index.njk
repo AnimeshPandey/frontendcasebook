@@ -30,7 +30,7 @@ ogImage: https://frontendcasebook.com/brand/cases/debug-coach-socratic-og.png
   </div>
   <div class="tone-staff">
     <p>
-      This is the AI-assistant version of a well-known problem in worked examples research: handing a novice a fully-worked solution reduces the extraneous cognitive load of solving it themselves, which helps early on, but it also removes the retrieval practice and self-explanation that produce durable, transferable understanding. An AI debugging assistant that defaults to instant answers is, by design, always choosing the low-transfer path, because that's the path that resolves the current ticket fastest, not the one that improves the next ticket.
+      This has been measured. In a 2026 Anthropic trial, 52 mostly junior engineers learned a Python library they had not used before, half with an AI assistant. The AI group averaged 50% on a quiz about what they had just built, against 67% for the group coding by hand, and the largest gap was on debugging questions. Using AI did not guarantee a low score: people who asked it for explanations and conceptual answers kept more than people who handed it the code and the debugging. The authors note the sample was small and the quiz came straight after the task, so it does not show long-term skill.
     </p>
   </div>
 </section>
@@ -60,17 +60,17 @@ ogImage: https://frontendcasebook.com/brand/cases/debug-coach-socratic-og.png
   <h2>The metric that went up while the skill went down</h2>
   <div class="tone-junior">
     <p>
-      A team adopted an AI pair-programming assistant with instant-answer debugging as the default. In week one, "bugs resolved per week" went up sharply, every stack trace pasted in got a fix back in one turn. By week six, a senior engineer noticed something in code review: junior engineers submitting AI-suggested fixes couldn't explain why the fix worked when asked. The same categories of bug, kept recurring under slightly different symptoms, because nobody had learned to recognize the category, only to paste and apply.
+      A team adopted an AI pair-programming assistant with instant-answer debugging as the default. Every stack trace pasted in got a fix back in one turn. A few weeks in, a senior engineer noticed in code review that junior engineers couldn't explain why their AI-suggested fixes worked, and the same kinds of bug kept coming back under different symptoms, because nobody had learned to recognize the kind, only to paste and apply.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      The team reconfigured the assistant so guided, question-first debugging was the default mode, and "just give me the fix" became an explicit opt-out a user had to ask for, rather than the default behavior. The immediate effect was that debugging sessions took longer per-incident, which the team expected and accepted. The effect they were betting on took three sprints to show up: junior engineers started catching and fixing the same bug category themselves, before ever opening the assistant, because the guided questions from prior sessions had built the recognition pattern.
+      The team made guided, question-first debugging the default, and "just give me the fix" an explicit opt-out. Sessions took longer per incident, which the team accepted. To see whether it was working, they stopped counting bugs closed per week and started tracking how often a kind of bug they had already fixed came back.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      What made the reconfiguration defensible was that they could point to a concrete mechanism: the guided-question sessions were functioning as spaced retrieval practice on the same handful of diagnostic moves, every session that made it to "where does this value come from" was rehearsing that specific move again, regardless of which bug prompted it. Instant-answer sessions had zero equivalent rehearsal built in; the fix was correct, but nothing about receiving it required exercising the skill the team needed more of.
+      Their argument was about what each session rehearsed. Every guided session that reached "where does this value come from?" had the engineer trace the data themselves, whichever bug started it. An instant-answer session gave a correct fix and rehearsed nothing. That matches what the Anthropic trial saw: asking for explanations kept more learning than handing over the debugging.
     </p>
   </div>
 </section>
@@ -140,10 +140,22 @@ ogImage: https://frontendcasebook.com/brand/cases/debug-coach-socratic-og.png
     <p>
       The escalation ladder matters more than the first question does: question one, then a more specific question if that stalls, then a strong hint that names the area without naming the fix, then the full answer, is very different from three vague questions in a row followed by silence. Each rung should narrow the search space further than the last, or the user is just being asked the same question three different ways, which reads as friction, not guidance.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const RUNGS = ['question', 'narrower question', 'hint', 'fix'];
+
+function nextRung(rung, reply) {
+  if (/show me|just the fix/i.test(reply)) return 'fix';
+  const stuck = /i don.t know|no idea|not sure/i.test(reply);
+  return stuck ? RUNGS[Math.min(RUNGS.indexOf(rung) + 1, RUNGS.length - 1)] : rung;
+}</code></pre>
+    <p>
+      The word matching stands in for the model judging whether a reply moved forward; the ladder is the part to keep. Put a "Show me the fix" button beside the input too, so nobody has to type the escape. To check it, a Vitest test: <code>expect(nextRung('question', "I don't know")).toBe('narrower question')</code>, and "just show me" returns <code>'fix'</code> from any rung.
+    </p>
   </div>
   <div class="tone-staff">
     <p>
-      Current research on this exact interaction, LLM-driven Socratic debugging support for student programmers, says outright that most of the work goes into generating a question that's diagnostic for <em>this specific bug and this specific learner's stated understanding</em>, not a generic "have you checked your inputs?" that would apply to any bug. A production version of this feature needs the guiding questions grounded in the actual stack trace and the actual prior turns, the same discipline this project's own Casey hints are held to, or it degrades into the same recognizable boilerplate that defeats the point.
+      A 2025 paper on Socratic debugging for student programmers frames the coach's job as a reasoning trajectory: a path of questions that leads the student to a fact about the program that contradicts the false belief behind the bug. Its model-generated trajectories were up to 91% correct, as judged by another model. So the questions must be grounded in the actual stack trace and the person's earlier answers, the same discipline this site's own Casey hints are held to; a generic "have you checked your inputs?" fits any bug and teaches nothing about this one.</p>
+    <p>
+      Not every session is a lesson. During an incident, or for someone who already knows the bug's kind, the instant fix is the right answer: let people pick the mode and remember the choice.
     </p>
   </div>
 </section>
