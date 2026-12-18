@@ -99,9 +99,21 @@ for (const file of readdirSync(DEPLOY, { recursive: true })) {
   if (bad) errors.push(`${file}: ${bad[0]} should link to the folder URL`);
 }
 
+// ── What agents check (is-agentic) ────────────────────────────────────────────
+const firstHeading = hubHtml.match(/<h([1-6])[\s>]/);
+if (firstHeading?.[1] !== '1') errors.push(`hub: first heading in the source is an h${firstHeading?.[1]}, not the h1`);
+const people = [hubHtml, caseHtml, readHtml('about/index.html')].flatMap((h) => extractJsonLd(h)).flatMap((s) => [s, s.author, ...(s['@graph'] || [])]).filter((n) => n?.['@type'] === 'Person');
+if (!people.length || people.some((n) => !n.description)) errors.push('Person JSON-LD without a description');
+const orgs = extractJsonLd(hubHtml).flatMap((s) => [s, s.publisher]).filter((n) => n?.['@type'] === 'Organization');
+if (!orgs.length || orgs.some((n) => !n.contactPoint?.url)) errors.push('hub: Organization JSON-LD without a contactPoint');
+const contactText = readHtml('contact/index.html').replace(/<(script|style)[\s\S]*?<\/\1>|<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+if (contactText.length < 500) errors.push(`contact page: ${contactText.length} characters of text, agents want 500`);
+const llms = readFileSync(path.join(DEPLOY, 'llms.txt'), 'utf8');
+if (!/^## When to use this/m.test(llms)) errors.push('llms.txt: no "When to use this" section');
+
 if (errors.length) {
   console.error('SEO structured data check FAILED:');
   errors.forEach((e) => console.error('  ✗', e));
   process.exit(1);
 }
-console.log('OK: JSON-LD schemas valid — WebSite, ItemList, LearningResource, BreadcrumbList, account noindex, open robots.txt, folder links');
+console.log('OK: JSON-LD schemas valid — WebSite, ItemList, LearningResource, BreadcrumbList, account noindex, open robots.txt, folder links, agent checks');
