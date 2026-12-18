@@ -1,0 +1,33 @@
+{% set nav = slug | caseNav %}
+{% set readStats = caseReadingStats[slug] %}
+{% set lastUpdated = caseLastUpdated[slug] %}
+<header class="case-cover">
+  <h1 class="case-cover__title">{{ title }}</h1>
+  <p class="case-cover__meta">
+    {% if nav %}<span class="case-cover__stamp">Case {{ nav.liveIndex }}</span>{% endif %}
+    {% if readStats %}<span id="case-reading-time" title="{{ readStats.words }} words, measured from this case's actual prose">{{ readStats.minutes }} min read</span>{% else %}<span id="case-reading-time">{{ readMin | default(10) }} min read</span>{% endif %}
+    {% if principle %}<span>{{ principle }}</span>{% endif %}
+  </p>
+</header>
+
+<noscript><style>[data-look="a"] .case-demo .case-demo__interactive[hidden] { display: none !important; }</style></noscript>
+{{ parts.open | safe }}
+  {{ parts.h2 | safe }}
+  {{ parts.demo | replace('class="case-demo"', 'class="case-demo" data-start="broken"', 1) | replace('class="case-demo__state-label"', 'class="case-demo__state-label visually-hidden"', 1) | safe }}
+  {% include 'partials/case-tone-switcher.njk' %}
+  {{ parts.notes | safe }}
+</section>
+
+<p class="case-cover__note" data-pagefind-ignore>The team and its numbers are made up to show the problem. Sources are in the <a href="#references">references</a>.{% if publishedAt %} Published {{ publishedAt | readableDate }}{% if lastUpdated and lastUpdated != publishedAt %}, updated {{ lastUpdated | readableDate }}{% endif %}.{% endif %}</p>
+
+{% include 'partials/case-story-button.njk' %}
+
+{{ parts.rest | safe }}
+
+<script>
+(function () {
+  var bench = document.querySelector('.case-demo'), root = document.documentElement;
+  if (!bench || !('IntersectionObserver' in window)) return root.removeAttribute('data-bench-in-view');
+  new IntersectionObserver(function (e) { root.toggleAttribute('data-bench-in-view', e[0].isIntersecting); }).observe(bench);
+}());
+</script>

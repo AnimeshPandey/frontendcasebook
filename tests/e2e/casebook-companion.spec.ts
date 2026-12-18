@@ -60,7 +60,7 @@ test.describe('Casey companion behavior', () => {
     await waitForCaseyCompanion(page);
     const bubble = page.locator('.casey-coach__bubble').first();
     const chapters = page.locator('.case-chapters').first();
-    await expect(bubble).toContainText('almost always an index key');
+    await expect(bubble).toContainText('Type your name in the first box');
     await chapters.getByRole('link', { name: 'Pattern at a glance' }).click();
     await page.waitForTimeout(1500);
     await expect(bubble).not.toBeEmpty();

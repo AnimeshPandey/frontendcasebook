@@ -37,10 +37,14 @@ for (const touch of [true, false]) {
   });
 }
 
-test("the dock's Listen button keeps its accessible name", async ({ page }) => {
+test("the flagship's dock waits below the demo, then keeps its Listen button's name", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/hydration-two-trees/');
-  await expect(page.locator('#casey-dock .casey-coach__voice')).toHaveAccessibleName('Listen');
+  const dock = page.locator('#casey-dock');
+  await expect(dock).toBeHidden();
+  await page.locator('[data-chapter="hook"] h2').evaluate((h) => h.scrollIntoView({ behavior: 'instant' }));
+  await expect(dock).toBeVisible();
+  await expect(dock.locator('.casey-coach__voice')).toHaveAccessibleName('Listen');
 });
 
 test.describe('decided exceptions', () => {
@@ -53,6 +57,8 @@ test.describe('decided exceptions', () => {
         await page.setViewportSize({ width, height });
         await page.goto(path);
         const dock = page.locator('#casey-dock'), bubble = page.locator(EXCEPT[0].selector);
+        await page.locator('[data-chapter="hook"] h2').evaluate((h) => h.scrollIntoView({ behavior: 'instant' }));
+        await expect(dock).toBeVisible();
         expect(await bubble.evaluate((b) => getComputedStyle(b).webkitLineClamp), `${path} ${width}: a 2-line preview`).toBe('2');
         // Casey's line changes after load; compare the two reads of the same line.
         await expect.poll(async () => {

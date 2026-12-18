@@ -87,5 +87,5 @@ export function initDemo(root) {
 
   if (brokenBtn) brokenBtn.addEventListener('click', () => render('broken'));
   if (fixedBtn) fixedBtn.addEventListener('click', () => render('fixed'));
-  render('fixed');
+  render(root.dataset.start || 'fixed');
 }

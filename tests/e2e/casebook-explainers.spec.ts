@@ -36,6 +36,7 @@ test('bundle size: the slider shows which check notices first', async ({ page })
   const demo = page.locator('.case-demo');
   const slider = demo.getByRole('slider', { name: /Languages packed/ });
   const notices = demo.getByText('Notices', { exact: true });
+  await demo.locator('.case-demo__btn[data-demo-state="fixed"]').click();
   await expect(slider).toHaveAttribute('aria-valuetext', '200 languages, main.js is 380 KB, 3 of 3 checks notice');
   await checkFit(page);
   await slider.focus();

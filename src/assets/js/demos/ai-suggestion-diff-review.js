@@ -2,8 +2,8 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const SOURCE_LINES = [
   { code: 'function formatPrice(cents) {', kind: 'ctx' },
-  { code: '  if (cents == null) return, ;', kind: 'removed' },
-  { code: '  return $(cents / 100).toFixed(2);', kind: 'ctx' },
+  { code: "  if (cents == null) return '';", kind: 'removed' },
+  { code: '  return `$${(cents / 100).toFixed(2)}`;', kind: 'ctx' },
   { code: '}', kind: 'ctx' },
 ];
 
@@ -13,7 +13,7 @@ function renderBroken(vp) {
       Suggestion applied straight to the file: no diff, no confirmation.
     </p>
     <pre style="font-size:12px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;padding:10px;margin:0 0 12px;overflow-x:auto;"><code>function formatPrice(cents) {
-  return ${(cents / 100).toFixed(2)};
+  return \`$\${(cents / 100).toFixed(2)}\`;
 }</code></pre>
     <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;">
       <button id="cbk-diff-run" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;">Render price while still loading</button>
