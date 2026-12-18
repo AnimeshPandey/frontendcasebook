@@ -1,0 +1,25 @@
+---
+layout: layouts/casebook-layout.njk
+title: Errors and symptoms
+description: Error messages and symptoms from real frontend bugs, each linked to the case that shows the cause in a demo and walks through the fix.
+permalink: /errors/index.html
+---
+{% set total = 0 %}{% for slug, list in symptoms %}{% set total = total + list.length %}{% endfor %}
+<div class="casebook-hub checked">
+  <h1 class="casebook-hub__title">Errors and symptoms</h1>
+  <p class="checked__intro">Find what you are seeing, then open its case: a demo of the bug, why it happens and the fix. Error messages are written exactly as the browser prints them. {{ total }} so far, from {{ symptoms | length }} cases; more come with each case.</p>
+  {% for t in tracksProgress | sort(false, false, 'label') %}{% set rows = [] %}
+  {% for c in manifest.cases %}{% if c.status == 'live' and c.track == t.track and symptoms[c.slug] %}{% set rows = (rows.push(c), rows) %}{% endif %}{% endfor %}
+  {% if rows | length %}
+  <h2 class="errors__track">{{ t.label }}</h2>
+  <ul class="checked__list" role="list">
+    {% for c in rows %}{% for s in symptoms[c.slug] %}
+    <li class="checked__row">
+      <p class="checked__head">{% if s.source %}<span class="visually-hidden">Error message: </span><code class="errors__code">{{ s.text }}</code>{% else %}<b>{{ s.text }}</b>{% endif %}</p>
+      <p class="checked__note"><a href="{{ ('/' ~ c.slug ~ '/') | url }}">{{ c.title }}</a></p>
+    </li>
+    {% endfor %}{% endfor %}
+  </ul>
+  {% endif %}
+  {% endfor %}
+</div>

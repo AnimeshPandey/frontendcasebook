@@ -116,6 +116,7 @@ const contactText = readHtml('contact/index.html').replace(/<(script|style)[\s\S
 if (contactText.length < 500) errors.push(`contact page: ${contactText.length} characters of text, agents want 500`);
 const llms = readFileSync(path.join(DEPLOY, 'llms.txt'), 'utf8');
 if (!/^## When to use this/m.test(llms)) errors.push('llms.txt: no "When to use this" section');
+if (!/^## If the problem looks like this\n\n- /m.test(llms)) errors.push('llms.txt: no symptom list');
 
 if (errors.length) {
   console.error('SEO structured data check FAILED:');
