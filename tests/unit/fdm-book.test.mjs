@@ -75,6 +75,11 @@ describe('chaptersForCase', () => {
   it('puts an explicit fdmChapter first', () => {
     assert.deepEqual(link({ slug: 'x', title: 'Debounce', principle: '', fdmChapter: '40' }), ['40', '01']);
   });
+  it('every hand-set fdmChapter names a chapter in the book', () => {
+    const nums = new Set(require(path.join(ROOT, 'src/_data/fdm/chapters.json')).map((ch) => ch.num));
+    const bad = require(path.join(ROOT, 'src/_data/manifest.json')).cases.filter((c) => c.fdmChapter && !nums.has(c.fdmChapter)).map((c) => c.slug);
+    assert.deepEqual(bad, []);
+  });
   it('ignores generic single words', () => {
     assert.deepEqual(link({ slug: 'search-index', title: 'Rebuild the index', principle: '' }), []);
   });
