@@ -20,12 +20,12 @@ ogImage: https://frontendcasebook.com/brand/cases/design-system-major-version-og
   <h2>Every one of 40 internal apps breaks in the same release</h2>
   <div class="tone-junior">
     <p>
-      A shared design system's v3 ships with a breaking change to a couple of component APIs, say, a <code>&lt;Button size="small"&gt;</code> prop is renamed to <code>size="sm"</code>. The platform team merges the change, publishes v3 to the internal registry, and moves on. The next morning, every one of the roughly 40 internal apps that depend on that package picks it up on a routine <code>npm install</code>, and every app that still used the old prop name breaks at once, not gradually, all together, because they're all consuming the exact same version bump.
+      A shared design system's v3 ships with a breaking change to a couple of component APIs, say, a <code>&lt;Button size="small"&gt;</code> prop is renamed to <code>size="sm"</code>. The platform team merges the change, publishes v3 to the internal registry, and moves on. The roughly 40 internal apps list it as <code>"latest"</code>, or let a bot merge every update, so by the next morning all of them have v3, and every app that still used the old prop name breaks at once, not gradually, all together, because they're all consuming the exact same version bump.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      Semver correctly signals a breaking change with a major bump, so "just publish v3" is a rollout mistake: any app pinning a caret range like <code>^2.4.0</code> pulls the new major in on its next install, with no warning, no deprecation period, and no way to opt in on its own timeline. The bug is treating a shared design system's release like one app's own deploy, where a breaking change is scoped to a single team, when a design system with 40 consumers has a blast radius of 40 teams.
+      Semver correctly signals a breaking change with a major bump, and a caret range like <code>^2.4.0</code> would never install 3.0.0. But apps that ask for <code>"latest"</code>, or merge every bot update on green CI, get the new major with no deprecation period and no way to opt in on their own timeline, so "just publish v3" is a rollout mistake. The bug is treating a shared design system's release like one app's own deploy, where a breaking change is scoped to a single team, when a design system with 40 consumers has a blast radius of 40 teams.
     </p>
   </div>
   <div class="tone-staff">
@@ -50,7 +50,7 @@ ogImage: https://frontendcasebook.com/brand/cases/design-system-major-version-og
   </div>
   <div class="tone-staff">
     <p>
-      The rollout shape that works is staged: publish v3 with the shim active by default so a plain caret-range install doesn't break anyone, instrument the shim to log real usage rather than just warn (so the platform team can watch deprecated-prop usage trend toward zero across the org instead of guessing from a changelog's reach), and only remove the shim, as its own release with its own changelog entry, once telemetry shows adoption is done. The version number stops being the forcing function; the shim's measured removal criterion is.
+      The rollout shape that works is staged: publish v3 with the shim active by default so the apps that take every update don't break, instrument the shim to log real usage rather than just warn (so the platform team can watch deprecated-prop usage trend toward zero across the org instead of guessing from a changelog's reach), and only remove the shim, as its own release with its own changelog entry, once telemetry shows adoption is done. The version number stops being the forcing function; the shim's measured removal criterion is.
     </p>
   </div>
 </section>
@@ -60,7 +60,7 @@ ogImage: https://frontendcasebook.com/brand/cases/design-system-major-version-og
   <h2>The second attempt shipped a dashboard instead of a Slack message</h2>
   <div class="tone-junior">
     <p>
-      A platform team owned a shared component library used by about 40 internal apps across three product lines. For v3, they renamed a handful of props on the Button and Modal components to match new design tokens. The first attempt: publish <code>v3.0.0</code>, post a Slack message. Within a day, 11 apps had failing CI and two were broken in production, teams that had run <code>npm install</code> for an unrelated dependency bump had no idea a design system update was even involved until their build failed.
+      A platform team owned a shared component library used by about 40 internal apps across three product lines. For v3, they renamed a handful of props on the Button and Modal components to match new design tokens. The first attempt: publish <code>v3.0.0</code>, post a Slack message. Within a day, 11 apps had failing CI and two were broken in production, teams whose update bot had merged the bump overnight had no idea a design system update was even involved until their build failed.
     </p>
   </div>
   <div class="tone-mid">
@@ -89,7 +89,7 @@ ogImage: https://frontendcasebook.com/brand/cases/design-system-major-version-og
     <p>Toggle between shipping v3 as a hard cutover and shipping it with a compatibility shim. In hard-cutover mode, watch what happens to all 8 apps the instant v3 goes out. In staged mode, click through migrating each app one at a time and watch the rest stay unaffected.</p>
   </div>
   <div class="tone-mid">
-    <p>Hard cutover renders every app against the real v3 API immediately, apps still passing the old prop throw. Staged mode keeps the shim active by default so every app stays working, and "Run codemod" migrates one app off the deprecated prop per click without touching the other 7.</p>
+    <p>Hard cutover marks every app still passing the old prop as broken the moment v3 ships. It's a simulation: the tiles stand in for apps, nothing is rendered against a real v3. Staged mode keeps the shim active by default so every app stays working, and "Run codemod" migrates one app off the deprecated prop per click without touching the other 7.</p>
   </div>
   <div class="tone-staff">
     <p>The staged-mode counter is the thing to watch: it's tracking real per-app migration state, not a countdown timer, the same shape as the actual removal criterion in the story above (usage telemetry hits zero) rather than a fixed calendar date.</p>
@@ -143,7 +143,7 @@ ogImage: https://frontendcasebook.com/brand/cases/design-system-major-version-og
   </div>
   <div class="tone-staff">
     <p>
-      There's a subtler footgun too: a dual-package hazard, where some consuming apps end up with two different major versions of the design system in their dependency tree simultaneously, one direct, one transitive via another internal package that hasn't updated yet. Bundlers that don't dedupe correctly can ship both, which for a component library often means duplicated CSS-in-JS runtime instances or duplicate context providers misbehaving in ways that are much harder to debug than a plain prop-name breakage. Worth checking for duplicate major versions in the dependency tree before calling a migration done, even after the shim's usage count hits zero.
+      There's a subtler footgun too: duplicate copies, where some consuming apps end up with two different major versions of the design system in their dependency tree simultaneously, one direct, one transitive via another internal package that hasn't updated yet. No bundler can merge two major versions into one, so both ship, which for a component library often means duplicated CSS-in-JS runtime instances or duplicate context providers misbehaving in ways that are much harder to debug than a plain prop-name breakage. Worth checking for duplicate major versions in the dependency tree before calling a migration done, even after the shim's usage count hits zero.
     </p>
   </div>
 </section>
@@ -162,7 +162,7 @@ ogImage: https://frontendcasebook.com/brand/cases/design-system-major-version-og
       <li>
         <div class="tone-junior">A hard cutover to a new design-system major version breaks every consuming app at once; a shim that keeps the old API working, paired with a codemod, lets each team migrate on its own schedule.</div>
         <div class="tone-mid">Ship the new implementation with a compatibility shim active by default so a semver-correct major bump doesn't become a synchronized outage, and pair it with an automated codemod so migrating isn't manual per-app work.</div>
-        <div class="tone-staff">Instrument the shim itself so "is it safe to remove" is a real usage number, not a calendar guess, and check for dual-package hazards when some consumers migrate slower than others.</div>
+        <div class="tone-staff">Instrument the shim itself so "is it safe to remove" is a real usage number, not a calendar guess, and check for two copies of the package in one app when some consumers migrate slower than others.</div>
       </li>
     </ul>
   </div>
