@@ -201,7 +201,8 @@ liveCases.forEach((c) => {
   });
   caseReadingStats[c.slug].byTone = byTone;
 
-  caseLastUpdated[c.slug] = lastCommitDate(filePath);
+  const changed = lastCommitDate(filePath);
+  caseLastUpdated[c.slug] = changed && changed > String(c.publishedAt || '').slice(0, 10) ? changed : null;
 });
 /* Deliberately NOT mutating `c.readMin` on the manifest case object here:
    Eleventy's automatic `_data/manifest.json` loading parses that file
@@ -295,6 +296,16 @@ module.exports = function (eleventyConfig) {
 
   /* ── Global data ── */
   eleventyConfig.addFilter('trackLabel', trackLabel);
+  eleventyConfig.addFilter('caseCitations', (slug) => {
+    const seen = new Map();
+    for (const tone of ['junior', 'mid', 'staff']) {
+      for (const html of (mvpReferences[slug] || {})[tone] || []) {
+        const m = html.match(/href="([^"]+)"[^>]*>([^<]+)</);
+        if (m && !seen.has(m[1])) seen.set(m[1], { '@type': 'CreativeWork', name: m[2].replace(/&(lt|gt|quot|#39|amp);/g, (e, k) => ({ lt: '<', gt: '>', quot: '"', '#39': "'", amp: '&' })[k]).trim(), url: m[1] });
+      }
+    }
+    return [...seen.values()];
+  });
   eleventyConfig.addGlobalData('tracksProgress', tracksProgress);
   eleventyConfig.addGlobalData('tracksProgressTotals', tracksProgressTotals);
   eleventyConfig.addGlobalData('caseReadingStats', caseReadingStats);
