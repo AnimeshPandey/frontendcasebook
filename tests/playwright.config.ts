@@ -26,7 +26,7 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
     },
     { name: 'firefox', use: { ...devices['Desktop Firefox'] }, testMatch: /challenge-(runner|page)\.spec\.ts/ },
-    { name: 'iphone', use: { ...devices['iPhone 13'] }, testMatch: /(casebook-(mobile|phone-controls|story|keyboard)|challenge-(runner|page))\.spec\.ts/ },
+    { name: 'iphone', use: { ...devices['iPhone 13'] }, testMatch: /(casebook-(mobile|phone-controls|story|keyboard)|challenge-(runner|page)|\/layout)\.spec\.ts/ },
     { name: 'pixel', use: { ...devices['Pixel 7'] }, testMatch: /casebook-(mobile|phone-controls|touch|story)\.spec\.ts/ },
   ],
   webServer: {
