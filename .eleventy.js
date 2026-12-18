@@ -306,6 +306,10 @@ module.exports = function (eleventyConfig) {
     }
     return [...seen.values()];
   });
+  eleventyConfig.addFilter('chapterMarkdown', (body) =>
+    body.replace(/<figure class="book-diagram"><a href="([^"]+)"><img [^>]*alt="([^"]*)"[^>]*><\/a><\/figure>/g, (m, href, alt) =>
+      `![${alt.replace(/&amp;/g, '&').replace(/ \(opens full size\)$/, '')}](${require('./src/_data/site.json').origin}${href})`)
+  );
   eleventyConfig.addGlobalData('tracksProgress', tracksProgress);
   eleventyConfig.addGlobalData('tracksProgressTotals', tracksProgressTotals);
   eleventyConfig.addGlobalData('caseReadingStats', caseReadingStats);

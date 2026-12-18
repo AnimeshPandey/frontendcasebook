@@ -114,6 +114,12 @@ const orgs = extractJsonLd(hubHtml).flatMap((s) => [s, s.publisher]).filter((n) 
 if (!orgs.length || orgs.some((n) => !n.contactPoint?.url)) errors.push('hub: Organization JSON-LD without a contactPoint');
 const contactText = readHtml('contact/index.html').replace(/<(script|style)[\s\S]*?<\/\1>|<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 if (contactText.length < 500) errors.push(`contact page: ${contactText.length} characters of text, agents want 500`);
+const chapterHtml = readHtml('book/01-debounce-throttle/index.html');
+const chapter = extractJsonLd(chapterHtml).find((s) => s.learningResourceType === 'Book chapter');
+if (!chapter || chapter.author?.['@id'] !== 'https://anmshpndy.com/#person' || !/^https:\/\/github\.com\//.test(chapter.isBasedOn?.codeRepository || '') || chapter.isPartOf?.['@type'] !== 'Book') errors.push('book chapter: LearningResource missing, or without author id, code repository or Book');
+if (!chapterHtml.includes('type="text/markdown" href="https://frontendcasebook.com/book/01-debounce-throttle/index.md"')) errors.push('book chapter: no Markdown alternate link');
+const chapterMd = readFileSync(path.join(DEPLOY, 'book/01-debounce-throttle/index.md'), 'utf8');
+if (!chapterMd.startsWith('# 01. ') || chapterMd.includes('<figure')) errors.push('book chapter Markdown: missing title or raw HTML figures');
 const llms = readFileSync(path.join(DEPLOY, 'llms.txt'), 'utf8');
 if (!/^## When to use this/m.test(llms)) errors.push('llms.txt: no "When to use this" section');
 

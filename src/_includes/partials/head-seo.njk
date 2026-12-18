@@ -7,7 +7,7 @@
 <title>{{ pageTitle }}</title>
 <meta name="description" content="{{ pageDesc }}" />
 <link rel="canonical" href="{{ pageCanonical }}" />
-{% if schemaType == 'Article' %}<link rel="alternate" type="text/markdown" href="{{ pageCanonical }}index.md" />{% endif %}
+{% if schemaType == 'Article' or schemaType == 'BookChapter' %}<link rel="alternate" type="text/markdown" href="{{ pageCanonical }}index.md" />{% endif %}
 
 {# ── Open Graph ── #}
 <meta property="og:site_name" content="{{ site.name }}" />
@@ -185,6 +185,24 @@
     }
   ]
 }
+</script>
+{% elif schemaType == 'BookChapter' %}
+<script type="application/ld+json">
+{{ {
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": ch.num ~ ". " ~ ch.title,
+  "description": pageDesc,
+  "url": pageCanonical,
+  "learningResourceType": "Book chapter",
+  "position": ch.num | int,
+  "inLanguage": "en",
+  "isAccessibleForFree": true,
+  "isPartOf": { "@type": "Book", "name": site.book.name, "url": site.url + "book/", "sameAs": [site.book.url, site.book.repo] },
+  "isBasedOn": { "@type": "SoftwareSourceCode", "codeRepository": ch.source, "name": ch.title ~ " (code and tests)" },
+  "author": { "@type": "Person", "@id": site.author.id, "name": site.author.name, "url": site.author.home },
+  "publisher": { "@type": "Organization", "name": site.name, "url": site.url }
+} | jsonLd | safe }}
 </script>
 {% elif schemaType == 'AboutPage' %}
 <script type="application/ld+json">
