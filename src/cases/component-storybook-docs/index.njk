@@ -20,12 +20,12 @@ ogImage: https://frontendcasebook.com/brand/cases/component-storybook-docs-og.pn
   <h2>The doc said the button had a size prop. It hadn't, for three months.</h2>
   <div class="tone-junior">
     <p>
-      A new engineer reads the design system's markdown docs page for <code>&lt;Button&gt;</code>, sees a <code>size="large"</code> example, and writes <code>&lt;Button size="large"&gt;Continue&lt;/Button&gt;</code>. Nothing breaks, nothing warns, the button just renders at its default size, because <code>size</code> was renamed to <code>variant</code> during a refactor three months ago and nobody updated the doc page. The prop is silently ignored, not rejected, so there's no error to notice.
+      A new engineer reads the design system's markdown docs page for <code>&lt;Button&gt;</code>, sees a <code>size="large"</code> example, and writes <code>&lt;Button size="large"&gt;Continue&lt;/Button&gt;</code>. The design system is plain JavaScript, so nothing breaks and nothing warns; the button just renders at its default size, because <code>size</code> was renamed to <code>variant</code> during a refactor three months ago and nobody updated the doc page. The prop is silently ignored, not rejected, so there's no error to notice.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      A markdown doc describing a component's API is a second, independent copy of information the component's source code already contains, its prop names, types, and defaults. The moment either copy changes without the other, they disagree, and nothing in the toolchain enforces that they stay in sync, a markdown file doesn't know the component it's describing exists.
+      A markdown doc describing a component's API is a second, independent copy of information the component's source code already contains, its prop names, types, and defaults. The moment either copy changes without the other, they disagree, and nothing in the toolchain enforces that they stay in sync, a markdown file doesn't know the component it's describing exists. (In a TypeScript codebase the call site would fail to compile, but the doc page would still be wrong.)
     </p>
   </div>
   <div class="tone-staff">
@@ -37,7 +37,7 @@ ogImage: https://frontendcasebook.com/brand/cases/component-storybook-docs-og.pn
 
 {# ── Chapter: Concept ── #}
 <section class="case-chapter" data-chapter="concept">
-  <h2>Docs that render the actual component can't describe a prop that doesn't exist</h2>
+  <h2>Docs that render the actual component, with stories the type checker reads</h2>
   <div class="tone-junior">
     <p>
       A Storybook story imports and renders the real <code>&lt;Button&gt;</code> component, the same one shipped to production, with interactive controls generated from its actual prop types. If <code>size</code> gets renamed to <code>variant</code> in the component's source, the story's controls panel updates automatically, because it's reading the real prop types, not a hand-written description of them.
@@ -45,7 +45,7 @@ ogImage: https://frontendcasebook.com/brand/cases/component-storybook-docs-og.pn
   </div>
   <div class="tone-mid">
     <p>
-      Storybook (and similar tools: Ladle, Histoire) generate the controls panel from the component's actual TypeScript prop types or PropTypes definition, not from anything a human typed into a separate file. A prop that no longer exists can't appear in the controls, because there's no longer a type for it to be generated from, the docs page is a live reflection of the component's real shape at build time, every build.
+      Storybook infers the controls from the component itself (for React, from its TypeScript types or PropTypes through its docgen step), not from a hand-written file. One catch: it also adds a control for every arg a story sets, so a stale story with <code>args: { size: 'large' }</code> still shows a <code>size</code> control after the rename. The guarantee comes from typing the stories: with <code>satisfies Meta&lt;typeof Button&gt;</code>, that stale arg is a type error, and <code>tsc</code> in CI fails the pull request that renamed the prop.
     </p>
   </div>
   <div class="tone-staff">
@@ -133,17 +133,33 @@ ogImage: https://frontendcasebook.com/brand/cases/component-storybook-docs-og.pn
   <h2>Living docs still need a reason to get looked at, and kept honest</h2>
   <div class="tone-junior">
     <p>
-      Storybook can't drift on prop shape, but a story someone wrote once and never revisited can still describe outdated usage guidance in its own text (the "docs" markdown blocks Storybook itself supports alongside a story). The prop controls stay accurate automatically, the prose around them still needs the same care any documentation does.
+      Typed stories keep prop shape honest, but a story someone wrote once and never revisited can still describe outdated usage guidance in its own text (the "docs" markdown blocks Storybook itself supports alongside a story). The inferred controls follow the code, the prose around them still needs the same care any documentation does.
     </p>
   </div>
   <div class="tone-mid">
     <p>
       Require a story per exported component in CI (a lint rule, or a script diffing exported component names against existing story files) so new components can't ship silently undocumented, this closes the same "we'll add it later" gap that let the old markdown site fall behind in the first place, just enforced automatically instead of by memory.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Button.stories.tsx
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Button } from './Button';
+
+const meta = { component: Button } satisfies Meta&lt;typeof Button&gt;;
+export default meta;
+type Story = StoryObj&lt;typeof meta&gt;;
+
+// after size was renamed to variant, this line no longer type-checks
+export const Large = { args: { variant: 'large', children: 'Continue' } } satisfies Story;</code></pre>
+    <p>
+      To check it, run <code>tsc</code> over the story files in CI, and render every story in a test (Storybook's Vitest addon, or plain Vitest with <code>composeStories</code>), so a story that type-checks but throws also fails the build.
+    </p>
   </div>
   <div class="tone-staff">
     <p>
       Treat Storybook's build as a CI artifact and publish it per PR (Chromatic and similar services do this) so reviewers see the actual live docs diff for a prop change in the same review, and consider visual regression testing against stories as a byproduct, since every story is already a rendered instance of every documented variant, it's a natural place to also catch unintended visual changes.
+    </p>
+    <p>
+      When not to: a handful of components used by one team don't need a Storybook site and its upkeep; typed props and a short README per component, checked by <code>tsc</code>, cover the same drift. Storybook earns its cost when other teams consume the components and read the docs instead of the source.
     </p>
   </div>
 </section>
@@ -161,7 +177,7 @@ ogImage: https://frontendcasebook.com/brand/cases/component-storybook-docs-og.pn
     <ul>
       <li>
         <div class="tone-junior">A markdown doc describing a component's props is a separate copy of information the code already has, and it silently drifts the moment someone changes the component without updating the doc.</div>
-        <div class="tone-mid">Storybook (or similar) renders the real component with controls generated from its real prop types: the docs can't describe a prop that no longer exists, because there's no longer a type to generate it from.</div>
+        <div class="tone-mid">Storybook (or similar) renders the real component with controls inferred from its prop types; typed stories and <code>tsc</code> in CI make a removed prop fail the build instead of lingering in a story.</div>
         <div class="tone-staff">Require a story per exported component in CI and publish Storybook per-PR so a prop change's doc impact shows up in the same review, not as a deferred follow-up nobody circles back to.</div>
       </li>
     </ul>
