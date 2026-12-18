@@ -21,7 +21,7 @@ test('a chapter opens on a live case demo, and a chart below the screen grows on
 });
 
 test('a chapter with no matching case demo has no demo section', async ({ page }) => {
-  await page.goto('/book/09-normalized-cache/');
+  await page.goto('/book/16-drag-drop-reorder/');
   await expect(page.locator('.book-try')).toHaveCount(0);
   await expect(page.locator('.book-chart').first()).toBeVisible();
 });
