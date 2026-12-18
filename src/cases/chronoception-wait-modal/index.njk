@@ -50,7 +50,7 @@ ogImage: https://frontendcasebook.com/brand/cases/chronoception-wait-modal-og.pn
   </div>
   <div class="tone-staff">
     <p>
-      NN/g recommends a looping spinner only for waits of about 2 to 10 seconds. For longer work, show progress with an estimate of when it will finish, or let people carry on and tell them when it's done.
+      NN/g says a looping spinner "should be reserved for actions that take between 2-10 seconds." For longer work, show progress with an estimate of when it will finish, or let people carry on and tell them when it's done.
     </p>
   </div>
 </section>
@@ -70,7 +70,7 @@ ogImage: https://frontendcasebook.com/brand/cases/chronoception-wait-modal-og.pn
   </div>
   <div class="tone-staff">
     <p>
-      Reloads during exports stopped, because nothing looked frozen any more. The job also survives a reload now: the page asks the server for running exports on load and shows their status again.
+      Nothing looks frozen any more, so there is no reason to reload. If someone does, the job survives it: the page asks the server for running exports on load and shows their status again.
     </p>
   </div>
 </section>
@@ -146,10 +146,29 @@ ogImage: https://frontendcasebook.com/brand/cases/chronoception-wait-modal-og.pn
     <p>
       Only block the parts of the app that really depend on the result. Here, editing other projects and notes never needed to wait for the export.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>async function startExport(projectId) {
+  const { jobId } = await post(`/api/projects/${projectId}/exports`);
+  watch(jobId); // no overlay: the app stays usable
+}
+
+async function watch(jobId) {
+  const job = await get(`/api/exports/${jobId}`); // { step, steps, secondsLeft, url }
+  statusBar.show(job.url ? { download: job.url } : job);
+  if (!job.url) setTimeout(() =&gt; watch(jobId), 2000);
+}
+
+// on load, pick up anything still running
+for (const job of await get('/api/exports?state=running')) watch(job.id);</code></pre>
+    <p>
+      To check it, write a Playwright test: start the export, tick a note while it runs and expect it ticked, then reload and expect the status bar to come back with the same job. The first half fails on a blocking overlay, the second on a job kept only in the page.
+    </p>
   </div>
   <div class="tone-staff">
     <p>
       For jobs that take minutes, notify people when the job is done, with an in-app message or the Notifications API, so they can leave the tab and come back.
+    </p>
+    <p>
+      When not to: block when the next step really needs the result and the wait is short, such as saving a payment form, or when other edits would conflict with the work in progress. Then block only the part that depends on it, and say what is happening. Chapter 110 of the book goes further on runs that outlive the page.
     </p>
   </div>
 </section>

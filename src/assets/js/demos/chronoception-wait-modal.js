@@ -62,8 +62,8 @@ function setup(vp, mode) {
           <div data-step style="font-size:12px;"></div>
           <div aria-hidden="true" style="height:6px;margin-top:4px;border-radius:3px;background:var(--casebook-border);overflow:hidden;"><div data-fill style="height:100%;width:0;background:${OK};"></div></div>
         </div>`
-      : `<div data-modal role="dialog" aria-modal="true" aria-label="Exporting" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(20,20,20,.72);color:#fff;">
-          <span aria-hidden="true" style="width:28px;height:28px;border-radius:50%;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;${PRM ? '' : 'animation:cbk-spin .9s linear infinite;'}"></span>
+      : `<div data-modal role="dialog" aria-modal="true" aria-label="Exporting" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:color-mix(in oklab,var(--casebook-ink) 85%,transparent);color:var(--casebook-bg);">
+          <span aria-hidden="true" style="width:28px;height:28px;border-radius:50%;border:3px solid color-mix(in oklab,currentColor 30%,transparent);border-top-color:currentColor;${PRM ? '' : 'animation:cbk-spin .9s linear infinite;'}"></span>
           <span>Exporting…</span>
         </div>`;
     layer.querySelector('[data-modal]')?.addEventListener('click', () => { blocked += 1; });
