@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { readFileSync } from 'fs';
 
 const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
-const THEMES = ['light', 'dark', 'sage', 'slate', 'dusk', 'high-contrast'];
+const THEMES = ['light', 'dark', 'pocket', 'blueprint', 'thermal', 'high-contrast'];
 const PAGES = [
   '/',
   '/writing/',

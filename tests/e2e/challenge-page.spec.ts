@@ -8,7 +8,7 @@ const DIR = path.join(__dirname, '../../src/challenges/departure-board');
 const read = (f: string) => fs.readFileSync(path.join(DIR, f), 'utf8');
 const { stages } = JSON.parse(read('challenge.json'));
 const axeSource = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
-const THEMES = ['light', 'dark', 'sage', 'slate', 'dusk', 'high-contrast'];
+const THEMES = ['light', 'dark', 'pocket', 'blueprint', 'thermal', 'high-contrast'];
 
 const $ = (page: Page, name: string) => page.locator(`[data-${name}]`);
 const seed = (page: Page, saved: object) =>
