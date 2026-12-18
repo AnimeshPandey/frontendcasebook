@@ -185,8 +185,8 @@ html:not(.casebook--reduce-motion) [data-voice-state='playing'] .casey-coach__ba
   gap: 8px;
   min-height: 44px;
   padding: 6px 14px;
-  border: 1px solid var(--casebook-border-2);
-  border-radius: 8px;
+  border: 2px solid var(--casebook-ink);
+  border-radius: 10px;
   background: transparent;
   color: var(--casebook-ink);
   font: 600 0.875rem/1.3 var(--sans, system-ui, sans-serif);
@@ -200,7 +200,7 @@ html:not(.casebook--reduce-motion) [data-voice-state='playing'] .casey-coach__ba
   transition: background-color var(--casebook-dur-quick) ease, border-color var(--casebook-dur-quick) ease, transform var(--casebook-dur-quick) var(--casebook-ease-out);
 }
 .casey-coach :is(.casey-coach__btn, .casey-coach__chip):active { transform: scale(0.97); }
-.casey-coach .casey-coach__btn svg { width: 16px; height: 16px; flex: none; }
+.casey-coach .casey-coach__btn svg { width: 1.143em; height: 1.143em; flex: none; }
 .casey-coach [data-voice-state='playing'] .casey-coach__voice {
   border-color: var(--casebook-accent);
   background: var(--casebook-accent);
@@ -208,6 +208,29 @@ html:not(.casebook--reduce-motion) [data-voice-state='playing'] .casey-coach__ba
 }
 .casey-coach__level { color: var(--casebook-ink-muted); font-weight: 500; }
 .casey-coach__actions { display: contents; }
+.casey-coach__btn-short { display: none; }
+
+/* Explain differently and Casey's suggestions: full-width rows under the buttons. */
+.casey-coach :is(.casey-coach__explain, .casey-coach__chip) {
+  flex: 0 0 100%;
+  justify-content: flex-start;
+  padding: 8px 14px;
+  border-color: transparent;
+  overflow-wrap: anywhere;
+}
+.casey-coach :is(.casey-coach__explain, .casey-coach__chip):active { transform: none; background-color: var(--casebook-surface-2); }
+.casey-coach :is(.casey-coach__chip + .casey-coach__chip, .casey-coach__explain:not([hidden]) + .casey-coach__actions > :first-child) { margin-block-start: -8px; }
+.casey-coach .casey-coach__chip::before {
+  content: '';
+  flex: none;
+  width: 1.143em;
+  height: 1.143em;
+  background: currentColor;
+  -webkit-mask: var(--chip-icon) center / contain no-repeat;
+  mask: var(--chip-icon) center / contain no-repeat;
+}
+.casey-coach button.casey-coach__chip { --chip-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M6 13l6 6 6-6'/%3E%3C/svg%3E"); }
+.casey-coach a.casey-coach__chip { --chip-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E"); }
 
 .case-chapters__title { font-size: 0.8125rem; font-weight: 600; line-height: 1.4; color: var(--casebook-ink-muted); }
 .case-chapters ol { list-style: none; margin: 4px 0 0; padding: 0; counter-reset: chapter; }
@@ -228,7 +251,7 @@ html:not(.casebook--reduce-motion) [data-voice-state='playing'] .casey-coach__ba
 .case-chapters a[aria-current]::before { color: var(--casebook-accent-ink); font-weight: 700; }
 .case-chapters__top svg { width: 14px; height: 14px; align-self: center; margin-inline: -2px -1px; }
 @media (hover: hover) and (pointer: fine) {
-  .casey-coach :is(.casey-coach__btn, .casey-coach__chip):hover { border-color: var(--casebook-accent); }
+  .casey-coach :is(.casey-coach__btn, .casey-coach__chip):hover { background-color: var(--casebook-surface-2); }
   .case-chapters a:hover { color: var(--casebook-ink); text-decoration: underline; text-underline-offset: 3px; }
 }
 
@@ -303,7 +326,7 @@ html:has(:is(textarea, select, [contenteditable='true'], input:not([type='checkb
 }
 .casey-coach--dock-bottom .casey-coach__caption[hidden],
 .casey-coach--dock-bottom .casey-coach__bubble:has(+ .casey-coach__caption:not([hidden])) { display: none; }
-.casey-coach--dock-bottom .casey-coach__voice { position: relative; z-index: 2; width: 44px; padding: 0; border-radius: 50%; align-self: start; margin-top: 8px; }
+.casey-coach--dock-bottom .casey-coach__voice { position: relative; z-index: 2; width: 44px; padding: 0; align-self: start; margin-top: 8px; }
 .casey-coach--dock-bottom .casey-coach__voice svg { width: 20px; height: 20px; }
 
 .casey-coach--dock-bottom .casey-coach__more {
@@ -348,12 +371,16 @@ html:has(:is(textarea, select, [contenteditable='true'], input:not([type='checkb
   [data-voice-state='idle'] .casey-coach__status,
   .casey-coach__card:not([data-voice-state='idle']) .casey-coach__name { display: none; }
   .casey-coach__bubble, .casey-coach__caption { margin-top: 4px !important; font-size: 0.9375rem; line-height: 1.55; min-height: 4lh; }
-  .casey-coach :is(.casey-coach__voice, .casey-coach__voice-all) { flex: 1 1 auto; }
-  .casey-coach :is(.casey-coach__explain, .casey-coach__chip) { min-height: 36px; padding: 0; margin-inline-end: 10px; border-color: transparent; border-radius: 4px; color: var(--casebook-accent-ink); }
+  /* Listen and Whole case share one border, like a media control. */
+  .casey-coach :is(.casey-coach__voice, .casey-coach__voice-all) { flex: 1 1 0; min-width: 0; align-self: stretch; gap: 6px; padding-inline: 10px; }
+  .casey-coach :is(.casey-coach__voice, .casey-coach__voice-all):focus-visible { position: relative; z-index: 1; }
+  .casey-coach__card:has(.casey-coach__voice-all:not([hidden])) .casey-coach__voice { border-start-end-radius: 0; border-end-end-radius: 0; }
+  .casey-coach .casey-coach__voice-all { margin-inline-start: -10px; border-start-start-radius: 0; border-end-start-radius: 0; }
+  .casey-coach__voice-all .casey-coach__btn-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+  .casey-coach__btn-short { display: inline; }
   .case-chapters { flex: 0 0 100%; margin-top: 8px; padding-top: 14px; border-top: 1px solid var(--casebook-border); }
 }
 @media (min-width: 51.25em) and (pointer: coarse) {
-  .casey-coach :is(.casey-coach__explain, .casey-coach__chip) { min-height: 44px; }
   .case-chapters a { min-height: 44px; padding: 11px 0; box-sizing: border-box; }
 }
 @media (min-width: 51.25em) and (max-height: 760px) {
