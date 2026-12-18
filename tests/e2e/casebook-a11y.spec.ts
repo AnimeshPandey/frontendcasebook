@@ -3,7 +3,7 @@ import { readFileSync } from 'fs';
 
 const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const THEMES = ['light', 'dark', 'pocket', 'blueprint', 'thermal', 'high-contrast'];
-const PAGES = [
+const DEFAULT_PAGES = [
   '/book/kit/', '/book/kit/adr-template/', '/book/cheatsheet/', '/book/plan/', '/book/designs/01-typeahead/', '/book/red-flags/', '/book/challenges/', '/book/map/', '/book/part-13/',
   '/',
   '/writing/',
@@ -34,6 +34,7 @@ const PAGES = [
   '/focus-visible-not-outline-none/',
   '/mcp-host-client-server/',
 ];
+const PAGES = process.env.PAGES ? process.env.PAGES.split(",") : DEFAULT_PAGES;
 
 for (const url of PAGES) {
   test(`axe: ${url} has no WCAG 2.2 AA violations in any theme`, async ({ page }) => {
