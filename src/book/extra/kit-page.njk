@@ -1,0 +1,34 @@
+---
+pagination:
+  data: kitPages
+  size: 1
+  alias: k
+layout: layouts/casebook-layout.njk
+navActive: book
+bookStyles: true
+eleventyComputed:
+  title: "{{ k.title | safe }}{{ ' (worked ADR)' if k.kind == 'adr' else ' (template)' }}"
+  description: "{{ (k.summary or (k.title ~ ', from the frontend-design-mastery architecture kit.')) | safe }}"
+permalink: "/book/kit/{{ k.slug }}/index.html"
+---
+{% set heading = k.title %}{% set source = k.source %}{% set crumb = '<a href="' ~ ('/book/kit/' | url) ~ '">Architecture kit</a>' %}
+<article class="casebook-hub book">
+  {% include 'partials/book-head.njk' %}
+  {% if k.kind == 'template' %}
+  <p class="book-kit__actions">
+    <button type="button" class="btn btn--secondary" id="kit-copy" data-md="{{ ('/book/kit/' ~ k.slug ~ '/index.md') | url }}">Copy as Markdown</button>
+    <a href="{{ ('/book/kit/' ~ k.slug ~ '/index.md') | url }}">View as Markdown</a>
+    <span id="kit-copied" role="status" aria-live="polite"></span>
+  </p>
+  <script>
+  (function () {
+    var b = document.getElementById('kit-copy');
+    b.addEventListener('click', async function () {
+      try { await navigator.clipboard.writeText(await (await fetch(b.dataset.md)).text()); document.getElementById('kit-copied').textContent = 'Copied.'; }
+      catch (_) { location.href = b.dataset.md; }
+    });
+  }());
+  </script>
+  {% endif %}
+  <div class="book-prose">{{ k.body | fdmMarkdown | safe }}</div>
+</article>

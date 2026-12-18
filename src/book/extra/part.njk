@@ -1,0 +1,38 @@
+---
+pagination:
+  data: fdm.parts
+  size: 1
+  alias: part
+layout: layouts/casebook-layout.njk
+navActive: book
+bookStyles: true
+eleventyComputed:
+  title: "Part {{ part.n }}: {{ part.name | safe }}"
+  description: "The chapters of part {{ part.n }} of frontend-design-mastery, {{ part.name }}, with what each demo measures."
+permalink: "/book/part-{{ '0' if part.n < 10 }}{{ part.n }}/index.html"
+---
+{% set chs = [] %}{% for ch in fdm.chapters %}{% if ch.part == part.n %}{% set chs = (chs.push(ch), chs) %}{% endif %}{% endfor %}
+{% set heading = 'Part ' ~ part.n ~ ': ' ~ part.name %}{% set source = fdm.meta.repo ~ '/tree/' ~ fdm.meta.tag ~ '/chapters/part-' ~ ('0' if part.n < 10) ~ part.n %}
+{% set lede = chs.length ~ ' chapters. Start with ' ~ chs[0].num ~ ', ' ~ chs[0].title ~ ', then read in order.' %}
+<div class="casebook-hub book">
+  {% include 'partials/book-head.njk' %}
+  {% for ch in chs %}{% set t = ch.tables[0] %}{% set s = t.series[0] if t and t.series.length %}
+  <section class="book-partpage__ch">
+    <h2><a href="{{ ('/book/' ~ ch.slug ~ '/') | url }}">{{ ch.num }} · {{ ch.title }}</a> <span class="book-level">{{ ch.level }}</span></h2>
+    {% if ch.proves %}<p>{{ ch.proves }}</p>{% endif %}
+    {% if s %}
+    <figure class="book-chart">
+      <figcaption class="book-chart__name">{{ t.title or s.name }}{% if t.title and s.name %}: {{ s.name }}{% endif %} <span class="book-partpage__note">(the book's model, not a field benchmark)</span></figcaption>
+      <ul class="book-chart__bars" role="list">
+        {% for b in s.bars %}<li class="book-bar"><span class="book-bar__label">{{ b.label }}</span><span class="book-bar__track" aria-hidden="true"><span class="book-bar__fill" style="--w: {{ b.pct }}%; --i: {{ loop.index0 }}"></span></span><span class="book-bar__value">{{ b.text }}</span></li>{% endfor %}
+      </ul>
+    </figure>
+    {% endif %}
+  </section>
+  {% endfor %}
+  <nav class="book-pager" aria-label="Parts">
+    {% set pi = part.n %}
+    {% if pi > 1 %}<a rel="prev" href="{{ ('/book/part-' ~ ('0' if pi - 1 < 10) ~ (pi - 1) ~ '/') | url }}"><span>Previous</span>Part {{ pi - 1 }}</a>{% else %}<span></span>{% endif %}
+    {% if pi < fdm.parts.length %}<a rel="next" href="{{ ('/book/part-' ~ ('0' if pi + 1 < 10) ~ (pi + 1) ~ '/') | url }}"><span>Next</span>Part {{ pi + 1 }}</a>{% endif %}
+  </nav>
+</div>

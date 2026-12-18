@@ -1,0 +1,30 @@
+---
+pagination:
+  data: fdm.docs.designs
+  size: 1
+  alias: dz
+layout: layouts/casebook-layout.njk
+navActive: book
+bookStyles: true
+eleventyComputed:
+  title: "Design {{ dz.num }}: {{ dz.title | safe }}"
+  description: "{{ dz.summary | replace('`', '') | safe }}"
+permalink: "/book/designs/{{ dz.slug }}/index.html"
+---
+{% set heading = 'Design ' ~ dz.num ~ ': ' ~ dz.title %}{% set source = dz.source %}{% set lede = dz.summary %}{% set crumb = '<a href="' ~ ('/book/designs/' | url) ~ '">Designs</a>' %}
+<article class="casebook-hub book">
+  {% include 'partials/book-head.njk' %}
+  <div class="book-prose">{{ dz.body | fdmMarkdown | safe }}</div>
+  <section aria-labelledby="dz-demo">
+    <h2 id="dz-demo" class="book__section-title">What the demo prints</h2>
+    <p>The numbers come from the book's model, run with fixed inputs, not from a field benchmark.</p>
+    <pre class="book-terminal__out" tabindex="0"><code>{{ dz.demo }}</code></pre>
+  </section>
+  {% if dz.tests.length %}
+  <section aria-labelledby="dz-tests">
+    <h2 id="dz-tests" class="book__section-title">What the tests guarantee</h2>
+    <ul>{% for t in dz.tests %}<li>{{ t }}</li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+  <p class="book-source"><a href="{{ dz.source }}" rel="noopener">Run it: <code>npx tsx designs/{{ dz.slug }}/demo.ts</code> in the repo</a></p>
+</article>

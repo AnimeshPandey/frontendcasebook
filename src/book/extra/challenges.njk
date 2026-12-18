@@ -1,0 +1,24 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: book
+bookStyles: true
+title: "Frontend coding challenges from 143 chapters"
+description: "Two coding challenges per chapter of frontend-design-mastery, each with a failing test file to solve against on GitHub."
+permalink: /book/challenges/index.html
+---
+{% set heading = "Challenge board" %}{% set source = fdm.meta.repo %}{% set lede = "Every chapter ends with two challenges. Each has tests in `challenges.test.ts` that fail until you write the function." %}
+<div class="casebook-hub book">
+  {% include 'partials/book-head.njk' %}
+  {% for part in fdm.parts %}
+  <details class="book-part"{% if loop.first %} open{% endif %}>
+    <summary class="book-part__summary"><span class="book-part__num">Part {{ part.n }}</span><span class="book-part__name">{{ part.name }}</span></summary>
+    {% for ch in fdm.chapters %}{% if ch.part == part.n %}{% set cs = ch.body | bookSection('Challenges') %}{% if cs %}
+    <section class="book-flags__chapter">
+      <h3><a href="{{ ('/book/' ~ ch.slug ~ '/') | url }}">{{ ch.num }} · {{ ch.title }}</a></h3>
+      <div class="book-prose">{{ cs | fdmMarkdown | safe }}</div>
+      <p><a href="{{ ch.source }}/challenges.test.ts" rel="noopener">Solve it on GitHub<span class="visually-hidden">: {{ ch.title }}</span></a></p>
+    </section>
+    {% endif %}{% endif %}{% endfor %}
+  </details>
+  {% endfor %}
+</div>

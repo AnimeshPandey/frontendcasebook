@@ -1,0 +1,49 @@
+---
+pagination:
+  data: pages
+  size: 1
+  alias: d
+pages:
+  - key: cheatsheet
+    title: "Cheat sheet: every chapter's numbers on one page"
+    description: "One row per chapter of frontend-design-mastery: what the demo measures and the number to remember, for revision before a frontend system design interview."
+  - key: plan
+    title: "Study plan: 22 weeks of frontend system design"
+    description: "A day-by-day plan through 143 chapters in ten tracks, from senior foundations to security architecture. Tick off weeks; progress stays in this browser."
+layout: layouts/casebook-layout.njk
+navActive: book
+bookStyles: true
+eleventyComputed:
+  title: "{{ d.title | safe }}"
+  description: "{{ d.description | safe }}"
+permalink: "/book/{{ d.key }}/index.html"
+---
+{% set doc = fdm.docs[d.key] %}{% set heading = doc.title %}{% set source = doc.source %}
+<article class="casebook-hub book book-doc book-doc--{{ d.key }}">
+  {% include 'partials/book-head.njk' %}
+  {% if d.key == 'plan' %}<p class="book-plan__progress" id="plan-progress" role="status" aria-live="polite"></p>{% endif %}
+  <div class="book-prose">{{ doc.body | fdmMarkdown | safe }}</div>
+</article>
+{% if d.key == 'plan' %}
+<script>
+(function () {
+  var KEY = 'casebook-book-plan-weeks', done = {};
+  try { done = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (_) {}
+  var RE = /^Weeks? (\d+)(?:-(\d+))?/;
+  var weeks = [].slice.call(document.querySelectorAll('.book-prose h2')).filter(function (h) { return RE.test(h.textContent); });
+  var span = function (id) { var m = id.match(RE); return (+(m[2] || m[1])) - (+m[1]) + 1; };
+  var total = weeks.reduce(function (n, h) { return n + span(h.textContent); }, 0);
+  var out = document.getElementById('plan-progress');
+  function sum() { out.textContent = Object.keys(done).reduce(function (n, id) { return n + span(id); }, 0) + ' of ' + total + ' weeks done on this device.'; }
+  weeks.forEach(function (h) {
+    var id = h.textContent.match(RE)[0];
+    var label = document.createElement('label'); label.className = 'book-plan__done';
+    var box = document.createElement('input'); box.type = 'checkbox'; box.checked = !!done[id];
+    box.addEventListener('change', function () { if (box.checked) done[id] = 1; else delete done[id]; try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (_) {} sum(); });
+    label.append(box, ' Done: ' + id);
+    h.after(label);
+  });
+  sum();
+}());
+</script>
+{% endif %}
