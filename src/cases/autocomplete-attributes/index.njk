@@ -2,7 +2,7 @@
 layout: layouts/case-layout.njk
 permalink: "/{{ slug }}/index.html"
 title: "autocomplete for Password Managers"
-description: "A password field with no autocomplete value, or the wrong one, silently breaks password-manager and browser autofill: see the exact token values that make it work."
+description: "Without an autocomplete value, password managers have to guess what a field is for, and they guess differently: see the exact token values that tell them."
 publishedAt: "2026-12-12T12:10:59Z"
 slug: autocomplete-attributes
 track: accessibility
@@ -17,18 +17,18 @@ ogImage: https://frontendcasebook.com/brand/cases/autocomplete-attributes-og.png
 
 {# ── Chapter: Hook ── #}
 <section class="case-chapter" data-chapter="hook">
-  <h2>The login form your password manager refused to fill</h2>
+  <h2>The change-password form your password manager guessed wrong</h2>
   <div class="tone-junior">
     <p>
-      A signup form had a "Create password" field and a "Confirm password" field, both plain <code>&lt;input type="password"&gt;</code> elements with no <code>autocomplete</code> attribute at all. A user with a password manager opened the page expecting it to offer a strong generated password, the way it does everywhere else. Nothing happened: no suggestion, no icon in the field, no autofill.
+      A change-password page had three fields, "Current password", "New password" and "Confirm new password", all plain <code>&lt;input type="password"&gt;</code> elements with no <code>autocomplete</code> attribute at all. A user with a password manager opened it expecting the manager to fill the old password and offer a strong new one, the way it does elsewhere. Instead the manager guessed: it saw three password fields and filled the password it had saved for the site into all of them.
     </p>
     <p>
-      They typed a password by hand, twice, and moved on. The manager never saved it either, because it couldn't confidently tell this was a new-password field rather than, say, a search box. Weeks later, that same person needed to log back in and had no saved credential to autofill, because the field that created the password was never recognized as one in the first place.
+      They pressed Save and got "Your new password must be different from your current one", on a form where every field already looked filled in. They cleared two fields and typed a new password by hand, twice. No strong password was offered at any point, because nothing told the manager that two of those fields wanted a new one.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      Browsers and password managers don't guess a field's purpose from its label text or placeholder: those are for humans, not autofill heuristics, and relying on them is unreliable across browsers and managers. The <code>autocomplete</code> attribute is the actual machine-readable contract: its absence, or a wrong value like the generic <code>autocomplete="on"</code>, leaves the field's purpose ambiguous, and ambiguous fields get skipped rather than guessed at.
+      Without a token, browsers and password managers do guess, from the input type, the field's <code>name</code> and <code>id</code>, its label and its place in the form. web.dev puts it plainly: the algorithms for guessing aren't standardized and vary from platform to platform. A login form with one password field usually guesses right. A form with several password fields is where guesses differ. The <code>autocomplete</code> attribute is the machine-readable contract that replaces the guess, and the generic <code>autocomplete="on"</code> gives no more than leaving it off: the browser may use its own judgment.
     </p>
   </div>
   <div class="tone-staff">
@@ -53,7 +53,7 @@ ogImage: https://frontendcasebook.com/brand/cases/autocomplete-attributes-og.png
   </div>
   <div class="tone-staff">
     <p>
-      <code>autocomplete="on"</code> or an omitted attribute are not equivalent to "figure it out": most browsers treat a missing or generic value as insufficient signal and simply won't populate anything for sensitive fields like passwords, rather than risk guessing wrong and filling a credential into the wrong place. The values are standardized in the HTML spec's autofill detail tokens, and password managers largely converge on reading exactly those tokens rather than layering their own heuristics on top for password fields specifically, precisely because guessing wrong there is a security-relevant mistake.
+      The tokens are standardized in the HTML spec's autofill detail tokens, and WCAG 2.2 makes them more than a nicety: 1.3.5 Identify Input Purpose (AA) asks that fields collecting information about the user expose their purpose, and its list includes <code>username</code>, <code>current-password</code> and <code>new-password</code>. The heuristics don't go away when you add tokens: Firefox's password manager, for example, pairs its heuristics with per-site recipes. Tokens make the guess unnecessary on your form, whichever manager is reading it.
     </p>
   </div>
 </section>
@@ -85,20 +85,20 @@ ogImage: https://frontendcasebook.com/brand/cases/autocomplete-attributes-og.png
 <section class="case-chapter" data-chapter="ui-strip">
   <h2>Pattern at a glance</h2>
   <div class="case-ui-strip">
-    <p class="case-ui-strip__label">No autocomplete attribute (or autocomplete="on") leaves a password field's purpose ambiguous and autofill stays silent (broken) vs. autocomplete="current-password"/"new-password" telling the browser and password manager exactly what to do (fixed)</p>
+    <p class="case-ui-strip__label">No autocomplete attribute (or autocomplete="on") leaves a password field's purpose to a guess, and the guess fills the old password everywhere (broken) vs. autocomplete="current-password"/"new-password" telling the browser and password manager exactly what to do (fixed)</p>
   </div>
 </section>
 
 <section class="case-chapter" data-chapter="demo">
   <h2>Watch autofill respond to the attribute, not the label</h2>
   <div class="tone-junior">
-    <p>Click "Simulate autofill" on the same-looking login form in each mode. The label text and placeholder are identical: only the autocomplete attribute differs.</p>
+    <p>Click "Simulate autofill" on the same-looking change-password form in each mode. The labels are identical: only the autocomplete attribute differs.</p>
   </div>
   <div class="tone-mid">
-    <p>Broken mode's fields have no autocomplete value; the simulated autofill has nothing to key off and reports it can't identify the fields. Fixed mode's fields carry the real tokens and get filled correctly.</p>
+    <p>Broken mode's fields have no autocomplete value, so the simulated manager guesses, and its guess puts the old password in all three fields. Fixed mode's fields carry the real tokens: the old password goes in the first, and one generated password in the other two.</p>
   </div>
   <div class="tone-staff">
-    <p>This demo simulates the browser's autofill decision rather than triggering a real password manager (no such API exists to script from a page for a public demo), but the decision logic mirrors the real one: token present and correct → fill; token absent or generic → skip.</p>
+    <p>This demo simulates a password manager rather than triggering a real one (no page can script one). Broken mode shows one plausible guess, not what every browser does: real heuristics differ, and some would get this form right. The tokens are what make every manager agree.</p>
   </div>
 
   <section class="case-demo"
@@ -149,7 +149,7 @@ ogImage: https://frontendcasebook.com/brand/cases/autocomplete-attributes-og.png
   </div>
   <div class="tone-staff">
     <p>
-      <code>autocomplete="off"</code> on a password field is explicitly not a reliable way to prevent saving in modern browsers: most major browsers ignore <code>off</code> for login and password fields specifically, on the reasoning that letting sites opt out of password-manager support outright is worse for user security than respecting the site's preference. If a field shouldn't be saved (a one-time admin-impersonation password, say), the more effective mitigation is a fresh, randomly-suffixed <code>name</code> attribute the manager has never seen before, not the <code>autocomplete</code> attribute: that's a meaningfully different mechanism from choosing the correct token for a field that should autofill.
+      <code>autocomplete="off"</code> on a password field is explicitly not a reliable way to prevent saving in modern browsers: most major browsers ignore <code>off</code> for login and password fields specifically, on the reasoning that letting sites opt out of password-manager support outright is worse for user security than respecting the site's preference. If a saved password must not be filled in (an admin setting another user's password, say), MDN's advice is <code>autocomplete="new-password"</code>: it tells the browser this field wants a new value, not the stored one. Made-up values meant to defeat autofill only leave the field's purpose unknown, which MDN warns against.
     </p>
   </div>
 </section>
@@ -166,7 +166,7 @@ ogImage: https://frontendcasebook.com/brand/cases/autocomplete-attributes-og.png
     <h3>Key takeaways</h3>
     <ul>
       <li>
-        <div class="tone-junior">A password field with no autocomplete value, or a generic one, doesn't get autofilled or offered a generated password: use autocomplete="current-password" for login and autocomplete="new-password" for signup/change-password fields.</div>
+        <div class="tone-junior">A password field with no autocomplete value leaves the password manager guessing, and guesses differ between browsers: use autocomplete="current-password" for login and autocomplete="new-password" for signup and change-password fields.</div>
         <div class="tone-mid">Give every autofill-relevant field its specific token (email, current-password, new-password, one-time-code, and the address/payment tokens): labels and placeholders are for humans, autocomplete is what autofill reads.</div>
         <div class="tone-staff">autocomplete="off" doesn't reliably block saving on password fields in modern browsers; use both new-password fields consistently in a signup form, and don't rely on this attribute for anything that needs to be truly excluded from autofill.</div>
       </li>

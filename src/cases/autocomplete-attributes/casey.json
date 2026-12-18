@@ -3,21 +3,21 @@
   "hints": [
     {
       "chapter": "hook",
-      "junior": "No autocomplete attribute meant the password manager never offered to generate or save a password: the user typed it by hand and had nothing saved to log back in with.",
-      "mid": "Browsers don't read label text to guess a field's purpose: that's for humans, not autofill.",
+      "junior": "With no autocomplete attribute, the manager guessed and filled the old password into all three fields, and never offered a strong new one.",
+      "mid": "Without a token, managers guess from the type, name, label and position, and the guessing isn't standardized.",
       "staff": "Unreliable password autofill pushes people toward typing or copy-pasting passwords by hand, which is worse for security, not neutral."
     },
     {
       "chapter": "demo",
       "junior": "Same-looking form, same labels: only the autocomplete attribute differs between the two modes.",
-      "mid": "Broken mode's fields have nothing for autofill to key off; fixed mode's tokens tell it exactly what each field is.",
-      "staff": "No real password-manager API can be scripted from a public page, so this simulates the same present/correct-token → fill, absent/generic → skip decision the real thing makes."
+      "mid": "Broken mode leaves the manager to guess, and this guess puts the old password everywhere; fixed mode's tokens say what each field is.",
+      "staff": "No page can script a real password manager, so this simulates one. Broken mode is one plausible guess: real heuristics differ."
     },
     {
       "chapter": "concept",
       "junior": "current-password for login forms, new-password for signup/change-password forms: that's the pair that matters most.",
       "mid": "new-password on both the password and confirm fields signals 'this is where a new one gets created,' which is also the cue managers use to offer generating a strong one.",
-      "staff": "autocomplete='on' or a missing value isn't 'figure it out': most browsers just decline to fill sensitive fields rather than guess wrong."
+      "staff": "WCAG 2.2's 1.3.5 (AA) lists current-password and new-password among the purposes a field should expose."
     },
     {
       "chapter": "fe-depth",
@@ -32,25 +32,25 @@
     "sections": [
       {
         "chapter": "hook",
-        "junior": "A signup form had password fields with no autocomplete attribute at all, so a password manager never offered to generate a strong password for it. The user typed one by hand, and when they came back later to log in, there was nothing saved to autofill.",
-        "mid": "Browsers don't read a field's label or placeholder to figure out what it's for, that's meant for humans, not for autofill. Without the right attribute, the field's purpose is just ambiguous.",
+        "junior": "A change password page had three password fields with no autocomplete attribute at all, so the password manager guessed, and filled the old saved password into every one of them. The user got an error saying the new password had to be different, and never got offered a strong one.",
+        "mid": "Without the right attribute, browsers and password managers guess what a field is for, from its type, its name, its label and where it sits. That guessing isn't standardized, so different managers get different answers.",
         "staff": "This really matters for security, because unreliable autofill pushes people who rely on a password manager toward typing or copy pasting passwords by hand instead, which is a worse habit, not a neutral one."
       },
       {
         "chapter": "concept",
         "junior": "The autocomplete attribute takes specific values that describe exactly what a field is for, current password for logging in, new password for signing up or changing one, one time code for a verification step.",
         "mid": "Use new password on both the password and confirm fields during signup, that tells the manager not to fill an old saved value and instead offer to generate a fresh strong one.",
-        "staff": "Turning autocomplete on or just leaving it off isn't the same as letting the browser figure it out, most browsers would rather skip filling a sensitive field than risk guessing wrong."
+        "staff": "The tokens are in the HTML spec, and the accessibility guidelines list current password and new password among the purposes a field should expose."
       },
       {
         "chapter": "demo",
-        "junior": "Click simulate autofill on the same looking login form in each mode and see what happens, the labels are identical, only the attribute underneath is different.",
-        "mid": "In broken mode there's nothing for autofill to key off of, so it can't identify the fields. In fixed mode the real tokens are there and it fills correctly.",
-        "staff": "There's no real password manager API you can script from a public demo page, so this mirrors the actual decision, a correct token gets filled, a missing or generic one gets skipped."
+        "junior": "Click simulate autofill on the same looking change password form in each mode and see what happens, the labels are identical, only the attribute underneath is different.",
+        "mid": "In broken mode the manager has to guess, and this guess puts the old password in all three fields. In fixed mode the tokens are there, so the old password goes in the first field and a new one in the other two.",
+        "staff": "No page can script a real password manager, so this one is simulated. The broken mode is one plausible guess, and real managers differ, which is exactly why the tokens matter."
       },
       {
         "chapter": "takeaway",
-        "junior": "A password field with no autocomplete value, or the wrong one, just doesn't get autofilled or offered a generated password.",
+        "junior": "A password field with no autocomplete value leaves the password manager guessing, and different managers guess differently.",
         "mid": "Give every autofill relevant field its specific token, labels and placeholders are for people, autocomplete is what autofill reads.",
         "staff": "Don't rely on turning autocomplete off to block saving on password fields, modern browsers mostly ignore that, and a fresh unseen field name is the mechanism that works instead."
       }

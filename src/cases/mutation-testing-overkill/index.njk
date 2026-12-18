@@ -48,12 +48,12 @@ ogImage: https://frontendcasebook.com/brand/cases/mutation-testing-overkill-og.p
   </div>
   <div class="tone-mid">
     <p>
-      The cost is combinatorial, not linear. A single file with a handful of conditionals can generate dozens of mutants, and each one needs its own full test run to evaluate. Modern tools apply real optimizations, running only the tests that cover the mutated line, caching unaffected results, but the fundamental shape doesn't change: mutating every file in a large codebase multiplies total test-suite runtime by roughly the number of mutants generated, which is exactly why running it unscoped turns a fast CI pipeline into an unusably slow one.
+      The cost grows with every file you add. A single file with a handful of conditionals can generate dozens of mutants, and each one needs a test run of its own. StrykerJS (since v5) runs only the tests that cover the mutated line, and its incremental mode skips mutants whose code and tests haven't changed, but the shape stays the same: every mutant is another run, so pointing it at the whole codebase turns a fast CI pipeline into a slow one.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      Not every survived mutant represents a real gap worth closing, either. Some mutants are semantically equivalent to the original code in every observable way, dead branches, boundary conditions on values that can never occur given real input constraints, and those can never be killed regardless of test quality. Chasing a 100% mutation score, rather than treating something like 85&ndash;90% on high-value code as a reasonable target, is its own narrower version of the same overkill this case is about: burning effort on a signal past the point where it's still telling you something actionable.
+      Not every survived mutant represents a real gap worth closing, either. Some mutants are semantically equivalent to the original code in every observable way, dead branches, boundary conditions on values that can never occur given real input constraints, and those can never be killed regardless of test quality. Chasing a 100% mutation score is its own narrower version of the same overkill this case is about: burning effort on a signal past the point where it's still telling you something actionable.
     </p>
   </div>
 </section>
@@ -89,7 +89,7 @@ ogImage: https://frontendcasebook.com/brand/cases/mutation-testing-overkill-og.p
 <section class="case-chapter" data-chapter="demo">
   <h2>Run the same payment regression through both scopes</h2>
   <div class="tone-junior">
-    <p>Click "Run mutation testing" in each mode and see how long it takes, and whether the one real bug is easy to find in the results.</p>
+    <p>Click "Run mutation testing" in each mode. The log is a scripted example, not a real run: compare the elapsed time each one reports, and whether the one real bug is easy to find in the results.</p>
   </div>
   <div class="tone-mid">
     <p>Mutating everything generates hundreds of low-value survivors from trivial UI code that bury the one that matters. Scoping to the high-risk modules produces a short, fast, readable report with that same real survivor front and center.</p>
@@ -141,12 +141,12 @@ ogImage: https://frontendcasebook.com/brand/cases/mutation-testing-overkill-og.p
   </div>
   <div class="tone-mid">
     <p>
-      Most mutation tools support incremental runs, only re-mutating files that changed since the last run, which keeps a scoped setup fast enough to run on every pull request touching those directories. A lighter alternative for teams not ready for that: run it as a nightly or periodic job against the critical modules only, rather than blocking every PR, trading immediacy for still catching regressions before they compound.
+      StrykerJS has had an incremental mode since 6.2: it compares the code and tests with the last report and only re-runs the mutants that could have changed, which keeps a scoped setup fast enough to run on every pull request touching those directories. Google goes further: its mutation service only mutates the covered lines a change touches, reports at most one mutant per line as a code review comment, and skips code it has learned produces useless mutants, such as logging. A lighter alternative for teams not ready for that: run it as a nightly or periodic job against the critical modules only, rather than blocking every PR, trading immediacy for still catching regressions before they compound.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      Treat the mutation score target itself as scoped, too, not a single number for the whole codebase. A high bar, 85&ndash;90% or higher, makes sense for the money-handling and auth modules where a survived mutant is expensive; that same bar applied uniformly elsewhere just produces busywork chasing equivalent mutants that can't be killed by any test, however well-written. The discipline that keeps this sustainable is the same one that keeps an E2E suite trustworthy: match the tool's cost to where a gap in test quality matters, not to how much code exists.
+      Treat the mutation score target itself as scoped, too, not a single number for the whole codebase. StrykerJS colours a score green from 80% and fails the build only if you set its <code>break</code> threshold, which is off by default. A strict break threshold makes sense for the money-handling and auth modules where a survived mutant is expensive; that same bar applied uniformly elsewhere just produces busywork chasing equivalent mutants that can't be killed by any test, however well-written. The discipline that keeps this sustainable is the same one that keeps an E2E suite trustworthy: match the tool's cost to where a gap in test quality matters, not to how much code exists.
     </p>
   </div>
 </section>

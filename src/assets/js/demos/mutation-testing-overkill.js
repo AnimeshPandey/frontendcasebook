@@ -56,7 +56,7 @@ function setupBroken(vp) {
     push('  ✗ survived: ' + '...(203 more, mostly presentational components)');
     push('  ✗ survived: payments/charge.js line 41, idempotency key check removed, tests still pass');
     push('');
-    push('RESULT: ✗ the one survived mutant that mattered is line 215 of 215. Nobody read that far. Mutation testing disabled in CI the following week.');
+    push('RESULT: ✗ the one survived mutant that mattered is number 214 of 214. Nobody read that far. Mutation testing dropped from CI a few weeks later.');
   });
 }
 

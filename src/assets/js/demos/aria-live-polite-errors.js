@@ -24,68 +24,38 @@ function isValidEmail(v) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
 }
 
-function renderBroken(vp) {
+function mount(vp, live) {
+  const id = live ? 'alp-fixed-error' : 'alp-broken-error';
+  vp.innerHTML = `
+    <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">${live
+    ? '✓ Error container is aria-live="polite" from first render, announced automatically.'
+    : '✗ Error text has no aria-live or role. Visible, but never announced.'}</p>
+    ${formMarkup({ errorId: id, liveAttrs: live ? 'aria-live="polite"' : '' })}
+    <div style="margin-top:14px;padding:10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;">
+      <p style="font-size:11px;color:var(--casebook-ink-muted);margin:0 0 6px;font-weight:600;">🔈 What a screen reader hears</p>
+      <p data-log style="font-size:12px;color:var(--casebook-ink-faint);margin:0;">(nothing yet. Submit with a bad email to try it)</p>
+    </div>
+  `;
+  const input = vp.querySelector('#alp-email');
+  const error = vp.querySelector('#' + id);
+  const logEl = vp.querySelector('[data-log]');
   const log = [];
-
-  function render() {
-    vp.innerHTML = `
-      <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✗ Error text has no aria-live or role. Visible, but never announced.</p>
-      ${formMarkup({ errorId: 'alp-broken-error', liveAttrs: '' })}
-      <div style="margin-top:14px;padding:10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;">
-        <p style="font-size:11px;color:var(--casebook-ink-muted);margin:0 0 6px;font-weight:600;">🔈 What a screen reader hears</p>
-        <p style="font-size:12px;color:var(--casebook-ink-faint);margin:0;">${log.length ? log.join('<br>') : '(nothing. Submit with a bad email to try it)'}</p>
-      </div>
-    `;
-    const input = vp.querySelector('#alp-email');
-    vp.querySelector('#alp-broken-error-submit').addEventListener('click', () => {
-      const error = vp.querySelector('#alp-broken-error');
-      if (!isValidEmail(input.value)) {
-        error.textContent = 'Please enter a valid email address.';
-        // No aria-live/role on this element — the update is real, but
-        // nothing tells assistive tech to notice or announce it.
-        log.push('🔇 (nothing announced: error has no live-region attribute)');
-      } else {
-        error.textContent = '';
-        log.push('✓ Submitted successfully.');
-      }
-      render();
-    });
-  }
-
-  render();
+  vp.querySelector('#' + id + '-submit').addEventListener('click', () => {
+    if (!isValidEmail(input.value)) {
+      const msg = 'Please enter a valid email address.';
+      // Update in place: replacing the region would drop it from the a11y tree.
+      error.textContent = msg;
+      log.push(live ? '🔊 Announced: "' + msg + '"' : '🔇 (nothing announced: error has no live-region attribute)');
+    } else {
+      error.textContent = '';
+      log.push('✓ Submitted successfully.');
+    }
+    logEl.innerHTML = log.join('<br>');
+  });
 }
 
-function renderFixed(vp) {
-  const log = [];
-
-  function render() {
-    vp.innerHTML = `
-      <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✓ Error container is aria-live="polite" from first render, announced automatically.</p>
-      ${formMarkup({ errorId: 'alp-fixed-error', liveAttrs: 'aria-live="polite"' })}
-      <div style="margin-top:14px;padding:10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;">
-        <p style="font-size:11px;color:var(--casebook-ink-muted);margin:0 0 6px;font-weight:600;">🔈 What a screen reader hears</p>
-        <p style="font-size:12px;color:var(--casebook-ink-faint);margin:0;">${log.length ? log.join('<br>') : '(submit with a bad email to try it)'}</p>
-      </div>
-    `;
-    const input = vp.querySelector('#alp-email');
-    vp.querySelector('#alp-fixed-error-submit').addEventListener('click', () => {
-      const error = vp.querySelector('#alp-fixed-error');
-      if (!isValidEmail(input.value)) {
-        const msg = 'Please enter a valid email address.';
-        error.textContent = msg;
-        // aria-live="polite" was already on this element before the
-        // mutation — the change is picked up and announced automatically.
-        log.push('🔊 Announced: "' + msg + '"');
-      } else {
-        error.textContent = '';
-        log.push('✓ Submitted successfully.');
-      }
-      render();
-    });
-  }
-
-  render();
-}
+function renderBroken(vp) { mount(vp, false); }
+function renderFixed(vp) { mount(vp, true); }
 
 export function initDemo(root) {
   wireToggleDemo(root, { renderBroken, renderFixed });
