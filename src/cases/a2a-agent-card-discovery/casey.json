@@ -15,14 +15,14 @@
     },
     {
       "chapter": "concept",
-      "junior": "Every A2A agent publishes a JSON Agent Card at /.well-known/agent-card.json: fetch it before you trust the agent with a task.",
+      "junior": "A public A2A agent usually serves a JSON Agent Card at /.well-known/agent-card.json: fetch it before you trust the agent with a task.",
       "mid": "The card's skills array names exactly what the agent supports; securitySchemes lists what auth it'll accept. Match both before routing.",
-      "staff": "Skill match and auth match are independent: a card check that only looks at skills still sends requests that fail on a 401 instead of a skill mismatch."
+      "staff": "Skill match and auth match are independent: a card check that only looks at skills still sends requests that fail, with a 401 instead of a rejected task."
     },
     {
       "chapter": "fe-depth",
       "junior": "Caching a fetched card is fine, but a stale cache can send you back to guessing against outdated data instead of a name string.",
-      "mid": "Cache skill lists loosely, but re-validate auth requirements more defensively: those are the kind that change on a deploy.",
+      "mid": "Cache the card by its Cache-Control and ETag headers, and revalidate auth before anything sensitive: auth is what changes on a deploy.",
       "staff": "A card fetch is still a cross-origin resource you don't control: verify the domain, don't blindly forward every credential type it claims to accept."
     }
   ],
@@ -33,14 +33,14 @@
       {
         "chapter": "hook",
         "junior": "Hey! This one's about a dashboard that routed customer refunds to an agent that literally could not process refunds, because it picked the agent by its name instead of checking what it could do.",
-        "mid": "Under A2A, every compliant agent publishes a card describing what it supports: an orchestrator that routes by name instead of reading it has no way to know it guessed wrong until the agent's own response says so.",
+        "mid": "Under A2A, an agent describes itself in a card: its skills and the logins it accepts. An orchestrator that routes by name instead of reading it has no way to know it guessed wrong until the agent rejects the task.",
         "staff": "This is a discovery problem, not a routing-logic problem: the bug is treating an agent's name as its interface when A2A hands you the real interface as structured data."
       },
       {
         "chapter": "concept",
-        "junior": "The fix is simple to say: every agent in this protocol publishes a card, a JSON file at a fixed address, listing exactly what it can do and what login it needs. Fetch that card first, match the task against it, then route.",
+        "junior": "The fix is simple to say: an agent in this protocol publishes a card, usually a JSON file at a fixed address, listing what it can do and what login it needs. Fetch that card first, match the task against it, then route.",
         "mid": "A GET to the agent's well-known agent-card.json returns a skills array of named capabilities plus a securitySchemes object listing what auth it accepts: route only where both match.",
-        "staff": "Skill match and auth match are independent checks: a card check that only inspects skills will still send unroutable requests, they'll just fail on a 401 instead of skill-not-found."
+        "staff": "Skill match and auth match are independent checks: a card check that only inspects skills will still send requests that fail, just with a 401 instead of a rejected task."
       },
       {
         "chapter": "demo",
@@ -51,7 +51,7 @@
       {
         "chapter": "takeaway",
         "junior": "An agent's name is not its interface. Fetch the card, check the skill, check the login it needs, then route. Skipping that step doesn't make routing faster, it just makes the failure quieter.",
-        "mid": "Fetch the Agent Card before routing, verify both skill match and auth match independently, cache with a short TTL, and re-validate before anything security-sensitive.",
+        "mid": "Fetch the Agent Card before routing, verify skill match and auth match separately, cache the card by its HTTP headers, and revalidate before anything security-sensitive.",
         "staff": "Skill match and auth match are independent checks against the card: verify both before trusting an agent with a task."
       }
     ]

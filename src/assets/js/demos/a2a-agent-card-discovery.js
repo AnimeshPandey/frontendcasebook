@@ -40,7 +40,7 @@ function renderBroken(vp) {
       log.innerHTML += `<p style="margin:0 0 6px;color:var(--casebook-ink);">Sending task to Billing Agent…</p>`;
       const delay2 = PRM ? 0 : 700;
       setTimeout(() => {
-        log.innerHTML += `<p style="margin:0;color:var(--casebook-critical);">✗ Billing Agent declined. Its actual skills are <code>invoice-lookup</code> (read-only). Task never processed. UI still shows "Submitted".</p>`;
+        log.innerHTML += `<p style="margin:0;color:var(--casebook-critical);">✗ Billing Agent rejected the task: its only skill is <code>invoice-lookup</code> (read-only). Nothing was refunded, and the UI still shows "Submitted".</p>`;
         btn.disabled = false;
       }, delay2);
     }, delay);
