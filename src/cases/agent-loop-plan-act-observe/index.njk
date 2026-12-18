@@ -43,7 +43,7 @@ ogImage: https://frontendcasebook.com/brand/cases/agent-loop-plan-act-observe-og
   <h2>Decide, act, look at what happened, repeat</h2>
   <div class="tone-junior">
     <p>
-      A plan/act/observe loop breaks a task into a repeating cycle instead of one shot: <strong>plan</strong>, decide the next single action toward the goal; <strong>act</strong>, execute it (run the command, call the tool, make the API request); <strong>observe</strong>. Look at the real result and feed it back to the model. Then repeat from plan, using that real result as new context, until the model itself decides the task is done.
+      A plan/act/observe loop breaks a task into a repeating cycle instead of one shot: <strong>plan</strong>, decide the next single action toward the goal; <strong>act</strong>, execute it (run the command, call the tool, make the API request); <strong>observe</strong>, look at the real result and feed it back to the model. Then repeat from plan, using that real result as new context, until the model itself decides the task is done.
     </p>
   </div>
   <div class="tone-mid">
@@ -53,7 +53,7 @@ ogImage: https://frontendcasebook.com/brand/cases/agent-loop-plan-act-observe-og
   </div>
   <div class="tone-staff">
     <p>
-      This is the same structure as the classic ReAct (reason + act) pattern, and it's what "agent loop" means concretely in most current agent frameworks: a runner that keeps calling the model with accumulated context, executing whatever tool calls come back, and re-invoking the model with the tool results appended, until a turn produces a final answer with no further tool calls. The loop's termination condition matters as much as its iteration: it should end on the model's own judgment that the goal state is reached, verified against real observations, not on a fixed step count or the mere absence of a thrown exception.
+      This is the same structure as the classic ReAct (reason + act) pattern, and it's what "agent loop" means in many agent frameworks (the OpenAI Agents SDK describes exactly this): a runner that keeps calling the model with accumulated context, executing whatever tool calls come back, and re-invoking the model with the tool results appended, until a turn produces a final answer with no further tool calls. The loop's termination condition matters as much as its iteration. Success should be the model's judgment that the goal is reached, checked against real observations, never the mere absence of a thrown exception. A fixed turn limit is the safety stop, not the success test: the SDK raises <code>MaxTurnsExceeded</code> when a run hits it.
     </p>
   </div>
 </section>
@@ -98,7 +98,7 @@ ogImage: https://frontendcasebook.com/brand/cases/agent-loop-plan-act-observe-og
     <p>The broken mode makes one plan, acts on it, and reports done without ever checking the real result. The fixed mode's dot keeps moving through plan → act → observe, replanning once it sees the observation doesn't match the goal.</p>
   </div>
   <div class="tone-staff">
-    <p>Watch specifically for the second "plan" phase in the fixed mode: that's the model reasoning over real tool output it didn't have at the first plan, which is the entire mechanism the broken mode structurally lacks.</p>
+    <p>Watch specifically for the second "plan" phase in the fixed mode: that's the model reasoning over real tool output it didn't have at the first plan, which is the entire mechanism the broken mode structurally lacks. The steps are scripted; the shape of the loop is the point.</p>
   </div>
 
   <section class="case-demo"
@@ -139,17 +139,38 @@ ogImage: https://frontendcasebook.com/brand/cases/agent-loop-plan-act-observe-og
   <h2>Loops need a way to stop, and a way to be watched</h2>
   <div class="tone-junior">
     <p>
-      A loop that can replan also needs a hard iteration cap, without one, an agent stuck between "act" and "observe" a wrong result can cycle indefinitely, retrying variations of the same failing action instead of ever surfacing that it's stuck.
+      A loop that can replan also needs a hard iteration cap. Without one, an agent stuck between "act" and "observe" a wrong result can cycle indefinitely, retrying variations of the same failing action instead of ever surfacing that it's stuck.
     </p>
   </div>
   <div class="tone-mid">
     <p>
       Surface the loop's state in the UI while it runs: a live "currently: observing tool result" indicator turns a black-box multi-second wait into a legible process, and it's the same UI investment that makes a stuck loop visible as "stuck," rather than indistinguishable from a slow one.
     </p>
+    <p>
+      The loop itself is short. With placeholder <code>callModel</code> and <code>runTool</code> functions:
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const messages = [{ role: 'user', content: task }];
+for (let turn = 1; turn &lt;= MAX_TURNS; turn++) {
+  const reply = await callModel(messages, { tools, signal });
+  messages.push(reply);
+  if (!reply.toolCalls?.length) return reply.text; // final answer
+  for (const call of reply.toolCalls) {
+    const result = await runTool(call, { signal }); // observe
+    messages.push({ role: 'tool', toolCallId: call.id, content: result });
+    onStep({ turn, call, result }); // show it as it happens
+  }
+}
+throw new Error(`No final answer after ${MAX_TURNS} turns`);</code></pre>
+    <p>
+      The observe step is only as good as what the tool returns. A restart tool that returns the exit code tells the model the command ran; one that also returns the health check tells it whether payments is back. To check the loop, write a unit test (Vitest or Jest) that stubs <code>runTool</code> to return <code>exit 0, health check failing</code> and expects a second tool call before any final answer.
+    </p>
   </div>
   <div class="tone-staff">
     <p>
-      Decide up front how much of each cycle's raw content gets appended back into context indefinitely: a naive loop that concatenates every full tool response into a growing message history will blow through a context window on a long task; most production agent loops summarize or truncate older observations while keeping the most recent ones verbatim, which is a design decision with its own failure mode (losing an early detail that turns out to matter three iterations later) worth making on purpose.
+      Decide up front how much of each cycle's raw content gets appended back into context indefinitely: a naive loop that concatenates every full tool response into a growing message history will blow through a context window on a long task; most production agent loops summarize or truncate older observations while keeping the most recent ones verbatim, which is a design decision with its own failure mode (losing an early detail that turns out to matter three iterations later) worth making on purpose. Anthropic's context-engineering guide calls these compaction and tool result clearing.
+    </p>
+    <p>
+      The loop has a cost: a model call per turn, and a context that grows each turn. For a task with one safe step whose result can be checked directly, such as looking up an order, a single call plus a check of its result is enough. The loop earns its cost when the next step depends on what the last one found.
     </p>
   </div>
 </section>
