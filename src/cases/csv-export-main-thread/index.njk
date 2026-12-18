@@ -28,7 +28,7 @@ ogImage: https://frontendcasebook.com/brand/cases/csv-export-main-thread-og.png
   </div>
   <div class="tone-mid">
     <p>
-      JavaScript in a browser tab runs on one thread. Anything synchronous and long-running on it, a loop building a multi-hundred-megabyte string, blocks everything else that thread is responsible for: layout, paint, and every event handler, including the ones that would normally show a "please wait" state. The CSV comes out right. The bug is in where that work runs.
+      JavaScript in a browser tab runs on one thread. Anything synchronous and long-running on it, a loop building a string tens of megabytes long, blocks everything else that thread is responsible for: layout, paint, and every event handler, including the ones that would normally show a "please wait" state. The CSV comes out right. The bug is in where that work runs.
     </p>
   </div>
   <div class="tone-staff">
@@ -80,10 +80,10 @@ self.onmessage = (e) =&gt; {
 
 {# ── Chapter: Story ── #}
 <section class="case-chapter" data-chapter="story-1">
-  <h2>The customer who refreshed six times and made it worse</h2>
+  <h2>The customer who kept clicking Export</h2>
   <div class="tone-junior">
     <p>
-      The dashboard's largest customer ran a report covering a full fiscal year, roughly 250,000 transaction rows, and clicked "Export all." Nothing happened, no loading state, the page just stopped responding to anything. Assuming the tab had crashed, they refreshed. The refresh itself was slow to register, because the page was still mid-freeze, so they refreshed again, and again, four more times over the next two minutes, each attempt kicking off a fresh synchronous export before the previous one had even finished, compounding the exact problem that was freezing the tab in the first place.
+      The dashboard's largest customer ran a report covering a full fiscal year, roughly 250,000 transaction rows, and clicked "Export all." Nothing happened, no loading state, the page just stopped responding to anything. Assuming it was stuck, they clicked "Export all" again, and again. Those clicks weren't lost: the browser queued them, and each one started another full export the moment the previous one ended. When they finally refreshed, even that took a while to happen.
     </p>
     <p>
       By the time it was reported, the customer described "the export feature completely crashing the app," and the on-call engineer's first reproduction attempt with a small test dataset couldn't reproduce anything, it worked instantly, because nobody's test data was anywhere close to 250,000 rows.
@@ -91,12 +91,12 @@ self.onmessage = (e) =&gt; {
   </div>
   <div class="tone-mid">
     <p>
-      Reproducing it required generating a fixture dataset at the customer's actual scale. Once reproduced locally, DevTools' Performance panel showed a single, unbroken 4.8-second "Long task" on the main thread, string concatenation, <code>Blob</code> construction, and the synthetic anchor click all inside it, with zero yield points where the browser could paint a frame or process an input event. The six refresh attempts had each queued their own long task behind the last, extending the effective freeze well past what a single export would have caused alone.
+      Reproducing it required generating a fixture dataset at the customer's actual scale. Once reproduced locally, DevTools' Performance panel showed a single, unbroken long task of several seconds on the main thread, string concatenation, <code>Blob</code> construction, and the synthetic anchor click all inside it, with zero yield points where the browser could paint a frame or process an input event. Each queued click had started its own export behind the last, which turned one freeze into a string of them.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      The fix moved CSV serialization into a Web Worker, with the main thread rendering a progress bar off periodic postMessage updates and, critically, keeping the export button responsive so a second click during an in-flight export triggered a visible "export already in progress" state instead of silently queuing another synchronous freeze on top of the first, the actual mechanism that had turned one slow export into the customer's six-refresh spiral.
+      The fix moved CSV serialization into a Web Worker, with the main thread rendering a progress bar off periodic postMessage updates and, critically, keeping the export button responsive so a second click during an in-flight export triggered a visible "export already in progress" state instead of silently queuing another synchronous freeze on top of the first, the mechanism that had turned one slow export into the customer's string of freezes.
     </p>
   </div>
 </section>
