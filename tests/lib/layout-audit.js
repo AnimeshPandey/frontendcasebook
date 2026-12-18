@@ -33,7 +33,7 @@ function layoutAudit({ width, touch }) {
       if (r.width < 2 || r.height < 2) continue;
       if ((r.right > width + 1.5 || r.left < -1.5)) out.add(`text past the edge: ${name(el)} ${Math.round(r.left)} to ${Math.round(r.right)}`);
       // Line boxes carry empty space above and below the letters.
-      if (fixed && (q.bottom > innerHeight + 2 || q.top < -2)) out.add(`fixed text off the screen: ${name(el)}`);
+      if (fixed && (r.bottom > innerHeight + 2 || r.top < -2)) out.add(`fixed text off the screen: ${name(el)}`);
       const line = { el, fixed, l: r.left + 1, r: r.right - 1, t: r.top + r.height * 0.28, b: r.bottom - r.height * 0.28 };
       all.push(line);
       if (!fixed) lines.push(line);

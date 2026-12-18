@@ -34,6 +34,13 @@ test("the dock's Listen button keeps its word inside it", async ({ page }) => {
   }
 });
 
+test("Casey's phone dock shows the whole line, on the screen", async ({ page }) => {
+  for (const path of CASES) {
+    await page.goto(path);
+    expect(await sweep(page, PHONES, /casey-coach/), path).toEqual([]);
+  }
+});
+
 test("the home page shows all of Casey's welcome", async ({ page }) => {
   await page.goto('/');
   expect(await sweep(page, PHONES, /casey-hub/)).toEqual([]);
@@ -52,6 +59,6 @@ test("nothing scrolls sideways or gets cut with the browser's text size doubled"
   await (await page.context().newCDPSession(page)).send('Page.setFontSizes' as any, { fontSizes: { standard: 32, fixed: 26 } } as any);
   for (const path of ['/', '/hydration-two-trees/', '/ab-test-peeking/', '/xss-innerhtml-trap/', '/book/01-debounce-throttle/', '/challenges/departure-board/', '/about/']) {
     await page.goto(path);
-    expect(await sweep(page, [...PHONES, [720, 1280]], /sideways|past the edge|cut off: (?!.*casey-coach)/), path).toEqual([]);
+    expect(await sweep(page, [...PHONES, [720, 1280]], /sideways|past the edge|cut off|off the screen/), path).toEqual([]);
   }
 });

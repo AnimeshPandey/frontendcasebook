@@ -267,7 +267,6 @@ html:has(:is(textarea, select, [contenteditable='true'], input:not([type='checkb
   display: grid;
   grid-template-columns: 52px minmax(0, 1fr) 44px;
   grid-template-rows: auto minmax(0, 1fr);
-  max-height: calc(100dvh - var(--nav-h, 56px) - 96px - env(safe-area-inset-bottom));
   align-items: center;
   gap: 0 10px;
 }
@@ -292,13 +291,9 @@ html:has(:is(textarea, select, [contenteditable='true'], input:not([type='checkb
 .casey-coach--dock-bottom .casey-coach__name { display: none; }
 .casey-coach--dock-bottom .casey-coach__status { padding-inline-end: 20px; }
 .casey-coach--dock-bottom :is(.casey-coach__bubble, .casey-coach__caption) { font-size: 0.84375rem; line-height: 1.4; min-height: 2lh; }
-.casey-coach--dock-bottom:not(.casey-coach--open) :is(.casey-coach__bubble, .casey-coach__caption) {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
-}
+/* Casey's whole line shows; it scrolls only if it is taller than the screen. */
+.casey-coach--dock-bottom:not(.casey-coach--open) :is(.casey-coach__bubble, .casey-coach__caption) { max-height: calc(100dvh - 32px - max(10px, env(safe-area-inset-bottom)) - max(52px, 2lh)); overflow-y: auto; }
+.casey-coach--open .casey-coach__card { max-height: calc(100dvh - var(--nav-h, 56px) - 96px - env(safe-area-inset-bottom)); }
 .casey-coach--dock-bottom .casey-coach__caption[hidden],
 .casey-coach--dock-bottom .casey-coach__bubble:has(+ .casey-coach__caption:not([hidden])) { display: none; }
 .casey-coach--dock-bottom .casey-coach__voice { position: relative; z-index: 2; width: 44px; padding: 0; border-radius: 50%; align-self: start; margin-top: 8px; }
@@ -323,6 +318,13 @@ html:has(:is(textarea, select, [contenteditable='true'], input:not([type='checkb
 .casey-coach--dock-bottom .case-chapters { margin-top: 18px; }
 .casey-coach--dock-bottom .case-chapters a { min-height: 44px; padding: 11px 0; box-sizing: border-box; }
 .casey-coach--dock-bottom .casey-coach__settings { width: 100%; margin: 8px 0 4px; }
+/* Narrow or large text: the line gets the dock's full width, under Casey. */
+@media (max-width: 24em) {
+  .casey-coach--dock-bottom .casey-coach__card { grid-template-rows: auto auto minmax(0, 1fr); }
+  .casey-coach--dock-bottom .casey-coach__say { display: contents; }
+  .casey-coach--dock-bottom :is(.casey-coach__bubble, .casey-coach__caption) { grid-column: 1 / -1; grid-row: 2; margin-top: 6px; }
+  .casey-coach--dock-bottom .casey-coach__status span:not(.casey-coach__bars) { white-space: normal; }
+}
 
 /* ── Side panel ── */
 @media (min-width: 51.25em) {

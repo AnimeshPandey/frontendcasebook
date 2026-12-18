@@ -6,20 +6,20 @@ for (const width of [375, 320]) {
     test.use({ viewport: { width, height: width === 320 ? 640 : 812 }, isMobile: true, hasTouch: true });
     test.beforeEach(async ({ page }) => { await resetCasebookStorage(page); });
 
-    test('the dock keeps its height, plays and pauses, and opens upwards with the rest', async ({ page }) => {
+    test('the dock shows the whole line, plays and pauses, and opens upwards with the rest', async ({ page }) => {
       await page.goto('/key-prop-identity/');
       await waitForCaseyCompanion(page);
       const dock = page.locator('#casey-dock');
       const toggle = dock.getByRole('button', { name: "Casey's notes and chapters" });
       const voice = dock.locator('.casey-coach__voice');
-      const height = (await dock.boundingBox())!.height;
-      expect(height).toBeLessThanOrEqual(90);
+      const cut = () => dock.locator('.casey-coach__bubble:visible, .casey-coach__caption:visible').evaluateAll((els) => els.map((e) => e.scrollHeight - e.clientHeight));
+      expect(await cut()).toEqual([0]);
 
       await voice.tap();
       await expect(voice).toHaveAccessibleName('Pause');
       await voice.tap();
       await expect(voice).toHaveAccessibleName('Resume');
-      expect((await dock.boundingBox())!.height).toBe(height);
+      expect(await cut()).toEqual([0]);
 
       await expect(dock.locator('.case-chapters')).toBeHidden();
       await toggle.tap();
