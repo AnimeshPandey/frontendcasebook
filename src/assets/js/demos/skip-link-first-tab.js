@@ -24,7 +24,7 @@ function setup(vp, mode) {
       <button type="button" data-start style="${BTN}">Start here</button>
       <span style="font-size:12.5px;color:var(--casebook-ink-muted);">then press Tab</span>
     </div>
-    <div class="cbk-skl" data-scroller style="position:relative;height:300px;overflow:auto;border:1px solid var(--casebook-border);border-radius:10px;background:#fff;color:#1f1d1a;font:13.5px/1.45 system-ui,sans-serif;">
+    <div class="cbk-skl" data-scroller tabindex="-1" style="position:relative;height:300px;overflow:auto;border:1px solid var(--casebook-border);border-radius:10px;background:#fff;color:#1f1d1a;font:13.5px/1.45 system-ui,sans-serif;">
       <a href="#cbk-skl-main" class="cbk-skl__skip" data-skip data-name="Skip to main content" ${fixed ? '' : 'style="display:none"'}>Skip to main content</a>
       <header data-header style="position:sticky;top:0;z-index:2;height:${HEADER}px;box-sizing:border-box;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;padding:6px 12px;background:#f3f1ec;border-bottom:1px solid #ddd8ce;">
         <a href="#" data-name="Logo link" style="font-weight:700;color:#1f1d1a;text-decoration:none;">Daily Ledger</a>
