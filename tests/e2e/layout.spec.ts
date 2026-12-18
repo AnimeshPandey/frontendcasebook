@@ -1,64 +1,41 @@
 import { test, expect, type Page } from '@playwright/test';
 import { layoutAudit } from '../lib/layout-audit.js';
 
-const PHONES = [[280, 653], [320, 568], [360, 640], [375, 812], [390, 844], [430, 932], [653, 280], [667, 375], [768, 1024]];
-const CASES = ['/hydration-two-trees/', '/xss-innerhtml-trap/', '/ab-test-peeking/'];
+// ponytail: the portfolio's scripts/sweep.mjs sizes and page types, so CI fails where the sweep would.
+const SIZES = '280x653,320x568,344x882,360x640,375x812,390x844,412x915,430x932,480x800,540x720,600x960,653x280,667x375,720x1280,768x1024,820x1180,844x390,853x1280,912x1368,932x430,1024x600,1024x1366,1180x820,1280x720,1366x768,1440x900,1536x864,1920x1080,2560x1440'
+  .split(',').map((s) => s.split('x').map(Number));
+const PAGES = ['/', '/hydration-two-trees/', '/ab-test-peeking/', '/xss-innerhtml-trap/', '/book/', '/book/01-debounce-throttle/', '/book/quiz/', '/book/cards/', '/challenges/departure-board/', '/writing/', '/whats-new/', '/glossary/', '/search/', '/interview/', '/review/', '/library/', '/companies/', '/about/', '/contact/', '/404.html'];
 
-// ponytail: same audit the portfolio's scripts/sweep.mjs runs at 29 sizes.
-async function sweep(page: Page, sizes: number[][], only = /./) {
+async function sweep(page: Page, sizes: number[][]) {
   const found: string[] = [];
   for (const [width, height] of sizes) {
     await page.setViewportSize({ width, height });
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 60))));
-    for (const p of await page.evaluate(layoutAudit, { width, touch: width < 1024 })) if (only.test(p)) found.push(`${width}x${height}: ${p}`);
+    for (const p of await page.evaluate(layoutAudit, { width, touch: width < 1024 })) found.push(`${width}x${height}: ${p}`);
   }
   return found;
 }
 
-test.use({ isMobile: true, hasTouch: true });
 test.beforeEach(({ page }) => page.emulateMedia({ reducedMotion: 'reduce' }));
 
-test('every link and button is at least 44px tall on a touch screen', async ({ page }) => {
-  test.setTimeout(120_000);
-  for (const path of ['/', ...CASES, '/book/', '/book/01-debounce-throttle/', '/book/quiz/', '/challenges/departure-board/']) {
-    await page.goto(path);
-    expect(await sweep(page, PHONES, /small target/), path).toEqual([]);
-  }
-});
+for (const touch of [true, false]) {
+  test.describe(touch ? 'touch, under 1024px' : 'mouse, 1024px and up', () => {
+    test.use({ isMobile: touch, hasTouch: touch });
+    const sizes = SIZES.filter(([w]) => (w < 1024) === touch);
+    for (const path of PAGES) for (const text of [100, 200]) {
+      test(`${path} fits at ${text}% text`, async ({ page, browserName }) => {
+        test.skip(text === 200 && browserName !== 'chromium', 'text size needs CDP');
+        test.setTimeout(90_000);
+        if (text === 200) await (await page.context().newCDPSession(page)).send('Page.setFontSizes' as any, { fontSizes: { standard: 32, fixed: 26 } } as any);
+        await page.goto(path);
+        expect(await sweep(page, sizes)).toEqual([]);
+      });
+    }
+  });
+}
 
-test("the dock's Listen button keeps its word inside it", async ({ page }) => {
-  for (const path of CASES) {
-    await page.goto(path);
-    expect(await sweep(page, PHONES, /btn-label/), path).toEqual([]);
-    await expect(page.locator('#casey-dock .casey-coach__voice')).toHaveAccessibleName('Listen');
-  }
-});
-
-test("Casey's phone dock shows the whole line, on the screen", async ({ page }) => {
-  for (const path of CASES) {
-    await page.goto(path);
-    expect(await sweep(page, PHONES, /casey-coach/), path).toEqual([]);
-  }
-});
-
-test("the home page shows all of Casey's welcome", async ({ page }) => {
-  await page.goto('/');
-  expect(await sweep(page, PHONES, /casey-hub/)).toEqual([]);
-});
-
-test('hints in text boxes are never cut short', async ({ page }) => {
-  for (const path of ['/', '/search/', '/companies/', '/about/', '/writing/', '/hydration-two-trees/']) {
-    await page.goto(path);
-    expect(await sweep(page, PHONES, /hint cut/), path).toEqual([]);
-  }
-});
-
-test("nothing scrolls sideways or gets cut with the browser's text size doubled", async ({ page, browserName }) => {
-  test.skip(browserName !== 'chromium', 'needs CDP');
-  test.setTimeout(120_000);
-  await (await page.context().newCDPSession(page)).send('Page.setFontSizes' as any, { fontSizes: { standard: 32, fixed: 26 } } as any);
-  for (const path of ['/', '/hydration-two-trees/', '/ab-test-peeking/', '/xss-innerhtml-trap/', '/book/01-debounce-throttle/', '/challenges/departure-board/', '/about/']) {
-    await page.goto(path);
-    expect(await sweep(page, [...PHONES, [720, 1280]], /sideways|past the edge|cut off|off the screen/), path).toEqual([]);
-  }
+test("the dock's Listen button keeps its accessible name", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/hydration-two-trees/');
+  await expect(page.locator('#casey-dock .casey-coach__voice')).toHaveAccessibleName('Listen');
 });

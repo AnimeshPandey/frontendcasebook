@@ -2,7 +2,7 @@
   var KEY = 'casebook-book-v1';
   var root = document.querySelector('[data-quiz-root]');
   if (!root) return;
-  var data, state = load();
+  var data, state = load(), seq = 0;
 
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
@@ -47,9 +47,10 @@
 
   function render(host, q, picked, onPick) {
     var ch = data.chapters[q.chapter] || [];
-    host.innerHTML = '<fieldset class="book-q"><legend class="book-q__prompt">' + esc(q.prompt) + '</legend>' +
+    var id = 'bq-' + (++seq);
+    host.innerHTML = '<div class="book-q" role="group" aria-labelledby="' + id + '"><p class="book-q__prompt" id="' + id + '">' + esc(q.prompt) + '</p>' +
       q.options.map(function (o, i) { return '<button type="button" class="book-q__opt" data-i="' + i + '">' + esc(o) + '</button>'; }).join('') +
-      '<p class="book-q__why" role="status"></p></fieldset>';
+      '<p class="book-q__why" role="status"></p></div>';
     var fs = host.firstChild;
     function mark(i) {
       fs.querySelectorAll('.book-q__opt').forEach(function (b, k) {
