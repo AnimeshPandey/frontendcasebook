@@ -8,10 +8,21 @@ test.describe('Casebook hub', () => {
 
   test('hub loads with grid and Casey panel', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: /frontend casebook/i })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Break a real frontend bug. Then fix it.' })).toBeVisible();
     await expect(page.locator('[data-casey-hub]')).toBeVisible();
     await expect(page.locator('#hub-grid')).toBeVisible();
     await expect(page.locator('#track-filter')).toBeVisible();
+  });
+
+  test('opens on a live bug in its broken state, and the next button swaps in another', async ({ page }) => {
+    await page.goto('/');
+    const bench = page.locator('[data-bench-slot] .case-demo');
+    await expect(bench.locator('[data-demo-state="broken"]')).toHaveAttribute('aria-pressed', 'true');
+    const first = (await bench.getAttribute('data-demo-slug')) ?? '';
+    await page.click('[data-bench-next]');
+    await expect(bench).not.toHaveAttribute('data-demo-slug', first);
+    await expect(bench.locator('[data-demo-state="broken"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.home-bench__from a')).toHaveAttribute('href', /^\/[a-z0-9-]+\/$/);
   });
 
   test('harder cases are marked "Advanced", with no lock', async ({ page }) => {

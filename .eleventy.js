@@ -412,6 +412,12 @@ module.exports = function (eleventyConfig) {
 
   /* Zero-pad a number for the case-file "No." stamp (e.g. 7 -> "007") */
   eleventyConfig.addFilter('pad3', (n) => String(n).padStart(3, '0'));
+  eleventyConfig.addFilter('caseDemo', (slug) => {
+    const src = fs.readFileSync(path.join(__dirname, 'src/cases', slug, 'index.njk'), 'utf8');
+    const m = src.match(/<section class="case-demo"[\s\S]*?<\/section>/);
+    if (!m) throw new Error(`caseDemo: no demo in ${slug}`);
+    return m[0].replace(/ id="demo-viewport"/, '');
+  });
 
   const fdmMd = require('markdown-it')({ html: true });
   const fdmData = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, 'src/_data/fdm', f), 'utf8'));
