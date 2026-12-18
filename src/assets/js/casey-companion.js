@@ -837,7 +837,7 @@
       var backToOriginal = tone === currentTone;
       explainBtns.forEach(function (btn) {
         btn.classList.toggle('casey-coach__explain--active', !backToOriginal);
-        btn.querySelector('.casey-coach__level').textContent = backToOriginal ? '' : ' · ' + tone + ' level';
+        btn.querySelector('.casey-coach__level').textContent = backToOriginal ? '' : ', ' + tone + ' level';
       });
     }
     explainBtns.forEach(function (btn) {
@@ -1383,7 +1383,7 @@
         var prog = state.caseProgress[continueSlug];
         var pctLabel = '';
         if (prog && typeof prog.pct === 'number') {
-          pctLabel = ' · ' + Math.round(prog.pct * 100) + '%';
+          pctLabel = ', ' + Math.round(prog.pct * 100) + '%';
         }
         items.push({
           href: pathPrefix + continueSlug + '/',
@@ -1869,7 +1869,7 @@
       if (labelEl && interactionsCfg && interactionsCfg.tierLabels) {
         labelEl.textContent = interactionsCfg.tierLabels[tier];
       } else if (labelEl) {
-        labelEl.textContent = 'Casey · ' + tier.charAt(0).toUpperCase() + tier.slice(1) + ' dev';
+        labelEl.textContent = 'Casey, ' + tier + ' dev';
       }
       var state = loadState();
       var line = state.libraryOpened

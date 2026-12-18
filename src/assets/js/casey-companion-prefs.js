@@ -6,9 +6,9 @@
 
   var STORAGE_KEY = 'casebook-companion-v1';
   var TIER_LABELS = {
-    junior: 'Casey · Junior dev',
-    mid: 'Casey · Mid-level dev',
-    staff: 'Casey · Staff engineer',
+    junior: 'Casey, junior dev',
+    mid: 'Casey, mid-level dev',
+    staff: 'Casey, staff engineer',
   };
   var TIER_HINTS = {
     junior: 'Explains concepts from scratch.',
