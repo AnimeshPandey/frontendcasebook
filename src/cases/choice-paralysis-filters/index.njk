@@ -45,12 +45,14 @@ ogImage: https://frontendcasebook.com/brand/cases/choice-paralysis-filters-og.pn
   </div>
   <div class="tone-mid">
     <p>
-      Faceted filters show how many results each option would give, given the filters already chosen. People can see a dead end before they click it.
+      Next to each option, show how many results it would give with the filters already chosen, such as "Refunded (12)". People can see a dead end before they click it. Baymard calls result counts "one of the single highest-impact improvements you can make to a filter UI."
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      Most people use a few filters most of the time. Usage data on this dashboard showed four filters, status, month, amount and country, covering almost every query.
+      On this dashboard, usage data showed four filters, status, month, amount and country, covering almost every query. Your own usage data should pick the visible filters, not a guess.</p>
+    <p>
+      The wider idea in this case's name, that more choice makes people choose less, has mixed evidence. A 2010 meta-analysis of 50 experiments found "a mean effect size of virtually zero but considerable variance between studies." The case for fewer visible filters rests on what the demo shows: less to read, and no dead ends.
     </p>
   </div>
 </section>
@@ -144,12 +146,30 @@ ogImage: https://frontendcasebook.com/brand/cases/choice-paralysis-filters-og.pn
   </div>
   <div class="tone-mid">
     <p>
-      Let people pick several values in one filter, such as March and April, and show the chosen filters as removable chips so it's clear what is applied.
+      Let people pick several values in one filter, such as March and April, and show the chosen filters as removable chips so it's clear what is applied. Baymard found 15% of the sites in its benchmark don't allow several values in one filter.</p>
+    <p>
+      The count for an option ignores that filter's own choice and applies every other one:
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>function facetCounts(rows, picked, field, options) {
+  const others = Object.entries(picked).filter(([k]) =&gt; k !== field);
+  const base = rows.filter((r) =&gt; others.every(([k, v]) =&gt; r[k] === v));
+  return new Map(options.map((v) =&gt; [v, base.filter((r) =&gt; r[field] === v).length]));
+}
+
+// disable an option that would empty the list, unless it is the one chosen
+const disabled = counts.get(value) === 0 &amp;&amp; picked[field] !== value;
+
+// a saved view is a link: /orders?status=Refunded&amp;amount=over-100
+const view = new URLSearchParams({ status: 'Refunded', amount: 'over-100' });</code></pre>
+    <p>
+      To check it, write a unit test in Vitest or Jest: choose a status, then expect the month counts to add up to the number of orders that match every filter except month. A count that forgets the other filters fails it.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      Facet counts need the server to count per option for the current query. Cache the counts with the results, and fall back to plain filters when counting is too expensive for very large datasets.
+      Facet counts need the server to count per option for the current query. Cache the counts with the results, and fall back to plain filters when counting is too expensive for very large datasets.</p>
+    <p>
+      Not every list needs this. A list of 30 orders needs a search box, not facets. And when counts are too expensive, keep the escape route Baymard asks for: a zero-results message that names a filter to remove.
     </p>
   </div>
 </section>
