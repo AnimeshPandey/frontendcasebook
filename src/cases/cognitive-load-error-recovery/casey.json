@@ -4,18 +4,18 @@
     {
       "chapter": "hook",
       "junior": "When a form fails validation, the user's working memory is already full: they just filled out 8 fields and hit submit. Showing a generic 'Something went wrong' at the top forces them to re-parse everything. Inline errors next to the specific field reduce that reload to a single piece of information.",
-      "mid": "Cognitive Load Theory (Sweller, 1988) distinguishes intrinsic load (the task itself), extraneous load (bad UI design), and germane load (learning). Error messages add extraneous load; the user's attention and working memory are redirected from their goal to debugging your UI. Inline, specific errors are the primary way to reduce extraneous load in form flows.",
+      "mid": "Cognitive load theory began with Sweller's 1988 paper; intrinsic, extraneous and germane load were set out in 1998. It's a theory about learning, but the idea carries over: hunting for which field an error belongs to is extraneous load, and an error next to its field removes the hunt.",
       "staff": "The schema/error mapping pattern: every API error response should map to a specific field or a specific, actionable message. A 422 with `{ field: 'email', code: 'ALREADY_EXISTS' }` enables a precise inline error. A generic 500 with no field mapping forces a summary error (this is an API design failure, not a UI failure, but the UX cost is paid by the user)."
     },
     {
       "chapter": "demo",
-      "junior": "Submit the broken form with errors. Notice the error summary at the top: you have to read 4 error messages, then scroll down to find each field. Now try the fixed form. Errors appear immediately next to the offending field with a clear fix.",
-      "mid": "The demo logs your time-to-resubmit for both forms. The inline error form is typically 60–70% faster on resubmit, because users don't have to re-parse and re-locate; they can fix and move on.",
-      "staff": "Error recovery has two sub-problems: discoverability (user notices the error) and actionability (user knows how to fix it). Inline errors with specific, actionable copy solve both. 'Invalid email' solves neither; 'Enter a valid email like name@example.com' solves both."
+      "junior": "Submit each form as it is, then fix the errors and submit again. The summary lists short labels at the top; inline puts an example under each field.",
+      "mid": "The demo times you from the first failed submit to the one that works. It's your own time, not a study, so try both.",
+      "staff": "A summary isn't the problem: GOV.UK puts one at the top with a link to each field. A summary that only lists errors, with nothing next to the fields, is."
     },
     {
       "chapter": "concept",
-      "junior": "Validate on blur, not on every keystroke and not only at submit. Keystroke validation punishes users mid-typing; submit-only validation makes them re-parse the whole form after they've already moved on mentally.",
+      "junior": "Never validate while someone is still typing. Baymard checks a field when the user leaves it; GOV.UK waits until they submit. Either way, the error goes next to its field.",
       "mid": "Good error copy has two parts, not one: what's wrong, plus a concrete example of what's right. 'Invalid email' tells someone they failed without telling them how to succeed.",
       "staff": "A 422 response with a real field/code mapping enables a precise inline error; a generic 500 with no field data forces a top-level 'something went wrong.' That's an API design failure whose UX cost still gets paid entirely by the user, not the backend team."
     },
@@ -29,7 +29,7 @@
   "anecdotes": [
     {
       "chapter": "concept",
-      "junior": "I shipped a contact form that showed all validation errors in a red box at the top of the page. Support tickets for 'form doesn't work' increased 5x on mobile: users were submitting, seeing the error box scroll out of view, and thinking the page had broken. Inline errors eliminated all those tickets.",
+      "junior": "A common bug report: on a phone, the error box at the top of a long form is off screen when the user taps Submit, so nothing seems to happen. An error next to the field, with focus moved to it, fixes that.",
       "mid": "The pattern I see most: `catch (err) { setError('Something went wrong. Please try again.') }`. This is the worst error message possible. Always map errors to specific, actionable copy before they reach the UI. Even 'We couldn't save your changes, please check your connection and try again' is massively better.",
       "staff": "Error boundaries in React are a different problem than form validation errors. Error boundaries catch rendering exceptions; they're a last resort for catastrophic failures. Form validation errors are expected flow states and should be part of the component's state machine, not caught by an error boundary."
     }
@@ -41,7 +41,7 @@
         "chapter": "hook",
         "junior": "This case is about cognitive load during error recovery: why error summaries at the top of forms make things worse, and why inline errors fix them.",
         "mid": "We're covering Cognitive Load Theory, extraneous vs intrinsic load in form flows, inline vs summary error patterns, and actionable error copy.",
-        "staff": "We're covering Sweller 1988, the schema/error mapping API contract, the two sub-problems of error recovery (discoverability and actionability), and React error boundary scope."
+        "staff": "We're covering cognitive load theory, the API contract behind good field errors, the two sub-problems of error recovery, and where the big guides disagree on timing."
       },
       {
         "chapter": "concept",
@@ -51,14 +51,14 @@
       },
       {
         "chapter": "demo",
-        "junior": "Submit the broken form with errors. Notice the error summary at the top: you have to read 4 error messages, then scroll down to find each field. Now try the fixed form. Errors appear immediately next to the offending field with a clear fix.",
-        "mid": "The demo logs your time-to-resubmit for both forms. The inline error form is typically 60–70% faster on resubmit, because users don't have to re-parse and re-locate; they can fix and move on.",
-        "staff": "Error recovery has two sub-problems: discoverability (user notices the error) and actionability (user knows how to fix it). Inline errors with specific, actionable copy solve both. 'Invalid email' solves neither; 'Enter a valid email like name@example.com' solves both."
+        "junior": "Submit each form as it is, then fix the errors and submit again. The summary lists short labels at the top; inline puts an example under each field.",
+        "mid": "The demo times you from the first failed submit to the one that works. It's your own time, not a study, so try both.",
+        "staff": "A summary isn't the problem: GOV.UK puts one at the top with a link to each field. A summary that only lists errors, with nothing next to the fields, is."
       },
       {
         "chapter": "takeaway",
-        "junior": "Validate when the user leaves a field, not on every keystroke and not only at the very end. Errors that show up right next to the field are the least disruptive to fix.",
-        "mid": "Good error copy explains what went wrong and shows an example of what's correct. 'Invalid email' solves neither problem; a concrete example solves both.",
+        "junior": "Put each error right next to its field, and never check a field while someone is still typing in it.",
+        "mid": "Good error copy says what to do and shows an example of what's correct. Invalid email only tells people they failed.",
         "staff": "Link every error to its field with aria-invalid and aria-describedby. Visual proximity helps sighted users, but screen reader users need those attributes to make the same connection."
       }
     ]
