@@ -45,3 +45,13 @@ test('hints in text boxes are never cut short', async ({ page }) => {
     expect(await sweep(page, PHONES, /hint cut/), path).toEqual([]);
   }
 });
+
+test("nothing scrolls sideways or gets cut with the browser's text size doubled", async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'needs CDP');
+  test.setTimeout(120_000);
+  await (await page.context().newCDPSession(page)).send('Page.setFontSizes' as any, { fontSizes: { standard: 32, fixed: 26 } } as any);
+  for (const path of ['/', '/hydration-two-trees/', '/ab-test-peeking/', '/xss-innerhtml-trap/', '/book/01-debounce-throttle/', '/challenges/departure-board/', '/about/']) {
+    await page.goto(path);
+    expect(await sweep(page, [...PHONES, [720, 1280]], /sideways|past the edge|cut off: (?!.*casey-coach)/), path).toEqual([]);
+  }
+});
