@@ -28,6 +28,8 @@ const PAGES = [
   '/404.html',
   '/cases/',
   '/checked/',
+  '/errors/',
+  '/resize-observer-loop/',
   '/focus-visible-not-outline-none/',
   '/mcp-host-client-server/',
 ];

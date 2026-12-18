@@ -20,6 +20,16 @@
 
 <p class="case-cover__note" data-pagefind-ignore>The team and its numbers are made up to show the problem. Sources are in the <a href="#references">references</a>.{% if publishedAt %} Published {{ publishedAt | readableDate }}{% if lastUpdated %}, updated {{ lastUpdated | readableDate }}{% endif %}.{% endif %}</p>
 
+{% set seen = symptoms[slug] %}
+{% if seen %}
+<aside class="case-symptoms" aria-labelledby="case-symptoms-h">
+  <h2 id="case-symptoms-h" class="case-symptoms__h">You might be seeing this</h2>
+  <ul class="case-symptoms__list" role="list">
+    {% for s in seen %}<li>{% if s.source %}<span class="visually-hidden">Error message: </span><code>{{ s.text }}</code>{% else %}{{ s.text }}{% endif %}</li>{% endfor %}
+  </ul>
+</aside>
+{% endif %}
+
 {% include 'partials/case-story-button.njk' %}
 
 {{ parts.rest | safe }}

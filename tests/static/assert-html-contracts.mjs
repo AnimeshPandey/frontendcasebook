@@ -47,6 +47,9 @@ assertContains(
   'casebook-home'
 );
 
+assertContains(path.join(DEPLOY, 'errors/index.html'), ['Errors and symptoms', 'checked__row', '<code class="errors__code">'], 'errors-page');
+assertContains(path.join(DEPLOY, 'resize-observer-loop/index.html'), ['You might be seeing this', 'ResizeObserver loop completed with undelivered notifications.'], 'case-symptoms');
+
 // Hub empty must respect hidden (CSS)
 const hubCss = fs.readFileSync(
   path.join(DEPLOY, 'assets/css/hub-filters.css'),
