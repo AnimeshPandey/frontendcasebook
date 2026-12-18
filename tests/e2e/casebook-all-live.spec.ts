@@ -21,6 +21,7 @@ test.describe('All live cases smoke', () => {
       });
       await expect(page.locator('.case-demo__interactive')).toBeVisible();
       expect(await clipped()).toEqual([]);
+      expect(await page.locator('.case-demo').evaluate((d) => d.getBoundingClientRect().top)).toBeLessThan(400);
     });
   }
 });

@@ -78,12 +78,11 @@ test('tapping the right half goes forward and the left half goes back', async ({
 
 test('the live demo works inside the stage without moving the story on', async ({ page }) => {
   await play(page);
-  await page.keyboard.press('5');
   while (!(await page.locator('.story__stage .case-demo').count())) await page.keyboard.press('ArrowRight');
   const at = await count(page).textContent();
-  const broken = page.locator('.story__stage .case-demo__btn[data-demo-state="broken"]');
-  await broken.click();
-  await expect(broken).toHaveAttribute('aria-pressed', 'true');
+  const fixed = page.locator('.story__stage .case-demo__btn[data-demo-state="fixed"]');
+  await fixed.click();
+  await expect(fixed).toHaveAttribute('aria-pressed', 'true');
   await expect(count(page)).toHaveText(at!);
 });
 
@@ -108,8 +107,8 @@ test("Casey's voice: off by default, then plays the chapter clip with its line a
   await voice.click();
   await expect(voice).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.story__bubble')).not.toHaveText(hint!);
-  await expect(page.locator('.story__bubble')).toContainText('quarter of a second');
-  expect(await page.evaluate(() => (window as any).__played)).toEqual([expect.stringMatching(/\/assets\/casey\/voice\/inp-long-tasks\/hook-junior\.mp3$/)]);
+  await expect(page.locator('.story__bubble')).toContainText('Tick the checkbox');
+  expect(await page.evaluate(() => (window as any).__played)).toEqual([expect.stringMatching(/\/assets\/casey\/voice\/inp-long-tasks\/demo-junior\.mp3$/)]);
   await page.keyboard.press('2');
   await expect.poll(() => page.evaluate(() => (window as any).__played.length)).toBe(2);
   expect(await page.evaluate(() => localStorage.getItem('casebook-story-voice'))).toBe('1');

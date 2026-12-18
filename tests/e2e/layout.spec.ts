@@ -57,6 +57,8 @@ test.describe('decided exceptions', () => {
         await page.setViewportSize({ width, height });
         await page.goto(path);
         const dock = page.locator('#casey-dock'), bubble = page.locator(EXCEPT[0].selector);
+        await page.locator('[data-chapter="hook"] h2').evaluate((h) => h.scrollIntoView({ behavior: 'instant' }));
+        await expect(dock).toBeVisible();
         expect(await bubble.evaluate((b) => getComputedStyle(b).webkitLineClamp), `${path} ${width}: a 2-line preview`).toBe('2');
         // Casey's line changes after load; compare the two reads of the same line.
         await expect.poll(async () => {

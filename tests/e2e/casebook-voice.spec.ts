@@ -23,7 +23,7 @@ test.describe('Casey voice playback', () => {
 
     // Request events reach the test process asynchronously; poll instead of reading once.
     await expect.poll(() => audioRequests.length).toBe(1);
-    expect(audioRequests[0]).toContain('key-prop-identity/hook-junior.mp3');
+    expect(audioRequests[0]).toContain('key-prop-identity/demo-junior.mp3');
   });
 
   test('Pause holds the place, Resume carries on from it, Stop goes back to the start', async ({ page }) => {
@@ -115,7 +115,7 @@ test.describe('Casey voice playback', () => {
     await expect(allBtn).toHaveAccessibleName('Stop');
     await expect(page.locator('.casey-coach__now').first()).toHaveText('Playing whole case, 1 of 9');
 
-    await expect.poll(() => audioRequests[0] ?? '').toContain('key-prop-identity/hook-junior.mp3');
+    await expect.poll(() => audioRequests[0] ?? '').toContain('key-prop-identity/demo-junior.mp3');
   });
 
   test('stopping "listen to whole case" mid-sequence prevents the next chapter from starting', async ({ page }) => {
@@ -139,7 +139,7 @@ test.describe('Casey voice playback', () => {
     // leaked — it must not have.
     await page.waitForTimeout(1500);
     expect(audioRequests).toHaveLength(1);
-    expect(audioRequests[0]).toContain('hook-junior.mp3');
+    expect(audioRequests[0]).toContain('demo-junior.mp3');
   });
 
   test('Pause works on "listen to whole case" too, and keeps the sequence', async ({ page }) => {

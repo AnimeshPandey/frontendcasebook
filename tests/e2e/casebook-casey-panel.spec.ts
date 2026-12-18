@@ -62,7 +62,7 @@ test.describe('Casey settings panel', () => {
     await page.goto('/key-prop-identity/');
     await waitForCaseyCompanion(page);
     const icon = page.locator('#casebook-prefs-btn img');
-    await expect(page.locator('.casey-coach__avatar').first()).toHaveAttribute('src', /\/perk\.webp/);
+    await expect(page.locator('.casey-coach__avatar').first()).toHaveAttribute('src', /\/point\.webp/);
     await expect(icon).toHaveAttribute('src', /\/junior\/idle\.webp/);
 
     await page.locator('#casebook-prefs-btn').click();

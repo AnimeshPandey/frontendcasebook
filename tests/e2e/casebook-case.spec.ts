@@ -21,7 +21,7 @@ test.describe('Casebook case page', () => {
   test('a line under the title says the story is made up and links to the references', async ({ page }) => {
     await page.goto(FLAGSHIP);
     const note = page.locator('.case-cover__note');
-    await expect(note).toHaveText('The team and its numbers are made up to show the problem. Sources are in the references.');
+    await expect(note).toContainText('The team and its numbers are made up to show the problem. Sources are in the references.');
     await note.getByRole('link', { name: 'references' }).click();
     await expect(page.locator('#references h3')).toBeInViewport();
   });

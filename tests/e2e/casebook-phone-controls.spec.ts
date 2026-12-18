@@ -1,5 +1,8 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { resetCasebookStorage, waitForCaseyCompanion } from './helpers';
+
+// Look A tucks the dock away while the demo is on screen.
+const pastDemo = (page: Page) => page.locator('[data-chapter="hook"] h2').evaluate((h) => h.scrollIntoView({ behavior: 'instant' }));
 
 for (const width of [375, 320]) {
   test.describe(`phone ${width}px`, () => {
@@ -9,6 +12,7 @@ for (const width of [375, 320]) {
     test('the dock keeps its height, plays and pauses, and opens upwards with the rest', async ({ page }) => {
       await page.goto('/key-prop-identity/');
       await waitForCaseyCompanion(page);
+      await pastDemo(page);
       const dock = page.locator('#casey-dock');
       const toggle = dock.getByRole('button', { name: "Casey's notes and chapters" });
       const voice = dock.locator('.casey-coach__voice');
@@ -39,12 +43,13 @@ for (const width of [375, 320]) {
     test('a chapter in the dock jumps there, clear of the bar, and closes the dock', async ({ page }) => {
       await page.goto('/key-prop-identity/');
       await waitForCaseyCompanion(page);
+      await pastDemo(page);
       const dock = page.locator('#casey-dock');
       const toggle = dock.locator('.casey-coach__toggle');
       await toggle.tap();
-      await dock.getByRole('link', { name: 'Try it: index key vs stable key' }).tap();
+      await dock.getByRole('link', { name: 'Pattern at a glance' }).tap();
       await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-      const heading = page.getByRole('heading', { name: 'Try it: index key vs stable key' });
+      const heading = page.getByRole('heading', { name: 'Pattern at a glance' });
       await expect(dock.locator('.casey-coach__pos')).toHaveText('Chapter 6 of 9');
       const bar = (await page.locator('.platform-header').boundingBox())!;
       await expect.poll(async () => (await heading.boundingBox())!.y - bar.height).toBeGreaterThanOrEqual(0);
@@ -56,6 +61,8 @@ for (const width of [375, 320]) {
       const dock = page.locator('#casey-dock');
       const field = page.locator('.case-demo input:not([type="checkbox"])').first();
       await field.tap();
+      await pastDemo(page);
+      await expect.poll(() => page.evaluate(() => document.documentElement.hasAttribute('data-bench-in-view'))).toBe(false);
       await expect(dock).toBeHidden();
       await field.evaluate((el) => (el as HTMLElement).blur());
       await expect(dock).toBeVisible();
@@ -64,6 +71,7 @@ for (const width of [375, 320]) {
     test('Casey settings opened from the dock gives focus back to the dock', async ({ page }) => {
       await page.goto('/key-prop-identity/');
       await waitForCaseyCompanion(page);
+      await pastDemo(page);
       const toggle = page.locator('#casey-dock .casey-coach__toggle');
       await toggle.tap();
       await page.locator('#casey-dock [data-casey-open-settings]').tap();
