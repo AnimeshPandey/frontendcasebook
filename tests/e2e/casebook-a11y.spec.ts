@@ -26,6 +26,8 @@ const PAGES = [
   '/book/rounds/01-typeahead/',
   '/book/concepts/',
   '/404.html',
+  '/cases/',
+  '/checked/',
   '/focus-visible-not-outline-none/',
   '/mcp-host-client-server/',
 ];
@@ -92,7 +94,7 @@ test.describe('forced colours', () => {
   const bg = (l: import('@playwright/test').Locator) => l.evaluate((e) => getComputedStyle(e).backgroundColor);
 
   test('selected chips and segments stay distinct, demo buttons keep an edge', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/cases/');
     expect(await bg(page.locator('.seg-btn--active'))).not.toBe(await bg(page.locator('.seg-btn:not(.seg-btn--active)').first()));
     await page.goto('/library/');
     expect(await bg(page.locator('.chip[aria-pressed="true"]').first())).not.toBe(await bg(page.locator('.chip[aria-pressed="false"]').first()));

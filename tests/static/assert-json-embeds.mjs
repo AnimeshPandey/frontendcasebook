@@ -6,7 +6,7 @@ import { fileURLToPath } from 'url';
 import { deployRoot } from './deploy-root.mjs';
 
 const DEPLOY = deployRoot();
-const hub = fs.readFileSync(path.join(DEPLOY, 'index.html'), 'utf8');
+const hub = fs.readFileSync(path.join(DEPLOY, 'cases/index.html'), 'utf8');
 
 const ids = ['manifest-slug-order', 'hub-case-titles', 'casey-hub-data', 'hub-live-cases'];
 const errors = [];

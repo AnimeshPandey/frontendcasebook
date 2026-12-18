@@ -13,7 +13,7 @@ test.describe('Casebook review sessions', () => {
   });
 
   test('a case due for review surfaces a clickable hub action and starts a review session', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/cases/');
     await waitForCaseyCompanion(page);
     const slug = await page.evaluate(() => {
       const link = document.querySelector('#hub-grid li[data-track] .case-card__link');
@@ -56,7 +56,7 @@ test.describe('Casebook review sessions', () => {
   });
 
   test('completing a review session redirects back to /review/ with a summary, not /interview/', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/cases/');
     await waitForCaseyCompanion(page);
     const slug = await page.evaluate(() => {
       const link = document.querySelector('#hub-grid li[data-track] .case-card__link');

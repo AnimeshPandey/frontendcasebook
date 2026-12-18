@@ -46,7 +46,7 @@ test.describe('Casey preferences', () => {
   });
 
   test('Reduce motion sets the reduced-motion class without a system setting', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/cases/');
     await waitForCaseyCompanion(page);
     const html = page.locator('html');
     await expect(html).not.toHaveClass(/casebook--reduce-motion/);
@@ -65,7 +65,7 @@ test.describe('Casey preferences', () => {
       sessionStorage.setItem('__seeded', '1');
       localStorage.setItem('casebook-companion-v1', JSON.stringify({ casesCompleted: ['key-prop-identity'] }));
     });
-    await page.goto('/');
+    await page.goto('/cases/');
     await waitForCaseyCompanion(page);
     await page.locator('#casebook-prefs-btn').click();
     await page.locator('#casebook-prefs-menu .casey-panel__more summary').click();
@@ -98,7 +98,7 @@ test.describe('Casey preferences', () => {
   });
 
   test('a file that is not a progress file is refused with a message', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/cases/');
     await waitForCaseyCompanion(page);
     await page.locator('#casebook-prefs-btn').click();
     await page.locator('#casebook-prefs-menu [data-casebook-import-input]').setInputFiles({

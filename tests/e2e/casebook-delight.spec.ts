@@ -48,7 +48,7 @@ test.describe('Casey delight', () => {
   });
 
   test('turning sound effects on plays a short chime, turning them off is silent', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/cases/');
     await waitForCaseyCompanion(page);
     await page.locator('#casebook-prefs-btn').click();
     const sounds = page.locator('#casebook-prefs-menu [data-casebook-pref="sounds"]');

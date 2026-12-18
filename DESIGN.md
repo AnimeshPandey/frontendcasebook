@@ -100,7 +100,7 @@ Atkinson Hyperlegible Next is self-hosted (latin and latin-ext, normal and itali
 
 ## Layout
 
-One reading column (68ch for prose), page gutter 16 px on phones. The demo runs edge to edge on phones and becomes a framed box from 40em. The home page puts the bench beside the title from 960 px. Wide content (code, tables) scrolls inside its own focusable box; the page never scrolls sideways, at any width or at 200% text.
+One reading column (68ch for prose), page gutter 16 px on phones. The demo runs edge to edge on phones and becomes a framed box from 40em. The home page puts the bench beside the title from 960 px. The full case list lives at `/cases/`, not on the home. Wide content (code, tables) scrolls inside its own focusable box; the page never scrolls sideways, at any width or at 200% text.
 
 Each demo keeps its measured height (`src/_data/demoHeights.json`, refreshed with `node scripts/measure-demo-heights.mjs`) before and after its script runs, so nothing below it moves.
 
@@ -115,7 +115,10 @@ Controls and cards 10 px. The demo body 6 px inside its frame. Figures, badges a
 ## Components
 
 - **Demo bench:** Broken and Fixed buttons in one ink-outlined strip (pressed: filled with the state colour), then the demo. The frame is hatched red on Broken, solid blue on Fixed, plain ink for demos without the switch. Starts on Broken.
-- **Home bench:** the title, a random demo from eight curated cases, "This bug is case N, Title", and "Show me another bug".
+- **Home bench:** the title, a random demo from 6 curated cases (none whose demo starts as an empty band), "This bug is case N, Title" beside the title from 960 px, and "Show me another bug".
+- **Bring your bug:** a search box that sends to `/search/?q=`, then "Seen one of these?": a ruled console on `surface-2`, two columns from 48em, twelve symptoms from different tracks shuffled before paint. An exact error message is mono with a `--broken` ✕ and names its source in `symptoms.json`; a plain symptom is bold text with ›. The case title sits under each in `ink-2`.
+- **Counts and tracks:** every kind of content as an outlined count that links to it, then the tracks as a two-up wall (three from 40em, six from 64em) of name plus case count, each opening `/cases/?track=`.
+- **Checked:** the three latest fact-checks with their date, linking to `/checked/`, which lists what each check changed (`src/_data/checks.json`).
 - **Chapter:** "Try it" with the first related case's demo, a ruled "What the demo proves" line, figures under an ink rule with bars that grow once when reached, then "Check yourself" quiz cards.
 - **Theme menu:** preview cards (an "Aa" swatch over a Broken and Fixed strip) in a grid, Auto first. In the phone menu the cards open in place under Theme. Picking one floods the page from the card with a view transition.
 - **Casey:** one line at a time, never covering the demo; the phone dock waits until the demo has scrolled away. In the side panel, Listen and Whole case are one paired control; Explain differently and Casey's suggestions are full-width rows with an icon, 44 px tall, no border until hovered.

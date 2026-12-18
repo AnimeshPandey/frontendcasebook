@@ -45,7 +45,7 @@ test.describe('Casebook account', () => {
 
   test('an emailed link signs in, survives a reload, works once and leaves no token in the address', async ({ page, context }) => {
     const link = await requestLink(page, 'reader@casebook.dev');
-    await page.goto('/');
+    await page.goto('/cases/');
     await page.goto(link);
     await expect(page.locator('#account-signed-in-email')).toHaveText('reader@casebook.dev');
     expect(page.url()).not.toContain('token');
@@ -57,7 +57,7 @@ test.describe('Casebook account', () => {
 
     await context.clearCookies();
     await page.evaluate(() => localStorage.clear());
-    await page.goto('/');
+    await page.goto('/cases/');
     await page.goto(link);
     await expect(page.getByRole('alert').filter({ hasText: 'already used' })).toBeVisible();
     await expect(page.getByLabel('Email')).toBeVisible();
@@ -122,7 +122,7 @@ test.describe('Casebook account', () => {
     await laptop.goto(await requestLink(laptop, 'two@casebook.dev'));
     await expect(laptop.locator('#account-signed-in [data-casebook-account-stats]')).toHaveText('1 case completed, 1 started');
     expect((await progress(laptop)).caseyIntensity ?? 'full').toBe('full');
-    await laptop.goto('/');
+    await laptop.goto('/cases/');
     await expect(laptop.getByRole('link', { name: 'Continue last case, 50%' })).toBeVisible();
     await second.close();
   });
@@ -131,7 +131,7 @@ test.describe('Casebook account', () => {
     await page.goto(await requestLink(page, 'hub@casebook.dev'));
     await expect.poll(() => stored().lastSlug).toBe(null);
     api.env.DB.raw.prepare('UPDATE progress SET json = ?').run(JSON.stringify({ casesStarted: ['inp-long-tasks'], lastSlug: 'inp-long-tasks', caseProgress: { 'inp-long-tasks': { chapter: 'demo', pct: 0.4, at: Date.now() } } }));
-    await page.goto('/');
+    await page.goto('/cases/');
     await expect(page.getByRole('link', { name: 'Continue last case, 40%' })).toHaveAttribute('href', '/inp-long-tasks/');
   });
 
@@ -139,7 +139,7 @@ test.describe('Casebook account', () => {
     await page.goto(await requestLink(page, 'reset@casebook.dev'));
     await page.goto('/inp-long-tasks/');
     await page.evaluate(() => (window as any).CaseyCompanion.recordEvent('case-completed', { slug: 'inp-long-tasks' }));
-    await page.goto('/');
+    await page.goto('/cases/');
     await expect.poll(() => stored().casesCompleted).toEqual(['inp-long-tasks']);
 
     const done = synced(page);
@@ -154,12 +154,12 @@ test.describe('Casebook account', () => {
     await page.goto(await requestLink(page, 'offline@casebook.dev'));
     await page.goto('/inp-long-tasks/');
     await page.evaluate(() => (window as any).CaseyCompanion.recordEvent('case-completed', { slug: 'inp-long-tasks' }));
-    await page.goto('/');
+    await page.goto('/cases/');
     await expect.poll(() => stored().casesCompleted).toEqual(['inp-long-tasks']);
     await context.setOffline(true);
     await page.evaluate(() => (window as any).CaseyCompanion.resetCompanion());
     await context.setOffline(false);
-    await page.goto('/');
+    await page.goto('/cases/');
     await expect.poll(() => stored().casesCompleted).toEqual([]);
   });
 

@@ -7,8 +7,8 @@ test.describe('Casebook hub', () => {
   });
 
   test('hub loads with grid and Casey panel', async ({ page }) => {
-    await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1, name: 'Break a real frontend bug. Then fix it.' })).toBeVisible();
+    await page.goto('/cases/');
+    await expect(page.getByRole('heading', { level: 1, name: /^All \d+ cases$/ })).toBeVisible();
     await expect(page.locator('[data-casey-hub]')).toBeVisible();
     await expect(page.locator('#hub-grid')).toBeVisible();
     await expect(page.locator('#track-filter')).toBeVisible();
@@ -26,7 +26,7 @@ test.describe('Casebook hub', () => {
   });
 
   test('harder cases are marked "Advanced", with no lock', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/cases/');
     const badges = page.locator('.case-card__badge--advanced');
     await expect(badges.first()).toHaveText('Advanced');
     expect(await badges.count()).toBeGreaterThan(50);
@@ -34,7 +34,7 @@ test.describe('Casebook hub', () => {
   });
 
   test('progress strip stays hidden until a case is started', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/cases/');
     await expect(page.locator('[data-casebook-hub-progress]')).toBeHidden();
   });
 
@@ -42,13 +42,13 @@ test.describe('Casebook hub', () => {
     await page.addInitScript(() => {
       localStorage.setItem('casebook-companion-v1', JSON.stringify({ lastSlug: 'key-prop-identity' }));
     });
-    await page.goto('/');
+    await page.goto('/cases/');
     await expect(page.locator('[data-casebook-hub-progress]')).toBeVisible();
     await expect(page.locator('[data-casebook-progress-meta]')).toContainText(/live cases/i);
   });
 
   test('Casey companion API is available', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/cases/');
     await waitForCaseyCompanion(page);
     const state = await page.evaluate(() => window.CaseyCompanion?.getState());
     expect(state).toBeTruthy();
@@ -56,7 +56,7 @@ test.describe('Casebook hub', () => {
   });
 
   test('clicking Casey avatar does not break greeting', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/cases/');
     await waitForCaseyCompanion(page);
     const greeting = page.locator('#casey-hub-greeting');
     await expect(greeting).not.toBeEmpty();
@@ -65,7 +65,7 @@ test.describe('Casebook hub', () => {
   });
 
   test('track filter hides empty state when all tracks selected', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/cases/');
     await page.selectOption('#track-filter', '');
     await expect(page.locator('#hub-grid-empty')).toBeHidden();
     const visibleCards = page.locator('#hub-grid > li:not([hidden])');
@@ -73,7 +73,7 @@ test.describe('Casebook hub', () => {
   });
 
   test('tracks with no live cases are disabled until upcoming cases are shown', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/cases/');
     const zero = page.locator('#track-filter option', { hasText: /\(0\)\s*$/ }).first();
     test.skip(!(await zero.count()), 'No zero-count track in current manifest');
     await expect(zero).toBeDisabled();
@@ -82,7 +82,7 @@ test.describe('Casebook hub', () => {
   });
 
   test('clear filter button appears when track selected', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/cases/');
     const firstTrack = await page.locator('#track-filter option').nth(1).getAttribute('value');
     if (!firstTrack) return;
     await page.selectOption('#track-filter', firstTrack);
@@ -104,7 +104,7 @@ test.describe('home list', () => {
   const cards = '#hub-grid > li:not([hidden])';
 
   test('shows 24 cases from every topic, then 24 more, with focus on the first new one', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/cases/');
     const live = await page.locator('#hub-grid > li[data-status="live"]').count();
     const topics = (tracks: (string | undefined)[]) => new Set(tracks).size;
     const shown = () => page.locator(cards).evaluateAll((els) => els.map((el) => (el as HTMLElement).dataset.track));
@@ -125,7 +125,7 @@ test.describe('home list', () => {
   });
 
   test('keeps the longer list after opening a case and going back', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/cases/');
     await page.locator('#hub-show-more').click();
     await page.locator(cards).nth(40).locator('a').click();
     await expect(page.locator('#hub-grid')).toHaveCount(0);
@@ -135,7 +135,7 @@ test.describe('home list', () => {
   });
 
   test('picking a topic lists all of it, and clearing starts again at 24', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/cases/');
     await page.locator('#hub-show-more').click();
     await page.selectOption('#track-filter', 'react');
     await expect(page.locator(cards)).toHaveCount(await page.locator('#hub-grid > [data-track="react"][data-status="live"]').count());
@@ -145,7 +145,7 @@ test.describe('home list', () => {
   });
 
   test('upcoming cases come first once asked for, and go away again', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/cases/');
     test.skip(!(await page.locator('#hub-show-upcoming').isVisible()), 'Nothing upcoming in the manifest');
     await page.locator('#hub-show-upcoming').click();
     await expect(page.locator(cards).first()).not.toHaveAttribute('data-status', 'live');
@@ -156,7 +156,7 @@ test.describe('home list', () => {
 
   test('lists every case without JavaScript', async ({ browser }) => {
     const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
-    await page.goto('/');
+    await page.goto('/cases/');
     await expect(page.locator(cards)).toHaveCount(await page.locator('#hub-grid > li').count());
     await expect(page.locator('#hub-more')).toBeHidden();
     await page.context().close();
@@ -171,7 +171,7 @@ test('shared controls are styled on pages that do not load the hub styles', asyn
 });
 
 test('badges on case cards pass contrast', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/cases/');
   await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
   const bad = await page.evaluate(async () => {
     const r = await (window as any).axe.run('#hub-grid li:nth-child(-n+30) .case-card__meta', { runOnly: ['color-contrast'] });
@@ -195,3 +195,20 @@ for (const k of [4, 7]) {
     expect(await page.evaluate(() => (window as any).__shift)).toBeLessThan(0.01);
   });
 }
+
+test.describe('home', () => {
+  test('shows twelve symptoms that open their case, searches what you paste, and a track tile filters the case list', async ({ page }) => {
+    await page.goto('/');
+    const rows = page.locator('[data-symptoms] > li');
+    await expect(rows.filter({ visible: true })).toHaveCount(12);
+    await expect(rows.first().locator('a')).toHaveAttribute('href', /^\/[a-z0-9-]+\/$/);
+    await page.getByLabel('Paste an error or say what you see').fill('ResizeObserver loop');
+    await page.getByRole('button', { name: 'Find the case' }).click();
+    await expect(page).toHaveURL(/\/search\/\?q=ResizeObserver\+loop/);
+    await page.goto('/');
+    await page.getByRole('link', { name: /^React \d+ cases$/ }).click();
+    await expect(page).toHaveURL(/\/cases\/\?track=react$/);
+    await expect(page.locator('#track-filter')).toHaveValue('react');
+    await expect(page.locator('#hub-grid li[data-track]:visible').first()).toHaveAttribute('data-track', 'react');
+  });
+});

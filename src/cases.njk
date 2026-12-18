@@ -1,0 +1,338 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: cases
+title: All cases
+description: Every case in The Frontend Casebook, filtered by track. Each one is a production bug with a demo you can break and fix, read at junior, mid or staff depth.
+hubStyles: true
+permalink: /cases/index.html
+---
+
+<div class="casebook-hub">
+  <h1 class="casebook-hub__title cases-index__title">All {{ liveCaseCount }} cases</h1>
+  <div class="casebook-hub__hero-stage">
+    <header class="casebook-hub__hero">
+      <p class="casebook-hub__subtitle">{{ site.tagline }}</p>
+      <p class="casebook-hub__dek">Each case is a production bug told as a short scroll story: a broken demo you can try, the fix, and the principle behind it, at junior, mid or staff depth. {{ collections.liveCases | length }} cases so far.</p>
+      <button type="button" class="btn btn--ghost btn--sm casebook-hub__tour" data-casey-tour hidden>Take the tour with Casey</button>
+    </header>
+
+    {% include 'partials/casey-hub.njk' %}
+  </div>
+
+  {# ── Browse toolbar: content type + track filter ── #}
+  <section class="hub-toolbar" aria-label="Browse cases">
+    <div class="hub-toolbar__type" role="group" aria-label="Content type">
+      <a href="{{ '/' | url }}"
+         class="seg-btn seg-btn--active"
+         aria-current="page">
+        Interactive cases
+      </a>
+      <a href="{{ '/library/' | url }}"
+         class="seg-btn">
+        Reading library
+        <span class="seg-btn__count" aria-label="{{ libraryEntries | length }} articles">{{ libraryEntries | length }}</span>
+      </a>
+    </div>
+
+    <div class="hub-toolbar__card">
+      <div class="hub-toolbar__main">
+        <div class="hub-toolbar__field">
+          <label for="track-filter" class="hub-toolbar__label">Track</label>
+          <select id="track-filter" class="hub-select hub-toolbar__select"
+                  aria-controls="hub-grid hub-grid-empty">
+            <option value="">All tracks: live cases</option>
+            {% set tracks = [] %}
+            {% for c in manifest.cases %}
+              {% if c.track not in tracks %}
+                {% set tracks = (tracks.push(c.track), tracks) %}
+                <option value="{{ c.track }}">{{ c.track | trackLabel }}</option>
+              {% endif %}
+            {% endfor %}
+          </select>
+        </div>
+        <div class="hub-toolbar__status" aria-live="polite" aria-atomic="true">
+          <span class="hub-toolbar__count" id="hub-filter-count"></span>
+          <button type="button" class="hub-toolbar__clear" id="hub-clear-filter" hidden>
+            Clear filter
+          </button>
+        </div>
+      </div>
+      <div class="hub-toolbar__footer" id="hub-upcoming-toggle" hidden>
+        <button type="button" class="hub-toolbar__upcoming" id="hub-show-upcoming" aria-expanded="false">
+          <span class="hub-toolbar__upcoming-label">Show upcoming cases</span>
+          <span class="hub-toolbar__upcoming-count" id="hub-upcoming-count"></span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  {# ── Progress strip — between toolbar and grid ── #}
+  {% include 'partials/hub-progress-strip.njk' %}
+
+  {# ── Case catalog (grid or empty state, never both) ── #}
+  <div class="hub-catalog" id="hub-catalog">
+  <ul class="casebook-hub__grid" id="hub-grid" role="list">
+    {% for case in hubGridCases %}
+      {% set isLive = case.status == 'live' %}
+      {% set isScheduled = case.status == 'scheduled' %}
+
+      <li data-track="{{ case.track }}"
+          data-status="{{ case.status }}"
+          {% if case.publishedAt %}data-published-at="{{ case.publishedAt }}"{% endif %}>
+
+        {% if isLive %}
+          <a href="{{ ('/' ~ case.slug ~ '/') | url }}"
+             class="case-card__link">
+            <article class="case-card" aria-label="{{ case.title }}">
+              <span class="case-card__stamp">No. {{ (case.slug | caseNav).liveIndex | pad3 }}</span>
+        {% elif isScheduled %}
+          <article class="case-card case-card--scheduled"
+                   aria-label="{{ case.title }}: Scheduled"
+                   aria-disabled="true">
+        {% else %}
+          <article class="case-card case-card--soon"
+                   aria-label="{{ case.title }}: Coming soon"
+                   aria-disabled="true">
+        {% endif %}
+
+              <p class="case-card__track">{{ case.track | trackLabel }}</p>
+              <h2 class="case-card__title">{{ case.title }}</h2>
+              <div class="case-card__meta">
+                {% if case.flagship %}
+                  <span class="case-card__badge case-card__badge--flagship">★ Flagship</span>
+                {% endif %}
+                {% if case.tier == 'pro' %}
+                  <span class="case-card__badge case-card__badge--advanced" title="A harder topic. Free to read, like every case.">Advanced</span>
+                {% endif %}
+                {# "New" badge is injected by JS from data-published-at — no server-side guess #}
+                {% if isScheduled %}
+                  <span class="case-card__badge case-card__badge--scheduled">Coming soon</span>
+                {% elif not isLive and not isScheduled %}
+                  <span class="case-card__badge case-card__badge--soon">Coming soon</span>
+                {% endif %}
+                {# Real reading time for live cases, computed at build time
+                   from each case's actual default-tone prose
+                   (cases/.eleventy.js's caseReadingStats): manifest.json's
+                   readMin is a flat, hand-typed placeholder (10 for every
+                   case, live or not), so it's only used as a fallback for
+                   not-yet-written cases where there's no real prose to
+                   measure. #}
+                {% set caseStats = caseReadingStats[case.slug] %}
+                <span class="case-card__read">{{ caseStats.minutes if caseStats else case.readMin }}m</span>
+              </div>
+
+        {% if isLive %}
+            </article>
+          </a>
+        {% else %}
+          </article>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+
+  <div class="hub-more" id="hub-more" hidden>
+    <p class="hub-more__count" id="hub-more-count" aria-live="polite"></p>
+    <button type="button" class="btn btn--secondary" id="hub-show-more" aria-controls="hub-grid">Show more cases</button>
+  </div>
+
+  <div class="hub-empty" id="hub-grid-empty" hidden aria-live="polite">
+    <div class="casey-avatar-frame hub-empty__avatar" data-casey-tier="junior">
+      <img class="hub-empty__img casey-avatar-frame__img"
+           src="{{ '/assets/casey/junior/curious.webp' | url }}?v=__AP_BUILD_ID__"
+           alt="Casey: no cases match this filter"
+           width="120" height="120"
+           loading="lazy"
+           data-casey-empty-avatar="true"
+           data-casey-frame-ready="1" />
+    </div>
+    <p class="hub-empty__msg">No live cases in this track yet.</p>
+    <button type="button" class="casey-hub__action hub-empty__clear" id="hub-empty-clear">
+      Clear track filter
+    </button>
+  </div>
+  </div>
+
+  {# ── Real "next wave" teaser (design-backlog idea #3) — nextWave is
+       computed at build time from manifest.json's own wave/status fields
+       (lib/case-navigation.js), not a hand-typed "more coming soon" line. ── #}
+  {% if nextWave %}
+    <p class="hub-wave-teaser">
+      Wave {{ nextWave.number }} is next
+      <span class="hub-wave-teaser__count">{{ nextWave.count }} case{{ 's' if nextWave.count != 1 }} queued</span>
+    </p>
+  {% endif %}
+
+</div>
+
+<script>
+(function () {
+  var sel = document.getElementById('track-filter');
+  var grid = document.getElementById('hub-grid');
+  var catalog = document.getElementById('hub-catalog');
+  var countEl = document.getElementById('hub-filter-count');
+  var clearBtn = document.getElementById('hub-clear-filter');
+  var emptyClearBtn = document.getElementById('hub-empty-clear');
+  var emptyEl = document.getElementById('hub-grid-empty');
+
+  var upcomingToggle = document.getElementById('hub-upcoming-toggle');
+  var showUpcomingBtn = document.getElementById('hub-show-upcoming');
+  var upcomingCountEl = document.getElementById('hub-upcoming-count');
+  var upcomingVisible = false;
+  var upcomingItems = [];
+
+  var STEP = 24;
+  var moreEl = document.getElementById('hub-more');
+  var moreCountEl = document.getElementById('hub-more-count');
+  var saved = history.state && history.state.hubList;
+  var limit = (saved && saved.limit) || STEP;
+  var lastTrack = (saved && saved.track) || new URLSearchParams(location.search).get('track') || '';
+
+  function setLimit(n) {
+    limit = n;
+    history.replaceState(Object.assign({}, history.state, { hubList: { limit: limit, track: lastTrack } }), '');
+  }
+
+  function clearTrackFilter() {
+    if (!sel) return;
+    sel.value = '';
+    filter();
+  }
+
+  if (clearBtn) clearBtn.addEventListener('click', clearTrackFilter);
+  if (emptyClearBtn) emptyClearBtn.addEventListener('click', clearTrackFilter);
+
+  if (grid) {
+    var nonLiveItems = Array.from(
+      grid.querySelectorAll('[data-status]:not([data-status="live"]):not([data-status="scheduled"])')
+    );
+    var scheduledItems = Array.from(grid.querySelectorAll('[data-status="scheduled"]'));
+    upcomingItems = nonLiveItems.concat(scheduledItems);
+
+    if (upcomingItems.length > 0) {
+      upcomingItems.forEach(function (item) { item.hidden = true; });
+      if (upcomingToggle) {
+        upcomingToggle.hidden = false;
+        if (upcomingCountEl) upcomingCountEl.textContent = String(upcomingItems.length);
+      }
+      if (showUpcomingBtn) {
+        showUpcomingBtn.addEventListener('click', function () {
+          upcomingVisible = !upcomingVisible;
+          grid[upcomingVisible ? 'prepend' : 'append'].apply(grid, upcomingItems);
+          showUpcomingBtn.setAttribute('aria-expanded', String(upcomingVisible));
+          var label = showUpcomingBtn.querySelector('.hub-toolbar__upcoming-label');
+          if (label) {
+            label.textContent = upcomingVisible ? 'Hide upcoming cases' : 'Show upcoming cases';
+          }
+          if (upcomingCountEl) {
+            upcomingCountEl.hidden = upcomingVisible;
+          }
+          annotateTrackOptions();
+          filter();
+        });
+      }
+    }
+  }
+
+  function annotateTrackOptions() {
+    if (!sel || !grid) return;
+    var liveByTrack = {};
+    grid.querySelectorAll('[data-status="live"]').forEach(function (item) {
+      var t = item.dataset.track;
+      if (t) liveByTrack[t] = (liveByTrack[t] || 0) + 1;
+    });
+    Array.from(sel.options).forEach(function (opt) {
+      if (!opt.value) return;
+      var n = liveByTrack[opt.value] || 0;
+      var base = opt.textContent.replace(/\s*\(\d+\)\s*$/, '');
+      opt.textContent = base + ' (' + n + ')';
+      opt.disabled = n === 0 && !upcomingVisible;
+    });
+  }
+
+  function filter(isMore) {
+    if (!sel || !grid) return;
+    var track = sel.value;
+    if (track !== lastTrack) { lastTrack = track; setLimit(STEP); }
+    var items = grid.querySelectorAll('[data-track]');
+    var matched = 0;
+    var liveVisible = 0;
+    items.forEach(function (item) {
+      var trackMatch = !track || item.dataset.track === track;
+      var statusMatch = item.dataset.status === 'live' || upcomingVisible;
+      var show = trackMatch && statusMatch;
+      if (show) {
+        matched++;
+        if (item.dataset.status === 'live') liveVisible++;
+      }
+      item.hidden = !show || matched > limit;
+    });
+    moreEl.hidden = matched <= limit;
+    moreCountEl.textContent = moreEl.hidden ? '' : limit + ' of ' + matched + ' shown';
+
+    var showEmpty = !!track && liveVisible === 0;
+    if (emptyEl) emptyEl.hidden = !showEmpty;
+    if (grid) grid.hidden = showEmpty;
+    if (catalog) catalog.classList.toggle('hub-catalog--empty', showEmpty);
+
+    if (countEl) {
+      if (!track) {
+        countEl.textContent = liveVisible + ' live';
+      } else {
+        countEl.textContent = liveVisible + ' in this track';
+      }
+    }
+    if (clearBtn) clearBtn.hidden = !track;
+
+    if (isMore === true) return;
+    document.dispatchEvent(new CustomEvent('casey-hub-filter', {
+      detail: { count: liveVisible, track: track || null }
+    }));
+  }
+
+  if (sel) {
+    annotateTrackOptions();
+    sel.addEventListener('change', filter);
+    sel.value = lastTrack;
+    filter();
+
+    document.getElementById('hub-show-more').addEventListener('click', function () {
+      var before = limit;
+      setLimit(limit + STEP);
+      filter(true);
+      var added = Array.from(grid.querySelectorAll('[data-track]:not([hidden])')).slice(before);
+      var first = added.find(function (item) { return item.querySelector('a'); });
+      if (first) first.querySelector('a').focus({ preventScroll: true });
+    });
+  }
+
+  // ── "New" badge — client-side date math ──────────────────────
+  var newDays = parseInt(grid && grid.dataset.newDays, 10) || 14;
+  var cutoff = Date.now() - newDays * 24 * 60 * 60 * 1000;
+  var liveItems = document.querySelectorAll('#hub-grid [data-status="live"][data-published-at]');
+  liveItems.forEach(function (li) {
+    var pub = new Date(li.dataset.publishedAt).getTime();
+    if (!isNaN(pub) && pub >= cutoff) {
+      var meta = li.querySelector('.case-card__meta');
+      if (!meta) return;
+      var badge = document.createElement('span');
+      badge.className = 'case-card__badge case-card__badge--new';
+      badge.textContent = 'New';
+      var flagship = meta.querySelector('.case-card__badge--flagship');
+      if (flagship && flagship.nextSibling) {
+        meta.insertBefore(badge, flagship.nextSibling);
+      } else {
+        meta.insertBefore(badge, meta.firstChild);
+      }
+    }
+  });
+}());
+</script>
+
+<script id="manifest-slug-order" type="application/json">[{% for c in manifest.cases %}"{{ c.slug }}"{% if not loop.last %},{% endif %}{% endfor %}]</script>
+<script id="hub-case-titles" type="application/json">{{ hubCaseTitles | jsonLd | safe }}</script>
+<script src="{{ '/assets/js/casebook-progress-store.js' | url }}" defer></script>
+<script src="{{ '/assets/js/casey-companion.js' | url }}" defer></script>
+<script src="{{ '/assets/js/casebook-progression.js' | url }}" defer></script>
+<script src="{{ '/assets/js/casey-hub.js' | url }}" defer></script>
+<script src="{{ '/assets/js/casey-onboarding.js' | url }}" defer></script>

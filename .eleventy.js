@@ -295,6 +295,7 @@ module.exports = function (eleventyConfig) {
 
   /* ── Global data ── */
   eleventyConfig.addFilter('trackLabel', trackLabel);
+  eleventyConfig.addFilter('num', (n) => Number(n).toLocaleString('en-US'));
   eleventyConfig.addGlobalData('tracksProgress', tracksProgress);
   eleventyConfig.addGlobalData('tracksProgressTotals', tracksProgressTotals);
   eleventyConfig.addGlobalData('caseReadingStats', caseReadingStats);
