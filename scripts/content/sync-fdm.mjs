@@ -89,6 +89,7 @@ function chapters(dir) {
     const demo = (md.match(/<!-- demo-output:start -->\s*```text\n([\s\S]*?)```\s*<!-- demo-output:end -->/) || [, ''])[1].trimEnd();
     md = md
       .replace(/^# .+\n+/, '')
+      .replace(/<!-- casebook:start -->[\s\S]*?<!-- casebook:end -->\s*/, '')
       .replace(/^> .+\n/gm, '')
       .replace(/## Run it[\s\S]*?<!-- demo-output:end -->\s*/, '')
       .trim();
