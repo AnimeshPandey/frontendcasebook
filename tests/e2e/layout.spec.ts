@@ -33,3 +33,15 @@ test("the dock's Listen button keeps its word inside it", async ({ page }) => {
     await expect(page.locator('#casey-dock .casey-coach__voice')).toHaveAccessibleName('Listen');
   }
 });
+
+test("the home page shows all of Casey's welcome", async ({ page }) => {
+  await page.goto('/');
+  expect(await sweep(page, PHONES, /casey-hub/)).toEqual([]);
+});
+
+test('hints in text boxes are never cut short', async ({ page }) => {
+  for (const path of ['/', '/search/', '/companies/', '/about/', '/writing/', '/hydration-two-trees/']) {
+    await page.goto(path);
+    expect(await sweep(page, PHONES, /hint cut/), path).toEqual([]);
+  }
+});
