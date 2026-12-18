@@ -64,7 +64,7 @@ function setup(vp, mode) {
       $('[data-chat]').append(li);
     }
     $('[data-out]').innerHTML = asks
-      ? `<strong style="color:${BAD};">You were asked ${asks} times for things you'd already said.</strong> Each handoff passed on only the last message, and every agent spoke as "Assistant", so the restart looked like one confused bot.`
+      ? `<strong style="color:${BAD};">You were asked ${asks} times for things you'd already said.</strong> Each agent started a fresh thread with nothing passed across, and every agent spoke as "Assistant", so the restart looked like one confused bot.`
       : `<strong style="color:${OK};">No repeated questions.</strong> Each handoff passed the order, email and issue, labelled where it happened, and each agent says who it is.`;
   });
 }
