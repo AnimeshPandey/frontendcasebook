@@ -97,6 +97,8 @@ for (const file of readdirSync(DEPLOY, { recursive: true })) {
   if (!file.endsWith('.html')) continue;
   const bad = readHtml(file).match(/href="\/(?:[^"]*\/)?index\.html[^"]*"/);
   if (bad) errors.push(`${file}: ${bad[0]} should link to the folder URL`);
+  const twice = readHtml(file).match(/<(?:title|meta)[^>]*&amp;(?:amp|lt|gt|quot|#39);/);
+  if (twice) errors.push(`${file}: escaped twice, shows "${twice[0].slice(-12)}" to readers and search`);
 }
 
 // ── What agents check (is-agentic) ────────────────────────────────────────────
