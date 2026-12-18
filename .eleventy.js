@@ -291,6 +291,7 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy('src/cases/**/casey.json');
 
   for (const dir of ['starter', 'solutions', 'stages']) eleventyConfig.ignores.add(`src/challenges/*/${dir}/**`);
+  eleventyConfig.ignores.add('src/assets/casey/**/*.md');
 
   /* ── Global data ── */
   eleventyConfig.addFilter('trackLabel', trackLabel);
@@ -417,7 +418,10 @@ module.exports = function (eleventyConfig) {
   const fdmChapters = fdmData('chapters.json');
   const fdmConcepts = fdmData('concepts.json');
   const bookLinks = new Map(manifest.cases.map((c) => [c.slug, chaptersForCase(c, fdmConcepts, fdmChapters)]));
-  eleventyConfig.addFilter('fdmMarkdown', (s) => fdmMd.render(String(s || '')));
+  // An empty top-left header means the first column labels each row.
+  const rowHeaders = (html) => html.replace(/<thead>\n<tr>\n<th><\/th>([\s\S]*?)<\/table>/g, (m, rest) =>
+    '<thead>\n<tr>\n<td></td>' + rest.replace(/<tr>\n<td>([\s\S]*?)<\/td>/g, '<tr>\n<th scope="row">$1</th>') + '</table>');
+  eleventyConfig.addFilter('fdmMarkdown', (s) => rowHeaders(fdmMd.render(String(s || ''))));
   eleventyConfig.addFilter('fdmInline', (s) => fdmMd.renderInline(String(s || '')));
   eleventyConfig.addFilter('bookChaptersFor', (slug) => bookLinks.get(slug) || []);
   eleventyConfig.addFilter('bookCasesFor', (num) =>
