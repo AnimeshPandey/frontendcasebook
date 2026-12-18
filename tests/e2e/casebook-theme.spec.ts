@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test('a theme saved under its old name opens under the new one', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('theme', 'slate'));
-  await page.goto('/');
+  await page.goto('/cases/');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'blueprint');
   expect(await page.evaluate(() => localStorage.getItem('theme'))).toBe('blueprint');
 });
@@ -15,7 +15,7 @@ test('Auto follows the system until a theme is picked, and the pick sticks', asy
     else await page.click('#theme-pick-btn-header');
   };
   await page.emulateMedia({ colorScheme: 'dark' });
-  await page.goto('/');
+  await page.goto('/cases/');
   await expect(html).toHaveAttribute('data-theme', 'dark');
   await open();
   await expect(menu.locator('[data-t="auto"]')).toHaveAttribute('aria-selected', 'true');
@@ -33,7 +33,7 @@ test('Auto follows the system until a theme is picked, and the pick sticks', asy
 test('the theme menu works from the keyboard', async ({ page, isMobile }) => {
   test.skip(isMobile, 'phones reach the theme through the menu drawer');
   const btn = page.locator('#theme-pick-btn-header');
-  await page.goto('/');
+  await page.goto('/cases/');
   await btn.press('Enter');
   await expect(page.locator('#theme-menu-header [data-t="auto"]')).toBeFocused();
   await page.keyboard.press('ArrowRight');

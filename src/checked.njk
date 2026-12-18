@@ -1,0 +1,19 @@
+---
+layout: layouts/casebook-layout.njk
+title: Checked against sources
+description: Every Casebook case that has been checked against its sources, with the date and what was wrong before the fix.
+permalink: /checked/index.html
+---
+
+<div class="casebook-hub checked">
+  <h1 class="casebook-hub__title">Checked against sources</h1>
+  <p class="checked__intro">Each case is read again against its sources: specs, browser behaviour tried in Chromium, Firefox and WebKit, and the papers it cites. This page lists what was wrong and is now fixed. {{ checks | length }} cases checked so far, out of {{ liveCaseCount }}.</p>
+  <ol class="checked__list" role="list">
+    {% for c in checks %}{% set n = c.slug | caseNav %}
+    <li class="checked__row">
+      <p class="checked__head"><time datetime="{{ c.date }}">{{ c.date | readableDate }}</time> <a href="{{ n.current.href | url }}">{{ n.current.title }}</a></p>
+      <p class="checked__note">{% if c.note %}{{ c.note | fdmInline | safe }}{% else %}Nothing to change.{% endif %}</p>
+    </li>
+    {% endfor %}
+  </ol>
+</div>

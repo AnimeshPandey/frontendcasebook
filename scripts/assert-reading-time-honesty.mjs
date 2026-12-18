@@ -46,7 +46,7 @@ function rawWordCount(slug) {
 
 const errors = [];
 const minuteValues = new Set();
-const fullHubHtml = fs.readFileSync(path.join(siteDir, 'index.html'), 'utf8');
+const fullHubHtml = fs.readFileSync(path.join(siteDir, 'cases/index.html'), 'utf8');
 // Restrict lookups to the actual card grid — the page also links to the
 // flagship case from an earlier hero CTA using the same href, which would
 // otherwise be matched instead of the real card.

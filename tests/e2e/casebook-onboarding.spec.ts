@@ -4,7 +4,7 @@ import { resetCasebookStorageForOnboarding, waitForCaseyCompanion } from './help
 test.describe('Casey hub tour', () => {
   test.beforeEach(async ({ page }) => {
     await resetCasebookStorageForOnboarding(page);
-    await page.goto('/');
+    await page.goto('/cases/');
     await waitForCaseyCompanion(page);
   });
 

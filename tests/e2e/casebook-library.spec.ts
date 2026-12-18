@@ -7,7 +7,7 @@ test.describe('Casebook library', () => {
   });
 
   test('can navigate from hub to library', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/cases/');
     await page.locator('.hub-toolbar__type').getByRole('link', { name: /reading library/i }).click();
     await expect(page).toHaveURL(/\/library\/?/);
   });

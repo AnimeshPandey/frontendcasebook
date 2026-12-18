@@ -11,7 +11,7 @@ test.describe('Casey settings panel', () => {
   });
 
   test('panel tier switch updates hub avatar and label', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/cases/');
     await waitForCaseyCompanion(page);
 
     await page.locator('#casebook-prefs-btn').click();
@@ -29,7 +29,7 @@ test.describe('Casey settings panel', () => {
   });
 
   test('intensity off hides greeting and uses sleep pose on hub', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/cases/');
     await waitForCaseyCompanion(page);
 
     await page.locator('#casebook-prefs-btn').click();
@@ -73,7 +73,7 @@ test.describe('Casey settings panel', () => {
   });
 
   test('header trigger avatar is not clipped by the header row', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/cases/');
     await waitForCaseyCompanion(page);
 
     const trigger = page.locator('#casebook-prefs-btn');
@@ -105,7 +105,7 @@ test.describe('Casey settings on a phone', () => {
   };
 
   test('opens as a bottom sheet that the scrim, the close button and Escape close', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/cases/');
     await waitForCaseyCompanion(page);
     const panel = caseyPanel(page);
     const settled = () => panel.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
@@ -133,7 +133,7 @@ test.describe('Casey settings on a phone', () => {
   });
 
   test('Casey settings in the phone menu opens the same sheet', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/cases/');
     await waitForCaseyCompanion(page);
     await page.locator('#hamburger').click();
     await page.locator('[data-casey-open-settings]').click();
@@ -145,7 +145,7 @@ test.describe('Casey settings on a phone', () => {
     await page.addInitScript(() => {
       localStorage.setItem('casebook-companion-v1', JSON.stringify({ milestones: ['first-case-completed'] }));
     });
-    await page.goto('/');
+    await page.goto('/cases/');
     await waitForCaseyCompanion(page);
     await openFromMenu(page);
     const items = caseyPanel(page).locator('[data-casey-milestones] li');

@@ -24,9 +24,9 @@ function assertContains(file, patterns, label) {
   }
 }
 
-// Casebook hub
+// Casebook hub (the full case list lives at /cases/)
 assertContains(
-  path.join(DEPLOY, 'index.html'),
+  path.join(DEPLOY, 'cases/index.html'),
   [
     'data-casey-hub',
     'data-casey-greeting',
@@ -39,6 +39,12 @@ assertContains(
     'manifest-slug-order',
   ],
   'casebook-hub'
+);
+
+assertContains(
+  path.join(DEPLOY, 'index.html'),
+  ['data-bench-slot', 'data-bench-from', 'data-symptoms', 'action="/search/"', 'href="/cases/?track=', 'href="/checked/"'],
+  'casebook-home'
 );
 
 // Hub empty must respect hidden (CSS)

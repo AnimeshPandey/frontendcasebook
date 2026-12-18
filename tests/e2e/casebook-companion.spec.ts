@@ -7,7 +7,7 @@ test.describe('Casey companion behavior', () => {
   });
 
   test('CasebookAuth and CaseyCompanion coexist on hub', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/cases/');
     await waitForCaseyCompanion(page);
     const apis = await page.evaluate(() => ({
       casey: !!window.CaseyCompanion,
@@ -20,7 +20,7 @@ test.describe('Casey companion behavior', () => {
   });
 
   test('hub actions render after companion init', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/cases/');
     await waitForCaseyCompanion(page);
     await expect(page.locator('#casey-hub-actions a').first()).toBeVisible();
   });
@@ -36,7 +36,7 @@ test.describe('Casey companion behavior', () => {
     );
     expect(completed).toBeGreaterThan(0);
 
-    await page.goto('/?resetCompanion=1');
+    await page.goto('/cases/?resetCompanion=1');
     await waitForCaseyCompanion(page);
     completed = await page.evaluate(
       () => window.CaseyCompanion?.getState()?.casesCompleted?.length ?? 0

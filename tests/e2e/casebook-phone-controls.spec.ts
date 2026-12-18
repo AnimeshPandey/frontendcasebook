@@ -177,7 +177,7 @@ test.describe('glossary letters', () => {
 });
 
 test("closing Casey's tour returns to the button that opened it", async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/cases/');
   const btn = page.locator('[data-casey-tour]');
   await btn.click();
   await expect(page.locator('.casey-onboarding__overlay')).toBeVisible();
