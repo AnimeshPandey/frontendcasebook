@@ -168,6 +168,24 @@ ogImage: https://frontendcasebook.com/brand/cases/color-contrast-not-alone-og.pn
     <p>
       For forced colors, prefer borders and outlines in <code>currentColor</code> or system colors over background-only states, and use <code>@media (forced-colors: active)</code> to restore anything the user's palette removes. SVG icons drawn with <code>fill="currentColor"</code> follow the forced palette automatically.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const ICON = { passed: '✓', failed: '✕', flaky: '!' };
+const LABEL = { passed: 'Passed', failed: 'Failed', flaky: 'Flaky' };
+
+function StatusBadge({ status }) {
+  return (
+    &lt;span className={`badge badge--${status}`}&gt;
+      &lt;span aria-hidden="true"&gt;{ICON[status]}&lt;/span&gt; {LABEL[status]}
+    &lt;/span&gt;
+  );
+}</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a failed check still reads as failed with forced colors', async ({ page }) =&gt; {
+  await page.emulateMedia({ forcedColors: 'active' });
+  await page.goto('/pull/42/checks');
+  await expect(page.getByText('Failed')).toBeVisible();
+});</code></pre>
+    <p>
+      Not every color needs a second cue: a brand accent that carries no meaning is fine on its own. 1.4.1 applies only when the color tells the user something.
+    </p>
   </div>
 </section>
 
