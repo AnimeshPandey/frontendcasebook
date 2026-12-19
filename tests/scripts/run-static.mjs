@@ -38,6 +38,7 @@ const scripts = [
   'assert-no-hardcoded-metrics.mjs',
   'assert-library-slug-uniqueness.mjs',
   'assert-architecture-ratchet.mjs',
+  'assert-data-contracts.mjs',
   'assert-library-categories.mjs',
   'assert-challenges-unlisted.mjs',
 ];
