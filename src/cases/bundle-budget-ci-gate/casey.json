@@ -10,7 +10,7 @@
     {
       "chapter": "demo",
       "junior": "Same starting number, two very different results, depending on whether anything checks it on every change.",
-      "mid": "The CI-gated version fails at the exact PR that crossed the line, with the size delta right there.",
+      "mid": "The CI-gated version fails at the exact pull request that crossed the line, and the log shows its size.",
       "staff": "The tool existing in a doc nobody's CI reads is functionally the same as the tool not existing."
     },
     {
@@ -23,7 +23,7 @@
       "chapter": "fe-depth",
       "junior": "Treat a crossed budget like a failing test: fix the size, or make a deliberate, visible decision to raise the number.",
       "mid": "Track every meaningful entry point, main.js and the rest: a lazy-loaded route can regress invisibly if only the main bundle is watched.",
-      "staff": "Measure gzip or brotli size, not raw bytes, that's what crosses the network and what your budget should reflect."
+      "staff": "Measure gzip or brotli size, not raw bytes: that's what crosses the network, and what your budget should reflect."
     }
   ],
   "anecdotes": [],
@@ -32,20 +32,20 @@
     "sections": [
       {
         "chapter": "hook",
-        "junior": "Hey! Today's case is about a bundle-size budget that only lived in a doc, and grew from 180 kilobytes to 340 kilobytes without a single PR looking like the one that broke it.",
+        "junior": "Hey! Today's case is about a bundle-size budget that only lived in a doc. The limit said 200 kilobytes, the bundle reached 340, and no single pull request looked like the one that broke it.",
         "mid": "Every PR that adds three to eight kilobytes looks reasonable in isolation: no reviewer has the context to say that's the fifteenth small addition this quarter.",
         "staff": "A documented budget with no automated check has zero cost to violate, so it converges to the largest size nobody complained about yet, not the number the team agreed on."
       },
       {
         "chapter": "concept",
         "junior": "The fix is making the budget a real CI check, using something like size-limit, so it fails the pull request the moment your build goes over.",
-        "mid": "The budget config lives in the repo next to the code: when a PR crosses it, the CI check goes red with the exact size delta, right at the PR that caused it.",
+        "mid": "The budget config lives in the repo next to the code. When a pull request crosses it, the CI check goes red and shows the new size, right at the change that caused it.",
         "staff": "This turns a social problem, remembering to check or challenging someone's PR on size, into a mechanical one: raising the budget still requires a deliberate, visible diff to the budget file itself."
       },
       {
         "chapter": "demo",
         "junior": "Compare a budget that only exists in a wiki page against one wired into CI, and see which one catches the regression.",
-        "mid": "The CI-gated version fails loudly at the exact PR that crossed the line, with the size delta right there in the check.",
+        "mid": "The CI-gated version fails at the exact pull request that crossed the line, and the log shows its size.",
         "staff": "The tool was never missing: it existed in a document nobody's CI read."
       },
       {
