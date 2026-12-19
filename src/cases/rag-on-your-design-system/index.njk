@@ -45,7 +45,7 @@ ogImage: https://frontendcasebook.com/brand/cases/rag-on-your-design-system-og.p
   </div>
   <div class="tone-mid">
     <p>
-      Whatever retrieval returns, the model will use. Anthropic's contextual retrieval write-up shows how much the retrieval step matters, combining embeddings with BM25 keyword search to cut failed retrievals.
+      Whatever retrieval returns, the model will use. Anthropic's contextual retrieval write-up shows how much that step matters: adding a short, chunk-specific explanation to each chunk before indexing it, for both embedding search and BM25 keyword search, cut failed retrievals by 49% in their tests, and by 67% with reranking.
     </p>
   </div>
   <div class="tone-staff">
@@ -70,7 +70,7 @@ ogImage: https://frontendcasebook.com/brand/cases/rag-on-your-design-system-og.p
   </div>
   <div class="tone-staff">
     <p>
-      Before showing code, the assistant checks every prop against the component's real prop list, generated from its TypeScript types. Wrong-prop answers stopped reaching people.
+      Before showing code, the assistant checks every prop against the component's real prop list, generated from its TypeScript types. An answer that uses a prop Button doesn't have is caught before anyone can paste it.
     </p>
   </div>
 </section>
@@ -150,6 +150,24 @@ ogImage: https://frontendcasebook.com/brand/cases/rag-on-your-design-system-og.p
   <div class="tone-staff">
     <p>
       Index only what the person asking may read. Retrieval that ignores access rules can leak internal pages into answers.
+    </p>
+    <p>
+      The two checks in code. Filter by version before ranking, then check every prop in the answer against a list generated from Button's TypeScript props at build time:
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const hits = await search(question, { filter: { version: 2 }, limit: 4 });
+
+function unknownProps(code, known) {
+  const attrs = [...code.matchAll(/&lt;Button\s+([^&gt;]*)&gt;/g)].flatMap((m) =&gt;
+    [...m[1].matchAll(/(\w+)=/g)].map((a) =&gt; a[1]));
+  return attrs.filter((name) =&gt; !known.includes(name));
+}
+
+test('catches a prop Button no longer has', () =&gt; {
+  const known = ['tone', 'size', 'loading', 'onClick', 'children'];
+  expect(unknownProps('&lt;Button variant="danger"&gt;Delete&lt;/Button&gt;', known)).toEqual(['variant']);
+});</code></pre>
+    <p>
+      Not every docs search needs this. A small design system with one live version and a good search box may answer the question faster than an assistant; RAG earns its cost when the docs are large, versioned, or spread across sites.
     </p>
   </div>
 </section>
