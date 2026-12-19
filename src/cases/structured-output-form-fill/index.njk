@@ -70,7 +70,7 @@ ogImage: https://frontendcasebook.com/brand/cases/structured-output-form-fill-og
   </div>
   <div class="tone-staff">
     <p>
-      Every field filled by the model has a note saying so, and nothing is sent until the customer presses Submit. Bad returns dropped, and so did support calls about them.
+      Every field filled by the model has a note saying so, and nothing is sent until the customer presses Submit. A value the model got wrong now shows up in front of the customer as an empty or flagged field, instead of arriving as an incomplete return.
     </p>
   </div>
 </section>
@@ -150,6 +150,44 @@ ogImage: https://frontendcasebook.com/brand/cases/structured-output-form-fill-og
   <div class="tone-staff">
     <p>
       Log when people change a value the model filled. Those corrections are the best evaluation data you'll get for improving the prompt and schema.
+    </p>
+    <p>
+      Claude's schema rules support <code>enum</code> and <code>integer</code> but not numeric limits such as <code>minimum</code>, so the range check stays in the form.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const returnSchema = {
+  type: 'object',
+  properties: {
+    orderNumber: { type: 'string' },
+    reason: { type: 'string', enum: ['damaged', 'wrong-item', 'not-as-described', 'other'] },
+    quantity: { type: 'integer' },            // min="1" is checked by the form
+  },
+  required: ['orderNumber', 'reason', 'quantity'],
+  additionalProperties: false,
+};
+
+export function fillFromModel(form, reply) {
+  for (const [name, value] of Object.entries(reply)) {
+    const field = form.elements[name];
+    if (!field) continue;
+    field.value = String(value);
+    const kept = field.value === String(value) &amp;&amp; field.checkValidity();
+    if (!kept) field.value = '';
+    field.closest('.field').dataset.source = kept ? 'model' : 'missing'; // shown as a text note
+  }
+  form.elements.reason.focus();                // no form.submit(): the customer decides
+}</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a value the form cannot hold is cleared and marked, and nothing is sent', () =&gt; {
+  document.body.innerHTML = returnFormHtml;
+  const form = document.querySelector('form');
+  const submit = vi.spyOn(form, 'requestSubmit');
+  fillFromModel(form, { orderNumber: 'A-1042', reason: 'arrived broken', quantity: 2 });
+  expect(form.elements.reason.value).toBe('');
+  expect(form.elements.reason.closest('.field').dataset.source).toBe('missing');
+  expect(form.elements.quantity.value).toBe('2');
+  expect(submit).not.toHaveBeenCalled();
+});</code></pre>
+    <p>
+      A one-field shortcut, like pasting an order number, is not worth a model and a review step; a plain input with a <code>pattern</code> is enough.
     </p>
   </div>
 </section>
