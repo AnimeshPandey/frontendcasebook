@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import {
   slugify,
   deriveEnums,
   validateNewCaseInput,
   buildManifestEntry,
   buildIndexNjk,
-  buildDataFile,
   buildCaseyJson,
 } from '../../scripts/lib/scaffold-templates.mjs';
 import { findBoilerplateSlots } from '../../scripts/content/lib/boilerplate.mjs';
@@ -122,8 +122,8 @@ describe('buildIndexNjk', () => {
   });
   const njk = buildIndexNjk(entry);
 
-  it('sets permalink: false — never a working URL for an unpublished case', () => {
-    assert.match(njk, /^permalink: false\b/m);
+  it('leaves layout, permalink, schema type and share image to the folder data', () => {
+    assert.doesNotMatch(njk, /^(layout|permalink|schemaType|ogImage):/m);
   });
 
   it('front-matter principle/demoType/flagship match the manifest entry exactly (parity by construction)', () => {
@@ -136,7 +136,7 @@ describe('buildIndexNjk', () => {
     for (const chapter of ['hook', 'concept', 'story-1', 'ui-strip', 'demo', 'fe-depth', 'takeaway']) {
       assert.match(njk, new RegExp(`data-chapter="${chapter}"`));
     }
-    assert.match(njk, /case-references\.njk/);
+    assert.doesNotMatch(njk, /case-references\.njk/);
   });
 
   it('renders toggle-specific broken/fixed buttons for demoType: toggle', () => {
@@ -181,10 +181,17 @@ describe('buildCaseyJson', () => {
   });
 });
 
-describe('buildDataFile', () => {
-  it('produces a working eleventyComputed module that loads casey.json relative to itself', () => {
-    const src = buildDataFile('test-case');
-    assert.match(src, /eleventyComputed/);
-    assert.match(src, /casey\.json/);
+
+describe('cases.11tydata.js', () => {
+  const { eleventyComputed } = createRequire(import.meta.url)('../../src/cases/cases.11tydata.js');
+  const manifest = { cases: [{ slug: 'up', status: 'live' }, { slug: 'soon', status: 'scheduled' }] };
+
+  it('gives a live case its URL', () => {
+    assert.equal(eleventyComputed.permalink({ manifest, slug: 'up' }), '/up/index.html');
+  });
+
+  it('gives a case that is not live no URL at all', () => {
+    assert.equal(eleventyComputed.permalink({ manifest, slug: 'soon' }), false);
+    assert.equal(eleventyComputed.permalink({ manifest, slug: 'missing' }), false);
   });
 });

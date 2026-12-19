@@ -88,19 +88,11 @@ function toneBlock(chapter, tone, slug) {
 
 /**
  * Generates the front-matter + body skeleton for a case's index.njk.
- *
- * permalink is deliberately `false` — a real permalink makes Eleventy
- * build and deploy this page regardless of manifest.json's `status`
- * field (verified: the publish workflow only flips `status`, it never
- * touches a case's own front-matter). A scaffolded, unpublished case
- * must not be reachable by any URL until it goes through the real
- * confirm-publish.py gate, which is expected to flip this line.
+ * Layout, permalink, schema type and share image come from src/cases/cases.11tydata.js.
  */
 export function buildIndexNjk(entry) {
   const { slug, title, track, readMin, flagship, demoType, principle } = entry;
   const frontMatter = `---
-layout: layouts/case-layout.njk
-permalink: false # DO NOT change by hand. Flip only via confirm-publish.py at real publish time
 title: "${title}"
 description: "TODO(${slug}): one-sentence description for SEO/social."
 slug: ${slug}
@@ -109,9 +101,7 @@ readMin: ${readMin}
 flagship: ${flagship}
 demoType: ${demoType}
 principle: ${principle}
-schemaType: Article
 relatedCases: []
-ogImage: https://frontendcasebook.com/brand/cases/${slug}-og.png
 ---`;
 
   const demoButtons =
@@ -189,11 +179,6 @@ ${demoButtons}
 ${['junior', 'mid', 'staff'].map((t) => toneBlock('fe-depth', t, slug)).join('\n')}
 </section>
 
-{# ── Chapter: References ── #}
-{# Renders automatically from mvp-references.json[slug] if an entry exists — #}
-{# add one there with real, human-verified links; do not fabricate URLs. #}
-{% include 'partials/case-references.njk' %}
-
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>
@@ -211,26 +196,6 @@ ${['junior', 'mid', 'staff'].map((t) => toneBlock('fe-depth', t, slug)).join('\n
 `;
 
   return `${frontMatter}\n${body}`;
-}
-
-/** Every existing case's directory-data file is functionally identical — just loads its own casey.json. */
-export function buildDataFile(slug) {
-  return `const path = require('path');
-const fs   = require('fs');
-
-module.exports = {
-  eleventyComputed: {
-    caseyData(data) {
-      const jsonPath = path.join(__dirname, 'casey.json');
-      try {
-        return JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
-      } catch (_) {
-        return {};
-      }
-    },
-  },
-};
-`;
 }
 
 /**
