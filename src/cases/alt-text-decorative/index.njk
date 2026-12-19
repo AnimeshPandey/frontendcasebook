@@ -60,7 +60,7 @@ ogImage: https://frontendcasebook.com/brand/cases/alt-text-decorative-og.png
 
 {# ── Chapter: Story ── #}
 <section class="case-chapter" data-chapter="story-1">
-  <h2>The chart nobody could hear had shipped for six weeks</h2>
+  <h2>The chart nobody could hear</h2>
   <div class="tone-junior">
     <p>
       A design system's image component had a CMS integration: editors could type descriptive text into an "Alt text" field, and if they left it blank, the component defaulted to <code>alt=""</code>. A sensible default for decorative content, like the header's background graphic. The problem showed up on a different image entirely: a quarterly-revenue chart, uploaded by an editor who assumed the visible chart title already explained it and left the alt field blank, same as they always did for decorative banners. The CMS couldn't tell those two intentions apart, and defaulted both to silence.
@@ -147,6 +147,21 @@ ogImage: https://frontendcasebook.com/brand/cases/alt-text-decorative-og.png
   <div class="tone-staff">
     <p>
       Watch for this pattern specifically: a CMS or component library that defaults every image without manually-entered text to <code>alt=""</code>. That default is correct for images that are decorative and silently wrong for every other image an editor forgets to fill in, and because both outcomes render identically on screen, this class of bug survives visual QA indefinitely. Audit for it by grepping rendered HTML for <code>alt=""</code> on images inside content areas, not template chrome, rather than by looking at the page.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>function CmsImage({ src, decorative, alt }) {
+  if (decorative) return &lt;img src={src} alt="" /&gt;;
+  if (!alt) throw new Error(`Image ${src} needs a description or the decorative box ticked`);
+  return &lt;img src={src} alt={alt} /&gt;;
+}</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import AxeBuilder from '@axe-core/playwright';
+
+test('every image has an alt attribute', async ({ page }) =&gt; {
+  await page.goto('/products/42');
+  const { violations } = await new AxeBuilder({ page }).withRules(['image-alt']).analyze();
+  expect(violations).toEqual([]);
+});</code></pre>
+    <p>
+      axe catches a missing <code>alt</code>, not a chart wrongly marked <code>alt=""</code>; that needs a person, or a screen reader pass with VoiceOver or NVDA. Not every image needs a description: a photo whose caption already says everything it shows is fine with <code>alt=""</code>.
     </p>
   </div>
 </section>

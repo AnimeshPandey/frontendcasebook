@@ -70,7 +70,7 @@ ogImage: https://frontendcasebook.com/brand/cases/esbuild-vs-webpack-dev-og.png
   </div>
   <div class="tone-staff">
     <p>
-      The real work was in the split: dev and prod didn't have to use the same tool. Dev-time speed and prod-time correctness and plugin completeness are different priorities, and esbuild being faster for the former didn't require it to match webpack's mature plugin ecosystem for the latter. This is the same shape Vite uses by default, esbuild for dev-time dependency pre-bundling and transforms, Rollup or webpack for the production bundle, rather than one tool trying to be the fastest at both jobs.
+      The real work was in the split: dev and prod didn't have to use the same tool. Dev-time speed and prod-time correctness and plugin completeness are different priorities, and esbuild being faster for the former didn't require it to match webpack's mature plugin ecosystem for the latter. Vite started with the same shape, esbuild in dev and Rollup for the production bundle. Its docs say keeping two pipelines aligned caused inconsistencies, and it now runs Rolldown and Oxc, both native, for dev and build alike.
     </p>
   </div>
 </section>
@@ -133,17 +133,34 @@ ogImage: https://frontendcasebook.com/brand/cases/esbuild-vs-webpack-dev-og.png
   <h2>Speed isn't free: esbuild's plugin API is real but narrower</h2>
   <div class="tone-junior">
     <p>
-      esbuild plugins only get two real extension points, <code>onResolve</code> and <code>onLoad</code>, hooking how a module is found and what content or loader is used for it. They can't reach into esbuild's own internal transform the way a webpack loader or Babel plugin can rewrite arbitrary JS, which rules out some tooling, certain codegen-heavy, macro-style plugins among them, that has no direct esbuild equivalent yet.
+      esbuild plugins hook in mainly through <code>onResolve</code> and <code>onLoad</code> (plus <code>onStart</code> and <code>onEnd</code> around each build), hooking how a module is found and what content or loader is used for it. They can't reach into esbuild's own internal transform the way a webpack loader or Babel plugin can rewrite arbitrary JS, which rules out some tooling, certain codegen-heavy, macro-style plugins among them, that has no direct esbuild equivalent yet.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      webpack's decade-plus head start shows up as ecosystem maturity: Module Federation for micro-frontends, incremental and persistent build caching, and a large catalog of existing loaders and plugins for nearly every framework and asset type a team might already have config-hours invested in. Swapping the dev server doesn't require throwing that investment away, most real adoptions, Vite's default setup among them, keep esbuild for fast dev-time transforms and dependency pre-bundling while using Rollup or webpack for the production bundle, where the plugin ecosystem and code-splitting maturity matter more than raw speed.
+      webpack's decade-plus head start shows up as ecosystem maturity: Module Federation for micro-frontends, incremental and persistent build caching, and a large catalog of existing loaders and plugins for nearly every framework and asset type a team might already have config-hours invested in. Swapping the dev server doesn't require throwing that investment away: many adoptions keep esbuild for fast dev-time transforms while using webpack for the production bundle, where the plugin ecosystem and code-splitting maturity matter more than raw speed.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      Worth being precise about what's being compared: esbuild alone is a bundler and transpiler, not a dev server with HMR or a plugin lifecycle equivalent to webpack's. Most real "esbuild vs webpack for dev speed" comparisons are comparing a tool built on esbuild, Vite, or webpack with its transform step swapped to esbuild-loader, against a from-scratch webpack plus babel-loader plus ts-loader config, not esbuild's bare CLI against webpack's dev server directly. That's a fair comparison of dev-loop speed, but it's closer to "esbuild's transform step replaces the slowest part of a typical webpack config" than "esbuild replaces webpack."
+      Worth being precise about what's being compared: esbuild alone is a bundler and transpiler, not a dev server with HMR or a plugin lifecycle equivalent to webpack's. Most real "esbuild vs webpack for dev speed" comparisons are comparing a tool built on esbuild (such as Vite before its move to Rolldown), or webpack with its transform step swapped to esbuild-loader, against a from-scratch webpack plus babel-loader plus ts-loader config, not esbuild's bare CLI against webpack's dev server directly. That's a fair comparison of dev-loop speed, but it's closer to "esbuild's transform step replaces the slowest part of a typical webpack config" than "esbuild replaces webpack."
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// dev.mjs: esbuild runs the inner loop; webpack keeps the production build
+import * as esbuild from 'esbuild';
+
+const ctx = await esbuild.context({
+  entryPoints: ['src/main.tsx'],
+  bundle: true,
+  outdir: 'public/build',
+  sourcemap: true,
+  loader: { '.svg': 'file' },
+  define: { 'process.env.NODE_ENV': '"development"' },
+});
+await ctx.watch();
+const { port } = await ctx.serve({ servedir: 'public' });
+console.log(`dev server on http://localhost:${port}`);</code></pre>
+    <p>
+      Time both before you switch: run <code>time npm run dev</code> for the cold start, then record a save in the DevTools Performance panel to see how long the reload waits on the rebuild.
     </p>
   </div>
 </section>
@@ -161,7 +178,7 @@ ogImage: https://frontendcasebook.com/brand/cases/esbuild-vs-webpack-dev-og.png
     <ul>
       <li>
         <div class="tone-junior">esbuild's dev rebuilds are dramatically faster than a typical webpack config because it's a different kind of program, native-compiled, minimal AST passes, real multi-core parallelism, not because webpack is misconfigured.</div>
-        <div class="tone-mid">The speed gap comes from architecture: no per-module loader chain, few passes over the AST, native code instead of JIT-warming JS, which is why tools like Vite use esbuild specifically for the dev-time transform step rather than trying to make webpack itself faster.</div>
+        <div class="tone-mid">The speed gap comes from architecture: no per-module loader chain, few passes over the AST, native code instead of JIT-warming JS, which is why Vite began with esbuild for dev transforms and has since moved dev and build to Rolldown and Oxc, also native code.</div>
         <div class="tone-staff">esbuild's plugin API is real but narrower than webpack's mature loader and plugin ecosystem, so most teams keep webpack or Rollup for production and use esbuild only where its speed matters most: the inner dev loop.</div>
       </li>
     </ul>

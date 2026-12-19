@@ -145,6 +145,35 @@ ogImage: https://frontendcasebook.com/brand/cases/table-headers-scope-og.png
     <p>
       Test with a real screen reader's table commands, such as Ctrl+Alt+arrow keys in NVDA or JAWS, and check the browser's accessibility tree: header cells should appear as column and row headers. Automated checkers such as axe can flag some table header problems, but only listening tells you the table makes sense.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>export function DataTable({ caption, columns, rows, rowHeader }) {
+  return (
+    &lt;table&gt;
+      &lt;caption&gt;{caption}&lt;/caption&gt;
+      &lt;thead&gt;
+        &lt;tr&gt;{columns.map((c) =&gt; &lt;th key={c.key} scope="col"&gt;{c.label}&lt;/th&gt;)}&lt;/tr&gt;
+      &lt;/thead&gt;
+      &lt;tbody&gt;
+        {rows.map((r) =&gt; (
+          &lt;tr key={r.id}&gt;
+            {columns.map((c) =&gt;
+              c.key === rowHeader
+                ? &lt;th key={c.key} scope="row"&gt;{r[c.key]}&lt;/th&gt;
+                : &lt;td key={c.key}&gt;{r[c.key]}&lt;/td&gt;)}
+          &lt;/tr&gt;
+        ))}
+      &lt;/tbody&gt;
+    &lt;/table&gt;
+  );
+}</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('plan and feature are real headers', () =&gt; {
+  render(&lt;PlanTable /&gt;);
+  const table = screen.getByRole('table', { name: 'Compare plans' });
+  expect(within(table).getByRole('columnheader', { name: 'Team' })).toBeInTheDocument();
+  expect(within(table).getByRole('rowheader', { name: 'Single sign-on' })).toBeInTheDocument();
+});</code></pre>
+    <p>
+      A table with headers only in its top row, where each value is clear on its own, needs no <code>scope</code>: the W3C tutorial shows plain <code>th</code> is enough there.
+    </p>
   </div>
 </section>
 

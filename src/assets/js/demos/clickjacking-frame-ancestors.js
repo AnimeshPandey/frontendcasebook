@@ -42,7 +42,7 @@ function setupBroken(vp) {
   function paintOverlay() {
     const revealed = reveal.checked;
     overlay.innerHTML = `
-      <button type="button" id="cbk-cja-hidden" tabindex="-1" style="position:absolute;inset:0;width:100%;height:100%;border:${revealed ? '2px dashed #c0392b' : 'none'};border-radius:8px;background:#c0392b;color:#fff;font-weight:700;font-size:13px;cursor:pointer;opacity:${revealed ? '0.85' : '0.04'};">
+      <button type="button" id="cbk-cja-hidden" tabindex="-1" style="position:absolute;inset:0;width:100%;height:100%;border:${revealed ? '2px dashed #c0392b' : 'none'};border-radius:8px;background:#c0392b;color:#fff;font-weight:700;font-size:13px;cursor:pointer;opacity:${revealed ? '0.85' : '0'};">
         Disable 2FA
       </button>`;
     const hidden = overlay.querySelector('#cbk-cja-hidden');

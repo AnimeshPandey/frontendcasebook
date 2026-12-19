@@ -70,7 +70,7 @@ ogImage: https://frontendcasebook.com/brand/cases/mcp-tools-vs-prompt-og.png
   </div>
   <div class="tone-staff">
     <p>
-      Prompts shrank from tens of thousands of tokens to a few dozen, and the export job was switched off.
+      The prompt no longer grows with the number of orders: a question costs the tool's description plus one record, so the morning export job could be switched off.
     </p>
   </div>
 </section>
@@ -150,6 +150,34 @@ ogImage: https://frontendcasebook.com/brand/cases/mcp-tools-vs-prompt-og.png
   <div class="tone-staff">
     <p>
       Return only the fields the model needs. A tool that returns the whole customer record puts personal data in the context for no reason.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import { McpServer } from '@modelcontextprotocol/server';
+import * as z from 'zod/v4';
+
+const server = new McpServer({ name: 'orders', version: '1.0.0' });
+
+server.registerTool(
+  'get_order',
+  {
+    description: 'Look up one order by its ID, such as A-1042. Returns status and dates only.',
+    inputSchema: z.object({ orderId: z.string().regex(/^A-\d+$/) }),
+  },
+  async ({ orderId }, ctx) =&gt; {
+    const order = await db.orders.find(orderId);
+    if (!order || order.customerId !== ctx.customerId) {  // permission in code
+      return { content: [{ type: 'text', text: 'No order with that ID on this account.' }], isError: true };
+    }
+    const { status, shippedAt, eta } = order;              // narrow result
+    return { content: [{ type: 'text', text: JSON.stringify({ orderId, status, shippedAt, eta }) }] };
+  },
+);</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('the tool returns the live status and nothing else', async () =&gt; {
+  await db.orders.update('A-1042', { status: 'shipped' });
+  const res = await callTool('get_order', { orderId: 'A-1042' }, { customerId: 'c_7' });
+  expect(JSON.parse(res.content[0].text)).toEqual({ orderId: 'A-1042', status: 'shipped', shippedAt: expect.any(String), eta: expect.any(String) });
+});</code></pre>
+    <p>
+      A small, fixed reference that every answer needs, such as a five-line returns policy, can stay in the prompt; a tool for it is overkill. Tools earn their place when the data is large, changes during the day, or belongs to one user.
     </p>
   </div>
 </section>

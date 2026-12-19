@@ -40,7 +40,7 @@ ogImage: https://frontendcasebook.com/brand/cases/structured-output-json-og.png
 
 {# ── Chapter: Concept ── #}
 <section class="case-chapter" data-chapter="concept">
-  <h2>undefined</h2>
+  <h2>A schema instead of a hope</h2>
   <div class="tone-junior">
     <p>
       Think of it like a form with fields the model has to fill in, instead of a blank page where it might write anything. You describe the shape you want, and the response comes back already in that shape.
@@ -48,12 +48,12 @@ ogImage: https://frontendcasebook.com/brand/cases/structured-output-json-og.png
   </div>
   <div class="tone-mid">
     <p>
-      You pass a JSON schema describing the exact fields, types, and structure you need. The API guarantees the response is valid JSON matching that schema, so you can call <code>JSON.parse()</code> directly and trust the result without a validation-and-retry loop.
+      You pass a JSON schema describing the exact fields, types, and structure you need. Claude's docs say structured outputs guarantee schema compliance in most cases, with one condition: parse the JSON only when <code>stop_reason</code> is <code>end_turn</code>. A response cut off at <code>max_tokens</code>, or a refusal, might not match the schema.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      This is enforced at generation time, not checked after the fact: the model is constrained token-by-token to only produce output that can complete into a schema-valid document, which is a stronger guarantee than prompting the model to "only output JSON" and then validating the response yourself.
+      This is enforced while the answer is generated, not checked after the fact: the API compiles your schema into a grammar that the output has to follow, which is why the docs warn that the first request with a new schema is slower. That's a stronger guarantee than prompting the model to "only output JSON" and validating the response yourself.
     </p>
   </div>
 </section>
@@ -71,12 +71,12 @@ ogImage: https://frontendcasebook.com/brand/cases/structured-output-json-og.png
   </div>
   <div class="tone-mid">
     <p>
-      Switching to structured output with an explicit schema removed the regex entirely. The API response was always valid, parseable JSON, with no dependency on the model's incidental formatting choices.
+      Switching to structured output with an explicit schema removed the regex entirely. The response now comes back in the widget shape whatever the model's phrasing habits, and the code parses it once the response has finished normally.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      This also let the team tighten their schema over time, for example, constraining the chart type field to an enum of only the chart components the dashboard supports, so the model literally cannot request card unsupported chart type. Invalid requests became structurally impossible rather than something to catch after the fact.
+      This also let the team tighten their schema over time, for example, constraining the chart type field to an enum of only the chart components the dashboard supports, so the model cannot request an unsupported chart type. Invalid requests became structurally impossible rather than something to catch after the fact.
     </p>
   </div>
 </section>
@@ -124,13 +124,15 @@ ogImage: https://frontendcasebook.com/brand/cases/structured-output-json-og.png
 const response = "Sure! Here's the JSON: {\"title\":\"Sales\",\"chart\":\"bar\"} Let me know if you need changes!";
 JSON.parse(response); // throws SyntaxError
 
-// Fixed: schema-constrained response, always valid JSON
+// Fixed: schema-constrained response
 const response = await client.messages.create({
-  model: 'claude-opus-4-8',
+  model: 'claude-opus-5-5',
+  max_tokens: 16000,
   output_config: { format: { type: 'json_schema', schema: widgetSchema } },
   messages: [{ role: 'user', content: prompt }],
 });
-JSON.parse(response.content[0].text); // always succeeds</code></pre>
+if (response.stop_reason !== 'end_turn') throw new Error(`No widget: ${response.stop_reason}`);
+const widget = JSON.parse(response.content.find((b) =&gt; b.type === 'text').text);</code></pre>
       </div>
       </div>
     </div>
@@ -154,6 +156,17 @@ JSON.parse(response.content[0].text); // always succeeds</code></pre>
     <p>
       Structured output narrows what the model can say, but it doesn't guarantee the values are correct, only that they're shaped correctly. A schema-valid response can still contain a hallucinated data source name or a nonsensical title; treat schema conformance as a parsing guarantee, not a correctness guarantee, and validate semantic constraints separately.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>function checkWidget(widget, sources) {
+  return sources.includes(widget.source) ? [] : [`unknown data source: ${widget.source}`];
+}
+
+test('a schema-valid widget can still name a source we do not have', () =&gt; {
+  const widget = { title: 'Sales', chart: 'bar', source: 'revenue_v9' };
+  expect(checkWidget(widget, ['revenue', 'orders'])).toEqual(['unknown data source: revenue_v9']);
+});</code></pre>
+    <p>
+      Not every model call needs a schema. A summary written for a person to read is better as plain text, and Claude's API doesn't allow structured outputs together with citations: a request that sets both is rejected.
+    </p>
   </div>
 </section>
 
@@ -170,7 +183,7 @@ JSON.parse(response.content[0].text); // always succeeds</code></pre>
     <ul>
       <li>
         <div class="tone-junior">
-    Don't ask a model for JSON in plain prose and hope it formats it right. Use structured output so the response is guaranteed to parse.
+    Don't ask a model for JSON in plain prose and hope it formats it right. Use structured output, and parse the response once it has finished normally.
   </div>
         <div class="tone-mid">
     A JSON schema constrains the model's output at generation time, removing the need for regex extraction or a parse-retry loop.

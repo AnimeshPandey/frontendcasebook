@@ -52,6 +52,12 @@ ogImage: https://frontendcasebook.com/brand/cases/typescript-strict-gradual-og.p
     <p>
       The count is per file on purpose. With a single total, someone can add errors in one file while fixing more in another, and the per-file check stops that trade. New files start at zero, so new code is strict from day one.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('fixing one file does not pay for new errors in another', () =&gt; {
+  const baseline = { 'search.ts': 10, 'checkout.ts': 2 };
+  const counts = { 'search.ts': 6, 'checkout.ts': 3 };          // -4 here, +1 there
+  expect(ratchet(baseline, counts)).toEqual({ ok: false, worse: ['checkout.ts'] });
+});</code></pre>
+    <p>A small codebase is not worth a ratchet: turn <code>strict</code> on and fix the errors in one pull request.</p>
   </div>
 </section>
 
@@ -70,7 +76,7 @@ ogImage: https://frontendcasebook.com/brand/cases/typescript-strict-gradual-og.p
   </div>
   <div class="tone-staff">
     <p>
-      Within four months the count went from 4,012 to 600, mostly through small fixes in files people were already changing. Then they turned on <code>strict</code> in the main config and put <code>// @ts-expect-error</code> on what was left, each with a ticket.
+      From then on the count could only go down, mostly through small fixes in files people were already changing. Once it was small, they turned on <code>strict</code> in the main config and put <code>// @ts-expect-error</code> on what was left, each with a ticket.
     </p>
   </div>
 </section>

@@ -145,6 +145,25 @@ ogImage: https://frontendcasebook.com/brand/cases/cors-preflight-cost-og.png
     <p>
       The only way to remove preflights entirely is to make the call same-origin: serve the API under the app's own origin through a reverse proxy or CDN route. Switching from a bearer token to cookies also makes simple <code>GET</code>s skip the preflight, but brings cross-site request forgery into scope, so it's a security decision, not a performance tweak.
     </p>
+    <p>The client sends <code>Content-Type</code> only with a body, and the API answers preflights with a max age:</p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const headers = { Authorization: `Bearer ${token}` };
+if (body) headers['Content-Type'] = 'application/json';
+const res = await fetch(`${API}/orders`, { method, headers, body });</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>HTTP/1.1 204 No Content
+Access-Control-Allow-Origin: https://app.example.com
+Access-Control-Allow-Methods: GET, POST, PATCH
+Access-Control-Allow-Headers: Authorization, Content-Type
+Access-Control-Max-Age: 7200</code></pre>
+    <p>
+      To check, ask for a preflight yourself and look for the header, then reload the dashboard with the DevTools Network panel open: within two hours, repeat URLs should show no new <code>OPTIONS</code> rows.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>curl -si -X OPTIONS https://api.example.com/orders \
+  -H 'Origin: https://app.example.com' \
+  -H 'Access-Control-Request-Method: GET' \
+  -H 'Access-Control-Request-Headers: authorization' | grep -i access-control-max-age</code></pre>
+    <p>
+      For an app that makes a few API calls per visit, a proxy route is not worth it: a preflight per new URL costs a round trip each, and a max age covers the repeats.
+    </p>
   </div>
 </section>
 

@@ -145,6 +145,29 @@ ogImage: https://frontendcasebook.com/brand/cases/design-system-major-version-og
     <p>
       There's a subtler footgun too: duplicate copies, where some consuming apps end up with two different major versions of the design system in their dependency tree simultaneously, one direct, one transitive via another internal package that hasn't updated yet. No bundler can merge two major versions into one, so both ship, which for a component library often means duplicated CSS-in-JS runtime instances or duplicate context providers misbehaving in ways that are much harder to debug than a plain prop-name breakage. Worth checking for duplicate major versions in the dependency tree before calling a migration done, even after the shim's usage count hits zero.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const OLD_SIZES = { small: 'sm', medium: 'md', large: 'lg' };
+const warned = new Set();
+
+export function Button({ size = 'md', ...props }) {
+  if (size in OLD_SIZES) {
+    if (!warned.has(size)) {
+      warned.add(size);
+      console.warn(`Button size="${size}" is deprecated; use "${OLD_SIZES[size]}". Run npx @internal/ds-upgrade.`);
+      reportDeprecation('Button.size', size); // the usage count that decides removal
+    }
+    size = OLD_SIZES[size];
+  }
+  return &lt;button className={`btn btn--${size}`} {...props} /&gt;;
+}</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('the old size still works and warns once', () =&gt; {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() =&gt; {});
+  render(&lt;&gt;&lt;Button size="small"&gt;A&lt;/Button&gt;&lt;Button size="small"&gt;B&lt;/Button&gt;&lt;/&gt;);
+  expect(screen.getByText('A')).toHaveClass('btn--sm');
+  expect(warn).toHaveBeenCalledTimes(1);
+});</code></pre>
+    <p>
+      To find duplicate copies, run <code>npm ls @internal/design-system</code> in each app: more than one version listed means both ship. A shim is overkill for a library with two consumers you can update in one afternoon; a coordinated release is enough there.
+    </p>
   </div>
 </section>
 

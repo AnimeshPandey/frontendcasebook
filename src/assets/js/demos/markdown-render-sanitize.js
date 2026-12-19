@@ -36,7 +36,7 @@ const TRANSPARENT_GIF = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAA
 const MODEL_REPLY = [
   'Thanks for the details! Quoting your original message for context:',
   '',
-  `> Hi team, still no update on my order.<img src="${TRANSPARENT_GIF}" onload="window.__cbkMrsPayloadRan()"> Please advise.`,
+  `> Hi team, still no update on my order.<img src="${TRANSPARENT_GIF}" alt="" onload="window.__cbkMrsPayloadRan()"> Please advise.`,
   '',
   "**Next step:** we'll follow up within 24 hours.",
 ].join('\n');

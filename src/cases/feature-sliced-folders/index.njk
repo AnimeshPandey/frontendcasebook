@@ -50,7 +50,7 @@ ogImage: https://frontendcasebook.com/brand/cases/feature-sliced-folders-og.png
   </div>
   <div class="tone-staff">
     <p>
-      This is the same principle behind bounded contexts in domain-driven design applied to folder structure: a feature slice's internal files are an implementation detail of that feature, and a real feature-sliced convention (feature-sliced design, Nx's module boundaries, similar prior art) typically enforces that other slices can only import from a slice's public entry point, not reach into its internals directly, turning an informal convention into something a lint rule can check.
+      This is the same principle behind bounded contexts in domain-driven design applied to folder structure: a feature slice's internal files are an implementation detail of that feature, and the conventions built on this make that checkable. Feature-Sliced Design goes furthest: a slice can't import another slice on the same layer at all (one feature never imports another), and code on higher layers reaches a slice only through its public API, an index file of re-exports. Nx's module boundaries rule does the same job for projects in a monorepo. Either way an informal convention becomes something a lint rule can check.
     </p>
   </div>
 </section>
@@ -65,7 +65,7 @@ ogImage: https://frontendcasebook.com/brand/cases/feature-sliced-folders-og.png
   </div>
   <div class="tone-mid">
     <p>
-      A migration moved each util into the feature folder of its actual single caller, keeping only multi-feature helpers in a slimmed-down shared <code>utils/</code>. The flat file count there dropped from 63 to 9, and the remaining 9 were things like <code>formatDate</code> and <code>debounce</code> that legitimately earned their shared status by being used in five or more features.
+      A migration moved each util into the feature folder of its actual single caller, keeping only multi-feature helpers in a slimmed-down shared <code>utils/</code>. What stayed were things like <code>formatDate</code> and <code>debounce</code>, which earned their shared status by being used in several features.
     </p>
   </div>
   <div class="tone-staff">
@@ -89,7 +89,7 @@ ogImage: https://frontendcasebook.com/brand/cases/feature-sliced-folders-og.png
     <p>Toggle between the layer-based tree and the feature-sliced tree, and see what it takes to find (and safely delete) everything one feature owns.</p>
   </div>
   <div class="tone-mid">
-    <p>The same eight files exist in both trees, only their grouping differs, one groups by file type, the other groups by feature.</p>
+    <p>The same twelve files exist in both trees, only their grouping differs, one groups by file type, the other groups by feature.</p>
   </div>
   <div class="tone-staff">
     <p>Notice in the layer tree, unrelated features' files sit directly beside saved-searches' files in every folder, there's no boundary that would even hint one doesn't belong with the others.</p>
@@ -140,10 +140,26 @@ ogImage: https://frontendcasebook.com/brand/cases/feature-sliced-folders-og.png
     <p>
       A feature-sliced structure earns its value fastest at the point of deletion or hand-off, "remove this feature" or "here's the folder, it's yours now" become one-line, low-risk operations instead of a multi-folder archaeology dig. It costs a little more thinking up front: a new file requires deciding "whose is this" instead of just "what type is this," which is a real, if small, tax on day-to-day authoring speed.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// eslint.config.js
+export default [{
+  files: ['src/**/*.{js,jsx,ts,tsx}'],
+  rules: {
+    'no-restricted-imports': ['error', { patterns: [{
+      group: ['@/features/*/*'],
+      message: 'Import a feature through its index.js, or move shared code to shared/.',
+    }] }],
+  },
+}];</code></pre>
+    <p>
+      To check it, add one deep import on purpose (<code>import { formatSavedSearchLabel } from '@/features/saved-searches/formatSavedSearchLabel'</code>) and run <code>npx eslint .</code>: it should fail, and <code>from '@/features/saved-searches'</code> should pass. Try a relative path too. This rule only reads the import string, so <code>'../saved-searches/formatSavedSearchLabel'</code> slips past it (checked with ESLint 9.39). Either require the <code>@/</code> alias between features, or use a rule that resolves paths, such as <code>import/no-restricted-paths</code> from eslint-plugin-import, with a zone per feature.
+    </p>
   </div>
   <div class="tone-staff">
     <p>
       Enforce the boundary, don't just adopt the folder names, a feature-sliced layout with no import restriction degrades back into the same coupling problem over time, just with different folder names, once someone reaches directly into <code>features/saved-searches/formatSavedSearchLabel.js</code> from an unrelated feature instead of going through a shared location. An ESLint rule restricting cross-slice imports to each slice's declared public entry point (an <code>index.js</code> re-export, for example) turns the convention into something CI catches.
+    </p>
+    <p>
+      When not to: a small app with two or three features and one team gets little from slices and a lint rule, and a published component library is better organised by component than by feature. Moving an existing codebase is mostly churn in git history and open pull requests; move a feature when you next work on it, not all at once.
     </p>
   </div>
 </section>

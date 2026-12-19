@@ -73,8 +73,14 @@ ogImage: https://frontendcasebook.com/brand/cases/local-mcp-stdio-security-og.pn
   </div>
   <div class="tone-staff">
     <p>
-      The real value showed up a month later, when the internal API client picked up a new third-party dependency that turned out to have a known vulnerability allowing arbitrary file reads within the process's own permissions. Because that process's environment held exactly one secret, its own scoped token, the actual exposure from the vulnerability was "attacker can read the API client's own token," not "attacker can read every secret that happened to be in the developer's terminal that day." Scoping the environment didn't prevent the vulnerability; it capped what the vulnerability could reach.
+      The value shows up when a dependency goes bad. If the API client picks up a dependency with an arbitrary file-read flaw, an attacker reaches the one token in its environment, not every secret that happened to be in the developer's terminal that day. Scoping the environment doesn't prevent the vulnerability; it caps what the vulnerability can reach.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a spawned server sees only its allowlist', () =&gt; {
+  process.env.AWS_SECRET_ACCESS_KEY = 'canary-123';
+  const env = serverEnv({ allow: ['PATH'], extra: { FORMATTER_TOKEN: 't' } });
+  expect(Object.keys(env).sort()).toEqual(['FORMATTER_TOKEN', 'PATH']);
+  expect(JSON.stringify(env)).not.toContain('canary-123');
+});</code></pre>
   </div>
 </section>
 

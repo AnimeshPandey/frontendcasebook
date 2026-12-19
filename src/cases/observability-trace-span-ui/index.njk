@@ -151,6 +151,36 @@ ogImage: https://frontendcasebook.com/brand/cases/observability-trace-span-ui-og
     <p>
       Traces can hold prompts, tool inputs and personal data. Decide what to redact before you export them to a vendor.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const tracer = trace.getTracer('docs-assistant');
+
+function searchDocs(query) {
+  return tracer.startActiveSpan('tool.search_docs', async (span) =&gt; {
+    let res = await fetch(`/search?q=${encodeURIComponent(query)}`);
+    if (res.status === 429) {
+      const delay = Number(res.headers.get('Retry-After') ?? 6) * 1000;
+      await tracer.startActiveSpan('retry.backoff', async (wait) =&gt; {
+        wait.setAttribute('http.response.status_code', 429);
+        wait.setAttribute('retry.delay_ms', delay);   // why it waited
+        await new Promise((r) =&gt; setTimeout(r, delay));
+        wait.end();
+      });
+      res = await fetch(`/search?q=${encodeURIComponent(query)}`);
+    }
+    span.end();
+    return res.json();
+  });
+}</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('the waterfall marks the span that took over half the run', () =&gt; {
+  const spans = [
+    { id: 'run', parent: null, start: 0, end: 9000, name: 'agent.run' },
+    { id: 's', parent: 'run', start: 500, end: 8200, name: 'tool.search_docs' },
+    { id: 'b', parent: 's', start: 900, end: 6900, name: 'retry.backoff' },
+  ];
+  expect(slowSpans(spans).map((s) =&gt; s.name)).toEqual(['tool.search_docs', 'retry.backoff']);
+});</code></pre>
+    <p>
+      A run with one or two sequential steps reads fine as a log; a waterfall is overkill there. It pays off once calls run in parallel or nest.
+    </p>
   </div>
 </section>
 

@@ -150,6 +150,27 @@ ogImage: https://frontendcasebook.com/brand/cases/durable-agent-runs-og.png
     <p>
       Deploys change the steps under runs that are still going. Pin each run to the version it started on, or branch on a version marker until the old runs finish, and cap how long a run may wait so that day comes.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import { WorkflowEntrypoint } from 'cloudflare:workers';
+
+export class OutreachRun extends WorkflowEntrypoint {
+  async run(event, step) {
+    const { runId, leads } = event.payload;
+    const drafts = await step.do('draft emails', () =&gt; draftAll(leads)); // saved; not redone after a restart
+    for (const [i, d] of drafts.entries()) {
+      await step.do(`send ${i}`, () =&gt;
+        mail.send(d, { idempotencyKey: `${runId}:send:${i}` })); // same key on every retry
+    }
+  }
+}</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a restart after the send does not send twice', async () =&gt; {
+  const mail = fakeMail(); // records sends, dedupes by idempotency key
+  await runWithCrash({ mail, crashAfter: 'send 1' });
+  await resume({ mail });
+  expect(mail.delivered.map((m) =&gt; m.to)).toEqual(['ana@example.com', 'ben@example.com']);
+});</code></pre>
+    <p>
+      A job that takes a second and has no side effects doesn't need a journal; a plain retry is enough. Reach for durable steps when a run is long or touches the outside world.
+    </p>
   </div>
 </section>
 

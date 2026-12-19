@@ -17,13 +17,13 @@
       "chapter": "concept",
       "junior": "Wait a little longer after each failed attempt (1s, then 2, then 4) instead of retrying instantly every time.",
       "mid": "Jitter matters too: without it every client computes the same delay sequence and they all retry in sync anyway, just less often.",
-      "staff": "Full jitter (random between 0 and the exponential cap) spreads the retry distribution wider than small-jitter variants under real correlated load."
+      "staff": "In AWS's simulation, full jitter (a random delay between 0 and the backoff value) did less work than keeping half the delay fixed."
     },
     {
       "chapter": "fe-depth",
       "junior": "Always cap the max delay: uncapped backoff eventually makes a client wait absurdly long, which feels broken even though it's 'working as designed.'",
       "mid": "Reset the backoff counter after a connection stays up a while, or one bad patch throttles every later, unrelated reconnect too.",
-      "staff": "Distinguish disconnect reasons where possible: a clean server-initiated close can skip the initial backoff step; an abnormal close should always back off."
+      "staff": "Read the close code: stop on a policy violation (1008), and back off with jitter on everything else, deploys included."
     }
   ],
   "anecdotes": [],
@@ -40,7 +40,7 @@
         "chapter": "concept",
         "junior": "The fix is exponential backoff with jitter: wait a bit longer after each failed attempt, and spread those attempts out randomly so clients don't all retry in the same instant.",
         "mid": "Exponential backoff alone still has a problem: every client computes the same delay sequence, so they retry in sync. Jitter spreads those retries out across time instead.",
-        "staff": "Full jitter, a random delay uniformly chosen between 0 and the exponential cap, tends to outperform smaller-jitter variants under real correlated-failure load."
+        "staff": "Full jitter picks a random delay between zero and the backoff value. In AWS's simulation it did less work than versions that keep part of the delay fixed."
       },
       {
         "chapter": "demo",

@@ -17,7 +17,7 @@ ogImage: https://frontendcasebook.com/brand/cases/cache-control-static-og.png
 
 {# ── Chapter: Hook ── #}
 <section class="case-chapter" data-chapter="hook">
-  <h2>Your users are re-downloading the same 200KB bundle on every single visit</h2>
+  <h2>Your users are re-downloading the same 200KB bundle on almost every visit</h2>
   <div class="tone-junior">
     <p>
       You ship <code>app.js</code>. It never changes name between deploys, so you set a short cache lifetime, just to be safe. Now every returning visitor re-downloads the whole file almost every time they load the page, even though nothing in it changed since yesterday.
@@ -56,7 +56,7 @@ ogImage: https://frontendcasebook.com/brand/cases/cache-control-static-og.png
   </div>
   <div class="tone-staff">
     <p>
-      This is why the HTML document and its hashed assets need opposite caching policies: the HTML is the mutable pointer, revalidated on every request, while everything it points to is immutable and cached for a year. Caching the HTML aggressively is the actual bug that causes "I deployed but nothing changed" reports, not stale JS.
+      This is why the HTML document and its hashed assets need opposite caching policies: the HTML is the mutable pointer, revalidated on every request, while everything it points to is immutable and cached for a year. Once assets are hashed, a long-cached HTML file is what causes "I deployed but nothing changed" reports.
     </p>
   </div>
 </section>
@@ -66,10 +66,10 @@ ogImage: https://frontendcasebook.com/brand/cases/cache-control-static-og.png
   <h2>The hotfix that didn't fix anything for an hour</h2>
   <div class="tone-junior">
     <p>
-      A team shipped a critical bug fix and watched error rates stay flat for almost an hour after deploy. The static JS file had no content hash and a 24-hour cache lifetime set months earlier "to reduce load." Most visitors' browsers simply never asked the server for a new copy.
+      A team shipped a critical bug fix and watched error rates stay flat for almost an hour after deploy. The static JS file had no content hash and a one-hour cache lifetime set months earlier "to reduce load." Most visitors' browsers simply never asked the server for a new copy.
     </p>
     <p>
-      The team's first instinct was to drop the cache lifetime to zero everywhere. That made the outage-response problem go away and created a slower site for everyone, permanently, for a problem that only mattered during deploys.
+      The team's first instinct was to drop the cache lifetime to zero everywhere. That fixed the next deploy and made every repeat visit download the unchanged file again, a cost paid on every page load for a problem that only mattered during deploys.
     </p>
   </div>
   <div class="tone-mid">
@@ -153,6 +153,22 @@ ogImage: https://frontendcasebook.com/brand/cases/cache-control-static-og.png
   <div class="tone-staff">
     <p>
       Service workers complicate this further, a stale-while-revalidate SW cache can re-introduce the exact staleness problem hashed filenames were supposed to solve, since the SW's own cache lifecycle is independent of HTTP <code>Cache-Control</code> headers. If a service worker is in play, its update/activate lifecycle needs the same "small mutable pointer, large immutable payload" discipline applied deliberately, it doesn't inherit HTTP caching semantics for free.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Express: hashed assets for a year, HTML revalidated every time
+app.use('/assets', express.static('dist/assets', {
+  setHeaders: (res) =&gt; res.setHeader('Cache-Control', 'public, max-age=31536000, immutable'),
+}));
+app.use(express.static('dist', {
+  setHeaders: (res, file) =&gt; { if (file.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache'); },
+}));
+
+// CI: fail if built HTML points at an unhashed script or stylesheet
+const html = readFileSync('dist/index.html', 'utf8');
+const unhashed = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+\.(?:js|css))"/g)]
+  .map((m) =&gt; m[1]).filter((u) =&gt; !/\.[0-9a-f]{8,}\./i.test(u));
+if (unhashed.length) throw new Error(`Unhashed assets: ${unhashed.join(', ')}`);</code></pre>
+    <p>
+      To check, open DevTools, reload twice, and read the Network panel: hashed files should show "(memory cache)" or "(disk cache)" with no request, and the HTML a 304 or a fresh 200.
     </p>
   </div>
 </section>

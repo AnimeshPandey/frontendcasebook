@@ -30,7 +30,7 @@ ogImage: https://frontendcasebook.com/brand/cases/server-components-boundary-og.
   </div>
   <div class="tone-staff">
     <p>
-      The article page's client JavaScript went from a few kilobytes to 125 KB. The markdown parser, the syntax highlighter and a date library now downloaded and ran in every reader's browser.
+      In the demo's sample sizes, the article page's client JavaScript goes from a few kilobytes to 125 KB. The markdown parser, the syntax highlighter and a date library now downloaded and ran in every reader's browser.
     </p>
   </div>
 </section>
@@ -70,7 +70,7 @@ ogImage: https://frontendcasebook.com/brand/cases/server-components-boundary-og.
   </div>
   <div class="tone-staff">
     <p>
-      Next.js's own docs give this advice: add 'use client' to the files that define interactive components instead of marking large parts of your UI. Client JavaScript for the page dropped to 5 KB.
+      Next.js's own docs give this advice: add 'use client' to the files that define interactive components instead of marking large parts of your UI. In the demo's sample, client JavaScript for the page drops to 5 KB.
     </p>
   </div>
 </section>
@@ -150,6 +150,36 @@ ogImage: https://frontendcasebook.com/brand/cases/server-components-boundary-og.
   <div class="tone-staff">
     <p>
       Add <code>import 'server-only'</code> to modules that must never reach the browser, such as ones that read secrets. The build fails if a client module imports them.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// app/posts/[id]/page.tsx: a Server Component, no directive
+import { LikeButton } from './LikeButton';
+import { like } from './actions';
+
+export default async function Page({ params }) {
+  const post = await getPost((await params).id);
+  return (
+    &lt;article&gt;
+      &lt;ArticleBody markdown={post.body} /&gt;           {/* parser stays on the server */}
+      &lt;LikeButton postId={post.id} initialLikes={post.likes} like={like} /&gt;
+    &lt;/article&gt;
+  );
+}
+
+// app/posts/[id]/actions.ts
+'use server';
+export async function like(postId) { return db.likes.increment(postId); }
+
+// app/posts/[id]/LikeButton.tsx
+'use client';
+export function LikeButton({ postId, initialLikes, like }) {
+  const [likes, setLikes] = useState(initialLikes);
+  return &lt;button onClick={async () =&gt; setLikes(await like(postId))}&gt;♥ {likes}&lt;/button&gt;;
+}</code></pre>
+    <p>
+      To check where the boundary sits, run <code>next build</code> and compare the route's First Load JS before and after, or open the DevTools Network panel and confirm the markdown parser's chunk never downloads.
+    </p>
+    <p>
+      A page that is interactive almost everywhere, such as an editor, gains little from pushing the boundary down; one <code>'use client'</code> near the top is enough there.
     </p>
   </div>
 </section>

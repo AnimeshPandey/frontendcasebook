@@ -187,6 +187,26 @@ ogImage: https://frontendcasebook.com/brand/cases/inp-long-tasks-og.png
     <p>
       In React, <code>startTransition</code> marks an update as non-urgent so React can pause rendering it when the user does something else. <code>content-visibility: auto</code> skips rendering work for content that's off screen.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const yieldToMain = () =&gt;
+  globalThis.scheduler?.yield ? scheduler.yield() : new Promise((r) =&gt; setTimeout(r, 0));
+
+let run = 0;
+inStock.addEventListener('change', async (e) =&gt; {
+  const mine = ++run;
+  grid.ariaBusy = 'true';                                   // the tick and pending state paint first
+  await new Promise((r) =&gt; requestAnimationFrame(() =&gt; setTimeout(r, 0)));
+  const shown = [];
+  for (let i = 0; i &lt; products.length; i += 200) {
+    if (mine !== run) return;                               // a newer click wins
+    shown.push(...products.slice(i, i + 200).filter((p) =&gt; !e.target.checked || p.inStock));
+    await yieldToMain();
+  }
+  renderGrid(shown);
+  grid.ariaBusy = 'false';
+});</code></pre>
+    <p>
+      A handler that already finishes well under 50 ms with the CPU throttled is not worth splitting: yielding adds code paths and buys nothing.
+    </p>
   </div>
 </section>
 

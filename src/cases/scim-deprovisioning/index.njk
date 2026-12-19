@@ -150,6 +150,26 @@ ogImage: https://frontendcasebook.com/brand/cases/scim-deprovisioning-og.png
     <p>
       Access added by hand inside the app never shows up in the company's system, so no sync removes it. Compare the two lists every week and ask an owner about the grants the groups don't explain.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>app.patch('/scim/v2/Users/:id', requireScimToken, async (req, res) =&gt; {
+  const deactivated = req.body.Operations?.some((op) =&gt; op.op.toLowerCase() === 'replace' &amp;&amp;
+    (op.path === 'active' ? op.value === false : op.value?.active === false));
+  if (deactivated) {
+    await db.users.update(req.params.id, { active: false });
+    await db.sessions.deleteBy({ userId: req.params.id });       // sessions + remember-me
+    await db.apiTokens.revokeBy({ userId: req.params.id });
+    live.publish(`user:${req.params.id}`, { type: 'signed-out' }); // open tabs clear and leave
+  }
+  res.json(await scimUser(req.params.id));
+});</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('deactivating a user ends their session straight away', async () =&gt; {
+  const cookie = await signIn('contractor@example.com');
+  await scim.patch(userId, { Operations: [{ op: 'replace', value: { active: false } }] });
+  const res = await request(app).get('/customers').set('Cookie', cookie);
+  expect(res.status).toBe(401);
+});</code></pre>
+    <p>
+      For an internal tool with short sessions, no API tokens and no long-lived tabs, refusing the next sign-in may be enough; the cost of the full teardown is worth it once any credential outlives a working day.
+    </p>
   </div>
 </section>
 

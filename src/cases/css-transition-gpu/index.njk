@@ -17,60 +17,60 @@ ogImage: https://frontendcasebook.com/brand/cases/css-transition-gpu-og.png
 
 {# ── Chapter: Hook ── #}
 <section class="case-chapter" data-chapter="hook">
-  <h2>The loading bar that froze the instant the app got busy</h2>
+  <h2>The bar that froze when the app got busy</h2>
   <div class="tone-junior">
     <p>
-      A progress indicator slides left to right by animating its <code>left</code> CSS property. It looks smooth in isolation. The moment the app does real work on the main thread, parsing a large response, running a heavy computation, the bar visibly stutters or freezes mid-slide, then jumps to where it should be once the work finishes. Nothing about the animation code changed; what changed is that <code>left</code> can't move without the browser recomputing layout and repainting, and both of those need the same main thread the heavy work is currently occupying.
+      A progress bar slides by animating its <code>left</code> property. On an idle page it looks smooth. When the app does real work on the main thread, such as parsing a large response, the bar stutters or freezes, then jumps ahead when the work ends. Moving <code>left</code> needs layout and paint, and both run on the main thread the work is holding.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      Not every CSS property costs the same to animate. Properties like <code>width</code>, <code>height</code>, <code>top</code>, and <code>left</code> sit at the "layout" stage of the browser's rendering pipeline, changing them can shift where every other element on the page needs to be, so the browser has to redo layout, then paint, then composite, every single frame. <code>transform</code> and <code>opacity</code> don't affect any other element's position or size; the browser can skip layout and paint for them entirely and hand the change straight to compositing.
+      Properties cost different amounts to animate. <code>width</code>, <code>height</code>, <code>top</code> and <code>left</code> affect layout, so changing them can move other elements, and the browser redoes layout, paint and compositing every frame. <code>transform</code> and <code>opacity</code> move no other element, so the browser can skip layout and paint and go straight to compositing.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      The sharper version of the same fact: transform and opacity changes can be handled entirely by the compositor thread, a thread separate from the main thread that's running your application's JavaScript. It is also independent of the main thread: a compositor-only animation can keep running smoothly during a stretch where the main thread is fully blocked, because it was never waiting on the main thread to produce each frame in the first place.
+      Compositing can run on a separate thread from your JavaScript. An animation of <code>transform</code> or <code>opacity</code> handled there keeps going while the main thread is blocked, because it never needed the main thread to draw each frame.
     </p>
   </div>
 </section>
 
 {# ── Chapter: Concept ── #}
 <section class="case-chapter" data-chapter="concept">
-  <h2>Layout properties re-run the whole pipeline; transform/opacity skip straight to compositing</h2>
+  <h2>Skip layout and paint</h2>
   <div class="tone-junior">
     <p>
-      The browser turns a frame into pixels through a few stages: layout (where does everything go), paint (turn each element into pixels), and composite (combine the painted layers onto the screen). Changing <code>left</code> or <code>width</code> means the browser doesn't know where anything ends up until it reruns layout, so it has to do all three stages, every frame, for a smooth animation. Changing <code>transform: translateX(...)</code> instead moves an already-painted layer around without asking layout or paint to run again, only the last, cheapest stage, compositing, has to happen.
+      A frame goes through layout (where things go), paint (turning elements into pixels) and composite (putting the painted layers on screen). Changing <code>left</code> or <code>width</code> needs all three, every frame. Changing <code>transform: translateX(...)</code> moves a layer that is already painted, so only compositing runs.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      This is often summarized as "stick to compositor-only properties": restrict animations to <code>transform</code> and <code>opacity</code> wherever the visual result can be achieved that way, a slide is a <code>translate</code>, a resize-in-place is a <code>scale</code>, a fade is <code>opacity</code>. The payoff is the difference between a pipeline stage that's proportional to the whole page's layout complexity and one that's a fixed, cheap operation regardless of how much else is on the page.
+      web.dev's advice is to stick to compositor-only properties: a slide is a <code>translate</code>, a resize in place is a <code>scale</code>, a fade is <code>opacity</code>. Layout cost grows with the page; compositing a moved layer does not.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      The compositor-thread independence is the part worth internalizing precisely: because transform/opacity animations don't require the main thread to compute each frame, they keep running even while the main thread is busy with something else entirely, a long synchronous computation, a big JSON parse, expensive React reconciliation. A layout-property animation has no such independence; every frame update is main-thread work competing with whatever else the main thread is doing, and under load it simply loses frames.
+      That is why these animations stay smooth under load: a long computation, a big JSON parse or a heavy React render doesn't hold them up. A layout-property animation competes with that work for every frame and drops frames when it loses.
     </p>
   </div>
 </section>
 
 {# ── Chapter: Story ── #}
 <section class="case-chapter" data-chapter="story-1">
-  <h2>The onboarding animation that was smooth in dev and janky for real users</h2>
+  <h2>Smooth locally, stuttering for users</h2>
   <div class="tone-junior">
     <p>
-      A team built a slide-in onboarding tooltip animated by changing its <code>left</code> position across the screen. In local development, on an idle page, it looked perfectly smooth. In production, real-user monitoring showed it stuttering for a meaningful share of users, specifically ones where the tooltip appeared while the app was also fetching and rendering initial data, exactly the moment the main thread was busiest and least able to keep recomputing layout every frame.
+      A team built an onboarding tooltip that slid in by changing <code>left</code>. Locally, on an idle page, it was smooth. For real users it often appeared while the app was fetching and rendering its first data, the moment the main thread was busiest, and it stuttered.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      The fix was mechanical once identified: swap the animation from changing <code>left</code> to changing <code>transform: translateX(...)</code>, same visual motion, same distance, same duration. The stutter disappeared under the exact same production conditions that had caused it, because the animation no longer needed the main thread to compute each frame at all, it just needed the compositor thread, which wasn't contending with the data-fetch work for anything.
+      The fix was to animate <code>transform: translateX(...)</code> instead, with the same distance and duration. The animation no longer needed the main thread for each frame.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      What made this easy to miss in development was that the bug was load-dependent, not code-dependent, the animation code was never "wrong" in isolation, it only degraded under exactly the kind of main-thread contention that a quiet local dev environment doesn't reproduce. The team's later process fix was a lint rule flagging <code>transition</code>/<code>animation</code> declarations targeting layout-triggering properties, catching the pattern at write-time instead of relying on production RUM to surface it after the fact.
+      It was easy to miss because the problem depended on load, not on the code: a quiet dev machine never reproduced the contention. The team added a lint rule that flags transitions and animations on layout properties.
     </p>
   </div>
 </section>
@@ -84,7 +84,7 @@ ogImage: https://frontendcasebook.com/brand/cases/css-transition-gpu-og.png
 </section>
 
 <section class="case-chapter" data-chapter="demo">
-  <h2>Two boxes, both moving, then block the main thread and watch what happens</h2>
+  <h2>Block the main thread</h2>
   <div class="tone-junior">
     <p>Both boxes animate continuously, back and forth. Click "Block main thread" and watch closely: the layout-property box visibly freezes for the duration of the block, while the transform box keeps sliding.</p>
   </div>
@@ -92,7 +92,9 @@ ogImage: https://frontendcasebook.com/brand/cases/css-transition-gpu-og.png
     <p>Broken mode animates <code>left</code> with a CSS keyframe loop. Fixed mode animates <code>transform: translateX(...)</code> with the same timing and distance. The block button runs a real synchronous busy-loop on the main thread.</p>
   </div>
   <div class="tone-staff">
-    <p>This is a live compositor-thread demonstration, not a simulation: the transform animation continues to progress during the busy-loop because the compositor thread that's driving it never needed the (currently blocked) main thread to compute the next frame.</p>
+    <p>
+      This is real, not simulated: the transform animation keeps moving during the busy loop because the compositor drives it without the blocked main thread.
+    </p>
   </div>
 
   <section class="case-demo"
@@ -130,20 +132,31 @@ ogImage: https://frontendcasebook.com/brand/cases/css-transition-gpu-og.png
 
 {# ── Chapter: FE Depth ── #}
 <section class="case-chapter" data-chapter="fe-depth">
-  <h2>will-change, layer cost, and knowing which properties are safe</h2>
+  <h2>will-change and layer cost</h2>
   <div class="tone-junior">
     <p>
-      <code>will-change: transform</code> can hint to the browser that an element is about to animate, letting it prepare a compositor layer ahead of time instead of on the first frame of the animation. It's a targeted tool, not a default to sprinkle everywhere, applying it to too many elements creates too many layers, which costs memory and can itself slow things down.
+      <code>will-change: transform</code> tells the browser an element is about to animate so it can prepare a layer early. MDN calls it a last resort for an existing performance problem: each layer costs memory, and too many slow the page down.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      Not every visual change has a compositor-only equivalent. A layout reflow that needs to push other elements around, an accordion expanding and shoving content below it down, can't be faked with <code>transform</code> alone; the honest options are accepting the layout cost for that specific interaction, or restructuring so the expanding content overlays instead of displacing (which <em>can</em> be transform-driven).
+      Not every change has a compositor-only version. An accordion that pushes content down needs layout. Either accept that cost for that one interaction or let the content overlay instead of pushing, which <code>transform</code> can drive.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      Before reaching for any property outside <code>transform</code>/<code>opacity</code> in a hot animation path, check what pipeline stage it triggers, some properties assumed to be "layout" are paint-only (like <code>background-color</code> or <code>box-shadow</code>, cheaper than layout but still not compositor-only), and some require layout no matter how they're written. <code>will-change</code> should be applied via JavaScript just before the animation starts and removed after, not left permanently in a stylesheet, a layer that exists indefinitely for an element that's animating rarely is pure memory overhead with no offsetting benefit.
+      Some properties are paint-only, such as <code>background-color</code> and <code>box-shadow</code>: cheaper than layout, but still not compositor-only. If you need <code>will-change</code>, MDN suggests switching it on from script just before the animation and off after, not leaving it in the stylesheet.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>.tooltip {
+  transform: translateX(-100%);
+  transition: transform 250ms ease-out;
+}
+.tooltip.is-open { transform: translateX(0); }</code></pre>
+    <p>
+      To check, record the page loading in the DevTools Performance panel: with <code>transform</code>, the tooltip adds no Layout or Paint work per frame. Turn on Paint flashing in the Rendering tab to see the <code>left</code> version repaint on every frame.
+    </p>
+    <p>
+      A 150 ms hover colour change, or an animation that only plays on an idle page, is not worth reworking; this matters for motion that runs while the app is busy.
     </p>
   </div>
 </section>
@@ -160,9 +173,9 @@ ogImage: https://frontendcasebook.com/brand/cases/css-transition-gpu-og.png
     <h3>Key takeaways</h3>
     <ul>
       <li>
-        <div class="tone-junior">Animating left, top, width, or height forces the browser to redo layout and paint on every frame, and it stutters when the main thread is busy. Animating transform or opacity can skip straight to compositing, and keeps running smoothly.</div>
-        <div class="tone-mid">Wherever the visual result allows it, express slides as translate, resizes as scale, and fades as opacity: same visual outcome, a fraction of the rendering-pipeline cost.</div>
-        <div class="tone-staff">Compositor-only animations run on a thread independent of the main thread, so they keep progressing even while JavaScript is busy: that independence, more than raw speed, is why they stay smooth under real-world load where layout-property animations visibly drop frames.</div>
+        <div class="tone-junior">Animating left, top, width or height redoes layout and paint every frame, so it stutters when the main thread is busy.</div>
+        <div class="tone-mid">Express slides as translate, resizes as scale and fades as opacity.</div>
+        <div class="tone-staff">Compositor-only animations keep moving while JavaScript is busy. Use will-change sparingly, as a last resort.</div>
       </li>
     </ul>
   </div>

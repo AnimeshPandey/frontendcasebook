@@ -178,6 +178,28 @@ ogImage: https://frontendcasebook.com/brand/cases/aria-live-polite-errors-og.png
     <p>
       A live region works reliably only if the element carrying the attribute is in the DOM before the content changes: inserting a brand-new <code>aria-live="polite"</code> element that already holds the error text is not the same as updating an existing empty one, and some screen reader and browser pairs skip it. <code>role="alert"</code> is the disputed case: MDN's live regions guide says most pairs announce an alert even when it's injected already filled, while MDN's alert role page says that generally doesn't lead to an announcement. Don't add <code>aria-live="assertive"</code> on top of <code>role="alert"</code> to be safe: MDN notes it makes VoiceOver on iOS speak twice. Render the empty live-region container up front, and only ever mutate its contents afterward: verified with an actual screen reader (VoiceOver + Safari, or NVDA + Firefox) as well as an automated scan, since automated tools catch the missing attribute but can't confirm the announcement timing works.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>&lt;!-- in the first render, empty --&gt;
+&lt;input id="email" type="email" aria-describedby="email-error"&gt;
+&lt;p id="email-error" aria-live="polite"&gt;&lt;/p&gt;
+&lt;div id="pay-error" role="alert"&gt;&lt;/div&gt;
+
+export function showError(region, message) {
+  region.textContent = '';                                   // force a real change, even for the same text
+  requestAnimationFrame(() =&gt; { region.textContent = message; });
+}
+showError(emailError, 'Enter an email address like name@example.com');</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('the error region exists before the error and then receives it', async () =&gt; {
+  render(&lt;SignupForm /&gt;);
+  const region = document.getElementById('email-error');
+  expect(region).toHaveAttribute('aria-live', 'polite');
+  expect(region).toBeEmptyDOMElement();
+  await user.type(screen.getByLabelText('Email'), 'nope');
+  await user.click(screen.getByRole('button', { name: 'Sign up' }));
+  expect(await screen.findByText(/Enter an email address/)).toBe(region);
+});</code></pre>
+    <p>
+      A form that moves focus to an error summary on submit doesn't also need a live region for that summary; the focus move is enough to get it read.
+    </p>
   </div>
 </section>
 

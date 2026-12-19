@@ -84,13 +84,33 @@ ogImage: https://frontendcasebook.com/brand/cases/local-storage-quota-og.png
   </div>
   <div class="tone-mid">
     <p>
-      In the private-browsing configuration those users hit, the browser's effective <code>localStorage</code> quota for the session was zero. The very first <code>setItem</code> call in the app's init path, writing an empty default state, threw immediately. Because that call sat in a critical startup function with no <code>try/catch</code>, the exception propagated up and stopped the app's initial render entirely, a real quota edge case took down the whole page along with the recently-viewed feature.
+      Those users were on older Safari private windows, which gave <code>localStorage</code> a quota of zero until Safari 11. The very first <code>setItem</code> call in the app's init path, writing an empty default state, threw immediately. Because that call sat in a critical startup function with no <code>try/catch</code>, the exception propagated up and stopped the app's initial render entirely, a real quota edge case took down the whole page along with the recently-viewed feature.
     </p>
   </div>
   <div class="tone-staff">
     <p>
       The fix treated every <code>localStorage</code> write in the app as fallible by construction: a small wrapper function that tries <code>setItem</code>, and on any thrown error, whether from quota, private-browsing restrictions, or storage being disabled by policy, falls back to an in-memory <code>Map</code> for that session instead of propagating. The recently-viewed feature itself got a bound: cap at 50 entries, evict the oldest on overflow, so it would no longer be the thing eventually tripping the quota for long-lived users even once the crash-on-write bug was fixed.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const memory = new Map();
+
+export function save(key, value) {
+  const json = JSON.stringify(value);
+  try {
+    localStorage.setItem(key, json);
+    memory.delete(key);
+    return true;
+  } catch {                                     // quota, private mode or storage disabled by policy
+    memory.set(key, json);
+    return false;                               // the caller can say "Saved on this tab only"
+  }
+}
+export const load = (key) =&gt; JSON.parse(memory.get(key) ?? localStorage.getItem(key) ?? 'null');
+
+export function addRecent(item) {
+  const recent = (load('recent') ?? []).filter((r) =&gt; r.id !== item.id);
+  save('recent', [item, ...recent].slice(0, 50));   // bounded, oldest drop off
+}</code></pre>
+    <p>Data you can't afford to lose, such as a long draft, is not worth keeping only in <code>localStorage</code>: save it to the server or to IndexedDB, and keep <code>localStorage</code> for small preferences.</p>
   </div>
 <div class="case-check" data-check="spot">
   <p class="case-check__kind">Spot it</p>

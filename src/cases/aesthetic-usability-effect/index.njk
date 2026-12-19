@@ -140,10 +140,32 @@ ogImage: https://frontendcasebook.com/brand/cases/aesthetic-usability-effect-og.
     <p>
       When evaluating a redesign, separate the two questions explicitly: did perception improve (surveys, sentiment, support-ticket tone) and did the task itself improve (completion rate, time on task, error rate, support ticket volume for that specific flow). A redesign can legitimately win on the first and be flat on the second, and that's useful information, not a contradiction, it tells you the visual work earned trust but a follow-up pass on the actual interaction is still owed.
     </p>
+    <p>
+      In this case the interaction fix is small: the save button has to say it is working. Disable it, label it, and announce the result.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>async function onSave(button, status) {
+  button.disabled = true;
+  button.textContent = 'Saving…';
+  try {
+    await saveSettings();
+    status.textContent = 'Saved'; // status has role="status"
+  } catch {
+    status.textContent = 'Could not save. Try again.';
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Save changes';
+  }
+}</code></pre>
+    <p>
+      To check it, slow the request in DevTools (Network panel, throttling) and watch the button, or write a Playwright test that delays the save route with <code>page.route</code> and expects "Saving…" on the button before the response arrives. Neither depends on how the form looks, which is the point.
+    </p>
   </div>
   <div class="tone-staff">
     <p>
       Be especially careful with this bias in usability testing itself: a moderated session testing a good-looking prototype can produce artificially generous think-aloud feedback and lower reported friction than the same flow will get once it's live at scale with real, high-stakes tasks and no researcher in the room being polite to. Where possible, pair subjective usability ratings (SUS-style surveys, which are themselves subject to this bias) with objective task metrics, and weight redesign decisions on the objective side when the two disagree.
+    </p>
+    <p>
+      When not to lean on polish: when the complaint is about a slow or broken step, a visual refresh is the wrong first move; it can quiet the feedback that would have told you the step is still broken. Fix the step, then polish. Chapter 51 of the book covers reading two metrics without fooling yourself.
     </p>
   </div>
 </section>

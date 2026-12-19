@@ -70,7 +70,7 @@ ogImage: https://frontendcasebook.com/brand/cases/oauth-pkce-spa-session-og.png
   </div>
   <div class="tone-staff">
     <p>
-      The tab that refreshed broadcasts the new token on a BroadcastChannel, which reaches every tab of the same origin. One request per expiry, and the hourly logout stopped.
+      The tab that refreshed broadcasts the new token on a BroadcastChannel, which reaches every tab of the same origin. One request per expiry, so the server never sees a refresh token used twice.
     </p>
   </div>
 </section>
@@ -150,6 +150,33 @@ ogImage: https://frontendcasebook.com/brand/cases/oauth-pkce-spa-session-og.png
   <div class="tone-staff">
     <p>
       For high-value apps, the backend-for-frontend pattern keeps tokens on a server and gives the browser only an HttpOnly session cookie, so no script can read a token at all.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>let tokens = null; // in memory only
+const channel = new BroadcastChannel('auth');
+channel.onmessage = (e) =&gt; { tokens = e.data; };
+
+async function accessToken() {
+  if (tokens &amp;&amp; tokens.expiresAt &gt; Date.now() + 5000) return tokens.access;
+  const before = tokens?.refresh;
+  return navigator.locks.request('auth-refresh', async () =&gt; {
+    if (tokens?.refresh !== before) return tokens.access; // another tab already refreshed
+    tokens = await refresh(tokens.refresh);                // rotation: new refresh token
+    channel.postMessage(tokens);
+    return tokens.access;
+  });
+}</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('three expired tabs send one refresh', async ({ browser }) =&gt; {
+  const context = await browser.newContext();
+  let refreshes = 0;
+  await context.route('**/oauth/token', (route) =&gt; { refreshes++; route.continue(); });
+  const tabs = await Promise.all([1, 2, 3].map(() =&gt; context.newPage()));
+  await Promise.all(tabs.map((t) =&gt; t.goto('/projects')));
+  await Promise.all(tabs.map((t) =&gt; t.evaluate(() =&gt; window.expireAccessToken())));
+  await Promise.all(tabs.map((t) =&gt; t.evaluate(() =&gt; window.accessToken())));
+  expect(refreshes).toBe(1);
+});</code></pre>
+    <p>
+      An app people only ever use in one tab, such as a kiosk, can skip the lock; refreshing on expiry is enough there. Add it as soon as two tabs can share one refresh token.
     </p>
   </div>
 </section>

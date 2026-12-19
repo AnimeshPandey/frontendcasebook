@@ -148,6 +148,18 @@ ogImage: https://frontendcasebook.com/brand/cases/passive-scroll-listener-og.png
     <p>
       Passive fixes the waiting, not the cost. A 200 ms handler still blocks the main thread, delaying the next frame and any tap in that window. Keep input handlers to a timestamp or a flag, and do the work elsewhere: an <code>IntersectionObserver</code> for visibility, or <code>requestAnimationFrame</code> to batch reads. Lighthouse's passive-listener audit flags touch and wheel listeners that never call <code>preventDefault()</code>, but only from the page's own host, so a slow third-party listener won't show up there.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// before: every swipe and wheel turn waits for recordVisible to finish
+feed.addEventListener('touchstart', recordVisible);
+feed.addEventListener('wheel', recordVisible);
+
+// after: visibility comes from an observer, off the scroll path
+const seen = new IntersectionObserver((entries) =&gt; {
+  for (const e of entries) if (e.isIntersecting) track('story_seen', e.target.dataset.id);
+}, { root: feed, threshold: 0.5 });
+feed.querySelectorAll('.card').forEach((card) =&gt; seen.observe(card));
+
+// a touch listener you do need: passive, and cheap
+feed.addEventListener('touchstart', () =&gt; { lastTouch = performance.now(); }, { passive: true });</code></pre>
   </div>
 </section>
 

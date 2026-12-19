@@ -2,7 +2,7 @@
 layout: layouts/case-layout.njk
 permalink: "/{{ slug }}/index.html"
 title: "rAF Throttle for Scroll Handlers"
-description: "Why raw scroll handlers stutter, and the requestAnimationFrame tick pattern that throttles any number of scroll events down to one update per frame."
+description: "Scroll events already arrive once per frame, so a requestAnimationFrame wrapper rarely helps a slow scroll handler. Where the cost really is, what replaces the listener, and when a rAF tick still earns its place."
 publishedAt: "2026-12-12T12:10:59Z"
 slug: raf-throttle-scroll
 track: animation-motion
@@ -17,67 +17,45 @@ ogImage: https://frontendcasebook.com/brand/cases/raf-throttle-scroll-og.png
 
 {# ── Chapter: Hook ── #}
 <section class="case-chapter" data-chapter="hook">
-  <h2>A scroll handler that fires 200 times before you've scrolled an inch</h2>
+  <h2>A scroll handler that runs once a frame, and still stutters</h2>
   <div class="tone-junior">
-    <p>
-      You add a scroll listener to update a "back to top" button's visibility. It works, but scrolling the page suddenly feels sticky and laggy, especially on a trackpad or phone.
-    </p>
-    <p>
-      The problem: the <code>scroll</code> event can fire dozens of times per second, and your handler runs every single time, even though the screen can only repaint about 60 times a second.
-    </p>
+    <p>A team adds a scroll listener that shrinks a sticky header and moves a reading-progress bar. On a laptop it's fine. On a mid-range phone, scrolling starts to stutter.</p>
+    <p>The usual advice is to throttle the handler with <code>requestAnimationFrame</code>. They try it, and nothing changes.</p>
   </div>
   <div class="tone-mid">
-    <p>
-      Scroll events fire far more often than the browser can usefully paint. On a fast trackpad or a fling gesture on mobile, you can see 100+ scroll events in under a second, each one running your full handler.
-    </p>
+    <p>Nothing changes because browsers already deliver <code>scroll</code> at most once per frame. The CSSOM View spec queues scroll events and fires them during the frame's rendering steps, just before <code>requestAnimationFrame</code> callbacks. On a 60 Hz screen that's up to 60 runs a second, 120 on a 120 Hz one, and a rAF wrapper can't make it fewer.</p>
   </div>
   <div class="tone-staff">
-    <p>
-      Debouncing delays the response entirely. The fix is throttling to the paint cycle using <code>requestAnimationFrame</code>, so your handler runs at most once per frame no matter how many scroll events fired in between.
-    </p>
+    <p>The cost is what the handler does inside each frame. This one wrote two custom properties and then read <code>header.offsetHeight</code>, so every frame paid for a forced style recalculation and layout before the browser's own. Making that work smaller, or handing it to the browser, is the fix.</p>
   </div>
 </section>
 
 {# ── Chapter: Concept ── #}
 <section class="case-chapter" data-chapter="concept">
-  <h2>Coalescing scroll events to one update per frame</h2>
+  <h2>Count the work per frame, not the events</h2>
   <div class="tone-junior">
-    <p>
-      The trick: instead of doing work directly inside the scroll handler, just record that a scroll happened. Then, once per animation frame, check if a scroll happened and do the actual work then.
-    </p>
+    <p>While a page scrolls, the browser runs your <code>scroll</code> listener once per frame, then any animation frame callbacks, then style, layout and paint. If your listener takes 10 ms of a 16.7 ms frame, there's little left for the browser's own work, and frames get dropped.</p>
   </div>
   <div class="tone-mid">
-    <p>
-      The pattern uses a boolean flag and <code>requestAnimationFrame</code>: the scroll listener sets a "ticking" flag and schedules a frame; the frame callback does the real work and clears the flag, so a burst of scroll events between frames only produces one update.
-    </p>
+    <p>Inside the handler, read first and write after. A style write followed by a read of <code>offsetHeight</code>, <code>getBoundingClientRect()</code> or even <code>scrollY</code> makes the browser recalculate layout on the spot. Reads at the top of the handler use the layout the browser already has.</p>
   </div>
   <div class="tone-staff">
-    <p>
-      This differs from debounce/throttle utility functions with a fixed millisecond window: rAF-based throttling is tied directly to the browser's own paint cadence, so it self-adjusts to the display's actual refresh rate (60Hz, 120Hz, or whatever the device supports) instead of guessing a timing constant.
-    </p>
+    <p>Two browser features remove the listener altogether. An <code>IntersectionObserver</code> watching a sentinel element reports when the header should shrink, with no per-frame callback. A scroll-driven animation (<code>animation-timeline: scroll()</code>, in Chrome 115, Safari 26 and Firefox 159) ties the progress bar to the scroll position in CSS.</p>
+    <p>A rAF tick still earns its place for updates that aren't tied to frames, such as WebSocket messages, or when several sources would redraw the same thing in one frame.</p>
   </div>
 </section>
 
 {# ── Chapter: Story ── #}
 <section class="case-chapter" data-chapter="story-1">
-  <h2>The sticky header that made scrolling feel broken</h2>
+  <h2>The header that stopped needing a listener</h2>
   <div class="tone-junior">
-    <p>
-      A team added a sticky header that shrinks as you scroll down. The scroll handler recalculated header height and updated several CSS custom properties on every single scroll event.
-    </p>
-    <p>
-      On a MacBook trackpad this looked fine, since trackpad scroll events are relatively spaced out. On a phone, the same handler firing on every touch-move event made scrolling visibly stutter.
-    </p>
+    <p>The header shrank once the page had scrolled 80 px, and a bar across the top showed how far through the article you were. Both ran in one scroll listener that wrote <code>--header-scale</code> and <code>--progress</code>, then read the header's height to place the bar.</p>
   </div>
   <div class="tone-mid">
-    <p>
-      The fix took one afternoon: wrap the recalculation in the tick/rAF pattern, no other logic changed. The scroll handler itself still fires at native frequency, it just does almost nothing anymore, only setting a flag.
-    </p>
+    <p>The team put a 1 px sentinel 80 px below the top of the page and an <code>IntersectionObserver</code> on it. When the sentinel leaves the viewport, the header gets an <code>is-compact</code> class, and a CSS transition does the shrinking.</p>
   </div>
   <div class="tone-staff">
-    <p>
-      The team also added a Long Animation Frame check in their RUM setup afterward, specifically watching for scroll-adjacent frames over 16ms, since that's the class of regression this fix targets and the class most likely to silently reappear if someone adds new work to the handler later.
-    </p>
+    <p>The progress bar became a scroll-driven animation, shown only where <code>animation-timeline</code> is supported. The scroll listener was deleted, and the forced layout in every frame went with it.</p>
   </div>
 </section>
 
@@ -85,24 +63,19 @@ ogImage: https://frontendcasebook.com/brand/cases/raf-throttle-scroll-og.png
 <section class="case-chapter" data-chapter="ui-strip">
   <h2>Pattern at a glance</h2>
   <div class="case-ui-strip">
-    <p class="case-ui-strip__label">Scroll handler runs 100+ times/sec (broken) vs. once per animation frame via the tick-flag pattern (fixed)</p>
+    <p class="case-ui-strip__label">A scroll listener that writes styles and reads layout every frame, which a rAF wrapper doesn't reduce (broken) vs. an IntersectionObserver and a scroll-driven animation, with no scroll listener (fixed)</p>
   </div>
 </section>
 
-<section class="case-chapter" data-chapter="demo">
-  <h2>Coalescing scroll events into one update per frame</h2>
-  <div class="tone-junior">
-    <p>Watch the raw scroll-event counter and the actual-work counter side by side while you scroll below.</p>
-  </div>
-  <div class="tone-mid">
-    <p>Both counters log independently, so the coalescing ratio between raw events and real work is directly visible.</p>
-  </div>
-  <div class="tone-staff">
-    <p>The fixed version wraps the update in the tick-flag plus requestAnimationFrame pattern; the broken version runs the same update directly in the scroll handler.</p>
-  </div>
+{# ── Chapter: Demo ── #}
 
+<section class="case-chapter" data-chapter="demo">
+  <h2>The same header, three ways</h2>
+  <div class="tone-junior"><p>The code below shows the original listener, the rAF-wrapped version the team tried first, and the version with no listener.</p></div>
+  <div class="tone-mid"><p>The rAF version still runs once per frame during a scroll, because the <code>scroll</code> events it wraps already arrive once per frame.</p></div>
+  <div class="tone-staff"><p>This demo is code only. To see the cost, record a scroll in the DevTools Performance panel: purple Layout blocks inside the scroll event's task mean the handler forced a layout.</p></div>
   <section class="case-demo"
-           aria-label="Scroll event throttling comparison: broken (per-event) vs fixed (per-frame)"
+           aria-label="Scroll header code: a listener with a forced layout, the same listener wrapped in requestAnimationFrame, and no listener"
            data-required="true"
            data-demo-type="code-only"
            data-demo-slug="raf-throttle-scroll">
@@ -114,27 +87,39 @@ ogImage: https://frontendcasebook.com/brand/cases/raf-throttle-scroll-og.png
     <div class="case-demo__body">
       <noscript>
         <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo compares raw scroll-handler execution against requestAnimationFrame-throttled execution; it requires JavaScript to count real events in your browser.</p>
+          <p><strong>Demo requires JavaScript.</strong> The code comparison below appears once scripts load.</p>
         </div>
       </noscript>
 
       <div class="case-demo__interactive" hidden>
         <div class="case-demo__viewport" id="demo-viewport" style="min-height:160px;">
-        <pre class="case-demo__code"><code>// Broken: real work runs on every single scroll event
+        <pre class="case-demo__code"><code>// Broken: writes styles, then reads layout, every frame
 window.addEventListener('scroll', () =&gt; {
-  updateHeaderHeight(); // can run 100+ times/sec
+  const max = document.documentElement.scrollHeight - innerHeight;
+  header.style.setProperty('--progress', scrollY / max);
+  header.style.setProperty('--header-scale', scrollY &gt; 80 ? 0.8 : 1);
+  bar.style.top = `${header.offsetHeight}px`;   // forced style and layout
 });
 
-// Fixed: work coalesces to at most once per animation frame
+// Tried first: the same work, still once per frame
 let ticking = false;
 window.addEventListener('scroll', () =&gt; {
   if (ticking) return;
   ticking = true;
-  requestAnimationFrame(() =&gt; {
-    updateHeaderHeight(); // runs at most once per frame
-    ticking = false;
-  });
-}, { passive: true });</code></pre>
+  requestAnimationFrame(() =&gt; { update(); ticking = false; });
+});
+
+// Fixed: no scroll listener
+new IntersectionObserver(([entry]) =&gt; {
+  header.classList.toggle('is-compact', !entry.isIntersecting);
+}).observe(sentinel);                           // a 1px element 80px below the top
+
+/* CSS */
+.progress { display: none; transform-origin: left; }
+@supports (animation-timeline: scroll()) {
+  .progress { display: block; animation: grow linear both; animation-timeline: scroll(root); }
+}
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }</code></pre>
       </div>
       </div>
     </div>
@@ -143,21 +128,16 @@ window.addEventListener('scroll', () =&gt; {
 
 {# ── Chapter: FE Depth ── #}
 <section class="case-chapter" data-chapter="fe-depth">
-  <h2>Passive listeners and cancelling stale frames</h2>
+  <h2>Where a rAF tick still helps</h2>
   <div class="tone-junior">
-    <p>
-      Always add <code>{ passive: true }</code> when you register a scroll listener that never calls <code>preventDefault()</code>. It tells the browser it can start scrolling immediately instead of waiting to see if your handler blocks it.
-    </p>
+    <p><code>{ passive: true }</code> matters for <code>touchstart</code>, <code>touchmove</code> and <code>wheel</code>, whose default scrolling a listener can cancel. A <code>scroll</code> event can't be cancelled, so the option changes nothing on a scroll listener.</p>
   </div>
   <div class="tone-mid">
-    <p>
-      Cancel any pending rAF handle when the component unmounts or the listener is removed, using <code>cancelAnimationFrame</code>, otherwise a queued frame can run its callback against DOM nodes that are already gone.
-    </p>
+    <p>Coalesce with a rAF tick when updates come from sources that aren't tied to frames: a WebSocket pushing 200 price ticks a second, or a data update and a resize that would each redraw the same chart. Cancel the pending frame with <code>cancelAnimationFrame</code> when the component unmounts.</p>
+    <p>A listener that only stores <code>scrollY</code> in a variable is not worth replacing: it costs next to nothing per frame.</p>
   </div>
   <div class="tone-staff">
-    <p>
-      For scroll-linked animation (parallax, progress bars tied to scroll position), read layout values like <code>scrollY</code> inside the rAF callback, not inside the raw scroll handler, to avoid forcing a synchronous layout read at a moment the browser hasn't finished its own scroll-position bookkeeping yet.
-    </p>
+    <p>To catch regressions in the field, the Long Animation Frames API (Chrome 123) reports frames over 50 ms with the scripts that ran in them, event listeners included. A heavy scroll listener that creeps back shows up there with its source location.</p>
   </div>
 </section>
 
@@ -173,15 +153,9 @@ window.addEventListener('scroll', () =&gt; {
     <h3>Key takeaways</h3>
     <ul>
       <li>
-        <div class="tone-junior">
-    Don't do real work inside a raw scroll handler. Set a flag, and do the work once per animation frame instead.
-  </div>
-        <div class="tone-mid">
-    The tick-flag plus requestAnimationFrame pattern coalesces any number of scroll events between frames into a single update.
-  </div>
-        <div class="tone-staff">
-    Always add passive: true to scroll listeners that never call preventDefault, and cancel any pending animation frame on cleanup.
-  </div>
+        <div class="tone-junior">Scroll events already come once per frame. A slow scroll handler needs less work, not a requestAnimationFrame wrapper.</div>
+        <div class="tone-mid">Read layout before writing styles, and let an IntersectionObserver or a scroll-driven animation replace the listener where they can.</div>
+        <div class="tone-staff">Use a rAF tick to coalesce sources that aren't frame-aligned, and remember passive changes nothing on a scroll listener.</div>
       </li>
     </ul>
   </div>

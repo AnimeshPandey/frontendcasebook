@@ -150,6 +150,28 @@ ogImage: https://frontendcasebook.com/brand/cases/error-grouping-fingerprints-og
     <p>
       Normalize too much and two different bugs share an issue, and the smaller one disappears behind the bigger. Check new fingerprint rules against a week of real events before you turn them on, and keep personal data out of messages in the first place.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const normalize = (msg) =&gt; msg
+  .replace(/https?:\/\/\S+/g, '&lt;url&gt;')
+  .replace(/(["']).*?\1/g, '&lt;str&gt;')
+  .replace(/\b[0-9a-f]{8,}\b|\d+/gi, '&lt;id&gt;');
+
+Sentry.init({
+  beforeSend(event, hint) {
+    const err = hint.originalException;
+    if (err instanceof Error) {
+      const frames = event.exception?.values?.[0]?.stacktrace?.frames ?? [];
+      event.fingerprint = [normalize(err.message), ...frames.map((f) =&gt; f.function ?? '?')];
+    }
+    return event;
+  },
+});</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('two orders, one bug, one fingerprint', () =&gt; {
+  expect(normalize('Order 48213 failed at https://shop.example/o/48213'))
+    .toBe(normalize('Order 90117 failed at https://shop.example/o/90117'));
+});</code></pre>
+    <p>
+      If the tracker's default grouping already gives one issue per bug, custom fingerprints are not worth it: every rule is one more way to merge two bugs by mistake. Add them when the issue count stops matching the bug count.
+    </p>
   </div>
 </section>
 

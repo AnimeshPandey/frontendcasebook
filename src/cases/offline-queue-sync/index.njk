@@ -65,12 +65,12 @@ ogImage: https://frontendcasebook.com/brand/cases/offline-queue-sync-og.png
   </div>
   <div class="tone-mid">
     <p>
-      Replay runs when the app starts, when the <code>online</code> event fires and when the tab becomes visible again. A small "3 notes waiting to send" label shows the queue, so inspectors stop retyping notes they think were lost.
+      Replay runs when the app starts, when the <code>online</code> event fires and when the tab becomes visible again. A small "3 notes waiting to send" label shows the queue, so inspectors can see their notes are safe.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      The server stores the idempotency key with each note and returns the existing note for a repeated key. Duplicate reports stopped the day it shipped. Lost notes stopped once the queue was persisted.
+      The server stores the idempotency key with each note and returns the existing note for a repeated key. A retried save now returns the note it already made, and a closed tab no longer takes unsent notes with it.
     </p>
   </div>
 </section>
@@ -150,6 +150,38 @@ ogImage: https://frontendcasebook.com/brand/cases/offline-queue-sync-og.png
   <div class="tone-staff">
     <p>
       Decide what happens on conflict before you build the queue: if someone edited the same record on another device while you were offline, the replay needs a version number and a rule, not a silent overwrite.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import { openDB } from 'idb';
+const db = openDB('notes', 1, { upgrade: (d) =&gt; d.createObjectStore('outbox', { keyPath: 'key' }) });
+
+export async function saveNote(text) {
+  await (await db).put('outbox', { key: crypto.randomUUID(), text, at: Date.now() });
+  flush();
+}
+
+let flushing = false;
+export async function flush() {
+  if (flushing) return;
+  flushing = true;
+  try {
+    const items = (await (await db).getAll('outbox')).sort((a, b) =&gt; a.at - b.at);
+    for (const item of items) {
+      const res = await fetch('/notes', { method: 'POST', headers: { 'Idempotency-Key': item.key }, body: item.text })
+        .catch(() =&gt; null);
+      if (!res?.ok) break;                       // keep order: stop at the first failure
+      await (await db).delete('outbox', item.key);
+    }
+  } finally { flushing = false; }
+}
+
+addEventListener('online', flush);
+document.addEventListener('visibilitychange', () =&gt; document.visibilityState === 'visible' &amp;&amp; flush());
+flush(); // on load</code></pre>
+    <p>
+      To check it, save a note with DevTools Network set to Offline, close the tab, reopen it, and look in the Application panel under IndexedDB: the note is in <code>outbox</code>. Go back online and it disappears once the POST returns 200.
+    </p>
+    <p>
+      If losing an unsent draft only costs a few seconds of typing, such as a search box, a persisted queue is overkill; a "You're offline" message is enough.
     </p>
   </div>
 </section>

@@ -23,7 +23,7 @@ ogImage: https://frontendcasebook.com/brand/cases/evals-for-ui-diffs-og.png
       A team built a bot that reviews pull requests and suggests small UI fixes: a missing <code>alt</code> attribute, a color-contrast issue, an unlabeled button. It worked well enough that people trusted its suggestions and started auto-applying the "safe" ones. A few weeks in, someone tweaked the prompt to make suggestions "more concise," shipped it the same afternoon, and moved on.
     </p>
     <p>
-      Suggestion quality silently dropped: the bot started proposing fixes that were syntactically valid but semantically wrong (removing an <code>aria-label</code> instead of fixing the element it was warning about), and nobody noticed for two weeks, because nothing was measuring quality before or after that change. The only signal was a growing trickle of engineers grumbling that "the bot's suggestions have been kind of bad lately."
+      Suggestion quality silently dropped: the bot started proposing fixes that were syntactically valid but semantically wrong (removing an <code>aria-label</code> instead of fixing the element it was warning about), and nothing flagged it, because nothing was measuring quality before or after that change. The only signal was a growing trickle of engineers grumbling that "the bot's suggestions have been kind of bad lately."
     </p>
   </div>
   <div class="tone-mid">
@@ -66,7 +66,7 @@ ogImage: https://frontendcasebook.com/brand/cases/evals-for-ui-diffs-og.png
       A different team building a similar suggestion bot kept a golden set of 40 real past diffs, each with a human-reviewed "good suggestion" example and a short rubric. When someone proposed the same kind of "make it more concise" prompt change, CI ran the new prompt against all 40 cases automatically and flagged that 6 of them now failed a basic check: the suggested diff referenced a line number that didn't exist in the file, because the more concise prompt had dropped the instruction to always quote the exact surrounding lines.
     </p>
     <p>
-      The regression was visible in the PR itself, before merge, with the exact 6 failing cases listed out. The fix was a two-line prompt adjustment; the whole detour cost an extra ten minutes of that PR, not two weeks of silently degraded suggestions in production.
+      The regression showed up in the PR itself, before merge, with each failing case listed. The fix was a small prompt adjustment, made while the change was still open.
     </p>
   </div>
   <div class="tone-mid">
@@ -150,6 +150,24 @@ ogImage: https://frontendcasebook.com/brand/cases/evals-for-ui-diffs-og.png
   <div class="tone-staff">
     <p>
       When the scoring function itself is an LLM judge rather than a deterministic check, the judge's own prompt is part of what needs versioning and stability-checking: a judge that silently changes its own scoring criteria between runs (because the underlying judge model was upgraded, say) can show a false "quality improved" or "quality regressed" signal that has nothing to do with the suggestion bot's actual output. Pin the judge model version, and periodically spot-check judge scores against human labels on a subset, the same way you'd validate any other automated grader before trusting its verdict on a merge-blocking gate.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// evals/suggestions.eval.test.js: runs in CI when the prompt or model changes
+import golden from './golden.json'; // [{ diff, file, expect: { touchesFile, mustNotRemove } }]
+import { suggest } from '../src/bot.js';
+
+test('golden set pass rate stays at or above the last release', async () =&gt; {
+  let passed = 0;
+  for (const c of golden) {
+    const s = await suggest(c.diff);
+    const ok = s.file === c.expect.touchesFile
+      &amp;&amp; !c.expect.mustNotRemove.some((attr) =&gt; s.removed.includes(attr));
+    if (ok) passed++;
+    else console.log('FAIL', c.file);
+  }
+  expect(passed / golden.length).toBeGreaterThanOrEqual(0.9);
+});</code></pre>
+    <p>
+      A golden set is overkill for output a normal unit test can pin down, such as a formatter that always returns the same string. Build one when the output varies from run to run and "correct" needs a rubric.
     </p>
   </div>
 </section>

@@ -17,63 +17,63 @@ ogImage: https://frontendcasebook.com/brand/cases/mutation-testing-overkill-og.p
 
 {# ── Chapter: Hook ── #}
 <section class="case-chapter" data-chapter="hook">
-  <h2>100% coverage didn't catch the double-charge bug. Mutation testing would have</h2>
+  <h2>100% coverage, and the double charge still shipped</h2>
   <div class="tone-junior">
     <p>
-      A payment retry function has 100% line coverage, every line runs during tests, and it still ships a bug where a lost network response causes the same charge to fire twice. The tests exercise the retry path, but none of them check whether an idempotency key was reused, so nothing ever notices when that specific piece of behavior is missing. Coverage only answers "did this code run," never "would a bug here get caught."
+      A payment retry has 100% line coverage and still ships a bug: a lost network response makes the same charge fire twice. The tests run the retry path, but none checks that the idempotency key is reused, so nothing notices when that behavior goes missing. Coverage answers "did this code run?", never "would a bug here be caught?"
     </p>
     <p>
-      Mutation testing answers the second question directly: it automatically changes the code in small, deliberate ways, removing the idempotency check, flipping a comparison, and reruns the existing test suite against each change. If the tests still pass, that's the whole story right there, plainly, before the bug ever reaches production.
+      Mutation testing answers the second question. It changes the code in small ways, such as removing the idempotency check or flipping a comparison, and reruns the suite against each change. If the tests still pass, you have found the gap before production does.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      A team excited by that result turns mutation testing on for the entire codebase overnight, hundreds of files, thousands of small mutated variants, each one requiring a full test-suite run to check. CI, previously a five-minute unit run, balloons past three hours. Most of the "survived mutants" it reports are in presentational components and trivial utilities, changes to code where behavior barely matters and plenty of the mutants are equivalent, semantically identical to the original in every observable way, so they can never be "killed" no matter how good the tests are.
+      Excited by that, a team turns mutation testing on for the whole codebase overnight: hundreds of files and thousands of mutants, each needing a test run. CI goes from five minutes to more than three hours. Most of the survivors are in presentational components and small utilities, and many are equivalent mutants that behave exactly like the original, so no test can ever kill them.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      Within a month the team silently stops running it. Not because the technique failed, the one mutant that mattered, the missing idempotency check in the payment module, really was sitting there the whole time, but because it was one entry in a report of two hundred, most of them noise from files where a survived mutant costs nothing. The signal that would have prevented a real production incident got buried by the same tool that generated it.
+      Within a month the team quietly stops running it. The technique worked: the missing idempotency check really was in the report. But it was one entry among two hundred, most of them noise, and the tool that found the signal also buried it.
     </p>
   </div>
 </section>
 
 {# ── Chapter: Concept ── #}
 <section class="case-chapter" data-chapter="concept">
-  <h2>A stronger signal than coverage, at a cost that scales with how much code you point it at</h2>
+  <h2>A better signal, at a cost per mutant</h2>
   <div class="tone-junior">
     <p>
-      Mutation testing works by generating "mutants," small automatic changes to the code, flip a comparison operator, change a boundary condition, delete a line, and then running the real test suite against each mutant version. If a test fails, the mutant is "killed," the suite would have caught that exact regression. If every test still passes, the mutant "survived," meaning there's a real gap: the tests wouldn't notice if the code changed that way. The mutation score, the percentage of mutants killed, is a much more honest measure of test quality than line coverage, which only checks whether a line executed at all.
+      Mutation testing makes small automatic changes to the code, called mutants: flip a comparison, shift a boundary, delete a line. It runs the test suite against each one. If a test fails, the mutant is killed; if every test passes, it survived, and the tests wouldn't notice that change. The share of mutants killed, the mutation score, says more about test quality than line coverage does.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      The cost grows with every file you add. A single file with a handful of conditionals can generate dozens of mutants, and each one needs a test run of its own. StrykerJS (since v5) runs only the tests that cover the mutated line, and its incremental mode skips mutants whose code and tests haven't changed, but the shape stays the same: every mutant is another run, so pointing it at the whole codebase turns a fast CI pipeline into a slow one.
+      The cost grows with every file you add. One file with a few conditions can produce dozens of mutants, and each needs a test run. StrykerJS (since v5) runs only the tests that cover the mutated code, and its incremental mode (since 6.2) reruns only mutants whose code or tests changed, but every mutant is still another run.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      Not every survived mutant represents a real gap worth closing, either. Some mutants are semantically equivalent to the original code in every observable way, dead branches, boundary conditions on values that can never occur given real input constraints, and those can never be killed regardless of test quality. Chasing a 100% mutation score is its own narrower version of the same overkill this case is about: burning effort on a signal past the point where it's still telling you something actionable.
+      Not every survivor is a real gap. Equivalent mutants, such as dead branches or boundaries on values real input never reaches, can't be killed by any test. Chasing a 100% mutation score is the same overkill in a narrower form.
     </p>
   </div>
 </section>
 
 {# ── Chapter: Story ── #}
 <section class="case-chapter" data-chapter="story-1">
-  <h2>From "mutate everything" to three directories, and the survived mutant nobody could miss</h2>
+  <h2>From the whole repo to three folders</h2>
   <div class="tone-junior">
     <p>
-      A fintech team's first mutation-testing run covered the whole repository overnight, payment logic, auth, and hundreds of presentational React components alike. The report came back with over two hundred survived mutants. Almost all of them were in components like a price-formatting label or a tooltip's hover delay, places where a missed mutant costs essentially nothing. The one that mattered, a removed idempotency check in the payment retry path, was in there too, indistinguishable in the report from the noise around it.
+      A fintech team's first run covered the whole repository: payment logic, auth, and hundreds of React components. It reported more than two hundred survivors, nearly all in things like a price label or a tooltip's hover delay. The one that mattered, a removed idempotency check in the payment retry, sat in the same list looking like the rest.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      Nobody read all two hundred. The mutation stage got skipped in review after review, then silently dropped from CI entirely a few weeks later. Six months on, an audit found the payment module's mutation score had regressed without anyone noticing, because the one tool built to notice it had been unusable since the week it was introduced.
+      Nobody read all two hundred. The mutation step got skipped in review, then dropped from CI a few weeks later.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      The recovery scoped mutation testing to exactly three directories: <code>src/payments/</code>, <code>src/auth/</code>, and a shared money-math utility module, the code where a silent behavioral regression is expensive. That's a few hundred mutants instead of tens of thousands, a run time under five minutes, and a report short enough that a survived mutant gets read and acted on the same day it appears, instead of scrolling past as one more line in an ignored wall of output.
+      The team brought it back for three directories only: <code>src/payments/</code>, <code>src/auth/</code> and a shared money-math module, where a silent regression is expensive. A few hundred mutants instead of thousands means a report short enough to read on the day a survivor appears.
     </p>
   </div>
 </section>
@@ -92,10 +92,10 @@ ogImage: https://frontendcasebook.com/brand/cases/mutation-testing-overkill-og.p
     <p>Click "Run mutation testing" in each mode. The log is a scripted example, not a real run: compare the elapsed time each one reports, and whether the one real bug is easy to find in the results.</p>
   </div>
   <div class="tone-mid">
-    <p>Mutating everything generates hundreds of low-value survivors from trivial UI code that bury the one that matters. Scoping to the high-risk modules produces a short, fast, readable report with that same real survivor front and center.</p>
+    <p>Mutating everything buries the one real survivor under hundreds from trivial UI code. The scoped run gives a short report with that survivor at the top.</p>
   </div>
   <div class="tone-staff">
-    <p>The underlying bug, a removed idempotency check, is identical in both runs. Only the surrounding noise, and therefore whether a human notices it, changes.</p>
+    <p>The bug, a removed idempotency check, is the same in both runs. Only the noise around it changes, and with it whether anyone notices.</p>
   </div>
 
   <section class="case-demo"
@@ -133,20 +133,32 @@ ogImage: https://frontendcasebook.com/brand/cases/mutation-testing-overkill-og.p
 
 {# ── Chapter: FE Depth ── #}
 <section class="case-chapter" data-chapter="fe-depth">
-  <h2>Scoping mutation testing so it stays a signal instead of becoming noise</h2>
+  <h2>Scope it so it stays a signal</h2>
   <div class="tone-junior">
     <p>
-      Point mutation testing at specific folders or file globs, the payment logic, auth, anything handling money or data integrity, rather than the whole repository. Presentational components and low-risk utility code get real value from unit and integration tests already; running mutation analysis on them mostly generates noise, mutants that are technically survived but practically meaningless, without adding confidence anyone will use.
+      Point mutation testing at the folders that matter, payments, auth, anything that handles money or stored data, not the whole repository. Presentational components already get what they need from unit and integration tests; mutating them mostly adds survivors nobody acts on.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      StrykerJS has had an incremental mode since 6.2: it compares the code and tests with the last report and only re-runs the mutants that could have changed, which keeps a scoped setup fast enough to run on every pull request touching those directories. Google goes further: its mutation service only mutates the covered lines a change touches, reports at most one mutant per line as a code review comment, and skips code it has learned produces useless mutants, such as logging. A lighter alternative for teams not ready for that: run it as a nightly or periodic job against the critical modules only, rather than blocking every PR, trading immediacy for still catching regressions before they compound.
+      StrykerJS's incremental mode compares code and tests with the last report and reruns only the mutants that could have changed, which keeps a scoped setup fast enough for every pull request that touches those folders. Google goes further: its mutation service mutates only covered lines a change touches, reports at most one mutant per line as a review comment, and skips code such as logging statements, where mutants proved useless. A lighter option is a nightly run against the critical modules, which keeps the pull request pipeline fast at the cost of later feedback.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      Treat the mutation score target itself as scoped, too, not a single number for the whole codebase. StrykerJS colours a score green from 80% and fails the build only if you set its <code>break</code> threshold, which is off by default. A strict break threshold makes sense for the money-handling and auth modules where a survived mutant is expensive; that same bar applied uniformly elsewhere just produces busywork chasing equivalent mutants that can't be killed by any test, however well-written. The discipline that keeps this sustainable is the same one that keeps an E2E suite trustworthy: match the tool's cost to where a gap in test quality matters, not to how much code exists.
+      Scope the score target too. StrykerJS colours a score green from 80% and fails the build only if you set its <code>break</code> threshold, which is off by default. A strict break threshold suits the money and auth modules; the same bar everywhere means chasing equivalent mutants that no test can kill.
+    </p>
+    <p>
+      A scoped <code>stryker.config.json</code> names the folders, turns on incremental runs and sets a break threshold:
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>{
+  "testRunner": "vitest",
+  "mutate": ["src/payments/**/*.ts", "src/auth/**/*.ts", "src/lib/money.ts", "!**/*.test.ts"],
+  "incremental": true,
+  "thresholds": { "high": 80, "low": 60, "break": 70 }
+}</code></pre>
+    <p>
+      Check the setup once on a branch where the payment retry test is deleted: the mutant that drops the idempotency key should show as survived, and the run should fail on the break threshold.
     </p>
   </div>
 </section>
@@ -163,9 +175,9 @@ ogImage: https://frontendcasebook.com/brand/cases/mutation-testing-overkill-og.p
     <h3>Key takeaways</h3>
     <ul>
       <li>
-        <div class="tone-junior">Mutation testing catches gaps line coverage can't see, but running it across an entire codebase generates so much low-value noise that teams stop reading the results, and eventually stop running it at all.</div>
-        <div class="tone-mid">Scope mutation testing to a small set of high-risk modules, payments, auth, data integrity, so a real survived mutant is a short, readable report instead of one line in hundreds.</div>
-        <div class="tone-staff">Not every survived mutant is a real gap: some are equivalent mutants that can never be killed. Chasing 100% everywhere is its own version of the same overkill; match the mutation score target to where the cost of a gap is high.</div>
+        <div class="tone-junior">Mutation testing finds gaps line coverage can't, but run across a whole codebase it makes so much noise that teams stop reading it.</div>
+        <div class="tone-mid">Scope it to a few high-risk modules, such as payments, auth and money math, so a real survivor stands out.</div>
+        <div class="tone-staff">Some survivors are equivalent mutants no test can kill. Set a strict score only where a gap is expensive.</div>
       </li>
     </ul>
   </div>

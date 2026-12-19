@@ -20,17 +20,17 @@ ogImage: https://frontendcasebook.com/brand/cases/coverage-myth-lines-og.png
   <h2>100% coverage, fully green suite, customer charged twice</h2>
   <div class="tone-junior">
     <p>
-      A payment retry function has a try block and a catch block that retries once on failure. A test mocks the first call to fail and the second to succeed, runs the function, and checks that it was called twice. Every line executes. Coverage reports 100%. The test passes. In production, a customer's payment succeeded on the first attempt, the confirmation response just got lost on the way back, so the retry fired anyway and created a second, real charge. The customer was billed twice. The test suite never once went red.
+      A payment function retries once when a charge fails. Its test mocks the first call to fail and the second to succeed, then checks the function was called twice. Every line runs, coverage says 100%, and the test passes. In production, a charge succeeded but its response was lost on the way back. The retry fired anyway and charged the customer a second time, and the suite stayed green.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      Line coverage answers one question: did this line of code execute while the tests ran. It says nothing about whether the test asserted anything true about what <em>should</em> have happened. "Called twice" is a true statement about the mock's behavior; it says nothing about whether a second real charge is the correct outcome, which is the actual risk this code exists to manage.
+      Line coverage answers one question: did this line run during the tests? It says nothing about what the test checked. "Called twice" is true of the mock, and it says nothing about whether a second real charge is the right outcome, which is the risk this code exists to manage.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      The subtler problem: this isn't even a missed branch. The catch block did run during the test, branch coverage would also show 100% here. The gap is that the mock's scenario, "the first call definitely failed," doesn't match the production scenario that occurred, "the first call succeeded but its response was lost." Both scenarios execute the exact same lines and branches; only one of them is the risky one, and no coverage percentage, line or branch, can tell those two scenarios apart.
+      Branch coverage doesn't help either: the catch block ran, so it reads 100% too. The test's scenario, "the first call failed", and the production one, "the first call succeeded and its response was lost", run the same lines and branches. No coverage number can tell them apart.
     </p>
   </div>
 </section>
@@ -40,17 +40,17 @@ ogImage: https://frontendcasebook.com/brand/cases/coverage-myth-lines-og.png
   <h2>Measure whether tests catch real bugs, not whether lines ran</h2>
   <div class="tone-junior">
     <p>
-      Coverage percentage tells you which lines ran during your tests, never whether the test checked anything correct about what should have happened. A test with a weak or missing assertion can drive coverage to 100% while catching nothing. What matters is whether a test would fail if the underlying logic were wrong, and coverage tools don't measure that at all.
+      Coverage shows which lines ran, not whether a test would fail if the logic were wrong. A test with a weak assertion can reach 100% and catch nothing.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      Mutation testing measures the thing coverage can't: it automatically introduces small, deliberate bugs (mutants) into your code, flips a <code>&gt;=</code> to <code>&gt;</code>, deletes a line, changes a return value, then reruns your test suite against each mutant. If a test fails, the mutant is "killed," your tests caught that specific bug. If every test still passes, the mutant "survived," meaning your suite would let that exact bug ship undetected, regardless of what its line coverage number said.
+      Mutation testing measures that. A tool makes small deliberate bugs, called mutants, such as flipping <code>&gt;=</code> to <code>&gt;</code> or deleting a line, and runs your tests against each one. If a test fails, the mutant is killed. If every test passes, it survived, and your suite would ship that bug whatever its coverage says.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      Full mutation testing has real cost (it reruns the suite once per mutant, which is slow on large codebases) and doesn't fully solve the retry example either, a mutant that changes the idempotency key logic could still survive if no test's mock ever represents the "response lost, not failed" scenario in the first place, mutation testing only catches faults in code your tests exercise with realistic inputs. The reliable complement is a risk-weighted review pass: before merging, name the worst realistic failure this code enables (a double charge, a dropped write, a stale read racing a write) and confirm a test targets exactly that scenario.
+      Mutation testing has a cost, since it runs the suite once per mutant, and it wouldn't have caught this bug either: no mock ever played out "charge succeeded, response lost". For code that touches money, a review question does what neither number can: name the worst realistic failure, such as a double charge or a lost write, and point to the test that covers it.
     </p>
   </div>
 </section>
@@ -60,20 +60,20 @@ ogImage: https://frontendcasebook.com/brand/cases/coverage-myth-lines-og.png
   <h2>The retry that assumed "no response" meant "it failed"</h2>
   <div class="tone-junior">
     <p>
-      A checkout flow's payment submission had a simple retry: if the charge request didn't get a response within 3 seconds, retry it once. The team had a unit test for this, mock the API to reject the first call and resolve the second, assert the function retried and eventually returned a success. It passed. Coverage on the payment module sat at 100%, cited in a sprint review as proof the checkout flow was well-tested.
+      A checkout retried a charge once if no response came back within 3 seconds. Its unit test mocked the API to reject the first call and accept the second, then checked that the function retried and returned success. Coverage on the payment module was 100%, and a sprint review cited it as proof the checkout was well tested.
     </p>
     <p>
-      In production, a brief network blip didn't cause the charge itself to fail, the payment provider processed it successfully, the confirmation response just never made it back before the 3-second timeout. The client, having no way to distinguish "definitely failed" from "response lost," retried anyway, with no idempotency key attached to identify it as the same logical charge. The provider processed a second, entirely separate charge for the same order.
+      Then a network blip delayed a response. The provider had taken the payment, but the confirmation arrived after the 3-second timeout. The client couldn't tell "failed" from "response lost", so it retried with nothing marking the request as the same charge, and the provider made a second one.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      Support tickets started arriving from customers seeing two charges for one order, clustered on days with elevated network latency between the app and the payment provider, exactly the conditions that make "response lost, request succeeded" far more likely than a clean failure. The existing test suite, still green, still 100% covered, had never modeled that specific scenario, its mock only ever represented an unambiguous first-call failure.
+      Support tickets about double charges clustered on days when the network to the provider was slow, exactly when a lost response is more likely than a clean failure. The suite stayed green, because its mock only ever played a clean first-call failure.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      The fix was an idempotency key generated once per checkout attempt and sent on both the original and retried request; the payment provider's API, like most, recognized a repeated key and returned the original charge instead of creating a new one. The team also added a specific test for the "response lost, not failed" scenario, mocking a successful server-side charge whose response never arrives, and asserting exactly one charge exists afterward, the assertion the original 100%-covered suite had never made.
+      The fix was an idempotency key, made once per checkout and sent on both the first request and the retry. Stripe's API, for example, uses the key so a request can be retried after a connection error without creating a second object. The team also added a test for the lost response: the mock records the charge but never answers, and the test asserts that exactly one charge exists afterwards.
     </p>
   </div>
 </section>
@@ -89,13 +89,13 @@ ogImage: https://frontendcasebook.com/brand/cases/coverage-myth-lines-og.png
 <section class="case-chapter" data-chapter="demo">
   <h2>Same green coverage report, different real-world outcome</h2>
   <div class="tone-junior">
-    <p>Both modes show the identical test suite result at the top. Click "Simulate lost response" and watch what happens to the customer's charge underneath that same green report.</p>
+    <p>Both modes show the same test report at the top. Press "Simulate lost response" and watch the customer's charges under that same green report.</p>
   </div>
   <div class="tone-mid">
-    <p>The retry-without-idempotency-key version creates a second real charge when the first one's response is merely delayed, not failed. The coverage number never moves, in either version, because both versions execute the exact same lines.</p>
+    <p>Without an idempotency key, a delayed response turns into a second real charge. The coverage number doesn't move in either mode, because both run the same lines.</p>
   </div>
   <div class="tone-staff">
-    <p>This is deliberately not a coverage-number toggle, the coverage stays identical between modes on purpose, that's the entire point: the number that usually gets cited as "well tested" doesn't change at all between the version that's safe and the version that silently double-charges.</p>
+    <p>The coverage figure stays the same on purpose. The number usually cited as "well tested" is identical for the safe version and the one that double-charges.</p>
   </div>
 
   <section class="case-demo"
@@ -136,17 +136,40 @@ ogImage: https://frontendcasebook.com/brand/cases/coverage-myth-lines-og.png
   <h2>What to measure instead of the percentage</h2>
   <div class="tone-junior">
     <p>
-      Treat a coverage percentage as a checklist of what's untested, not a score of how well-tested something is. Zero coverage on a file is a real, useful signal, nobody's looked at it at all. 100% coverage is not the mirror-image good signal it looks like; it just means every line ran at least once under some test, with no guarantee about what those tests verified.
+      Read coverage as a list of what's untested, not a score. A file at 0% is a real signal: no test touches it. A file at 100% only tells you every line ran once under some test.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      Tools like Stryker Mutator (JS/TS) run mutation testing directly against your existing suite: install it, point it at the same files your coverage tool already reports on, and read the mutation score, the percentage of injected bugs your tests caught, alongside (not instead of) your line coverage number. A file with 100% line coverage and a 40% mutation score is a much more honest signal that something's wrong than either number alone.
+      Stryker Mutator runs mutation testing against your existing JavaScript or TypeScript suite and reports a mutation score, the share of injected bugs your tests caught. Read it next to coverage: 100% coverage with a 40% mutation score says more than either number alone.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      For code where full mutation testing isn't practical (slow suites, flaky infra, tight deadlines), a lightweight substitute is a deliberate risk-review question added to code review itself: for any code touching money, auth, or data integrity, ask "what's the worst realistic thing this could silently get wrong," and require the PR to point at a test asserting against exactly that scenario. This catches what percentage metrics structurally can't, because the risk lives in whether the test's inputs and mocks represent the dangerous real-world scenario, not in which lines execute.
+      Where mutation testing is too slow, ask the risk question in review: for code that touches money, sign-in or stored data, what's the worst thing it could get wrong silently, and which test asserts against that? The risk lives in whether the mocks play the dangerous scenario, not in which lines run.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>async function charge(order, send) {
+  const key = crypto.randomUUID(); // the same key for the first try and the retry
+  try {
+    return await send(order, key);
+  } catch {
+    return await send(order, key);
+  }
+}
+
+test('a lost response does not create a second charge', async () =&gt; {
+  const charges = new Map();
+  let calls = 0;
+  const send = async (order, key) =&gt; {
+    if (!charges.has(key)) charges.set(key, order.total); // the provider charges once per key
+    if (++calls === 1) throw new Error('timeout'); // charged, but the response is lost
+    return charges.get(key);
+  };
+  await charge({ total: 42 }, send);
+  expect(charges.size).toBe(1);
+});</code></pre>
+    <p>
+      Not every file needs mutation testing or a risk review. For a settings page or a marketing banner, coverage read as a list of untested code is enough; keep the costly checks for money, sign-in and data.
     </p>
   </div>
 </section>
@@ -163,9 +186,9 @@ ogImage: https://frontendcasebook.com/brand/cases/coverage-myth-lines-og.png
     <h3>Key takeaways</h3>
     <ul>
       <li>
-        <div class="tone-junior">100% line coverage only means every line ran during tests: it doesn't mean the tests checked anything correct about what should have happened, a test with a weak assertion can hit every line and still miss the real bug.</div>
-        <div class="tone-mid">Mutation testing asks a different question than coverage: if this code were deliberately broken, would any test notice? A suite that lets an injected bug survive is a stronger warning sign than any coverage percentage.</div>
-        <div class="tone-staff">Coverage can't distinguish a mock scenario from the real risky scenario it's meant to represent: pair mutation testing where practical with a risk-weighted review question ("what's the worst realistic thing this silently gets wrong") for code touching money, auth, or data integrity.</div>
+        <div class="tone-junior">100% line coverage means every line ran, not that any test checked the right outcome.</div>
+        <div class="tone-mid">Mutation testing asks whether a deliberately broken version would fail a test. Coverage can't answer that.</div>
+        <div class="tone-staff">For money, sign-in and stored data, name the worst realistic failure and point to the test that covers it.</div>
       </li>
     </ul>
   </div>

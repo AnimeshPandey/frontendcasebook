@@ -145,6 +145,32 @@ ogImage: https://frontendcasebook.com/brand/cases/subgrid-alignment-og.png
     <p>
       In a design system, put the subgrid on the card component and let the list decide the columns. The card then needs to know how many rows it spans, which is part of its API, so document it next to the slot order.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>.plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  row-gap: 0;
+}
+.plan {
+  display: grid;
+  grid-row: span 5; /* name, price, description, features, button */
+  grid-template-rows: subgrid;
+  row-gap: 0.75rem;
+  margin-block-end: 1.5rem;
+}</code></pre>
+    <p>
+      A Playwright test keeps it honest. At a width where the three cards share one line, every price should start at the same height:
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('prices share one line at 1024 px', async ({ page }) =&gt; {
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await page.goto('/pricing');
+  const tops = await page.locator('.plan [data-part="price"]').evaluateAll((els) =&gt;
+    els.map((el) =&gt; Math.round(el.getBoundingClientRect().top)),
+  );
+  expect(new Set(tops).size).toBe(1);
+});</code></pre>
+    <p>
+      Not every card list needs subgrid. On a phone the cards stack in one column and each is read alone, so there is nothing to line up. Cards whose sections differ in number fit it badly too, because every card spans the same fixed number of rows.
+    </p>
   </div>
 </section>
 

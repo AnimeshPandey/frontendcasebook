@@ -23,12 +23,12 @@ ogImage: https://frontendcasebook.com/brand/cases/a2a-agent-card-discovery-og.pn
       A team built a dashboard that split customer requests across three backend agents: one for scheduling callbacks, one for account lookups, one labeled "Billing Agent" for anything money-related. The routing logic was simple: if the request mentioned "refund" or "charge," send it to the Billing Agent. No check of what that agent could do: just a name that sounded right.
     </p>
     <p>
-      The Billing Agent's real capabilities only covered read-only invoice lookups. It had no refund-processing skill at all: that lived on a different agent the dashboard hadn't even wired up yet. The refund request got sent anyway, the agent declined it, and the dashboard just showed "Submitted", because nothing in the routing step had ever asked the agent what it could do before handing it the task.
+      The Billing Agent's real capabilities only covered read-only invoice lookups. It had no refund-processing skill at all: that lived on a different agent the dashboard hadn't even wired up yet. The refund request got sent anyway and the agent rejected it (A2A has a <code>rejected</code> task state for exactly this). The dashboard still showed "Submitted", because it never read the task's final state, and nothing in the routing step had asked the agent what it could do before handing it the task.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      Under the A2A (Agent2Agent) protocol, every compliant agent is expected to be interrogated before it's trusted with a task: it publishes an Agent Card describing exactly what it supports. An orchestrator that routes by name convention instead of reading that card has no way to know it guessed wrong until the agent's own response says so, and not every agent responds with an error a UI bothers to surface. This one just silently declined, and the UI had nothing better to show than "Submitted."
+      Under the A2A (Agent2Agent) protocol, an agent describes itself in an Agent Card: its skills, how to reach it, and which credentials it accepts. Clients are meant to read that card to decide whether the agent suits a task. An orchestrator that routes by name convention instead of reading that card has no way to know it guessed wrong until the agent's own response says so, and not every agent responds with an error a UI bothers to surface. This one rejected the task, and the UI, which only showed the state at send time, had nothing better to show than "Submitted."
     </p>
   </div>
   <div class="tone-staff">
@@ -43,17 +43,29 @@ ogImage: https://frontendcasebook.com/brand/cases/a2a-agent-card-discovery-og.pn
   <h2>Fetch the Agent Card before you trust the agent</h2>
   <div class="tone-junior">
     <p>
-      The Agent Card is a JSON document every A2A-compliant agent publishes at a fixed, predictable address on its own domain: <code>/.well-known/agent-card.json</code>. The same "well-known URI" pattern the web already uses for things like <code>/.well-known/security.txt</code>. Before an orchestrator routes a task to an agent, it fetches that file and reads what's in it: the agent's name, the specific skills it declares, and what it needs for authentication.
+      The Agent Card is a JSON document that describes an A2A agent. A public agent usually serves it at a fixed address on its own domain, <code>/.well-known/agent-card.json</code>: the same "well-known URI" pattern (RFC 8615) the web already uses for files like <code>/.well-known/security.txt</code>. Inside a company the cards may sit in a registry instead, or be set in config. Before an orchestrator routes a task to an agent, it fetches that file and reads what's in it: the agent's name, the specific skills it declares, and what it needs for authentication.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      Concretely: a <code>GET</code> to <code>https://{agent-domain}/.well-known/agent-card.json</code> returns an Agent Card with a <code>skills</code> array of named, described capabilities (each with its own id, so "refund-processing" and "invoice-lookup" are distinguishable, not lumped under one vague "billing" label) plus a <code>securitySchemes</code> object listing what auth it accepts, API key, OAuth2, HTTP bearer token. A task should only be routed to an agent whose skills list contains something that matches what's being asked.
+      Concretely: a <code>GET</code> to <code>https://{agent-domain}/.well-known/agent-card.json</code> returns an Agent Card with a <code>skills</code> array of named, described capabilities (each with its own id, so "refund-processing" and "invoice-lookup" are distinguishable, not lumped under one vague "billing" label) plus a <code>securitySchemes</code> object listing what auth it accepts: an API key, HTTP auth such as a bearer token, OAuth 2.0, OpenID Connect or mutual TLS. A task should only be routed to an agent whose skills list contains something that matches what's being asked.
     </p>
+    <p>In code, with the field names from A2A v1.0 (a scheme is an object with one key, such as <code>oauth2SecurityScheme</code>):</p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>async function canRoute(domain, skillId, heldSchemes) {
+  const res = await fetch(`https://${domain}/.well-known/agent-card.json`);
+  if (!res.ok) return false;
+  const card = await res.json();
+  const hasSkill = (card.skills ?? []).some((s) =&gt; s.id === skillId);
+  const schemes = Object.values(card.securitySchemes ?? {});
+  const canAuth = schemes.some((s) =&gt; heldSchemes.some((type) =&gt; type in s));
+  return hasSkill &amp;&amp; canAuth;
+}
+
+await canRoute('refunds.example.com', 'refund-processing', ['oauth2SecurityScheme']);</code></pre>
   </div>
   <div class="tone-staff">
     <p>
-      Two checks matter here, and they're independent. Skill match: does the card's <code>skills</code> array contain something matching the task. Auth match: does the orchestrator hold credentials satisfying one of the card's declared <code>securitySchemes</code>. A card check that only inspects skills and ignores security schemes will still send unroutable requests (they'll just fail on a 401 instead of "skill not found." The card also separately declares <code>capabilities</code> (streaming, push notifications), which govern how you talk to an agent once you've routed to it, not whether you should route there) don't collapse that into the same check.
+      Two checks matter here, and they're independent. Skill match: does the card's <code>skills</code> array contain something matching the task. Auth match: does the orchestrator hold credentials for one of the card's declared <code>securitySchemes</code>. A check that only reads skills still sends requests that fail, just with a 401 instead of a rejected task. The card also declares <code>capabilities</code> (streaming, push notifications). Those decide how you talk to an agent once you've picked it, not whether to pick it, so keep them out of the routing check.
     </p>
   </div>
 </section>
@@ -73,7 +85,7 @@ ogImage: https://frontendcasebook.com/brand/cases/a2a-agent-card-discovery-og.pn
   </div>
   <div class="tone-staff">
     <p>
-      They changed the UI alongside the routing logic (instead of a bare "Submitted," the dashboard now shows why a task went where it went: "Routed to Refunds Agent) skill <code>refund-processing</code> matched, auth: Bearer token accepted." That mattered as much as the discovery step: discovery without visibility just moves the guessing from the orchestrator's code into a debugging session six weeks later, when someone's trying to figure out why a different task went to the wrong place.
+      They changed the UI alongside the routing logic (instead of a bare "Submitted," the dashboard now shows why a task went where it went: "Routed to Refunds Agent: skill <code>refund-processing</code> matched, auth: bearer token accepted." That mattered as much as the discovery step: discovery without visibility just moves the guessing from the orchestrator's code into a debugging session six weeks later, when someone's trying to figure out why a different task went to the wrong place.
     </p>
   </div>
 </section>
@@ -141,12 +153,18 @@ ogImage: https://frontendcasebook.com/brand/cases/a2a-agent-card-discovery-og.pn
   </div>
   <div class="tone-mid">
     <p>
-      A reasonable middle ground: cache the card with a short TTL, and always re-fetch (or at least re-validate) before routing anything security-sensitive, even if the skill-match cache is still considered fresh. Skill lists change slowly in practice; auth requirements are the kind of thing that changes on a deploy and should be checked more defensively.
+      The A2A docs ask servers to send normal HTTP caching headers with the card (<code>Cache-Control: max-age</code> and an <code>ETag</code>), and clients to honour them: when the cached card expires, revalidate with <code>If-None-Match</code> instead of downloading it again. Skill lists change slowly; auth requirements are the kind of thing that changes on a deploy, so revalidate before routing anything security-sensitive even if the skill cache is still fresh.
+    </p>
+    <p>
+      To check it works, open DevTools, Network panel, and filter on <code>agent-card</code>. You should see one card request per agent before the first task goes out, and a <code>304 Not Modified</code> when a cached card is revalidated. In a unit test, hand the router a card without the skill and expect it to refuse the task rather than send it.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      Also don't assume a card fetch itself is trustworthy without thinking about it: you're pulling JSON from a domain you don't control and using it to decide what credentials to send. Treat the fetch like any other cross-origin resource: verify you're talking to the domain you expect (no silent redirect to somewhere else), and don't blindly forward every credential type you hold just because a card claims to accept it. Discovery reduces the guessing problem; it doesn't remove the need to still validate what you're trusting.
+      Also don't assume a card fetch itself is trustworthy without thinking about it: you're pulling JSON from a domain you don't control and using it to decide what credentials to send. Treat the fetch like any other cross-origin resource: verify you're talking to the domain you expect (no silent redirect to somewhere else), and don't blindly forward every credential type you hold just because a card claims to accept it. Discovery reduces the guessing problem; it doesn't remove the need to still validate what you're trusting. A2A v1.0 lets an agent sign its card (JWS over the canonical JSON, RFC 8785), so a client that holds the owner's key can check the card wasn't swapped on the way.
+    </p>
+    <p>
+      Two limits. A public card may leave out skills on purpose: an agent can serve an authenticated extended card with more skills to clients that sign in, so "skill not on the public card" doesn't always mean "can't do it". And discovery costs a request per agent plus a cache to keep fresh. With one or two agents set directly in config (A2A calls this direct configuration), checking each card once at startup is enough; per-task discovery would be overkill.
     </p>
   </div>
 </section>
@@ -164,8 +182,8 @@ ogImage: https://frontendcasebook.com/brand/cases/a2a-agent-card-discovery-og.pn
     <ul>
       <li>
         <div class="tone-junior">An agent's name isn't its interface: routing by name guesses what an agent can do instead of checking, and a wrong guess can fail silently.</div>
-        <div class="tone-mid">Fetch the Agent Card at <code>/.well-known/agent-card.json</code> and match the task against its declared <code>skills</code> before routing anything to that agent.</div>
-        <div class="tone-staff">Skill match and auth match are independent checks against the card's <code>skills</code> and <code>securitySchemes</code>: verify both, cache with a short TTL, and re-validate before anything security-sensitive.</div>
+        <div class="tone-mid">Fetch the Agent Card (for a public agent, at <code>/.well-known/agent-card.json</code>) and match the task against its declared <code>skills</code> before routing anything to that agent.</div>
+        <div class="tone-staff">Skill match and auth match are independent checks against the card's <code>skills</code> and <code>securitySchemes</code>: verify both, cache the card by its HTTP headers, and revalidate before anything security-sensitive.</div>
       </li>
     </ul>
   </div>

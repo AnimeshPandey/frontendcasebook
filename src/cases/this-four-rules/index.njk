@@ -190,6 +190,21 @@ class Autosave {
     <p>
       Arrows aren't free everywhere. Arrow class fields are created per instance, not shared on the prototype, and arrows can't be rebound with <code>call</code> or <code>bind</code>. For libraries that call your function with a meaningful <code>this</code>, like some event APIs, use a normal function on purpose.
     </p>
+    <p>
+      The team's test types into a form and runs the timer. With the broken class it throws <code>this.save is not a function</code>; with the arrow field it saves once:
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('typing into the editor saves the draft', () =&gt; {
+  vi.useFakeTimers();
+  const form = document.createElement('form');
+  const draft = new Autosave(form);
+  draft.save = vi.fn();
+  form.dispatchEvent(new Event('input'));
+  vi.advanceTimersByTime(600);
+  expect(draft.save).toHaveBeenCalledOnce();
+});</code></pre>
+    <p>
+      Not every method needs an arrow field. A method you only ever call with a dot, like <code>draft.save()</code>, keeps its <code>this</code>, so a plain method is enough, and it stays shared on the prototype instead of copied into every instance.
+    </p>
   </div>
 </section>
 

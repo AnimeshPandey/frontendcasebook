@@ -151,6 +151,31 @@ ogImage: https://frontendcasebook.com/brand/cases/subresource-integrity-og.png
     <p>
       Vendors that update a file in place will break your pin. Ask them for versioned, immutable URLs, and log the script's <code>error</code> event, because each failure is either a vendor change or an attack.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// hash from CI: curl -s $WIDGET_URL | openssl dgst -sha384 -binary | openssl base64 -A
+const WIDGET_URL = 'https://cdn.payvendor.example/widget@3.2.1.js';
+const WIDGET_SRI = 'sha384-…';
+
+const script = document.createElement('script');
+script.src = WIDGET_URL;
+script.integrity = WIDGET_SRI;
+script.crossOrigin = 'anonymous';
+script.onerror = () =&gt; {                     // a hash mismatch lands here too
+  showPaymentFallback();                       // message + bank transfer option
+  navigator.sendBeacon('/log', JSON.stringify({ event: 'widget-refused', url: WIDGET_URL }));
+};
+document.head.append(script);</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a changed widget file is refused and the fallback shows', async ({ page }) =&gt; {
+  await page.route('https://cdn.payvendor.example/widget@3.2.1.js', (route) =&gt;
+    route.fulfill({
+      body: 'document.addEventListener("input", steal)',
+      headers: { 'content-type': 'text/javascript', 'access-control-allow-origin': '*' },
+    }));
+  await page.goto('/checkout');
+  await expect(page.getByText('Card payments are unavailable right now')).toBeVisible();
+});</code></pre>
+    <p>
+      Scripts served from the same origin as the page gain little from SRI, so it is not worth the upkeep there: whoever can change the file can usually change the HTML that holds the hash.
+    </p>
   </div>
 </section>
 

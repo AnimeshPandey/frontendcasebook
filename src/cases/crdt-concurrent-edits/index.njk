@@ -150,6 +150,26 @@ ogImage: https://frontendcasebook.com/brand/cases/crdt-concurrent-edits-og.png
     <p>
       Tombstones grow with every delete and can only be removed once every copy has seen the delete, which means knowing who all the copies are. Long-lived documents need a plan for that, such as compaction on a server every client syncs through.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import * as Y from 'yjs';
+
+test('two concurrent edits end in the same text on both copies', () =&gt; {
+  const ana = new Y.Doc();
+  ana.getText('note').insert(0, 'The fox jumps.');
+  const ben = new Y.Doc();
+  Y.applyUpdate(ben, Y.encodeStateAsUpdate(ana));
+
+  ana.getText('note').insert(3, ' quick');           // offline, at the same time
+  ben.getText('note').delete(4, 3);
+  ben.getText('note').insert(4, 'cat');
+
+  Y.applyUpdate(ana, Y.encodeStateAsUpdate(ben));    // sync both ways, any order
+  Y.applyUpdate(ben, Y.encodeStateAsUpdate(ana));
+  expect(ana.getText('note').toString()).toBe('The quick cat jumps.');
+  expect(ben.getText('note').toString()).toBe(ana.getText('note').toString());
+});</code></pre>
+    <p>
+      A form where one person edits a record at a time doesn't need any of this; a version number and a "someone else changed this" message is enough there. Reach for a CRDT when two people type into the same text at once.
+    </p>
   </div>
 </section>
 

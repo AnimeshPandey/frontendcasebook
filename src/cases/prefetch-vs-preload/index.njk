@@ -65,12 +65,12 @@ ogImage: https://frontendcasebook.com/brand/cases/prefetch-vs-preload-og.png
   </div>
   <div class="tone-mid">
     <p>
-      LCP went back to where it was. The next-page speed-up mostly survived, because by the time people clicked, the idle-time prefetches had finished.
+      In the demo's model below, the hero image now finishes at 0.74 s instead of 2.49 s. The next pages still open faster whenever the idle-time prefetches finish before the click.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      On connections with Save-Data turned on, the site skipped the prefetches entirely. They also stopped guessing six pages and prefetched the one link the visitor hovered or touched, which covered most clicks with a sixth of the bytes.
+      On connections with Save-Data turned on, the site skipped the prefetches entirely. They also stopped guessing six pages and prefetched the one link the visitor hovered or touched, a sixth of the bytes when the chunks are the same size.
     </p>
   </div>
 </section>
@@ -151,6 +151,17 @@ ogImage: https://frontendcasebook.com/brand/cases/prefetch-vs-preload-og.png
     <p>
       Prefetched documents and subresources can be reused only if the cache headers allow it and the next request matches, including credentials mode. Check in DevTools that the next navigation shows "(prefetch cache)" or a memory or disk cache hit, not a second download.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>&lt;!-- the one file this page's LCP needs --&gt;
+&lt;link rel="preload" href="/img/hero.avif" as="image" fetchpriority="high"&gt;
+
+&lt;!-- next-page code: lowest priority, idle time --&gt;
+&lt;link rel="prefetch" href="/assets/search-page.js"&gt;
+
+&lt;!-- or let supporting browsers fetch the next document when a link is hovered --&gt;
+&lt;script type="speculationrules"&gt;
+  { "prefetch": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }] }
+&lt;/script&gt;</code></pre>
+    <p>A file the HTML already references near the top is not worth a preload: the browser's preload scanner finds it anyway, and the hint only adds a line to keep in step.</p>
   </div>
 </section>
 

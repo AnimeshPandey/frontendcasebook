@@ -62,7 +62,7 @@ ogImage: https://frontendcasebook.com/brand/cases/dialog-element-native-og.png
       Modality belongs to how the dialog was opened, not to the element. <code>showModal()</code> gives you the top layer, the inert background and Escape. <code>show()</code>, or setting the <code>open</code> attribute directly, gives you a non-modal dialog with none of them.
     </p>
     <p>
-      That distinction is the most common migration bug. In React, <code>&lt;dialog open={isOpen}&gt;</code> renders a non-modal dialog that sits in normal flow, under your sticky header, with the page behind it fully interactive. You need a ref and an effect that calls <code>showModal()</code> and <code>close()</code>.
+      That distinction is a common migration bug. In React, <code>&lt;dialog open={isOpen}&gt;</code> renders a non-modal dialog that sits in normal flow, under your sticky header, with the page behind it fully interactive. You need a ref and an effect that calls <code>showModal()</code> and <code>close()</code>.
     </p>
   </div>
 </section>
@@ -168,6 +168,40 @@ ogImage: https://frontendcasebook.com/brand/cases/dialog-element-native-og.png
     </p>
     <p>
       Test this in a real browser. jsdom, which many unit test setups use, doesn't implement <code>showModal()</code>, so a component test either stubs it (and tests nothing about modality) or throws. A Playwright test can assert what matters: <code>dialog:modal</code> matches, Tab stays inside the dialog, Escape closes it, and focus returns to the trigger. Dialogs opened from inside a modal dialog stack in the top layer in the order they were opened, and only the topmost one is interactive.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>function ConfirmDelete({ open, onClose, onConfirm }) {
+  const ref = useRef(null);
+  useEffect(() =&gt; {
+    const d = ref.current;
+    if (open &amp;&amp; !d.open) d.showModal();
+    if (!open &amp;&amp; d.open) d.close();
+  }, [open]);
+  return (
+    &lt;dialog ref={ref} aria-labelledby="del-title"
+            onClose={() =&gt; { if (ref.current.returnValue === 'delete') onConfirm(); onClose(); }}&gt;
+      &lt;h2 id="del-title"&gt;Delete this project?&lt;/h2&gt;
+      &lt;form method="dialog"&gt;
+        &lt;button value="cancel" autoFocus&gt;Cancel&lt;/button&gt;
+        &lt;button value="delete"&gt;Delete&lt;/button&gt;
+      &lt;/form&gt;
+    &lt;/dialog&gt;
+  );
+}</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('the confirm is modal, keeps Tab inside and returns focus', async ({ page }) =&gt; {
+  await page.goto('/projects');
+  const trigger = page.getByRole('button', { name: 'Delete project' });
+  await trigger.click();
+  await expect(page.locator('dialog:modal')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Cancel' })).toBeFocused();
+  for (let i = 0; i &lt; 5; i++) {
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() =&gt; !!document.activeElement.closest('dialog'))).toBe(true);
+  }
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+});</code></pre>
+    <p>
+      A message that doesn't block the page, like a cookie notice or a toast, is not worth <code>showModal()</code>; a non-modal <code>show()</code> or a plain region is enough.
     </p>
   </div>
 </section>

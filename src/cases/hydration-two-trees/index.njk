@@ -65,6 +65,16 @@ ogImage: https://frontendcasebook.com/brand/cases/hydration-two-trees-og.png
 
   <div class="tone-staff">
     <p><code>hydrateRoot</code> takes an <code>onRecoverableError</code> callback. React calls it each time it had to rebuild a tree, in production too, so it's the place to send mismatches to your error tracker. For differences you intend, <code>suppressHydrationWarning</code> goes on the element itself and works one level deep. It also changes meaning between versions: in our test, React 18 updated the suppressed text to the browser's value and React 19 left the server's text on the page.</p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test.use({ timezoneId: 'Asia/Kolkata' });                 // the server renders in UTC
+
+test('the page hydrates without a mismatch', async ({ page }) =&gt; {
+  const errors = [];
+  page.on('console', (m) =&gt; m.type() === 'error' &amp;&amp; errors.push(m.text()));
+  page.on('pageerror', (e) =&gt; errors.push(e.message));
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  expect(errors.filter((e) =&gt; /hydrat|#418/i.test(e))).toEqual([]);
+});</code></pre>
   </div>
 </section>
 

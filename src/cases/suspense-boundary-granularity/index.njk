@@ -30,7 +30,7 @@ ogImage: https://frontendcasebook.com/brand/cases/suspense-boundary-granularity-
   </div>
   <div class="tone-staff">
     <p>
-      The first fix went to the other extreme: one boundary around the whole dashboard. The jumping stopped, and so did everything else. Nothing appeared until the slowest widget, the activity list, finished after 2.4 seconds, even though the numbers people came for were ready after 1.1.
+      The first fix went to the other extreme: one boundary around the whole dashboard. The jumping stopped, and so did everything else. Nothing appeared until the slowest widget, the activity list, finished; in the demo below that is 2.4 seconds, while the numbers people came for are ready at 1.1.
     </p>
   </div>
 </section>
@@ -144,6 +144,37 @@ ogImage: https://frontendcasebook.com/brand/cases/suspense-boundary-granularity-
   <div class="tone-staff">
     <p>
       If two regions are related, such as a chart and its legend, keep them in one boundary so they can't appear out of step. If one region is slow and optional, give it its own boundary at the end of the sequence, and consider fetching its data earlier so it isn't always last.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>export function Dashboard() {
+  return (
+    &lt;&gt;
+      &lt;Suspense fallback={&lt;KpiRowSkeleton /&gt;}&gt;      {/* revenue, orders, refunds together */}
+        &lt;KpiRow /&gt;
+      &lt;/Suspense&gt;
+      &lt;Suspense fallback={&lt;ChartsSkeleton /&gt;}&gt;      {/* both charts, aspect-ratio boxes */}
+        &lt;SalesChart /&gt;
+        &lt;TopProducts /&gt;
+      &lt;/Suspense&gt;
+      &lt;Suspense fallback={&lt;ActivitySkeleton rows={4} /&gt;}&gt;
+        &lt;RecentActivity /&gt;
+      &lt;/Suspense&gt;
+    &lt;/&gt;
+  );
+}
+
+// refresh without falling back to skeletons
+const [isPending, startTransition] = useTransition();
+const refresh = () =&gt; startTransition(() =&gt; setRange(nextRange));</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('the numbers do not move once they are on screen', async ({ page }) =&gt; {
+  await page.goto('/dashboard');
+  const orders = page.getByText('Orders');
+  await expect(orders).toBeVisible();
+  const before = await orders.boundingBox();
+  await expect(page.getByText('Recent activity')).toBeVisible();
+  expect(await orders.boundingBox()).toEqual(before);
+});</code></pre>
+    <p>
+      A page with one data source and one loading state needs no extra boundaries; the single Suspense around it is enough.
     </p>
   </div>
 </section>

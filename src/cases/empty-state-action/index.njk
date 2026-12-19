@@ -30,7 +30,7 @@ ogImage: https://frontendcasebook.com/brand/cases/empty-state-action-og.png
   </div>
   <div class="tone-staff">
     <p>
-      The first redesign went the other way: the new-account screen got five equal buttons, from "Import" to "Watch tour". Clicks spread across all five and fewer people created a project than before. More choices on an empty screen didn't make the next step clearer.
+      The first redesign went the other way: the new-account screen got five equal buttons, from "Import" to "Watch tour". With five buttons of the same weight, the screen still didn't say which one to press first.
     </p>
   </div>
 </section>
@@ -65,7 +65,7 @@ ogImage: https://frontendcasebook.com/brand/cases/empty-state-action-og.png
   </div>
   <div class="tone-mid">
     <p>
-      A search with no matches now repeated the search term and offered "Clear search". Filters that hid everything listed the active filters by name and offered "Clear filters". Tickets about "deleted" projects stopped, because the screen now said why the list was empty.
+      A search with no matches now repeated the search term and offered "Clear search". Filters that hid everything listed the active filters by name and offered "Clear filters". The screen now said why the list was empty, so an empty search no longer looked like deleted projects.
     </p>
   </div>
   <div class="tone-staff">
@@ -144,6 +144,35 @@ ogImage: https://frontendcasebook.com/brand/cases/empty-state-action-og.png
   <div class="tone-staff">
     <p>
       Announce result changes, including zero, through a <code>role="status"</code> region that's already in the page before its text changes. After a clear-filters action, keep focus somewhere sensible, such as the first result or the filter control, rather than letting it fall to the page body when the button disappears.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const COPY = {
+  'first-use': { title: 'No projects yet', action: 'Create a project' },
+  'no-match': { title: (q) =&gt; `No projects match "${q}"`, action: 'Clear search' },
+  filtered: { title: 'Your filters hide every project', action: 'Clear filters' },
+};
+
+function ProjectList({ projects, reason, query, onAction }) {
+  const c = COPY[reason];
+  return (
+    &lt;&gt;
+      &lt;p role="status"&gt;{projects.length} projects&lt;/p&gt;
+      {projects.length === 0 &amp;&amp; (
+        &lt;div&gt;
+          &lt;h2&gt;{typeof c.title === 'function' ? c.title(query) : c.title}&lt;/h2&gt;
+          &lt;button onClick={onAction}&gt;{c.action}&lt;/button&gt;
+        &lt;/div&gt;
+      )}
+    &lt;/&gt;
+  );
+}</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a search with no matches names the search and offers to clear it', () =&gt; {
+  render(&lt;ProjectList projects={[]} reason="no-match" query="zzz" onAction={() =&gt; {}} /&gt;);
+  expect(screen.getByRole('status')).toHaveTextContent('0 projects');
+  expect(screen.getByRole('heading')).toHaveTextContent('No projects match "zzz"');
+  expect(screen.getByRole('button', { name: 'Clear search' })).toBeInTheDocument();
+});</code></pre>
+    <p>
+      A list that can only be empty one way, such as a log that is empty until the first event, needs one message and no <code>reason</code> prop; one good message is enough there.
     </p>
   </div>
 </section>

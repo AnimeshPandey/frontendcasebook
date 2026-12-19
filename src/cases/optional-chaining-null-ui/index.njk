@@ -65,7 +65,7 @@ ogImage: https://frontendcasebook.com/brand/cases/optional-chaining-null-ui-og.p
   </div>
   <div class="tone-mid">
     <p>
-      A thrown parse error now shows an error state ("We couldn't load this order") and reaches monitoring with the exact field. The next renamed field was caught within minutes of the backend deploy, in staging, by an alert instead of a customer.
+      A thrown parse error now shows an error state ("We couldn't load this order") and reaches monitoring with the exact field. A renamed field now fails in staging, with an alert that names it, before a customer can see a blank greeting.
     </p>
   </div>
   <div class="tone-staff">
@@ -140,10 +140,34 @@ ogImage: https://frontendcasebook.com/brand/cases/optional-chaining-null-ui-og.p
     <p>
       A schema library such as Zod or Valibot can write the parse function for you and give you the TypeScript type for free. In TypeScript, a field typed as non-optional after parsing makes stray <code>?.</code> on it look out of place, and lint rules such as typescript-eslint's <code>no-unnecessary-condition</code> can flag them.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import { z } from 'zod';
+
+const Order = z.object({
+  id: z.string(),
+  customer: z.object({ name: z.string() }),        // required: a rename should fail loudly
+  items: z.array(z.object({ title: z.string(), stock: z.number() })),
+  discountPercent: z.number().nullable(),          // null is a real state: no discount
+  shippingAddress: z.string().nullable(),          // allowed gap, with its own UI
+});
+
+export async function fetchOrder(id) {
+  const res = await fetch(`/api/orders/${id}`);
+  return Order.parse(await res.json()); // throws with the field path, e.g. ["customer", "name"]
+}
+
+// render: no ?. on required fields, ?? only where null is allowed
+`Hi ${order.customer.name}`;
+order.discountPercent ?? 0;</code></pre>
+    <p>
+      To check it, keep a fixture of the real response and one with the field renamed, and test both: <code>expect(() =&gt; Order.parse(renamed)).toThrow()</code>, and that an item with <code>stock: 0</code> renders "0 in stock". Then search the render code for <code>|| ''</code> and <code>|| 0</code>; each one is a place a real value can be swapped out.
+    </p>
   </div>
   <div class="tone-staff">
     <p>
       Put a fallback where errors land. In React, an error boundary around the order card catches errors thrown during render. Errors from a parse that runs inside a <code>fetch</code> callback aren't caught by it, so surface those through your data layer's error state, and report both to monitoring with the field path.
+    </p>
+    <p>
+      When not to: a page that shows many independent pieces, such as a dashboard, shouldn't go blank because one optional widget's field changed. Parse each piece on its own, so one failure costs one card. And data you don't control and only display (a third-party feed), may be better shown with gaps than refused; decide that per field, on purpose.
     </p>
   </div>
 </section>

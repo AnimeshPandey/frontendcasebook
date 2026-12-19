@@ -139,7 +139,7 @@ ogImage: https://frontendcasebook.com/brand/cases/data-table-virtual-scroll-og.p
   <h2>Making it robust</h2>
   <div class="tone-junior">
     <p>
-      Virtualize when the list is long and the rows are uniform. Under a few hundred rows, rendering them all is usually fast enough and keeps every browser feature working.
+      Virtualize when the list is long and the rows are uniform. Under a few hundred rows, virtualizing is not worth it: rendering them all is usually fast enough and keeps every browser feature working.
     </p>
   </div>
   <div class="tone-mid">
@@ -150,6 +150,38 @@ ogImage: https://frontendcasebook.com/brand/cases/data-table-virtual-scroll-og.p
   <div class="tone-staff">
     <p>
       <code>content-visibility: auto</code> keeps off-screen content findable, focusable and in the accessibility tree while skipping its rendering. Try it before virtualizing, because the DOM still grows with the data.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const v = useVirtualizer({ count: rows.length, getScrollElement: () =&gt; ref.current, estimateSize: () =&gt; 32 });
+
+&lt;div ref={ref} style=&#123;&#123; height: 480, overflow: 'auto' &#125;&#125;&gt;
+  &lt;div role="table" aria-label="Customers" aria-rowcount={rows.length + 1}&gt;
+    &lt;div role="row" aria-rowindex={1}&gt;…column headers…&lt;/div&gt;
+    &lt;div style=&#123;&#123; height: v.getTotalSize(), position: 'relative' &#125;&#125;&gt;
+      {v.getVirtualItems().map((item) =&gt; (
+        &lt;div key={item.key} role="row" aria-rowindex={item.index + 2}
+             style=&#123;&#123; position: 'absolute', top: 0, transform: `translateY(${item.start}px)`, height: 32 &#125;&#125;&gt;
+          &lt;div role="cell"&gt;{rows[item.index].name}&lt;/div&gt;
+        &lt;/div&gt;
+      ))}
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+// the table's own search works on the data, not the DOM
+const find = (q) =&gt; {
+  const i = rows.findIndex((r) =&gt; r.name.toLowerCase().includes(q.toLowerCase()));
+  if (i &gt;= 0) { v.scrollToIndex(i, { align: 'center' }); setFocusIndex(i); }
+};</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('search finds a row that is not rendered, and the count is the real total', async () =&gt; {
+  render(&lt;CustomerTable rows={makeCustomers(2000)} /&gt;);
+  expect(screen.getByRole('table')).toHaveAttribute('aria-rowcount', '2001');
+  expect(screen.queryByText('Grace Okafor')).toBeNull();
+  await user.type(screen.getByRole('searchbox', { name: 'Find a customer' }), 'Okafor');
+  const row = await screen.findByText('Grace Okafor');
+  expect(row.closest('[role=row]')).toHaveAttribute('aria-rowindex', '1414');
+});</code></pre>
+    <p>
+      A table that is paginated at 50 rows is not worth virtualizing at all; the page already keeps the DOM small and every browser feature works.
     </p>
   </div>
 </section>

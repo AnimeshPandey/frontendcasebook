@@ -151,6 +151,24 @@ ogImage: https://frontendcasebook.com/brand/cases/stagger-children-delay-og.png
     <p>
       Don't block interaction on an entrance. Items should be clickable as soon as they are visible, and an animation should never hold back content the user asked for.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const STEP = 30, CAP = 5, DURATION = 250;
+const delayFor = (i) =&gt; Math.min(i, CAP) * STEP;
+
+function enter(items, onScreen = 7) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  items.slice(0, onScreen).forEach((li, i) =&gt;
+    li.animate(
+      [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }],
+      { duration: DURATION, delay: delayFor(i), easing: 'ease-out', fill: 'backwards' },
+    ));
+}
+
+test('the list is ready within 500 ms, however long it is', () =&gt; {
+  expect(delayFor(39) + DURATION).toBeLessThanOrEqual(500);
+});</code></pre>
+    <p>
+      Not every list needs a stagger. One that changes as you type, such as search results, should simply update; an entrance there only makes each keystroke feel slower.
+    </p>
   </div>
 </section>
 

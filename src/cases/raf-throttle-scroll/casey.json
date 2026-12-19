@@ -3,27 +3,27 @@
   "hints": [
     {
       "chapter": "hook",
-      "junior": "A scroll handler runs on every scroll event, which can fire far more often than the screen can repaint. That mismatch is what makes scrolling feel sticky.",
-      "mid": "Scroll events can fire 100+ times a second on a fast trackpad or fling gesture: way past the ~60 times a second the browser can paint.",
-      "staff": "requestAnimationFrame throttling ties your handler to the paint cycle itself, not a guessed millisecond constant, so it adapts to whatever refresh rate the display supports."
+      "junior": "Scroll already fires once a frame.",
+      "mid": "Up to 60 runs a second at 60 Hz.",
+      "staff": "The forced layout is the cost."
     },
     {
       "chapter": "demo",
-      "junior": "Watch the event counter in 'broken' mode climb fast during a scroll. In 'fixed' mode, the actual work only runs once per frame no matter how many raw events fired.",
-      "mid": "The raw scroll-event count is identical in both modes: only how often the handler does real work differs.",
-      "staff": "Both modes log the raw event count and the actual-work count separately, so you can read the coalescing ratio straight off the log."
+      "junior": "Three versions of one header.",
+      "mid": "rAF can't make it fewer.",
+      "staff": "Look for purple Layout blocks."
     },
     {
       "chapter": "concept",
-      "junior": "Set a flag when a scroll happens, then check it once per animation frame: that turns any number of scroll events into at most one real update.",
-      "mid": "The tick-flag plus rAF pattern is the standard way to throttle high-frequency DOM events to the paint cycle without a fixed-timing debounce/throttle utility.",
-      "staff": "Unlike a millisecond-based throttle, rAF-based coalescing self-adjusts to the display refresh rate: 60Hz, 120Hz, whatever the device paints at."
+      "junior": "Count the work per frame.",
+      "mid": "Read first, then write.",
+      "staff": "Observers and scroll timelines."
     },
     {
       "chapter": "fe-depth",
-      "junior": "Add { passive: true } to scroll listeners that never call preventDefault: it lets the browser start scrolling immediately instead of waiting on your handler.",
-      "mid": "Cancel any pending requestAnimationFrame handle on cleanup with cancelAnimationFrame, so a queued frame never runs against DOM nodes that are already gone.",
-      "staff": "Read layout-dependent values like scrollY inside the rAF callback, not the raw scroll handler, to avoid racing the browser\u2019s own scroll-position bookkeeping."
+      "junior": "passive does nothing on scroll.",
+      "mid": "Tick WebSockets, not scroll.",
+      "staff": "Long Animation Frames."
     }
   ],
   "anecdotes": [],
@@ -32,64 +32,31 @@
     "sections": [
       {
         "chapter": "hook",
-        "junior": "Hey! Today we're fixing a scroll handler that runs way more often than it needs to, making the page feel sticky while you scroll.",
-        "mid": "This case covers throttling scroll handlers to the animation frame cycle instead of running on every raw scroll event.",
-        "staff": "We're covering the tick-flag rAF pattern, passive listeners, and reading layout values safely inside a throttled scroll handler."
+        "junior": "Hey! Today's scroll handler already runs just once a frame, and it still makes the page stutter. Let's find out why.",
+        "mid": "Browsers fire scroll events at most once per frame, so wrapping a handler in requestAnimationFrame doesn't make it run less often.",
+        "staff": "We're looking at per-frame cost: a forced layout inside a scroll handler, and the observers and scroll timelines that remove the handler."
       },
       {
         "chapter": "concept",
-        "junior": "Set a flag on scroll, then do the real work once per animation frame. Any number of scroll events between frames collapses into one update.",
-        "mid": "The rAF-based pattern ties your throttle to the actual paint cycle, not a guessed timing constant, so it adapts to the display\u2019s real refresh rate.",
-        "staff": "This differs from a fixed-millisecond debounce or throttle utility precisely because it\u2019s tied to paint timing, not a constant."
+        "junior": "Count the work in each frame, not the events. A handler that eats ten milliseconds of a sixteen millisecond frame leaves the browser short.",
+        "mid": "Read layout first, then write styles. A read after a write makes the browser lay out the page right there, inside your handler.",
+        "staff": "An intersection observer and a scroll-driven animation can replace the listener entirely. Keep the animation frame tick for sources that aren't tied to frames."
       },
       {
         "chapter": "demo",
-        "junior": "Watch the counters: raw scroll events climb fast, but the actual work counter barely moves in fixed mode. That's the coalescing in action.",
-        "mid": "Both modes log the raw event count separately from the actual-work count, so you can see the coalescing ratio directly.",
-        "staff": "Open DevTools Performance while scrolling in each mode to compare the number of script-execution blocks tied to the handler."
+        "junior": "Here are three versions of the same header: the original listener, the animation frame version the team tried first, and the one with no listener.",
+        "mid": "Notice the animation frame version still runs once per frame while you scroll, because the events it wraps already do.",
+        "staff": "Record a scroll in the DevTools Performance panel. Purple layout blocks inside the scroll task mean the handler forced a layout."
       },
       {
         "chapter": "takeaway",
-        "junior": "Don't do real work inside a raw scroll handler. Set a flag, and do the work once per animation frame instead.",
-        "mid": "The tick-flag plus requestAnimationFrame pattern coalesces any number of scroll events between frames into a single update.",
-        "staff": "Always add passive true to scroll listeners that never call preventDefault, and cancel any pending animation frame on cleanup."
+        "junior": "Scroll events already come once per frame. A slow handler needs less work, not a wrapper.",
+        "mid": "Read before you write, and let observers or scroll-driven animations replace the listener where they can.",
+        "staff": "Use an animation frame tick for sources that aren't tied to frames, and remember passive changes nothing on a scroll listener."
       }
     ]
   },
   "actions": [
-    {
-      "chapter": "demo",
-      "junior": [
-        {
-          "label": "Try broken",
-          "target": "[data-demo-state=broken]"
-        },
-        {
-          "label": "Try fixed",
-          "target": "[data-demo-state=fixed]"
-        }
-      ],
-      "mid": [
-        {
-          "label": "Toggle broken",
-          "target": "[data-demo-state=broken]"
-        },
-        {
-          "label": "Toggle fixed",
-          "target": "[data-demo-state=fixed]"
-        }
-      ],
-      "staff": [
-        {
-          "label": "Broken state",
-          "target": "[data-demo-state=broken]"
-        },
-        {
-          "label": "Fixed state",
-          "target": "[data-demo-state=fixed]"
-        }
-      ]
-    },
     {
       "chapter": "hook",
       "junior": [

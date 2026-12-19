@@ -145,6 +145,35 @@ ogImage: https://frontendcasebook.com/brand/cases/optimistic-ui-rollback-og.png
     <p>
       Decide per action whether to be optimistic: how often it fails, how bad a wrong guess is, and whether it can be undone. For racing updates to the same item, queue them or tag each request so a stale response can't overwrite a newer one.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>function Checklist({ tasks, onSaved }) {
+  const [shown, tick] = useOptimistic(tasks, (list, id) =&gt;
+    list.map((t) =&gt; (t.id === id ? { ...t, done: true, pending: true } : t)));
+  const [errors, setErrors] = useState({});
+
+  function complete(id) {
+    startTransition(async () =&gt; {
+      tick(id);
+      try {
+        onSaved(await api.complete(id));          // real state changes only on success
+      } catch (e) {
+        setErrors((x) =&gt; ({ ...x, [id]: e.message })); // the tick rolls back by itself
+      }
+    });
+  }
+  const allDone = tasks.every((t) =&gt; t.done);     // Ship reads server state, not shown
+  // ...render shown, errors[id] with "Try again", and &lt;button disabled={!allDone}&gt;Ship&lt;/button&gt;
+}</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a refused save unticks the task and says why', async () =&gt; {
+  server.lock('release-notes', 'Priya');
+  render(&lt;Release /&gt;);
+  await user.click(screen.getByRole('checkbox', { name: 'Ship release notes' }));
+  expect(await screen.findByText(/locked by Priya/)).toBeVisible();
+  expect(screen.getByRole('checkbox', { name: 'Ship release notes' })).not.toBeChecked();
+  expect(screen.getByRole('button', { name: 'Ship' })).toBeDisabled();
+});</code></pre>
+    <p>
+      For a save that takes a few hundred milliseconds and is rarely seen, a plain pending state is enough; optimistic UI is not worth the rollback work until the wait is noticeable.
+    </p>
   </div>
 </section>
 

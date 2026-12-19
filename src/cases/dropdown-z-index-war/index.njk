@@ -167,6 +167,21 @@ ogImage: https://frontendcasebook.com/brand/cases/dropdown-z-index-war-og.png
     <p>
       Whatever you choose, make the scale explicit. A handful of named layers defined at the root, enforced by a lint rule, turns "what z-index should this be" from a guess into a lookup.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>:root {
+  --z-sticky: 100;
+  --z-dropdown: 200;
+  --z-modal: 300;
+  --z-toast: 400;
+  --z-tooltip: 500;
+}
+.summary-card { isolation: isolate; } /* its badge's z-index stays inside the card */</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>&lt;button popovertarget="filters"&gt;Filter&lt;/button&gt;
+&lt;div id="filters" popover&gt;
+  &lt;!-- the top layer: above every stacking context, still here in the DOM --&gt;
+&lt;/div&gt;</code></pre>
+    <p>
+      <code>popover</code> has been Baseline since January 2025, when Safari on iOS fixed dismissing popovers by touch. On a page with one dropdown and no transformed ancestors, a named layer scale is overkill; add it when overlays start colliding.
+    </p>
   </div>
 </section>
 

@@ -219,6 +219,21 @@ function searchLocal(query) {
       <li><strong>Stale results from out-of-order API responses.</strong> If the 200ms debounce fires twice in quick succession, two API requests are in flight. The second request may resolve before the first. Use a request ID or abort controller to ensure only the most recent result is shown.</li>
       <li><strong><code>requestIdleCallback</code> fallback.</strong> Safari still keeps <code>requestIdleCallback</code> behind a flag, so iPhones need a fallback: <code>const schedule = typeof requestIdleCallback !== 'undefined' ? requestIdleCallback : (fn) => setTimeout(fn, 200)</code>.</li>
     </ul>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('typing shows feedback within 100 ms and results within 400 ms', async ({ page }) =&gt; {
+  await page.goto('/docs');
+  const box = page.getByRole('searchbox', { name: 'Search docs' });
+  const t0 = Date.now();
+  await box.press('c');
+  await expect(page.getByText('Searching…')).toBeVisible({ timeout: 100 });
+  await expect(page.getByRole('listbox', { name: 'Results' })).toBeVisible({ timeout: 400 });
+  console.log('results after', Date.now() - t0, 'ms');
+});</code></pre>
+    <p>
+      To see where the wait goes, record a Performance panel trace while typing one word: the debounce shows as an idle gap after the last key, the request as a network bar, and the render as a task at the end.
+    </p>
+    <p>
+      A search that only runs when the user presses Enter is not worth a debounce at all; send one request on submit and show "Searching…" straight away.
+    </p>
   </div>
 </section>
 

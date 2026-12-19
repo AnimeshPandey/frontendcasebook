@@ -2,7 +2,7 @@
  * demos/feature-sliced-folders.js
  * Export: initDemo(root, { demoType })
  * demoType "toggle": renders two static folder trees containing the same
- * 8 files for 3 features (saved-searches, price-alerts, recent-views) —
+ * 12 files for 3 features (saved-searches, price-alerts, recent-views) —
  * one grouped by technical layer, one grouped by feature slice — so the
  * reader can see how much is scattered/interleaved in each.
  */
@@ -14,7 +14,7 @@ function tree(html) {
 
 function setupBroken(vp) {
   vp.innerHTML = `
-    <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 8px;">✗ Grouped by technical layer, saved-searches' 4 files are split across 4 folders, interleaved with 2 other features</p>
+    <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 8px;">✗ Grouped by technical layer, saved-searches' 5 files are split across 4 folders, interleaved with 2 other features</p>
     ${tree(
 `src/
 ├── components/
@@ -34,13 +34,13 @@ function setupBroken(vp) {
     ├── <mark style="background:none;color:var(--casebook-accent-ink);">savedSearchApi.js</mark>
     └── priceAlertApi.js`
     )}
-    <p style="font-size:11px;color:var(--casebook-ink-faint);margin:8px 0 0;">Highlighted = saved-searches' files. To delete the feature: open 4 folders, find 4 files, hope nothing else imports them.</p>
+    <p style="font-size:11px;color:var(--casebook-ink-faint);margin:8px 0 0;">Highlighted = saved-searches' files. To delete the feature: open 4 folders, find 5 files, hope nothing else imports them.</p>
   `;
 }
 
 function setupFixed(vp) {
   vp.innerHTML = `
-    <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 8px;">✓ Grouped by feature, saved-searches' 4 files live together, deletable as one folder</p>
+    <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 8px;">✓ Grouped by feature, saved-searches' 5 files live together, deletable as one folder</p>
     ${tree(
 `src/
 ├── features/

@@ -30,7 +30,7 @@ ogImage: https://frontendcasebook.com/brand/cases/mcp-host-client-server-og.png
     <p>The separation of roles is deliberate. It means: you can write an MCP Server once and have it work with any MCP Host, Claude Desktop today, Cursor tomorrow, a custom agent next week. You don't need to know which model is being used or how the Host works. The protocol is the interface; your Server just needs to implement it.</p>
   </div>
   <div class="tone-staff">
-    <p>MCP is built on JSON-RPC 2.0 with two transport options: stdio (for local servers, launched as a subprocess by the Host) and HTTP+SSE (for remote servers, accessed over the network). The transport is pluggable because the protocol layer is defined above it. This is the correct architecture for a protocol designed to work across model providers, IDE integrations, and deployment environments.</p>
+    <p>MCP is built on JSON-RPC 2.0 with two transport options: stdio (for local servers, launched as a subprocess by the Host) and Streamable HTTP (for remote servers, accessed over the network; it replaced the older HTTP+SSE transport in the 2025-03-26 spec). The transport is pluggable because the protocol layer is defined above it. This is the correct architecture for a protocol designed to work across model providers, IDE integrations, and deployment environments.</p>
   </div>
 </section>
 
@@ -57,6 +57,7 @@ ogImage: https://frontendcasebook.com/brand/cases/mcp-host-client-server-og.png
   <div class="tone-staff">
     <p>Building an MCP Server with the TypeScript SDK:</p>
     <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import { Server } from "@modelcontextprotocol/sdk/server/index.js";
+import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 
 const server = new Server(
@@ -85,7 +86,7 @@ server.setRequestHandler(CallToolRequestSchema, async (req) =&gt; {
 
 const transport = new StdioServerTransport();
 await server.connect(transport);</code></pre>
-    <p>Security model: servers are process-isolated from the Host. A server cannot read the model's context window, only receive explicit tool call inputs. The Host controls which servers are connected and what filesystem/network permissions they have.</p>
+    <p>Security model: servers are process-isolated from the Host. A server cannot read the model's context window, only receive explicit tool call inputs. The Host chooses which servers to start and which tool calls to allow, but a local stdio server runs with your user's own permissions, so it can touch whatever you can.</p>
   </div>
 </section>
 
@@ -134,6 +135,7 @@ Call it with: {"tool": "write_file", "path": "...", "content": "..."}
       <figcaption>After: Host + Client + Server, proper three-layer separation</figcaption>
       <pre><code>// ✅ MCP Server process: implements the tool with real execution
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
+import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { writeFile } from "node:fs/promises";
 
@@ -141,6 +143,14 @@ const server = new Server(
   { name: "file-server", version: "1.0.0" },
   { capabilities: { tools: {} } }
 );
+
+server.setRequestHandler(ListToolsRequestSchema, async () =&gt; ({
+  tools: [{
+    name: "write_file",
+    description: "Write a text file",
+    inputSchema: { type: "object", properties: { path: { type: "string" }, content: { type: "string" } }, required: ["path", "content"] },
+  }],
+}));
 
 server.setRequestHandler(CallToolRequestSchema, async (req) =&gt; {
   if (req.params.name === "write_file") {
@@ -208,11 +218,26 @@ await server.connect(new StdioServerTransport());</code></pre>
   <div class="tone-staff">
     <p>Common pitfalls when building MCP Servers:</p>
     <ul>
-      <li><strong>Mixing stdio and HTTP transports</strong>: stdio servers are launched as subprocesses by the Host; HTTP+SSE servers run independently and the Host connects to them by URL. Do not attempt to use both transports in the same server process.</li>
-      <li><strong>Forgetting the initialize handshake</strong>: the Host sends an <code>initialize</code> request before any tool calls. If your server doesn't implement the initialize handler, the Client will hang waiting for capability negotiation to complete.</li>
+      <li><strong>Mixing stdio and HTTP transports</strong>: stdio servers are launched as subprocesses by the Host; Streamable HTTP servers run independently and the Host connects to them by URL. A Server instance talks over one transport at a time, so serving both means two instances over the same tool code.</li>
+      <li><strong>Forgetting the initialize handshake</strong>: the Host sends an <code>initialize</code> request before any tool calls. The SDK's Server answers it for you; a hand-written server that skips it leaves the Client waiting.</li>
       <li><strong>Tool definition vs tool execution drift</strong>: if you add a new tool to the ListTools response but forget the corresponding handler in CallTool, the model will call it and your server returns an error. Keep definitions and handlers co-located.</li>
-      <li><strong>Error propagation</strong>: return JSON-RPC error objects (not thrown exceptions) for tool-level errors. Thrown exceptions in the handler may crash the server process rather than returning a graceful error result to the Client.</li>
+      <li><strong>Error propagation</strong>: return a tool failure as a result with <code>isError: true</code> and a readable message, so the model can correct itself and retry. A thrown error becomes a JSON-RPC protocol error instead, which hosts may not show to the model.</li>
     </ul>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+
+test('write_file is listed and actually writes', async () =&gt; {
+  const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
+  await server.connect(serverSide);
+  const client = new Client({ name: "test", version: "1.0.0" });
+  await client.connect(clientSide);
+  expect((await client.listTools()).tools.map((t) =&gt; t.name)).toContain("write_file");
+  await client.callTool({ name: "write_file", arguments: { path: tmpFile, content: "hi" } });
+  expect(await readFile(tmpFile, "utf-8")).toBe("hi");
+});</code></pre>
+    <p>
+      A model that only needs one tool inside your own app is not worth an MCP server: define the tool in your API call and run it in your code. MCP pays off when several hosts should share the same tools.
+    </p>
   </div>
 </section>
 
@@ -229,7 +254,7 @@ await server.connect(new StdioServerTransport());</code></pre>
       <li>
         <div class="tone-junior">MCP has three roles: Host (the AI app), Client (the protocol adapter inside the Host), and Server (your tools and data). You almost always only build the Server.</div>
         <div class="tone-mid">The Server is stateless and declarative: it lists tools and responds to JSON-RPC calls. It has no knowledge of the model, the conversation, or the Host's context. The SDK handles the protocol layer.</div>
-        <div class="tone-staff">Transport is pluggable: stdio for local subprocess servers, HTTP+SSE for remote servers. The protocol is the same over both transports. Build the logic once, deploy as local or remote based on your security and latency requirements.</div>
+        <div class="tone-staff">Transport is pluggable: stdio for local subprocess servers, Streamable HTTP for remote servers. The protocol is the same over both transports. Build the logic once, deploy as local or remote based on your security and latency requirements.</div>
       </li>
       <li>
         <div class="tone-junior">An MCP Server you build today works with any MCP Host: Claude Desktop, Cursor, any compliant application. The protocol is the interface; the model and Host are swappable.</div>

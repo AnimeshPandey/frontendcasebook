@@ -163,6 +163,15 @@ class Results {
     <p>
       Write a test that loops twice and loops after a <code>break</code>. Those two cases catch both mistakes: an iterable that returns itself, and a cursor that doesn't release its resource in <code>return()</code>.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('every loop starts from the first row', () =&gt; {
+  const results = new Results([{ id: 1 }, { id: 2 }, { id: 3 }]);
+  expect([...results].length).toBe(3);
+  for (const r of results) if (r.id === 2) break;
+  expect([...results].map((r) =&gt; r.id)).toEqual([1, 2, 3]);
+});</code></pre>
+    <p>
+      When not to: if the class only wraps an array and adds nothing, pass the array; it's already a correct iterable. And a source that really can be read once, such as a network stream, should stay single-use and say so in its name, rather than pretend to be a collection.
+    </p>
   </div>
 </section>
 

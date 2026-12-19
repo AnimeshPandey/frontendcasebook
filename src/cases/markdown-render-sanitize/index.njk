@@ -28,7 +28,7 @@ ogImage: https://frontendcasebook.com/brand/cases/markdown-render-sanitize-og.pn
   </div>
   <div class="tone-mid">
     <p>
-      Nothing about this required the model provider to be compromised or "jailbroken." The model was doing exactly what it was asked, quoting text back, and most markdown parsers pass through raw inline HTML by design, that's a documented feature, not a bug in the parser. The vulnerability was entirely in the frontend's assumption that "it came from our AI panel" meant "it's safe to inject as HTML."
+      Nothing about this required the model provider to be compromised or "jailbroken." The model was doing exactly what it was asked, quoting text back, and CommonMark allows raw inline HTML and marked passes it through by default, a documented feature, not a bug in the parser. The vulnerability was entirely in the frontend's assumption that "it came from our AI panel" meant "it's safe to inject as HTML."
     </p>
   </div>
   <div class="tone-staff">
@@ -43,7 +43,7 @@ ogImage: https://frontendcasebook.com/brand/cases/markdown-render-sanitize-og.pn
   <h2>Model output is untrusted input, sanitize the HTML after conversion, not before</h2>
   <div class="tone-junior">
     <p>
-      Markdown converters like <code>marked</code> or <code>markdown-it</code> turn <code>**bold**</code> into <code>&lt;strong&gt;bold&lt;/strong&gt;</code>, that part is safe. The problem is that most of them also let raw HTML the input already contained pass straight through unchanged, so a <code>&lt;script&gt;</code> tag or an <code>&lt;img onerror=...&gt;</code> sitting in the model's reply comes out the other side exactly as dangerous as it went in. The fix is a second pass after markdown conversion: run the resulting HTML string through a sanitizer, a library built specifically to strip anything that can execute, before it ever reaches <code>dangerouslySetInnerHTML</code>.
+      Markdown converters like <code>marked</code> or <code>markdown-it</code> turn <code>**bold**</code> into <code>&lt;strong&gt;bold&lt;/strong&gt;</code>, that part is safe. The problem is that many of them also let raw HTML the input already contained pass straight through unchanged (marked does by default, markdown-it does once its <code>html</code> option is on), so a <code>&lt;script&gt;</code> tag or an <code>&lt;img onerror=...&gt;</code> sitting in the model's reply comes out the other side exactly as dangerous as it went in. The fix is a second pass after markdown conversion: run the resulting HTML string through a sanitizer, a library built specifically to strip anything that can execute, before it ever reaches <code>dangerouslySetInnerHTML</code>.
     </p>
   </div>
   <div class="tone-mid">
@@ -63,6 +63,7 @@ function renderModelMarkdown(modelText) {
     <p>
       Sanitize <em>after</em> markdown conversion, not the raw model text before it, some payloads only become dangerous once assembled into HTML (a markdown link syntax resolving to a <code>javascript:</code> href, for instance), so sanitizing pre-conversion text can miss what the converter later produces. Also disable raw-HTML passthrough at the markdown parser itself where the library supports it (<code>marked</code>'s <code>sanitize</code> option is deprecated in favor of exactly this DOMPurify-after pattern; <code>markdown-it</code>'s <code>html: false</code> stops raw HTML from ever being emitted in the first place), and still run DOMPurify afterward, defense in depth beats relying on any single library's default configuration staying safe across every version.
     </p>
+    <p>A reply the panel only ever shows as plain prose is not worth a markdown pipeline at all: render it with <code>textContent</code> and there is no HTML to sanitize.</p>
   </div>
 </section>
 

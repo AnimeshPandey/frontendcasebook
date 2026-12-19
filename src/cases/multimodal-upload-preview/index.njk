@@ -2,7 +2,7 @@
 layout: layouts/case-layout.njk
 permalink: "/{{ slug }}/index.html"
 title: "Image Upload + Preview in Agent UIs"
-description: "A chat app uploaded the full phone photo before showing any preview, so people waited seconds wondering if anything happened, and the original file went with all its camera metadata. Previewing straight from the file and shrinking it in a canvas to the 1568 px limit of the model it used made the preview instant and the upload a fraction of the size."
+description: "A chat app uploaded the full phone photo before showing any preview, so people waited seconds wondering if anything happened, and the original file went with all its camera metadata. Previewing straight from the file and shrinking it in a canvas to the size the model keeps made the preview instant and the upload a fraction of the size."
 publishedAt: "2026-12-12T12:10:59Z"
 slug: multimodal-upload-preview
 track: ai-frontend-integration
@@ -30,7 +30,7 @@ ogImage: https://frontendcasebook.com/brand/cases/multimodal-upload-preview-og.p
   </div>
   <div class="tone-staff">
     <p>
-      The app sent the original file, metadata and all. The model it used shrinks any image over 1568 px on the long edge before reading it, so most of those bytes were thrown away on arrival.
+      The app sent the original file, metadata and all. The model it used shrinks a 12-megapixel photo to about 1269×952 before reading it, so most of those bytes were thrown away on arrival.
     </p>
   </div>
 </section>
@@ -50,7 +50,7 @@ ogImage: https://frontendcasebook.com/brand/cases/multimodal-upload-preview-og.p
   </div>
   <div class="tone-staff">
     <p>
-      Match the size to what the model uses. Claude's vision docs list a maximum long edge of 2,576 px for Claude 4.7 and later, and 1,568 px for older models. Anything bigger costs upload time and is shrunk on arrival anyway.
+      Match the size to what the model uses. Claude's vision docs list a maximum long edge of 2,576 px for Claude 4.7 and later, and 1,568 px for older models. There's a second limit too: the image is cut into 28×28-pixel patches, and the count is capped (1,568 on the standard tier), so a 4:3 photo stops at 1269×952, well under the long edge. Anything bigger costs upload time and is shrunk on arrival anyway.
     </p>
   </div>
 </section>
@@ -65,7 +65,7 @@ ogImage: https://frontendcasebook.com/brand/cases/multimodal-upload-preview-og.p
   </div>
   <div class="tone-mid">
     <p>
-      Before sending, the app resizes the photo to 1568 px on the long edge in a canvas. The upload shrank from several megabytes to a few hundred kilobytes.
+      Before sending, the app resizes the photo in a canvas to the largest size the model keeps, 1269×952 for a 4:3 phone photo. The upload shrank from several megabytes to a few hundred kilobytes.
     </p>
   </div>
   <div class="tone-staff">
@@ -146,10 +146,33 @@ ogImage: https://frontendcasebook.com/brand/cases/multimodal-upload-preview-og.p
     <p>
       Show progress with real numbers, and let people remove a photo while it's sending. Cancel the upload with an <code>AbortController</code> when they do.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Claude's rule: fit both the long edge and the 28x28-patch budget
+function fitToModel(W, H, edge = 1568, maxTokens = 1568) {
+  let w = Math.min(W, Math.round(W * Math.min(1, edge / Math.max(W, H))));
+  const h = (x) =&gt; Math.round((x * H) / W);
+  while (Math.ceil(w / 28) * Math.ceil(h(w) / 28) &gt; maxTokens) w--;
+  return [w, h(w)];
+}
+
+async function prepare(file) {
+  const preview = URL.createObjectURL(file); // show this now, revoke it later
+  const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  const canvas = document.createElement('canvas');
+  [canvas.width, canvas.height] = fitToModel(bmp.width, bmp.height);
+  canvas.getContext('2d').drawImage(bmp, 0, 0, canvas.width, canvas.height);
+  const upload = await new Promise((ok) =&gt; canvas.toBlob(ok, 'image/jpeg', 0.85));
+  return { preview, upload };
+}</code></pre>
+    <p>
+      To check it, test <code>fitToModel</code> against the table in Claude's vision docs (2000×1500 gives 1269×952, 1920×1080 gives 1456×819), then attach a phone photo with DevTools' Network panel open: the request should be a few hundred kilobytes, not several megabytes. For the high-resolution tier, pass 2576 and 4784.
+    </p>
   </div>
   <div class="tone-staff">
     <p>
       Some uploads need full resolution, such as a document with small print. Let the model's tier and the task decide the target size, and say when an image was reduced.
+    </p>
+    <p>
+      When not to: don't resize what the model will read fine print from, such as a scanned contract, unless you've checked the result is still legible. And if your server already resizes images for other reasons, doing it twice only costs quality; the preview is the part worth doing in the browser either way.
     </p>
   </div>
 </section>

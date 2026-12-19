@@ -42,8 +42,8 @@ ogImage: https://frontendcasebook.com/brand/cases/capture-vs-bubble-og.png
       three phases: capture (root → target), target, then bubble (target → root).
       A listener registered with <code>{ capture: true }</code> runs on the way down,
       before the click ever reaches the element that calls <code>stopPropagation()</code>.
-      That's the actual fix, and it's why most "click outside" implementations you'll find
-      in real component libraries register on <code>document</code> with capture, not bubble.
+      That's the actual fix, and it's why libraries such as Headless UI and Floating UI listen
+      for outside presses on <code>document</code> in the capture phase by default.
     </p>
   </div>
 </section>
@@ -88,12 +88,12 @@ ogImage: https://frontendcasebook.com/brand/cases/capture-vs-bubble-og.png
 
 {# ── Chapter: Story ── #}
 <section class="case-chapter" data-chapter="story-1">
-  <h2>Why capture-phase "click outside" is the common pattern</h2>
+  <h2>Why "click outside" suits the capture phase</h2>
   <div class="tone-junior">
     <p>
-      Open the dev tools on almost any dropdown, popover, or modal from a real component
-      library and search its source for <code>addEventListener('click'</code>. You'll
-      usually find a call ending in <code>true</code> or <code>{ capture: true }</code>.
+      Read the outside-click code of a component library such as Headless UI and you'll
+      find its document listener registered with <code>true</code> as the last argument, which
+      means capture. Floating UI's <code>useDismiss</code> does the same unless you turn it off.
       That's deliberate: the library doesn't want some other widget's
       <code>stopPropagation()</code> to be able to hide a click from its own
       "did you click outside me?" check.
@@ -202,7 +202,7 @@ ogImage: https://frontendcasebook.com/brand/cases/capture-vs-bubble-og.png
   <h2>Where this bites in real code</h2>
   <div class="tone-junior">
     <p>
-      React's synthetic event system attaches most listeners at the document root and
+      React's event system attaches its listeners at the root container (the document, before React 17) and
       simulates bubbling for you: <code>onClick</code> in JSX is a bubble-phase handler.
       If you need capture in React, the prop name has a suffix:
       <code>onClickCapture</code>, <code>onMouseDownCapture</code>, and so on, for every
@@ -221,10 +221,27 @@ ogImage: https://frontendcasebook.com/brand/cases/capture-vs-bubble-og.png
     <p>
       Removing a capture-phase listener requires matching the options: <code>removeEventListener</code>
       needs the same <code>capture</code> value used at registration (or it silently
-      no-ops, doesn't throw). This is the single most common bug when wiring capture-phase
+      no-ops, doesn't throw). It's an easy bug to write when wiring capture-phase
       listeners by hand: forgetting to pass <code>{ capture: true }</code> to the matching
       <code>removeEventListener</code> call leaves a listener attached forever, a real
       memory/behavior leak in any component that mounts and unmounts repeatedly.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>export function onClickOutside(el, close) {
+  const handler = (e) =&gt; { if (!el.contains(e.target)) close(); };
+  document.addEventListener('pointerdown', handler, { capture: true });
+  return () =&gt; document.removeEventListener('pointerdown', handler, { capture: true }); // same capture value
+}</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('an inner stopPropagation cannot hide an outside click', async () =&gt; {
+  const close = vi.fn();
+  document.body.innerHTML = '&lt;div id="menu"&gt;&lt;/div&gt;&lt;button id="other"&gt;Other&lt;/button&gt;';
+  document.getElementById('other').addEventListener('pointerdown', (e) =&gt; e.stopPropagation());
+  const off = onClickOutside(document.getElementById('menu'), close);
+  document.getElementById('other').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+  expect(close).toHaveBeenCalledOnce();
+  off();
+});</code></pre>
+    <p>
+      A handler that only cares about its own element, like a button's click, is not worth the capture phase; the default bubble listener is enough and lets inner code opt out when it should.
     </p>
   </div>
 </section>
@@ -247,13 +264,13 @@ ogImage: https://frontendcasebook.com/brand/cases/capture-vs-bubble-og.png
       </li>
       <li>
         <div class="tone-junior">A capture-phase listener can't be silenced by an inner element calling stopPropagation(): it already ran before that inner element was even reached.</div>
-        <div class="tone-mid">This is exactly why "click outside to close" implementations in real component libraries register on document with capture: true, not the bubble-phase default.</div>
+        <div class="tone-mid">This is why libraries such as Headless UI and Floating UI register their "click outside to close" listener on document with capture, not the bubble-phase default.</div>
         <div class="tone-staff">stopPropagation() halts whichever pass is currently in progress; it cannot retroactively cancel listeners that already ran in an earlier phase.</div>
       </li>
       <li>
         <div class="tone-junior">removeEventListener needs to match how the listener was added: if you registered with capture, you have to remove with capture too.</div>
-        <div class="tone-mid">Mismatched capture options on removeEventListener don't throw: they silently no-op, leaving the listener attached. This is the most common real bug with capture-phase listeners.</div>
-        <div class="tone-staff">In React, capture-phase handlers are separate props (onClickCapture, etc.): JSX's plain onClick is always bubble-phase, simulated at the document root.</div>
+        <div class="tone-mid">Mismatched capture options on removeEventListener don't throw: they silently no-op, leaving the listener attached. It is an easy bug to write with capture-phase listeners.</div>
+        <div class="tone-staff">In React, capture-phase handlers are separate props (onClickCapture, etc.): JSX's plain onClick is always bubble-phase, simulated from the root container.</div>
       </li>
     </ul>
   </div>

@@ -1,58 +1,46 @@
-/**
- * demos/fe-mastery-agent-l2.js
- * Export: initDemo(root)
- *
- * Static bar-chart comparison of a support-triage team's weekly
- * engineering-time split before ("hand-rolled/stuck") and after
- * ("hosted platform/graduated") migrating orchestration to a managed
- * agent platform. Numbers are illustrative, chosen to be a believable
- * real-world split, not measured data.
- */
+// Every number shown is computed by simulate(); nothing is a measured result.
 import { wireToggleDemo } from './_demo-utils.js';
 
-const CATEGORIES = [
-  { key: 'logic', label: 'Agent logic (prompt, tools, triage rules)', color: 'var(--casebook-accent)' },
-  { key: 'retries', label: 'Debugging retries', color: 'var(--casebook-critical)' },
-  { key: 'persistence', label: 'Lost-state / persistence bugs', color: 'var(--casebook-critical)' },
-  { key: 'observability', label: 'Figuring out what a stuck run is doing', color: '#c98a2c' },
-  { key: 'scaling', label: 'Worker-pool / queue firefighting', color: '#c98a2c' },
-];
+const STEPS = ['read ticket', 'look up order', 'send reply'];
+const TICKETS = Array.from({ length: 12 }, (_, k) => {
+  const id = 101 + k;
+  return { id, doneAtDeploy: (k * 7) % 4, sendTimedOut: k % 5 === 4 };
+});
 
-const HAND_ROLLED = { logic: 15, retries: 30, persistence: 25, observability: 20, scaling: 10 };
-const HOSTED = { logic: 70, retries: 5, persistence: 5, observability: 10, scaling: 10 };
-
-function bars(data, title) {
-  const rows = CATEGORIES.map((c) => `
-    <div style="margin-bottom:8px;">
-      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--casebook-ink-muted);margin-bottom:2px;">
-        <span>${c.label}</span><span>${data[c.key]}%</span>
-      </div>
-      <div style="background:var(--casebook-border);border-radius:4px;height:10px;overflow:hidden;">
-        <div style="width:${data[c.key]}%;background:${c.color};height:100%;"></div>
-      </div>
-    </div>`).join('');
-  return `
-    <p style="font-size:12px;font-weight:600;margin:0 0 10px;">${title}</p>
-    ${rows}
-  `;
+export function simulate(durable) {
+  return TICKETS.map((t) => {
+    const sentBeforeDeploy = t.doneAtDeploy === 3 ? 1 : 0;
+    const rerun = durable ? 0 : t.doneAtDeploy;
+    let sends = sentBeforeDeploy;
+    if (durable ? t.doneAtDeploy < 3 : true) sends += 1;
+    if (t.sendTimedOut) sends += 1;
+    const delivered = durable ? Math.min(sends, 1) : sends;
+    const stepNow = durable ? (t.doneAtDeploy === 3 ? 'done' : STEPS[t.doneAtDeploy]) : 'not recorded';
+    return { ...t, rerun, delivered, stepNow };
+  });
 }
 
-function renderBroken(vp) {
+function view(vp, durable) {
+  const rows = simulate(durable);
+  const twice = rows.filter((r) => r.delivered > 1).length;
+  const redone = rows.reduce((n, r) => n + r.rerun, 0);
+  const cell = 'padding:6px 4px;border-bottom:1px solid var(--casebook-border);text-align:left;';
   vp.innerHTML = `
-    <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 12px;">✗ Hand-rolled loop, orchestration debugging eats most of the week.</p>
-    ${bars(HAND_ROLLED, "This team's last week")}
-    <p style="font-size:12px;color:var(--casebook-ink-muted);margin-top:10px;">Only 15% of the week went into the agent's actual triage logic. The rest went into infrastructure this team never intended to become experts in.</p>
-  `;
-}
-
-function renderFixed(vp) {
-  vp.innerHTML = `
-    <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 12px;">✓ Hosted platform, orchestration is the platform's job now.</p>
-    ${bars(HOSTED, "Same team's week, after graduating")}
-    <p style="font-size:12px;color:var(--casebook-ink-muted);margin-top:10px;">70% of the week went into the agent's actual decisions and tools, persistence, retries, observability, and scaling stopped being this team's weekly problem.</p>
-  `;
+    <p style="font-size:0.8125rem;margin:0 0 8px;">${durable
+      ? 'Durable: each step is saved when it finishes, and the reply carries the key <code>reply-&lt;ticket&gt;</code>, so the mail service drops a repeat.'
+      : 'Hand-rolled: run state lives in memory, so the redeploy restarts every run from step 1, and the timed-out send is retried with no key.'}</p>
+    <p style="font-size:0.9375rem;font-weight:700;margin:0 0 8px;" data-result>Customers who got the reply twice: ${twice} of ${rows.length}. Steps run again after the redeploy: ${redone}.</p>
+    <div style="overflow-x:auto;" tabindex="0" role="region" aria-label="Runs after the redeploy">
+      <table style="border-collapse:collapse;font-size:0.8125rem;min-width:100%;">
+        <thead><tr><th style="${cell}">Ticket</th><th style="${cell}">Done at deploy</th><th style="${cell}">Step on record</th><th style="${cell}">Run again</th><th style="${cell}">Replies</th></tr></thead>
+        <tbody>${rows.map((r) => `<tr><td style="${cell}">#${r.id}${r.sendTimedOut ? ', send timed out' : ''}</td><td style="${cell}">${r.doneAtDeploy} of 3</td><td style="${cell}">${r.stepNow}</td><td style="${cell}">${r.rerun}</td><td style="${cell}${r.delivered > 1 ? 'color:var(--casebook-critical);font-weight:700;' : ''}">${r.delivered}</td></tr>`).join('')}</tbody>
+      </table>
+    </div>`;
 }
 
 export function initDemo(root) {
-  wireToggleDemo(root, { renderBroken, renderFixed });
+  wireToggleDemo(root, {
+    renderBroken: (vp) => view(vp, false),
+    renderFixed: (vp) => view(vp, true),
+  });
 }

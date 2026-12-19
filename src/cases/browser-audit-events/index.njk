@@ -150,6 +150,33 @@ ogImage: https://frontendcasebook.com/brand/cases/browser-audit-events-og.png
     <p>
       When support signs in as a customer, record both names: the engineer, and the person they acted for. Token exchange has an <code>act</code> claim for this. Without it, your own staff's clicks are logged as the customer's.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import { createHash } from 'node:crypto';
+
+export async function audit(db, req, action, detail) {
+  const prev = (await db.lastAuditEntry())?.hash ?? '';
+  const entry = {
+    at: new Date().toISOString(),
+    actor: req.session.userId,
+    onBehalfOf: req.session.act?.sub ?? null,   // support acting as a customer
+    action, detail,                               // ids and filters, never row contents
+  };
+  entry.hash = createHash('sha256').update(prev + JSON.stringify(entry)).digest('hex');
+  await db.insertAudit(entry);                    // the app's role may INSERT, never UPDATE or DELETE
+}
+
+app.post('/exports/customers', async (req, res) =&gt; {
+  const rows = await customers.find(req.body.filters, { limit: 50_000 });
+  await audit(db, req, 'export.customers', { filters: req.body.filters, count: rows.length });
+  res.type('text/csv').send(toCsv(rows));
+});</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('editing one entry breaks the chain from there on', async () =&gt; {
+  const log = await seedAuditLog(4);
+  log[1].detail.count = 10;
+  expect(verifyChain(log)).toEqual({ ok: false, firstBad: 1 });
+});</code></pre>
+    <p>
+      Product analytics, like which tab people open first, is not worth a server-side audit trail; a browser event that sometimes goes missing is enough for that.
+    </p>
   </div>
 </section>
 

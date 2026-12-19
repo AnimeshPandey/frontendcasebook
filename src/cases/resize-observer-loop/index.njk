@@ -145,6 +145,29 @@ ogImage: https://frontendcasebook.com/brand/cases/resize-observer-loop-og.png
     <p>
       Watch for breakpoint flip-flops: a callback that switches layout at a width, where the new layout changes that width back across the line. web.dev's introduction explains the depth rule that defers these to the next frame. A guard such as hysteresis, or measuring the parent instead, breaks the cycle.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>sidebar.style.width = `${loadSavedWidth() ?? 280}px`;            // write 1: on load
+
+let lastSaved;
+new ResizeObserver(([entry]) =&gt; {
+  const width = Math.round(entry.borderBoxSize[0].inlineSize);    // the box style.width sets under border-box
+  if (width !== lastSaved) { lastSaved = width; saveWidth(width); } // read and save, never write back
+}).observe(sidebar);
+
+handle.addEventListener('pointermove', (e) =&gt; {
+  if (dragging) sidebar.style.width = `${e.clientX}px`;            // write 2: the person drags
+});</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('the sidebar opens at the saved width and stays there', async ({ page }) =&gt; {
+  await page.addInitScript(() =&gt; {
+    localStorage.setItem('sidebarWidth', '320');
+    window.roErrors = 0;
+    addEventListener('error', (e) =&gt; { if (String(e.message).includes('ResizeObserver')) window.roErrors++; });
+  });
+  await page.goto('/projects');
+  await page.waitForTimeout(500);                                   // let several frames pass
+  expect((await page.locator('.sidebar').boundingBox()).width).toBe(320);
+  expect(await page.evaluate(() =&gt; window.roErrors)).toBe(0);
+});</code></pre>
+    <p>A layout that only reacts to the viewport or its container's width is not worth an observer: a media query or a container query is enough.</p>
   </div>
 </section>
 

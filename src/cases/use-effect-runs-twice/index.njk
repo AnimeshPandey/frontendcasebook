@@ -180,6 +180,17 @@ useEffect(() =&gt; {
     <p>
       Strict Mode's double-invoke is dev-only and doesn't run in production builds at all, so an effect that "passes" by never being tested under it can still hide a real production bug, the double-invoke is a detector, not the actual risk. Treat any Strict Mode warning as a genuine correctness bug to fix, not a development-environment quirk to route around.
     </p>
+    <p>Put the check in a test. Testing Library renders with React's development build, so wrapping the component in <code>&lt;StrictMode&gt;</code> runs the effect, its cleanup and the effect again; a missing cleanup leaves two sockets open.</p>
+    <pre class="case-demo__code"><code>let open = 0;
+globalThis.WebSocket = class { constructor() { open++; } close() { open--; } addEventListener() {} removeEventListener() {} };
+
+test('opens one socket and closes it on unmount', () =&gt; {
+  const { unmount } = render(&lt;StrictMode&gt;&lt;Chat /&gt;&lt;/StrictMode&gt;);
+  expect(open).toBe(1);        // 2 when the cleanup is missing
+  unmount();
+  expect(open).toBe(0);
+});</code></pre>
+    <p>Not every double run needs a fix. React's docs suggest leaving an analytics call in an effect as it is: the extra event only happens in development, and nothing the user sees changes.</p>
   </div>
 </section>
 

@@ -2,7 +2,7 @@
 layout: layouts/case-layout.njk
 permalink: "/{{ slug }}/index.html"
 title: "GraphQL Overfetch in the Browser"
-description: "A team list reused a UserDetails fragment with 38 fields to draw 200 avatars that needed three. The response was about 40 times larger than needed and took longer to parse on phones. Colocate fragments with the components that read them."
+description: "A team list reused a UserDetails fragment with 32 fields to draw 200 avatars that needed three. The response was about 16 times larger than needed and took longer to parse on phones. Colocate fragments with the components that read them."
 publishedAt: "2026-12-12T12:10:59Z"
 slug: graphql-overfetch
 track: networking
@@ -17,7 +17,7 @@ ogImage: https://frontendcasebook.com/brand/cases/graphql-overfetch-og.png
 
 {# ── Chapter: Hook ── #}
 <section class="case-chapter" data-chapter="hook">
-  <h2>Three fields, thirty-eight requested</h2>
+  <h2>Three fields, thirty-two requested</h2>
   <div class="tone-junior">
     <p>
       A project tool showed everyone on a team as a row of small avatars with names. It used GraphQL, which lets you ask for exactly the fields you need.
@@ -25,7 +25,7 @@ ogImage: https://frontendcasebook.com/brand/cases/graphql-overfetch-og.png
   </div>
   <div class="tone-mid">
     <p>
-      On big teams, the avatar row was the slowest part of the page to appear. The network panel showed a 900 KB response for 200 people.
+      On big teams, the avatar row was the slowest part of the page to appear. The network panel showed a 266 KB response for 200 people.
     </p>
   </div>
   <div class="tone-staff">
@@ -65,7 +65,7 @@ ogImage: https://frontendcasebook.com/brand/cases/graphql-overfetch-og.png
   </div>
   <div class="tone-mid">
     <p>
-      The response for 200 people dropped from about 900 KB to about 22 KB. The avatar row appeared with the rest of the page on phones.
+      The response for 200 people dropped from 266 KB to 17 KB, the same figures the demo below produces. The avatar row appeared with the rest of the page on phones.
     </p>
   </div>
   <div class="tone-staff">
@@ -79,7 +79,7 @@ ogImage: https://frontendcasebook.com/brand/cases/graphql-overfetch-og.png
 <section class="case-chapter" data-chapter="ui-strip">
   <h2>Pattern at a glance</h2>
   <div class="case-ui-strip">
-    <p class="case-ui-strip__label">A 38-field shared fragment for a list that reads 3 fields, about 40 times the bytes (broken) vs. a colocated 3-field fragment per component (fixed)</p>
+    <p class="case-ui-strip__label">A 32-field shared fragment for a list that reads 3 fields, about 16 times the bytes (broken) vs. a colocated 3-field fragment per component (fixed)</p>
   </div>
 </section>
 
@@ -150,6 +150,25 @@ ogImage: https://frontendcasebook.com/brand/cases/graphql-overfetch-og.png
   <div class="tone-staff">
     <p>
       Overfetching also loosens caching: a big shared fragment touches many cache records, so any change to any of them re-renders every component that spread it. Small fragments keep both the payload and the re-render scope tight.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Avatar.jsx: the component declares the fields it reads
+export const AVATAR_USER = gql`
+  fragment AvatarUser on User { id name avatarUrl }
+`;
+export function Avatar({ user }) {
+  return &lt;img src={user.avatarUrl} alt="" title={user.name} /&gt;;
+}
+
+// TeamRow.jsx: the query is built from its children's fragments
+const TEAM = gql`
+  query Team($id: ID!) { team(id: $id) { members { ...AvatarUser } } }
+  ${AVATAR_USER}
+`;
+
+// with masking on, a component sees only its own fragment's fields
+const client = new ApolloClient({ cache: new InMemoryCache(), link, dataMasking: true });</code></pre>
+    <p>
+      A screen that genuinely shows most of an object, like the profile page itself, is not worth splitting into tiny fragments; one fragment for that screen is enough.
     </p>
   </div>
 </section>

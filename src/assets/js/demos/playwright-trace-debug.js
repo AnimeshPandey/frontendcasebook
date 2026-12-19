@@ -6,8 +6,9 @@ function renderBroken(vp) {
       <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✗ CI log. This is the entire failure record.</p>
       <div style="background:#1b1b1b;border-radius:6px;padding:12px 14px;font-family:ui-monospace,monospace;font-size:12px;line-height:1.6;color:#e5e5e5;">
         <div style="color:#f28b82;">1) checkout.spec.ts:47:9 › completes checkout with saved card</div>
-        <div style="color:#9aa0a6;margin-top:6px;">TimeoutError: locator.click: Target closed</div>
-        <div style="color:#9aa0a6;">waiting for locator('[data-testid="place-order"]')</div>
+        <div style="color:#9aa0a6;margin-top:6px;">Error: Timed out 5000ms waiting for expect(locator).toBeVisible()</div>
+        <div style="color:#9aa0a6;">Locator: getByRole('heading', { name: 'Order confirmed' })</div>
+        <div style="color:#9aa0a6;">Expected: visible, Received: &lt;element(s) not found&gt;</div>
         <div style="color:#9aa0a6;margin-top:6px;">at checkout.spec.ts:47:26</div>
         <div style="color:#9aa0a6;">1 failed, 23 passed (1.4m)</div>
       </div>

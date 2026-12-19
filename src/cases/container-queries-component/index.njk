@@ -47,6 +47,17 @@ ogImage: https://frontendcasebook.com/brand/cases/container-queries-component-og
     <p>
       <code>container-type</code> establishes a <em>containment context</em>, the element it's set on becomes the thing <code>@container</code> queries measure against, found by walking up the DOM to the nearest ancestor with a container context (optionally narrowed with <code>container-name</code> if there's more than one candidate ancestor). Because that ancestor is a real, per-instance box in the render tree, the grid's 320px cell and the sidebar's 220px slot each get their own independent true/false answer to the same <code>@container</code> rule, using the same card CSS in both places.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>/* each placement's wrapper: .grid-cell, .sidebar-slot, .hero-slot */
+.card-slot { container-type: inline-size; }
+
+/* the card's own CSS, the same in every placement */
+.card { display: flex; flex-direction: column; gap: 12px; }
+@container (min-width: 300px) {
+  .card { flex-direction: row; }
+}</code></pre>
+    <p>
+      To check it, open DevTools: in Chrome's Elements panel every query container has a <code>container</code> badge (click it to outline the container and its descendants), and selecting the card shows the <code>@container</code> rule in the Styles pane, linked to the container it matched, only while the condition is true. If it never appears at any width, no ancestor has <code>container-type</code>, and the query matches nothing.
+    </p>
   </div>
   <div class="tone-staff">
     <p>
@@ -86,7 +97,7 @@ ogImage: https://frontendcasebook.com/brand/cases/container-queries-component-og
 <section class="case-chapter" data-chapter="demo">
   <h2>Drag the slider: only one of these looks at the box it's in</h2>
   <div class="tone-junior">
-    <p>Drag the "container width" slider from wide to narrow in each mode. In fixed mode, the card visibly restacks as the box narrows. In broken mode, watch closely: nothing changes, even as the card starts to overflow its own box.</p>
+    <p>Drag the "container width" slider from wide to narrow in each mode. In fixed mode, the card visibly restacks as the box narrows. In broken mode, watch closely: nothing changes, even as the text squeezes into a narrow column beside the image and words start breaking mid-word.</p>
   </div>
   <div class="tone-mid">
     <p>The broken card's CSS uses <code>@media (min-width: 300px)</code>, which checks this page's actual browser viewport, untouched by the slider, so it stays in row layout at every slider position. The fixed card uses <code>@container (min-width: 300px)</code> against the slider-controlled box itself.</p>
@@ -133,17 +144,20 @@ ogImage: https://frontendcasebook.com/brand/cases/container-queries-component-og
   <h2>Containment has a cost, and container-type isn't free-form</h2>
   <div class="tone-junior">
     <p>
-      <code>container-type: inline-size</code> only lets you query the container's width, not its height, that covers the vast majority of real component reflows (most cards care about "how wide am I," not "how tall is my parent"). If a component needs to query both axes, <code>container-type: size</code> does that, but it requires the container to have an explicit height, since querying block-size containment on an auto-height box would create a layout cycle the browser can't resolve.
+      <code>container-type: inline-size</code> only lets you query the container's width, not its height, that covers the vast majority of real component reflows (most cards care about "how wide am I," not "how tall is my parent"). If a component needs to query both axes, <code>container-type: size</code> does that, but it requires the container to get its height from somewhere else (an explicit height, or a grid or flex track), because size containment sizes the box as if it had no content, so an auto-height container collapses to zero height.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      Containment changes what the browser is allowed to assume, which is why it isn't automatically applied everywhere: an element with <code>inline-size</code> containment can't let its own width be influenced by its content's natural width (no more shrink-to-fit based on children in that axis), that's the trade the browser needs in exchange for making the box a stable, queryable size. Most layout containers (grid cells, flex items with a defined width, sidebar columns) already behave this way in practice, so the constraint is rarely felt; it matters when someone reaches for <code>container-type</code> on an element whose width was supposed to be content-driven.
+      Containment changes what the browser is allowed to assume, which is why it isn't automatically applied everywhere: an element with <code>inline-size</code> containment can't let its own width be influenced by its content's natural width (no more shrink-to-fit based on children in that axis), that's the trade the browser needs in exchange for making the box a stable, queryable size. Most layout containers (grid cells, flex items with a defined width, sidebar columns) already behave this way in practice, so the constraint is rarely felt; it matters when someone reaches for <code>container-type</code> on an element whose width was supposed to be content-driven: a shrink-to-fit box (an inline-block, a float, a flex item with an auto basis) is sized as if it were empty and can collapse to zero width.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      Container query units (<code>cqw</code>, <code>cqi</code>, <code>cqb</code>, <code>cqmin</code>, <code>cqmax</code>) are worth knowing alongside the at-rule itself, <code>font-size: clamp(0.85rem, 4cqi, 1.1rem)</code> lets type scale with the container continuously instead of stepping at breakpoints, which is the more common real need for deeply nested reusable components than a hard flex-direction flip. And because <code>@container</code> resolution happens per containment-context ancestor, a deeply nested component tree with containers at every level can mean more layout recalculation on resize than a single document-level media query, for most component-library use (a handful of container ancestors, not hundreds), this is not a practical concern, but it's the actual mechanism behind "don't declare container-type on every div out of habit."
+      Container query units (<code>cqw</code>, <code>cqh</code>, <code>cqi</code>, <code>cqb</code>, <code>cqmin</code>, <code>cqmax</code>) are worth knowing alongside the at-rule itself, <code>font-size: clamp(0.85rem, 4cqi, 1.1rem)</code> lets type scale with the container continuously instead of stepping at breakpoints, which is the more common real need for deeply nested reusable components than a hard flex-direction flip. And because <code>@container</code> resolution happens per containment-context ancestor, a deeply nested component tree with containers at every level can mean more layout recalculation on resize than a single document-level media query, for most component-library use (a handful of container ancestors, not hundreds), this is not a practical concern, but it's the actual mechanism behind "don't declare container-type on every div out of habit."
+    </p>
+    <p>
+      When not to: layout that really belongs to the page (the site header switching to a menu button, the number of page columns, anything tied to the window rather than a component) stays in media queries, which also remain the only way to ask about the device, such as <code>prefers-reduced-motion</code> or <code>hover</code>. And a component used in exactly one place gains nothing from a container query except a wrapper that now needs a definite width.
     </p>
   </div>
 </section>

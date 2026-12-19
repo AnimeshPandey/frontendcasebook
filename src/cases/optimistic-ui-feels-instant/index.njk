@@ -155,6 +155,34 @@ ogImage: https://frontendcasebook.com/brand/cases/optimistic-ui-feels-instant-og
     <p>
       When the server's version replaces an optimistic item, keep the same key and position so the list doesn't jump.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const confirmed = new Map();   // id → starred, as the server last said
+const wanted = new Map();      // id → what the user last asked for
+const inFlight = new Set();
+
+export function toggleStar(id) {
+  const next = !(wanted.get(id) ?? confirmed.get(id));
+  wanted.set(id, next);
+  renderStar(id, next);                                   // on screen now
+  if (!inFlight.has(id)) sync(id);
+}
+
+async function sync(id) {
+  inFlight.add(id);
+  const target = wanted.get(id);
+  try {
+    const res = await fetch(`/api/messages/${id}/star`, { method: 'PUT', body: JSON.stringify({ starred: target }) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    confirmed.set(id, target);
+  } catch {
+    wanted.set(id, confirmed.get(id));
+    renderStar(id, confirmed.get(id));
+    status.textContent = "Couldn't star that message. Try again.";   // role="status"
+  } finally {
+    inFlight.delete(id);
+  }
+  if (wanted.get(id) !== confirmed.get(id)) sync(id);     // tapped again while this was in flight
+}</code></pre>
+    <p>A Pay button is not worth making optimistic: show progress and wait, because taking back a "Paid" costs more trust than a short wait.</p>
   </div>
   <div class="tone-staff">
     <p>

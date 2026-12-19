@@ -150,6 +150,27 @@ ogImage: https://frontendcasebook.com/brand/cases/security-headers-compiled-og.p
     <p>
       A second CSP header never loosens the first, because the browser applies both. So a CDN that adds its own can break a page you allowed. Leave HSTS preload for last: it covers every subdomain, internal ones included, and takes months to undo.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// headers.policy.ts: the only place headers are written
+export const base = {
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+  'Content-Security-Policy': "default-src 'self'; object-src 'none'; frame-ancestors 'self'",
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+};
+export const routes = {
+  '/checkout': {
+    'Content-Security-Policy': "default-src 'self'; object-src 'none'; frame-ancestors 'self'; frame-src https://js.stripe.com",
+  },
+};
+
+// build/nginx.ts: always on every line, the full set in every location
+const line = ([name, value]) =&gt; `add_header ${name} "${value}" always;`;
+export const nginx = [
+  ...Object.entries(base).map(line),
+  ...Object.entries(routes).map(([path, extra]) =&gt;
+    [`location ${path} {`, ...Object.entries({ ...base, ...extra }).map((e) =&gt; '  ' + line(e)), '}'].join('\n')),
+].join('\n');</code></pre>
+    <p>A static site whose host reads headers from one config file is not worth a compiler: that file is already the single source.</p>
   </div>
 </section>
 

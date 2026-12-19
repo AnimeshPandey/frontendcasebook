@@ -178,6 +178,30 @@ ogImage: https://frontendcasebook.com/brand/cases/eslint-flat-config-og.png
     <p>
       Flat config is plain JavaScript, so a shared config is a plain import. Publish the team's config as a package that exports an array, and let each repo spread it and add its own objects after it.
     </p>
+    <p>
+      Newer ESLint versions export <code>defineConfig()</code> and <code>globalIgnores()</code> from <code>eslint/config</code>, so a global ignore can't be mistaken for a local one. The fixed config:
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import { defineConfig, globalIgnores } from 'eslint/config';
+
+export default defineConfig([
+  globalIgnores(['dist/']),
+  { files: ['**/*.{ts,tsx}'], rules: { 'no-console': 'error' } },
+]);</code></pre>
+    <p>
+      A Vitest test pins both behaviours. With the broken config, <code>calculateConfigForFile</code> returns <code>undefined</code> for <code>Button.tsx</code> and <code>isPathIgnored</code> returns <code>false</code> for the bundle, so both fail:
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import { ESLint } from 'eslint';
+import { expect, test } from 'vitest';
+
+test('components are linted and the build is not', async () =&gt; {
+  const eslint = new ESLint();
+  const config = await eslint.calculateConfigForFile('src/Button.tsx');
+  expect(config?.rules['no-console']).toBeDefined();
+  expect(await eslint.isPathIgnored('dist/bundle.js')).toBe(true);
+});</code></pre>
+    <p>
+      Not every repo needs that test. For a small app with one kind of file, one look in the Config Inspector is enough. It earns its place in a shared config package, where a changed glob reaches every repo at once.
+    </p>
   </div>
 </section>
 

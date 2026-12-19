@@ -148,6 +148,23 @@ ogImage: https://frontendcasebook.com/brand/cases/event-bus-vs-props-og.png
     <p>
       Even for legitimate bus use cases, keep a typed event map (a discriminated union of event name → payload shape) so at minimum the compiler catches a payload mismatch, and consider a lightweight lint rule or code-search convention (a consistent `EVENT_` naming prefix, a checked-in registry of event names and their known emitters/listeners) so "who else touches this event" is discoverable without running the app. The debugging cost never fully goes away, but it can be bounded instead of open-ended.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// one owner, one write path: the total is computed, never emitted
+function cartReducer(state, action) {
+  switch (action.type) {
+    case 'coupon': return { ...state, coupon: action.coupon };
+    case 'shipping': return { ...state, shipping: action.shipping };
+    default: return state;
+  }
+}
+export const cartTotal = ({ items, coupon, shipping }) =&gt;
+  items.reduce((sum, i) =&gt; sum + i.price * i.qty, 0) - (coupon?.amount ?? 0) + shipping;</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('coupon and shipping changes in either order give the same total', () =&gt; {
+  const start = { items: [{ price: 20, qty: 2 }], coupon: null, shipping: 0 };
+  const a = [{ type: 'coupon', coupon: { amount: 5 } }, { type: 'shipping', shipping: 3 }].reduce(cartReducer, start);
+  const b = [{ type: 'shipping', shipping: 3 }, { type: 'coupon', coupon: { amount: 5 } }].reduce(cartReducer, start);
+  expect(cartTotal(a)).toBe(38);
+  expect(cartTotal(b)).toBe(38);
+});</code></pre>
   </div>
 </section>
 

@@ -57,10 +57,10 @@ ogImage: https://frontendcasebook.com/brand/cases/etag-conditional-og.png
 
 {# ── Chapter: Story ── #}
 <section class="case-chapter" data-chapter="story-1">
-  <h2>90% of polls came back empty, and nobody had to guess a TTL</h2>
+  <h2>Most polls came back empty, and nobody had to guess a TTL</h2>
   <div class="tone-junior">
     <p>
-      A team's "recently viewed items" panel polls its API regularly and can't tolerate a real update sitting stale for more than a few seconds, so a long TTL-based cache was never an option. They added ETag support: the server hashes the response body into an ETag, the client stores the last ETag per endpoint and sends it as <code>If-None-Match</code> on the next poll. Once shipped, real-user monitoring showed about 90% of polls coming back as a <code>304</code> with an empty body instead of the full multi-kilobyte payload, without loosening the freshness guarantee at all.
+      A team's "recently viewed items" panel polls its API regularly and can't tolerate a real update sitting stale for more than a few seconds, so a long TTL-based cache was never an option. They added ETag support: the server hashes the response body into an ETag, the client stores the last ETag per endpoint and sends it as <code>If-None-Match</code> on the next poll. Once shipped, most polls came back as a <code>304</code> with an empty body instead of the full multi-kilobyte payload, without loosening the freshness guarantee at all.
     </p>
   </div>
   <div class="tone-mid">
@@ -144,6 +144,30 @@ ogImage: https://frontendcasebook.com/brand/cases/etag-conditional-og.png
   <div class="tone-staff">
     <p>
       On the frontend, the easy mistake is a fetch wrapper that assumes every response has a parseable body: calling <code>.json()</code> unconditionally throws on a real <code>304</code>, which has no body by definition. The fetch layer needs to branch on <code>response.status === 304</code> before attempting to parse anything, and fall back to the last cached payload. It's also worth pairing this with <code>Cache-Control: no-cache</code> deliberately, despite the name, that directive doesn't mean "don't cache," it means "cache, but always revalidate before use," which is exactly the semantics ETag validation is built to support cheaply.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const tags = new Map();   // url -&gt; { etag, data }
+
+export async function getFresh(url) {
+  const last = tags.get(url);
+  const res = await fetch(url, { headers: last ? { 'If-None-Match': last.etag } : {} });
+  if (res.status === 304) return last.data;          // no body to parse
+  if (!res.ok) throw new Error(`${url}: ${res.status}`);
+  const data = await res.json();
+  const etag = res.headers.get('ETag');
+  if (etag) tags.set(url, { etag, data });
+  return data;
+}</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a 304 returns the cached data without parsing', async () =&gt; {
+  const fetchMock = vi.fn()
+    .mockResolvedValueOnce(new Response('{"n":1}', { headers: { ETag: '"v1"' } }))
+    .mockResolvedValueOnce(new Response(null, { status: 304 }));
+  vi.stubGlobal('fetch', fetchMock);
+  expect(await getFresh('/api/summary')).toEqual({ n: 1 });
+  expect(await getFresh('/api/summary')).toEqual({ n: 1 });
+  expect(fetchMock.mock.calls[1][1].headers['If-None-Match']).toBe('"v1"');
+});</code></pre>
+    <p>
+      In a browser you may not need this map at all. With <code>Cache-Control: no-cache</code> and an <code>ETag</code> on the response, the browser's own cache revalidates and hands <code>fetch()</code> a 200 with the cached body. The Fetch spec turns that cache off (mode "no-store") as soon as you set <code>If-None-Match</code> yourself, which is when a 304 reaches your code. A hand-rolled store is worth it only for that case or for non-browser clients.
     </p>
   </div>
 </section>

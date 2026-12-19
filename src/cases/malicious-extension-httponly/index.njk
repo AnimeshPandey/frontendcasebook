@@ -150,6 +150,23 @@ ogImage: https://frontendcasebook.com/brand/cases/malicious-extension-httponly-o
     <p>
       If you ship an extension yourself, ask for less. <code>activeTab</code> gives access to one tab after the user clicks your extension, so a stolen update has far less to read, and people see a milder warning when they install it.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code># after sign-in: ask Chrome to bind the session to a device key
+HTTP/1.1 200 OK
+Secure-Session-Registration: (ES256 RS256); path="/StartSession"
+Set-Cookie: auth_cookie=session_id; Secure; SameSite=Lax
+
+# /StartSession stores the public key and swaps in a short-lived cookie
+Set-Cookie: auth_cookie=short_lived_grant; Max-Age=600; Secure; SameSite=Lax</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('changing the payout account needs a fresh passkey assertion', async () =&gt; {
+  const res = await request(app).post('/payout-account')
+    .set('Cookie', stolenSessionCookie)
+    .send({ iban: 'GB33BUKB20201555555555' });
+  expect(res.status).toBe(401);
+  expect(res.body.need).toBe('passkey');
+});</code></pre>
+    <p>
+      A site with nothing worth stealing behind the session, such as a recipe blog's saved list, doesn't need device binding; HttpOnly with a sensible expiry is enough there. Spend the effort where a session can move money or change who owns the account.
+    </p>
   </div>
 </section>
 

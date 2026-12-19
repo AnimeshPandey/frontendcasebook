@@ -20,17 +20,17 @@ ogImage: https://frontendcasebook.com/brand/cases/websocket-reconnect-og.png
   <h2>The outage that got worse the moment it started</h2>
   <div class="tone-junior">
     <p>
-      Your app keeps a live WebSocket connection open, and reconnects the instant it drops, seems reasonable, you want to be reconnected as fast as possible. Then the server has a brief hiccup and drops every client's connection at once. Every single client reconnects immediately, all at the same moment, and that flood of simultaneous reconnect attempts is often what turns a brief hiccup into a real outage.
+      A live dashboard kept a WebSocket open and reconnected the moment it dropped. That sounds right: people want their data back as fast as possible. Then a server restart dropped every client at once, and every client reconnected in the same instant.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      Immediate reconnect on every disconnect works fine for the common case, a single client's connection dropping for its own reasons. It fails badly for the correlated case, a server-side event that disconnects many clients simultaneously, since "many clients reconnecting instantly" is functionally a self-inflicted traffic spike at the worst possible moment.
+      Reconnecting at once is fine when one client's connection drops on its own. When the server drops everyone together, instant reconnects become a traffic spike aimed at a server that is still starting up.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      A recovering server needs headroom to recover. An instant-retry client population removes exactly that headroom, every reconnect attempt competes with the server's own recovery work for the same limited resources.
+      A server coming back needs spare capacity to finish starting. Thousands of clients retrying at the same moment use up exactly that capacity, so the restart fails and the cycle begins again.
     </p>
   </div>
 </section>
@@ -40,40 +40,40 @@ ogImage: https://frontendcasebook.com/brand/cases/websocket-reconnect-og.png
   <h2>Back off exponentially, and spread attempts out with jitter</h2>
   <div class="tone-junior">
     <p>
-      Instead of reconnecting instantly every time, wait a little longer after each failed attempt, 1 second, then 2, then 4, then 8, and so on. This gives a struggling server progressively more breathing room instead of a constant hammering.
+      Wait longer after each failed attempt: half a second, then 1, then 2, then 4. That is exponential backoff, and it gives a struggling server more room with every round.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      Exponential backoff alone still has a problem: every client computes the exact same delay sequence, so they all retry in sync, still a synchronized spike, just a less frequent one. Adding jitter, a small random offset to each computed delay, spreads the retries out across time instead of them landing in the same instant.
+      Backoff alone still lines clients up. Every client computes the same delays, so they retry together, just less often. Jitter adds randomness to each delay so the retries spread out.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      "Full jitter" (a random delay uniformly chosen between 0 and the exponential cap, rather than the exponential value plus a small random wobble) tends to outperform smaller-jitter variants under real correlated-failure load, because it spreads the retry distribution much wider rather than clustering near the exponential curve's exact value.
+      AWS compared jitter styles in a simulation of many clients competing for one resource. "Full jitter", a random delay between 0 and the backoff value, did less work than "equal jitter", which keeps half the delay fixed. Decorrelated jitter came close to full jitter, and plain backoff with no jitter was the clear loser.
     </p>
   </div>
 </section>
 
 {# ── Chapter: Story ── #}
 <section class="case-chapter" data-chapter="story-1">
-  <h2>The five-second outage that took twenty minutes to recover from</h2>
+  <h2>The restart that kept restarting</h2>
   <div class="tone-junior">
     <p>
-      A team's realtime dashboard used a WebSocket client that reconnected immediately on any disconnect, no delay at all. A routine server restart dropped every connected client for about five seconds. When the server came back up, it was immediately hit by the full reconnect flood, thousands of clients reconnecting in the same second, and the resulting load spike itself caused the server to become unresponsive again.
+      A team's dashboard client reconnected immediately on any disconnect. A routine server restart dropped every client for a few seconds. When the server came back, thousands of clients reconnected in the same second, and the load made it unresponsive again.
     </p>
     <p>
-      This repeated in a loop, brief recovery, immediate flood, unresponsive again, for roughly twenty minutes before the team manually throttled connections at the load balancer to break the cycle.
+      The loop repeated, recover, flood, fall over, until the team throttled new connections at the load balancer.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      The actual fix was exponential backoff with full jitter on the client side, capped at a reasonable maximum delay (30 seconds), so a real five-second server restart now resolves in roughly that same five seconds, clients spread their reconnect attempts out instead of arriving as one synchronized wave.
+      The fix was on the client: exponential backoff with full jitter, capped at 30 seconds. After a restart, the first attempts now arrive spread across half a second instead of in one instant, and each later round spreads wider.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      They also added a reconnect counter reset on any successfully-sustained connection (staying connected for more than some threshold resets the backoff to its minimum), so a client that reconnects successfully after a brief drop doesn't stay artificially throttled the next time it needs to reconnect for an unrelated reason.
+      They also reset the backoff once a connection has stayed up for a minute, so one rough patch doesn't slow down the next, unrelated reconnect.
     </p>
   </div>
 </section>
@@ -95,7 +95,7 @@ ogImage: https://frontendcasebook.com/brand/cases/websocket-reconnect-og.png
     <p>The broken mode's attempts land almost immediately after each other; the fixed mode's intervals grow with each attempt.</p>
   </div>
   <div class="tone-staff">
-    <p>This demo shows one client's own backoff curve: the real-world benefit is population-level, many clients' jittered curves not overlapping, which a single-client demo can only gesture at.</p>
+    <p>This demo shows one client's backoff: a 500 ms base, doubling each time, capped at 8 seconds so it fits on screen. The real benefit comes from many clients whose random delays don't line up, which one client can only hint at.</p>
   </div>
 
   <section class="case-demo"
@@ -136,17 +136,41 @@ ogImage: https://frontendcasebook.com/brand/cases/websocket-reconnect-og.png
   <h2>Backoff needs a ceiling, and a reset condition</h2>
   <div class="tone-junior">
     <p>
-      Always cap the maximum delay (30-60 seconds is common). Uncapped exponential backoff eventually makes a client wait absurdly long between attempts, which feels broken from the user's side even though it's technically "working as designed."
+      Cap the delay. Without a cap, the doubling soon has a client waiting minutes between attempts, which looks broken to the person using it. 30 to 60 seconds is a common ceiling.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      Reset the backoff counter once a connection has stayed up for a meaningful duration, otherwise a client that hits one bad patch stays throttled on every subsequent, unrelated disconnect for the rest of the session.
+      Reset the backoff once a connection has stayed up for a while. Otherwise a client that hit one bad patch stays slow on every later disconnect for the rest of the session.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      Distinguish reconnect reasons where possible, a clean server-initiated close code (like a deploy) can reasonably skip the initial backoff step entirely on the assumption the server is intentionally cycling, while an abnormal close or repeated failures should always back off, conflating every disconnect reason into one retry policy under- or over-reacts depending on the actual cause.
+      Read the close code. Some closes mean "don't come back": a policy violation (1008) or a failed sign-in should stop retrying and tell the user why. Everything else backs off with jitter, including a deploy's clean 1001 "going away", because a deploy disconnects every client at once.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const BASE = 500, CAP = 30_000, STABLE = 60_000;
+const delay = (n, random = Math.random) =&gt; random() * Math.min(CAP, BASE * 2 ** n);
+
+function connect(url, onMessage, attempt = 0) {
+  const ws = new WebSocket(url);
+  let openedAt = 0;
+  ws.onopen = () =&gt; { openedAt = Date.now(); };
+  ws.onmessage = onMessage;
+  ws.onclose = (e) =&gt; {
+    if (e.code === 1008) return; // policy violation: retrying won't help
+    const next = openedAt &amp;&amp; Date.now() - openedAt &gt; STABLE ? 0 : attempt + 1;
+    setTimeout(() =&gt; connect(url, onMessage, next), delay(next));
+  };
+}
+
+test('delays stay under the cap and spread out', () =&gt; {
+  expect(delay(20, () =&gt; 1)).toBe(30_000);
+  expect(delay(3, () =&gt; 0.5)).toBe(2_000);
+  const first = Array.from({ length: 1000 }, () =&gt; delay(0));
+  expect(Math.max(...first) - Math.min(...first)).toBeGreaterThan(400);
+});</code></pre>
+    <p>
+      Not every socket needs this. An internal tool with a handful of users can reconnect after a short fixed delay; that is enough until many clients can drop together.
     </p>
   </div>
 </section>

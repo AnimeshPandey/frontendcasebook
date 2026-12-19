@@ -148,6 +148,37 @@ ogImage: https://frontendcasebook.com/brand/cases/indexeddb-offline-cache-og.png
     <p>
       This pattern, read from cache first, then revalidate over the network, is the same "stale-while-revalidate" idea that HTTP caching and libraries like SWR/React Query apply to network responses; the difference here is that the cache layer is a real disk-backed store instead of an in-memory query cache, so it survives a reload and works fully offline, beyond the component remounts of one session. It composes with a service worker for full offline asset support, but doesn't require one, this pattern alone gets an app most of the perceived resilience of "offline mode" for its data layer, without taking on request interception or asset caching at all.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import { openDB } from 'idb';
+
+const db = openDB('tracker', 1, {
+  upgrade(db) { db.createObjectStore('projects', { keyPath: 'id' }); },
+});
+
+export async function loadProjects(render) {
+  const cached = await (await db).getAll('projects');
+  if (cached.length) render(cached);                       // instant, even offline
+  try {
+    const fresh = await fetch('/api/projects').then((r) =&gt; r.json());   // network before the transaction
+    const tx = (await db).transaction('projects', 'readwrite');
+    await Promise.all([tx.store.clear(), ...fresh.map((p) =&gt; tx.store.put(p)), tx.done]);
+    render(fresh);
+  } catch {
+    if (!cached.length) render(null);                      // offline with nothing saved: show the empty state
+  }
+}</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import 'fake-indexeddb/auto';
+
+test('a reload while offline shows the last list', async () =&gt; {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(new Response('[{"id":1,"name":"Atlas"}]')));
+  await loadProjects(() =&gt; {});
+  fetch.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+  const seen = [];
+  await loadProjects((list) =&gt; seen.push(list));
+  expect(seen).toEqual([[{ id: 1, name: 'Atlas' }]]);
+});</code></pre>
+    <p>
+      A list that nobody edits and that refetches in a blink is not worth a database: the HTTP cache is enough.
+    </p>
   </div>
 </section>
 

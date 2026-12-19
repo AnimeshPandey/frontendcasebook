@@ -53,7 +53,7 @@ function setup(vp, mode) {
     </div>
     <p style="margin:10px 0 0;font-size:12px;font-family:var(--casebook-mono,monospace);color:var(--casebook-ink-muted);">
       vs white: failed ${ratio(COLORS.failed, '#FFFFFF')}:1 · passed ${ratio(COLORS.passed, '#FFFFFF')}:1 · flaky ${ratio(COLORS.flaky, '#FFFFFF')}:1<br>
-      failed vs passed: <strong style="color:color-mix(in srgb, ${COLORS.failed} 70%, var(--casebook-ink));">${ratio(COLORS.failed, COLORS.passed)}:1</strong>
+      failed vs passed: <strong style="color:var(--casebook-ink);">${ratio(COLORS.failed, COLORS.passed)}:1</strong>
     </p>`;
 
   vp.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => {

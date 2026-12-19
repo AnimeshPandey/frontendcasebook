@@ -48,29 +48,30 @@ ogImage: https://frontendcasebook.com/brand/cases/miller-chunking-forms-og.png
   </div>
   <div class="tone-mid">
     <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Multi-step form: show progress and validate on step advance
-function CheckoutForm() {
+function CheckoutForm({ onPlaceOrder }) {
   const [step, setStep] = useState(1);
   const totalSteps = 3;
 
-  const advance = async () => {
-    const valid = await validateCurrentStep(step);
-    if (valid) setStep(s => s + 1);
-    // Validate NOW, not on final submit: errors are cheapest to fix inline
+  // Enter in a field and the button both land here
+  const handleSubmit = async (e) =&gt; {
+    e.preventDefault();
+    if (!(await validateCurrentStep(step))) return;   // errors show on this step, not at the end
+    if (step &lt; totalSteps) setStep((s) =&gt; s + 1);
+    else onPlaceOrder();
   };
 
   return (
-    &lt;form&gt;
-      &lt;ProgressBar current={step} total={totalSteps} /&gt;
-      {step === 1 && &lt;ContactFields /&gt;}
-      {step === 2 && &lt;ShippingFields /&gt;}
-      {step === 3 && &lt;PaymentFields /&gt;}
-      &lt;button onClick={advance}&gt;
-        {step &lt; totalSteps ? 'Continue' : 'Place Order'}
-      &lt;/button&gt;
+    &lt;form onSubmit={handleSubmit}&gt;
+      &lt;p&gt;Step {step} of {totalSteps}&lt;/p&gt;
+      {step === 1 &amp;&amp; &lt;ContactFields /&gt;}
+      {step === 2 &amp;&amp; &lt;ShippingFields /&gt;}
+      {step === 3 &amp;&amp; &lt;PaymentFields /&gt;}
+      &lt;button&gt;{step &lt; totalSteps ? 'Continue' : 'Place order'}&lt;/button&gt;
     &lt;/form&gt;
   );
 }</code></pre>
     <p>Validate each step before advancing. Don't defer all validation to the final submit. Early errors are cheap; late errors are expensive.</p>
+    <p>A form of five or six fields is not worth splitting: one page grouped with fieldsets is enough, and nothing is hidden behind a Continue button.</p>
   </div>
   <div class="tone-staff">
     <p>Two patterns that compound with chunking:</p>

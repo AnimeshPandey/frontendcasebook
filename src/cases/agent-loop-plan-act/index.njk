@@ -45,12 +45,12 @@ ogImage: https://frontendcasebook.com/brand/cases/agent-loop-plan-act-og.png
   </div>
   <div class="tone-mid">
     <p>
-      Anthropic's guide to building agents says they need "ground truth" from the environment at each step, such as tool results, and that it's common to add stopping conditions such as a maximum number of steps.
+      Anthropic's guide to building agents says they need "ground truth" from the environment at each step, such as tool results, and that "it's also common to include stopping conditions (such as a maximum number of iterations) to maintain control."
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      Nielsen's response-time limits put attention at about 10 seconds. Past that, people need to see progress, and they need a way to interrupt.
+      Nielsen's response-time limits put the edge of attention at about 10 seconds; for longer waits he asks for feedback on progress. The Stop button comes from another of his rules, user control and freedom: people need "a clearly marked emergency exit" from an action they didn't want.
     </p>
   </div>
 </section>
@@ -70,7 +70,7 @@ ogImage: https://frontendcasebook.com/brand/cases/agent-loop-plan-act-og.png
   </div>
   <div class="tone-staff">
     <p>
-      File edits are listed before the tests that check them run. People started stopping bad runs early, and abandoned sessions dropped.
+      File edits are listed before the tests that check them run, so a wrong edit can be stopped before the agent builds on it.
     </p>
   </div>
 </section>
@@ -144,12 +144,33 @@ ogImage: https://frontendcasebook.com/brand/cases/agent-loop-plan-act-og.png
   </div>
   <div class="tone-mid">
     <p>
-      Stopping must cancel real work. Pass the abort signal through to every <code>fetch</code> and tool call as well as the UI.
+      Stopping must cancel real work. Pass the abort signal through to every <code>fetch</code> and tool call as well as the UI, and enforce the step limit in the loop itself:
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>async function runAgent(task, { signal, maxSteps = 10, onStep }) {
+  for (let step = 1; step &lt;= maxSteps; step++) {
+    signal.throwIfAborted();
+    const next = await planNextStep(task, { signal }); // your model call
+    if (next.done) return next.answer;
+    onStep({ step, kind: 'act', next });
+    const result = await runTool(next.tool, next.args, { signal });
+    onStep({ step, kind: 'observe', result });
+  }
+  throw new Error(`Stopped at the limit of ${maxSteps} steps`);
+}
+
+const ctrl = new AbortController();
+stopButton.onclick = () =&gt; ctrl.abort();
+runAgent(task, { signal: ctrl.signal, onStep: renderStep });</code></pre>
+    <p>
+      To check it, open DevTools, Network panel, start a run and press Stop: the request in flight shows as <code>(canceled)</code> in Chrome, and no request starts after it. In a test, abort after the first tool call and expect the tool to have been called once.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      Ask for approval before steps with side effects, such as writing files or calling external services, and show the step limit in the UI so a runaway loop ends on its own.
+      Ask for approval before steps with side effects, such as writing files or calling external services. Enforce the step limit in code so a runaway loop ends on its own, and show it in the UI so people know how far along it is.
+    </p>
+    <p>
+      Not every call needs all of this. A one-shot answer that comes back in a second or two needs a status line, not a stream of steps. And approvals cost attention: ask for them on side effects, not on reads, or people learn to press Approve without reading.
     </p>
   </div>
 </section>

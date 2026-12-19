@@ -29,7 +29,7 @@ npm install`}</code></pre>
       <button type="button" data-ci style="${BTN}font-weight:600;">Run the CI install</button>
     </div>
     <p data-reg style="margin:8px 0 0;font-size:13px;color:var(--casebook-ink);"></p>
-    <pre data-log aria-label="Install log" style="margin:8px 0 0;padding:8px 10px;min-height:60px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;line-height:1.5;white-space:pre-wrap;"></pre>
+    <pre data-log role="log" aria-label="Install log" style="margin:8px 0 0;padding:8px 10px;min-height:60px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;line-height:1.5;white-space:pre-wrap;"></pre>
     <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
 
   const $ = (s) => vp.querySelector(s);

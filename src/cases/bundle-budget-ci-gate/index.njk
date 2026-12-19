@@ -17,23 +17,23 @@ ogImage: https://frontendcasebook.com/brand/cases/bundle-budget-ci-gate-og.png
 
 {# ── Chapter: Hook ── #}
 <section class="case-chapter" data-chapter="hook">
-  <h2>The 180KB bundle everyone agreed to is now 340KB and nobody noticed</h2>
+  <h2>A 200 KB budget, a 340 KB bundle</h2>
   <div class="tone-junior">
     <p>
-      Six months ago, the team wrote "keep the main bundle under 200KB" in a performance doc everyone nodded along to in a meeting. Nobody enforced it anywhere. Today it's 340KB, and no single PR looks like the one that broke it, because none of them did, on their own.
+      Six months ago the team wrote "keep the main bundle under 200 KB" in a performance doc, and everyone agreed in the meeting. Nothing checked it. Today the bundle is 340 KB, and no single pull request broke the budget on its own.
     </p>
     <p>
-      A budget that only exists as a sentence in a document isn't a budget. It's a wish. The bundle grows one reasonable-looking dependency at a time until, one day, someone measures it and is shocked.
+      A limit that lives only in a document grows one reasonable dependency at a time, until someone finally measures it.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      This is the classic slow-leak failure mode: every individual PR that adds 3-8KB looks completely reasonable in review, and no reviewer has the full historical context to say "that's the fifteenth 5KB addition this quarter." The budget needed to be enforced at the only point where the full picture is visible, in CI, automatically, on every PR.
+      Each pull request adds 3 to 8 KB and looks fine in review. No reviewer has the history to say "that's the fifteenth 5 KB addition this quarter". Only CI sees every pull request, so that is where the budget has to live.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      The deeper problem is that a documented budget with no automated check has zero cost to violate and zero signal when it happens, so it converges to "the largest bundle size nobody complained about yet" rather than to the number that was agreed on.
+      A budget with no check costs nothing to break and gives no signal when it breaks. It drifts toward the largest size nobody has complained about yet.
     </p>
   </div>
 </section>
@@ -43,17 +43,17 @@ ogImage: https://frontendcasebook.com/brand/cases/bundle-budget-ci-gate-og.png
   <h2>Make the budget a build step, not a policy</h2>
   <div class="tone-junior">
     <p>
-      Instead of trusting people to remember and check a number by hand, a tool like <code>size-limit</code> or <code>bundlesize</code> measures your actual built output in CI and fails the pull request if it's over the limit you configured. No PR merges without either staying under budget or someone deliberately raising it.
+      A tool like <code>size-limit</code> measures the built files in CI and fails the pull request when they go over the limit you set. Every pull request either stays under the budget or raises it on purpose.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      The config lives in the repo, next to the code, reviewed the same way as everything else: <code>{ "path": "dist/main.js", "limit": "200 KB" }</code>. When a PR pushes past it, the CI check goes red with the exact before/after size in the PR itself, at the moment someone can still easily see which change caused it.
+      The limit lives in the repo, next to the code, and is reviewed like everything else: <code>{ "path": "dist/main.js", "limit": "200 KB" }</code>. When a pull request goes over, the check fails and the CI log shows the new size, while the change that caused it is still easy to find.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      This converts a social problem (remembering to check, or challenging someone else's PR on size) into a mechanical one (the CI check is red or it isn't). Raising the budget is still possible and sometimes correct, but it now requires a deliberate, visible diff to the budget file itself, not silence.
+      This turns a social problem, remembering to check or challenging a colleague's pull request on size, into a mechanical one: the check passes or it fails. Raising the budget is still allowed, and sometimes right, but it takes a visible change to the budget file.
     </p>
   </div>
 </section>
@@ -66,17 +66,17 @@ ogImage: https://frontendcasebook.com/brand/cases/bundle-budget-ci-gate-og.png
       A team wrote a performance budget doc after a slow launch scared everyone into caring. It had real numbers: 200KB JS, 100KB CSS, 2.5s Largest Contentful Paint on a mid-tier phone. It was linked from the README. Nobody opened it again until a customer complained about load time fourteen months later.
     </p>
     <p>
-      By then the JS bundle was 410KB. Every individual PR along the way had passed code review just fine, because "does this look reasonable" and "does this keep us under budget" are different questions, and only the doc, which nobody was checking, was tracking the second one.
+      By then the JavaScript bundle was 410 KB. Every pull request had passed review, because "does this look reasonable?" and "does this keep us under budget?" are different questions, and only the unread doc asked the second one.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      Instead of a new doc or a stricter review process, the fix was <code>size-limit</code> wired into CI. Its first run put a number on fourteen months of drift: 410KB, against the 200KB in the doc.
+      The fix was <code>size-limit</code> in CI. Its first run put a number on fourteen months of drift: 410 KB, against the 200 KB in the doc.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      They set the initial limit slightly above the current real size rather than the original aspirational 200KB, specifically so the gate would start green and force a deliberate, tracked reduction plan afterward, rather than immediately blocking all merges on day one with an already-blown budget.
+      They set the first limit just above the real size, not at the original 200 KB, so the check started green. Merges kept flowing, and each step down toward 200 KB became its own reviewed change.
     </p>
   </div>
 </section>
@@ -92,13 +92,13 @@ ogImage: https://frontendcasebook.com/brand/cases/bundle-budget-ci-gate-og.png
 <section class="case-chapter" data-chapter="demo">
   <h2>What a documented budget looks like vs. an enforced one</h2>
   <div class="tone-junior">
-    <p>Same starting budget, two very different outcomes six months later, depending on whether anything checks it.</p>
+    <p>The same budget, six months on, with and without a check.</p>
   </div>
   <div class="tone-mid">
-    <p>The CI-gated version fails loudly and immediately, at the exact PR that crossed the line, with the size delta right there in the check.</p>
+    <p>With the check in CI, the build fails at the pull request that crossed the line, and the log shows its size.</p>
   </div>
   <div class="tone-staff">
-    <p>Notice the failure mode isn't "the tool is missing," it's "the tool exists in a document nobody's CI reads."</p>
+    <p>The tool was never missing. The limit sat in a document that CI never read.</p>
   </div>
 
   <section class="case-demo"
@@ -144,8 +144,7 @@ ogImage: https://frontendcasebook.com/brand/cases/bundle-budget-ci-gate-og.png
 
 // .github/workflows/ci.yml
 - run: npm run size
-  # fails the PR check the instant a build exceeds 200 KB,
-  # with the exact before/after size posted on the PR</code></pre>
+  # fails the check when dist/main.js is over 200 KB after brotli</code></pre>
       </div>
       </div>
     </div>
@@ -157,17 +156,32 @@ ogImage: https://frontendcasebook.com/brand/cases/bundle-budget-ci-gate-og.png
   <h2>Budgets need teeth, and they need a way to be raised on purpose</h2>
   <div class="tone-junior">
     <p>
-      A budget check that can be silently skipped or overridden by anyone at any time isn't much better than no check, treat crossing the line the same way you'd treat a failing test: fix the size, or make a deliberate, reviewed decision to raise the number.
+      A check anyone can skip is barely a check. Treat a size failure like a failing test: shrink the bundle, or raise the number in a reviewed change.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      Track more than one bundle if your app ships more than one meaningful entry point, a single "main.js" number hides regressions in a lazy-loaded route or a vendor chunk that users on that specific page still have to download.
+      Track each entry point that matters. One <code>main.js</code> number hides growth in a lazy-loaded route or a vendor chunk that people on that page still download.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      Prefer a tool that reports gzip or brotli size, not raw bytes (size-limit measures brotli by default), since that's what crosses the network, and set the limit against the compressed size your CDN serves, a budget measured on the wrong number gives you false confidence either direction.
+      Measure compressed size, because that is what crosses the network. <code>size-limit</code> uses brotli by default; set the limit against what your CDN actually serves, or the budget measures the wrong number.
+    </p>
+    <p>
+      The same gate needs no dependency at all. A Node test compresses the built file and fails when it is over the limit:
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { brotliCompressSync } from 'node:zlib';
+
+test('main bundle stays under 200 KB after brotli', () =&gt; {
+  const size = brotliCompressSync(readFileSync('dist/main.js')).length;
+  assert.ok(size &lt;= 200_000, `main.js is ${size} bytes after brotli`);
+});</code></pre>
+    <p>
+      To see the size on the pull request itself, size-limit's GitHub Action posts the change as a comment. Not every project needs a budget: an internal admin tool used on office laptops can skip it, while anything people load on phones over mobile data should have one.
     </p>
   </div>
 </section>

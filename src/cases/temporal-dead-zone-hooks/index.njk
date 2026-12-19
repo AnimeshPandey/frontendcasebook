@@ -75,6 +75,12 @@ ogImage: https://frontendcasebook.com/brand/cases/temporal-dead-zone-hooks-og.pn
     <p>
       They also added a test that renders the dashboard with saved filters in storage. A bug that depends on stored state needs a test that starts from stored state.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a returning visitor sees their saved filters', () =&gt; {
+  localStorage.setItem('filters', JSON.stringify({ region: 'EU' }));
+  render(&lt;Dashboard /&gt;);                                     // throws here while normalize is in its dead zone
+  expect(screen.getByLabelText('Region')).toHaveValue('EU');
+});</code></pre>
+    <p>Moving a helper to module scope is not worth it when the helper reads props or state: keep it in the component and declare it above its first use.</p>
   </div>
 </section>
 

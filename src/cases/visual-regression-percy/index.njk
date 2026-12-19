@@ -70,7 +70,7 @@ ogImage: https://frontendcasebook.com/brand/cases/visual-regression-percy-og.png
   </div>
   <div class="tone-staff">
     <p>
-      The next padding change produced a clear diff around every button. The designer reviewed it on purpose, approved it, and the review took two minutes instead of a habit click.
+      The next padding change produced a clear diff around every button. With nothing else in the diff, the designer could see the change was deliberate and approve it on purpose.
     </p>
   </div>
 </section>
@@ -150,6 +150,21 @@ ogImage: https://frontendcasebook.com/brand/cases/visual-regression-percy-og.png
   <div class="tone-staff">
     <p>
       Hosted services such as Percy and Chromatic run captures in their own consistent browsers and give designers a review screen, which helps when the reviewer isn't a developer.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// baselines and runs: docker run --rm -v $PWD:/work -w /work mcr.microsoft.com/playwright:v1.66.1-noble npx playwright test
+test('buttons', async ({ page }) =&gt; {
+  await page.goto('/iframe.html?id=button--all');
+  await expect(page).toHaveScreenshot('buttons.png', {
+    animations: 'disabled',
+    mask: [page.getByTestId('last-saved'), page.locator('.avatar')],
+    maxDiffPixels: 20,                     // anti-aliasing only; a padding change is far more
+  });
+});</code></pre>
+    <p>
+      To check the setup itself, run the suite twice on an unchanged commit: both runs should pass with no diff. If they don't, the noise is still in.
+    </p>
+    <p>
+      A product still changing its look every week is not worth visual baselines yet; you would accept every diff anyway, and a few behaviour tests are enough until the design settles.
     </p>
   </div>
 </section>

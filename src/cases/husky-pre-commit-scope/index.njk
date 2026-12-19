@@ -25,7 +25,7 @@ ogImage: https://frontendcasebook.com/brand/cases/husky-pre-commit-scope-og.png
   </div>
   <div class="tone-mid">
     <p>
-      On their 1,800-file repo that took about two minutes per commit. Within a week, most people committed with <code>git commit --no-verify</code>, which skips the hook.
+      On their 1,800-file repo that took about two minutes per commit. Within a week, people were committing with <code>git commit --no-verify</code>, which bypasses the pre-commit and commit-msg hooks.
     </p>
   </div>
   <div class="tone-staff">
@@ -65,12 +65,12 @@ ogImage: https://frontendcasebook.com/brand/cases/husky-pre-commit-scope-og.png
   </div>
   <div class="tone-mid">
     <p>
-      Type checking and tests moved to CI, where they run on every pull request and block the merge. A type check needs the whole project anyway, so running it on three files would miss errors.
+      Type checking and tests moved to CI, where they run on every pull request and block the merge. A type check needs the whole project anyway, so running it on three files would miss errors. It would also check them with the wrong settings: the TypeScript docs say that when file names are given on the command line, <code>tsconfig.json</code> files are ignored.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      Commits with <code>--no-verify</code> dropped to almost none within two weeks, because there was no longer a reason to skip the hook. CI still catches what the hook can't.
+      With the hook taking a second or two, there is no longer a reason to skip it. CI still catches what the hook can't, including any commit made with <code>--no-verify</code>.
     </p>
   </div>
 </section>
@@ -146,10 +146,30 @@ ogImage: https://frontendcasebook.com/brand/cases/husky-pre-commit-scope-og.png
     <p>
       A pre-push hook is a reasonable middle ground for checks that take ten to thirty seconds, such as type checking, because people push far less often than they commit.
     </p>
+    <p>
+      The whole setup is two files:
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code># .husky/pre-commit
+npx lint-staged
+
+// package.json
+"lint-staged": {
+  "*.{ts,tsx,js}": ["eslint --fix", "prettier --write"],
+  "*.{css,md,json}": "prettier --write"
+}
+
+# CI: the same tasks on every file the pull request changed
+npx lint-staged --diff="origin/main...HEAD"</code></pre>
+    <p>
+      To check it, run <code>time git commit</code> with three files changed: it should finish in a second or two. If it doesn't, <code>npx lint-staged --debug</code> shows which task is slow.
+    </p>
   </div>
   <div class="tone-staff">
     <p>
       Anyone can skip a hook, so CI has to run every check that matters. Treat the hook as quick feedback for the author, and CI as the place the rules are enforced.
+    </p>
+    <p>
+      When not to: in a small repo where <code>eslint .</code> takes two seconds, lint-staged is overkill; lint everything. And keep <code>--fix</code> out of the hook if your formatter is not agreed yet, or every commit rewrites lines the author never touched. CI runs the same idea at a larger scale: build and test only what a change affects (chapter 65 of the book).
     </p>
   </div>
 </section>

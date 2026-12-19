@@ -151,6 +151,37 @@ ogImage: https://frontendcasebook.com/brand/cases/error-boundary-recovery-og.png
     <p>
       The other real footgun is a reset that fires too eagerly. <code>resetKeys</code> is a shallow comparison against the previous render's array: if you accidentally include a value that changes on every render (an inline object or array literal, a timestamp recomputed on each pass), the boundary resets on every single render, which defeats the point of catching anything: it immediately re-attempts and re-throws in a tight loop. The safe pattern ties a <code>resetKeys</code> entry to something that only changes when the actual upstream condition changes (a request ID, a websocket connection ID, a data version number) verified in DevTools by confirming the reset only fires when you'd expect it to, not on every parent re-render.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import { ErrorBoundary } from 'react-error-boundary';
+
+function PriceFallback({ resetErrorBoundary }) {
+  return (
+    &lt;div role="alert"&gt;
+      &lt;p&gt;Prices couldn't be shown.&lt;/p&gt;
+      &lt;button onClick={resetErrorBoundary}&gt;Try again&lt;/button&gt;
+    &lt;/div&gt;
+  );
+}
+
+export function PriceWidget() {
+  const lastMessageId = useFeed((s) =&gt; s.lastMessageId);   // a real signal, not a value made each render
+  return (
+    &lt;ErrorBoundary FallbackComponent={PriceFallback} resetKeys={[lastMessageId]}
+                   onError={(error) =&gt; report(error, { widget: 'prices' })}&gt;
+      &lt;PriceTable /&gt;
+    &lt;/ErrorBoundary&gt;
+  );
+}</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('the widget comes back once a valid update arrives', async () =&gt; {
+  vi.spyOn(console, 'error').mockImplementation(() =&gt; {});
+  render(&lt;PriceWidget /&gt;);
+  act(() =&gt; feed.push({ id: 1, price: 'NaN-garbage' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent("Prices couldn't be shown");
+  act(() =&gt; feed.push({ id: 2, price: 101.5 }));
+  expect(await screen.findByText('101.50')).toBeInTheDocument();
+});</code></pre>
+    <p>
+      A boundary around the whole app, whose fallback is a "Reload" page, is not worth a reset key: a reload is the reset, and it's the right one when the app state itself may be broken.
+    </p>
   </div>
 </section>
 

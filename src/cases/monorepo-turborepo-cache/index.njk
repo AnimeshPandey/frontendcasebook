@@ -141,6 +141,19 @@ ogImage: https://frontendcasebook.com/brand/cases/monorepo-turborepo-cache-og.pn
     <p>
       Run <code>turbo run build --dry=json</code> to see the inputs and environment variables that went into each task's hash.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>{
+  "$schema": "https://turborepo.dev/schema.json",
+  "tasks": {
+    "build": {
+      "env": ["API_URL"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "outputs": ["dist/**"]
+    }
+  }
+}</code></pre>
+    <p>
+      To check it, run the dry run twice with different values, <code>API_URL=https://api.example.com turbo run build --dry=json</code> and again with the staging URL, and compare the build task's <code>hash</code>: it should differ. If it's the same, the variable isn't declared and the two environments can share a cache entry.
+    </p>
   </div>
   <div class="tone-mid">
     <p>
@@ -150,6 +163,9 @@ ogImage: https://frontendcasebook.com/brand/cases/monorepo-turborepo-cache-og.pn
   <div class="tone-staff">
     <p>
       Treat remote cache access like deploy access. Anyone who can write to the cache can change what other people's builds restore, so limit write tokens to CI and turn on artifact signatures.
+    </p>
+    <p>
+      When not to: a value that differs per environment but isn't compiled into the bundle (a server-side secret read at request time, say) doesn't belong in <code>env</code>, because it would split the cache for no reason. And a repo with one app and no shared cache gets little from remote caching; the local cache already skips unchanged work.
     </p>
   </div>
 </section>

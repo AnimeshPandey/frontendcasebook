@@ -150,6 +150,20 @@ ogImage: https://frontendcasebook.com/brand/cases/icu-plurals-polish-og.png
     <p>
       Use a library that understands ICU messages, such as FormatJS's <code>intl-messageformat</code>, rather than a hand-rolled formatter, and run pseudo-localization in CI to catch strings that skip the message catalog altogether.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import IntlMessageFormat from 'intl-messageformat';
+
+const files = new IntlMessageFormat(
+  '&#123;count, plural, one &#123;# plik} few &#123;# pliki} many &#123;# plików} other &#123;# pliku}}', 'pl');
+
+test('Polish file counts use the right form', () =&gt; {
+  expect(files.format({ count: 1 })).toBe('1 plik');
+  expect(files.format({ count: 22 })).toBe('22 pliki');
+  expect(files.format({ count: 12 })).toBe('12 plików');
+  expect(files.format({ count: 1.5 })).toBe('1,5 pliku');
+});</code></pre>
+    <p>
+      An app that ships only in English can keep <code>count === 1</code>; for two forms that is enough. Move to plural messages before the first language with more categories goes out.
+    </p>
   </div>
 </section>
 

@@ -150,6 +150,24 @@ ogImage: https://frontendcasebook.com/brand/cases/many-tabs-one-socket-og.png
     <p>
       Use a second lock around the token refresh, so a tab that waited for it reads the new token and skips its own refresh. Announcing "I'm refreshing" over a <code>BroadcastChannel</code> doesn't do the job: two tabs can both announce before either hears the other.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const channel = new BroadcastChannel('inbox');
+channel.onmessage = (e) =&gt; showMessage(e.data);           // every other tab
+
+navigator.locks.request('inbox-stream', () =&gt; new Promise((release) =&gt; {
+  const es = new EventSource('/inbox/stream');             // only the lock holder gets here
+  es.onmessage = (e) =&gt; {
+    const msg = JSON.parse(e.data);
+    channel.postMessage(msg);                              // a channel doesn't echo to its sender
+    showMessage(msg);
+    playDing();                                            // one ding, from one tab
+  };
+  const stop = () =&gt; { es.close(); release(); };
+  addEventListener('freeze', stop, { once: true });
+  addEventListener('pagehide', stop, { once: true });
+}));</code></pre>
+    <p>
+      An app people rarely keep open in more than one tab, served over HTTP/2, is not worth an elected leader: one stream per tab is enough.
+    </p>
   </div>
 </section>
 

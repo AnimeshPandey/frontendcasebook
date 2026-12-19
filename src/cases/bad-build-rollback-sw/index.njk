@@ -150,6 +150,23 @@ ogImage: https://frontendcasebook.com/brand/cases/bad-build-rollback-sw-og.png
     <p>
       When people sign in again, a <code>Clear-Site-Data: "cache", "storage"</code> header clears what the old build left behind, service workers included. All of this has to be in the build before the incident, because you can't add a version check to a page that is already open.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// app: ask every five minutes whether this build was withdrawn
+setInterval(async () =&gt; {
+  const { withdrawn } = await fetch('/api/builds/withdrawn', { cache: 'no-store' }).then((r) =&gt; r.json());
+  if (withdrawn.includes(BUILD_ID)) { saveDrafts(); location.reload(); }
+}, 5 * 60 * 1000);
+
+// sw.js in the fix release: take over now and drop the old caches
+self.addEventListener('install', () =&gt; self.skipWaiting());
+self.addEventListener('activate', (event) =&gt; {
+  event.waitUntil((async () =&gt; {
+    for (const key of await caches.keys()) if (key !== CACHE) await caches.delete(key);
+    await self.clients.claim();
+  })());
+});</code></pre>
+    <p>
+      To check it, open DevTools, go to Application, then Service workers: after the fix deploys, the old worker should not sit in "waiting to activate". A forced reload is overkill for a normal release; keep it for withdrawn builds.
+    </p>
   </div>
 </section>
 

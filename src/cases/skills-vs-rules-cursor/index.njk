@@ -151,6 +151,38 @@ ogImage: https://frontendcasebook.com/brand/cases/skills-vs-rules-cursor-og.png
     <p>
       Rules can also be scoped to file patterns. Use that for conventions tied to one folder, such as migrations, and skills for workflows that span many files.
     </p>
+    <p>
+      The two files side by side. A rule that is always on, and a skill that loads only when its description matches the task:
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code># .cursor/rules/project.mdc
+---
+description: Project basics
+alwaysApply: true
+---
+Run the app with pnpm dev and the tests with pnpm test.
+
+# .agents/skills/migrations/SKILL.md
+---
+name: migrations
+description: Use when writing or changing a database migration in db/migrations.
+---
+1. Generate the file with pnpm db:new. ...</code></pre>
+    <p>
+      A test keeps the always-on set small as the team adds rules:
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import { readdirSync, readFileSync } from 'node:fs';
+import { expect, test } from 'vitest';
+
+test('at most two rules are always on', () =&gt; {
+  const dir = '.cursor/rules';
+  const always = readdirSync(dir)
+    .filter((f) =&gt; f.endsWith('.mdc'))
+    .filter((f) =&gt; /^alwaysApply:\s*true/m.test(readFileSync(`${dir}/${f}`, 'utf8')));
+  expect(always.length).toBeLessThanOrEqual(2);
+});</code></pre>
+    <p>
+      Not every convention belongs in a rule or a skill. One a linter can enforce, such as named exports only, is better as a lint rule: it runs on every save, costs no tokens, and fails the build when it's broken.
+    </p>
   </div>
 </section>
 

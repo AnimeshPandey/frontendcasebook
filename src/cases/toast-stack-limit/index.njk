@@ -135,6 +135,22 @@ ogImage: https://frontendcasebook.com/brand/cases/toast-stack-limit-og.png
     <p>
       Give each action one toast and update it as things progress. Libraries such as Sonner take an id: call the toast again with the same id and it updates the existing toast instead of adding one.
     </p>
+    <pre class="case-demo__code"><code>const id = toast.loading(`Uploading 0 of ${files.length}…`);
+const failed = [];
+let done = 0;
+await Promise.all(files.map(async (file) =&gt; {
+  try { await upload(file); } catch { failed.push(file.name); }
+  toast.loading(`Uploading ${++done} of ${files.length}…`, { id });
+}));
+if (failed.length) {
+  toast.error(`${files.length - failed.length} of ${files.length} uploaded. ${failed.length} failed, see the list.`,
+    { id, duration: Infinity });
+} else {
+  toast.success(`${files.length} photos uploaded`, { id });
+}
+
+// Three at most, lifted above the footer that holds Save
+&lt;Toaster position="bottom-right" visibleToasts={3} offset=&#123;&#123; bottom: 88 &#125;&#125; /&gt;</code></pre>
   </div>
   <div class="tone-mid">
     <p>

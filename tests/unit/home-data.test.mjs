@@ -16,8 +16,9 @@ test('symptoms belong to real cases, and exact messages name their source', () =
   }
 });
 
-test('every check points at a live case, newest first', () => {
+test('every check points at a live case, once, newest first', () => {
   const checks = read('checks.json');
+  assert.equal(new Set(checks.map((c) => c.slug)).size, checks.length, 'one entry per case');
   let last = '9999';
   for (const c of checks) {
     assert.equal(cases.get(c.slug)?.status, 'live', `${c.slug} is not live`);

@@ -84,7 +84,7 @@ component wait for isLoading before rendering?"</code></pre>
   <h2>The error digest pattern</h2>
   <div class="tone-junior">
     <p>The fix was a structured error parser inserted between the compilation step and the agent's next turn. Rather than passing the raw output, the parser extracted: error code, file path, line number, and the single-sentence diagnostic message, one entry per unique error. If the same error code appeared multiple times in the same file, it was grouped as "TS2345 at src/api.ts (3 occurrences)" rather than listed three times.</p>
-    <p>The agent's context now received a clean digest: "19 errors across 8 files. Priority: TS2345 at src/api.ts:42, argument of type string not assignable to number. TS7006 at src/utils.ts:18, parameter implicitly has any type." The model immediately identified the correct fix for each, applied them in priority order, and completed the migration in two turns.</p>
+    <p>The agent's context now received a clean digest: "19 errors across 8 files. Priority: TS2345 at src/api.ts:42, argument of type string not assignable to number. TS7006 at src/utils.ts:18, parameter implicitly has any type." With every error visible in a few hundred tokens, the window stayed free for the code the agent was changing.</p>
   </div>
   <div class="tone-mid">
     <p>The structural principle: an AI agent's effectiveness is bounded by the signal-to-noise ratio of its inputs. Raw tool outputs (compiler errors, test failures, linter results, stack traces) are high-noise. The agent's job is not to parse noise; it is to reason about signal. The pipeline stage that runs the tool should also produce a structured summary of the result. This is not a limitation of AI; it is good engineering practice for any automated system that processes tool output.</p>
@@ -163,7 +163,7 @@ function parseTscOutput(rawOutput) {
     <p>Error summarisation in agentic loops should be a first-class pipeline stage, not an afterthought. For TypeScript specifically, <code>tsc --noEmit --pretty false</code> produces machine-parseable output without ANSI escape codes. Pipe it through a digest function before the output reaches the agent's next prompt. For test runners, most support <code>--reporter json</code> or <code>--reporter tap</code>: structured output that can be summarised without regex.</p>
     <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Agentic loop: run tool, summarise, pass digest to model
 async function runWithDigest(command) {
-  const { stdout, stderr } = await exec(command);
+  const { stdout, stderr } = await exec(command).catch((err) =&gt; err);   // tsc exits non-zero on errors
   const raw = stdout + stderr;
 
   if (command.startsWith('tsc')) {
@@ -188,6 +188,7 @@ async function runWithDigest(command) {
       <li><strong>Prioritise by error code</strong>: TS errors with "implicit any" (TS7006) or "type mismatch" (TS2345) are actionable; "module not found" (TS2307) may indicate a missing dependency that blocks all downstream errors. Show blocking errors first.</li>
       <li><strong>Retry strategy</strong>: if the same error appears across three consecutive turns without progress, surface it to the operator rather than continuing to loop. Infinite retry on an unresolvable error is a common failure mode in agentic systems.</li>
     </ul>
+    <p>Output that already fits the budget is not worth a parser: pass it through whole, and keep the digest for the long, repetitive cases.</p>
   </div>
 </section>
 

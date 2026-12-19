@@ -27,7 +27,7 @@ ogImage: https://frontendcasebook.com/brand/cases/motion-safe-fallback-og.png
     <p>The fix is four lines of CSS. The <code>prefers-reduced-motion</code> media query reads the OS setting and lets you serve different styles to users who've asked for less motion. Ignoring it is an accessibility failure.</p>
   </div>
   <div class="tone-mid">
-    <p>An estimated 35% of adults experience some degree of vestibular disorder. The macOS/iOS "Reduce Motion" accessibility setting is the user's opt-out signal. WCAG 2.1 SC 2.3.3 (Level AAA) requires that animations triggered by interaction can be disabled. The <code>prefers-reduced-motion</code> media query is the CSS mechanism for honoring both the user preference and the WCAG criterion.</p>
+    <p>A US survey found vestibular dysfunction in 35% of adults aged 40 and over (Agrawal and colleagues, 2009). The macOS/iOS "Reduce Motion" accessibility setting is the user's opt-out signal. WCAG 2.1 SC 2.3.3 (Level AAA) requires that animations triggered by interaction can be disabled. The <code>prefers-reduced-motion</code> media query is the CSS mechanism for honoring both the user preference and the WCAG criterion.</p>
   </div>
   <div class="tone-staff">
     <p>The important nuance: <code>prefers-reduced-motion: reduce</code> means "the user has requested reduced motion," not "no motion at all." A subtle crossfade replacing a slide animation is typically acceptable; a full freeze of all animation is overly cautious. The spec intent is to reduce vestibular-triggering motion (parallax, rapid transforms, spinning) while allowing gentle transitions that aid comprehension.</p>
@@ -75,11 +75,12 @@ ogImage: https://frontendcasebook.com/brand/cases/motion-safe-fallback-og.png
   }
 }</code></pre>
     <p>This is safe as a starting point but too aggressive for production: it also disables helpful transitions like focus rings that are not motion-sensitive.</p>
+    <p>A short colour or opacity fade on hover is not worth removing: nothing moves across the screen, so reduced motion can keep it.</p>
   </div>
   <div class="tone-staff">
     <p>The WCAG requirement breakdown:</p>
     <ul>
-      <li><strong>SC 2.3.1 (AA)</strong>: nothing flashes more than 3 times per second (photosensitive seizures)</li>
+      <li><strong>SC 2.3.1 (A)</strong>: nothing flashes more than 3 times per second (photosensitive seizures)</li>
       <li><strong>SC 2.3.3 (AAA)</strong>: animations triggered by interaction can be disabled unless essential</li>
     </ul>
     <p>Parallax effects are especially problematic for vestibular disorder users because they create a sense of depth that conflicts with physical stillness: the brain's spatial model is contradicted by the visual signal. Any CSS that creates depth parallax through <code>transform: translateZ</code>, layered background scroll rates, or multi-layer fixed positioning should be gated behind <code>prefers-reduced-motion: no-preference</code>.</p>

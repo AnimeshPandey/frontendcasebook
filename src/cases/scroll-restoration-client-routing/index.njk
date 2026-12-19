@@ -150,6 +150,29 @@ ogImage: https://frontendcasebook.com/brand/cases/scroll-restoration-client-rout
     <p>
       With the Navigation API, a handler can pass <code>scroll: "manual"</code> to <code>event.intercept()</code> and call <code>event.scroll()</code> once the content is in. If the list may have changed while the person was away, restore to the item they opened rather than a pixel offset, and move focus back to it.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>history.scrollRestoration = 'manual';
+
+function openOrder(id) {
+  history.replaceState({ ...history.state, scrollY: list.scrollTop }, ''); // save on the list's entry
+  navigate(`/orders/${id}`);                                               // new page starts at the top
+}
+
+async function showList() {
+  renderSkeleton();
+  renderRows(await fetchOrders());
+  const y = history.state?.scrollY;
+  if (y != null) requestAnimationFrame(() =&gt; { list.scrollTop = y; }); // after the rows exist
+}</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('Back lands on the order you left', async ({ page }) =&gt; {
+  await page.goto('/orders');
+  await page.getByRole('link', { name: 'Order 1047' }).scrollIntoViewIfNeeded();
+  await page.getByRole('link', { name: 'Order 1047' }).click();
+  await page.goBack();
+  await expect(page.getByRole('link', { name: 'Order 1047' })).toBeInViewport();
+});</code></pre>
+    <p>
+      If the list's data comes from a route loader, so it is in the first render after navigation, the router's built-in restoration is enough and manual mode is overkill.
+    </p>
   </div>
 </section>
 

@@ -151,6 +151,28 @@ ogImage: https://frontendcasebook.com/brand/cases/deploy-skew-chunk-404-og.png
     <p>
       Keep old assets for longer than most sessions last, and know your API's oldest supported client. Measure how long tabs stay open before you pick the window.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code># deploy: upload new files, never delete; a lifecycle rule expires old ones
+aws s3 sync dist/assets s3://app/assets --cache-control "public, max-age=31536000, immutable"
+aws s3 cp dist/index.html s3://app/index.html --cache-control "no-cache"
+echo "{\"version\":\"$GIT_SHA\"}" | aws s3 cp - s3://app/version.json --cache-control "no-cache"</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const BOOT = import.meta.env.VITE_GIT_SHA;
+let stale = false;
+setInterval(async () =&gt; {
+  const { version } = await fetch('/version.json', { cache: 'no-store' }).then((r) =&gt; r.json());
+  stale = version !== BOOT;
+}, 5 * 60_000);
+
+router.beforeEach((to) =&gt; { if (stale) { location.assign(to.fullPath); return false; } });
+window.addEventListener('vite:preloadError', () =&gt; location.reload());   // safety net</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a tab from the last build still loads its lazy route', async ({ page }) =&gt; {
+  await page.goto(PREVIOUS_BUILD_URL);         // preview of build N-1
+  await deploy('HEAD');                         // build N goes live
+  await page.getByRole('link', { name: 'Reports' }).click();
+  await expect(page.getByRole('heading', { name: 'Reports' })).toBeVisible();
+});</code></pre>
+    <p>
+      A site with no lazy chunks, where every page is a full load, is not worth a version poll; keeping old assets for an hour is enough.
+    </p>
   </div>
 </section>
 

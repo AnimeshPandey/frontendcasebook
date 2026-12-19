@@ -69,13 +69,13 @@ ogImage: https://frontendcasebook.com/brand/cases/debounce-vs-throttle-search-og
 
 {# ── Chapter: Story ── #}
 <section class="case-chapter" data-chapter="story-1">
-  <h2>The debounce that halved the bill and kept the bug</h2>
+  <h2>The debounce that kept the bug</h2>
   <div class="tone-junior">
     <p>
       A support team searched 40,000 past tickets through a box that hit a paid search API on every keystroke. The monthly API bill had grown faster than the team, and agents complained that results sometimes didn't match what they typed.
     </p>
     <p>
-      A developer added a 300 ms debounce. The bill dropped sharply, because an average search went from about twelve requests to one or two. Everyone assumed the wrong-results complaint was fixed too. A week later it came back.
+      A developer added a 300 ms debounce, so a quickly typed search sent one or two requests instead of one per character. Everyone assumed the wrong-results complaint was fixed too. A week later it came back.
     </p>
   </div>
   <div class="tone-mid">
@@ -168,6 +168,41 @@ ogImage: https://frontendcasebook.com/brand/cases/debounce-vs-throttle-search-og
     </p>
     <p>
       For server search, decide the empty-query behavior explicitly. Clearing the box should abort any request in flight and clear the results right away, without waiting for the debounce. Otherwise a slow response can repopulate a list the user just emptied.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>function createSearch(fetchResults, render, delay = 300) {
+  let timer, controller;
+  return (query) =&gt; {
+    clearTimeout(timer);
+    controller?.abort();
+    if (!query) return render([]);
+    timer = setTimeout(async () =&gt; {
+      controller = new AbortController();
+      try {
+        render(await fetchResults(query, controller.signal));
+      } catch (e) {
+        if (e.name !== 'AbortError') throw e;
+      }
+    }, delay);
+  };
+}
+
+test('one request per pause, and a stale answer never renders', async () =&gt; {
+  vi.useFakeTimers();
+  const shown = [];
+  const fetchResults = vi.fn((q, signal) =&gt; new Promise((resolve, reject) =&gt; {
+    const t = setTimeout(() =&gt; resolve([q]), q.length % 3 === 0 ? 900 : 100);
+    signal.addEventListener('abort', () =&gt; { clearTimeout(t); reject(new DOMException('', 'AbortError')); });
+  }));
+  const search = createSearch(fetchResults, (r) =&gt; shown.push(r));
+  for (const q of ['r', 're', 'rea']) search(q);
+  await vi.advanceTimersByTimeAsync(400); // 'rea' is in flight, and slow
+  search('reac');
+  await vi.advanceTimersByTimeAsync(2000);
+  expect(fetchResults).toHaveBeenCalledTimes(2);
+  expect(shown).toEqual([['reac']]);
+});</code></pre>
+    <p>
+      If the list is short and filtered in memory, a debounce is overkill: filter on every keystroke, or use <code>useDeferredValue</code> as above.
     </p>
   </div>
 </section>

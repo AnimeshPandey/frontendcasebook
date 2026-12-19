@@ -83,7 +83,7 @@ ogImage: https://frontendcasebook.com/brand/cases/undo-destructive-action-og.png
   </div>
   <div class="tone-mid">
     <p>
-      The team removed the dialog. Deleting a block now hides it immediately and shows "Block deleted. Undo" for eight seconds. Deleted blocks also go to a "Recently deleted" panel for 30 days. Editors stopped filing restore tickets, because they could restore blocks themselves.
+      The team removed the dialog. Deleting a block now hides it immediately and shows "Block deleted. Undo" for eight seconds. Deleted blocks also go to a "Recently deleted" panel for 30 days. Editors could now restore a block themselves instead of filing a ticket.
     </p>
   </div>
   <div class="tone-staff">
@@ -166,6 +166,19 @@ ogImage: https://frontendcasebook.com/brand/cases/undo-destructive-action-og.png
     <p>
       Design the server side first. A soft delete makes restore a single update and works across tabs. Bulk deletes should share one operation ID so a single Undo restores all 200 items, not one. Side effects need the same treatment: if deleting a shared document emails collaborators, hold those notifications in an outbox until the undo window closes, or the email tells people about a deletion that was undone.
     </p>
+    <pre class="case-demo__code"><code>-- Delete and restore are both one update, keyed by the operation
+UPDATE blocks SET deleted_at = now(), operation_id = $1 WHERE id = ANY($2);
+UPDATE blocks SET deleted_at = NULL WHERE operation_id = $1;
+
+// Client: delete at once, offer the way back
+async function deleteBlocks(ids) {
+  hide(ids);
+  const { operationId } = await api.post('/blocks/delete', { ids });
+  toast(`${ids.length === 1 ? 'Block' : `${ids.length} blocks`} deleted`, {
+    duration: 8000,
+    action: { label: 'Undo', onClick: () =&gt; api.post(`/operations/${operationId}/restore`).then(() =&gt; show(ids)) },
+  });
+}</code></pre>
     <p>
       If you must use a delayed commit instead, flush pending deletes on <code>pagehide</code> with <code>navigator.sendBeacon</code>, and accept that a crashed tab still loses them.
     </p>

@@ -50,7 +50,7 @@ ogImage: https://frontendcasebook.com/brand/cases/prettier-vs-linter-og.png
   </div>
   <div class="tone-staff">
     <p>
-      ESLint deprecated its own formatting rules in v8.53.0 and recommends a dedicated formatter. Prettier's docs also advise against plugins that run Prettier as a lint rule, because they are slower and show formatting as lint errors in the editor.
+      ESLint deprecated its own formatting rules, <code>quotes</code> and <code>semi</code> among them, in v8.53.0; its docs say they "will be removed in v11.0.0" and point to <code>@stylistic/eslint-plugin</code> for anyone who wants lint-based formatting. Prettier's docs also advise against plugins that run Prettier as a lint rule, because they are slower and show formatting as lint errors in the editor.
     </p>
   </div>
 </section>
@@ -70,7 +70,7 @@ ogImage: https://frontendcasebook.com/brand/cases/prettier-vs-linter-og.png
   </div>
   <div class="tone-staff">
     <p>
-      They formatted the whole repo in one commit and added its hash to <code>.git-blame-ignore-revs</code>, so <code>git blame</code> skips the formatting commit and still shows who wrote each line.
+      They formatted the whole repo in one commit and added its hash to <code>.git-blame-ignore-revs</code>. GitHub's blame view reads that file by itself; plain <code>git blame</code> skips the commit only after <code>git config blame.ignoreRevsFile .git-blame-ignore-revs</code>, so the README tells everyone to run it once.
     </p>
   </div>
 </section>
@@ -146,10 +146,30 @@ ogImage: https://frontendcasebook.com/brand/cases/prettier-vs-linter-og.png
     <p>
       If you want the old style, change Prettier's options, such as <code>singleQuote</code> and <code>semi</code>, and leave ESLint out of it.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// eslint.config.js
+import js from '@eslint/js';
+import eslintConfigPrettier from 'eslint-config-prettier/flat';
+
+export default [js.configs.recommended, eslintConfigPrettier]; // last
+
+// .prettierrc
+{ "singleQuote": true, "semi": false }
+
+# CI: two steps, two meanings, plus a conflict check
+npx prettier --check .
+npx eslint .
+npx eslint-config-prettier src/main.ts</code></pre>
+    <p>The last line runs eslint-config-prettier's own helper against the config ESLint resolves for that file, so CI asserts that no rule fighting Prettier has crept back in through a plugin's recommended set.</p>
+    <p>
+      To check for leftovers, run the package's own helper on any file in the project: <code>npx eslint-config-prettier src/index.js</code>. It lists every enabled rule that conflicts with Prettier, including ones added later by a plugin.
+    </p>
   </div>
   <div class="tone-staff">
     <p>
       Pin Prettier to an exact version. Its output can change between releases, and an unpinned upgrade can reformat untouched files in an unrelated pull request.
+    </p>
+    <p>
+      When not to: if your team would rather keep formatting inside the linter, that is a supported choice. Use <code>@stylistic/eslint-plugin</code> and no Prettier. The bug is running both with opinions on the same lines, not picking either one.
     </p>
   </div>
 </section>

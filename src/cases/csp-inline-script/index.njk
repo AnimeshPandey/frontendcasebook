@@ -17,43 +17,43 @@ ogImage: https://frontendcasebook.com/brand/cases/csp-inline-script-og.png
 
 {# ── Chapter: Hook ── #}
 <section class="case-chapter" data-chapter="hook">
-  <h2>You shipped a security header and the page went quiet</h2>
+  <h2>A security header, and the page went quiet</h2>
   <div class="tone-junior">
     <p>
-      A team adds <code>Content-Security-Policy: script-src 'self'</code> to their static site's response headers, a well-known recommendation from every security checklist. They deploy it, reload the homepage, and the mobile nav menu no longer opens. The analytics snippet stopped firing. A little <code>&lt;script&gt;</code> block that used to set up a dropdown is just gone.
+      A team adds <code>Content-Security-Policy: script-src 'self'</code> to their static site and deploys it. On the homepage the mobile menu no longer opens, the analytics snippet stops firing, and a small <code>&lt;script&gt;</code> block that set up a dropdown does nothing.
     </p>
     <p>
-      Nothing crashed loudly. The browser console shows a line reading something like <code>Refused to execute inline script because it violates the following Content Security Policy directive: "script-src 'self'"</code>, and every inline <code>&lt;script&gt;</code> block and <code>onclick="..."</code> attribute on the page simply never ran.
+      Nothing crashes. The console shows a line like <code>Refused to execute inline script because it violates the following Content Security Policy directive: "script-src 'self'"</code>, and every inline <code>&lt;script&gt;</code> block and <code>onclick="..."</code> attribute is skipped.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      <code>script-src 'self'</code> means exactly what it says: only scripts loaded from the page's own origin, as external files, are allowed to execute. It says nothing about where the script physically sits in the markup, it's about how the browser knows to trust it. Inline <code>&lt;script&gt;</code> content and inline event handler attributes are both, by CSP's default rules, untrusted by definition, because an attacker who can inject markup into the page (the exact threat CSP exists to contain) can just as easily inject an inline script tag as an external one.
+      <code>script-src 'self'</code> allows scripts loaded as files from the page's own origin. Inline <code>&lt;script&gt;</code> content and inline event handlers aren't allowed by default, because an attacker who can inject markup, the threat CSP exists to contain, can inject an inline script just as easily.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      This is CSP doing its job correctly, not a bug to route around. The entire value of a script-src policy against XSS comes from the assumption that an attacker's injected payload is unauthenticated markup, if inline script executed by default, an attacker's injected <code>&lt;script&gt;alert(document.cookie)&lt;/script&gt;</code> would run exactly as freely as your own. The fix isn't loosening the policy back to <code>'unsafe-inline'</code>, that reopens the exact hole CSP was added to close, it's giving your own legitimate inline scripts a way to prove they're yours.
+      That's CSP working. If inline script ran by default, an injected <code>&lt;script&gt;alert(document.cookie)&lt;/script&gt;</code> would run as freely as yours. Adding <code>'unsafe-inline'</code> reopens that hole; the fix is to let your own inline scripts prove they're yours.
     </p>
   </div>
 </section>
 
 {# ── Chapter: Concept ── #}
 <section class="case-chapter" data-chapter="concept">
-  <h2>Nonces and hashes: proving an inline script is yours, not an attacker's</h2>
+  <h2>Prove the inline script is yours</h2>
   <div class="tone-junior">
     <p>
-      There are two real fixes, and "add <code>'unsafe-inline'</code> to make the errors stop" is not one of them, it disables the exact protection you were adding. The first fix is to stop using inline script at all: move the code into an external <code>.js</code> file and load it with <code>&lt;script src="/app.js"&gt;&lt;/script&gt;</code>, which <code>script-src 'self'</code> already allows. The second fix, for cases where inline script can't move (a small per-page config value, a CMS that injects a snippet), is to explicitly allowlist that one inline block with a nonce or a hash.
+      There are two fixes. Move the code into an external file, <code>&lt;script src="/app.js"&gt;&lt;/script&gt;</code>, which <code>'self'</code> already allows. Or, where inline script can't move, such as a small per-page config value or a CMS snippet, allow that one block with a nonce or a hash.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      A nonce-based policy looks like <code>script-src 'nonce-r4nd0mVaLu3'</code>, and every inline <code>&lt;script&gt;</code> tag you authored gets a matching <code>nonce="r4nd0mVaLu3"</code> attribute, generated fresh on the server for every single response. Since an attacker's injected payload was never given that response's nonce, their inline script gets blocked while yours executes. A hash-based policy (<code>script-src 'sha256-abc123...'</code>) works without a server generating anything per-request: it allowlists a specific inline script by the exact hash of its contents, so it only works for inline script whose text never changes between deploys.
+      A nonce policy looks like <code>script-src 'nonce-r4nd0m'</code>, and each inline <code>&lt;script&gt;</code> you wrote carries <code>nonce="r4nd0m"</code>, a new random value on every response. An injected script never got that response's nonce, so it's blocked. A hash policy, <code>script-src 'sha256-...'</code>, allows one inline script by the hash of its exact contents, with nothing generated per request.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      Neither mechanism extends to inline event handler attributes like <code>onclick="doThing()"</code>, only <code>&lt;script&gt;</code> elements and (with <code>'unsafe-hashes'</code> explicitly added) certain inline handlers get nonce/hash treatment, and browser support for hashing handler attributes is inconsistent. In practice, migrating away from inline <code>on*</code> attributes to <code>addEventListener</code> in an external script is the more portable fix, and it also removes a whole separate legacy code smell independent of CSP.
+      Nonces and hashes don't cover inline event handlers like <code>onclick="doThing()"</code>. MDN suggests replacing them with <code>addEventListener</code> in a script file; if you can't, <code>'unsafe-hashes'</code> allows specific handlers by hash.
     </p>
   </div>
 </section>
@@ -63,20 +63,20 @@ ogImage: https://frontendcasebook.com/brand/cases/csp-inline-script-og.png
   <h2>The CMS snippet that broke the checkout page</h2>
   <div class="tone-junior">
     <p>
-      A marketing team rolled out a CSP header site-wide after a security audit flagged its absence. Most pages were fine, the JS was already bundled into external files. But the checkout page had a small inline <code>&lt;script&gt;</code> block, injected by the CMS template, that read a discount code from a URL parameter and displayed it. With CSP live, that script silently stopped running, and the discount banner never appeared, silently costing conversions for two days before anyone noticed a pattern.
+      A team rolled out a CSP header site-wide after an audit. Most pages were fine, because their code was already bundled. But the checkout page had a small inline script, added by the CMS template, that read a discount code from the URL and showed it. With CSP on, it stopped running and the discount banner never appeared.
     </p>
     <p>
-      Nobody had touched the checkout page's own code, the header change alone was enough to break it, because the CMS's template inserted the value as literal inline script rather than through the site's external bundle.
+      Nobody had touched the checkout code. The header alone broke it, because the CMS inserted the value as inline script.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      The team's first instinct was to add <code>'unsafe-inline'</code> back to unblock the banner immediately, which worked, and also silently disabled CSP's script protection across the whole site. A follow-up review caught it before the next deploy: they instead generated a per-request nonce server-side, injected it into that one CMS-templated script tag, and added <code>'nonce-&lt;value&gt;'</code> to the policy, leaving every other injected script still blocked.
+      The first fix was to add <code>'unsafe-inline'</code>, which brought the banner back and turned off script protection for the whole site. A review caught it before the next deploy. They generated a nonce per request on the server, put it on that one CMS script tag and in the policy, and every other inline script stayed blocked.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      The retrospective's real finding was that "add the CSP header" had been treated as a single deploy rather than an audit: nobody had inventoried which pages depended on inline script or handler attributes before turning the policy on globally. They added a pre-deploy step scanning built HTML for <code>&lt;script&gt;</code> blocks with no <code>src</code> and <code>on*=</code> attributes, specifically so the next policy tightening wouldn't ship blind again.
+      The retrospective found that the header had been treated as a single deploy, not an audit: nobody had listed which pages relied on inline script or handlers. They added a build step that scans the HTML for <code>&lt;script&gt;</code> blocks without <code>src</code> and for <code>on*=</code> attributes.
     </p>
   </div>
 </section>
@@ -90,7 +90,7 @@ ogImage: https://frontendcasebook.com/brand/cases/csp-inline-script-og.png
 </section>
 
 <section class="case-chapter" data-chapter="demo">
-  <h2>Same inline script, two policies, two very different outcomes</h2>
+  <h2>One inline script, two policies</h2>
   <div class="tone-junior">
     <p>Toggle between a plain <code>script-src 'self'</code> policy and a nonce-based one, and watch whether the page's own inline script is allowed to run, and whether an attacker's injected script is too.</p>
   </div>
@@ -136,20 +136,40 @@ ogImage: https://frontendcasebook.com/brand/cases/csp-inline-script-og.png
 
 {# ── Chapter: FE Depth ── #}
 <section class="case-chapter" data-chapter="fe-depth">
-  <h2>Report-only mode, and the parts a nonce doesn't cover</h2>
+  <h2>Report first, then enforce</h2>
   <div class="tone-junior">
     <p>
-      Before enforcing a new policy, ship it as <code>Content-Security-Policy-Report-Only</code> first. It logs violations to the console (and to a reporting endpoint, if you configure one) without blocking anything, so you can find every inline script and handler the real policy would break before it breaks them in production.
+      Before enforcing a policy, ship it as <code>Content-Security-Policy-Report-Only</code>. It reports violations, to the console and to an endpoint if you set one, without blocking anything, so you find every inline script before it breaks.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      A nonce must be freshly random per response, reusing the same nonce across requests (or worse, hardcoding one in a static HTML file) defeats the mechanism entirely: an attacker who can read your page's source can read a static nonce and put it on their own injected script too. This is why nonce-based CSP requires a server generating each response, a fully static site without per-request generation has to lean on hash-based CSP instead, or move everything to external files.
+      A nonce must be new and unpredictable on every response. A fixed nonce in a static file is useless: an attacker can read it and put it on their own script. A fully static site uses hashes, or moves everything to files.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      Hash-based CSP has its own footgun: the hash is computed over the exact bytes of the script's contents, including whitespace, so a minifier or template engine that reformats inline script differently between builds silently breaks the allowlist on every deploy unless the hash is regenerated as part of that same build. Also watch <code>style-src</code> the same way, inline <code>style="..."</code> attributes and <code>&lt;style&gt;</code> blocks are gated by CSP too, and teams that only audit <code>script-src</code> before enabling a policy often get a second, quieter breakage on inline styles they didn't think to check.
+      A hash covers the script's exact bytes, whitespace included, so a minifier or template that reformats the script breaks the match unless the build regenerates the hash. And check <code>style-src</code> too: inline <code>style</code> attributes and <code>&lt;style&gt;</code> blocks are gated the same way.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import { randomBytes } from 'node:crypto';
+
+app.use((req, res, next) =&gt; {
+  res.locals.nonce = randomBytes(16).toString('base64');
+  res.set('Content-Security-Policy', `script-src 'self' 'nonce-${res.locals.nonce}'`);
+  next();
+});
+// template: &lt;script nonce="&#123;&#123; nonce }}"&gt;...&lt;/script&gt;</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('checkout runs with no CSP violations', async ({ page }) =&gt; {
+  const violations = [];
+  page.on('console', (m) =&gt; {
+    if (m.text().includes('Content Security Policy')) violations.push(m.text());
+  });
+  await page.goto('/checkout?code=WINTER');
+  await expect(page.getByText('WINTER applied')).toBeVisible();
+  expect(violations).toEqual([]);
+});</code></pre>
+    <p>
+      For a site with no inline script at all, <code>script-src 'self'</code> is enough; nonces and hashes are only for the inline code that can't move.
     </p>
   </div>
 </section>
@@ -166,9 +186,9 @@ ogImage: https://frontendcasebook.com/brand/cases/csp-inline-script-og.png
     <h3>Key takeaways</h3>
     <ul>
       <li>
-        <div class="tone-junior">A CSP header without a nonce or hash blocks every inline script and onclick handler on your site, yours included: move code to external files, or explicitly allowlist the inline script you own.</div>
-        <div class="tone-mid">Never fix a CSP violation by adding 'unsafe-inline': that disables the protection sitewide. Use a per-response nonce on both the policy and the script tag instead.</div>
-        <div class="tone-staff">Ship new policies as Content-Security-Policy-Report-Only first to find every inline dependency before enforcing, and remember style-src gates inline styles the same way script-src gates inline script.</div>
+        <div class="tone-junior">A CSP header without a nonce or hash blocks every inline script and handler, yours included. Move code to files, or allow the inline script you own.</div>
+        <div class="tone-mid">Don't fix a violation with 'unsafe-inline'; it turns the protection off. Use a nonce made fresh for each response.</div>
+        <div class="tone-staff">Ship new policies as Report-Only first, and remember style-src gates inline styles the same way.</div>
       </li>
     </ul>
   </div>

@@ -3,15 +3,15 @@
   "hints": [
     {
       "chapter": "hook",
-      "junior": "A portfolio site, a docs site, or a blog doesn't need a server. HTML + CSS + JS files on a CDN is an architecture, and it's faster, cheaper, and more reliable than spinning up a Node server.",
+      "junior": "A portfolio site, a docs site, or a blog doesn't need a server. HTML, CSS and JS files on a CDN is an architecture in its own right, with fewer moving parts than a Node server.",
       "mid": "The decision matrix: static (11ty, Astro, Hugo) if content doesn't depend on the request; hybrid (Next.js, Remix ISR) if some routes are dynamic; full server if auth or real-time state is required for most pages.",
-      "staff": "Jamstack CDN delivery has no cold start, no scaling event, no server maintenance. The operational complexity is zero. The failure mode is cache invalidation, which is a solved problem for most CDNs (instant purge via API)."
+      "staff": "CDN delivery has no cold start and no server to maintain. What can still go wrong is the build and the cache purge, and most static hosts run both for you on every deploy."
     },
     {
       "chapter": "demo",
-      "junior": "The 'With Backend' demo shows a simple blog using an Express server: one 200ms round trip to get posts that never change. The 'Static' demo serves the same posts as pre-built HTML. Zero round trips.",
-      "mid": "Open the Network tab. Backend version: 200ms+ to first byte (server round trip). Static version: 15–40ms to first byte (CDN edge). Same content, same data; architecture is the difference.",
-      "staff": "Measure TTFB. The static version hits a CDN PoP 5–30ms from the user. The server version hits an origin region, adds route processing, and database lookup (even cached). For public content, static always wins on TTFB."
+      "junior": "The server-rendered mode fetches the posts and renders the page on every load. The static mode did that once, at build time, so the page arrives ready.",
+      "mid": "The timings in this demo are made up to illustrate. The point is which steps run on each request, not the exact milliseconds.",
+      "staff": "On a real site, open DevTools, pick the HTML request in the Network panel and read the cache status header. A hit means the CDN answered without asking your origin."
     },
     {
       "chapter": "concept",
@@ -21,7 +21,7 @@
     },
     {
       "chapter": "fe-depth",
-      "junior": "Eleventy is zero-config and framework-agnostic; Astro gives you component islands when you need some interactivity; Hugo wins purely on build speed at scale. Pick based on which tradeoff you need.",
+      "junior": "Eleventy is zero-config and framework-agnostic; Astro gives you component islands when you need some interactivity; Hugo is built for fast builds on big sites. Pick based on which tradeoff you need.",
       "mid": "For real-time data on an otherwise-static page, the honest pattern is a static shell plus a client-side fetch on load: you don't need to abandon static just because one widget needs fresh numbers.",
       "staff": "Log x-vercel-cache or CF-Cache-Status per route before deciding anything. Teams routinely overbuild to full SSR when the data shows only their dashboard and profile routes needed it."
     }
@@ -39,7 +39,7 @@
     "sections": [
       {
         "chapter": "hook",
-        "junior": "Hey! Today we're looking at when you don't need a backend at all, and how a static site on a CDN is faster, cheaper, and more reliable than a server for most content.",
+        "junior": "Hey! Today we're looking at when you don't need a backend at all, and why a static site on a CDN is often the simplest way to ship content.",
         "mid": "This case covers the static vs dynamic architecture decision, when Jamstack is the right call, and what serverless functions handle when you need just a little dynamism.",
         "staff": "We're covering the TTFB math, the CDN delivery model, cache invalidation patterns, and the operational cost argument for defaulting to static until you need a server."
       },
@@ -51,15 +51,15 @@
       },
       {
         "chapter": "demo",
-        "junior": "The 'With Backend' demo shows a simple blog using an Express server: one 200ms round trip to get posts that never change. The 'Static' demo serves the same posts as pre-built HTML. Zero round trips.",
-        "mid": "Open the Network tab. Backend version: 200ms+ to first byte (server round trip). Static version: 15–40ms to first byte (CDN edge). Same content, same data; architecture is the difference.",
-        "staff": "Measure TTFB. The static version hits a CDN PoP 5–30ms from the user. The server version hits an origin region, adds route processing, and database lookup (even cached). For public content, static always wins on TTFB."
+        "junior": "The server-rendered mode fetches the posts and renders the page on every load. The static mode did that once, at build time, so the page arrives ready.",
+        "mid": "The timings in this demo are made up to illustrate. The point is which steps run on each request, not the exact milliseconds.",
+        "staff": "On a real site, open DevTools, pick the HTML request in the Network panel and read the cache status header. A hit means the CDN answered without asking your origin."
       },
       {
         "chapter": "takeaway",
-        "junior": "If every visitor sees the same content, you don't need a server at all. A static site generator on a CDN is faster, cheaper, and needs zero upkeep.",
+        "junior": "If every visitor sees the same content, you don't need a server. Build the pages once and let a CDN serve them.",
         "mid": "Ask before every architecture decision: does this depend on who's asking? If not, pre-build the HTML and skip the server entirely.",
-        "staff": "Static architecture means zero cold starts, zero scaling events, and CDN-edge response times in the tens of milliseconds. Treat it as the default until dynamic requirements prove otherwise."
+        "staff": "Nothing runs per request, so there's nothing to cold-start, scale or patch. Make static the default, and add a server only where a page needs one."
       }
     ]
   },

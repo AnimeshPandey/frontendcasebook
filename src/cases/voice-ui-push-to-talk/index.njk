@@ -151,6 +151,40 @@ ogImage: https://frontendcasebook.com/brand/cases/voice-ui-push-to-talk-og.png
     <p>
       Always-on modes need a visible indicator and an easy mute. Browsers show their own indicator while the microphone is in use, but your app should show its own as well.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const talk = document.querySelector('#talk');
+let turn = null;                     // promise of { send(), cancel() } while held
+
+const start = () =&gt; { turn ??= startTurn(); talk.dataset.state = 'recording'; };
+const end = async (send) =&gt; {
+  if (!turn) return;
+  const t = await turn; turn = null; talk.dataset.state = '';
+  send ? t.send() : t.cancel();      // with turn_detection null, send() commits the audio buffer
+};
+const over = (e) =&gt; {
+  const r = talk.getBoundingClientRect();
+  return e.clientX &gt;= r.left &amp;&amp; e.clientX &lt;= r.right &amp;&amp; e.clientY &gt;= r.top &amp;&amp; e.clientY &lt;= r.bottom;
+};
+
+talk.addEventListener('pointerdown', (e) =&gt; { talk.setPointerCapture(e.pointerId); start(); });
+talk.addEventListener('pointerup', (e) =&gt; end(over(e)));     // released off the button: cancel
+talk.addEventListener('pointercancel', () =&gt; end(false));
+talk.addEventListener('keydown', (e) =&gt; {
+  if (e.key === ' ' &amp;&amp; !e.repeat) { e.preventDefault(); start(); }
+  if (e.key === 'Escape') end(false);
+});
+talk.addEventListener('keyup', (e) =&gt; { if (e.key === ' ') end(true); });</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('sliding off the button cancels the turn', async ({ page }) =&gt; {
+  await page.goto('/assistant');
+  const box = await page.getByRole('button', { name: 'Hold to talk' }).boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x - 40, box.y - 40);
+  await page.mouse.up();
+  await expect(page.getByTestId('sent')).toHaveText('Nothing sent');
+});</code></pre>
+    <p>
+      Hands-busy use, like a cooking assistant or a car, is where push-to-talk is not worth it; always-on listening with a clear listening state and a one-tap mute is the trade-off there.
+    </p>
   </div>
 </section>
 

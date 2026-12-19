@@ -145,6 +145,21 @@ ogImage: https://frontendcasebook.com/brand/cases/heading-hierarchy-one-h1-og.pn
     <p>
       Test what users get. axe catches a missing <code>h1</code> and skipped levels, but not a section title that isn't a heading (its experimental <code>p-as-heading</code> rule, off by default, only looks at bold <code>&lt;p&gt;</code> elements). A short script that lists the headings, or a pass with a screen reader's headings list, catches both. Only use <code>role="heading"</code> with <code>aria-level</code> when you can't change the element, such as in third-party markup.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>function Title({ level, size = 'md', children }) {
+  const Tag = `h${level}`; // level is required: structure, not looks
+  return &lt;Tag className={`title title--${size}`}&gt;{children}&lt;/Tag&gt;;
+}</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('the install guide has one h1, no skipped levels, and every section', async ({ page }) =&gt; {
+  await page.goto('/docs/install');
+  const hs = await page.locator('h1, h2, h3, h4, h5, h6').evaluateAll((els) =&gt;
+    els.map((el) =&gt; ({ level: +el.tagName[1], text: el.textContent.trim() })));
+  expect(hs.filter((h) =&gt; h.level === 1)).toHaveLength(1);
+  hs.slice(1).forEach((h, i) =&gt; expect(h.level - hs[i].level).toBeLessThanOrEqual(1));
+  expect(hs.map((h) =&gt; h.text)).toEqual(expect.arrayContaining(['Install', 'Configure', 'Deploy']));
+});</code></pre>
+    <p>
+      Not every bold line is a heading. A "Tip:" label or a card's price is fine as styled text; only titles that start a section belong in the headings list.
+    </p>
   </div>
 </section>
 

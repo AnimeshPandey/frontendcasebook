@@ -151,6 +151,29 @@ ogImage: https://frontendcasebook.com/brand/cases/redux-normalized-entities-og.p
     <p>
       Join the tables in selectors close to the component, and memoize those selectors so each join runs once per change.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const users = createEntityAdapter();
+
+const usersSlice = createSlice({
+  name: 'users',
+  initialState: users.getInitialState(),
+  reducers: {
+    renamed: (state, { payload: { id, name } }) =&gt; users.updateOne(state, { id, changes: { name } }),
+  },
+  extraReducers: (b) =&gt; b.addCase(threadLoaded, (state, { payload }) =&gt;
+    users.upsertMany(state, [...payload.posts, ...payload.posts.flatMap((p) =&gt; p.comments)].map((x) =&gt; x.author))),
+});
+
+export const { selectById: selectUserById } = users.getSelectors((state) =&gt; state.users);</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a rename reaches every post and comment', () =&gt; {
+  let state = reducer(undefined, threadLoaded(nestedThreadFixture));
+  state = reducer(state, usersSlice.actions.renamed({ id: 'ana', name: 'Ana Okafor' }));
+  const names = selectThread(state).flatMap((p) =&gt; [p.author.name, ...p.comments.map((c) =&gt; c.author.name)]);
+  expect(names.filter((n) =&gt; n.startsWith('Ana'))).toEqual(expect.arrayContaining(['Ana Okafor']));
+  expect(names).not.toContain('Ana Silva');
+});</code></pre>
+    <p>
+      A read-only feed that is fetched, shown and thrown away is not worth normalizing; the nested shape the API sends is enough there.
+    </p>
   </div>
 </section>
 

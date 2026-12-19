@@ -70,6 +70,13 @@ ogImage: https://frontendcasebook.com/brand/cases/critical-css-myth-og.png
     <p>
       They put a content hash in the file name and served it with <code>Cache-Control: max-age=31536000, immutable</code>. After the first page, the stylesheet came from the cache with no request at all.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>&lt;!-- every page: one small, hashed stylesheet --&gt;
+&lt;link rel="stylesheet" href="/assets/site.3f9c1b.css"&gt;
+
+# nginx: a hashed file never changes, so the browser never asks again
+location ~* \.[0-9a-f]{6,}\.(css|js)$ {
+  add_header Cache-Control "public, max-age=31536000, immutable";
+}</code></pre>
   </div>
   <div class="tone-staff">
     <p>

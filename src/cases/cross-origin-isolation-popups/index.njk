@@ -150,6 +150,25 @@ ogImage: https://frontendcasebook.com/brand/cases/cross-origin-isolation-popups-
     <p>
       <code>Document-Isolation-Policy</code> is Chrome's newer header. It isolates a single document without touching its popups or its iframes' headers. It is not available in every browser, so treat it as an extra and keep a single-threaded path for the rest.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code># week 1: report only, nothing breaks
+location /editor {
+  add_header Cross-Origin-Opener-Policy-Report-Only "same-origin" always;
+  add_header Cross-Origin-Embedder-Policy-Report-Only "require-corp" always;
+}
+# after fixing what the reports name: enforce, on this route only
+location /editor {
+  add_header Cross-Origin-Opener-Policy "same-origin" always;
+  add_header Cross-Origin-Embedder-Policy "require-corp" always;
+}</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('the editor is isolated and the home page is not', async ({ page }) =&gt; {
+  await page.goto('/editor');
+  expect(await page.evaluate(() =&gt; crossOriginIsolated)).toBe(true);
+  await page.goto('/');
+  expect(await page.evaluate(() =&gt; crossOriginIsolated)).toBe(false);
+});</code></pre>
+    <p>
+      If the threads only speed up something users rarely wait on, isolation is not worth it; a single-threaded worker is enough and every popup and embed keeps working.
+    </p>
   </div>
 </section>
 

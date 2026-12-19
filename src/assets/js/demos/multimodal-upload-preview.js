@@ -4,7 +4,13 @@ const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
 const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const UPLINK = 2_000_000 / 8;
-const LONG_EDGE = 1568;
+// Claude's standard tier: long edge and visual tokens of 28x28 px.
+export function fitToModel(W, H, edge = 1568, maxTokens = 1568) {
+  let w = Math.min(W, Math.round(W * Math.min(1, edge / Math.max(W, H))));
+  const h = (x) => Math.round((x * H) / W);
+  while (Math.ceil(w / 28) * Math.ceil(h(w) / 28) > maxTokens) w--;
+  return [w, h(w)];
+}
 const mb = (b) => `${(b / 1e6).toFixed(2)} MB`;
 const toBlob = (canvas, q) => new Promise((ok) => canvas.toBlob(ok, 'image/jpeg', q));
 
@@ -24,9 +30,8 @@ async function samplePhoto() {
 
 async function downscale(file) {
   const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
-  const k = Math.min(1, LONG_EDGE / Math.max(bmp.width, bmp.height));
   const c = document.createElement('canvas');
-  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  [c.width, c.height] = fitToModel(bmp.width, bmp.height);
   c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
   return { blob: await toBlob(c, 0.85), w: c.width, h: c.height, ow: bmp.width, oh: bmp.height };
 }
@@ -65,7 +70,7 @@ function setup(vp, mode) {
       if (!done) return;
       const url = URL.createObjectURL(file);
       box.innerHTML = `<img src="${url}" alt="Attached photo" style="max-height:80px;border-radius:6px;">`;
-      out.innerHTML = `<strong style="color:${BAD};">The preview appeared after ${((performance.now() - started) / 1000).toFixed(1)} s</strong>, once all ${mb(file.size)} had gone up at a simulated 2 Mbps. The original goes with whatever metadata the camera saved, and the model shrinks anything over ${LONG_EDGE} px on the long edge anyway.`;
+      out.innerHTML = `<strong style="color:${BAD};">The preview appeared after ${((performance.now() - started) / 1000).toFixed(1)} s</strong>, once all ${mb(file.size)} had gone up at a simulated 2 Mbps. The original goes with whatever metadata the camera saved, and the model shrinks a 12-megapixel 4:3 photo to ${fitToModel(4032, 3024).join('×')} anyway.`;
       return;
     }
     const url = URL.createObjectURL(file);

@@ -64,12 +64,12 @@ ogImage: https://frontendcasebook.com/brand/cases/query-invalidation-tags-og.png
   </div>
   <div class="tone-mid">
     <p>
-      Over 20 edits that was 240 refetches, most of them returning exactly what the cache already held.
+      Over the demo's 20 edits that is 240 refetches, most of them returning exactly what the cache already held.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      The team switched to tags. A rename invalidates the task and the search; a move invalidates the task, its new list and the counts. Lists provide a tag per task they contain, so a moved task's old list is reached through that task's tag. The same 20 edits now cost 70 refetches and leave no screen stale.
+      The team switched to tags. A rename invalidates the task and the search; a move invalidates the task, its new list and the counts. Lists provide a tag per task they contain, so a moved task's old list is reached through that task's tag. In the demo, the same 20 edits cost 70 refetches and leave no screen stale.
     </p>
   </div>
 </section>
@@ -149,6 +149,35 @@ ogImage: https://frontendcasebook.com/brand/cases/query-invalidation-tags-og.png
   <div class="tone-staff">
     <p>
       Tags are only as precise as their authors: a mutation that forgets one leaves a stale screen that no happy-path test catches. A normalized cache, like Apollo's, updates an entity everywhere it appears, but additions, removals and counts still need a refetch or a manual update.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const api = createApi({
+  baseQuery: fetchBaseQuery({ baseUrl: '/api' }),
+  tagTypes: ['Todo', 'List', 'Counts'],
+  endpoints: (b) =&gt; ({
+    listTodos: b.query({
+      query: (listId) =&gt; `lists/${listId}/todos`,
+      providesTags: (result, error, listId) =&gt;
+        [{ type: 'List', id: listId }, ...(result ?? []).map(({ id }) =&gt; ({ type: 'Todo', id }))],
+    }),
+    renameTodo: b.mutation({
+      query: ({ id, title }) =&gt; ({ url: `todos/${id}`, method: 'PATCH', body: { title } }),
+      invalidatesTags: (r, e, { id }) =&gt; [{ type: 'Todo', id }],
+    }),
+    moveTodo: b.mutation({
+      query: ({ id, to }) =&gt; ({ url: `todos/${id}/move`, method: 'POST', body: { to } }),
+      invalidatesTags: (r, e, { id, to }) =&gt; [{ type: 'Todo', id }, { type: 'List', id: to }, 'Counts'],
+    }),
+  }),
+});</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('renaming a task refreshes the list that shows it', async () =&gt; {
+  const store = makeStore();
+  await store.dispatch(api.endpoints.listTodos.initiate('A'));
+  await store.dispatch(api.endpoints.renameTodo.initiate({ id: 3, title: 'Ship v2' }));
+  await waitFor(() =&gt; expect(api.endpoints.listTodos.select('A')(store.getState()).data
+    .find((t) =&gt; t.id === 3).title).toBe('Ship v2'));
+});</code></pre>
+    <p>
+      An app with three or four queries can invalidate everything after each write; tags are overkill until refetch-all costs you noticeable requests.
     </p>
   </div>
 </section>

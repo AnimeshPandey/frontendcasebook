@@ -23,7 +23,7 @@ ogImage: https://frontendcasebook.com/brand/cases/ai-widget-third-party-og.png
       A third-party AI chat or support widget usually ships as one line: a <code>&lt;script src="https://widget.vendor.com/embed.js"&gt;</code> tag pasted into your page. That script doesn't run in some isolated sandbox, it runs with the exact same permissions as your own first-party JavaScript. It can read anything visible in the DOM, read any cookie your page can read, and call its own backend with whatever it finds, no confirmation dialog, no visible sign anything happened.
     </p>
     <p>
-      "AI-powered" widgets make this worse in a specific way: many of them scrape the visible page text on load and send it to their backend as "context" so the assistant can answer questions about what the user is looking at. If your page's DOM contains anything sensitive, an account balance, a support agent's internal note, a half-filled form, that text goes with it.
+      "AI-powered" widgets make this worse in a specific way: a widget that offers to answer questions about "this page" has to get the page from somewhere, and the simplest way is to read the visible text and send it to its backend as context. If your page's DOM contains anything sensitive, an account balance, a support agent's internal note, a half-filled form, that text goes with it.
     </p>
   </div>
   <div class="tone-mid">
@@ -66,12 +66,12 @@ ogImage: https://frontendcasebook.com/brand/cases/ai-widget-third-party-og.png
       A support team added an AI chat widget to their internal ticket-view page so agents could ask it questions about a customer's history. It was integrated the fast way: one script tag at the bottom of the page template, no extra configuration. The page's DOM also happened to contain an "internal notes" textarea, visible to agents only, where notes like "customer's card was declined 3x, possible fraud, escalate to risk team" got typed during a call.
     </p>
     <p>
-      Because the widget scraped the page's visible text on load to build its assistant context, every internal note an agent had ever typed into a ticket got sent to the vendor's backend as part of that page's "context," the same backend the vendor used to improve their assistant's responses across all customers. Nobody on the support team had opted into sharing internal fraud notes with a third party; the widget's default behavior did it automatically, the moment the note was on the page and the widget loaded.
+      Because the widget scraped the page's visible text on load to build its assistant context, every internal note an agent had ever typed into a ticket got sent to the vendor's backend as part of that page's "context." What the vendor kept, and for how long, was now a question for their data-use terms rather than the team's own code. Nobody on the support team had opted into sharing internal fraud notes with a third party; the widget's default behavior did it automatically, the moment the note was on the page and the widget loaded.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      It surfaced when a different agent, on an unrelated ticket, asked the assistant a general question and it responded referencing "prior fraud escalation patterns" in language close enough to the leaked note that it was clearly not a coincidence, the vendor's context window had apparently been pooling scraped text across sessions longer than expected. Security review found the widget's outbound requests included the full <code>innerText</code> of the ticket page, notes field included, on every load.
+      It surfaced in a routine privacy review. Someone opened DevTools, filtered the Network panel by the vendor's domain, and read the request bodies: they found the widget's outbound requests included the full <code>innerText</code> of the ticket page, notes field included, on every load.
     </p>
   </div>
   <div class="tone-staff">
@@ -149,7 +149,30 @@ ogImage: https://frontendcasebook.com/brand/cases/ai-widget-third-party-og.png
   </div>
   <div class="tone-staff">
     <p>
-      Two things worth pinning down beyond the initial setup: Subresource Integrity (<code>integrity="sha384-…"</code> on the script tag) so a compromised or silently-updated vendor script can't change behavior under you without the browser refusing to execute it, though most AI widget vendors ship frequently-changing bundles that make a hash-pinned SRI value impractical to maintain, in which case pinning to a versioned URL rather than a "latest" alias is the realistic middle ground. And check the vendor's data-use terms specifically for whether page content sent as "context" is used for model training by default, that's a separate question from where the data is stored, and it's the one most likely to matter for a compliance review.
+      Two things worth pinning down beyond the initial setup: Subresource Integrity (<code>integrity="sha384-…"</code> on the script tag) so a compromised or silently-updated vendor script can't change behavior under you without the browser refusing to execute it, though a vendor that updates its bundle in place breaks a hash-pinned value on every release, in which case pinning to a versioned URL rather than a "latest" alias is the realistic middle ground. And check the vendor's data-use terms specifically for whether page content sent as "context" is used for model training by default, that's a separate question from where the data is stored, and it's the one most likely to matter for a compliance review.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>&lt;iframe id="assist" title="Support assistant"
+        src="https://widget.vendor.example/embed.html"
+        sandbox="allow-scripts allow-forms"&gt;&lt;/iframe&gt;
+
+const ALLOWED = ['customerName', 'productTier', 'subject'];
+export const toWidgetContext = (ticket) =&gt;
+  Object.fromEntries(ALLOWED.map((k) =&gt; [k, ticket[k]]));
+
+const frame = document.getElementById('assist');
+frame.addEventListener('load', () =&gt;
+  // the sandboxed frame has an opaque origin, so '*' is the only target that matches
+  frame.contentWindow.postMessage({ type: 'context', data: toWidgetContext(ticket) }, '*'));
+window.addEventListener('message', (e) =&gt; {
+  if (e.source !== frame.contentWindow) return;   // e.origin is "null" here; check the window
+  handleWidgetMessage(e.data);
+});</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('the widget gets only the allowlisted fields', () =&gt; {
+  const ticket = { customerName: 'Ana', productTier: 'Pro', subject: 'Refund', internalNotes: 'possible fraud' };
+  expect(toWidgetContext(ticket)).toEqual({ customerName: 'Ana', productTier: 'Pro', subject: 'Refund' });
+});</code></pre>
+    <p>
+      A widget your own team builds and serves from your own origin is not worth the sandbox and message plumbing; code review and your existing CSP are enough there.
     </p>
   </div>
 </section>

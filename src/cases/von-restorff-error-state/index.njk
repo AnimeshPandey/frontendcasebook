@@ -70,8 +70,28 @@ ogImage: https://frontendcasebook.com/brand/cases/von-restorff-error-state-og.pn
   </div>
   <div class="tone-staff">
     <p>
-      On submit, focus moves to the summary, as GOV.UK requires, so screen reader users hear the problem straight away. The input gets <code>aria-invalid="true"</code> and <code>aria-describedby</code> pointing at its message. Repeat submits dropped sharply in the first week.
+      On submit, focus moves to the summary, as GOV.UK requires, so screen reader users hear the problem straight away. The input gets <code>aria-invalid="true"</code> and <code>aria-describedby</code> pointing at its message.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>function showErrors(form, errors) {
+  for (const { field, message } of errors) {
+    const input = form.elements[field];
+    const msg = document.getElementById(`${field}-error`);
+    msg.innerHTML = '&lt;svg aria-hidden="true" class="icon-warning"&gt;&lt;/svg&gt; ';
+    msg.append(message);                                         // words, not colour alone
+    input.setAttribute('aria-invalid', 'true');
+    input.setAttribute('aria-describedby', msg.id);
+    input.closest('.field').classList.add('field--error');      // the only place red appears
+  }
+  const summary = form.querySelector('.error-summary');
+  summary.querySelector('ul').replaceChildren(...errors.map(({ field, message }) =&gt; {
+    const li = document.createElement('li');
+    li.innerHTML = `&lt;a href="#${field}"&gt;&lt;/a&gt;`;
+    li.firstChild.textContent = message;
+    return li;
+  }));
+  summary.hidden = false;
+  summary.focus();                                              // tabindex="-1" on the summary
+}</code></pre>
   </div>
 </section>
 

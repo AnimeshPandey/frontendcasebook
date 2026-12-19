@@ -318,6 +318,7 @@ class ApiService {
   }
 }</code></pre>
     <p>This gives you named cancellation: cancel all "search" requests without touching "user-profile" requests. It helps in tab-based UIs or wizard flows, where leaving a step should cancel only that step's data. It also saves the browser work, but don't count on it saving the server any: most backends finish the query unless they check for a closed connection. And never treat it as undo. A <code>POST</code> you abort may already have been processed.</p>
+    <p>Skip it when a request is cheap and its answer can't go stale, such as a config file loaded once at startup: a controller there is code with no job. And abort only stops the browser waiting; a POST the server already received still runs, so writes need to be safe to repeat.</p>
   </div>
 </section>
 

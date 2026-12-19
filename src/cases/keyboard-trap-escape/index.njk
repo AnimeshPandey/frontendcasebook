@@ -67,6 +67,17 @@ ogImage: https://frontendcasebook.com/brand/cases/keyboard-trap-escape-og.png
     <p>
       Connect the instruction to the editor with <code>aria-describedby</code>, so screen readers announce it when focus arrives. Shift+Tab should mirror Tab: outdent in indent mode, and move focus backwards after Escape.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>&lt;textarea id="code" aria-describedby="code-help"&gt;&lt;/textarea&gt;
+&lt;p id="code-help"&gt;Tab indents. Press Esc, then Tab, to leave the editor.&lt;/p&gt;
+
+let tabLeaves = false;
+code.addEventListener('keydown', (e) =&gt; {
+  if (e.key === 'Escape') { tabLeaves = true; return; }
+  if (e.key !== 'Tab' || tabLeaves) { tabLeaves = false; return; }  // the browser moves focus
+  e.preventDefault();
+  e.shiftKey ? outdent(code) : indent(code);
+});</code></pre>
+    <p>A textarea for prose, such as a comment or a bio, is not worth any Tab handling: leave Tab to the browser and nobody gets trapped.</p>
   </div>
 </section>
 

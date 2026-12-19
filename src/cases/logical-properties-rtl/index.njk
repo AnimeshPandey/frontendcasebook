@@ -151,6 +151,24 @@ ogImage: https://frontendcasebook.com/brand/cases/logical-properties-rtl-og.png
     <p>
       When you store a scroll position to restore it, store it as distance from the start (<code>Math.abs(scrollLeft)</code>) and apply it with the sign of the current direction. A position saved in one language and restored in another otherwise lands somewhere random.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>function next(row) {
+  const rowBox = row.getBoundingClientRect();
+  const rtl = getComputedStyle(row).direction === 'rtl';
+  const hidden = [...row.children].find((item) =&gt; {
+    const r = item.getBoundingClientRect();
+    return rtl ? r.left &lt; rowBox.left : r.right &gt; rowBox.right; // first item cut off at the end
+  });
+  hidden?.scrollIntoView({ inline: 'start', block: 'nearest', behavior: 'smooth' });
+}</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('Next scrolls forward in Arabic', async ({ page }) =&gt; {
+  await page.goto('/ar/products/42');
+  const row = page.locator('.related-row');
+  await page.getByRole('button', { name: 'التالي' }).click();
+  await expect.poll(() =&gt; row.evaluate((el) =&gt; Math.abs(el.scrollLeft))).toBeGreaterThan(0);
+});</code></pre>
+    <p>
+      A site that will only ever ship in left-to-right languages can keep <code>scrollLeft += 240</code>; that is enough there. Switch before the first RTL locale, because the bug is silent until someone presses Next in Arabic or Hebrew.
+    </p>
   </div>
 </section>
 

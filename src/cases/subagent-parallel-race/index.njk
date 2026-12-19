@@ -146,6 +146,31 @@ ogImage: https://frontendcasebook.com/brand/cases/subagent-parallel-race-og.png
     <p>
       Pass the abort signal through to every <code>fetch</code> each subagent makes, so cancelling stops network work as well as UI updates.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>let current = null;
+
+async function ask(question) {
+  current?.controller.abort();                                   // stop the old run's subagents
+  const run = { id: crypto.randomUUID(), controller: new AbortController() };
+  current = run;
+  clearSlots();
+
+  const agents = ['docs', 'code', 'issues'];
+  await Promise.allSettled(agents.map(async (agent) =&gt; {
+    const result = await runSubagent(agent, question, { signal: run.controller.signal });
+    if (current?.id !== run.id) return;                          // a newer question owns the slots
+    fillSlot(agent, result);
+  }));
+}</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a slow answer to the first question never lands', async () =&gt; {
+  vi.useFakeTimers();
+  runSubagent.mockImplementation((agent, q) =&gt;
+    new Promise((r) =&gt; setTimeout(() =&gt; r(`${agent}: ${q}`), q === 'first' ? 900 : 100)));
+  ask('first');
+  ask('second');
+  await vi.runAllTimersAsync();
+  expect(slotText('docs')).toBe('docs: second');
+});</code></pre>
+    <p>A single request with nothing to replace it is not worth run IDs: one <code>AbortController</code> on unmount is enough.</p>
   </div>
   <div class="tone-staff">
     <p>

@@ -160,6 +160,15 @@ helpFrame.contentWindow.postMessage({ type: 'theme', value: 'dark' }, HELP_ORIGI
     <p>
       For a long-lived conversation with one iframe, a <code>MessageChannel</code> handed over once, after the origin check, gives you a private port that other windows can't post to. Still validate what arrives on it.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('only the help iframe can resize the widget', async ({ page }) =&gt; {
+  await page.goto('/checkout');
+  const before = await page.locator('#help-widget').evaluate((el) =&gt; el.style.height);
+  await page.evaluate(() =&gt; window.dispatchEvent(new MessageEvent('message', {
+    origin: 'https://ads.example', source: window, data: { type: 'resize', height: 600 },
+  })));
+  expect(await page.locator('#help-widget').evaluate((el) =&gt; el.style.height)).toBe(before);
+});</code></pre>
+    <p>A page with no iframes or popups that need to talk to it is not worth a <code>message</code> listener at all: leave it out, and there is nothing to check.</p>
   </div>
 </section>
 

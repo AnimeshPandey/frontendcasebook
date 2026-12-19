@@ -145,6 +145,32 @@ ogImage: https://frontendcasebook.com/brand/cases/pagination-cursor-og.png
     <p>
       A cursor needs a stable, unique sort order, so sort by timestamp and then id. Decide what a cursor means after its item is deleted (keyset cursors keep working, because they compare values rather than look the row up), and give cursors an expiry if they encode filters that can change.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>-- keyset page: rows after the cursor (created_at, id), newest first
+SELECT * FROM events
+WHERE (created_at, id) &lt; ($1, $2)
+ORDER BY created_at DESC, id DESC
+LIMIT 8;</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const feed = useInfiniteQuery({
+  queryKey: ['events'],
+  queryFn: ({ pageParam }) =&gt; fetch(`/events?limit=8${pageParam ? `&amp;after=${pageParam}` : ''}`).then((r) =&gt; r.json()),
+  initialPageParam: null,
+  getNextPageParam: (last) =&gt; last.nextCursor ?? undefined,
+});
+const events = [...new Map(feed.data?.pages.flatMap((p) =&gt; p.items).map((e) =&gt; [e.id, e])).values()]; // dedupe by id</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('new and deleted events do not repeat or skip anything', async () =&gt; {
+  const seen = [];
+  let page = await api.events({ limit: 8 });
+  seen.push(...page.items.map((e) =&gt; e.id));
+  await server.addEvents(3);
+  await server.deleteEvent(seen[2]);
+  page = await api.events({ limit: 8, after: page.nextCursor });
+  seen.push(...page.items.map((e) =&gt; e.id));
+  expect(new Set(seen).size).toBe(seen.length);
+  expect(seen).toEqual(server.idsAtStart().slice(0, 16));
+});</code></pre>
+    <p>
+      For a report table that doesn't change while someone reads it and needs "jump to page 7", offset is enough; a cursor there only removes a feature people use.
+    </p>
   </div>
 </section>
 

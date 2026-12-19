@@ -49,7 +49,7 @@ ogImage: https://frontendcasebook.com/brand/cases/fraud-without-fingerprinting-o
   </div>
   <div class="tone-staff">
     <p>
-      An unusual order is a reason to ask, and a block is the last step. With 3-D Secure the customer's bank asks them to confirm, often in its app. An honest person loses half a minute, and most thieves stop there.
+      An unusual order is a reason to ask, and a block is the last step. With 3-D Secure the customer's bank asks them to confirm, often in its app. An honest customer confirms in a moment; a thief who has the card number but not the customer's phone can't.
     </p>
   </div>
 </section>
@@ -149,6 +149,28 @@ ogImage: https://frontendcasebook.com/brand/cases/fraud-without-fingerprinting-o
   <div class="tone-staff">
     <p>
       Private State Tokens let a site that already trusts a browser vouch for it, without saying who the person is. Treat a token as a reason to ask less, and never as the only check. Whether fraud prevention needs consent where you sell is a question for your lawyers.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>function risk(order, account) {
+  let score = 0;
+  if (account.ageDays &lt; 1) score += 2;
+  if (order.total &gt; 200) score += 1;
+  if (order.shipTo !== account.lastShipTo) score += 1;
+  if (account.cardsTriedToday &gt; 2) score += 3;
+  return score; // no device details read
+}
+
+const intent = await stripe.paymentIntents.create({
+  amount: order.total * 100,
+  currency: 'usd',
+  payment_method_options: { card: { request_three_d_secure: risk(order, account) &gt;= 3 ? 'any' : 'automatic' } },
+});</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('two pupils on identical school laptops are scored the same as anyone else', () =&gt; {
+  const account = { ageDays: 400, lastShipTo: 'home', cardsTriedToday: 0 };
+  expect(risk({ total: 18, shipTo: 'home' }, account)).toBe(0);
+  expect(risk({ total: 220, shipTo: 'sister' }, { ...account, ageDays: 0 })).toBe(4); // asks the bank, doesn't block
+});</code></pre>
+    <p>
+      A shop that sells only low-value digital goods may find 3-D Secure on odd orders is enough on its own, and a scoring model is overkill until fraud losses justify one.
     </p>
   </div>
 </section>

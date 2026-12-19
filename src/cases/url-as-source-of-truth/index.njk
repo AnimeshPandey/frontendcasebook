@@ -29,7 +29,7 @@ ogImage: https://frontendcasebook.com/brand/cases/url-as-source-of-truth-og.png
     <p>Filter, sort, pagination, and search state is "UI state that users expect to be bookmarkable and shareable." Storing it in component state is a UX failure: it's ephemeral, doesn't survive refresh, and can't be linked to. The URL querystring is the natural, persistent store for this state.</p>
   </div>
   <div class="tone-staff">
-    <p>URL-as-state is also SEO state for e-commerce and content sites. Google indexes URL-parameterized filter pages. Products filtered by category at <code>/products?category=shoes&sort=price</code> can rank. Component state at the same URL cannot. The architecture decision has both UX and business implications.</p>
+    <p>URL-as-state is also SEO state for e-commerce and content sites. A filtered page at <code>/products?category=shoes&amp;sort=price</code> can be crawled and indexed; the same filters held in component state can't, because the crawler only ever sees the default view. Google's faceted navigation guidance adds the other side: block crawling of filter combinations you don't want in search, because they multiply fast. The architecture decision has both UX and business implications.</p>
   </div>
 </section>
 
@@ -100,7 +100,7 @@ function ProductFilters() {
     <p>The implementation used <code>useState</code> for all four filter values. No URL sync, no serialization, no <code>history.pushState</code>. When Sarah copied the URL, she copied <code>/customers</code>, a URL that carries no filter information whatsoever. When James opened it, the component initialized with default state. When Sarah refreshed, the component re-mounted with default state. Four filters, four state values, zero persistence.</p>
   </div>
   <div class="tone-staff">
-    <p>This bug has a hidden business cost: the filters Sarah applied were a meaningful analysis: 47 Pro accounts in APAC who joined in the last 30 days, the team's highest-priority expansion targets. Every time someone needs to reproduce this view, they spend 5 minutes re-applying 4 filters. Multiply by team size and frequency, and the lost time is significant. The feature appears to work, so it never gets prioritized for a fix. URL-as-state is a correctness requirement, not a polish feature.</p>
+    <p>This bug has a hidden business cost: the filters Sarah applied were a meaningful analysis: 47 Pro accounts in APAC who joined in the last 30 days, the team's highest-priority expansion targets. Everyone who needs that view has to rebuild it by hand, and can get one of the four filters wrong without noticing. The feature appears to work, so it never gets prioritized for a fix. URL-as-state is a correctness requirement, not a polish feature.</p>
   </div>
 </section>
 
@@ -108,7 +108,7 @@ function ProductFilters() {
 <section class="case-chapter" data-chapter="story-2">
   <h2>Every filter change writes to the URL</h2>
   <div class="tone-junior">
-    <p>After the fix, applying filters updates the URL bar in real time: <code>/customers?status=active&region=apac&plan=pro&joined=30d</code>. Sarah applies her 4 filters, copies that URL, and pastes it to James. He opens it: the exact same 47 accounts, filters pre-applied. She refreshes, and filters persist. The URL is now the source of truth. The data lives in the address bar, not React memory.</p>
+    <p>After the fix, applying filters updates the URL bar in real time: <code>/customers?status=active&amp;region=apac&amp;plan=pro&amp;joined=30d</code>. Sarah applies her 4 filters, copies that URL, and pastes it to James. He opens it: the exact same 47 accounts, filters pre-applied. She refreshes, and filters persist. The URL is now the source of truth. The data lives in the address bar, not React memory.</p>
   </div>
   <div class="tone-mid">
     <p>The migration was mechanical. Each <code>useState</code> filter was replaced with a read from <code>URLSearchParams</code> and writes through <code>history.pushState</code>. A <code>popstate</code> listener keeps the UI in sync when the user navigates back/forward. In React Router v6, <code>useSearchParams</code> does this in one hook:</p>
@@ -125,7 +125,7 @@ const setFilter = (key, value) =&gt;
   setSearchParams(prev =&gt; { prev.set(key, value); return prev; });</code></pre>
   </div>
   <div class="tone-staff">
-    <p>Two additional wins came from the migration: (1) Google started indexing the filtered URLs for publicly visible product catalog pages, and <code>/products?category=shoes&sort=price-asc</code> became a rankable page. (2) Support tickets with "can you look at this?" started including a URL with full context instead of written descriptions. The team added a Playwright test that navigates to a hardcoded filter URL and asserts the correct filtered result count, a test that was impossible before the fix.</p>
+    <p>Two more things came with the URL. A bug report could now carry the exact view as a link instead of a description. And on the public catalog, filtered pages such as <code>/products?category=shoes&amp;sort=price-asc</code> became URLs a crawler can reach, which is worth deciding on purpose: Google's faceted navigation guidance says to block crawling of filter URLs you don't need in search. The team added a Playwright test that navigates to a hardcoded filter URL and asserts the correct filtered result count, a test that was impossible before the fix.</p>
   </div>
 </section>
 
@@ -254,7 +254,8 @@ function Filters() {
   </div>
   <div class="tone-staff">
     <p>At design system / team scale, consider a typed URL state hook:</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// nuqs (Next.js) or custom: typed search param hooks
+    <p>Not every piece of state belongs in the URL. An open menu, a hover, a draft in a text field or a selection that only matters until the next click would clutter history and links; skip it when the state wouldn't make sense to someone opening the link cold.</p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// nuqs has adapters for Next.js, React Router, Remix and TanStack Router
 import { useQueryState } from 'nuqs';
 
 function Filters() {

@@ -3,35 +3,35 @@
   "hints": [
     {
       "chapter": "hook",
-      "junior": "When an LLM streams tokens, you get a character every few milliseconds. Appending each token directly to the DOM fires a layout recalculation on every character. On a 500-token response, that's 500 forced layouts.",
-      "mid": "The fix is a requestAnimationFrame buffer: accumulate tokens in a string, flush to the DOM at 60fps. Users see smooth streaming; the browser batches the reflows to once per frame.",
-      "staff": "Token streaming UI is an I/O-bound vs CPU-bound mismatch. The LLM can emit 30–80 tokens/sec; the browser can paint 60fps. Without buffering, you're forcing 80 DOM mutations/sec when 60 paints/sec is the display ceiling; the extras are wasted CPU."
+      "junior": "Several renders, one painted frame.",
+      "mid": "Each render parses the whole answer.",
+      "staff": "The work is before the DOM write."
     },
     {
       "chapter": "demo",
-      "junior": "Watch the 'Unbuffered' animation: each token causes a visible layout shift. The 'Buffered' animation streams smoothly (same token rate, different DOM update strategy).",
-      "mid": "Open the Performance panel on the unbuffered demo. You'll see a wall of purple 'Recalculate Style' tasks. The buffered demo shows clean 16ms frame blocks with one layout per frame.",
-      "staff": "The buffer accumulates tokens in a module-level string. requestAnimationFrame reads from the string and flushes to the DOM, then schedules the next frame. On idle (stream end), cancel the animation frame handle. This is the minimal correct implementation."
+      "junior": "Same answer, two render rates.",
+      "mid": "Count renders against painted frames.",
+      "staff": "Slow the CPU and run it again."
     },
     {
       "chapter": "concept",
-      "junior": "The fix is one habit: collect every token that lands between frames into a string, then flush the whole thing to the DOM once per frame instead of once per character.",
-      "mid": "The word-boundary variant, flushing at spaces and punctuation instead of on every animation frame, is what makes streaming feel like reading instead of watching characters trickle in.",
-      "staff": "Wrap the buffer flush in startTransition, not instead of the rAF loop but inside it: that marks the update as non-urgent so React can defer it during typing or scrolling without you managing priority by hand."
+      "junior": "Tokens in a ref, one render a frame.",
+      "mid": "Matters when tokens outpace frames.",
+      "staff": "Memoise the finished blocks."
     },
     {
       "chapter": "fe-depth",
-      "junior": "EventSource is the simplest way to consume a stream, but it can't send an Authorization header: the moment you need an API key, you're reaching for fetch + ReadableStream instead.",
-      "mid": "Don't render streaming markdown mid-parse: a half-closed code fence is a real intermediate state you'll hit. Either use an incremental parser built for it, or just show raw text until the stream ends.",
-      "staff": "Scroll-to-bottom belongs inside the rAF callback, not on every token arrival: calling it per-token is exactly the kind of per-character DOM work this whole pattern exists to eliminate."
+      "junior": "Flush when the stream ends.",
+      "mid": "Skip it for slow, cheap text.",
+      "staff": "Keep tokens out of aria-live."
     }
   ],
   "anecdotes": [
     {
       "chapter": "concept",
-      "junior": "My first AI chat UI appended every token directly. On a phone, it lagged badly; the CPU was maxed out doing a DOM mutation 60 times a second. Adding a 16ms rAF buffer made it buttery smooth.",
-      "mid": "Most AI UI frameworks (Vercel AI SDK, Langchain streaming helpers) return async iterables for token streams. The cursor/word boundary buffering is still your responsibility: the framework gives you the stream, you own the render loop.",
-      "staff": "Advanced pattern: buffer to word boundaries (space or punctuation), not frame boundaries. This makes the streaming feel more natural: full words appear at once rather than character-by-character. Combine with rAF to ensure the word-boundary flush still happens at most 60 times/sec."
+      "junior": "A frame lasts about 16 milliseconds at 60 hertz. Tokens that land inside the same frame can share one render.",
+      "mid": "The AI SDK's useChat has a throttle option that caps how often messages update, which does the buffering for you.",
+      "staff": "Markdown memoisation works because finished blocks never change: only the last block of a streaming answer is still growing."
     }
   ],
   "voice": {
@@ -39,27 +39,27 @@
     "sections": [
       {
         "chapter": "hook",
-        "junior": "Hey! Today we're fixing a performance problem with AI streaming UIs: why appending every token to the DOM is slow, and how to buffer for smooth rendering.",
-        "mid": "This case covers the requestAnimationFrame buffering pattern for token streams, the mismatch between LLM emission rate and browser paint rate, and word-boundary flush strategies.",
-        "staff": "We're covering the I/O vs CPU budget mismatch, rAF loop implementation, word-boundary buffering, and how Vercel AI SDK and Langchain streaming iterables interact with the render layer."
+        "junior": "Hey! Today's chat answer stutters as it gets longer, and it isn't the DOM's fault. Let's see where the time goes.",
+        "mid": "Tokens can arrive several to a frame, and every render parses the whole answer again, so most of that work is never seen.",
+        "staff": "We're separating the DOM write, which is cheap, from the rendering and markdown parsing before it, which isn't."
       },
       {
         "chapter": "concept",
-        "junior": "Instead of updating the page for every single token, collect the tokens that arrive between frames and flush them all at once, right when the next frame starts.",
-        "mid": "A word-boundary variant flushes on spaces and punctuation instead of on every frame, so full words appear at once instead of trickling in character by character.",
-        "staff": "Watch your framework integration: wrap streaming callbacks in the buffer pattern, let React 18's startTransition mark updates as non-urgent, and always cancel the animation frame handle when the component unmounts."
+        "junior": "Keep tokens in a ref, and move them into state once per animation frame. However many arrive, the answer renders once a frame.",
+        "mid": "This only matters when tokens arrive faster than frames, or when one render takes longer than the gap between tokens.",
+        "staff": "Split the answer into markdown blocks and memoise them, so only the block that's still growing gets parsed again."
       },
       {
         "chapter": "demo",
-        "junior": "Watch the 'Unbuffered' animation: each token causes a visible layout shift. The 'Buffered' animation streams smoothly (same token rate, different DOM update strategy).",
-        "mid": "Open the Performance panel on the unbuffered demo. You'll see a wall of purple 'Recalculate Style' tasks. The buffered demo shows clean 16ms frame blocks with one layout per frame.",
-        "staff": "The buffer accumulates tokens in a module-level string. requestAnimationFrame reads from the string and flushes to the DOM, then schedules the next frame. On idle (stream end), cancel the animation frame handle. This is the minimal correct implementation."
+        "junior": "Here's the same answer streamed two ways: one render per token, and one render per frame.",
+        "mid": "Compare renders with frames painted. In the per-token mode, most renders get replaced before the screen shows them.",
+        "staff": "Render time is measured on your device. Slow the CPU down in DevTools and stream it again to see the gap grow."
       },
       {
         "chapter": "takeaway",
-        "junior": "Don't push every token straight to the page. Buffer them in a string and flush once per animation frame instead.",
-        "mid": "LLMs emit tokens faster than the display can usefully show them. Extra updates between frames are wasted work that produces nothing visible.",
-        "staff": "Every token-level DOM mutation risks a style recalculation. At sixty mutations a second you can burn your entire per-frame budget on updates nobody sees. One flush per frame cuts that by about ninety-five percent."
+        "junior": "Collect tokens outside state and render once per frame, not once per token.",
+        "mid": "The buffer matters when tokens outpace frames, and you flush it directly when the stream ends.",
+        "staff": "Make each render cheap too: memoise finished markdown blocks so only the growing one is parsed."
       }
     ]
   },
@@ -74,6 +74,10 @@
         {
           "label": "Try fixed",
           "target": "[data-demo-state=fixed]"
+        },
+        {
+          "label": "Stream it",
+          "target": "[data-run]"
         }
       ],
       "mid": [
@@ -84,6 +88,10 @@
         {
           "label": "Toggle fixed",
           "target": "[data-demo-state=fixed]"
+        },
+        {
+          "label": "Stream it",
+          "target": "[data-run]"
         }
       ],
       "staff": [
@@ -94,6 +102,10 @@
         {
           "label": "Fixed state",
           "target": "[data-demo-state=fixed]"
+        },
+        {
+          "label": "Stream it",
+          "target": "[data-run]"
         }
       ]
     },
