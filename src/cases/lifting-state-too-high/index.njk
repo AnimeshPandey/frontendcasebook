@@ -151,6 +151,29 @@ ogImage: https://frontendcasebook.com/brand/cases/lifting-state-too-high-og.png
     <p>
       The React Compiler memoizes components automatically, which hides many of these cascades. Colocated state still makes the data flow easier to follow, so keep it as the default with the compiler on.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>function ReleaseNotesPage() {
+  const [comments, setComments] = useState(initial);
+  return (
+    &lt;&gt;
+      &lt;Composer onPost={(text) =&gt; setComments((c) =&gt; [...c, newComment(text)])} /&gt;
+      &lt;CommentList comments={comments} /&gt;
+      &lt;LikesSidebar comments={comments} /&gt;
+    &lt;/&gt;
+  );
+}
+
+function Composer({ onPost }) {
+  const [draft, setDraft] = useState('');                  // only Composer reads it, so it lives here
+  return (
+    &lt;form onSubmit={(e) =&gt; { e.preventDefault(); onPost(draft); setDraft(''); }}&gt;
+      &lt;textarea value={draft} onChange={(e) =&gt; setDraft(e.target.value)} aria-label="Comment" /&gt;
+      &lt;button&gt;Post&lt;/button&gt;
+    &lt;/form&gt;
+  );
+}</code></pre>
+    <p>
+      When a second component does need the live draft, such as a preview beside the box, lifting it is right and moving it down is not worth fighting for: keep the expensive list out of that shared parent instead.
+    </p>
   </div>
 </section>
 
