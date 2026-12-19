@@ -70,7 +70,7 @@ ogImage: https://frontendcasebook.com/brand/cases/form-multi-step-wizard-og.png
   </div>
   <div class="tone-staff">
     <p>
-      The step tabs only enable steps the person has already reached. Accounts with missing addresses stopped arriving, and the Back button stopped showing up in support tickets.
+      The step tabs only enable steps the person has already reached, so Review can't be opened before details and address are valid.
     </p>
   </div>
 </section>
@@ -150,6 +150,27 @@ ogImage: https://frontendcasebook.com/brand/cases/form-multi-step-wizard-og.png
   <div class="tone-staff">
     <p>
       For longer flows, a library such as XState gives you the machine, guards and a visual chart of the states, which helps when product changes the flow every quarter.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const NEXT = { details: 'address', address: 'review' };
+const BACK = { address: 'details', review: 'address' };
+
+function go(event) {
+  const to = (event === 'NEXT' ? NEXT : BACK)[step];
+  if (!to || (event === 'NEXT' &amp;&amp; !isValid(step))) return;
+  history.pushState({ step: to }, '', `?step=${to}`);
+  render(to);
+}
+addEventListener('popstate', () =&gt; render(new URLSearchParams(location.search).get('step') ?? 'details'));</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('browser Back returns to the previous step with answers kept', async ({ page }) =&gt; {
+  await page.goto('/signup');
+  await page.getByLabel('Email').fill('ana@example.com');
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.goBack();
+  await expect(page).toHaveURL(/step=details/);
+  await expect(page.getByLabel('Email')).toHaveValue('ana@example.com');
+});</code></pre>
+    <p>
+      A two-field form doesn't need a wizard or a state machine; one page is enough. Split a form into steps only when it is long enough that one page would overwhelm.
     </p>
   </div>
 </section>
