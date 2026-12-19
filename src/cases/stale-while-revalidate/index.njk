@@ -145,6 +145,32 @@ ogImage: https://frontendcasebook.com/brand/cases/stale-while-revalidate-og.png
     <p>
       Persist the cache across visits (IndexedDB or a service worker cache) or the first load of every session still waits. Version the saved shape, so a deploy that changes the response doesn't render an old object the new code can't read. And keep must-be-current data out of it.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const KEY = 'shell:v3';  // bump when the response shape changes
+
+export function useShell() {
+  const [shell, setShell] = useState(() =&gt; JSON.parse(localStorage.getItem(KEY) ?? 'null'));
+  const [status, setStatus] = useState(shell ? 'checking' : 'loading');
+  useEffect(() =&gt; {
+    fetch('/api/shell')
+      .then((r) =&gt; r.json())
+      .then((fresh) =&gt; { localStorage.setItem(KEY, JSON.stringify(fresh)); setShell(fresh); setStatus('fresh'); })
+      .catch(() =&gt; setStatus(shell ? 'offline' : 'error'));
+  }, []);
+  return { shell, status };   // render shell straight away; show status in the header
+}
+
+// server side, for responses a minute old can't hurt:
+// Cache-Control: max-age=1, stale-while-revalidate=59</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a reload shows the saved projects before the network answers', async () =&gt; {
+  localStorage.setItem('shell:v3', JSON.stringify({ projects: [{ id: 1, name: 'Website' }] }));
+  server.delay('/api/shell', 2000);
+  render(&lt;Sidebar /&gt;);
+  expect(screen.getByRole('link', { name: 'Website' })).toBeVisible();
+  expect(screen.getByText('Checking for updates…')).toBeVisible();
+});</code></pre>
+    <p>
+      Data a user acts on straight away, such as a balance or a permission, is not worth serving stale; waiting for the network is the cost of being right there.
+    </p>
   </div>
 </section>
 
