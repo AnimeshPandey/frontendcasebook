@@ -22,6 +22,15 @@ const { liveCases, liveCaseCount, caseNav, nextWave, hubGridCases } = require('.
 const { lastCommitDate } = require('./lib/git-dates');
 const { caseyAside } = require('./lib/casey-aside');
 
+const tally = (key) => libraryEntries.reduce((n, e) => {
+  [].concat(e[key] || []).forEach((k) => n.set(k, (n.get(k) || 0) + 1));
+  return n;
+}, new Map());
+const byCategory = tally('categories');
+const byCompany = tally('companySlug');
+hubFacets.categories.forEach((c) => { c.count = byCategory.get(c.id) || 0; });
+hubFacets.companies.forEach((c) => { c.count = byCompany.get(c.slug) || 0; });
+
 /* Stamp each library entry with its real 1-based position in libraryEntries'
    canonical order, once, on the shared object — so the reading-card catalog
    number is always this entry's true global position no matter which
@@ -413,9 +422,9 @@ module.exports = function (eleventyConfig) {
     for (const slug of closest || []) {
       if (picked.length < 3 && !picked.some((r) => r.slug === slug)) picked.push({ slug });
     }
-    return picked.map(({ slug, title }) => {
+    return picked.map(({ slug }) => {
       const entry = bySlug.get(slug);
-      return { slug, title: title || (entry ? entry.title : slug), live: Boolean(entry && entry.status === 'live') };
+      return { slug, title: entry ? entry.title : slug, live: Boolean(entry && entry.status === 'live') };
     });
   });
 

@@ -115,8 +115,8 @@ relatedCases: []
           </button>
         </div>
         <p class="case-demo__state-label" aria-live="polite">Showing: TODO fixed-state label</p>
-        <div class="case-demo__viewport" id="demo-viewport" style="min-height:160px;"></div>`
-      : `        <div class="case-demo__viewport" id="demo-viewport" style="min-height:160px;"></div>`;
+        <div class="case-demo__viewport" id="demo-viewport"></div>`
+      : `        <div class="case-demo__viewport" id="demo-viewport"></div>`;
 
   const body = `
 {# ── Chapter: Hook ── #}
