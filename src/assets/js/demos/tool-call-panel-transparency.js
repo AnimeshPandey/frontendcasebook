@@ -70,7 +70,7 @@ function setup(vp, mode) {
   const step = (summary) => {
     const d = document.createElement('details');
     d.style.cssText = 'border:1px solid var(--casebook-border);border-radius:8px;background:var(--casebook-bg);padding:6px 10px;';
-    d.innerHTML = `<summary style="cursor:pointer;"><span data-dot aria-hidden="true">●</span> <span data-sum>${esc(summary)}</span> <span data-st style="font-size:12px;font-weight:600;"></span></summary><div data-body style="${MONO}white-space:pre-wrap;color:var(--casebook-ink-muted);margin-top:6px;"></div>`;
+    d.innerHTML = `<summary style="cursor:pointer;"><span data-dot aria-hidden="true">●</span> <span data-sum>${esc(summary)}</span> <span data-st data-no-mark style="font-size:12px;font-weight:600;"></span></summary><div data-body style="${MONO}white-space:pre-wrap;color:var(--casebook-ink-muted);margin-top:6px;"></div>`;
     thread.append(d);
     const set = (status, color, body) => {
       d.querySelector('[data-st]').textContent = status;

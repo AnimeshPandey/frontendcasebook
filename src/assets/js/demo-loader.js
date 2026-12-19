@@ -13,6 +13,30 @@ function runnerFirst(root) {
   if (run) vp.insertBefore(run, pre);
 }
 
+// Status colours also get a mark, so colour is never the only signal.
+const ROLES = [['--casebook-ok', 'ok'], ['--casebook-critical', 'bad'], ['--casebook-warn', 'warn']];
+const SKIP = 'button, a, input, select, textarea, label, pre, code, svg, [data-no-mark]';
+const PICK = ['--casebook-ok', '--casebook-critical', '--casebook-warn'].map((v) => `.case-demo__viewport [style*="${v}"]`).join(', ') + ', [data-mark]';
+function markStates(root) {
+  let t;
+  const scan = () => {
+    const probe = document.body.appendChild(document.createElement('i'));
+    const role = {};
+    for (const [v, r] of ROLES) { probe.style.color = `var(${v})`; role[getComputedStyle(probe).color] = r; }
+    probe.remove();
+    for (const el of root.querySelectorAll(PICK)) {
+      const c = getComputedStyle(el).color;
+      const r = role[c] && el.parentElement && getComputedStyle(el.parentElement).color !== c && !el.closest(SKIP)
+        && /\S/.test(el.textContent) && !/[✓✗⚠✔✘✕×●○]/.test(el.textContent) ? role[c] : '';
+      if (r) el.dataset.mark = r; else if (el.dataset.mark) delete el.dataset.mark;
+    }
+  };
+  const later = () => { clearTimeout(t); t = setTimeout(scan, 120); };
+  new MutationObserver(later).observe(root, { childList: true, subtree: true, characterData: true, attributeFilter: ['style', 'class', 'hidden'] });
+  document.addEventListener('themechange', later);
+  later();
+}
+
 export function load(root) {
   if (root.dataset.loaded) return;
   root.dataset.loaded = '1';
@@ -23,7 +47,7 @@ export function load(root) {
     .then(m => {
       if (typeof m.initDemo === 'function') {
         if (interactive) interactive.removeAttribute('hidden');
-        return Promise.resolve(m.initDemo(root, root.dataset)).then(() => runnerFirst(root));
+        return Promise.resolve(m.initDemo(root, root.dataset)).then(() => { runnerFirst(root); markStates(root); });
       }
     })
     .catch(err => {
