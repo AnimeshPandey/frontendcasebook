@@ -151,6 +151,28 @@ ogImage: https://frontendcasebook.com/brand/cases/module-federation-boundary-og.
     <p>
       Pass plain data across the boundary: props, events and URLs. Context and stores shared between separately deployed apps tie their releases together, which is what micro-frontends were meant to avoid.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// @shop/mf-shared: one list every app imports
+export const singletons = {
+  react: { singleton: true, requiredVersion: '^18.3.0' },
+  'react-dom': { singleton: true, requiredVersion: '^18.3.0' },
+  'react-router-dom': { singleton: true, requiredVersion: '^6.26.0' },
+  '@shop/session': { singleton: true, requiredVersion: '^2.0.0' },
+};
+
+// cart/webpack.config.js
+const { ModuleFederationPlugin } = require('webpack').container;
+new ModuleFederationPlugin({
+  name: 'cart',
+  filename: 'remoteEntry.js',
+  exposes: { './CartHeader': './src/CartHeader' },
+  shared: singletons,
+});
+
+// host: plain data across the boundary
+&lt;CartHeader userName={session.user?.name ?? null} itemCount={cart.count} /&gt;</code></pre>
+    <p>
+      A part that is built and released together with the host is not worth Module Federation: an npm package or a monorepo import is enough, and the bundler dedupes React for you.
+    </p>
   </div>
 </section>
 
