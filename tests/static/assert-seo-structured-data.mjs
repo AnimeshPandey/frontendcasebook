@@ -123,6 +123,8 @@ if (!chapterMd.startsWith('# 01. ') || chapterMd.includes('<figure')) errors.pus
 const llms = readFileSync(path.join(DEPLOY, 'llms.txt'), 'utf8');
 if (!/^## When to use this/m.test(llms)) errors.push('llms.txt: no "When to use this" section');
 if (!/^## If the problem looks like this\n\n- /m.test(llms)) errors.push('llms.txt: no symptom list');
+const feed = readFileSync(path.join(DEPLOY, 'feed.xml'), 'utf8');
+if (/<(managingEditor|webMaster)>(?![^<]*@)/.test(feed)) errors.push('feed.xml: managingEditor or webMaster must be an email address (RSS 2.0)');
 const descs = new Map();
 for (const dir of readdirSync(path.join(DEPLOY, 'book'), { withFileTypes: true })) {
   const f = path.join(DEPLOY, 'book', dir.name, 'index.html');
