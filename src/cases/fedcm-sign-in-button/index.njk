@@ -150,6 +150,31 @@ ogImage: https://frontendcasebook.com/brand/cases/fedcm-sign-in-button-og.png
     <p>
       Know a person by the issuer and subject in the token, <code>iss</code> and <code>sub</code> together. An email can be given to someone else later, so when a new sign-in matches an old account only by email, ask the person to sign in to the old account once before you link them.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>async function signIn() {
+  const nonce = await fetch('/auth/nonce', { method: 'POST' }).then((r) =&gt; r.text());
+  if ('IdentityCredential' in window) {
+    try {
+      const cred = await navigator.credentials.get({
+        identity: { providers: [{ configURL: 'https://id.acme.example/fedcm.json', clientId: 'recipes', params: { nonce } }] },
+      });
+      return fetch('/auth/fedcm', { method: 'POST', body: cred.token });
+    } catch { /* dismissed or unavailable: fall through to the redirect */ }
+  }
+  saveDraft();
+  location.assign(`https://id.acme.example/authorize?client_id=recipes&amp;nonce=${nonce}`);
+}</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// server: check the whole token, not just that it decodes
+import { jwtVerify, createRemoteJWKSet } from 'jose';
+const keys = createRemoteJWKSet(new URL('https://id.acme.example/jwks.json'));
+
+test('a token made for another site is refused', async () =&gt; {
+  const token = await signTestToken({ aud: 'another-site' });
+  await expect(jwtVerify(token, keys, { issuer: 'https://id.acme.example', audience: 'recipes' }))
+    .rejects.toThrow();
+});</code></pre>
+    <p>
+      If people sign in only with your own email and password, FedCM is not worth adding: it helps when another site vouches for who someone is.
+    </p>
   </div>
 </section>
 
