@@ -402,6 +402,10 @@ module.exports = function (eleventyConfig) {
     JSON.stringify(obj).replace(/</g, '\\u003c')
   );
 
+  const TAKEAWAY = '<section class="case-chapter" data-chapter="takeaway"';
+  eleventyConfig.addFilter('withReferences', (html, refs) =>
+    html.includes(TAKEAWAY) ? html.replace(TAKEAWAY, `${refs}\n${TAKEAWAY}`) : html + refs);
+
   /* A case's own related list, topped up to three with its closest live cases */
   eleventyConfig.addFilter('relatedLinks', (own, closest, cases) => {
     const bySlug = new Map(cases.map((c) => [c.slug, c]));

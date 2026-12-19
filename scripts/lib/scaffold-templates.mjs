@@ -179,11 +179,6 @@ ${demoButtons}
 ${['junior', 'mid', 'staff'].map((t) => toneBlock('fe-depth', t, slug)).join('\n')}
 </section>
 
-{# ── Chapter: References ── #}
-{# Renders automatically from mvp-references.json[slug] if an entry exists — #}
-{# add one there with real, human-verified links; do not fabricate URLs. #}
-{% include 'partials/case-references.njk' %}
-
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

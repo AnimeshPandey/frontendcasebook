@@ -136,7 +136,7 @@ describe('buildIndexNjk', () => {
     for (const chapter of ['hook', 'concept', 'story-1', 'ui-strip', 'demo', 'fe-depth', 'takeaway']) {
       assert.match(njk, new RegExp(`data-chapter="${chapter}"`));
     }
-    assert.match(njk, /case-references\.njk/);
+    assert.doesNotMatch(njk, /case-references\.njk/);
   });
 
   it('renders toggle-specific broken/fixed buttons for demoType: toggle', () => {
