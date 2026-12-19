@@ -51,9 +51,9 @@ ogImage: https://frontendcasebook.com/brand/cases/abort-controller-ghost-updates
     <p>
       Race conditions in UI data fetching are a consistency problem, not a performance problem.
       Even with perfect debouncing, slow network conditions or cache misses can cause out-of-order
-      responses. The only correct fix is cancellation at the request level, not rate-limiting
-      at the firing level.
+      responses. The fix has to stop stale responses from landing: cancel them at the request level, or ignore any response that isn't for the latest query. Rate-limiting at the firing level does neither.
     </p>
+    <p>Cancelling is not worth it for a request that changes server state, such as a save: <code>abort()</code> stops the browser waiting, not the server writing. Let the save finish, and make it safe to repeat.</p>
   </div>
 </section>
 
