@@ -151,6 +151,21 @@ ogImage: https://frontendcasebook.com/brand/cases/autocomplete-attributes-og.png
     <p>
       <code>autocomplete="off"</code> on a password field is explicitly not a reliable way to prevent saving in modern browsers: most major browsers ignore <code>off</code> for login and password fields specifically, on the reasoning that letting sites opt out of password-manager support outright is worse for user security than respecting the site's preference. If a saved password must not be filled in (an admin setting another user's password, say), MDN's advice is <code>autocomplete="new-password"</code>: it tells the browser this field wants a new value, not the stored one. Made-up values meant to defeat autofill only leave the field's purpose unknown, which MDN warns against.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>&lt;form&gt;
+  &lt;input type="text" name="username" autocomplete="username" value="ana@example.com" hidden&gt;
+  &lt;label&gt;Current password &lt;input type="password" autocomplete="current-password"&gt;&lt;/label&gt;
+  &lt;label&gt;New password &lt;input type="password" autocomplete="new-password"&gt;&lt;/label&gt;
+  &lt;label&gt;Confirm new password &lt;input type="password" autocomplete="new-password"&gt;&lt;/label&gt;
+&lt;/form&gt;</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('every password field says what it is for', async ({ page }) =&gt; {
+  await page.goto('/settings/password');
+  const tokens = await page.locator('input[type=password]')
+    .evaluateAll((els) =&gt; els.map((el) =&gt; el.getAttribute('autocomplete')));
+  expect(tokens).toEqual(['current-password', 'new-password', 'new-password']);
+});</code></pre>
+    <p>
+      Fields that hold nothing about the user, such as a search box or a quantity, don't need a token; WCAG 1.3.5 covers only information about the user. For those, the browser's default is enough.
+    </p>
   </div>
 </section>
 
