@@ -145,6 +145,20 @@ ogImage: https://frontendcasebook.com/brand/cases/grid-auto-fr-trap-og.png
     <p>
       The automatic minimum is the same idea as <code>min-width: auto</code> on flex items, and has the same fix. Tables, <code>pre</code> blocks, images without a <code>max-width</code> and long words are the usual culprits. In DevTools, the grid overlay shows each track's size, which makes a stretched track easy to spot.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>.log-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.log-row .url { overflow-wrap: anywhere; }
+.plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); gap: 1rem; }</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a long URL does not widen its column', async ({ page }) =&gt; {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/requests?fixture=long-export-url');
+  const [a, b] = await page.locator('.log-row').first().locator('&gt; *')
+    .evaluateAll((els) =&gt; els.map((el) =&gt; el.getBoundingClientRect().width));
+  expect(Math.abs(a - b)).toBeLessThan(1);
+  expect(await page.evaluate(() =&gt; document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});</code></pre>
+    <p>
+      When every cell holds short, known content, such as two-word labels, plain <code>1fr</code> is enough; the automatic minimum only bites when content can be long or unbreakable.
+    </p>
   </div>
 </section>
 
