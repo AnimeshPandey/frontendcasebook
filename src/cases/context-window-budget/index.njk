@@ -40,6 +40,13 @@ ogImage: https://frontendcasebook.com/brand/cases/context-window-budget-og.png
       <li><strong>Tool outputs</strong>: variable, truncate long outputs</li>
     </ul>
     <p>For single-shot code tasks, the principle is simpler: send the least that still answers the question. Usually that's the error, the stack trace, the function it points to and the types it uses.</p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a long chat still fits the budget and keeps the question', () =&gt; {
+  const history = Array.from({ length: 200 }, (_, i) =&gt;
+    ({ role: i % 2 ? 'assistant' : 'user', content: `turn ${i} `.repeat(300) }));
+  const prompt = buildPrompt({ system, history, retrieved, question: 'Why does ProductList crash?' });
+  expect(countTokens(prompt)).toBeLessThanOrEqual(BUDGET.total);
+  expect(prompt.at(-1).content).toContain('Why does ProductList crash?');   // trimmed from the old end
+});</code></pre>
   </div>
 </section>
 
