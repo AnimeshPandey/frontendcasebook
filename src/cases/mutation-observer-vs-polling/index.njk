@@ -8,7 +8,7 @@ slug: mutation-observer-vs-polling
 track: browser-dom
 readMin: 10
 flagship: false
-demoType: code-only
+demoType: toggle
 principle: DOM observation
 schemaType: Article
 relatedCases: []
@@ -20,7 +20,7 @@ ogImage: https://frontendcasebook.com/brand/cases/mutation-observer-vs-polling-o
   <h2>A setInterval that checks the DOM 10 times a second, forever</h2>
   <div class="tone-junior">
     <p>
-      A third-party widget injects a chat bubble into your page after it loads, and you need to react when it appears, maybe to reposition it. You write <code>setInterval(() => { if (document.querySelector('.widget')) ... }, 100)</code>.
+      A third-party widget injects a chat bubble into your page after it loads, and you need to react when it appears, maybe to reposition it. You write <code>setInterval(() => { if (document.querySelector('.widget')) ... }, 100)</code> and never clear it.
     </p>
     <p>
       It works, but now your page is running a DOM query ten times a second, forever, even ten minutes after the widget already appeared and nothing is going to change again.
@@ -40,7 +40,7 @@ ogImage: https://frontendcasebook.com/brand/cases/mutation-observer-vs-polling-o
 
 {# ── Chapter: Concept ── #}
 <section class="case-chapter" data-chapter="concept">
-  <h2>undefined</h2>
+  <h2>Let the browser tell you when the DOM changes</h2>
   <div class="tone-junior">
     <p>
       MutationObserver watches a specific part of the page and calls your function the moment something you asked about changes, instead of you having to keep asking.
@@ -92,19 +92,19 @@ ogImage: https://frontendcasebook.com/brand/cases/mutation-observer-vs-polling-o
 <section class="case-chapter" data-chapter="demo">
   <h2>Polling on a timer vs. reacting to the actual change</h2>
   <div class="tone-junior">
-    <p>The counter below tracks how many times each approach checks the DOM while waiting for a widget to appear.</p>
+    <p>Press "Load the page". A widget appears in the dashed box after 2 seconds, and the demo watches for 6. The counter shows how often each approach looked.</p>
   </div>
   <div class="tone-mid">
-    <p>Polling mode keeps counting for the full simulated wait; observer mode stops the instant the target node appears.</p>
+    <p>The interval checks every 100 ms before and after the widget arrives, and can notice it up to 100 ms late. The observer runs once, when the box's children change, then disconnects.</p>
   </div>
   <div class="tone-staff">
-    <p>Both modes wait for the same simulated async widget injection; only the detection mechanism differs.</p>
+    <p>Both modes use a real <code>setInterval</code> or a real <code>MutationObserver</code> on the same box; the widget is inserted by a <code>setTimeout</code>, standing in for a third-party script.</p>
   </div>
 
   <section class="case-demo"
            aria-label="DOM change detection comparison: setInterval polling vs MutationObserver"
            data-required="true"
-           data-demo-type="code-only"
+           data-demo-type="toggle"
            data-demo-slug="mutation-observer-vs-polling">
 
     <div class="case-demo__header">
@@ -119,24 +119,29 @@ ogImage: https://frontendcasebook.com/brand/cases/mutation-observer-vs-polling-o
       </noscript>
 
       <div class="case-demo__interactive" hidden>
-        <div class="case-demo__viewport" id="demo-viewport" style="min-height:160px;">
-        <pre class="case-demo__code"><code>// Broken: poll on a timer, forever, even after the change happened
-const interval = setInterval(() =&gt; {
-  if (document.querySelector('.widget')) {
-    clearInterval(interval);
-    onWidgetReady();
-  }
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">setInterval, 100 ms</button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">MutationObserver</button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: MutationObserver</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:160px;"></div>
+        <pre class="case-demo__code"><code>// Broken: restyle the widget whenever a check finds it, every 100 ms, forever
+setInterval(() =&gt; {
+  const widget = document.querySelector('.widget');
+  if (widget) styleWidget(widget);
 }, 100);
 
-// Fixed: get notified exactly when it happens, then disconnect
-const observer = new MutationObserver((records, obs) =&gt; {
-  if (document.querySelector('.widget')) {
-    obs.disconnect();
-    onWidgetReady();
-  }
+// Fixed: be told when the container changes, then stop
+const host = document.getElementById('widget-host');
+const observer = new MutationObserver(() =&gt; {
+  const widget = host.querySelector('.widget');
+  if (!widget) return;
+  observer.disconnect();
+  clearTimeout(giveUp);
+  styleWidget(widget);
 });
-observer.observe(document.body, { childList: true, subtree: true });</code></pre>
-      </div>
+observer.observe(host, { childList: true, subtree: true });
+const giveUp = setTimeout(() =&gt; observer.disconnect(), 10_000); // it may never load</code></pre>
       </div>
     </div>
   </section>
@@ -158,6 +163,12 @@ observer.observe(document.body, { childList: true, subtree: true });</code></pre
   <div class="tone-staff">
     <p>
       For high-frequency mutation sources, batch your own handling inside the callback rather than reacting per mutation record; the callback already receives an array, so iterate once and derive the minimal update instead of triggering a re-render per individual DOM change.
+    </p>
+    <p>
+      To check it, record ten seconds in DevTools' Performance panel after the widget has loaded. A leftover interval shows as a "Timer Fired" event every 100 ms on the main thread, each with its own <code>querySelector</code>; a disconnected observer shows nothing. In a test, insert the node and assert the callback ran once and that <code>observer.takeRecords()</code> is empty afterwards.
+    </p>
+    <p>
+      When not to: MutationObserver only sees the DOM. If you're waiting for a size, use <code>ResizeObserver</code>; for visibility, <code>IntersectionObserver</code>; for a value in a script or on a server, an event or a promise from whatever sets it, and polling only when nothing else exists. And watching a whole busy app with <code>subtree: true</code> means your callback runs after every render; scope it to the container the widget lands in.
     </p>
   </div>
 </section>
