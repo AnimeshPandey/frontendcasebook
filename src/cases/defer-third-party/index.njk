@@ -67,6 +67,20 @@ ogImage: https://frontendcasebook.com/brand/cases/defer-third-party-og.png
     <p>
       They also preloaded the widget's script when someone hovered or focused the button, which covered most of the 300 ms download before the click landed.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const SRC = 'https://chat.example.com/widget.js';
+const facade = document.querySelector('#chat-facade');   // a &lt;button&gt; styled as the bubble
+
+const warm = () =&gt; document.head.append(
+  Object.assign(document.createElement('link'), { rel: 'preload', as: 'script', href: SRC }));
+facade.addEventListener('pointerenter', warm, { once: true });
+facade.addEventListener('focus', warm, { once: true });
+
+facade.addEventListener('click', () =&gt; {
+  facade.setAttribute('aria-busy', 'true');
+  const script = Object.assign(document.createElement('script'), { src: SRC });
+  script.onload = () =&gt; window.ChatWidget.open();         // the vendor's own API
+  document.head.append(script);
+}, { once: true });</code></pre>
   </div>
   <div class="tone-staff">
     <p>
