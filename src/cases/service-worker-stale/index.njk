@@ -151,6 +151,43 @@ ogImage: https://frontendcasebook.com/brand/cases/service-worker-stale-og.png
     <p>
       Lazy chunks are the real risk: an old tab can stay open for days and then import a chunk. Keep old assets on the server for longer than your longest session, or catch chunk load errors and offer a reload instead of a blank screen.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// sw.js
+const ASSETS = 'assets-v2';
+const PAGES = 'pages-v2';
+const HASHED = /\.[0-9a-f]{8}\.(js|css|woff2)$/;
+
+self.addEventListener('fetch', (event) =&gt; {
+  const { request } = event;
+  if (request.mode === 'navigate') {
+    event.respondWith((async () =&gt; {
+      try {
+        const fresh = await fetch(request);                      // pages: network first
+        if (fresh.ok) (await caches.open(PAGES)).put(request, fresh.clone());
+        return fresh;
+      } catch {
+        return (await caches.match(request)) ?? Response.error();  // offline: last copy
+      }
+    })());
+  } else if (HASHED.test(new URL(request.url).pathname)) {
+    event.respondWith((async () =&gt; {
+      const hit = await caches.match(request);                   // hashed files never change
+      if (hit) return hit;
+      const res = await fetch(request);
+      if (res.ok) (await caches.open(ASSETS)).put(request, res.clone());
+      return res;
+    })());
+  }
+});
+
+self.addEventListener('activate', (event) =&gt; {
+  event.waitUntil(caches.keys().then((names) =&gt;
+    Promise.all(names.filter((n) =&gt; n !== ASSETS &amp;&amp; n !== PAGES).map((n) =&gt; caches.delete(n)))));
+});
+
+self.addEventListener('message', (event) =&gt; {
+  if (event.data === 'skipWaiting') self.skipWaiting();         // only when the user presses Reload
+});</code></pre>
+    <p>A site with no offline need is not worth a service worker: the HTTP cache already keeps hashed files, and there is no second cache to go stale.</p>
   </div>
 </section>
 

@@ -178,6 +178,25 @@ ogImage: https://frontendcasebook.com/brand/cases/shadow-dom-encapsulation-og.pn
     <p>
       Use a closed root only if you have a reason: <code>mode: "closed"</code> hides <code>element.shadowRoot</code> but not the content, and it makes testing harder. Forms inside a shadow root don't submit with the host's <code>form</code> unless the element uses form-associated custom element APIs.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>class FeedbackBox extends HTMLElement {
+  connectedCallback() {
+    if (this.shadowRoot) return;
+    this.attachShadow({ mode: 'open' }).innerHTML = `
+      &lt;style&gt;
+        :host { all: initial; display: block; font: 15px/1.5 system-ui, sans-serif; }
+        button { background: var(--fw-accent, #2563eb); color: #fff; }
+      &lt;/style&gt;
+      &lt;h3 class="fw-title"&gt;Send feedback&lt;/h3&gt;
+      &lt;textarea aria-label="Your feedback"&gt;&lt;/textarea&gt;
+      &lt;button part="send"&gt;Send&lt;/button&gt;`;
+  }
+}
+customElements.define('feedback-box', FeedbackBox);
+
+/* the customer's page: only the public surface */
+feedback-box { --fw-accent: teal; }
+feedback-box::part(send) { border-radius: 999px; }</code></pre>
+    <p>Inside your own app, where you write every stylesheet, a shadow root is not worth it for styling alone: scoped class names or CSS modules are enough, without the form and testing work a shadow root brings.</p>
   </div>
 </section>
 
