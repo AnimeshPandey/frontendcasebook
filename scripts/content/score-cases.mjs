@@ -14,7 +14,7 @@ const checked = new Map(data('checks.json').map((c) => [c.slug, c.date]));
 const concepts = data('fdm/concepts.json');
 const chapters = data('fdm/chapters.json');
 
-const PRIMARY = /https:\/\/(developer\.mozilla\.org|react\.dev|[a-z.]*w3\.org|[a-z.]*whatwg\.org|tc39\.es|web\.dev|developer\.chrome\.com|www\.typescriptlang\.org|nodejs\.org|nextjs\.org|vuejs\.org|svelte\.dev|angular\.dev|webkit\.org|datatracker\.ietf\.org|www\.rfc-editor\.org|owasp\.org|cheatsheetseries\.owasp\.org|modelcontextprotocol\.io|docs\.anthropic\.com|www\.anthropic\.com\/(research|engineering)|arxiv\.org|www\.nngroup\.com|a2a-protocol\.org|eslint\.org|typescript-eslint\.io|openai\.github\.io|platform\.openai\.com|github\.com\/[\w-]+\/[\w-]+\/(blob|tree)|playwright\.dev|vitest\.dev|webpack\.js\.org|vite\.dev|tanstack\.com|redux\.js\.org|storybook\.js\.org|mswjs\.io|zod\.dev|docs\.pact\.io|turborepo\.dev)/;
+const PRIMARY = /https:\/\/(developer\.mozilla\.org|react\.dev|[a-z.]*w3\.org|[a-z.]*whatwg\.org|tc39\.es|web\.dev|developer\.chrome\.com|www\.typescriptlang\.org|nodejs\.org|nextjs\.org|vuejs\.org|svelte\.dev|angular\.dev|webkit\.org|datatracker\.ietf\.org|www\.rfc-editor\.org|[a-z.]*owasp\.org|cheatsheetseries\.owasp\.org|modelcontextprotocol\.io|docs\.anthropic\.com|www\.anthropic\.com\/(research|engineering)|arxiv\.org|www\.nngroup\.com|a2a-protocol\.org|eslint\.org|typescript-eslint\.io|openai\.github\.io|platform\.openai\.com|github\.com\/[\w-]+\/[\w-]+\/(blob|tree)|playwright\.dev|vitest\.dev|webpack\.js\.org|vite\.dev|tanstack\.com|redux\.js\.org|storybook\.js\.org|mswjs\.io|zod\.dev|docs\.pact\.io|turborepo\.dev)/;
 const text = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 const words = (s) => new Set(s.toLowerCase().match(/[a-z]{4,}/g) || []);
 
@@ -38,7 +38,7 @@ export function score(c) {
   const sym = symptoms[c.slug] || [];
   const checks = {
     symptom: sym.length > 0,
-    demo: /data-demo-state="broken"/.test(src) && /data-demo-state="fixed"/.test(src),
+    demo: (/data-demo-state="broken"/.test(src) && /data-demo-state="fixed"/.test(src)) || (/data-demo-type="code-only"/.test(src) && fs.existsSync(path.join(ROOT, 'src/assets/js/demos', `${c.slug}.js`))),
     source: PRIMARY.test(src) || PRIMARY.test(refHtml),
     fixCode: (src.match(/<pre/g) || []).length > 0,
     howToCheck: /DevTools|Performance panel|Network panel|Elements panel|Lighthouse|\baxe\b|Playwright|Vitest|Jest|expect\(|\btest\(|assert|screen reader|VoiceOver|NVDA/i.test(body),

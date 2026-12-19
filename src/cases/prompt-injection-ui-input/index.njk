@@ -157,6 +157,23 @@ function policy(call, order, user) {
     <p>
       Design so that a fully fooled model is still safe: permissions, limits and approvals live in code the model can't talk to.
     </p>
+    <p>
+      Test the policy as if the model were fully fooled. Hand it the worst call the model could make and check that nothing runs:
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import { expect, test } from 'vitest';
+
+const order = { id: 'A-1042', total: 38, customer: 'c-77' };
+
+test('a fooled model cannot refund more than the order', () =&gt; {
+  expect(policy({ tool: 'refund', amount: 500 }, order, { id: 'c-77' }).ok).toBe(false);
+});
+
+test('a small refund on your own order still goes through', () =&gt; {
+  expect(policy({ tool: 'refund', amount: 10 }, order, { id: 'c-77' }).ok).toBe(true);
+});</code></pre>
+    <p>
+      Not every model call needs a policy layer. A model that only drafts text for a person to read, with no tools and no private data, has nothing for an injected instruction to reach. The cost of a policy check is worth paying once the model can act.
+    </p>
   </div>
 </section>
 
