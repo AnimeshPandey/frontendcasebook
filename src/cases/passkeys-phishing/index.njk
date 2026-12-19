@@ -29,7 +29,7 @@ ogImage: https://frontendcasebook.com/brand/cases/passkeys-phishing-og.png
   </div>
   <div class="tone-staff">
     <p>
-      Of 727 people who typed what the fake page asked, 678 lost their accounts anyway. The weak point had not moved: a person deciding whether a page is real.
+      In the demo's run of that campaign, 678 of the 727 people who typed what the fake page asked lose their accounts anyway. The weak point had not moved: a person deciding whether a page is real.
     </p>
   </div>
 </section>
@@ -149,6 +149,24 @@ ogImage: https://frontendcasebook.com/brand/cases/passkeys-phishing-og.png
   <div class="tone-staff">
     <p>
       Synced passkeys survive a lost phone but put trust in the platform account that syncs them. Choose the relying party ID carefully: passkeys do not move to a new domain.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// sign-in: the browser only offers passkeys whose rpId matches this host
+const cred = await navigator.credentials.get({
+  publicKey: { challenge: base64url.decode(opts.challenge), rpId: 'example.com', userVerification: 'preferred' },
+  mediation: 'conditional',
+});
+
+// server: reject a response signed for any other origin or a reused challenge
+const client = JSON.parse(utf8(cred.response.clientDataJSON));
+if (client.origin !== 'https://example.com' &amp;&amp; !client.origin.endsWith('.example.com')) throw new Error('wrong origin');
+if (!(await challenges.consume(client.challenge))) throw new Error('unknown or reused challenge'); // single-use, 5 min</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a response from the look-alike host is refused', async () =&gt; {
+  const res = await verify(fakeAssertion({ origin: 'https://example-login.com' }));
+  expect(res.ok).toBe(false);
+  expect(res.reason).toBe('wrong origin');
+});</code></pre>
+    <p>
+      Passkeys are not worth forcing on day one for every account: people without a compatible device still need a way in. Offer them, then make them the default for staff and admin accounts first, where a phished session costs the most.
     </p>
   </div>
 </section>
