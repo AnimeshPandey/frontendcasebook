@@ -151,6 +151,22 @@ ogImage: https://frontendcasebook.com/brand/cases/intersection-observer-lazy-og.
     <p>
       Call <code>disconnect()</code> when the page or component goes away, or the observer keeps references to its targets. One shared observer per root and margin is cheaper than one observer per widget, and gives you batched entries.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const io = new IntersectionObserver((entries) =&gt; {
+  for (const e of entries) {
+    if (!e.isIntersecting) continue;
+    io.unobserve(e.target);           // loaded once, never checked again
+    loadSection(e.target.dataset.section);
+  }
+}, { rootMargin: '300px 0px' });
+
+document.querySelectorAll('[data-section]').forEach((el) =&gt; io.observe(el));
+// on teardown: io.disconnect();</code></pre>
+    <p>
+      To check it, record a fast scroll in the DevTools Performance panel: with the scroll listener you see a scroll handler and layout work on every event; with the observer, only a short callback when a section crosses the margin.
+    </p>
+    <p>
+      For images and iframes, <code>loading="lazy"</code> is enough and needs no script. Use the observer for widgets that fetch data or start work of their own.
+    </p>
   </div>
 </section>
 
