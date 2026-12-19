@@ -33,7 +33,7 @@ ogImage: https://frontendcasebook.com/brand/cases/command-palette-keyboard-og.pn
   </div>
   <div class="tone-staff">
     <p>
-      This is a focus-management problem wearing a search-UX costume. The filtering logic was the easy 20%; arrow-key navigation, roving <code>aria-activedescendant</code>, a focus trap while the palette is open, and focus restoration on close are the 80% that makes it usable without a pointer, and it's exactly the part that's invisible in a screenshot or a quick demo, so it's the part that gets skipped under deadline pressure.
+      This is a focus-management problem wearing a search-UX costume. The filtering logic was the easy part; arrow-key navigation, roving <code>aria-activedescendant</code>, a focus trap while the palette is open, and focus restoration on close are most of the work of making it usable without a pointer, and it's exactly the part that's invisible in a screenshot or a quick demo, so it's the part that gets skipped under deadline pressure.
     </p>
   </div>
 </section>
@@ -150,6 +150,45 @@ ogImage: https://frontendcasebook.com/brand/cases/command-palette-keyboard-og.pn
   <div class="tone-staff">
     <p>
       Verify the whole interaction with a screen reader on as well as by eye: <code>aria-activedescendant</code> announcements should read the highlighted option's label as it changes, the palette needs <code>role="dialog"</code> with <code>aria-modal="true"</code> (or equivalent) so background content is excluded from the accessibility tree while open, and the trigger button needs <code>aria-expanded</code> kept in sync with actual open state. A command palette that "looks" keyboard-first in DevTools but wasn't checked with assistive tech reliably has at least one of these missing.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>&lt;dialog id="palette" aria-label="Command palette"&gt;
+  &lt;input role="combobox" aria-expanded="true" aria-controls="cmds" aria-autocomplete="list"&gt;
+  &lt;ul id="cmds" role="listbox"&gt;&lt;/ul&gt;
+&lt;/dialog&gt;
+
+let active = 0;
+input.addEventListener('input', () =&gt; { active = 0; render(); });   // a new filter resets the highlight
+input.addEventListener('keydown', (e) =&gt; {
+  const n = results.length;
+  if (e.key === 'ArrowDown' &amp;&amp; n) active = (active + 1) % n;
+  else if (e.key === 'ArrowUp' &amp;&amp; n) active = (active - 1 + n) % n;
+  else if (e.key === 'Enter' &amp;&amp; n) { palette.close(); run(results[active]); return; }
+  else return;
+  e.preventDefault();
+  input.setAttribute('aria-activedescendant', `cmd-${results[active].id}`);
+  render();
+});
+// showModal() makes the page behind inert, Escape closes it, and close() returns focus to the opener
+document.addEventListener('keydown', (e) =&gt; {
+  if ((e.metaKey || e.ctrlKey) &amp;&amp; e.key === 'k') { e.preventDefault(); palette.showModal(); }
+});</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('open, pick and close without the mouse', async ({ page }) =&gt; {
+  await page.goto('/dashboard');
+  const trigger = page.getByRole('button', { name: 'Search commands' });
+  await trigger.focus();
+  await page.keyboard.press('ControlOrMeta+K');
+  await page.keyboard.type('new inv');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/invoices\/new/);
+  await page.goBack();
+  await trigger.focus();
+  await page.keyboard.press('ControlOrMeta+K');
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+});</code></pre>
+    <p>
+      An app with a handful of actions, all visible in a toolbar, is not worth a command palette; the toolbar is enough.
     </p>
   </div>
 </section>
