@@ -151,6 +151,25 @@ ogImage: https://frontendcasebook.com/brand/cases/sandboxed-tool-iframe-og.png
     <p>
       A sandbox protects the app from the widget. The user still needs protecting too: show which tool a widget came from, and confirm any action it asks the app to take.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>function renderWidget(html, onRequest) {
+  const frame = document.createElement('iframe');
+  frame.setAttribute('sandbox', 'allow-scripts');   // never add allow-same-origin here
+  frame.srcdoc = html;
+  window.addEventListener('message', (e) =&gt; {
+    if (e.source !== frame.contentWindow) return;    // only this frame; its origin is "null"
+    if (e.data?.type === 'open-booking') onRequest(e.data); // ask the user before acting
+  });
+  return frame;
+}</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a widget script cannot read the app session token', async ({ page }) =&gt; {
+  await page.goto('/chat');
+  await page.evaluate(() =&gt; sessionStorage.setItem('token', 'secret'));
+  await page.evaluate(() =&gt; renderTool('&lt;script&gt;try{parent.postMessage(sessionStorage.token,"*")}catch(e){parent.postMessage(e.name,"*")}&lt;/script&gt;'));
+  expect(await page.evaluate(() =&gt; window.lastWidgetMessage)).toBe('SecurityError');
+});</code></pre>
+    <p>
+      HTML you wrote and ship yourself doesn't need a sandbox. It is not worth isolating your own components; the sandbox is for anything a tool, a user or a third party can change.
+    </p>
   </div>
 </section>
 
