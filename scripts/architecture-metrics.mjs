@@ -27,7 +27,7 @@ export function measure() {
     'Raw hex colours in stylesheets': count(css, /#[0-9a-fA-F]{3,6}\b/g),
     'Per-case data files': cases.filter((c) => fs.readdirSync(path.join(ROOT, c)).some((f) => f.endsWith('.11tydata.js'))).length,
     'Front-matter defaults repeated per case': pages.reduce((n, f) => n + (front(f).match(/^(layout|permalink|schemaType|ogImage):/gm) || []).length, 0),
-    'Related-case titles copied by hand': pages.reduce((n, f) => n + (front(f).match(/^\s+title:/gm) || []).length, 0),
+    'Related-case titles copied by hand': pages.reduce((n, f) => n + (front(f).match(/^[ \t]+title:/gm) || []).length, 0),
     'References footers included by hand': count(pages, /include 'partials\/case-references\.njk'/g),
     'Demo heights typed into case pages': count(pages, /style="min-height:/g),
     'Topic counts kept by hand': (read('src/_data/hub-facets.json').match(/"count":/g) || []).length,
