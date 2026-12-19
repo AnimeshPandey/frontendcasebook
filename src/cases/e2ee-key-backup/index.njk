@@ -150,6 +150,38 @@ ogImage: https://frontendcasebook.com/brand/cases/e2ee-key-backup-og.png
     <p>
       Features that read content on the server stop working: search, previews, spam checks. And a web app still downloads its code from the server it doesn't trust, so a breached server could send a script that leaks the key. Meta's Code Verify extension checks WhatsApp Web's scripts against hashes held by Cloudflare for this reason.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>async function codeKey(code) {
+  const base = await crypto.subtle.importKey('raw', code, 'HKDF', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(32), info: new TextEncoder().encode('notes-key-backup') },
+    base, { name: 'AES-KW', length: 256 }, false, ['wrapKey', 'unwrapKey']);
+}
+
+export async function setUpBackup() {
+  const dataKey = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
+  const code = crypto.getRandomValues(new Uint8Array(16));          // 128-bit recovery code, shown once
+  const wrapped = await crypto.subtle.wrapKey('raw', dataKey, await codeKey(code), 'AES-KW');
+  await fetch('/api/key-backup', { method: 'PUT', body: wrapped });   // the server keeps only the locked copy
+  return { dataKey, code };
+}
+
+export async function restore(code, wrapped) {
+  return crypto.subtle.unwrapKey('raw', wrapped, await codeKey(code), 'AES-KW',
+    { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); // non-extractable on the new device
+}</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('the recovery code restores the key and a wrong code does not', async () =&gt; {
+  let put;
+  vi.stubGlobal('fetch', vi.fn(async (_, init) =&gt; { put = init; return new Response(null); }));
+  const { dataKey, code } = await setUpBackup();
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const note = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, dataKey, new TextEncoder().encode('hello'));
+  const key = await restore(code, put.body);
+  expect(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, note))).toBe('hello');
+  await expect(restore(crypto.getRandomValues(new Uint8Array(16)), put.body)).rejects.toThrow();
+});</code></pre>
+    <p>
+      In the DevTools Network panel, the backup request should carry 40 bytes (the 32-byte key plus AES-KW's 8-byte check), never the raw key and never the recovery code.
+    </p>
   </div>
 </section>
 
