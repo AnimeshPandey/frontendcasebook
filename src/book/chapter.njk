@@ -9,7 +9,7 @@ bookStyles: true
 schemaType: BookChapter
 eleventyComputed:
   title: "{{ ch.num }} · {{ ch.title | safe }}"
-  description: "{{ ch.summary | replace('`', '') }}"
+  description: "{{ ch | chapterLede | metaText | safe }}"
 permalink: "/book/{{ ch.slug }}/index.html"
 ---
 {% set idx = fdm.chapters.indexOf(ch) %}
@@ -22,7 +22,7 @@ permalink: "/book/{{ ch.slug }}/index.html"
       <a href="{{ '/book/' | url }}">The book</a> / Part {{ ch.part }}: {{ ch.partName }}
     </p>
     <h1 class="casebook-hub__title"><span class="book-chapter__num">{{ ch.num }}</span> {{ ch.title }}</h1>
-    <p class="casebook-hub__subtitle">{{ ch.summary | fdmInline | safe }}</p>
+    {% if ch.summary %}<p class="casebook-hub__subtitle">{{ ch.summary | fdmInline | safe }}</p>{% endif %}
     <p class="book__version">
       <span class="book-level">{{ ch.level }}</span>
       {% if ch.buildsOn.length %}<span>Builds on

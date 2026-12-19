@@ -455,6 +455,17 @@ module.exports = function (eleventyConfig) {
     '<thead>\n<tr>\n<td></td>' + rest.replace(/<tr>\n<td>([\s\S]*?)<\/td>/g, '<tr>\n<th scope="row">$1</th>') + '</table>');
   eleventyConfig.addFilter('fdmMarkdown', (s) => rowHeaders(fdmMd.render(String(s || ''))).replace(/<table>/g, '<table tabindex="0">').replace(/<em>(Hint|Follow-up):<\/em>/g, '<span class="book-label">$1:</span>'));
   eleventyConfig.addFilter('fdmInline', (s) => fdmMd.renderInline(String(s || '')));
+  eleventyConfig.addFilter('metaText', (s, max = 160) => {
+    const t = String(s || '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[`*_]/g, '').replace(/\s+/g, ' ').trim();
+    if (t.length <= max) return t;
+    const fit = t.slice(0, max + 1).match(/^.*[.!?](?=\s)/);
+    return fit && fit[0].length >= 60 ? fit[0] : t.slice(0, t.lastIndexOf(' ', max - 1)).replace(/[,;:]$/, '') + '…';
+  });
+  eleventyConfig.addFilter('chapterLede', (ch) => {
+    if ((ch.summary || '').length >= 50) return ch.summary;
+    const m = ch.body.match(/## The problem\s+([\s\S]*?)(?:\n\n|$)/);
+    return m ? m[1] : ch.summary;
+  });
   eleventyConfig.addFilter('bookChaptersFor', (slug) => bookLinks.get(slug) || []);
   eleventyConfig.addFilter('bookCasesFor', (num) =>
     manifest.cases.filter((c) => c.status === 'live' && (bookLinks.get(c.slug) || []).some((ch) => ch.num === num)));
