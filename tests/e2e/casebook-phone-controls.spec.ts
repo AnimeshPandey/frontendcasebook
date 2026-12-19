@@ -126,52 +126,63 @@ for (const width of [375, 320]) {
   });
 }
 
-test.describe('glossary letters', () => {
-  const belowHeader = (page: import('@playwright/test').Page, sel: string) => expect.poll(() =>
-    page.locator(sel).evaluate((e) => { const t = e.getBoundingClientRect().top; return t >= 56 && t < 120; }), { message: sel }).toBe(true);
+test.describe('glossary', () => {
+  const belowStrip = (page: Page, sel: string) => expect.poll(() => page.evaluate((s) => {
+    const strip = document.querySelector('.glossary-az')!.getBoundingClientRect().bottom;
+    const t = document.querySelector(s)!.getBoundingClientRect().top;
+    return t >= strip && t < strip + 40;
+  }, sel), { message: sel }).toBe(true);
 
-  test('start closed, and each shows how many principles it holds', async ({ page }) => {
+  test('every term is open, and the filter narrows them, greys empty letters and keeps the query in the URL', async ({ page }) => {
     await page.goto('/glossary/');
-    await expect(page.locator('.glossary-group[open]')).toHaveCount(0);
-    await expect(page.locator('#images')).toBeHidden();
-    const groups = await page.locator('.glossary-group').evaluateAll((els) => els.map((el) => [
-      parseInt(el.querySelector('.glossary-letter__count')!.textContent!, 10), el.querySelectorAll('.glossary-term').length]));
-    for (const [says, has] of groups) expect(says).toBe(has);
-    await page.locator('#letter-i summary').click();
-    await expect(page.locator('#images')).toBeVisible();
+    const total = await page.locator('.glossary-term').count();
+    await expect(page.locator('.glossary-term:visible')).toHaveCount(total);
+    await expect(page.locator('.glossary-az [aria-disabled]')).toHaveText(['Q', 'Z']);
+    const filter = page.getByRole('searchbox', { name: 'Filter the glossary' });
+    await filter.fill('hydration');
+    await expect(page.locator('#glossary-count')).toHaveText(new RegExp(`^\\d+ of ${total} terms$`));
+    await expect(page.locator('#hydration')).toBeVisible();
+    await expect(page.locator('#passkey')).toBeHidden();
+    await expect(page.locator('.glossary-az a[data-letter="P"]')).toHaveAttribute('aria-disabled', 'true');
+    await expect(page).toHaveURL(/\?q=hydration$/);
+    await filter.press('Escape');
+    await expect(filter).toHaveValue('');
+    await expect(page.locator('.glossary-term:visible')).toHaveCount(total);
+    await expect(page).toHaveURL(/\/glossary\/$/);
   });
 
-  test('the A to Z opens a letter, even one closed again by hand', async ({ page }) => {
-    await page.goto('/glossary/');
-    for (let i = 0; i < 2; i++) {
-      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-      await page.locator('.glossary-az a[href="#letter-c"]').click();
-      await expect(page.locator('#letter-c')).toHaveAttribute('open', '');
-      await belowHeader(page, '#letter-c');
-      await page.locator('#letter-c summary').click();
-      await expect(page.locator('#letter-c')).not.toHaveAttribute('open', '');
-    }
+  test('a filter with no match offers the site search, and a shared filter link opens filtered', async ({ page }) => {
+    await page.goto('/glossary/?q=zzqx');
+    await expect(page.getByRole('searchbox', { name: 'Filter the glossary' })).toHaveValue('zzqx');
+    await expect(page.locator('[data-glossary-empty]')).toBeVisible();
+    await expect(page.locator('[data-glossary-search]')).toHaveAttribute('href', /\/search\/\?q=zzqx$/);
   });
 
-  test('a link to one principle opens its letter and lands on it', async ({ page }) => {
-    await page.goto('/glossary/#images');
-    await expect(page.locator('#images')).toBeVisible();
-    await belowHeader(page, '#images');
-    const other = await page.locator('#letter-s .glossary-term').nth(5).getAttribute('id');
+  test('the A to Z jumps below the sticky strip and marks the letter', async ({ page }) => {
+    await page.goto('/glossary/');
+    await page.locator('.glossary-az a[data-letter="S"]').click();
+    await belowStrip(page, '#letter-s');
+    await expect(page.locator('.glossary-az a[data-letter="S"]')).toHaveAttribute('aria-current', 'location');
+    await expect(page.locator('.glossary-az a[data-letter="S"]')).toBeInViewport();
+  });
+
+  test('a link to one term lands on it below the strip', async ({ page }) => {
+    await page.goto('/glossary/#hydration');
+    await page.evaluate(() => document.fonts.ready);
+    await belowStrip(page, '#hydration');
+    const other = await page.locator('#letter-s').locator('xpath=..').locator('.glossary-term').nth(5).getAttribute('id');
     await page.evaluate((id) => { location.hash = id!; }, other);
-    await expect(page.locator(`#${other}`)).toBeVisible();
-    await belowHeader(page, `#${other}`);
+    await belowStrip(page, `#${other}`);
+    await expect(page).toHaveURL(new RegExp(`#${other}$`));
   });
 
-  test('open letters stay open after reading a case and going back', async ({ page }) => {
+  test('going back from a case returns to the same place', async ({ page }) => {
     await page.goto('/glossary/');
-    await page.locator('#letter-a summary').click();
-    await page.locator('#letter-p summary').click();
-    const link = page.locator('#letter-p dd a').nth(6);
+    const link = page.locator('.glossary-src a[href^="/"]:not([href^="/book/"])').nth(120);
+    await link.scrollIntoViewIfNeeded();
     await link.click();
-    await expect(page.locator('.casebook-glossary')).toHaveCount(0);
+    await expect(page.locator('.glossary')).toHaveCount(0);
     await page.goBack();
-    await expect(page.locator('.glossary-group[open]')).toHaveCount(2);
     await expect(link).toBeInViewport();
   });
 });

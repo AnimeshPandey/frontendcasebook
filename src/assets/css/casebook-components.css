@@ -875,28 +875,53 @@ input.hub-select { padding-right: 0.75rem; background-image: none; cursor: text;
 .casebook-about ul:not([class]) { padding-left: 1.4em; color: var(--casebook-ink-muted); }
 .casebook-about li { margin-bottom: 6px; }
 
-/* ── Book parts and glossary letters ── */
-:is(.book-part, .glossary-group) { border-top: 1px solid var(--casebook-border); }
-:is(.book-part, .glossary-group):last-of-type { border-bottom: 1px solid var(--casebook-border); }
-:is(.book-part__summary, .glossary-letter) { display: flex; gap: 12px; align-items: baseline; padding: 14px 0; min-height: 44px; cursor: pointer; list-style: none; }
-:is(.book-part__summary, .glossary-letter)::-webkit-details-marker { display: none; }
-:is(.book-part__summary, .glossary-letter)::after { content: '+'; margin-left: auto; color: var(--casebook-ink-muted); font-size: 1.25rem; line-height: 1; }
-[open] > :is(.book-part__summary, .glossary-letter)::after { content: '−'; }
+/* ── Book parts ── */
+.book-part { border-top: 1px solid var(--casebook-border); }
+.book-part:last-of-type { border-bottom: 1px solid var(--casebook-border); }
+.book-part__summary { display: flex; gap: 12px; align-items: baseline; padding: 14px 0; min-height: 44px; cursor: pointer; list-style: none; }
+.book-part__summary::-webkit-details-marker { display: none; }
+.book-part__summary::after { content: '+'; margin-left: auto; color: var(--casebook-ink-muted); font-size: 1.25rem; line-height: 1; }
+[open] > .book-part__summary::after { content: '−'; }
 
 /* ── Glossary ── */
-.glossary-az { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 24px; }
-.casebook-glossary .glossary-az a {
-  display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px;
-  border: 1px solid var(--casebook-border); border-radius: 10px; text-decoration: none; font-weight: 600;
+html:has(.glossary-az) { scroll-behavior: auto; }
+.glossary :is(.glossary-filter, .glossary-empty, .glossary-group) { max-width: 42rem; }
+.glossary-filter { margin: 0 0 4px; }
+.glossary-filter__count { margin: 6px 0 0; min-height: 1.4em; font-size: 0.875rem; color: var(--casebook-ink-muted); }
+.glossary-az {
+  position: sticky; top: var(--nav-h, 56px); z-index: 3;
+  display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+  margin: 0 calc(-1 * var(--casebook-page-pad, 16px)); padding: 6px var(--casebook-page-pad, 16px);
+  background: var(--casebook-bg); border-bottom: 1px solid var(--casebook-border);
 }
-.casebook-glossary .glossary-letter h2 { min-width: 1.25em; margin: 0; font-size: 1.375rem; line-height: 1; }
-.glossary-letter__count { font-size: 0.875rem; color: var(--casebook-ink-muted); }
+.glossary-az::-webkit-scrollbar { display: none; }
+.glossary-az > * {
+  flex: 1 0 32px; max-width: 44px; display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; border-radius: 10px;
+  font-weight: 700; color: var(--casebook-ink); text-decoration: none;
+}
+.glossary-az a:hover { background: var(--casebook-surface-2); }
+.glossary-az [aria-disabled] { color: var(--casebook-ink-faint); font-weight: 400; cursor: default; }
+.glossary-az a[aria-disabled]:hover { background: none; }
+.glossary-az [aria-current] { background: var(--casebook-ink); color: var(--casebook-bg); outline: 2px solid transparent; outline-offset: -2px; }
+.glossary-empty { padding: 24px 0; margin: 0; }
+.glossary-group { margin-top: 32px; }
+.glossary-group__letter { scroll-margin-top: 44px; margin: 0; padding-bottom: 8px; border-bottom: 2px solid var(--casebook-ink); font-size: 1.75rem; font-weight: 800; line-height: 1; }
 .glossary-list { margin: 0; }
-.glossary-term { padding: 12px 0; border-bottom: 1px dashed var(--casebook-border); }
+.glossary-term { padding: 16px 0; border-bottom: 1px solid var(--casebook-border); scroll-margin-top: 44px; }
 .glossary-term:last-child { border-bottom: 0; }
-.glossary-term:target { background: var(--casebook-surface-2); }
-.glossary-term dt { font-weight: 600; color: var(--casebook-ink); margin-bottom: 4px; }
-.glossary-term dd { margin: 0 0 4px; color: var(--casebook-ink-muted); overflow-wrap: anywhere; }
+.glossary-term:target { background: var(--casebook-surface-2); box-shadow: 0 0 0 8px var(--casebook-surface-2); border-radius: 2px; }
+.glossary-term dt { margin: 0 0 6px; font-size: 1.125rem; font-weight: 700; line-height: 1.3; }
+.glossary :is(dt, .glossary-src) a { overflow-wrap: anywhere; }
+.glossary-term dt a { color: var(--casebook-ink); text-decoration: none; }
+.glossary-term dt a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.glossary-def { margin: 0; color: var(--casebook-ink); line-height: 1.6; overflow-wrap: break-word; }
+.glossary-def code {
+  font-family: var(--mono, monospace); font-size: 0.875em; overflow-wrap: anywhere;
+  background: var(--casebook-surface-2); border: 1px solid var(--casebook-border); border-radius: 4px; padding: 1px 4px;
+}
+.glossary-src { margin: 8px 0 0; font-size: 0.9375rem; line-height: 1.5; color: var(--casebook-ink-muted); }
+.glossary-src__k { margin-right: 4px; font-weight: 700; color: var(--casebook-ink); }
 
 /* ── Forced colors (Windows HCM) ── */
 @media (forced-colors: active) {
