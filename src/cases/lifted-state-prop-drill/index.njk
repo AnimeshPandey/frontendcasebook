@@ -148,6 +148,31 @@ ogImage: https://frontendcasebook.com/brand/cases/lifted-state-prop-drill-og.png
     <p>
       Context has its own cost worth knowing before reaching for it reflexively: every consumer of a context re-renders when its value changes, so a context value that changes often and is read by many components can cause broad re-render fan-out unless the value is split into narrower providers or memoized carefully. Composition doesn't have this failure mode. The data never flows through a shared subscription; it's just JSX passed as a prop, so intermediate components that don't consume it don't re-render because of it. That's a real advantage composition has over Context for the specific "one path, one destination" shape, worth stating explicitly rather than treating Context as the universal upgrade from prop drilling.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>function Dashboard() {
+  const user = useCurrentUser();
+  const { count } = useNotifications();
+  return (
+    &lt;Layout
+      sidebar={
+        &lt;Sidebar&gt;
+          &lt;UserPanel&gt;
+            &lt;Avatar user={user} notificationCount={count} /&gt;
+          &lt;/UserPanel&gt;
+        &lt;/Sidebar&gt;
+      }
+    &gt;
+      &lt;Feed /&gt;
+    &lt;/Layout&gt;
+  );
+}
+
+// layout components only arrange what they are given
+function Sidebar({ children }) {
+  return &lt;nav className="sidebar"&gt;{children}&lt;/nav&gt;;
+}</code></pre>
+    <p>
+      To check, select <code>Sidebar</code> in React DevTools: its props should show only <code>children</code>. A pull request that adds a badge should then list two changed files, the owner and the avatar.
+    </p>
   </div>
 </section>
 
