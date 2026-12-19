@@ -150,6 +150,30 @@ ogImage: https://frontendcasebook.com/brand/cases/flaky-suite-quarantine-og.png
     <p>
       Retries also hide intermittent real bugs, such as a race in the product code that fails one run in fifty. Keep retries at one, and treat a test that flakes often as a possible product bug before you quarantine it.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// playwright.config.ts
+export default defineConfig({
+  retries: process.env.CI ? 1 : 0,
+  reporter: [['list'], ['json', { outputFile: 'results.json' }]],
+  projects: [
+    { name: 'blocking', grepInvert: /@quarantine/ },
+    { name: 'quarantine', grep: /@quarantine/ },   // runs and reports; its CI job may fail
+  ],
+});
+
+// a quarantined test carries its owner and deadline
+test('exports the CSV', { tag: '@quarantine', annotation: { type: 'owner', description: 'Ana, fix or delete by 15 Jan' } }, async ({ page }) =&gt; {
+  /* … */
+});
+
+// scripts/flake-report.mjs: list every test that needed the retry
+import fs from 'node:fs';
+const { suites } = JSON.parse(fs.readFileSync('results.json', 'utf8'));
+const specs = (s) =&gt; [...(s.specs ?? []), ...(s.suites ?? []).flatMap(specs)];
+const flaky = suites.flatMap(specs).filter((sp) =&gt; sp.tests.some((t) =&gt; t.status === 'flaky'));
+console.log(flaky.map((sp) =&gt; `${sp.file}: ${sp.title}`).join('\n') || 'No flakes');</code></pre>
+    <p>
+      A small suite with no network, no timers and no shared state is not worth a retry: there, one red run is always information.
+    </p>
   </div>
 </section>
 
