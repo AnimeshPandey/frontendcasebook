@@ -151,6 +151,27 @@ ogImage: https://frontendcasebook.com/brand/cases/optimistic-lock-version-og.png
     <p>
       Avoid pessimistic locks taken from the UI. A lock held by an abandoned tab blocks everyone, while a version check costs nothing until two writes collide.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>async function save(loaded, changes) {
+  const res = await fetch(`/products/${loaded.id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', 'If-Match': loaded.etag },
+    body: JSON.stringify(changes),                    // only the fields this user changed
+  });
+  if (res.status !== 412) return res;
+  const current = await fetch(`/products/${loaded.id}`).then((r) =&gt; r.json().then((body) =&gt; ({ ...body, etag: r.headers.get('ETag') })));
+  const clash = Object.keys(changes).filter((k) =&gt; current[k] !== loaded[k]);
+  if (clash.length) return { conflict: clash, current };  // ask the user
+  return save(current, changes);                          // re-apply on the new version
+}</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test("Ben's stock save keeps Ana's price", async () =&gt; {
+  const ana = await load('lamp'), ben = await load('lamp');
+  await save(ana, { price: 35 });
+  await save(ben, { stock: 12 });
+  expect(await load('lamp')).toMatchObject({ price: 35, stock: 12 });
+});</code></pre>
+    <p>
+      A record only one person ever edits, such as a user's own profile, doesn't need a version check; last write wins is enough there.
+    </p>
   </div>
 </section>
 
