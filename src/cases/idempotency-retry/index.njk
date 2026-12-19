@@ -73,7 +73,7 @@ ogImage: https://frontendcasebook.com/brand/cases/idempotency-retry-og.png
   </div>
   <div class="tone-staff">
     <p>
-      The fix had two halves. The app generated a key when the customer pressed "Place order" and sent it as <code>Idempotency-Key</code> on every attempt. The order service stored the key in the same database transaction as the order, with a unique constraint, so two concurrent attempts couldn't both insert. Duplicates stopped, and the retry policy could stay.
+      The fix had two halves. The app generated a key when the customer pressed "Place order" and sent it as <code>Idempotency-Key</code> on every attempt. The order service stored the key in the same database transaction as the order, with a unique constraint, so two concurrent attempts couldn't both insert. The retry policy could stay, because a repeat now got the first order back.
     </p>
   </div>
 </section>
@@ -147,6 +147,32 @@ ogImage: https://frontendcasebook.com/brand/cases/idempotency-retry-og.png
   <div class="tone-staff">
     <p>
       Retry only what might succeed later: network errors, timeouts, <code>409</code> and <code>5xx</code>. Never retry other <code>4xx</code> responses automatically. Back off exponentially with jitter, so thousands of clients recovering from the same outage don't arrive in waves. The AWS Builders' Library calls retries "selfish": each one spends server time to raise its own chance of success.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>async function placeOrder(cart, key = crypto.randomUUID()) {
+  for (let attempt = 0; attempt &lt; 3; attempt++) {
+    try {
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key }, // same key every attempt
+        body: JSON.stringify(cart),
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (res.ok) return res.json();
+      if (res.status !== 409 &amp;&amp; res.status &lt; 500) throw new Error(`Order failed: ${res.status}`);
+    } catch (e) {
+      if (e.message.startsWith('Order failed')) throw e;
+    }
+    await new Promise((r) =&gt; setTimeout(r, Math.random() * 2 ** attempt * 500)); // full jitter
+  }
+  throw Object.assign(new Error('Still not sure'), { key }); // "Try again" reuses this key
+}</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a lost response and a retry create one order', async () =&gt; {
+  const server = fakeOrderServer({ dropFirstResponse: true });
+  await placeOrder({ items: ['pad thai'] });
+  expect(server.orders).toHaveLength(1);
+});</code></pre>
+    <p>
+      Reads and <code>PUT</code>s that replace a whole resource are already idempotent; adding a key to them is overkill. Keys matter for <code>POST</code>s that create or charge.
     </p>
   </div>
 </section>
