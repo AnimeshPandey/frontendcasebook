@@ -28,7 +28,7 @@ ogImage: https://frontendcasebook.com/brand/cases/fallback-model-degraded-og.png
   </div>
   <div class="tone-mid">
     <p>
-      This is the most common shape a missing-fallback bug takes: not a crash, not a visible error, a UI stuck in a "loading" state that structurally cannot resolve because the code path that would resolve it never runs. Every user who clicked the button during the rate-limited window saw the exact same thing, at the exact same time, with no way to tell whether the page was broken or just slow.
+      This is a common shape for a missing-fallback bug: not a crash, not a visible error, a UI stuck in a "loading" state that structurally cannot resolve because the code path that would resolve it never runs. Every user who clicked the button during the rate-limited window saw the exact same thing, at the exact same time, with no way to tell whether the page was broken or just slow.
     </p>
   </div>
   <div class="tone-staff">
@@ -53,7 +53,7 @@ ogImage: https://frontendcasebook.com/brand/cases/fallback-model-degraded-og.png
     <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>async function summarize(notes) {
   setStatus('loading');
   try {
-    const res = await fetch('/api/summarize', { body: notes, signal: AbortSignal.timeout(15000) });
+    const res = await fetch('/api/summarize', { method: 'POST', body: notes, signal: AbortSignal.timeout(15000) });
     if (!res.ok) throw new Error(`API returned ${res.status}`);
     setStatus('success');
     return await res.json();
@@ -162,6 +162,19 @@ ogImage: https://frontendcasebook.com/brand/cases/fallback-model-degraded-og.png
   <div class="tone-staff">
     <p>
       Log the failure rate of the AI call path on its own, apart from generic request errors: a spike in <code>429</code>/<code>5xx</code> responses from one upstream is exactly the signal that should page someone before the support queue does, and let the team make a proactive call (a status banner, a temporary "AI summaries are running slowly" notice) instead of finding out from a wave of tickets. At larger scale, a circuit breaker that stops sending new requests to a provider that's already failing consistently (rather than letting every user's request individually time out) reduces both wasted load on a struggling provider and the number of users who have to personally wait through a timeout before seeing the fallback.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a rate limit ends in an error with retry and the raw notes, not a spinner', async ({ page }) =&gt; {
+  await page.route('**/api/summarize', (route) =&gt;
+    route.fulfill({ status: 429, headers: { 'Retry-After': '1' }, body: '{"error":"rate_limited"}' }));
+  await page.goto('/meetings/weekly-sync');
+  await page.getByRole('button', { name: 'Summarize with AI' }).click();
+  await expect(page.getByRole('alert')).toContainText("Couldn't generate a summary");
+  await expect(page.getByRole('button', { name: 'Try again' })).toBeEnabled();
+  await expect(page.getByText('Summarizing…')).toBeHidden();
+  await expect(page.getByRole('region', { name: 'Meeting notes' })).toBeVisible();
+});</code></pre>
+    <p>
+      A feature where the model's answer is the whole point, like a "rewrite this paragraph" button, is not worth a degraded mode; a clear error and a retry are enough, because raw input is not a useful stand-in.
     </p>
   </div>
 </section>
