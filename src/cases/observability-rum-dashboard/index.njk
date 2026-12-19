@@ -70,7 +70,7 @@ ogImage: https://frontendcasebook.com/brand/cases/observability-rum-dashboard-og
   </div>
   <div class="tone-staff">
     <p>
-      Each row links to sample sessions with the web-vitals library's attribution data, which names the element and the slow phase. The next incident was found in minutes.
+      Each row links to sample sessions with the web-vitals library's attribution data, which names the element and the slow phase. A slow row now leads straight to the element and phase to look at.
     </p>
   </div>
 </section>
@@ -150,6 +150,33 @@ ogImage: https://frontendcasebook.com/brand/cases/observability-rum-dashboard-og
   <div class="tone-staff">
     <p>
       Alert on the change in p75 per segment after a deploy, rather than on a site-wide threshold, so a regression in a small but important flow pages someone.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import { onLCP } from 'web-vitals/attribution';
+
+onLCP(({ value, attribution }) =&gt; {
+  navigator.sendBeacon('/rum', JSON.stringify({
+    metric: 'LCP', value,
+    template: document.body.dataset.template,          // home, product, checkout
+    device: matchMedia('(pointer: coarse)').matches ? 'mobile' : 'desktop',
+    release: window.__RELEASE__,                       // compare across deploys
+    target: attribution.target,
+    phases: { ttfb: attribution.timeToFirstByte, loadDelay: attribution.resourceLoadDelay,
+              loadDuration: attribution.resourceLoadDuration, renderDelay: attribution.elementRenderDelay },
+  }));
+});</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>function p75(values) {
+  const s = [...values].sort((a, b) =&gt; a - b);
+  return s[Math.ceil(s.length * 0.75) - 1];
+}
+
+test('one slow segment moves its own p75, not the site average', () =&gt; {
+  const fast = Array(95).fill(1800), slowCheckout = Array(5).fill(5000);
+  const avg = [...fast, ...slowCheckout].reduce((a, b) =&gt; a + b) / 100;
+  expect(avg).toBe(1960);                 // still "good"
+  expect(p75(slowCheckout)).toBe(5000);  // poor, in its own row
+});</code></pre>
+    <p>
+      For a small site with one page type and little traffic, the site-wide p75 from a field tool like the Chrome UX Report is enough; segmenting thin data only adds noise.
     </p>
   </div>
 </section>
