@@ -148,6 +148,28 @@ ogImage: https://frontendcasebook.com/brand/cases/e2e-smoke-critical-path-og.png
     <p>
       This scales past "just one test" as a product grows more critical paths, sign-up, checkout, and say, subscription cancellation, might each earn their own smoke, but the discipline stays the same: each one is chosen because a silent failure there is unambiguous and costly, not because a feature exists. The moment E2E count starts tracking feature count instead of criticality count, the suite is drifting back toward Team B's failure mode, and it's worth periodically auditing the E2E suite specifically for tests that could be demoted to integration coverage without losing real confidence.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// playwright.config.ts: the smoke never retries, so red always means look
+projects: [
+  { name: 'smoke', testMatch: /smoke\/.*\.spec\.ts/, retries: 0 },
+  { name: 'e2e', testIgnore: /smoke\//, retries: 2 },
+],
+
+// smoke/checkout.spec.ts
+test('a guest can buy one item with a test card', async ({ page }) =&gt; {
+  await page.goto(process.env.STAGING_URL + '/products/linen-shirt');
+  await page.getByRole('button', { name: 'Add to cart' }).click();
+  await page.getByRole('link', { name: 'Checkout' }).click();
+  await page.getByLabel('Email').fill('smoke@example.com');
+  const card = page.frameLocator('iframe[title*="card"]');
+  await card.getByLabel('Card number').fill('4242 4242 4242 4242');
+  await card.getByLabel('Expiry').fill('12 / 34');
+  await card.getByLabel('CVC').fill('123');
+  await page.getByRole('button', { name: 'Pay' }).click();
+  await expect(page.getByRole('heading', { name: 'Order confirmed' })).toBeVisible({ timeout: 30_000 });
+});</code></pre>
+    <p>
+      A product with no third-party hop on its main path, say an internal tool on one API, is not worth a full-stack smoke run on every pull request; a contract test at the API boundary is enough.
+    </p>
   </div>
 </section>
 
