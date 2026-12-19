@@ -50,7 +50,7 @@ ogImage: https://frontendcasebook.com/brand/cases/token-budget-ui-meter-og.png
   </div>
   <div class="tone-staff">
     <p>
-      Visibility of system status means telling people what they need, when they need it. A raw token count early on is noise; "older messages will be summarised soon" near the limit is useful.
+      NN/g's first usability heuristic, visibility of system status, asks for "appropriate feedback within reasonable time". A raw token count early on is noise; "older messages will be summarised soon" near the limit is useful.
     </p>
   </div>
 </section>
@@ -70,7 +70,7 @@ ogImage: https://frontendcasebook.com/brand/cases/token-budget-ui-meter-og.png
   </div>
   <div class="tone-staff">
     <p>
-      People can pin a message, and the first message's rules are pinned automatically. Pinned messages are never summarised or dropped, so the budget rule survived every long session.
+      People can pin a message, and the first message's rules are pinned automatically. Pinned messages are never summarised or dropped, so the budget rule stays in every request, however long the session runs.
     </p>
   </div>
 </section>
@@ -150,6 +150,35 @@ ogImage: https://frontendcasebook.com/brand/cases/token-budget-ui-meter-og.png
   <div class="tone-staff">
     <p>
       Summaries lose detail. Keep the originals in storage, link the summary to them, and let the user restore a message into the context if it matters again.
+    </p>
+    <p>
+      The trimming and the notice are two small functions. Pinned messages go first, then the newest turns that still fit; anything older is summarised, and the notice stays silent until the window is 70% full:
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>function fitContext(messages, budget, count) {
+  const pinned = messages.filter((m) =&gt; m.pinned);
+  let used = pinned.reduce((n, m) =&gt; n + count(m), 0);
+  const recent = [];
+  for (const m of messages.toReversed()) {
+    if (m.pinned) continue;
+    if (used + count(m) &gt; budget) break;
+    used += count(m);
+    recent.unshift(m);
+  }
+  return { pinned, recent, toSummarise: messages.length - pinned.length - recent.length };
+}
+
+const notice = (used, budget, perMessage) =&gt;
+  used / budget &lt; 0.7 ? null : `Room for about ${Math.floor((budget - used) / perMessage)} more long messages.`;
+
+test('pinned rules stay in a full window', () =&gt; {
+  const rule = { text: 'Under £2,000, step-free venue', pinned: true };
+  const turns = Array.from({ length: 40 }, (_, i) =&gt; ({ text: `turn ${i} `.repeat(20) }));
+  const { pinned, toSummarise } = fitContext([rule, ...turns], 2000, (m) =&gt; m.text.length);
+  expect(pinned).toEqual([rule]);
+  expect(toSummarise).toBeGreaterThan(0);
+});</code></pre>
+    <p>
+      Not every chat needs a meter. If sessions rarely come near the limit, a raw count is noise and a clear message at the limit is enough; summarising also costs a model call, so it belongs only where long sessions are common.
     </p>
   </div>
 </section>
