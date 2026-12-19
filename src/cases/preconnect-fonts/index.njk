@@ -65,7 +65,7 @@ ogImage: https://frontendcasebook.com/brand/cases/preconnect-fonts-og.png
   </div>
   <div class="tone-mid">
     <p>
-      They preloaded only that one file. Body text uses a different font with <code>font-display: swap</code>, so it shows in a fallback first and doesn't need to jump the queue. The headline became visible about half a second sooner on a mobile connection.
+      They preloaded only that one file. Body text uses a different font with <code>font-display: swap</code>, so it shows in a fallback first and doesn't need to jump the queue. The font request now started with the CSS instead of after it.
     </p>
   </div>
   <div class="tone-staff">
@@ -145,6 +145,21 @@ ogImage: https://frontendcasebook.com/brand/cases/preconnect-fonts-og.png
     <p>
       Third-party font CSS can change its file URLs, which silently breaks a hard-coded preload. Self-hosting, or inlining the <code>@font-face</code> rules in the HTML, makes the font discoverable without a guess. Pick a <code>font-display</code> value on purpose: <code>optional</code> for body text if layout shift matters most, <code>swap</code> where the brand font must win.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>&lt;!-- before: warms a non-CORS connection, and the font is still found late --&gt;
+&lt;link rel="preconnect" href="https://fonts.example-cdn.com"&gt;
+
+&lt;!-- after: the one file the headline needs, fetched early in CORS mode --&gt;
+&lt;link rel="preload" href="https://fonts.example-cdn.com/display.woff2" as="font" type="font/woff2" crossorigin&gt;
+
+&lt;!-- or self-hosted, with the rule in the HTML so nothing waits for a stylesheet --&gt;
+&lt;style&gt;
+  @font-face {
+    font-family: "Display";
+    src: url("/fonts/display.woff2") format("woff2");
+    font-display: swap;
+  }
+&lt;/style&gt;</code></pre>
+    <p>A font used only below the fold is not worth a preload: it takes bandwidth from what the first screen needs, and it can load when the page asks for it.</p>
   </div>
 </section>
 
