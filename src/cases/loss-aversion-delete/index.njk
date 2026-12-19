@@ -140,10 +140,35 @@ ogImage: https://frontendcasebook.com/brand/cases/loss-aversion-delete-og.png
     <p>
       The WAI-ARIA dialog pattern suggests focusing the least destructive action when a step is hard to reverse. Use <code>role="alertdialog"</code> or a native <code>&lt;dialog&gt;</code> opened with <code>showModal()</code>, and return focus to the trigger when it closes.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>&lt;dialog id="delete-project" role="alertdialog" aria-labelledby="dp-title" aria-describedby="dp-desc"&gt;
+  &lt;h2 id="dp-title"&gt;Delete "Q4 launch"?&lt;/h2&gt;
+  &lt;p id="dp-desc"&gt;48 tasks and 12 files go with it. You can restore it from Recently deleted for 30 days.&lt;/p&gt;
+  &lt;form method="dialog"&gt;
+    &lt;button value="keep" autofocus&gt;Keep project&lt;/button&gt;
+    &lt;button value="delete"&gt;Delete project&lt;/button&gt;
+  &lt;/form&gt;
+&lt;/dialog&gt;
+
+&lt;script&gt;
+  const dialog = document.getElementById('delete-project');
+  dialog.addEventListener('close', () =&gt; {
+    if (dialog.returnValue === 'delete') softDelete(projectId);
+  });
+  openerButton.addEventListener('click', () =&gt; {
+    dialog.returnValue = ''; // Escape keeps the last value, so clear it first
+    dialog.showModal();
+  });
+&lt;/script&gt;</code></pre>
+    <p>
+      To check it, write the test for the slip itself: open the dialog, press Enter at once, and assert the project is still in the list; open it again, press Escape, and assert focus is back on the Delete button that opened it. In DevTools, the Accessibility pane for the dialog should show the project name as its accessible name.
+    </p>
   </div>
   <div class="tone-staff">
     <p>
       Prefer soft delete with a restore window over louder warnings. It needs backend support, a deleted flag and a purge job, but it turns a lost afternoon into a click. Keep confirmations for actions that are both costly and hard to reverse, or people stop reading them.
+    </p>
+    <p>
+      When not to: don't confirm a delete that undo already covers, such as one task, a draft or a list filter. Nielsen's article on confirmation dialogs makes the same point: used for routine actions, they become something people click through. And don't use the loss to pressure people into keeping a subscription or an account; that's confirmshaming, not protection.
     </p>
   </div>
 </section>
