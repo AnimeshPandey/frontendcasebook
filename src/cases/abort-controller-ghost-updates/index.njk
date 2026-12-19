@@ -126,7 +126,7 @@ controller.abort();</code></pre>
     <p><strong>Problem 1: Search box flicker</strong>: results flash between old and new as requests resolve out of order.</p>
     <p><strong>Problem 2: Tab-switching stale data</strong>: user switches tabs quickly; the last-selected tab shows data for a previously-selected one.</p>
     <p><strong>Problem 3: Unmounted component setState</strong>: fetch resolves after navigation; React warns "Can't perform a React state update on an unmounted component."</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ❌ All three bugs live here
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✗ All three bugs live here
 useEffect(() => {
   fetch(`/api/data?id=${id}`)
     .then(r => r.json())
@@ -138,7 +138,7 @@ useEffect(() => {
     <p>
       A naïve "fix" is to track whether the component is still mounted:
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ⚠️ Better, but request is still in-flight, wasting bandwidth
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Better, but request is still in-flight, wasting bandwidth
 useEffect(() => {
   let mounted = true;
   fetch(`/api/data?id=${id}`)
@@ -166,7 +166,7 @@ useEffect(() => {
   <h2>The complete cancellation pattern</h2>
 
   <div class="tone-junior">
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✅ Full pattern: abort on re-run and unmount
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✓ Full pattern: abort on re-run and unmount
 useEffect(() => {
   const controller = new AbortController();
   const { signal } = controller;
@@ -236,7 +236,7 @@ const { data } = useQuery({
     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
 
       <div style="border: 1px solid var(--casebook-border); border-radius: 8px; padding: 16px; background: var(--casebook-bg);">
-        <p style="font-family: var(--mono, monospace); font-size: 11px; color: var(--casebook-ink-faint); margin-bottom: 12px;">❌ NO ABORT</p>
+        <p style="font-family: var(--mono, monospace); font-size: 11px; color: var(--casebook-ink-faint); margin-bottom: 12px;">✗ NO ABORT</p>
         <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:10px;border-radius:6px;font-size:0.75rem;"><code>useEffect(() =&gt; {
   fetch(`/api/data?id=${id}`)
     .then(r =&gt; r.json())
@@ -247,7 +247,7 @@ const { data } = useQuery({
       </div>
 
       <div style="border: 1px solid var(--casebook-border); border-radius: 8px; padding: 16px; background: var(--casebook-bg);">
-        <p style="font-family: var(--mono, monospace); font-size: 11px; color: var(--casebook-ink-faint); margin-bottom: 12px;">✅ ABORTCONTROLLER</p>
+        <p style="font-family: var(--mono, monospace); font-size: 11px; color: var(--casebook-ink-faint); margin-bottom: 12px;">✓ ABORTCONTROLLER</p>
         <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:10px;border-radius:6px;font-size:0.75rem;"><code>useEffect(() =&gt; {
   const ctrl = new AbortController();
   fetch(`/api/data?id=${id}`, {
@@ -287,7 +287,7 @@ const { data } = useQuery({
            data-demo-slug="abort-controller-ghost-updates">
 
     <div class="case-demo__header">
-      <span class="case-demo__title">⚡ Interactive demo</span>
+      <span class="case-demo__title">Interactive demo</span>
     </div>
 
     <div class="case-demo__body">

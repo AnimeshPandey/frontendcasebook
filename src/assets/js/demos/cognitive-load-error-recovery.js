@@ -39,7 +39,7 @@ function setup(vp, mode) {
     const inp = vp.querySelector('#' + f.id);
     const err = vp.querySelector('#' + f.id + '-err');
     const on = bad.has(f.id);
-    err.textContent = on ? '⚠ ' + f.fix : '';
+    err.textContent = on ? '⚠︎ ' + f.fix : '';
     inp.style.borderColor = on ? 'var(--casebook-critical)' : 'var(--casebook-border)';
     if (on) { inp.setAttribute('aria-invalid', 'true'); inp.setAttribute('aria-describedby', f.id + '-err'); }
     else { inp.removeAttribute('aria-invalid'); inp.removeAttribute('aria-describedby'); }

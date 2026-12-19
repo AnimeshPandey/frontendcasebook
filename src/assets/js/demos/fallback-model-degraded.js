@@ -90,7 +90,7 @@ async function runFixed(panel, runBtn) {
   }
 
   panel.innerHTML = `
-    <p style="margin:0 0 8px;color:var(--casebook-critical);">⚠️ Couldn't generate a summary (${lastError.message}). Retries exhausted.</p>
+    <p style="margin:0 0 8px;color:var(--casebook-critical);">Couldn't generate a summary (${lastError.message}). Retries exhausted.</p>
     <div style="border:1px dashed var(--casebook-border);border-radius:6px;padding:10px;margin-bottom:8px;">
       <div style="font-size:11px;color:var(--casebook-ink-faint);margin-bottom:4px;">Fallback. Raw notes:</div>
       <div>${NOTES}</div>

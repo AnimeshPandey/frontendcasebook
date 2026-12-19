@@ -28,8 +28,8 @@ function renderBroken(vp) {
       // Built with textContent (not innerHTML) since typedBefore is raw
       // user-typed input reflected back into the page.
       status.textContent = typedBefore
-        ? `⚠ Warning: A component is changing an uncontrolled input to be controlled. Your typed text ("${typedBefore}") was overwritten: nothing was tracking it as state.`
-        : `⚠ Warning: A component is changing an uncontrolled input to be controlled (value went from undefined to "${LOADED_NAME}").`;
+        ? `Warning: A component is changing an uncontrolled input to be controlled. Your typed text ("${typedBefore}") was overwritten: nothing was tracking it as state.`
+        : `Warning: A component is changing an uncontrolled input to be controlled (value went from undefined to "${LOADED_NAME}").`;
       btn.disabled = false;
     }, delay);
   });

@@ -62,7 +62,7 @@ function setup(vp, mode) {
     later(() => resolve(res), LATENCY);
   });
 
-  const icon = { queued: '⏳ waiting', sending: '… sending', sent: '✓ answered', failed: '✗ failed' };
+  const icon = { queued: '○ waiting', sending: '… sending', sent: '✓ answered', failed: '✗ failed' };
   const render = () => {
     list.innerHTML = msgs.map((m) => `<li style="margin:3px 0;"><span>${m.text}</span> <span style="color:${m.state === 'sent' ? OK : m.state === 'failed' ? BAD : 'var(--casebook-ink-muted)'};font-size:12px;">${icon[m.state]}${m.tries > 1 ? `, attempt ${m.tries}` : ''}</span></li>`).join('');
     $('[data-req]').textContent = stats.req;

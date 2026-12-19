@@ -15,7 +15,7 @@ function rowHTML(s, applied, reviewing, i) {
   if (applied) {
     statusHTML = '<span style="color:var(--casebook-ok);">✓ Applied</span>';
   } else if (reviewing) {
-    statusHTML = `<span><span style="color:var(--casebook-warn);">⏸ Needs review</span><button type="button" data-act="accept" data-i="${i}" style="${BTN}">Accept</button><button type="button" data-act="reject" data-i="${i}" style="${BTN}">Reject</button></span>`;
+    statusHTML = `<span><span style="color:var(--casebook-warn);">Needs review</span><button type="button" data-act="accept" data-i="${i}" style="${BTN}">Accept</button><button type="button" data-act="reject" data-i="${i}" style="${BTN}">Reject</button></span>`;
   } else {
     // broken mode drops the score, like the integration it models
     statusHTML = '<span style="color:var(--casebook-ok);">✓ Applied</span>';

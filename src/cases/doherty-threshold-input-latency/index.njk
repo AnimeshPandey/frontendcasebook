@@ -40,9 +40,9 @@ ogImage: https://frontendcasebook.com/brand/cases/doherty-threshold-input-latenc
   <div class="tone-junior">
     <p><strong>1. Tune your debounce.</strong> A debounce waits for a pause in typing, and the user waits for the debounce <em>plus</em> the request. Pick the total you want, measure your real response time, and give the debounce what's left:</p>
     <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Aim: debounce + server RTT < 400ms
-// If server RTT is ~100ms, debounce to 200ms = 300ms total ✅
-// If server RTT is ~200ms, debounce to 150ms = 350ms total ✅
-// Old default of 500ms + 200ms RTT = 700ms total ❌
+// If server RTT is ~100ms, debounce to 200ms = 300ms total ✓
+// If server RTT is ~200ms, debounce to 150ms = 350ms total ✓
+// Old default of 500ms + 200ms RTT = 700ms total ✗
 
 const debouncedSearch = useMemo(
   () => debounce(query => fetchResults(query), 200),
@@ -123,7 +123,7 @@ function SearchInput({ onSearch }) {
   <div class="case-ui-strip">
     <figure>
       <figcaption>Before: 600ms debounce + API only; 900ms total before any result</figcaption>
-      <pre><code>// ❌ Debounce 600ms + 300ms API = 900ms total latency
+      <pre><code>// ✗ Debounce 600ms + 300ms API = 900ms total latency
 // Users experience: type → 900ms silence → results (or wrong results)
 const debouncedSearch = debounce(async (query) =&gt; {
   const results = await searchAPI(query); // ~300ms RTT
@@ -141,7 +141,7 @@ function SearchInput() {
     </figure>
     <figure>
       <figcaption>After: local index for instant first results; API for full results</figcaption>
-      <pre><code>// ✅ Local index answers at once; full results follow at 200ms + 300ms = 500ms
+      <pre><code>// ✓ Local index answers at once; full results follow at 200ms + 300ms = 500ms
 // Users see instant local results; accurate API results follow smoothly
 const localIndex = buildLocalIndex(TOP_200_DOCS); // built at idle time
 
@@ -171,7 +171,7 @@ function SearchInput() {
   <div class="tone-staff"><p>Watch the "Searching…" label in the fast input: it appears with your first keystroke, long before the result. That quick reply covers the remaining wait. Remove it and 200ms starts to feel like a gap again.</p></div>
 
   <section class="case-demo" aria-label="Try it: slow vs fast input response" data-required="true" data-demo-type="toggle" data-demo-slug="doherty-threshold-input-latency">
-    <div class="case-demo__header"><span class="case-demo__title">⚡ Interactive demo</span></div>
+    <div class="case-demo__header"><span class="case-demo__title">Interactive demo</span></div>
     <div class="case-demo__body">
       <noscript><div class="case-demo__noscript"><p><strong>Demo requires JavaScript.</strong></p></div></noscript>
       <div class="case-demo__interactive" hidden>

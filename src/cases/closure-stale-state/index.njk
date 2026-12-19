@@ -77,7 +77,7 @@ greetAlice(); // "Hello, Alice", always, even if nothing called 'Alice' exists a
 
   useEffect(() => {
     const id = setInterval(() => {
-      setCount(count + 1); // ❌ captures count from first render, always 0 + 1 = 1
+      setCount(count + 1); // ✗ captures count from first render, always 0 + 1 = 1
     }, 1000);
     return () => clearInterval(id);
   }, []); // empty deps, only runs once, captures count = 0 forever
@@ -107,7 +107,7 @@ greetAlice(); // "Hello, Alice", always, even if nothing called 'Alice' exists a
     <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>function Counter() {
   const [count, setCount] = useState(0);
   const add = useCallback(() => {
-    setCount(count + 1); // ❌ Always 0 + 1, so always 1
+    setCount(count + 1); // ✗ Always 0 + 1, so always 1
   }, []); // the first handler is kept forever
 
   return (
@@ -119,14 +119,14 @@ greetAlice(); // "Hello, Alice", always, even if nothing called 'Alice' exists a
     <p>A <code>setInterval</code> started in an Effect with empty deps goes stale in the same way. The glance further down shows that version.</p>
 
     <p><strong>Trap 2: async handler reading stale state</strong></p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ❌ Clicks during the fetch read the count from when the handler was created
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✗ Clicks during the fetch read the count from when the handler was created
 async function handleClick() {
   await fetch('/api/save');
   console.log(count); // stale, not the count at save time
 }</code></pre>
 
     <p><strong>Trap 3: addEventListener without cleanup</strong></p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ❌ Each render adds a new listener; old ones hold old closures
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✗ Each render adds a new listener; old ones hold old closures
 useEffect(() => {
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') submit(formData); // stale formData
@@ -159,13 +159,13 @@ useEffect(() => {
 
   <div class="tone-junior">
     <p><strong>Fix 1: functional state update (breaks the closure dependency)</strong></p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✅ The updater function receives the latest state as an argument
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✓ The updater function receives the latest state as an argument
 const add = useCallback(() => {
   setCount(prev => prev + 1);
 }, []); // safe: it never reads count</code></pre>
 
     <p><strong>Fix 2: useRef for latest value access</strong></p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✅ Ref is mutable: closures always see the latest .current
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✓ Ref is mutable: closures always see the latest .current
 const countRef = useRef(count);
 useEffect(() => { countRef.current = count; });
 
@@ -175,7 +175,7 @@ async function handleClick() {
 }</code></pre>
 
     <p><strong>Fix 3: proper cleanup with correct deps</strong></p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✅ Add dep + cleanup: handler recreated when formData changes
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✓ Add dep + cleanup: handler recreated when formData changes
 useEffect(() => {
   const handler = (e) => {
     if (e.key === 'Enter') submit(formData); // fresh formData
@@ -210,7 +210,7 @@ useEffect(() => {
     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
 
       <div style="border: 1px solid var(--casebook-border); border-radius: 8px; padding: 16px; background: var(--casebook-bg);">
-        <p style="font-family: var(--mono, monospace); font-size: 11px; color: var(--casebook-ink-faint); margin-bottom: 12px;">❌ STALE CLOSURE</p>
+        <p style="font-family: var(--mono, monospace); font-size: 11px; color: var(--casebook-ink-faint); margin-bottom: 12px;">✗ STALE CLOSURE</p>
         <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:10px;border-radius:6px;font-size:0.75rem;"><code>useEffect(() =&gt; {
   const id = setInterval(() =&gt; {
     console.log(count); // always 0
@@ -221,7 +221,7 @@ useEffect(() => {
       </div>
 
       <div style="border: 1px solid var(--casebook-border); border-radius: 8px; padding: 16px; background: var(--casebook-bg);">
-        <p style="font-family: var(--mono, monospace); font-size: 11px; color: var(--casebook-ink-faint); margin-bottom: 12px;">✅ FUNCTIONAL UPDATE</p>
+        <p style="font-family: var(--mono, monospace); font-size: 11px; color: var(--casebook-ink-faint); margin-bottom: 12px;">✓ FUNCTIONAL UPDATE</p>
         <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:10px;border-radius:6px;font-size:0.75rem;"><code>useEffect(() =&gt; {
   const id = setInterval(() =&gt; {
     setCount(prev =&gt; {
@@ -258,7 +258,7 @@ useEffect(() => {
            data-demo-slug="closure-stale-state">
 
     <div class="case-demo__header">
-      <span class="case-demo__title">⚡ Interactive demo</span>
+      <span class="case-demo__title">Interactive demo</span>
     </div>
 
     <div class="case-demo__body">

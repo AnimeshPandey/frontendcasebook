@@ -18,7 +18,7 @@ function badge(label, active, color) {
 function panelHtml(kind) {
   return {
     idle: '<div style="padding:8px;background:var(--casebook-surface-2);border-radius:6px;font-size:12px;color:var(--casebook-ink-faint);">Idle. Form not yet submitted.</div>',
-    submitting: '<div style="padding:8px;background:var(--casebook-surface-2);border-radius:6px;font-size:12px;">⏳ Submitting…</div>',
+    submitting: '<div style="padding:8px;background:var(--casebook-surface-2);border-radius:6px;font-size:12px;">Submitting…</div>',
     error: '<div style="padding:8px;background:#B2555D;color:#fff;border-radius:6px;font-size:12px;">✕ Server error. Try again</div>',
     success: '<div style="padding:8px;background:#3F7A5C;color:#fff;border-radius:6px;font-size:12px;">✓ Submitted successfully</div>',
   }[kind];

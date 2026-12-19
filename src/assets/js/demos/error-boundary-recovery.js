@@ -22,7 +22,7 @@ function widgetPanel(lastMount) {
 function fallbackPanel({ withRetry, retryHandlerId }) {
   return `
     <div style="border:1px solid var(--casebook-critical);border-radius:8px;padding:12px;background:rgba(178,59,59,0.08);">
-      <p style="font-size:13px;font-weight:600;color:var(--casebook-critical);margin:0 0 6px;">⚠ Something went wrong.</p>
+      <p style="font-size:13px;font-weight:600;color:var(--casebook-critical);margin:0 0 6px;">⚠︎ Something went wrong.</p>
       ${withRetry
         ? `<button id="${retryHandlerId}" style="padding:6px 12px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;">Try again</button>`
         : `<p style="font-size:12px;color:var(--casebook-ink-muted);margin:0;">No reset wired up. Reload the page to see this widget again.</p>`}

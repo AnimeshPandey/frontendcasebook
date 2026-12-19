@@ -32,7 +32,7 @@ function mount(vp, live) {
     : '✗ Error text has no aria-live or role. Visible, but never announced.'}</p>
     ${formMarkup({ errorId: id, liveAttrs: live ? 'aria-live="polite"' : '' })}
     <div style="margin-top:14px;padding:10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;">
-      <p style="font-size:11px;color:var(--casebook-ink-muted);margin:0 0 6px;font-weight:600;">🔈 What a screen reader hears</p>
+      <p style="font-size:11px;color:var(--casebook-ink-muted);margin:0 0 6px;font-weight:600;">What a screen reader hears</p>
       <p data-log style="font-size:12px;color:var(--casebook-ink-faint);margin:0;">(nothing yet. Submit with a bad email to try it)</p>
     </div>
   `;
@@ -45,7 +45,7 @@ function mount(vp, live) {
       const msg = 'Please enter a valid email address.';
       // Update in place: replacing the region would drop it from the a11y tree.
       error.textContent = msg;
-      log.push(live ? '🔊 Announced: "' + msg + '"' : '🔇 (nothing announced: error has no live-region attribute)');
+      log.push(live ? 'Announced: "' + msg + '"' : 'Nothing announced (error has no live-region attribute)');
     } else {
       error.textContent = '';
       log.push('✓ Submitted successfully.');

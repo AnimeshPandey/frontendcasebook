@@ -84,20 +84,20 @@ test('the page hydrates without a mismatch', async ({ page }) =&gt; {
 
   <div class="tone-junior">
     <p><strong>The Date trap</strong></p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ❌ new Date() on server at 10:00:00 !== new Date() on client at 10:00:01
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✗ new Date() on server at 10:00:00 !== new Date() on client at 10:00:01
 function LastUpdated() {
   return &lt;span&gt;Updated: {new Date().toLocaleTimeString()}&lt;/span&gt;;
 }</code></pre>
 
     <p><strong>The window trap</strong></p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ❌ window is undefined on server, so this crashes or renders differently
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✗ window is undefined on server, so this crashes or renders differently
 function ThemeProvider() {
   const theme = window.localStorage.getItem('theme') || 'light';
   return &lt;div data-theme={theme}&gt;{children}&lt;/div&gt;;
 }</code></pre>
 
     <p><strong>The random ID trap</strong></p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ❌ Different UUID on server vs client → id mismatch
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✗ Different UUID on server vs client → id mismatch
 function FormField({ label }) {
   const id = Math.random().toString(36).slice(2);
   return (
@@ -129,7 +129,7 @@ function FormField({ label }) {
 
   <div class="tone-junior">
     <p><strong>Fix 1: useEffect for client-only values</strong></p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✅ Server renders null; client renders the time after mount
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✓ Server renders null; client renders the time after mount
 function LastUpdated() {
   const [time, setTime] = useState(null);
   useEffect(() => {
@@ -140,7 +140,7 @@ function LastUpdated() {
 }</code></pre>
 
     <p><strong>Fix 2: stable IDs with React 18's useId</strong></p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✅ useId generates the same stable ID on server and client
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✓ useId generates the same stable ID on server and client
 import { useId } from 'react';
 function FormField({ label }) {
   const id = useId();
@@ -153,7 +153,7 @@ function FormField({ label }) {
 }</code></pre>
 
     <p><strong>Fix 3: suppress intentional mismatches</strong></p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✅ Tell React this text may differ, on purpose.
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✓ Tell React this text may differ, on purpose.
 // React 19 keeps the server's text, so follow up with an effect
 // if you want the visitor's own format
 &lt;time dateTime={date.toISOString()} suppressHydrationWarning&gt;
@@ -227,7 +227,7 @@ function FormField({ label }) {
            data-demo-slug="hydration-two-trees">
 
     <div class="case-demo__header">
-      <span class="case-demo__title">⚡ Interactive demo</span>
+      <span class="case-demo__title">Interactive demo</span>
     </div>
 
     <div class="case-demo__body">

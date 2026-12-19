@@ -49,7 +49,7 @@ function setupBroken(vp) {
       </div>
       <p style="font-size:11.5px;margin:0;color:${mismatch ? 'var(--casebook-critical)' : 'var(--casebook-ink-faint)'};font-weight:${mismatch ? '600' : '400'};">
         ${mismatch
-          ? `⚠️ Running in production, but this build still talks to ${bakedUrl}: wrong backend.`
+          ? `✗ Running in production, but this build still talks to ${bakedUrl}: wrong backend.`
           : `Currently talking to ${bakedUrl} (matches this environment by coincidence).`}
       </p>`);
     vp.querySelectorAll('.cbk-evb-env').forEach((btn) => {
