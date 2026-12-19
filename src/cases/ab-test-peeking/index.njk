@@ -50,7 +50,7 @@ ogImage: https://frontendcasebook.com/brand/cases/ab-test-peeking-og.png
   </div>
   <div class="tone-staff">
     <p>
-      Checking ten times and stopping early pushes false wins to around 20%. Sequential methods, such as always-valid p-values, are built for repeated looks and keep the error rate where you set it.
+      In the demo below, checking ten times and stopping at the first win finds a "winner" in about 20% of identical tests. Sequential methods, such as always-valid p-values, are built for repeated looks and keep the error rate where you set it.
     </p>
   </div>
 </section>
@@ -149,7 +149,21 @@ ogImage: https://frontendcasebook.com/brand/cases/ab-test-peeking-og.png
   </div>
   <div class="tone-staff">
     <p>
-      Watch for sample ratio mismatch. Bots, redirects or a slow variant that loses visitors can all skew the split, and they bias the result in ways significance can't show.
+      Watch for sample ratio mismatch. Faulty bucketing, a redirect in one variant, or a variant that changes who gets logged can all skew the split, and they bias the result in ways significance can't show. Microsoft checks every A/B test for it before analysing the result, and found a mismatch in about 6% of them.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// chi-square on the split; 10.83 is the cutoff for p &lt; 0.001 at one degree of freedom
+function sampleRatioOk(a, b, share = 0.5) {
+  const ea = (a + b) * share;
+  const eb = (a + b) * (1 - share);
+  return (a - ea) ** 2 / ea + (b - eb) ** 2 / eb &lt; 10.83;
+}
+
+test('a 52/48 split on 10,000 users fails the ratio check', () =&gt; {
+  expect(sampleRatioOk(5200, 4800)).toBe(false);
+  expect(sampleRatioOk(5030, 4970)).toBe(true);
+});</code></pre>
+    <p>
+      Not every change needs an A/B test. A bug fix or an accessibility repair should ship without one, and a page with a small audience may never reach a useful sample size; watching a few people use it is enough there.
     </p>
   </div>
 </section>
