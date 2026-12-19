@@ -73,7 +73,7 @@ ogImage: https://frontendcasebook.com/brand/cases/rum-vs-lab-og.png
   </div>
   <div class="tone-staff">
     <p>
-      They reproduced that path in the lab with the banner showing and a 6x CPU slowdown, fixed it, and watched the field p75 for 28 days, the window CrUX reports over. The Lighthouse score didn't change, and the Search Console report went green.
+      They reproduced that path in the lab with the banner showing and a 6x CPU slowdown, fixed it, and watched the field p75 for 28 days, the window CrUX reports over. They judged the fix by the field p75, not by the Lighthouse score, which hadn't moved.
     </p>
   </div>
 </section>
@@ -154,6 +154,22 @@ ogImage: https://frontendcasebook.com/brand/cases/rum-vs-lab-og.png
     <p>
       Sample, don't send everything, and keep percentiles honest: compute p75 from raw values per segment, never by averaging percentiles across pages or days. A dashboard that averages p75s will hide a bad page behind good ones.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import { onLCP, onINP, onCLS } from 'web-vitals/attribution';
+
+const device = navigator.deviceMemory &lt;= 2 || navigator.hardwareConcurrency &lt;= 4 ? 'low' : 'other';
+const sampled = Math.random() &lt; 0.1;                         // 10% of visits
+
+function send({ name, value, rating, attribution: a }) {
+  if (!sampled) return;
+  navigator.sendBeacon('/rum', JSON.stringify({
+    name, value, rating, device, page: location.pathname,
+    target: a.target ?? a.interactionTarget ?? a.largestShiftTarget,   // LCP, INP, CLS
+  }));
+}
+onLCP(send);
+onINP(send);
+onCLS(send);</code></pre>
+    <p>A page with too little traffic for field data is not worth a RUM pipeline yet: throttled lab runs are enough until visits add up.</p>
   </div>
 </section>
 
