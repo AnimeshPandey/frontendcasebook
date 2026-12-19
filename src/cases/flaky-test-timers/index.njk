@@ -154,7 +154,8 @@ it('fires search after debounce', () =&gt; {
   </div>
   <div class="tone-mid">
     <p>
-      Fake timers don't fake <code>requestAnimationFrame</code> or real network I/O by default: libraries differ, so check whether your test needs <code>vi.useFakeTimers({ toFake: [...] })</code>-style scoping if a component also depends on rAF timing, or you'll get a different flake, not a fix.
+      Current Vitest fakes every timer API it can except <code>nextTick</code> and <code>queueMicrotask</code>, <code>requestAnimationFrame</code> included, and Jest fakes <code>requestAnimationFrame</code> under jsdom. So a component that animates with rAF now waits on the fake clock too: advance it, or keep rAF real with <code>vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })</code>. Real network I/O is never faked; mock it at the network layer.</p>
+    <p>Fake timers are overkill when nothing waits on a timer. If the toast appears once a mocked request resolves, <code>await screen.findByText('Saved!')</code> waits for that, and faking the clock adds setup without removing a race.
     </p>
   </div>
   <div class="tone-staff">
