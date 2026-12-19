@@ -151,6 +151,33 @@ ogImage: https://frontendcasebook.com/brand/cases/virtualize-or-paginate-og.png
     <p>
       Test with real data shapes: long customer names that wrap, empty cells, 30,000 rows instead of 3,000. A virtualized list that assumes one-line rows breaks the first time a name wraps.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const ROW = 36, OVERSCAN = 5;
+
+function renderWindow() {
+  const first = Math.max(0, Math.floor(viewport.scrollTop / ROW) - OVERSCAN);
+  const last = Math.min(rows.length, Math.ceil((viewport.scrollTop + viewport.clientHeight) / ROW) + OVERSCAN);
+  body.replaceChildren(
+    spacer(first * ROW),                                          // spacer rows keep the scrollbar honest
+    ...rows.slice(first, last).map((r, i) =&gt; rowEl(r, first + i + 2)),
+    spacer((rows.length - last) * ROW),
+  );
+}
+function spacer(height) {
+  const tr = document.createElement('tr');
+  tr.style.height = `${height}px`;
+  tr.setAttribute('aria-hidden', 'true');
+  return tr;
+}
+table.setAttribute('aria-rowcount', rows.length + 1);            // + the header row
+viewport.addEventListener('scroll', () =&gt; requestAnimationFrame(renderWindow), { passive: true });
+
+function rowEl(order, rowIndex) {
+  const tr = document.createElement('tr');
+  tr.setAttribute('aria-rowindex', rowIndex);                     // "row 1,204 of 3,001"
+  tr.innerHTML = cellsHtml(order);
+  return tr;
+}</code></pre>
+    <p>A list of a few hundred short rows is not worth virtualizing: render it, and keep find-in-page and plain keyboard order for free.</p>
   </div>
 </section>
 
