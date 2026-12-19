@@ -13,7 +13,7 @@
  *                        reads them as the source of truth instead of
  *                        re-prompting a human to retype the same facts).
  *   check <slug>         Scoped validation for one case: JSON validity,
- *                        manifest<->front-matter parity, boilerplate-hint
+ *                        front matter repeats nothing from the manifest, boilerplate-hint
  *                        and boilerplate-hint detection.
  *
  * Deliberately does not generate hint or chapter-body content via any
@@ -157,15 +157,8 @@ function check(slug) {
       problems.push('front-matter block not found in index.njk');
     } else {
       const fm = fmBlock[1];
-      for (const field of ['principle', 'demoType', 'flagship']) {
-        const re = new RegExp(`^${field}:\\s*(.+)$`, 'm');
-        const match = fm.match(re);
-        const fmValue = match ? match[1].trim() : undefined;
-        const manifestValue = entry[field] === undefined ? undefined : String(entry[field]);
-        if (fmValue !== manifestValue) {
-          problems.push(`"${field}" mismatch — manifest has ${JSON.stringify(manifestValue)}, front matter has ${JSON.stringify(fmValue)}`);
-        }
-      }
+      const repeated = fm.match(/^(title|track|readMin|principle|demoType|flagship|publishedAt):/gm);
+      if (repeated) problems.push(`front matter repeats manifest facts (${repeated.join(' ')}); the manifest is the only source`);
     }
   }
 
@@ -193,7 +186,7 @@ function check(slug) {
     problems.forEach((p) => console.log(`  - ${p}`));
     process.exit(1);
   }
-  console.log(`✓ ${slug} — manifest/front-matter parity OK, no boilerplate hint slots remain`);
+  console.log(`✓ ${slug} — front matter OK, no boilerplate hint slots remain`);
 }
 
 async function main() {

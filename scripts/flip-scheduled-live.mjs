@@ -8,17 +8,6 @@ const MANIFEST = resolve(ROOT, 'src/_data/manifest.json');
 const FIXTURE = resolve(ROOT, 'tests/fixtures/live-slugs.json');
 const HUB_LIVE = resolve(ROOT, 'src/_data/hub-live-cases.json');
 
-export function publishFrontMatter(raw, iso) {
-  const m = raw.match(/^---\n([\s\S]*?)\n---/);
-  if (!m) throw new Error('front matter block not found');
-  let fm = m[1];
-  if (!/^publishedAt:/m.test(fm)) {
-    const anchor = /^description:.*$/m.test(fm) ? /^description:.*$/m : /^title:.*$/m;
-    fm = fm.replace(anchor, (line) => `${line}\npublishedAt: "${iso}"`);
-  }
-  return raw.replace(m[0], `---\n${fm}\n---`);
-}
-
 function main() {
   const all = process.argv.includes('--all-authored');
   const data = JSON.parse(readFileSync(MANIFEST, 'utf8'));
@@ -31,8 +20,6 @@ function main() {
       ? c.status === 'authored'
       : c.status === 'scheduled' && c.scheduledPublishAt && new Date(c.scheduledPublishAt) <= now;
     if (!due) continue;
-    const file = resolve(ROOT, 'src/cases', c.slug, 'index.njk');
-    writeFileSync(file, publishFrontMatter(readFileSync(file, 'utf8'), iso));
     c.status = 'live';
     c.publishedAt = iso;
     flipped.push(c.slug);

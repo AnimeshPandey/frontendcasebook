@@ -17,8 +17,6 @@ export function measure() {
   const demos = list('src/assets/js/demos', (f) => f.endsWith('.js'));
   const css = [...list('src/assets/css', (f) => f.endsWith('.css')), 'public/assets/theme.css'];
   const front = (f) => read(f).split(/^---$/m)[1] || '';
-  const manifest = JSON.parse(read('src/_data/manifest.json')).cases;
-  const COPIED = ['title', 'track', 'readMin', 'principle', 'demoType', 'flagship', 'publishedAt'];
 
   return {
     'Inline styles in case pages': count(pages, /style="/g),
@@ -31,7 +29,7 @@ export function measure() {
     'References footers included by hand': count(pages, /include 'partials\/case-references\.njk'/g),
     'Demo heights typed into case pages': count(pages, /style="min-height:/g),
     'Topic counts kept by hand': (read('src/_data/hub-facets.json').match(/"count":/g) || []).length,
-    'Manifest fields copied from front matter': manifest.reduce((n, c) => n + COPIED.filter((k) => k in c).length, 0),
+    'Manifest facts repeated in front matter': pages.reduce((n, f) => n + (front(f).match(/^(title|track|readMin|principle|demoType|flagship|publishedAt):/gm) || []).length, 0),
   };
 }
 

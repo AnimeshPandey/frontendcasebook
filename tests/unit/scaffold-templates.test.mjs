@@ -122,14 +122,8 @@ describe('buildIndexNjk', () => {
   });
   const njk = buildIndexNjk(entry);
 
-  it('leaves layout, permalink, schema type and share image to the folder data', () => {
-    assert.doesNotMatch(njk, /^(layout|permalink|schemaType|ogImage):/m);
-  });
-
-  it('front-matter principle/demoType/flagship match the manifest entry exactly (parity by construction)', () => {
-    assert.match(njk, /^principle: Testing$/m);
-    assert.match(njk, /^demoType: toggle$/m);
-    assert.match(njk, /^flagship: false$/m);
+  it('leaves defaults and manifest facts to the folder data', () => {
+    assert.doesNotMatch(njk, /^(layout|permalink|schemaType|ogImage|title|track|readMin|principle|demoType|flagship|publishedAt):/m);
   });
 
   it('includes all 9 chapter sections', () => {

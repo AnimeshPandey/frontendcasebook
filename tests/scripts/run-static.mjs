@@ -37,9 +37,8 @@ const scripts = [
   'assert-json-embeds.mjs',
   'assert-no-hardcoded-metrics.mjs',
   'assert-library-slug-uniqueness.mjs',
-  'assert-manifest-frontmatter-parity.mjs',
   'assert-architecture-ratchet.mjs',
-  'assert-category-chip-counts.mjs',
+  'assert-library-categories.mjs',
   'assert-challenges-unlisted.mjs',
 ];
 
