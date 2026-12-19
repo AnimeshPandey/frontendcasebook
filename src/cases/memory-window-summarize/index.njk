@@ -45,7 +45,7 @@ ogImage: https://frontendcasebook.com/brand/cases/memory-window-summarize-og.png
   </div>
   <div class="tone-mid">
     <p>
-      Compaction summarises older messages and keeps the summary in place of them. Anthropic describes it as the first lever in context engineering, and Claude's API can do it on the server.
+      Compaction summarises older messages and keeps the summary in place of them. Anthropic describes it as the first lever in context engineering, and Claude's API can write the summary on the server (in beta), either when you ask or when the input reaches a token threshold you set.
     </p>
   </div>
   <div class="tone-staff">
@@ -70,7 +70,7 @@ ogImage: https://frontendcasebook.com/brand/cases/memory-window-summarize-og.png
   </div>
   <div class="tone-staff">
     <p>
-      Context per request stayed small, and complaints about forgotten details dropped. People also used Forget to remove things they'd mentioned by mistake.
+      Context per request stays small, because only the facts and the last eight messages go in. And Forget does a second job: people can remove things they mentioned by mistake.
     </p>
   </div>
 </section>
@@ -146,10 +146,29 @@ ogImage: https://frontendcasebook.com/brand/cases/memory-window-summarize-og.png
     <p>
       Summaries can be wrong. Keep the original messages in storage so a fact can be checked or restored.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// what the model gets on each turn
+function buildRequest(chat) {
+  const facts = chat.facts.filter((f) =&gt; !f.forgotten);
+  return {
+    model: MODEL,
+    max_tokens: 1024,
+    system: [
+      'You help plan events.',
+      facts.length ? 'Facts the user has confirmed:\n' + facts.map((f) =&gt; '- ' + f.text).join('\n') : '',
+    ].join('\n\n'),
+    messages: chat.messages.slice(-8), // the window, word for word
+  };
+}</code></pre>
+    <p>
+      To check it, do what the demo does: play a long scripted chat with the allergy in message 2, then assert that <code>buildRequest(chat).system</code> contains "peanut" after message 30, and no longer contains it once the user presses Forget. Test what the model receives, not what it answers.
+    </p>
   </div>
   <div class="tone-staff">
     <p>
       Run compaction in the background before the window is full, so the user never waits for it mid-reply.
+    </p>
+    <p>
+      When not to: chats that stay well inside the context window don't need summarising, and a summary step adds a model call and a way to be wrong. And not every fact should be remembered: health details and similar data need the user's say before they're kept beyond the conversation.
     </p>
   </div>
 </section>
