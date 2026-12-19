@@ -321,6 +321,15 @@ function ChatRoom({ roomId, theme }) {
     return () => connection.disconnect();
   }, [roomId]); // theme NOT in deps, but always reads latest
 }</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('five clicks count to five', async () =&gt; {
+  render(&lt;Counter /&gt;);
+  const button = screen.getByRole('button');
+  for (let i = 0; i &lt; 5; i++) await userEvent.click(button);
+  expect(button).toHaveTextContent('5'); // the stale version shows 1
+});</code></pre>
+    <p>
+      Not every handler needs <code>useCallback</code>. A plain function recreated on each render reads the current <code>count</code> and is enough unless you pass it to a memoized child or list it as a dependency.
+    </p>
   </div>
 </section>
 
