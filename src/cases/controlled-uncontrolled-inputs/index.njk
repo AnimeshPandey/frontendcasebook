@@ -20,20 +20,20 @@ ogImage: https://frontendcasebook.com/brand/cases/controlled-uncontrolled-inputs
   <h2>The name field that erased what you just typed</h2>
   <div class="tone-junior">
     <p>
-      An edit-profile form fetches the current user and pre-fills a name field from it: <code>&lt;input value={user?.name} onChange={...} /&gt;</code>. While that fetch is in flight, <code>user</code> is <code>undefined</code>, so <code>value</code> is <code>undefined</code> too: React treats a missing <code>value</code> prop as "this input manages its own text," an uncontrolled input.
+      An edit-profile form fills its name field from a fetched user: <code>&lt;input value={user?.name} onChange={...} /&gt;</code>. Until the fetch finishes, <code>user</code> is <code>undefined</code>, so <code>value</code> is too, and React treats the field as uncontrolled: the browser keeps its text.
     </p>
     <p>
-      If someone starts typing while the page is still loading, a completely normal thing an impatient user does, that typed text lives only in the input's own DOM node, nowhere else. The instant the fetch resolves, the same input gets handed a real string value. React logs a warning, and the freshly-typed text is gone, replaced by whatever the server sent back.
+      If someone types while the page loads, that text lives only in the DOM. When the fetch resolves, the field gets a real string value, React warns, and what they typed is replaced by the server's value.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      This is <code>value</code> going from <code>undefined</code> to a defined string across two renders of the same input, in that exact order, and React's rule is that a given input can't switch from uncontrolled to controlled (or back) over its lifetime. When it does anyway, the DOM node gets forcibly reconciled to whatever the newly-defined <code>value</code> prop says, silently discarding whatever the input's own keystrokes had put there.
+      <code>value</code> went from <code>undefined</code> to a string between two renders. An input can't switch from uncontrolled to controlled during its life; when it does, React sets the DOM value to the new prop and the typed text is lost.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      React's own docs name this exact failure mode directly: "if you provide a <code>value</code> to the component, it must remain a string throughout its lifetime. You cannot pass <code>value={undefined}</code> first and later pass <code>value="some string"</code> because React won't know whether you want the component to be uncontrolled or controlled." The bug here is a sequencing problem: the prop's *shape* changes across renders, from undefined to a string.
+      React's docs describe this case: "If you provide a <code>value</code> to the component, it must remain a string throughout its lifetime. You cannot pass <code>value={undefined}</code> first and later pass <code>value=&quot;some string&quot;</code>." The prop's type changed between renders.
     </p>
   </div>
 </section>
@@ -43,17 +43,17 @@ ogImage: https://frontendcasebook.com/brand/cases/controlled-uncontrolled-inputs
   <h2>Give value a real string from the very first render</h2>
   <div class="tone-junior">
     <p>
-      <code>value={user?.name ?? ''}</code> fixes this. Even before the fetch resolves, <code>value</code> is <code>''</code> (an actual string, not <code>undefined</code>) so React manages the input as controlled starting on the very first render. The timing of when data loads no longer changes whether the input is controlled, only what text it currently holds.
+      <code>value={user?.name ?? ''}</code> fixes it. Before the fetch resolves, <code>value</code> is an empty string, so the field is controlled from the first render, and loading only changes its text.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      The fix isn't limited to the <code>??</code> operator: anything that guarantees a string on every single render works: seed the backing state with <code>useState('')</code> instead of a bare <code>useState()</code>, or normalize the field the moment data lands rather than passing a possibly-undefined value straight through to the JSX.
+      Anything that guarantees a string on every render works: start state with <code>useState('')</code> instead of <code>useState()</code>, or normalise the field when the data arrives.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      The same rule and the same fix apply to <code>checked</code> on checkboxes and radios: it must always be a boolean, never <code>undefined</code> or <code>null</code>. And it's not limited to network-fetched data: state read from <code>localStorage</code>, a lazily-initialized context value, or a prop passed down conditionally can all produce the same undefined-then-defined sequence. The invariant to hold: whatever produces a piece of controlled state must produce a same-shaped value on the very first render, not "eventually, once it's ready."
+      The same rule applies to <code>checked</code> on checkboxes and radios, which must always be a boolean. And it isn't only fetched data: a value read from <code>localStorage</code>, a context that fills in later, or a prop passed conditionally can all go from undefined to defined. Whatever feeds a controlled field must give it the right type on the first render.
     </p>
   </div>
 </section>
@@ -63,17 +63,17 @@ ogImage: https://frontendcasebook.com/brand/cases/controlled-uncontrolled-inputs
   <h2>The profile team's console warning nobody understood</h2>
   <div class="tone-junior">
     <p>
-      A team's edit-profile page had been shipping this bug for months. Support tickets occasionally mentioned "sometimes when I type my name fast it disappears": nobody connected it to a warning that only showed up in local dev builds, because production strips console warnings and the field just silently loses whatever was typed.
+      A team's edit-profile page shipped this bug for months. Support tickets sometimes said a name typed quickly disappeared. Nobody linked it to the warning, because React's warnings appear only in development builds.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      The team eventually reproduced it locally: type in the name field the instant the page loads, before the profile fetch resolves, and watch the value vanish the moment the fetch completes. Once they spotted the console warning in dev mode, the fix took about ten minutes: seed the field's state with <code>''</code> in <code>useState</code>, then let <code>onChange</code> do the rest.
+      They reproduced it by typing in the name field before the profile fetch resolved and watching the text vanish when it did. The fix was to start the field's state as an empty string and let <code>onChange</code> do the rest.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      They also audited every other field on the page and found two more with the exact same missing default: same bug, different field, because the habit of spreading a fetched object straight into initial form values had been copy-pasted across all three. Fixing one field caught one instance of a systemic authoring pattern, not a one-off typo: worth grepping for a bare <code>useState()</code> paired with a <code>value=</code> prop fed by async data anywhere else in the codebase.
+      The pattern, a fetched object spread straight into form values, had been copied to other fields, so they searched the codebase for <code>useState()</code> with no default feeding a <code>value</code> prop.
     </p>
   </div>
 </section>
@@ -95,7 +95,9 @@ ogImage: https://frontendcasebook.com/brand/cases/controlled-uncontrolled-inputs
     <p>Broken mode's input has no value attribute until the simulated fetch resolves: uncontrolled, then forced controlled. Fixed mode's input is controlled with an empty-string default from the start.</p>
   </div>
   <div class="tone-staff">
-    <p>The fixed mode doesn't just avoid the console warning, because the value was real controlled state the whole time, the component can make an actual product decision about whether loaded data should overwrite what the user already typed, instead of that being decided as a side effect of the bug.</p>
+    <p>
+      Because the value is real state from the start, the fixed version can decide whether loaded data should overwrite what the user already typed, instead of the bug deciding.
+    </p>
   </div>
 
   <section class="case-demo"
@@ -136,17 +138,40 @@ ogImage: https://frontendcasebook.com/brand/cases/controlled-uncontrolled-inputs
   <h2>The same rule, in the places it's easy to miss</h2>
   <div class="tone-junior">
     <p>
-      This bug hides especially well because the input looks and works fine the entire time the page is loading: it's only the moment data arrives that anything goes wrong, and by then whoever's testing the form may have already moved their attention elsewhere.
+      The field looks and works fine while the page loads; it only goes wrong when the data arrives, by which point a tester has usually moved on.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      Checkboxes and radios need the identical treatment for <code>checked</code> (<code>checked={someBoolean ?? false}</code>), and mixing <code>defaultValue</code> and <code>value</code> on the same element is its own separate React warning, not the one this case covers, but it's an easy trap to reach for when patching this one and land in a different warning instead.
+      Checkboxes and radios need <code>checked={value ?? false}</code>. Mixing <code>defaultValue</code> and <code>value</code> on one element is a separate warning, and an easy one to land in while patching this.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      The more durable fix, when it's practical, is to not let "no data yet" and "empty string" be different states your component has to reason about at all: model loading as its own explicit UI state (a skeleton, a disabled field) rather than rendering the real form early with placeholder-shaped props. That sidesteps the undefined-value problem structurally instead of patching it with <code>?? ''</code> at every call site that touches async data.
+      The sturdier fix is not to render the real form until the data is there: show a skeleton or a disabled field while loading. Then "no data yet" and "empty string" never meet, and you don't need <code>?? ''</code> at every call site.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>function NameField({ user }) {
+  const [name, setName] = useState('');
+  const [edited, setEdited] = useState(false);
+  useEffect(() =&gt; {
+    if (user &amp;&amp; !edited) setName(user.name);
+  }, [user, edited]);
+  return (
+    &lt;input aria-label="Name" value={name}
+      onChange={(e) =&gt; { setEdited(true); setName(e.target.value); }} /&gt;
+  );
+}
+
+test('text typed before the profile loads is kept', async () =&gt; {
+  const error = vi.spyOn(console, 'error');
+  const { rerender } = render(&lt;NameField user={undefined} /&gt;);
+  await userEvent.type(screen.getByRole('textbox', { name: 'Name' }), 'Ana');
+  rerender(&lt;NameField user={{ name: 'Server name' }} /&gt;);
+  expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Ana');
+  expect(error).not.toHaveBeenCalled();
+});</code></pre>
+    <p>
+      Skip it when the form renders only after its data has loaded: with no undefined first render, there is nothing to switch.
     </p>
   </div>
 </section>
@@ -163,9 +188,9 @@ ogImage: https://frontendcasebook.com/brand/cases/controlled-uncontrolled-inputs
     <h3>Key takeaways</h3>
     <ul>
       <li>
-        <div class="tone-junior">An input can't switch from uncontrolled to controlled mid-life: if value starts as undefined and later becomes a string, React warns, and the field's contents can get silently overwritten.</div>
-        <div class="tone-mid">Give value (and checked) a real, same-shaped default from the very first render: value={"{state ?? ''}"} or useState('') instead of a bare useState(), so the input is controlled from render one, not eventually.</div>
-        <div class="tone-staff">The same invariant applies anywhere state can start undefined and later resolve (fetched data, localStorage, conditional props) and the more durable fix is modeling "not loaded yet" as its own explicit UI state rather than rendering the real form with placeholder-shaped props.</div>
+        <div class="tone-junior">An input can't switch from uncontrolled to controlled. If value starts undefined and becomes a string, React warns and typed text is lost.</div>
+        <div class="tone-mid">Give value and checked the right type from the first render: value={"{name ?? ''}"} or useState('').</div>
+        <div class="tone-staff">Anything that loads later can start undefined. Rendering the form only once data is ready avoids the problem altogether.</div>
       </li>
     </ul>
   </div>
