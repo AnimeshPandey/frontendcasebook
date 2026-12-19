@@ -150,6 +150,30 @@ ogImage: https://frontendcasebook.com/brand/cases/idempotent-csv-import-og.png
     <p>
       A key that arrives while the first request is still running should get a <code>409</code>, and a known key with different contents a <code>422</code>, as the IETF draft for the <code>Idempotency-Key</code> header describes. Keep keys for longer than anyone waits before trying again.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>async function fileHash(file) {
+  const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+  return [...new Uint8Array(digest)].map((b) =&gt; b.toString(16).padStart(2, '0')).join('');
+}
+
+async function importRows(file, rows) {
+  const hash = await fileHash(file);
+  for (let i = 0; i &lt; rows.length; i += 100) {
+    await fetch('/api/contacts/batch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': `${hash}:${i / 100}` },
+      body: JSON.stringify(rows.slice(i, i + 100)),
+    });
+  }
+}</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('importing the same file twice saves each contact once', async () =&gt; {
+  const server = fakeContactsServer();
+  await importRows(file, rows);
+  await importRows(file, rows); // the "try again" after "Import failed"
+  expect(server.contacts).toHaveLength(rows.length);
+});</code></pre>
+    <p>
+      A one-row form doesn't need a content hash; a random key made when the user presses Save is enough. Derive the key from the file when the same import can be started again from another tab or another day.
+    </p>
   </div>
 </section>
 
