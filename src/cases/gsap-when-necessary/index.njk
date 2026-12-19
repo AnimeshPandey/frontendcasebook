@@ -146,10 +146,30 @@ ogImage: https://frontendcasebook.com/brand/cases/gsap-when-necessary-og.png
     <p>
       GSAP animating <code>transform</code> still updates styles from JavaScript each frame. It's smooth when the main thread is free, and it's the main thread you're betting on.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>/* two states: CSS */
+.button { transition: transform 150ms ease-out; }
+.button:hover { transform: translateY(-2px); }
+
+// a real timeline: load GSAP only where it runs
+const hero = document.querySelector('.hero');
+new IntersectionObserver(async ([entry], observer) =&gt; {
+  if (!entry.isIntersecting) return;
+  observer.disconnect();
+  const { gsap } = await import('gsap');
+  gsap.timeline()
+    .from('.hero h1', { y: 24, opacity: 0 })
+    .from('.hero p', { y: 16, opacity: 0 }, '&lt;0.15');
+}).observe(hero);</code></pre>
+    <p>
+      To check it, record the page in DevTools' Performance panel and open the Animations track: CSS animations are listed by property, and the ones the browser couldn't run on the compositor carry a red triangle. A GSAP tween doesn't appear there at all; it shows up as script work in the main-thread flame chart, every frame. In the Network panel, a page without a timeline should load no GSAP file.
+    </p>
   </div>
   <div class="tone-staff">
     <p>
       Split by need, not by habit. Load the library with a dynamic import in the route or component that runs a real timeline, and give every other animation to CSS or the Web Animations API.
+    </p>
+    <p>
+      When not to: if a page really is a sequence (an interactive story, a product tour, SVG morphing, scroll-scrubbed choreography), GSAP on that page is the simpler code, and rebuilding it from CSS keyframes and timers costs more than the 27 KB. And reduced motion still applies either way: check <code>prefers-reduced-motion</code> before the timeline plays, as you would for CSS.
     </p>
   </div>
 </section>
