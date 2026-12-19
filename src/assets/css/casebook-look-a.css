@@ -273,3 +273,37 @@ html[data-look="a"] body :is(.case-references h3, .case-takeaway h3, .case-relat
 .case-symptoms__list li + li { margin-top: 8px; }
 :is(.case-symptoms__list, .errors__code, .checked__head) code { font-family: var(--a-code); font-size: .875rem; overflow-wrap: anywhere; }
 .errors__track { margin: 40px 0 0; font-size: 1.25rem; font-weight: 700; }
+
+/* Glass: floating layers and home tiles only (DESIGN.md, Elevation & Depth). */
+[data-look="a"] { --glass-mix: 80%; }
+[data-look="a"]:is([data-theme="pocket"], [data-theme="blueprint"]) { --glass-mix: 88%; }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-look="a"]:not([data-theme="high-contrast"]) {
+    --glass: color-mix(in srgb, var(--bg) var(--glass-mix), transparent);
+    --glass-blur: blur(18px) saturate(1.6);
+  }
+  /* The bar holds the menus, so its blur sits on a layer: a blurred parent would stop theirs reaching the page. */
+  [data-look="a"]:not([data-theme="high-contrast"]) .platform-header--casebook { background: none; }
+  [data-look="a"]:not([data-theme="high-contrast"]) .platform-header--casebook::before {
+    content: ''; position: absolute; inset: 0; z-index: -1;
+    background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  }
+  [data-look="a"]:not([data-theme="high-contrast"]) :is(.casey-coach--dock-bottom, #mobile-nav.mobile-nav--casebook, .theme-menu, .casebook-prefs__menu, .filter-sheet) {
+    background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  }
+  [data-look="a"]:not([data-theme="high-contrast"]) .platform-header--casebook::after,
+  [data-look="a"]:not([data-theme="high-contrast"]) .casey-coach--dock-bottom::before { display: none; }
+  [data-look="a"]:not([data-theme="high-contrast"]) :is(.home-tracks__wall a, .home-kinds__list a) {
+    background: color-mix(in srgb, var(--surface-2) 55%, transparent);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 14%, transparent);
+  }
+  [data-look="a"]:not([data-theme="high-contrast"]) :is(.home-tracks__wall a, .home-kinds__list a):hover { background: var(--surface-2); }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  [data-look="a"]:not([data-theme="high-contrast"]) .platform-header--casebook { background: var(--bg); }
+  [data-look="a"]:not([data-theme="high-contrast"]) .platform-header--casebook::before { content: none; }
+  [data-look="a"]:not([data-theme="high-contrast"]) :is(.casey-coach--dock-bottom, #mobile-nav.mobile-nav--casebook, .theme-menu, .casebook-prefs__menu, .filter-sheet) {
+    background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  [data-look="a"]:not([data-theme="high-contrast"]) :is(.home-tracks__wall a, .home-kinds__list a) { background: none; box-shadow: none; }
+}

@@ -106,7 +106,9 @@ Each demo keeps its measured height (`src/_data/demoHeights.json`, refreshed wit
 
 ## Elevation & Depth
 
-Flat. Separation comes from 2 px ink borders and rules, not shadows. Menus and dialogs are opaque with a 2 px ink border.
+Flat. Separation comes from 2 px ink borders and rules, not shadows.
+
+One exception, glass, on floating layers and the home tiles only: the top bar, Casey's dock and panel, the phone menu, the theme menu and the filter sheet are the theme's page colour at 80% (88% in Pocket and Blueprint) over an 18 px blur, so content shows through as it scrolls under them. The home's track tiles and kinds pills get a see-through `surface-2` fill and a faint ink rim along the top. Cases, demos and code stay flat. Glass turns solid in High contrast, with reduced transparency, more contrast or forced colours, and where `backdrop-filter` is unsupported. At those strengths supporting text keeps 4.5:1 even over solid black or white content.
 
 ## Shapes
 
