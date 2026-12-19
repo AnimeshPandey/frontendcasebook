@@ -145,6 +145,27 @@ ogImage: https://frontendcasebook.com/brand/cases/single-writer-principle-og.png
     <p>
       Async writers, like a saved preference or a server push, should send requests to the owner instead of setting state. The owner decides with an explicit rule: newest user action wins, a default only fills an empty value, or a version number rejects stale results.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>export function createRangeStore(writeUrl) {
+  let range = null, picked = false;
+  const listeners = new Set();
+  const set = (r) =&gt; { range = r; listeners.forEach((l) =&gt; l(r)); };
+  return {
+    get: () =&gt; range,
+    subscribe: (l) =&gt; (listeners.add(l), () =&gt; listeners.delete(l)),
+    pickRange(r) { picked = true; set(r); writeUrl(r); },      // user action: always wins
+    fromHistory(r) { set(r); },                                // Back/Forward only
+    savedPreference(r) { if (!picked &amp;&amp; range == null) set(r); }, // a default fills, never overrides
+  };
+}</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a late saved preference does not undo the last click', () =&gt; {
+  const store = createRangeStore(() =&gt; {});
+  store.pickRange('30d'); store.pickRange('90d'); store.pickRange('12m');
+  store.savedPreference('90d');
+  expect(store.get()).toBe('12m');
+});</code></pre>
+    <p>
+      State that only one component ever sets, like a disclosure's open flag, needs no store and no rule; local <code>useState</code> is enough. The owner pattern earns its place when async results or the URL can write the same value.
+    </p>
   </div>
 </section>
 
