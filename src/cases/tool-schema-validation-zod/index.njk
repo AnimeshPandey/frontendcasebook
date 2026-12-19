@@ -169,6 +169,16 @@ function onToolCall(call) {
     <p>
       Validate on both sides of the boundary: the client before rendering, and the server before acting, because the client can be bypassed. Log rejected calls with the issue paths. A spike in one field's errors usually means the description or schema the model sees needs a clearer wording.
     </p>
+    <pre class="case-demo__code"><code>test('a string guest count is rejected, not added', () =&gt; {
+  const r = Booking.safeParse({ ...valid, guests: '4' });
+  expect(r.success).toBe(false);
+  expect(r.error.issues[0].path).toEqual(['guests']);
+});
+
+test('invented keys never reach the API', () =&gt; {
+  expect(Booking.parse({ ...valid, discount: 50 })).not.toHaveProperty('discount');
+});</code></pre>
+    <p>The trade-off is a retry: every rejected call costs the model another turn. For a field the app can safely repair, such as stray spaces around a name, <code>z.string().trim()</code> fixes it inside the parse, so rejection is kept for values the app shouldn't guess at.</p>
   </div>
 </section>
 
