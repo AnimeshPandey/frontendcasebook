@@ -50,7 +50,7 @@ ogImage: https://frontendcasebook.com/brand/cases/ai-widget-third-party-dpa-og.p
   </div>
   <div class="tone-staff">
     <p>
-      Two browser features draw the boundary. A sandboxed iframe keeps the vendor's code out of your page, and a Content Security Policy <code>connect-src</code> limits where your own page can send data.
+      Two browser features draw the boundary. An iframe served from the vendor's own origin can't read your page, and its <code>sandbox</code> attribute limits what it may do, such as navigating your page. A Content Security Policy <code>connect-src</code> limits where your own page can send data.
     </p>
   </div>
 </section>
@@ -70,7 +70,7 @@ ogImage: https://frontendcasebook.com/brand/cases/ai-widget-third-party-dpa-og.p
   </div>
   <div class="tone-staff">
     <p>
-      The widget isn't loaded on checkout or payment pages at all. The privacy review signed off, and answer quality barely changed, because the order number was the context that mattered.
+      The widget isn't loaded on checkout or payment pages at all, and the privacy review signed off on the new setup.
     </p>
   </div>
 </section>
@@ -150,6 +150,29 @@ ogImage: https://frontendcasebook.com/brand/cases/ai-widget-third-party-dpa-og.p
   <div class="tone-staff">
     <p>
       Read the vendor's data processing terms against what the widget sends. Capture its network requests in a test, and fail the build if a new field appears.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>&lt;iframe id="chat" title="Support chat" src="https://chat.vendor.example/widget"
+  sandbox="allow-scripts allow-same-origin allow-forms"&gt;&lt;/iframe&gt;
+&lt;script&gt;
+  // allow-same-origin keeps the vendor's own origin; it still can't read this page
+  const chat = document.getElementById('chat');
+  chat.addEventListener('load', () =&gt; {
+    chat.contentWindow.postMessage({ page: 'orders', orderId: order.id }, 'https://chat.vendor.example');
+  });
+&lt;/script&gt;</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('the support chat never receives account details', async ({ page }) =&gt; {
+  const sent = [];
+  page.on('request', (r) =&gt; {
+    if (r.url().startsWith('https://chat.vendor.example')) sent.push(r.url() + (r.postData() ?? ''));
+  });
+  await page.goto('/account');
+  await page.getByRole('button', { name: 'Support' }).click();
+  await page.frameLocator('#chat').getByRole('textbox').fill('Where is my order?');
+  await page.frameLocator('#chat').getByRole('textbox').press('Enter');
+  expect(sent.join('\n')).not.toContain(testUser.email);
+});</code></pre>
+    <p>
+      MDN advises an exact target origin rather than <code>*</code>, and warns that <code>allow-scripts</code> with <code>allow-same-origin</code> defeats the sandbox when the framed page shares your origin; serve the widget from the vendor's origin. On a public page with no personal data, such as a pricing page, a script tag is enough.
     </p>
   </div>
 </section>
