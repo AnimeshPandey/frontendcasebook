@@ -163,7 +163,7 @@ ogImage: https://frontendcasebook.com/brand/cases/focus-trap-modal-og.png
   <h2>The native &lt;dialog&gt; element, and why hand-rolling still happens anyway</h2>
   <div class="tone-junior">
     <p>
-      The native <code>&lt;dialog&gt;</code> element's <code>.showModal()</code> method gets you a correct focus trap and closing on Escape for free, in modern browsers, with no hand-written keydown handler at all. If a new modal doesn't need custom open/close animation choreography that <code>&lt;dialog&gt;</code> can't easily do, start there instead of building the trap by hand.
+      The native <code>&lt;dialog&gt;</code> element's <code>.showModal()</code> method keeps focus out of the page behind (Tab can still reach the browser's own toolbar, which is fine) and closes on Escape for free, in modern browsers, with no hand-written keydown handler at all. If a new modal doesn't need custom open/close animation choreography that <code>&lt;dialog&gt;</code> can't easily do, start there instead of building the trap by hand.
     </p>
   </div>
   <div class="tone-mid">
@@ -174,6 +174,36 @@ ogImage: https://frontendcasebook.com/brand/cases/focus-trap-modal-og.png
   <div class="tone-staff">
     <p>
       A hand-rolled trap also needs to hide the rest of the page from assistive technology as well as cover it visually, or a screen reader's virtual cursor can still browse "through" a backdrop into content that's supposed to be inert while the dialog is open. Applying <code>inert</code> to everything outside the dialog (or <code>aria-hidden="true"</code> on sibling containers, for browsers without <code>inert</code> support) closes that gap; a semi-transparent visual overlay by itself does nothing for the accessibility tree.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+export function openModal(dialog) {
+  const opener = document.activeElement;
+  const outside = [...document.body.children].filter((el) =&gt; !el.contains(dialog));
+  outside.forEach((el) =&gt; (el.inert = true));
+
+  function onKeydown(e) {
+    if (e.key === 'Escape') return close();
+    if (e.key !== 'Tab') return;
+    const items = [...dialog.querySelectorAll(FOCUSABLE)].filter((el) =&gt; el.offsetParent !== null); // fresh each time
+    const first = items[0], last = items.at(-1);
+    if (e.shiftKey &amp;&amp; document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey &amp;&amp; document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+  function close() {
+    dialog.removeEventListener('keydown', onKeydown);
+    outside.forEach((el) =&gt; (el.inert = false));
+    dialog.hidden = true;
+    opener?.focus();
+  }
+
+  dialog.hidden = false;
+  dialog.addEventListener('keydown', onKeydown);
+  dialog.querySelector(FOCUSABLE)?.focus();
+  return close;
+}</code></pre>
+    <p>
+      If <code>&lt;dialog&gt;</code> and <code>showModal()</code> fit the design, this code is not worth writing: the browser makes the page inert and handles Escape for you.
     </p>
   </div>
 </section>
