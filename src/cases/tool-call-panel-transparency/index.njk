@@ -47,6 +47,30 @@ ogImage: https://frontendcasebook.com/brand/cases/tool-call-panel-transparency-o
     <p>
       Chat SDKs already model this. The AI SDK delivers each tool call as a part of the message with a state: <code>input-streaming</code> while the arguments arrive, <code>input-available</code> when the call is ready, <code>output-available</code> or <code>output-error</code> when it ends, and <code>approval-requested</code> and <code>output-denied</code> for tools that need permission. Render every state on the way to the final text.
     </p>
+    <pre class="case-demo__code"><code>function RefundStep({ part, addToolApprovalResponse }) {
+  const answer = (approved) =&gt; addToolApprovalResponse({ id: part.approval.id, approved });
+  switch (part.state) {
+    case 'input-streaming':
+    case 'input-available':
+      return &lt;Step status="running"&gt;Preparing a refund&lt;/Step&gt;;
+    case 'approval-requested':
+      return (
+        &lt;Step status="waiting"&gt;
+          Refund ${part.input.amount} for order {part.input.orderId}?
+          &lt;button onClick={() =&gt; answer(true)}&gt;Refund&lt;/button&gt;
+          &lt;button onClick={() =&gt; answer(false)}&gt;Don't refund&lt;/button&gt;
+        &lt;/Step&gt;
+      );
+    case 'approval-responded':
+      return &lt;Step status="running"&gt;{part.approval.approved ? 'Refunding…' : 'Cancelling…'}&lt;/Step&gt;;
+    case 'output-available':
+      return &lt;Step status="done"&gt;Refunded ${part.input.amount}&lt;/Step&gt;;
+    case 'output-denied':
+      return &lt;Step status="done"&gt;No refund issued&lt;/Step&gt;;
+    case 'output-error':
+      return &lt;Step status="failed"&gt;Refund failed: {part.errorText}&lt;/Step&gt;;
+  }
+}</code></pre>
   </div>
   <div class="tone-staff">
     <p>

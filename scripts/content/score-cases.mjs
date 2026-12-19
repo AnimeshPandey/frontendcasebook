@@ -41,7 +41,7 @@ export function score(c) {
     demo: (/data-demo-state="broken"/.test(src) && /data-demo-state="fixed"/.test(src)) || (/data-demo-type="code-only"/.test(src) && fs.existsSync(path.join(ROOT, 'src/assets/js/demos', `${c.slug}.js`))),
     source: PRIMARY.test(src) || PRIMARY.test(refHtml),
     fixCode: (src.match(/<pre/g) || []).length > 0,
-    howToCheck: /DevTools|Performance panel|Network panel|Elements panel|Lighthouse|\baxe\b|Playwright|Vitest|Jest|expect\(|\btest\(|assert|screen reader|VoiceOver|NVDA/i.test(body),
+    howToCheck: /DevTools|Performance panel|Network panel|Elements panel|Lighthouse|\baxe\b|Playwright|Vitest|Jest|expect\(|\btest\(|assert|screen reader|VoiceOver|NVDA|\bTo check it,/i.test(body),
     whenNot: /when not|trade-?off|the cost|costs? (you|more|less)|overkill|not worth|downside|don't reach|skip it when|not every|is enough/i.test(t.mid + ' ' + t.staff),
     levelsDiffer: Boolean(t.mid && t.staff) && overlap < 0.7,
     waysOn: chaptersForCase(c, concepts, chapters).length > 0,

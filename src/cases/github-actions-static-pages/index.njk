@@ -175,6 +175,11 @@ jobs:
     <p>
       To check it, push two commits a few seconds apart and open the Actions tab: the second run shows as pending until the first finishes, and a third push cancels the pending one. Then confirm what is live with <code>curl -s https://your-site/commit.html</code>, which should print the newest commit's SHA.
     </p>
+    <p>The smoke test can be a Playwright test in a job that <code>needs: deploy</code>. The query string asks for a fresh copy instead of one the CDN cached before the deploy.</p>
+    <pre class="case-demo__code"><code>test('the live site is the commit that triggered this run', async ({ request }) =&gt; {
+  const res = await request.get(`${process.env.SITE_URL}/commit.html?run=${process.env.GITHUB_RUN_ID}`);
+  expect(await res.text()).toContain(process.env.GITHUB_SHA);
+});</code></pre>
   </div>
   <div class="tone-staff">
     <p>
