@@ -72,6 +72,16 @@ ogImage: https://frontendcasebook.com/brand/cases/ref-imperative-escape-og.png
     <p>
       The ref handle stayed, with one method: <code>focusFirstField()</code>, which really is imperative. Code review now asks for a reason whenever a handle exposes something that looks like state.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('after Escape, one click opens the modal again', async () =&gt; {
+  const user = userEvent.setup();
+  render(&lt;ProfilePage /&gt;);
+  await user.click(screen.getByRole('button', { name: 'Edit profile' }));
+  await user.keyboard('[Escape]');
+  expect(screen.queryByRole('dialog')).toBeNull();
+  await user.click(screen.getByRole('button', { name: 'Edit profile' }));
+  expect(screen.getByRole('dialog')).toBeVisible();
+});</code></pre>
+    <p>A text field the parent only needs to focus is not worth lifting into state: a ref with <code>focus()</code> is enough.</p>
   </div>
 </section>
 

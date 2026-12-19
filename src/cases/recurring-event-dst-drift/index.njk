@@ -151,6 +151,22 @@ ogImage: https://frontendcasebook.com/brand/cases/recurring-event-dst-drift-og.p
     <p>
       The Temporal API's <code>ZonedDateTime</code> does this arithmetic in the zone for you, so adding one day keeps the time of day across a change.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Temporal is in Chrome 144 and Firefox 139; use @js-temporal/polyfill elsewhere
+export function occurrences(meeting, days, viewerZone) {
+  const start = Temporal.PlainDate.from(meeting.from);
+  const time = Temporal.PlainTime.from(meeting.time);
+  return Array.from({ length: days }, (_, i) =&gt;
+    start.add({ days: i })
+      .toZonedDateTime({ timeZone: meeting.zone, plainTime: time })   // 09:00 that day in New York; a missing 02:30 becomes 03:30
+      .withTimeZone(viewerZone));
+}</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('the stand-up stays at 09:00 in New York across the March change', () =&gt; {
+  const days = occurrences({ time: '09:00', zone: 'America/New_York', from: '2026-03-07' }, 3, 'America/New_York');
+  expect(days.map((d) =&gt; d.toPlainTime().toString())).toEqual(['09:00:00', '09:00:00', '09:00:00']);
+  const [london] = occurrences({ time: '09:00', zone: 'America/New_York', from: '2026-03-09' }, 1, 'Europe/London');
+  expect(london.toPlainTime().toString()).toBe('13:00:00');
+});</code></pre>
+    <p>A one-off event, or a reminder meant for an exact moment such as a server job, is not worth a rule and a zone: one UTC timestamp is enough.</p>
   </div>
 </section>
 
