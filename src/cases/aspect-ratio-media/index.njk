@@ -145,6 +145,32 @@ ogImage: https://frontendcasebook.com/brand/cases/aspect-ratio-media-og.png
     <p>
       Reserve space for anything that arrives late: ad slots with a <code>min-height</code> for the most common size, embeds in fixed-ratio boxes, and content loaded on scroll with a placeholder the same size. When the true size is unknown, such as a user's uploaded photo, store its dimensions at upload time so the page can render them later. A skeleton only helps if it's the same size as what replaces it.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>&lt;img src="tram-1200.jpg" srcset="tram-600.jpg 600w, tram-1200.jpg 1200w"
+     sizes="(min-width: 48rem) 42rem, 100vw" width="1200" height="800" alt="A tram on the harbour bridge"&gt;
+
+&lt;picture&gt;
+  &lt;source media="(max-width: 40rem)" srcset="hero-square.jpg" width="800" height="800"&gt;
+  &lt;img src="hero-wide.jpg" width="1600" height="900" alt="…"&gt;
+&lt;/picture&gt;
+
+img { max-width: 100%; height: auto; }
+.embed { aspect-ratio: 16 / 9; }
+.embed iframe { width: 100%; height: 100%; border: 0; }
+.thumbs img { aspect-ratio: 1; object-fit: cover; }</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('the Book button does not move while media loads', async ({ page }) =&gt; {
+  await page.goto('/articles/lisbon-trams');
+  const cls = await page.evaluate(() =&gt; new Promise((resolve) =&gt; {
+    let total = 0;
+    new PerformanceObserver((list) =&gt; {
+      for (const e of list.getEntries()) if (!e.hadRecentInput) total += e.value;
+    }).observe({ type: 'layout-shift', buffered: true });
+    setTimeout(() =&gt; resolve(total), 3000);
+  }));
+  expect(cls).toBeLessThan(0.1);
+});</code></pre>
+    <p>
+      Media that sits at the very end of the page, with nothing below it to push, is not worth a placeholder; nothing can jump.
+    </p>
   </div>
 </section>
 
