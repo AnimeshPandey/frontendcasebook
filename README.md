@@ -103,7 +103,8 @@ command sequence.
    content/visual correctness isn't caught by tests
 6. Going live is a separate, human-gated step: `confirm-publish.py` in the `ideas`
    repo schedules the case, then `.github/workflows/casebook-publish-scheduled.yml`
-   flips `status`, `permalink` and `publishedAt` hourly once it is due. Never do this as part of authoring
+   flips `status` and `publishedAt` hourly once it is due; the page gets its URL from
+   `status: live` alone (`src/cases/cases.11tydata.js`). Never do this as part of authoring
 
 ## Adding a case to the manifest
 

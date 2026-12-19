@@ -14,8 +14,7 @@
  *                        re-prompting a human to retype the same facts).
  *   check <slug>         Scoped validation for one case: JSON validity,
  *                        manifest<->front-matter parity, boilerplate-hint
- *                        detection, and the permalink:false safety
- *                        invariant for any non-live case.
+ *                        and boilerplate-hint detection.
  *
  * Deliberately does not generate hint or chapter-body content via any
  * API — all content here is TODO-marked for hand-authoring, per this
@@ -32,7 +31,6 @@ import {
   validateNewCaseInput,
   buildManifestEntry,
   buildIndexNjk,
-  buildDataFile,
   buildCaseyJson,
 } from './lib/scaffold-templates.mjs';
 import { findBoilerplateSlots } from './content/lib/boilerplate.mjs';
@@ -72,7 +70,6 @@ function writeCaseFiles(entry) {
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'index.njk'), buildIndexNjk(entry));
   fs.writeFileSync(path.join(dir, 'casey.json'), buildCaseyJson(entry.slug));
-  fs.writeFileSync(path.join(dir, `${entry.slug}.11tydata.js`), buildDataFile(entry.slug));
   return dir;
 }
 
@@ -116,7 +113,7 @@ async function promptNew() {
 
     console.log(`\n✓ Slug: ${slug}`);
     console.log(`✓ manifest.json entry appended (${manifest.cases.length} total, status: idea)`);
-    console.log(`✓ ${path.relative(ROOT, dir)}/index.njk, casey.json, ${slug}.11tydata.js created`);
+    console.log(`✓ ${path.relative(ROOT, dir)}/index.njk, casey.json created`);
     console.log(`\nNext: author the chapter prose and casey.json hints (all TODO-marked), then run:`);
     console.log(`  node scripts/scaffold-case.mjs check ${slug}`);
   } finally {
@@ -169,16 +166,6 @@ function check(slug) {
           problems.push(`"${field}" mismatch — manifest has ${JSON.stringify(manifestValue)}, front matter has ${JSON.stringify(fmValue)}`);
         }
       }
-      // Safety invariant: any non-live case must not have a working permalink.
-      if (entry.status !== 'live') {
-        const permalinkMatch = fm.match(/^permalink:\s*(.+)$/m);
-        const permalinkValue = permalinkMatch ? permalinkMatch[1].replace(/#.*$/, '').trim() : undefined;
-        if (permalinkValue !== 'false') {
-          problems.push(
-            `status is "${entry.status}" but permalink is ${JSON.stringify(permalinkValue)}, not "false" — this case would be built and deployed to a real URL despite not being published. Use confirm-publish.py to flip this, never by hand.`
-          );
-        }
-      }
     }
   }
 
@@ -206,7 +193,7 @@ function check(slug) {
     problems.forEach((p) => console.log(`  - ${p}`));
     process.exit(1);
   }
-  console.log(`✓ ${slug} — manifest/front-matter parity OK, no boilerplate hint slots remain, permalink safety OK`);
+  console.log(`✓ ${slug} — manifest/front-matter parity OK, no boilerplate hint slots remain`);
 }
 
 async function main() {

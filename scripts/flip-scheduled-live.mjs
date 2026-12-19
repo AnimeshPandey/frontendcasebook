@@ -11,8 +11,7 @@ const HUB_LIVE = resolve(ROOT, 'src/_data/hub-live-cases.json');
 export function publishFrontMatter(raw, iso) {
   const m = raw.match(/^---\n([\s\S]*?)\n---/);
   if (!m) throw new Error('front matter block not found');
-  let fm = m[1].replace(/^permalink:.*$/m, 'permalink: "/{{ slug }}/index.html"');
-  if (!/^permalink:/m.test(fm)) fm = `permalink: "/{{ slug }}/index.html"\n${fm}`;
+  let fm = m[1];
   if (!/^publishedAt:/m.test(fm)) {
     const anchor = /^description:.*$/m.test(fm) ? /^description:.*$/m : /^title:.*$/m;
     fm = fm.replace(anchor, (line) => `${line}\npublishedAt: "${iso}"`);
