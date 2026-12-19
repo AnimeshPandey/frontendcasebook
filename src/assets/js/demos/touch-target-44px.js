@@ -11,10 +11,11 @@ const CSS = `
 .ttd-fixed .ttd-row{height:44px;}
 .ttd-icons{display:flex;}
 .ttd-broken .ttd-icons{gap:4px;}
-.ttd-fixed .ttd-icons{gap:28px;}
+.ttd-fixed .ttd-icons{gap:0;}
 .ttd-btn{position:relative;width:16px;height:16px;padding:0;border:0;background:none;color:var(--casebook-ink);cursor:pointer;}
 .ttd-btn svg{display:block;width:16px;height:16px;}
-.ttd-fixed .ttd-btn::before{content:"";position:absolute;inset:-14px;}
+.ttd-fixed .ttd-btn{width:44px;height:44px;display:grid;place-items:center;}
+.ttd-fixed .ttd-btn::before{content:"";position:absolute;inset:0;}
 .ttd-show.ttd-broken .ttd-btn{outline:1px dashed var(--casebook-ink-muted);}
 .ttd-show.ttd-fixed .ttd-btn::before{outline:1px dashed var(--casebook-ink-muted);background:color-mix(in srgb,var(--casebook-ink) 8%,transparent);}
 .ttd-dot{position:absolute;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;pointer-events:none;}`;
