@@ -70,7 +70,7 @@ ogImage: https://frontendcasebook.com/brand/cases/supply-chain-dependency-og.png
   </div>
   <div class="tone-staff">
     <p>
-      Dependency updates now come from a bot that waits a few days after each release before opening a pull request. Compromised releases are often found and removed within that time, and the lockfile diff shows exactly what changed.
+      Dependency updates now come from a bot that waits a few days after each release before opening a pull request. pnpm's documentation says most malicious releases are found and removed from the registry within an hour, and the lockfile diff shows exactly what changed.
     </p>
   </div>
 </section>
@@ -144,12 +144,31 @@ ogImage: https://frontendcasebook.com/brand/cases/supply-chain-dependency-og.png
   </div>
   <div class="tone-mid">
     <p>
-      pnpm 10 doesn't run dependency install scripts unless you list the package in <code>onlyBuiltDependencies</code>, so the safe setting is the default there.
+      pnpm 10 stopped running dependency install scripts by default. You allow them package by package: <code>onlyBuiltDependencies</code> in pnpm 10, <code>allowBuilds</code> in later releases.
     </p>
   </div>
   <div class="tone-staff">
     <p>
       Keep CI tokens narrow. The install step doesn't need deploy credentials, so give it none, and pass secrets only to the step that deploys.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code># CI install step: exact versions, no install scripts, no secrets
+- run: npm ci --ignore-scripts
+- run: npm rebuild esbuild sharp
+- run: npm audit signatures</code></pre>
+    <p>
+      A Vitest test fails the build if the lockfile ever points outside the registry or loses a hash:
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import lock from '../package-lock.json' with { type: 'json' };
+
+test('every locked package comes from the npm registry with a hash', () =&gt; {
+  for (const [path, pkg] of Object.entries(lock.packages)) {
+    if (!path || pkg.link || pkg.inBundle) continue;
+    expect(pkg.resolved, path).toMatch(/^https:\/\/registry\.npmjs\.org\//);
+    expect(pkg.integrity, path).toMatch(/^sha512-/);
+  }
+});</code></pre>
+    <p>
+      Turning scripts off has a cost: packages with native code need an explicit rebuild, and a missing one fails later, when the code runs. For a throwaway prototype on a machine with no secrets, a committed lockfile with <code>npm ci</code> is enough.
     </p>
   </div>
 </section>
