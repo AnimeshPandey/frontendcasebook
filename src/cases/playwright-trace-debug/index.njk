@@ -20,7 +20,7 @@ ogImage: https://frontendcasebook.com/brand/cases/playwright-trace-debug-og.png
   <h2>"Expected element to be visible" and nothing else</h2>
   <div class="tone-junior">
     <p>
-      A checkout E2E test failed in CI overnight. The log said: <code>TimeoutError: locator.click: Target closed</code>, then a stack trace pointing at line 47 of a test file. That's it. No screenshot, no idea what the page looked like, no way to tell if a modal was covering the button, if the button never rendered, or if the whole page had redirected somewhere else.
+      A checkout E2E test failed in CI overnight. The log said: <code>Timed out 5000ms waiting for expect(locator).toBeVisible()</code> for the "Order confirmed" heading, then a stack trace pointing at line 47 of a test file. That's it. No screenshot, no idea what the page looked like, no way to tell if the click never reached the button, if the order failed, or if the whole page had redirected somewhere else.
     </p>
     <p>
       The engineer on call re-ran the test locally. It passed. They re-ran it five more times. It kept passing. Whatever broke it in CI wasn't reproducing on a laptop, and the only evidence that it ever happened was one line of text.
@@ -28,7 +28,7 @@ ogImage: https://frontendcasebook.com/brand/cases/playwright-trace-debug-og.png
   </div>
   <div class="tone-mid">
     <p>
-      A bare error message tells you where the test's code was when it gave up, not what the browser was showing at that moment. Without a DOM snapshot, "target closed" is equally consistent with a crashed tab, a client-side redirect, an overlay stealing the click, or a slow render that just needed more time: four different root causes, one indistinguishable log line.
+      A bare error message tells you where the test's code was when it gave up, not what the browser was showing at that moment. Without a DOM snapshot, "element not found" is equally consistent with a click that landed on something else, a failed order request, a client-side redirect, or a slow render that just needed more time: four different root causes, one indistinguishable log line.
     </p>
   </div>
   <div class="tone-staff">
@@ -53,7 +53,7 @@ ogImage: https://frontendcasebook.com/brand/cases/playwright-trace-debug-og.png
   </div>
   <div class="tone-staff">
     <p>
-      The DOM snapshots are the part that closes the debugging gap: a video shows you pixels, a trace shows you the accessibility tree and computed state at the moment of failure, so you can right-click an element in the viewer and jump straight to "why didn't this locator match." Traces also capture <code>expect</code> assertion diffs and source-mapped stack frames, so a failure two network calls deep in a page object still resolves to a specific line in your test file.
+      The DOM snapshots are the part that closes the debugging gap: a video shows you pixels, a trace keeps the full DOM at each action, so you can inspect what was really on top at the moment of failure and pick an element to get its locator. Traces also capture <code>expect</code> assertion diffs and source-mapped stack frames, so a failure two network calls deep in a page object still resolves to a specific line in your test file.
     </p>
   </div>
 </section>
@@ -71,12 +71,12 @@ ogImage: https://frontendcasebook.com/brand/cases/playwright-trace-debug-og.png
   </div>
   <div class="tone-mid">
     <p>
-      That's a root cause a text error can never surface: <code>locator.click: Target closed</code> and "an invisible banner is eating the click" produce the exact same log line. The trace's screenshot filmstrip showed the banner sliding in two frames before the click attempt, and the network tab showed the third-party script's request taking 340ms longer than usual on that specific run: slow enough to lose the race.
+      The log could not have shown it. The click step had <code>{ force: true }</code>, added months earlier to quiet a different flaky failure, and <code>force</code> skips Playwright's check that nothing covers the target. So the click landed on the banner, the step passed, and the failure surfaced two steps later as a missing heading. The trace's screenshot filmstrip showed the banner sliding in two frames before the click, and the network tab showed the consent script arriving late on that run.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      The actual fix was to wait for the consent banner's dismiss button (or its absence) before interacting with checkout, instead of trusting that the page was "loaded" once the order button existed in the DOM. Without the trace, this would have stayed a re-run-until-green flake indefinitely, because the local repro rate was close to zero: the timing race only lost often enough to matter under CI's specific load and network conditions, not on a warm laptop.
+      The actual fix removed <code>force: true</code>, so Playwright's own check would wait for a clear button, and dismissed the consent banner whenever it appeared, instead of trusting that the page was "loaded" once the order button existed in the DOM. Without the trace, this would have stayed a re-run-until-green flake indefinitely, because the local repro rate was close to zero: the timing race only lost often enough to matter under CI's specific load and network conditions, not on a warm laptop.
     </p>
   </div>
 </section>
@@ -151,6 +151,26 @@ ogImage: https://frontendcasebook.com/brand/cases/playwright-trace-debug-og.png
     <p>
       Trace files aren't small: a busy suite can produce gigabytes of them across a CI run, so most teams set a retention policy (days, not indefinitely) and upload only the traces for failed tests rather than every retry attempt. It's also worth recording traces for tests you're actively trying to de-flake even when they're not failing outright, via <code>trace: 'on'</code> temporarily scoped to that one file. You get the full timeline for a test that's slow or borderline as well as one that hard-fails.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// playwright.config.ts
+export default defineConfig({
+  retries: process.env.CI ? 2 : 0,          // on-first-retry needs a retry to fire
+  use: { trace: 'on-first-retry' },
+});
+
+// checkout.spec.ts: no force; click the banner away whenever it shows up
+await page.addLocatorHandler(page.getByRole('button', { name: 'Accept cookies' }), (btn) =&gt; btn.click());
+await page.getByRole('button', { name: 'Place order' }).click();
+await expect(page.getByRole('heading', { name: 'Order confirmed' })).toBeVisible();</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code># .github/workflows/e2e.yml, after the test step
+- uses: actions/upload-artifact@v4
+  if: failure()
+  with:
+    name: playwright-traces
+    path: test-results/**/trace.zip
+    retention-days: 7
+
+# then, locally
+npx playwright show-trace trace.zip</code></pre>
   </div>
 </section>
 
