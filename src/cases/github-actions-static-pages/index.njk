@@ -144,12 +144,44 @@ ogImage: https://frontendcasebook.com/brand/cases/github-actions-static-pages-og
   </div>
   <div class="tone-mid">
     <p>
-      Split build and deploy into two jobs, as the starter workflow does. The build uploads the site with <code>actions/upload-pages-artifact</code>, and the deploy job only publishes what it was given.
+      Split build and deploy into two jobs, as GitHub's Jekyll and Next.js starter workflows do (the plain static one uploads and deploys in a single job). The build uploads the site with <code>actions/upload-pages-artifact</code>, and the deploy job only publishes what it was given.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code># .github/workflows/pages.yml (the shape of the Jekyll starter)
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci &amp;&amp; npm run build
+      - run: echo "&lt;meta name=\"commit\" content=\"$GITHUB_SHA\"&gt;" &gt; _site/commit.html
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: _site }
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: { name: github-pages }
+    steps:
+      - uses: actions/deploy-pages@v5</code></pre>
+    <p>
+      To check it, push two commits a few seconds apart and open the Actions tab: the second run shows as pending until the first finishes, and a third push cancels the pending one. Then confirm what is live with <code>curl -s https://your-site/commit.html</code>, which should print the newest commit's SHA.
     </p>
   </div>
   <div class="tone-staff">
     <p>
       Where order matters even more, deploy from a scheduled or manually triggered run that always builds the head of main. An out-of-date commit then can't be deployed at all.
+    </p>
+    <p>
+      When not to: <code>cancel-in-progress: true</code> is the right setting for test and preview workflows, where only the newest result matters and a half-finished run costs nothing. And if the site redeploys rarely, the group changes little; it earns its place the first time two merges land together.
     </p>
   </div>
 </section>
