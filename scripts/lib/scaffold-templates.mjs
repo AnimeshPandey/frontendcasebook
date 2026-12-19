@@ -88,19 +88,13 @@ function toneBlock(chapter, tone, slug) {
 
 /**
  * Generates the front-matter + body skeleton for a case's index.njk.
- * Layout, permalink, schema type and share image come from src/cases/cases.11tydata.js.
+ * Layout, URL, share image and the manifest's facts come from src/cases/cases.11tydata.js.
  */
 export function buildIndexNjk(entry) {
-  const { slug, title, track, readMin, flagship, demoType, principle } = entry;
+  const { slug, demoType } = entry;
   const frontMatter = `---
-title: "${title}"
 description: "TODO(${slug}): one-sentence description for SEO/social."
 slug: ${slug}
-track: ${track}
-readMin: ${readMin}
-flagship: ${flagship}
-demoType: ${demoType}
-principle: ${principle}
 relatedCases: []
 ---`;
 

@@ -19,48 +19,36 @@ here stops matching those files, trust the files and fix this doc.
   Content is a writing task, not a templating task; that split is deliberate (see
   `scripts/scaffold-case.mjs`'s own header comment).
 - `node scripts/scaffold-case.mjs check <slug>` validates one case: JSON validity,
-  manifest↔front-matter parity, boilerplate-hint detection, and the
-  `permalink: false` safety invariant. Run it after every content pass, not just
-  once at the end.
-- A case being fully authored does **not** make it live. `status` stays `"authored"`
-  and `permalink` stays `false` until a human runs `confirm-publish.py` in the
-  sibling `ideas` repo and the hourly publish workflow flips it. Never flip either field yourself to "unblock" a task — see
+  front matter that repeats nothing from the manifest, and boilerplate-hint
+  detection. Run it after every content pass, not just once at the end.
+- A case being fully authored does **not** make it live. `status` stays `"authored"`,
+  and the page has no URL, until a human runs `confirm-publish.py` in the
+  sibling `ideas` repo and the hourly publish workflow flips it. Never flip the status yourself to "unblock" a task — see
   CLAUDE.md's "Publishing gate" section. Full content on an idea-status case is
   the goal of this doc; going live is a separate, human-gated decision.
 
 ## Anatomy of a case
 
-Three files under `src/cases/<slug>/`, plus the manifest entry that must already
-exist and stays the source of truth for structural facts (track, tier, demoType,
-etc — never duplicate those into prose, they render from the manifest via
-`caseReadingStats`/`mvpReferences`/front-matter lookups):
+Two files under `src/cases/<slug>/`, plus the manifest entry that must already
+exist and is the only source of the case's facts: title, track, readMin,
+principle, demoType, flagship, publishedAt and status. `src/cases/cases.11tydata.js`
+hands them to the page, along with the layout, the URL (only when `status` is
+`live`), the share image and `casey.json`. Never retype them in front matter or prose.
 
 | File | Purpose |
 |---|---|
 | `index.njk` | Front-matter + the chapters themselves (prose, demo markup, ui-strip) |
 | `casey.json` | Casey's hints (margin notes), voice script (spoken audio), and per-chapter actions |
-| `<slug>.11tydata.js` | Boilerplate — reads `casey.json` into `caseyData` for the layout. Copy verbatim, never hand-edit. |
 
-Front-matter fields on `index.njk` (`raf-throttle-scroll`'s is a complete real
-example):
+Front matter on `index.njk` holds only what is particular to the page
+(`key-prop-identity`'s is a real example):
 
 ```yaml
-layout: layouts/case-layout.njk
-permalink: false # DO NOT change by hand — flip only via confirm-publish.py at real publish time
-title: "rAF Throttle for Scroll Handlers"
 description: "…"        # one sentence, used in <meta description> and card blurbs
-slug: raf-throttle-scroll
-track: animation-motion   # must match the manifest entry's track exactly
-readMin: 10                # must match the manifest entry — two independent copies of
-                            # this number have drifted before (see case-references.njk's
-                            # header comment); if you're not sure, read it FROM the
-                            # manifest rather than retyping it
-flagship: false
-demoType: code-only        # must match manifest — see "The demo" below
-principle: Performance
-schemaType: Article
-relatedCases: []
-ogImage: https://frontendcasebook.com/brand/cases/<slug>-og.png
+slug: key-prop-identity
+relatedCases:           # slugs only; titles come from the manifest
+  - slug: hydration-two-trees
+  - slug: closure-stale-state
 ```
 
 ## The 3-tier tone system
@@ -167,7 +155,7 @@ Don't invent a fourth pattern without checking whether the JS that consumes
 
 ## The demo
 
-`demoType` in the manifest — and mirrored in front-matter — is one of three
+`demoType` in the manifest is one of three
 values, and **all three need a real `src/assets/js/demos/<slug>.js` file that
 exports `initDemo()`**, with no exceptions:
 
@@ -324,12 +312,7 @@ This order is the pedagogical shape: surprise → mechanism → grounding → su
 → hands-on → depth → sources → takeaway. Don't reorder chapters per-case; the
 hub/progress UI and reading-time computation assume this sequence.
 
-## Front-matter / manifest parity
-
-`scaffold-case.mjs check <slug>` catches drift automatically — run it, don't
-eyeball it. The fields that must match exactly between the manifest entry and
-`index.njk`'s front-matter: `title`, `track`, `readMin`, `flagship`, `demoType`,
-`principle`. If you change one, change both, then re-run `check`.
+## The manifest
 
 Every manifest field and status is described in
 [`docs/manifest.schema.json`](docs/manifest.schema.json). `npm test` fails when a
@@ -337,8 +320,8 @@ case uses a field or status the schema doesn't list, so add new fields there fir
 
 ## Quality checklist before calling a case done
 
-1. `node scripts/scaffold-case.mjs check <slug>` passes (JSON validity, parity,
-   boilerplate detection, `permalink: false` invariant)
+1. `node scripts/scaffold-case.mjs check <slug>` passes (JSON validity, front
+   matter, boilerplate detection)
 2. All three tones present and *genuinely different writing* for every prose
    chapter (hook, concept, story, fe-depth, takeaway) — not the same paragraph
    resized
