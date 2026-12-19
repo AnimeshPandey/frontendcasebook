@@ -145,6 +145,31 @@ ogImage: https://frontendcasebook.com/brand/cases/sse-vs-websocket-og.png
     <p>
       Choose by direction and by what you need to resume, not by habit. If you do use a WebSocket for a feed, give every message a sequence number and have the client send the last one it saw when it reconnects. MDN also notes WebSocket has no backpressure, so a fast feed can outrun a slow client.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// server: keep a buffer per deploy and replay after Last-Event-ID
+app.get('/deploys/:id/events', (req, res) =&gt; {
+  res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' });
+  res.write('retry: 1500\n\n');
+  const log = deployLogs.get(req.params.id);              // last 500 lines, each with a seq
+  const after = Number(req.get('Last-Event-ID') ?? -1);
+  const send = (e) =&gt; res.write(`id: ${e.seq}\ndata: ${JSON.stringify(e)}\n\n`);
+  log.lines.filter((e) =&gt; e.seq &gt; after).forEach(send);  // the gap, in order
+  const off = log.subscribe(send);
+  req.on('close', off);
+});
+
+// client
+const events = new EventSource('/deploys/381/events');
+events.onmessage = (e) =&gt; appendLine(JSON.parse(e.data));
+events.onerror = () =&gt; setStatus(events.readyState === EventSource.CONNECTING ? 'Reconnecting…' : 'Closed');</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('lines sent during a drop arrive after reconnect', async () =&gt; {
+  const first = await readEvents('/deploys/381/events', { count: 3 });
+  publish(381, ['upload', 'migrate: orders locked 41s', 'switch 10%']);
+  const rest = await readEvents('/deploys/381/events', { lastEventId: first.at(-1).id, count: 3 });
+  expect(rest.map((e) =&gt; e.data.text)).toEqual(['upload', 'migrate: orders locked 41s', 'switch 10%']);
+});</code></pre>
+    <p>
+      A chat or a collaborative editor, where every client sends as much as it receives, is not worth forcing onto SSE; a WebSocket is the simpler tool there.
+    </p>
   </div>
 </section>
 
