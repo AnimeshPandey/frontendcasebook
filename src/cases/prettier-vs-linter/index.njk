@@ -155,9 +155,11 @@ export default [js.configs.recommended, eslintConfigPrettier]; // last
 // .prettierrc
 { "singleQuote": true, "semi": false }
 
-# CI: two steps, two meanings
+# CI: two steps, two meanings, plus a conflict check
 npx prettier --check .
-npx eslint .</code></pre>
+npx eslint .
+npx eslint-config-prettier src/main.ts</code></pre>
+    <p>The last line runs eslint-config-prettier's own helper against the config ESLint resolves for that file, so CI asserts that no rule fighting Prettier has crept back in through a plugin's recommended set.</p>
     <p>
       To check for leftovers, run the package's own helper on any file in the project: <code>npx eslint-config-prettier src/index.js</code>. It lists every enabled rule that conflicts with Prettier, including ones added later by a plugin.
     </p>
