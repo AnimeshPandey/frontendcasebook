@@ -72,6 +72,18 @@ ogImage: https://frontendcasebook.com/brand/cases/will-change-sparingly-og.png
     <p>
       They also tried the entrance with no <code>will-change</code> at all. It looked the same, because animating <code>transform</code> and <code>opacity</code> is already cheap. That matches MDN's advice: add the hint only when you've measured a problem it fixes.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>function playEntrance(cards) {
+  cards.forEach((card) =&gt; { card.style.willChange = 'transform, opacity'; });
+  requestAnimationFrame(() =&gt; {                                // one frame to prepare
+    cards.forEach((card) =&gt; {
+      card.addEventListener('transitionend', () =&gt; {
+        card.style.willChange = '';                            // at rest: no layer, no stacking context
+      }, { once: true });
+      card.classList.add('card--in');
+    });
+  });
+}</code></pre>
+    <p>A short <code>transform</code> or <code>opacity</code> transition that already runs smoothly is not worth the hint at all: measure first, and add it only for a stutter it fixes.</p>
   </div>
 </section>
 
