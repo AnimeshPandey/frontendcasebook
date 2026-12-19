@@ -139,7 +139,7 @@ ogImage: https://frontendcasebook.com/brand/cases/cascade-layers-important-og.pn
   <h2>Making it robust</h2>
   <div class="tone-junior">
     <p>
-      Layers have wide support in current browsers. Check your browser list if you still support much older versions.
+      Cascade layers have been Baseline across browsers since March 2022. Check your browser list only if you still support versions older than that.
     </p>
   </div>
   <div class="tone-mid">
@@ -150,6 +150,21 @@ ogImage: https://frontendcasebook.com/brand/cases/cascade-layers-important-og.pn
   <div class="tone-staff">
     <p>
       Ask library authors to ship their CSS in a named layer. Until they do, wrapping their import in <code>layer()</code> gives you the same control.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>/* app.css, the first stylesheet the page loads */
+@layer reset, library, components, app;
+@import url("library.css") layer(library);
+
+@layer app {
+  .chip--success { background: var(--green); }
+}</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('app overrides beat the library without !important', async ({ page }) =&gt; {
+  await page.goto('/orders');
+  const chip = page.locator('.chip--success').first();
+  await expect(chip).toHaveCSS('background-color', 'rgb(22, 128, 61)');
+});</code></pre>
+    <p>
+      With one stylesheet of your own and no third-party CSS, layers are overkill: specificity and source order already decide. They earn their place once several sources of CSS compete.
     </p>
   </div>
 </section>
