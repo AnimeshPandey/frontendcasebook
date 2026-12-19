@@ -70,7 +70,7 @@ ogImage: https://frontendcasebook.com/brand/cases/dom-clobbering-id-og.png
   </div>
   <div class="tone-staff">
     <p>
-      A search of the codebase found eleven more reads of the form <code>window.x || default</code>. Each one moved to a module or to a frozen object read once at start-up, and ESLint's <code>no-restricted-properties</code> rule now flags new property reads on <code>window</code>.
+      A search of the codebase found more reads of the form <code>window.x || default</code>. Each moved to a module or to a frozen object read once at start-up, and ESLint's <code>no-restricted-properties</code> rule now flags new property reads on <code>window</code>.
     </p>
   </div>
 </section>
@@ -150,6 +150,18 @@ ogImage: https://frontendcasebook.com/brand/cases/dom-clobbering-id-og.png
   <div class="tone-staff">
     <p>
       Clobbering becomes script execution when the clobbered value reaches a sink: a script URL, <code>innerHTML</code> or a redirect. A Content Security Policy with a strict <code>script-src</code> would have blocked the attacker's script here, so treat the sanitizer as the first layer and CSP as the second.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import DOMPurify from 'dompurify';
+import { chatConfig } from './config.js'; // export const chatConfig = Object.freeze({ cdn: 'https://chat.example.com' });
+
+const clean = DOMPurify.sanitize(review.html, { SANITIZE_NAMED_PROPS: true });
+loadScript(new URL('/widget.js', chatConfig.cdn));</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a review cannot define window.appConfig', async ({ page }) =&gt; {
+  await page.goto('/products/42?review=clobber-fixture');
+  expect(await page.evaluate(() =&gt; typeof window.appConfig)).toBe('undefined');
+});</code></pre>
+    <p>
+      If reviews are plain text rendered with <code>textContent</code>, there is no markup to clobber anything, and that is enough; the sanitizer settings matter only where user HTML is allowed.
     </p>
   </div>
 </section>
