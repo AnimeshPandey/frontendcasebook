@@ -150,6 +150,36 @@ ogImage: https://frontendcasebook.com/brand/cases/formula-dirty-recalc-og.png
     <p>
       Ranges are the hard part at scale. A sum over 10,000 rows is 10,000 links if you store one per cell. Engines store the range as a single node and look up which ranges contain the edited cell.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// reads: cell -&gt; the cells its formula reads; readers is the same map turned around
+function recalc(values, changed) {
+  const dirty = new Set();
+  const stack = [changed];
+  while (stack.length) {
+    for (const r of readers[stack.pop()] ?? []) if (!dirty.has(r)) { dirty.add(r); stack.push(r); }
+  }
+  const order = [], seen = new Set();
+  const visit = (c) =&gt; {
+    if (seen.has(c)) return;
+    seen.add(c);
+    for (const input of reads[c]) if (dirty.has(input)) visit(input); // inputs first
+    order.push(c);
+  };
+  dirty.forEach(visit);
+  for (const c of order) values[c] = formulas[c](values);
+  return order;
+}</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('an exchange-rate edit recalculates only what reads it', () =&gt; {
+  const v = { price: 10, qty: 2, shipping: 5, rate: 2 };
+  recalc(v, 'price');
+  v.rate = 3;
+  expect(recalc(v, 'rate')).toEqual(['home']);
+  v.price = 20;
+  expect(recalc(v, 'price')).toEqual(['total', 'grand', 'home']);
+  expect(v.home).toBe(135); // (20 x 2 + 5) x 3
+});</code></pre>
+    <p>
+      For a few hundred formulas, recalculating everything takes well under a frame and is enough; a dependency graph is overkill until the full pass becomes something people feel while typing.
+    </p>
   </div>
 </section>
 
