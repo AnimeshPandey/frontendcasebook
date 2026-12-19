@@ -62,7 +62,7 @@ ogImage: https://frontendcasebook.com/brand/cases/xss-innerhtml-trap-og.png
       Trusted Types make the browser enforce this. With the CSP directive <code>require-trusted-types-for 'script'</code>, assigning a plain string to <code>innerHTML</code> throws. Only <code>TrustedHTML</code> objects created by a policy you wrote are accepted, so every sink goes through code you can review. Trusted Types has been Baseline since February 2026. Roll it out in report-only mode first to find every sink.
     </p>
     <p>
-      The Sanitizer API's <code>setHTML()</code> will build safe insertion into the platform, but it doesn't work in every major browser yet.
+      The Sanitizer API's <code>setHTML()</code> builds safe insertion into the platform. Chrome 146 and Firefox 148 have it; Safari doesn't yet, so keep DOMPurify as the fallback.
     </p>
   </div>
 </section>
@@ -84,6 +84,16 @@ ogImage: https://frontendcasebook.com/brand/cases/xss-innerhtml-trap-og.png
     <p>
       The session cookie was <code>HttpOnly</code>, so the script couldn't read it. It didn't need to: running on the dashboard's own origin, it could call the dashboard's API as the agent, cookie attached, and change a customer's email address. Afterwards the team turned on Trusted Types in report-only mode, found the remaining <code>innerHTML</code> sinks from the reports, moved each one to <code>textContent</code> or a sanitizing policy, and then enforced it.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a display name is shown as text, never run', async ({ page }) =&gt; {
+  const name = '&lt;img src=x onerror="window.pwned=1"&gt;';
+  await page.route('**/api/tickets/42', (route) =&gt;
+    route.fulfill({ json: { customer: { displayName: name }, body: '&lt;p&gt;Hi&lt;/p&gt;' } }));
+  await page.goto('/tickets/42');
+  await expect(page.getByTestId('customer-name')).toHaveText(name);
+  await expect(page.locator('[data-testid="customer-name"] img')).toHaveCount(0);
+  expect(await page.evaluate(() =&gt; window.pwned)).toBeUndefined();
+});</code></pre>
+    <p>A field that only ever holds plain text is not worth a sanitizer: <code>textContent</code> is enough, and it can't be configured wrong.</p>
   </div>
 </section>
 
