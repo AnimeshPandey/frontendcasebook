@@ -34,7 +34,7 @@ function setup(vp, mode) {
     const show = (done) => {
       const lag = seenAt === null || appearedAt === null ? '' : ` Noticed ${Math.round(seenAt - appearedAt)} ms after it appeared.`;
       out.innerHTML = poll
-        ? `<strong style="color:${BAD};">${checks} DOM checks</strong> in ${((performance.now() - t0) / 1000).toFixed(1)} s, ${checksAfter} of them after the widget was already there.${lag}${done ? ' The interval is still running; the demo stopped watching.' : ''}`
+        ? `<strong style="color:${BAD};">${checks} DOM checks</strong> in ${((performance.now() - t0) / 1000).toFixed(1)} s, ${checksAfter} of them after the widget was already there.${lag}${done ? ' On a real page the interval would still be running; the demo stops it here.' : ''}`
         : `<strong style="color:${OK};">${checks} ${checks === 1 ? 'callback' : 'callbacks'}</strong>, ${checks === 1 ? 'run when the widget was added' : 'each run by a real change in the watched box'}.${lag}${done || seenAt !== null ? ' The observer is disconnected.' : ''}`;
     };
 
