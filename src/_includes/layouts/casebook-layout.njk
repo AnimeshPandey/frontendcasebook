@@ -22,6 +22,7 @@
     try { t = localStorage.getItem('theme'); t = { sage: 'pocket', slate: 'blueprint', dusk: 'thermal' }[t] || t; if (t) localStorage.setItem('theme', t); } catch (e) {}
     if (!{ light: 1, dark: 1, pocket: 1, blueprint: 1, thermal: 1, 'high-contrast': 1 }[t]) t = m('(prefers-contrast: more)') ? 'high-contrast' : m('(prefers-color-scheme: dark)') ? 'dark' : 'light';
     document.documentElement.dataset.theme = t;
+    try { t = sessionStorage.getItem('see'); if (t) document.documentElement.dataset.see = t; } catch (e) {}
   })();
   (function () {
     var KEY = 'casebook-prefs-v1';
@@ -105,6 +106,7 @@
 </head>
 <body class="platform-body platform-body--casebook">
   {% include 'partials/icon-sprite-nav.njk' %}
+  {% include 'partials/see-filters.njk' %}
   <a href="#main" class="platform-skip casebook-skip">Skip to story</a>
 
   {% set product = 'casebook' %}
@@ -114,6 +116,7 @@
 
   {# ── Main content slot ── #}
   <main id="main" tabindex="-1">
+    <p class="see-notice" id="see-notice" role="status" hidden><span>Showing this page as someone with <strong data-see-name></strong> sees it.</span> <button type="button" data-see-reset>Back to typical colours</button></p>
     {{ content | safe }}
   </main>
 
@@ -123,6 +126,7 @@
       <a href="{{ '/whats-new/' | url }}">What's New</a>
       <a href="{{ '/glossary/' | url }}">Glossary</a>
       <a href="{{ '/contact/' | url }}">Contact</a>
+      <a href="{{ '/accessibility/' | url }}">Accessibility</a>
       <a href="{{ '/feed.xml' | url }}" type="application/rss+xml">RSS</a>
     </p>
     <p class="casebook-footer__links casebook-footer__family">
@@ -130,6 +134,16 @@
       <a href="{{ '/' | url }}">The Frontend Casebook</a>
       <a href="{{ site.book.url }}">{{ site.book.name }}</a>
       <a href="{{ site.author.github }}">Code on GitHub</a>
+    </p>
+    <p class="casebook-footer__see">
+      <label for="see-as">See this page as</label>
+      <select id="see-as" class="hub-select" data-see-select>
+        <option value="">Typical colour vision</option>
+        <option value="protanopia">Protanopia (red-blind)</option>
+        <option value="deuteranopia">Deuteranopia (green-blind)</option>
+        <option value="tritanopia">Tritanopia (blue-blind)</option>
+        <option value="achromatopsia">Achromatopsia (no colour)</option>
+      </select>
     </p>
     <p class="case-format-credit">
       Story format inspired by
@@ -176,6 +190,7 @@
   <script src="/assets/platform/prefs-chrome.js" defer></script>
   <script src="/assets/nav.js" defer></script>
   <script src="/assets/theme.js" defer></script>
+  <script src="/assets/see-as.js" defer></script>
   <script src="/assets/platform/display-menu.js" defer></script>
   <script src="{{ '/assets/js/casebook-tone.js' | url }}" defer></script>
   <script src="{{ '/assets/js/casey-companion-prefs.js' | url }}" defer></script>
