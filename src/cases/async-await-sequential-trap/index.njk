@@ -17,43 +17,43 @@ ogImage: https://frontendcasebook.com/brand/cases/async-await-sequential-trap-og
 
 {# ── Chapter: Hook ── #}
 <section class="case-chapter" data-chapter="hook">
-  <h2>The dashboard's "one slow endpoint" was two fast ones, waiting in line</h2>
+  <h2>Two fast requests, waiting in line</h2>
   <div class="tone-junior">
     <p>
-      A dashboard takes 1.6 seconds to load its header. Someone opens the network tab expecting to find one slow request and instead finds two, each around 700-900ms, that never overlap: the second one doesn't even start until the first one finishes. The code reads <code>const user = await fetchUser(); const settings = await fetchSettings();</code>, written in the order a reasonable person would write it, top to bottom. Nothing about the code looks wrong. It just isn't fast.
+      A dashboard header takes 1.6 seconds to load. The network panel shows two requests of 700 to 900 ms that never overlap: the second starts only when the first finishes. The code is <code>const user = await fetchUser(); const settings = await fetchSettings();</code>, written top to bottom the way anyone would write it.
     </p>
     <p>
-      <code>fetchSettings()</code> doesn't need anything from <code>fetchUser()</code>'s result. There was never a reason for the second request to wait for the first one, other than that <code>await</code> on line one makes the function pause there before line two ever executes.
+      <code>fetchSettings()</code> needs nothing from <code>fetchUser()</code>. The second request waits only because the <code>await</code> on the first line pauses the function before the second line runs.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      <code>await</code> only pauses the <em>function</em> it's written in, not the two operations relative to each other. Code that reads top-to-bottom looks like it executes top-to-bottom, and for a function with dependent steps, it does. For two independent calls sitting on consecutive lines, that visual read is misleading: nothing forced them into that order except where the <code>await</code> keywords happened to land.
+      <code>await</code> pauses the function, so the next line doesn't start until the promise settles. For dependent steps that's what you want. For two independent calls on consecutive lines, nothing but the placement of <code>await</code> puts them in that order.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      This is a readability property working against a performance property. <code>async/await</code> was specifically designed to make asynchronous code <em>look</em> synchronous, so it reads as intent, do this, then this. That's a genuine win for code with real dependencies. Applied by habit to two calls with no dependency between them, the same visual cue that makes dependent code readable makes independent code silently slower, and nothing in the syntax marks the difference.
+      <code>async</code>/<code>await</code> makes asynchronous code read like synchronous code, which is a real win when steps depend on each other. Used by habit on independent calls, the same look makes the code slower, and nothing in the syntax marks the difference.
     </p>
   </div>
 </section>
 
 {# ── Chapter: Concept ── #}
 <section class="case-chapter" data-chapter="concept">
-  <h2>One question decides sequential vs. concurrent: does this line need the last one's result?</h2>
+  <h2>Does this line need the last one's result?</h2>
   <div class="tone-junior">
     <p>
-      <code>await fetchUser(); await fetchSettings();</code> starts <code>fetchUser</code>, waits for it to fully finish, and only then starts <code>fetchSettings</code>. Total time is roughly the first call's duration plus the second's. <code>Promise.all([fetchUser(), fetchSettings()])</code> starts both calls in the same tick, then waits for whichever one finishes last. Total time is roughly whichever call was slower, not the sum of both.
+      <code>await fetchUser(); await fetchSettings();</code> starts the first call, waits for it, then starts the second, so the total is about the sum of both. <code>Promise.all([fetchUser(), fetchSettings()])</code> starts both at once and waits for the slower one, so the total is about the longer of the two.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      The fix isn't "always use <code>Promise.all</code>": it's asking one question per <code>await</code>: does this line need a value produced by the line before it? If yes, sequential is correct and necessary, you have nothing to run concurrently yet. If no, calling both functions first (which starts both promises immediately) and awaiting the combined result afterward lets their underlying work, usually network I/O, overlap instead of queue.
+      Ask one question at each <code>await</code>: does this line need a value from the line before? If yes, keep it sequential. If no, call both functions first, which starts both requests, and await them together so their network time overlaps.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      "Concurrent" isn't "parallel" here, and the distinction matters for reasoning about this correctly. JavaScript still runs one line of your code at a time on one thread. What overlaps when you call both functions before awaiting either is the <em>waiting</em>, both requests are in flight on the network simultaneously, even though the JS engine itself never executes two of your statements at once. The speedup comes from no longer serializing I/O latency you never needed to serialize, not from literal parallel execution of your code.
+      This is concurrency, not parallelism. JavaScript still runs one statement at a time; what overlaps is the waiting, with both requests on the network at once. The speedup comes from not queueing I/O that never needed to queue.
     </p>
   </div>
 </section>
@@ -63,17 +63,17 @@ ogImage: https://frontendcasebook.com/brand/cases/async-await-sequential-trap-og
   <h2>Nobody wrote the slow version on purpose</h2>
   <div class="tone-junior">
     <p>
-      A checkout page fetched the user's saved shipping address and the cart's shipping-rate options as two separate calls to two separate services, written as consecutive <code>await</code> lines because that's the natural way to type "get the address, get the rates." Both calls existed for over a year before anyone profiled the page. The address call took about 650ms, the rates call about 850ms, and the two together took about 1.5 seconds, every time, because the rates call never started until the address call had fully returned.
+      A checkout page fetched the saved shipping address and the shipping-rate options from two services, as two consecutive <code>await</code> lines. With an address call of about 650 ms and a rates call of about 850 ms, that's about 1.5 seconds on every load, because the rates call never started until the address call returned.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      An engineer investigating unrelated checkout-abandonment numbers opened the network waterfall and noticed the two requests stacked instead of overlapping. Swapping the two sequential <code>await</code>s for a single <code>Promise.all</code> around both calls dropped the combined wait from about 1.5 seconds to about 850ms, roughly the slower of the two calls alone, with no change to either backend endpoint.
+      An engineer looking at the network waterfall for another reason saw the two requests stacked. Wrapping both calls in one <code>Promise.all</code> brings the wait down to about 850 ms, the slower call alone, with no change to either service.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      The team also followed up with a lint pattern: they started grepping for consecutive top-level <code>await</code> statements inside the same function with no data dependency between them, which turned up two more instances elsewhere in the codebase doing the same thing on other pages. The bug class was never really "this one endpoint is slow," it was "our code reads in an order that happens to match how well-written dependent async code looks," which is exactly the trap, and exactly why it's easy to reproduce by accident more than once.
+      The team then turned on ESLint's <code>no-await-in-loop</code> rule, which flags the loop form of the same pattern. Consecutive independent awaits outside a loop still need a reviewer's eye: no rule can tell whether the second call needs the first.
     </p>
   </div>
 </section>
@@ -133,20 +133,46 @@ ogImage: https://frontendcasebook.com/brand/cases/async-await-sequential-trap-og
 
 {# ── Chapter: FE Depth ── #}
 <section class="case-chapter" data-chapter="fe-depth">
-  <h2>The loop version of this trap, and where Promise.all is the wrong fix too</h2>
+  <h2>Loops, failures and big batches</h2>
   <div class="tone-junior">
     <p>
-      The same mistake generalizes to loops: <code>for (const id of ids) { await fetchOne(id); }</code> awaits each fetch before starting the next one, serializing however many independent requests are in the list. <code>Promise.all(ids.map(id => fetchOne(id)))</code> starts them all at once instead.
+      The same mistake shows up in loops. <code>for (const id of ids) { await fetchOne(id); }</code> waits for each request before starting the next; <code>Promise.all(ids.map(fetchOne))</code> starts them all.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      <code>Promise.all</code> rejects the whole batch the instant any single promise rejects, which is fine for a checkout page's two required calls but wrong for a dashboard with several optional widgets, one flaky widget's fetch failing shouldn't blank the entire page. <code>Promise.allSettled</code> keeps the same concurrency win while letting you render whatever did succeed and handle each failure independently.
+      <code>Promise.all</code> rejects as soon as any promise rejects. That suits two required checkout calls, but on a dashboard of optional widgets one failing fetch would blank the page. <code>Promise.allSettled</code> keeps the overlap and lets you render what succeeded.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      Firing every request in a large list simultaneously via <code>Promise.all(ids.map(...))</code> can trade one problem for another: a list of 200 IDs becomes 200 simultaneous requests, which can hit a browser's per-origin connection limit or a backend rate limit and get some of them queued or throttled anyway. For large independent batches, a bounded-concurrency pattern, running a fixed number at a time and starting the next as one finishes, gets the overlap win without the burst. The fix for this case's two-call trap is unconditional; the fix for an n-item loop needs that extra judgment call.
+      Two hundred IDs through <code>Promise.all(ids.map(...))</code> means two hundred requests at once, which can hit the browser's per-host connection limit or a backend rate limit. For large batches, run a fixed number at a time and start the next as one finishes:
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>async function mapLimit(items, limit, fn) {
+  const results = [];
+  let next = 0;
+  const worker = async () =&gt; {
+    while (next &lt; items.length) {
+      const i = next++;
+      results[i] = await fn(items[i]);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return results;
+}
+
+test('independent calls start before either finishes', async () =&gt; {
+  const started = [];
+  const call = (name) =&gt; {
+    started.push(name);
+    return new Promise((resolve) =&gt; setTimeout(resolve, 100, name));
+  };
+  const both = Promise.all([call('user'), call('settings')]);
+  expect(started).toEqual(['user', 'settings']);
+  expect(await both).toEqual(['user', 'settings']);
+});</code></pre>
+    <p>
+      Don't reach for <code>Promise.all</code> when the second call needs the first one's result, or when the order of side effects matters, such as saving a record and then reading it back. Sequential awaits are correct there.
     </p>
   </div>
 </section>
@@ -163,9 +189,9 @@ ogImage: https://frontendcasebook.com/brand/cases/async-await-sequential-trap-og
     <h3>Key takeaways</h3>
     <ul>
       <li>
-        <div class="tone-junior">Code that reads top-to-bottom with await looks sequential because that's how you read it, not because the two calls need to run in that order: check whether the second call needs the first one's result.</div>
-        <div class="tone-mid">Ask one question per await: does this line need the value from the line before it? If not, start both calls first and await the combined result with Promise.all so their wait time overlaps instead of stacking.</div>
-        <div class="tone-staff">Promise.all gives you concurrency, not parallelism: JS still runs one statement at a time, the win is overlapping I/O wait, not executing your code simultaneously. And Promise.all's fail-fast behavior and unbounded fan-out both need their own judgment calls for optional widgets and large batches.</div>
+        <div class="tone-junior">Consecutive awaits run in order whether or not the second call needs the first. Check that it does.</div>
+        <div class="tone-mid">If a line doesn't need the previous result, start both calls and await them together with Promise.all.</div>
+        <div class="tone-staff">Promise.all overlaps the waiting, not your code. Use allSettled for optional widgets and a concurrency limit for large batches.</div>
       </li>
     </ul>
   </div>
