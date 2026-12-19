@@ -28,7 +28,7 @@ ogImage: https://frontendcasebook.com/brand/cases/fake-loading-progress-og.png
     <p>The bar was fake. It was a CSS animation with a timer, not connected to actual progress. The 95% stall happened because the real work took longer than the fake bar predicted. You felt betrayed by a number.</p>
   </div>
   <div class="tone-mid">
-    <p>The psychology: a percentage bar sets a precise numerical expectation. The brain treats "95% done" as "5% remaining." When the remaining 5% takes 40% of the total time, the expectation is violated, and expectation violation feels significantly worse than a wait with no expectation set. An honest indeterminate indicator (a spinner, a pulse animation) sets no expectation and therefore cannot be violated.</p>
+    <p>The psychology: a percentage bar sets a precise numerical expectation. The brain treats "95% done" as "5% remaining." When the remaining 5% takes 40% of the total time, the expectation is violated, and a broken expectation tends to feel worse than a wait that promised nothing. An honest indeterminate indicator (a spinner, a pulse animation) sets no expectation and therefore cannot be violated.</p>
   </div>
   <div class="tone-staff">
     <p>In <a href="https://www.chrisharrison.net/projects/progressbars/ProgBarHarrison.pdf" rel="noopener noreferrer">a 2007 study</a>, 22 people compared progress bars that all took the same time. The three that paused near the end were each judged slower than a bar that moved steadily. A bar that races to 95% and then stalls is that pattern, built on purpose. A spinner is dull, but it makes no promise that can break.</p>
@@ -100,7 +100,7 @@ xhr.upload.addEventListener('progress', (e) =&gt; {
 
   <div class="tone-mid">
     <p>The team traced the abandonment to a <code>setInterval</code> driving the bar at 2% per 100ms: a classic fake progress implementation. When the bar stalled at 95%, the cognitive dissonance was severe: users had been told "almost done" for 20 seconds. An expectation had been set and violated.</p>
-    <p>Switching to an indeterminate indicator (a looping pulse with the copy "Processing payment…") took the same time and made no promise it couldn't keep. Fewer people left while they waited. The checkout wasn't any faster; it was honest.</p>
+    <p>Switching to an indeterminate indicator (a looping pulse with the copy "Processing payment…") took the same time and made no promise it couldn't keep. The checkout wasn't any faster; it was honest.</p>
   </div>
 
   <div class="tone-staff">
@@ -207,6 +207,12 @@ es.addEventListener('done', () =&gt; {
   </div>
   <div class="tone-staff">
     <p>The production architecture for multi-step server progress via SSE: each processing stage on the server emits <code>data: {"stage": "transcoding", "percent": 45}</code> over the event stream. The client maintains a stage map (<code>{ transcoding: "Preparing your video", thumbnails: "Generating previews", indexing: "Almost done" }</code>) and displays stage names as milestones rather than raw percentages. This is trustworthy progress: users see "Preparing your video" for a real processing stage, not "47%" that could stall at any moment. The design principle: name the stages, not the percentage: stages are honest because they correspond to real server events; percentages are only honest when they correspond to real byte ratios. Map stages to a percentage range (e.g., transcoding = 0–60%, thumbnails = 60–85%, indexing = 85–99%) for the visual bar, but surface stage names as the primary copy. Never let the bar reach 100% before the operation completes.</p>
+    <p>
+      To check a bar, set the DevTools Network panel to Slow 3G and upload a 10 MB file: an honest bar moves only as bytes leave, and switches to "Processing" when the upload finishes, not at a fixed time.
+    </p>
+    <p>
+      A one-step upload with nothing after it on the server is not worth a stage map; one bar bound to <code>upload.onprogress</code> is enough.
+    </p>
   </div>
 </section>
 
