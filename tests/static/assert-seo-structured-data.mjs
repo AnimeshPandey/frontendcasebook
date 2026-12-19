@@ -123,6 +123,15 @@ if (!chapterMd.startsWith('# 01. ') || chapterMd.includes('<figure')) errors.pus
 const llms = readFileSync(path.join(DEPLOY, 'llms.txt'), 'utf8');
 if (!/^## When to use this/m.test(llms)) errors.push('llms.txt: no "When to use this" section');
 if (!/^## If the problem looks like this\n\n- /m.test(llms)) errors.push('llms.txt: no symptom list');
+const descs = new Map();
+for (const dir of readdirSync(path.join(DEPLOY, 'book'), { withFileTypes: true })) {
+  const f = path.join(DEPLOY, 'book', dir.name, 'index.html');
+  if (!dir.isDirectory() || !/^\d/.test(dir.name) || !existsSync(f)) continue;
+  const d = readFileSync(f, 'utf8').match(/<meta name="description" content="([^"]*)"/)?.[1] || '';
+  if (d.length < 50 || d.includes('&amp;#')) errors.push(`book/${dir.name}: description missing, short or double-escaped`);
+  if (descs.has(d)) errors.push(`book/${dir.name}: same description as ${descs.get(d)}`);
+  descs.set(d, dir.name);
+}
 
 if (errors.length) {
   console.error('SEO structured data check FAILED:');
