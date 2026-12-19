@@ -145,6 +145,35 @@ ogImage: https://frontendcasebook.com/brand/cases/portal-modal-layer-og.png
     <p>
       Keep click handlers on real controls, not on wrappers that contain other controls. If you do need a wrapper handler, stop propagation at the portal root, or render the portal higher in the React tree. And check whether the popover attribute or <code>&lt;dialog&gt;</code> can give you the top layer without moving the node at all.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>function useClickOutside(refs, onOutside) {
+  useEffect(() =&gt; {
+    const onDown = (e) =&gt; { if (!refs.some((r) =&gt; r.current?.contains(e.target))) onOutside(); };
+    document.addEventListener('pointerdown', onDown, true);
+    return () =&gt; document.removeEventListener('pointerdown', onDown, true);
+  }, [refs, onOutside]);
+}
+
+function CardMenu({ cardRef, onDuplicate, onClose }) {
+  const menuRef = useRef(null);
+  useClickOutside([cardRef, menuRef], onClose);          // both trees
+  return createPortal(
+    &lt;div ref={menuRef} role="menu" onClick={(e) =&gt; e.stopPropagation()}&gt;
+      &lt;button role="menuitem" onClick={onDuplicate}&gt;Duplicate&lt;/button&gt;
+    &lt;/div&gt;,
+    document.body,
+  );
+}</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('Duplicate from the menu duplicates and does not open the file', async () =&gt; {
+  const onOpen = vi.fn(), onDuplicate = vi.fn();
+  render(&lt;FileCard name="Q3 report" onOpen={onOpen} onDuplicate={onDuplicate} /&gt;);
+  await user.click(screen.getByRole('button', { name: 'Actions for Q3 report' }));
+  await user.click(screen.getByRole('menuitem', { name: 'Duplicate' }));
+  expect(onDuplicate).toHaveBeenCalledOnce();
+  expect(onOpen).not.toHaveBeenCalled();
+});</code></pre>
+    <p>
+      A portal is overkill when the clipping parent can lose its <code>overflow: hidden</code>, or when a popover can put the menu in the top layer without moving it in the DOM at all.
+    </p>
   </div>
 </section>
 
