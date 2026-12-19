@@ -150,6 +150,30 @@ ogImage: https://frontendcasebook.com/brand/cases/credential-stuffing-lockouts-o
     <p>
       Timing can tell as well. If the server hashes the password only when the account exists, real accounts answer more slowly. OWASP calls this the "quick exit" and the fix is to hash every time.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import { createHash } from 'node:crypto';
+
+export async function isBreached(password) {
+  const sha1 = createHash('sha1').update(password).digest('hex').toUpperCase();
+  const prefix = sha1.slice(0, 5), suffix = sha1.slice(5);
+  const res = await fetch(`https://api.pwnedpasswords.com/range/${prefix}`, { headers: { 'Add-Padding': 'true' } });
+  const body = await res.text();
+  return body.split(/\r?\n/).some((line) =&gt; line.startsWith(suffix + ':') &amp;&amp; !line.endsWith(':0'));
+}
+
+// at sign-in, after the password is correct
+if (await isBreached(password)) return requirePasswordChange(user);
+if (!knownDevice(user, req)) return sendEmailCode(user);
+return signIn(user);</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a correct but breached password asks for a new one', async () =&gt; {
+  server.use(http.get('https://api.pwnedpasswords.com/range/:p', () =&gt;
+    HttpResponse.text(`${sha1('Summer2024!').slice(5)}:4210\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA:0`)));
+  const res = await signInRequest('ana@example.com', 'Summer2024!');
+  expect(res.status).toBe(403);
+  expect(await res.json()).toMatchObject({ next: 'change-password' });
+});</code></pre>
+    <p>
+      To check the timing leak, sign in from a script a few hundred times with a real and a made-up email and compare the response times; the two distributions should overlap.
+    </p>
   </div>
 </section>
 
