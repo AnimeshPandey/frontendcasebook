@@ -65,7 +65,7 @@ ogImage: https://frontendcasebook.com/brand/cases/spring-vs-ease-ui-og.png
   </div>
   <div class="tone-mid">
     <p>
-      They tuned the spring to settle without bouncing, so it looked like the old motion when nobody interrupted it. Users who clicked once saw almost no difference. Users who changed their mind stopped seeing the stall.
+      They tuned the spring to settle without bouncing, so it looked like the old motion when nobody interrupted it. A single click looks almost the same as before; a change of mind now carries on without the stall.
     </p>
   </div>
   <div class="tone-staff">
@@ -144,6 +144,30 @@ ogImage: https://frontendcasebook.com/brand/cases/spring-vs-ease-ui-og.png
   <div class="tone-staff">
     <p>
       Read your library's docs on this. Motion, for example, documents that a spring given a fixed <code>duration</code> starts from rest and ignores velocity, while one given <code>visualDuration</code> uses the speed of whatever it interrupts. Keep animating <code>transform</code> so the frames stay cheap, and respect <code>prefers-reduced-motion</code>.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>export function spring(el, { stiffness = 170, damping = 26 } = {}) {
+  let x = 0, v = 0, target = 0, raf = 0;
+  const step = (dt) =&gt; {
+    const a = stiffness * (target - x) - damping * v;  // pull toward target, damped
+    v += a * dt; x += v * dt;
+    el.style.transform = `translateX(${x}px)`;
+    if (Math.abs(v) &lt; 0.01 &amp;&amp; Math.abs(target - x) &lt; 0.5) { x = target; el.style.transform = `translateX(${x}px)`; raf = 0; return; }
+    raf = requestAnimationFrame(() =&gt; step(1 / 60));
+  };
+  return {
+    to(next) {
+      target = next;                                          // speed v is kept
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { x = target; v = 0; el.style.transform = `translateX(${x}px)`; return; }
+      if (!raf) raf = requestAnimationFrame(() =&gt; step(1 / 60));
+    },
+    state: () =&gt; ({ x, v }),
+  };
+}</code></pre>
+    <p>
+      To see the stall yourself, open the DevTools Animations panel, slow playback to 10%, and click Week then Month: the transition restarts from its slow start, while the spring's track continues.
+    </p>
+    <p>
+      A toast that slides in once, or a page fade, is not worth a spring; a CSS transition is enough when nobody interrupts it.
     </p>
   </div>
 </section>
