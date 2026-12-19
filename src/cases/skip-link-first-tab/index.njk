@@ -154,6 +154,30 @@ ogImage: https://frontendcasebook.com/brand/cases/skip-link-first-tab-og.png
     <p>
       Single-page apps break the model in a second place. A client-side route change doesn't reset focus, so the next Tab continues from wherever the clicked link was, often deep in the old page's nav. On route change, move focus to the new page's <code>&lt;h1&gt;</code> or <code>&lt;main&gt;</code> (with <code>tabindex="-1"</code>), and make sure every route renders the skip link's target.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>&lt;body&gt;
+  &lt;a class="skip-link" href="#main"&gt;Skip to main content&lt;/a&gt;
+  &lt;div class="cookie-banner"&gt;…&lt;/div&gt;
+  &lt;header class="site-header"&gt;…&lt;/header&gt;
+  &lt;main id="main" tabindex="-1"&gt;…&lt;/main&gt;
+
+.skip-link { position: absolute; left: 1rem; top: -100px; z-index: 1000; padding: .5rem 1rem; background: #fff; }
+.skip-link:focus { top: 1rem; outline: 3px solid; }
+#main { scroll-margin-top: 80px; }   /* the sticky header is 72 px */
+#main:focus { outline: none; }</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('the first Tab shows the skip link and Enter lands in the content', async ({ page }) =&gt; {
+  await page.goto('/articles/harbour-reopens');
+  await page.keyboard.press('Tab');
+  const skip = page.getByRole('link', { name: 'Skip to main content' });
+  await expect(skip).toBeFocused();
+  await expect(skip).toBeInViewport();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#main')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#main :focus')).toHaveCount(1);
+});</code></pre>
+    <p>
+      Not every page needs one: a bare sign-in page with nothing repeated before the form has no block to skip.
+    </p>
   </div>
 </section>
 
