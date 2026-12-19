@@ -31,7 +31,7 @@ ogImage: https://frontendcasebook.com/brand/cases/bundle-analyzer-chunk-og.png
   </div>
   <div class="tone-staff">
     <p>
-      This is the same class of problem as a memory leak: an aggregate metric moved, and the fix requires switching from "what's the number" to "what's inside the thing producing the number." A bundle analyzer is that instrument. Most teams have one installed and never open the output until a regression forces them to.
+      It is the same kind of problem as a memory leak: an overall number moved, and the fix starts with looking inside the thing that produces it. A bundle analyzer is that instrument.
     </p>
   </div>
 <div class="case-check" data-check="predict">
@@ -171,6 +171,19 @@ ogImage: https://frontendcasebook.com/brand/cases/bundle-analyzer-chunk-og.png
   <div class="tone-staff">
     <p>
       Watch for the same module appearing twice in the treemap at different sizes: that's usually two different versions of the same transitive dependency, resolved separately because of how your package manager's dependency tree collapsed (or didn't). Deduplicating that (a lockfile fix, a resolutions/overrides entry) often recovers more size than any single import-path fix.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// vite.config.js
+import { defineConfig } from 'vite';
+import { visualizer } from 'rollup-plugin-visualizer';
+
+export default defineConfig({
+  plugins: [visualizer({ filename: 'stats.html', template: 'treemap', gzipSize: true })],
+});</code></pre>
+    <p>
+      Build, open <code>stats.html</code>, and switch to gzip size. To confirm a fix, check the Network panel in DevTools: the transferred size of <code>main.js</code> should drop by roughly the size of the box you removed.
+    </p>
+    <p>
+      For a small app with one entry file and a budget that rarely moves, the budget alone is enough; open the treemap when it fails.
     </p>
   </div>
 </section>
