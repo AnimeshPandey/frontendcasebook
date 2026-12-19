@@ -50,7 +50,7 @@ ogImage: https://frontendcasebook.com/brand/cases/finite-state-machines-ui-og.pn
   </div>
   <div class="tone-staff">
     <p>
-      This is the difference between a state <em>value</em> (a single variable holding one of a few named states: better than scattered booleans, but nothing stops any transition from anywhere) and a state <em>machine</em> (the transition table itself is data, so "can you even get from A to B" is answerable by inspection, and libraries like XState can visualize and even statically verify it, catching an unreachable or dead-end state before it ships).
+      This is the difference between a state <em>value</em> (a single variable holding one of a few named states: better than scattered booleans, but nothing stops any transition from anywhere) and a state <em>machine</em> (the transition table itself is data, so "can you even get from A to B" is answerable by inspection, and XState can draw it, and its graph tools walk it: <code>getShortestPaths</code> finds a route to every state, so an unreachable state shows up as one with no path, and each path can become a test). React's own docs make the first half of this point as "avoid contradictions in state", with an <code>isSending</code> and <code>isSent</code> pair as the example.
     </p>
   </div>
 </section>
@@ -140,10 +140,29 @@ ogImage: https://frontendcasebook.com/brand/cases/finite-state-machines-ui-og.pn
     <p>
       A hand-rolled <code>switch</code> on a single state string gets you most of the benefit for a simple wizard. Reach for a library like XState once you need parallel states (two independent sub-machines running at once), hierarchical states (a "submitting" state that's itself broken into sub-steps), or you want the transition table to be visually diagrammable for a design/product conversation.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// the demo's table, as plain data
+const TRANSITIONS = {
+  idle: { submit: 'submitting' },
+  submitting: { error: 'error', success: 'success' },
+  error: { submit: 'submitting' },
+  success: {},
+};
+const reducer = (state, event) =&gt; TRANSITIONS[state][event] ?? state;
+
+// in the component
+const [state, send] = useReducer(reducer, 'idle');
+// render from one value: state === 'error' &amp;&amp; &lt;ErrorBanner /&gt;
+// disable what the table doesn't allow: disabled={!TRANSITIONS[state].submit}</code></pre>
+    <p>
+      To check it, test the table, not the screen: <code>expect(reducer('idle', 'success')).toBe('idle')</code> and <code>expect(reducer('success', 'submit')).toBe('success')</code> pin down the moves that must not happen, and one test per row covers the moves that must.
+    </p>
   </div>
   <div class="tone-staff">
     <p>
       Don't let the state value leak implementation booleans back in through the side door: a common half-measure is keeping <code>state: 'submitting' | 'error' | ...</code> alongside a still-separate <code>isDirty</code> or <code>retryCount</code> flag that can drift out of sync with it. Model anything that depends on which state you're in as part of that state (or as machine "context" data scoped to the current state), not as a sibling variable with its own independent lifecycle.
+    </p>
+    <p>
+      When not to: a single request with loading, error and data already has one status value if it comes from a data library (TanStack Query's <code>status</code> is one of <code>pending</code>, <code>error</code> or <code>success</code>); wrapping that in a machine repeats it. Two flags that really are independent, such as "menu open" and "dark mode", are fine as two booleans: the test is whether some combinations should never happen.
     </p>
   </div>
 </section>
