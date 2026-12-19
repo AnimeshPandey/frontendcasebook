@@ -23,7 +23,7 @@ ogImage: https://frontendcasebook.com/brand/cases/embedding-search-sidebar-og.pn
       A team replaced the keyword filter in their docs sidebar with semantic search: type "how do I reset my password" and it finds the right page even without those exact words. They built it server-side: every keystroke-driven query got sent to an API, which turned it into an embedding vector, compared it against the docs' precomputed vectors, and sent back the closest matches.
     </p>
     <p>
-      It worked, and it felt smart. It also felt slow. Every search round-tripped to the server, 400-700ms depending on the user's connection: for a sidebar covering maybe 40 doc pages that barely ever changed. The old dumb keyword filter, run entirely in the browser, had felt instant by comparison.
+      It worked, and it felt smart. It also felt slow: every search waited on a round trip to the server, for a sidebar of about 40 pages that rarely changed. The old keyword filter ran in the browser and felt instant.
     </p>
   </div>
   <div class="tone-mid">
@@ -73,7 +73,7 @@ ogImage: https://frontendcasebook.com/brand/cases/embedding-search-sidebar-og.pn
   </div>
   <div class="tone-staff">
     <p>
-      They measured before committing: the client-side model added roughly 25MB, quantized, cached after the first load, to the sidebar's cold-start cost, acceptable because the sidebar isn't the first thing rendered on page load, it lazy-loads on first open. If it had needed to be interactive immediately on page load, that download would have been a much harder trade to justify, and they'd likely have stayed server-side even with a corpus that otherwise fit the client-side profile.
+      The cost moved to the first open. The quantized MiniLM embedding model on Hugging Face is 23 MB, cached after the first download, and the sidebar loads it only when someone opens the sidebar. A search box that has to work the moment the page loads would make that download much harder to justify.
     </p>
   </div>
 </section>
@@ -147,6 +147,21 @@ ogImage: https://frontendcasebook.com/brand/cases/embedding-search-sidebar-og.pn
   <div class="tone-staff">
     <p>
       Don't treat this as one static decision either: a hybrid is legitimate: ship a small client-side index for the fixed core of your content (the material that rarely changes and needs to be fast) and fall back to a server-side call for anything outside that fixed set, like recently added content not yet baked into the shipped index. The two approaches aren't mutually exclusive within the same feature.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import { pipeline } from '@huggingface/transformers';
+
+const embed = await pipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2');
+const docs = await fetch('/docs-index.json').then((r) =&gt; r.json()); // [{ url, title, vector }]
+
+export async function search(query) {
+  const q = (await embed(query, { pooling: 'mean', normalize: true })).data;
+  const dot = (v) =&gt; v.reduce((sum, x, i) =&gt; sum + x * q[i], 0); // normalized, so dot = cosine
+  return docs.map((d) =&gt; ({ ...d, score: dot(d.vector) }))
+    .sort((a, b) =&gt; b.score - a.score)
+    .slice(0, 5);
+}</code></pre>
+    <p>
+      To check it, open the DevTools Network panel, open the sidebar once, then search five times: the model and index download once, and later searches add no requests. Skip it when the corpus has thousands of pages or changes daily; a server-side index is enough there and nothing has to be re-shipped.
     </p>
   </div>
 </section>
