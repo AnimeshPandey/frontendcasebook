@@ -157,6 +157,36 @@ ogImage: https://frontendcasebook.com/brand/cases/inert-background-og.png
     <p>
       Never put <code>inert</code> on an ancestor of the open panel: the panel becomes inert with it. Structure the DOM so overlays are siblings of the content, then set inert on the siblings. In older code, watch for a leftover <code>aria-hidden</code> on the same nodes.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>&lt;body&gt;
+  &lt;header&gt;…&lt;/header&gt;
+  &lt;main&gt;…&lt;/main&gt;
+  &lt;aside id="filters" hidden aria-label="Filters"&gt;…&lt;/aside&gt;   &lt;!-- a sibling, not inside main --&gt;
+&lt;/body&gt;
+
+let opener;
+function openFilters() {
+  opener = document.activeElement;
+  for (const el of document.body.children) if (el.id !== 'filters') el.inert = true;
+  filters.hidden = false;
+  filters.querySelector('button, input, select, a[href]').focus();
+}
+function closeFilters() {
+  for (const el of document.body.children) el.inert = false;
+  filters.hidden = true;
+  opener?.focus();
+}</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('the page behind the open panel takes no focus', async ({ page }) =&gt; {
+  await page.goto('/shop');
+  await page.getByRole('button', { name: 'Filters' }).click();
+  for (let i = 0; i &lt; 10; i++) {
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() =&gt; !!document.activeElement.closest('#filters') || document.activeElement === document.body)).toBe(true);
+  }
+  await expect(page.locator('main')).toHaveJSProperty('inert', true);
+});</code></pre>
+    <p>
+      A native <code>&lt;dialog&gt;</code> opened with <code>showModal()</code> is not worth this code: the browser already makes everything else inert.
+    </p>
   </div>
 </section>
 
