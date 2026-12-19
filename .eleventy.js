@@ -238,6 +238,11 @@ const glossary = (() => {
     if (!terms.has(id)) terms.set(id, { id, name: c.principle, cases: [] });
     terms.get(id).cases.push({ slug: c.slug, title: c.title, description: data.description || '' });
   });
+  require('./src/_data/fdm/glossary.json').forEach((g) => {
+    const id = glossaryId(g.name);
+    if (!terms.has(id)) terms.set(id, { id, name: g.name, cases: [] });
+    terms.get(id).def = g.def.replace(/\[(\d{2,3})\]\(/g, '[chapter $1](');
+  });
   const sorted = [...terms.values()].sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
   const groups = [];
   sorted.forEach((t) => {
@@ -248,10 +253,10 @@ const glossary = (() => {
   const url = require('./src/_data/site.json').url + 'glossary/';
   const ld = {
     '@context': 'https://schema.org', '@type': 'DefinedTermSet', '@id': url, url,
-    name: 'Frontend Casebook principles glossary',
+    name: 'Frontend Casebook glossary',
     hasDefinedTerm: sorted.map((t) => ({
       '@type': 'DefinedTerm', '@id': url + '#' + t.id, name: t.name, url: url + '#' + t.id,
-      description: t.cases[0].description, inDefinedTermSet: url,
+      description: t.def ? t.def.replace(/\s*\((?:\[chapter[^\]]*\]\([^)]*\)(?:,\s*)?)+\)\s*$/, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/`/g, '') : t.cases[0].description, inDefinedTermSet: url,
     })),
   };
   return { count: sorted.length, groups, ld };
@@ -448,7 +453,7 @@ module.exports = function (eleventyConfig) {
   // An empty top-left header means the first column labels each row.
   const rowHeaders = (html) => html.replace(/<thead>\n<tr>\n<th><\/th>([\s\S]*?)<\/table>/g, (m, rest) =>
     '<thead>\n<tr>\n<td></td>' + rest.replace(/<tr>\n<td>([\s\S]*?)<\/td>/g, '<tr>\n<th scope="row">$1</th>') + '</table>');
-  eleventyConfig.addFilter('fdmMarkdown', (s) => rowHeaders(fdmMd.render(String(s || ''))).replace(/<table>/g, '<table tabindex="0">'));
+  eleventyConfig.addFilter('fdmMarkdown', (s) => rowHeaders(fdmMd.render(String(s || ''))).replace(/<table>/g, '<table tabindex="0">').replace(/<em>(Hint|Follow-up):<\/em>/g, '<span class="book-label">$1:</span>'));
   eleventyConfig.addFilter('fdmInline', (s) => fdmMd.renderInline(String(s || '')));
   eleventyConfig.addFilter('bookChaptersFor', (slug) => bookLinks.get(slug) || []);
   eleventyConfig.addFilter('bookCasesFor', (num) =>
