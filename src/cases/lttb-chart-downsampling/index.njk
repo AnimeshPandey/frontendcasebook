@@ -150,6 +150,40 @@ ogImage: https://frontendcasebook.com/brand/cases/lttb-chart-downsampling-og.png
     <p>
       LTTB depends on the point it kept in the previous bucket, so a database cannot compute it bucket by bucket from data it has already aggregated. For that, use min/max, or M4 (first, last, min and max per pixel column), which work per bucket.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>export function lttb(data, threshold) { // data: [x, y][], sorted by x
+  if (threshold &gt;= data.length || threshold &lt; 3) return data;
+  const out = [data[0]];
+  const size = (data.length - 2) / (threshold - 2);
+  let a = 0;
+  for (let i = 0; i &lt; threshold - 2; i++) {
+    const start = Math.floor(i * size) + 1, end = Math.floor((i + 1) * size) + 1;
+    const nextEnd = Math.min(Math.floor((i + 2) * size) + 1, data.length);
+    let avgX = 0, avgY = 0;
+    for (let j = end; j &lt; nextEnd; j++) { avgX += data[j][0]; avgY += data[j][1]; }
+    const n = nextEnd - end || 1;
+    avgX /= n; avgY /= n;
+    let best = start, maxArea = -1;
+    for (let j = start; j &lt; end; j++) {
+      const area = Math.abs((data[a][0] - avgX) * (data[j][1] - data[a][1])
+                          - (data[a][0] - data[j][0]) * (avgY - data[a][1]));
+      if (area &gt; maxArea) { maxArea = area; best = j; }
+    }
+    out.push(data[best]);
+    a = best;
+  }
+  out.push(data[data.length - 1]);
+  return out;
+}</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('one spike in a million readings survives', () =&gt; {
+  const series = Array.from({ length: 1_000_000 }, (_, i) =&gt; [i, 120 + (i % 7)]);
+  series[123_457][1] = 1400;
+  const kept = lttb(series, 2000);
+  expect(kept).toHaveLength(2000);
+  expect(kept.some(([, y]) =&gt; y === 1400)).toBe(true); // every 500th point misses it
+});</code></pre>
+    <p>
+      Under a few thousand points, draw them all; downsampling is overkill when the chart can afford every segment.
+    </p>
   </div>
 </section>
 
