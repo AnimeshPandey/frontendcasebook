@@ -145,6 +145,37 @@ ogImage: https://frontendcasebook.com/brand/cases/responsive-nav-drawer-og.png
     <p>
       Test on a real phone as well as an emulator: browser toolbars that show and hide, the on-screen keyboard and rubber-band scrolling all interact with scroll locks. Also check that the Menu button reports <code>aria-expanded</code> correctly, and that rotating the phone with the drawer open doesn't leave the page stuck.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const page = document.querySelector('main'); // the drawer sits outside main, or it goes inert too
+
+function openMenu() {
+  document.documentElement.style.overflow = 'hidden';
+  page.inert = true;
+  drawer.hidden = false;
+  menuButton.setAttribute('aria-expanded', 'true');
+  closeButton.focus();
+}
+
+function closeMenu() {
+  document.documentElement.style.overflow = '';
+  page.inert = false;
+  drawer.hidden = true;
+  menuButton.setAttribute('aria-expanded', 'false');
+  menuButton.focus();
+}</code></pre>
+    <p>
+      A Playwright test catches the jump back to the top:
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('closing the menu keeps your place', async ({ page }) =&gt; {
+  await page.goto('/shop');
+  await page.evaluate(() =&gt; scrollTo(0, 3000));
+  await page.getByRole('button', { name: 'Menu' }).click();
+  await page.keyboard.press('Escape');
+  expect(await page.evaluate(() =&gt; scrollY)).toBe(3000);
+  await expect(page.getByRole('button', { name: 'Menu' })).toBeFocused();
+});</code></pre>
+    <p>
+      Not every drawer needs a lock. A panel that leaves the page usable, such as filters beside a desktop product list, should neither lock scrolling nor make the page inert.
+    </p>
   </div>
 </section>
 
