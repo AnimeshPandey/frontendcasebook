@@ -151,6 +151,24 @@ ogImage: https://frontendcasebook.com/brand/cases/infinite-scroll-footer-og.png
     <p>
       Restoring scroll position needs the same items in the same order. With live data, store the cursor or the item IDs per page in the history state, so the rebuild matches what the person saw.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const url = new URL(location.href);
+let page = Number(url.searchParams.get('page') ?? 1);
+
+async function render(upTo) {
+  for (let p = 1; p &lt;= upTo; p++) list.append(...(await fetchPage(p)).map(card));
+}
+await render(page);                                    // Back or a shared link rebuilds the same pages
+
+loadMore.addEventListener('click', async () =&gt; {
+  const items = await fetchPage(++page);
+  list.append(...items.map(card));
+  url.searchParams.set('page', page);
+  history.replaceState(history.state, '', url);
+  status.textContent = `${items.length} more products, ${list.children.length} of ${total} shown`;   // aria-live="polite"
+});</code></pre>
+    <p>
+      A social feed with no footer that matters and no reason to come back to an item is not worth a Load more button; infinite scroll suits it, as long as the help links live in the header.
+    </p>
   </div>
 </section>
 
