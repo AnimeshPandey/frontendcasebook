@@ -56,7 +56,7 @@ ogImage: https://frontendcasebook.com/brand/cases/peak-end-loading-states-og.png
   </div>
   <div class="tone-mid">
     <p>
-      NN/g describes the study behind it, by Daniel Kahneman and Barbara Fredrickson. People held a hand in cold water for 60 seconds, and in another round for 60 seconds plus 30 more in slightly warmer water. Asked to repeat one, most chose the longer round, because it ended better.
+      NN/g describes the study behind it, by Daniel Kahneman, Barbara Fredrickson and colleagues. People held a hand in cold water for 60 seconds, and in another round for 60 seconds plus 30 more in slightly warmer water. Asked to repeat one, most chose the longer round, because it ended better.
     </p>
   </div>
   <div class="tone-staff">
@@ -86,7 +86,7 @@ ogImage: https://frontendcasebook.com/brand/cases/peak-end-loading-states-og.png
   </div>
   <div class="tone-staff">
     <p>
-      The ending became a moment: "Report ready. 3 things changed since last quarter", then the report, with focus moved to its heading so keyboard and screen reader users land there. The total time didn't change. The tickets stopped.
+      The ending became a moment: "Report ready. 3 things changed since last quarter", then the report, with focus moved to its heading so keyboard and screen reader users land there. The total time didn't change; what people saw during it did.
     </p>
   </div>
 <div class="case-check" data-check="spot">
@@ -164,11 +164,26 @@ ogImage: https://frontendcasebook.com/brand/cases/peak-end-loading-states-og.png
     </p>
   </div>
   <div class="tone-mid">
-    <p>If the server can report progress, stream it, for example with server-sent events. If it can't, move the bar with elapsed time against a cautious estimate, such as how long your slowest runs take. Most jobs then finish before the bar does, and it runs quickly to the end. That's the good kind of surprise: in Chris Harrison's study, bars that sped up near the end felt shorter than steady ones, and bars that paused near the end felt longer.</p>
+    <p>If the server can report progress, stream it, for example with server-sent events. If it can't, move the bar with elapsed time against a cautious estimate, such as how long your slowest runs take. Most jobs then finish before the bar does, and it runs quickly to the end. That's the good kind of surprise: in Chris Harrison's study, bars that sped up near the end felt faster than steady ones.</p>
   </div>
   <div class="tone-staff">
     <p>
       Design the last second on purpose: a confirmation, what's new, and focus placed on the result. The same applies to errors: if a long job fails, end with what was kept and one clear next step, because that ending is the part people will remember.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const source = new EventSource(`/reports/${id}/progress`);
+source.addEventListener('step', (e) =&gt; {
+  const { step, done, total } = JSON.parse(e.data);
+  steps.querySelector(`[data-step="${step}"]`).dataset.state = 'done';
+  detail.textContent = total ? `${done.toLocaleString()} of ${total.toLocaleString()} rows` : '';
+});
+source.addEventListener('ready', (e) =&gt; {
+  source.close();
+  status.textContent = `Report ready. ${JSON.parse(e.data).changes} things changed since last quarter.`;
+  report.hidden = false;
+  report.querySelector('h2').focus(); // the heading has tabindex="-1"
+});</code></pre>
+    <p>
+      Not every wait needs steps. NN/g advises against a looped animation for anything under a second, because it only flashes; an indicator fits waits of 2 to 10 seconds, and past 10 seconds people need an estimate of when the work will finish.
     </p>
   </div>
 </section>
