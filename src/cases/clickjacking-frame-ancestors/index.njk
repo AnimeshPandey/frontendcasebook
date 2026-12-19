@@ -145,6 +145,22 @@ ogImage: https://frontendcasebook.com/brand/cases/clickjacking-frame-ancestors-o
     <p>
       Test that the header took effect; a deploy can fail to apply it. DevTools' Network tab shows response headers per request, and a quick manual test, try framing the page from a scratch HTML file on a different origin, confirm the browser console shows the "Refused to display" message, catches the common failure mode where the header got set on the main HTML document response but not on an API or SSR edge case that also renders sensitive UI.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// every response, at the edge or in the app
+app.use((req, res, next) =&gt; {
+  res.setHeader('Content-Security-Policy', "frame-ancestors 'self'");
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  next();
+});</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>for (const path of ['/settings/security', '/billing', '/account/delete']) {
+  test(`${path} refuses to be framed by other sites`, async ({ request }) =&gt; {
+    const res = await request.get(path);
+    expect(res.headers()['content-security-policy']).toContain("frame-ancestors 'self'");
+    expect(res.headers()['x-frame-options']).toBe('SAMEORIGIN');
+  });
+}</code></pre>
+    <p>
+      A page built to be embedded, like a public video player or a booking widget, is not worth locking to <code>'self'</code>; list the sites allowed to frame it instead.
+    </p>
   </div>
 </section>
 
