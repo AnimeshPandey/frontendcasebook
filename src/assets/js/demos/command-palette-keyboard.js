@@ -14,7 +14,7 @@ function renderBroken(vp) {
     <div style="padding:14px 16px;">
       <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✗ Filters on type. Arrow keys, Enter, and Escape do nothing: only clicking works.</p>
       <input type="text" id="cpk-broken-input" placeholder="Type to filter…" style="width:100%;box-sizing:border-box;padding:8px 10px;border-radius:6px;border:1px solid var(--casebook-border);background:var(--casebook-bg);color:var(--casebook-ink);font-size:13px;margin-bottom:8px;">
-      <ul id="cpk-broken-list" style="list-style:none;margin:0;padding:0;max-height:150px;overflow-y:auto;"></ul>
+      <ul id="cpk-broken-list" tabindex="0" aria-label="Results" style="list-style:none;margin:0;padding:0;max-height:150px;overflow-y:auto;"></ul>
       <p id="cpk-broken-status" style="font-size:11px;color:var(--casebook-ink-faint);margin:8px 0 0;min-height:16px;"></p>
     </div>`;
 
