@@ -146,10 +146,33 @@ ogImage: https://frontendcasebook.com/brand/cases/human-in-the-loop-deploy-og.pn
     <p>
       Generate the card from the actual change set, never from the agent's own summary of it. An agent can describe a change wrongly.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// server, inside the agent's deploy step (LangGraph.js)
+import { interrupt } from '@langchain/langgraph';
+
+async function deployStep(state) {
+  const changes = await listChanges(state.branch); // from git and the migration folder
+  const card = changes.map((c) =&gt; ({
+    id: c.id, file: c.path, summary: c.summary,
+    irreversible: c.kind === 'migration' &amp;&amp; c.dropsData,
+  }));
+  const decision = interrupt({ kind: 'deploy-approval', card }); // the UI renders this
+  const approved = card.filter((c) =&gt; decision.approvedIds.includes(c.id));
+  if (approved.some((c) =&gt; c.irreversible) &amp;&amp; decision.typed !== 'production') {
+    throw new Error('Irreversible change approved without typing the environment');
+  }
+  await audit.record({ by: decision.userId, at: new Date().toISOString(), card, approvedIds: decision.approvedIds });
+  return deploy(changes.filter((c) =&gt; decision.approvedIds.includes(c.id)));
+}</code></pre>
+    <p>
+      To check it, resume the run in a test with <code>approvedIds: ['fix']</code> and assert the migration never ran; resume with the migration approved but nothing typed and assert it throws. The server does that check, so a broken or bypassed card can't approve a column drop.
+    </p>
   </div>
   <div class="tone-staff">
     <p>
-      If approvals are frequent and always granted, people stop reading them. Keep the agent's permissions narrow enough that only rare, high-impact actions need a person.
+      If approvals are frequent and always granted, people stop reading them. Keep the agent's permissions narrow enough that only rare, high-impact actions need a person. NN/g's point about "Are you sure?" applies: asked without details, the only sensible answer is yes, and that habit protects nobody.
+    </p>
+    <p>
+      When not to: don't put a person in front of actions that are cheap to undo, such as running tests, opening a draft pull request or deploying to a preview environment. Approval there costs attention and buys nothing; save it for what can't be taken back.
     </p>
   </div>
 </section>
