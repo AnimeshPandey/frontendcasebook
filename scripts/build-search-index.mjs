@@ -15,9 +15,8 @@
  *
  * Idea-status cases are included (so search can tell a reader "this
  * topic is planned" rather than staying silent) but carry no `url` —
- * unlike live cases, an idea-status case has no real page (its
- * permalink is `false`; see scaffold-case.mjs's own safety writeup),
- * so linking to one would 404.
+ * unlike live cases, an idea-status case has no real page, so linking
+ * to one would 404.
  */
 import fs from 'fs';
 import path from 'path';
@@ -71,7 +70,6 @@ function main() {
   const library = JSON.parse(fs.readFileSync(LIBRARY_PATH, 'utf8'));
 
   const out = {
-    generatedAt: new Date().toISOString(),
     cases: buildCaseEntries(manifest),
     library: buildLibraryEntries(library),
     book: buildBookEntries(),

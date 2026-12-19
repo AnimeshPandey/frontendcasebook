@@ -34,6 +34,18 @@ npm run test:e2e      # Playwright, against the built site
 
 CI runs all of these on every pull request.
 
+### Site-wide changes
+
+`npm run metrics` prints what makes a site-wide change touch many files: inline styles in cases and demos, raw colours, facts copied between files. `test:static` fails if a count goes up, and also if it goes down without `npm run metrics -- --write`, so `tests/static/architecture-baseline.json` always states where the repo is.
+
+To prove a refactor changes nothing visible, build before and after and compare every page:
+
+```bash
+npm run build && npm run snapshot -- save /tmp/before
+# make the change
+npm run build && npm run snapshot -- compare /tmp/before   # exits 1 and lists the first difference per page
+```
+
 ## Product and design
 
 [`PRODUCT.md`](PRODUCT.md) says who this is for and what must stay true. [`DESIGN.md`](DESIGN.md) has the colours, type, shapes and components. Read both before changing how a page looks.
