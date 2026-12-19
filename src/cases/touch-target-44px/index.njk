@@ -157,6 +157,32 @@ ogImage: https://frontendcasebook.com/brand/cases/touch-target-44px-og.png
     <p>
       Test with the browser's own hit testing, as the demo does: <code>document.elementFromPoint</code> at offsets around each target tells you which element wins. An automated check that only reads <code>getBoundingClientRect</code> sizes misses overlaps and stacking order.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>.icon-btn { position: relative; inline-size: 16px; block-size: 16px; }
+.icon-btn::before {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  inline-size: 44px;
+  block-size: 44px;
+  translate: -50% -50%;                 /* the tappable square, centred on the icon */
+}
+.row-actions { display: flex; gap: 28px; } /* 16 + 28 = 44: the squares touch, never overlap */
+@media (pointer: coarse) { .invoice-row { min-block-size: 44px; } }</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('every point of the Edit hit area resolves to Edit', async ({ page }) =&gt; {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/invoices');
+  const edit = page.getByRole('button', { name: 'Edit invoice 1042' });
+  const box = await edit.boundingBox();
+  const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+  for (const [dx, dy] of [[-21, 0], [21, 0], [0, -21], [0, 21]]) {
+    const label = await page.evaluate(([x, y]) =&gt;
+      document.elementFromPoint(x, y)?.closest('button')?.getAttribute('aria-label'), [cx + dx, cy + dy]);
+    expect(label).toBe('Edit invoice 1042');
+  }
+});</code></pre>
+    <p>
+      A dense desktop-only admin table used with a mouse is not worth 44 px rows; the 24 px AA minimum, or its spacing exception, is enough there.
+    </p>
   </div>
 </section>
 
@@ -171,7 +197,7 @@ ogImage: https://frontendcasebook.com/brand/cases/touch-target-44px-og.png
     <ul>
       <li>
         <div class="tone-junior">A small icon can have a big tap area. Give icon buttons 44 by 44 pixels.</div>
-        <div class="tone-mid">WCAG asks for 24 px at AA and 44 px at AAA. Phones need the larger one.</div>
+        <div class="tone-mid">WCAG asks for 24 px at AA and 44 px at AAA. On phones, aim for the larger one.</div>
         <div class="tone-staff">Design size and spacing together. Overlapping hit areas just move the wrong tap.</div>
       </li>
     </ul>
