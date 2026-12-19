@@ -151,6 +151,53 @@ ogImage: https://frontendcasebook.com/brand/cases/oauth-pkce-spa-og.png
     <p>
       Many teams keep tokens out of the browser with a backend-for-frontend: a small server does the OAuth exchange and gives the browser an HttpOnly session cookie. The browser-based apps guidance describes that pattern and its trade-offs.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const b64url = (bytes) =&gt;
+  btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+export async function signIn() {
+  const verifier = b64url(crypto.getRandomValues(new Uint8Array(32)));   // 43 characters
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+  const state = crypto.randomUUID();
+  sessionStorage.setItem('pkce', JSON.stringify({ verifier, state }));    // this tab only
+  location.assign(`${AUTH}/authorize?` + new URLSearchParams({
+    response_type: 'code', client_id: CLIENT_ID, redirect_uri: REDIRECT_URI, scope: 'openid profile',
+    state, code_challenge: b64url(new Uint8Array(digest)), code_challenge_method: 'S256',
+  }));
+}
+
+export async function handleCallback() {
+  const params = new URLSearchParams(location.search);
+  history.replaceState(null, '', location.pathname);                      // the code leaves the address bar first
+  const { verifier, state } = JSON.parse(sessionStorage.getItem('pkce') ?? '{}');
+  sessionStorage.removeItem('pkce');
+  if (!state || params.get('state') !== state) throw new Error('State mismatch');
+  const res = await fetch(`${AUTH}/token`, {
+    method: 'POST',
+    body: new URLSearchParams({
+      grant_type: 'authorization_code', code: params.get('code'), redirect_uri: REDIRECT_URI,
+      client_id: CLIENT_ID, code_verifier: verifier,
+    }),
+  });
+  if (!res.ok) throw new Error('Token exchange failed');
+  return res.json();
+}</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import { createHash } from 'node:crypto';
+
+test('the token request proves it holds the verifier', async ({ page }) =&gt; {
+  let challenge;
+  await page.route(`${AUTH}/authorize?*`, (route) =&gt; {
+    const u = new URL(route.request().url());
+    challenge = u.searchParams.get('code_challenge');
+    const back = `/callback?code=abc&amp;state=${u.searchParams.get('state')}`;
+    return route.fulfill({ contentType: 'text/html', body: `&lt;script&gt;location.replace(${JSON.stringify(back)})&lt;/script&gt;` });
+  });
+  const tokenRequest = page.waitForRequest(`${AUTH}/token`);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  const body = new URLSearchParams((await tokenRequest).postData());
+  expect(createHash('sha256').update(body.get('code_verifier')).digest('base64url')).toBe(challenge);
+  await expect(page).not.toHaveURL(/code=/);
+});</code></pre>
   </div>
 </section>
 
