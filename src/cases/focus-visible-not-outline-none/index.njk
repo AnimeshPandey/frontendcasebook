@@ -27,7 +27,7 @@ ogImage: https://frontendcasebook.com/brand/cases/focus-visible-not-outline-none
     <p>Your stylesheet draws a blue ring on <code>:focus</code>, so it appears on every button you click, and it looks a bit ugly. You add <code>outline: none</code> to fix it. The blue rings disappear. Design is happy. But people who navigate with a keyboard can no longer see where they are on the page. Focus still moves through every button, link, and form field; nothing shows it.</p>
   </div>
   <div class="tone-mid">
-    <p><code>outline: none</code> on <code>:focus</code> is one of the most damaging accessibility mistakes in web development. It removes the only visual cue keyboard users have for their current position. The fix: use <code>:focus-visible</code>, which shows focus rings only when the user is navigating with a keyboard, not when they click with a mouse.</p>
+    <p><code>outline: none</code> on <code>:focus</code> is a common accessibility mistake, and a costly one. It removes the only visual cue keyboard users have for their current position. The fix: use <code>:focus-visible</code>, which shows focus rings only when the user is navigating with a keyboard, not when they click with a mouse.</p>
   </div>
   <div class="tone-staff">
     <p>WCAG 2.2 adds Success Criterion 2.4.11 (Focus Not Obscured (Minimum), AA), which stops sticky content from fully hiding the focused element, and 2.4.13 (Focus Appearance, AAA), which sets the minimum size and contrast of the indicator itself. <code>outline: none</code> fails 2.4.7 (Focus Visible, AA). The :focus-visible pseudo-class, now baseline in all browsers, is the correct solution: it's how the browser already differentiates mouse from keyboard interaction internally.</p>
@@ -225,6 +225,9 @@ button:focus-visible {
   </div>
   <div class="tone-staff">
     <p>In a design system, focus ring tokens belong in the same tier as color and spacing tokens, not as an accessibility afterthought. Define <code>--focus-ring-color</code>, <code>--focus-ring-width</code>, and <code>--focus-ring-offset</code> as component-level overrideable tokens so dark-background components can set a lighter ring without duplicating the selector logic. For enforcement, don't count on axe-core: it has no rule for a missing focus ring. A stylelint rule such as <code>no-outline-none</code> catches it on <code>:focus</code> selectors, and only a real Tab press catches the rest. At AA, SC 1.4.11 (Non-text Contrast) asks for a 3:1 contrast ratio between the focus indicator and the adjacent colors; WCAG 2.2 SC 2.4.13 (Focus Appearance, AAA) adds an indicator area at least as large as a 2 CSS pixel perimeter of the component, with 3:1 contrast between its focused and unfocused states. Design your <code>--focus-ring-color</code> to pass this check against both your light and dark surface tokens; verify with a contrast checker at token-definition time, not at QA time. Add a Playwright keyboard-navigation smoke test that tabs through all primary navigation elements and asserts that the focused element has a visible <code>outline</code>, and run it in both light and dark modes.</p>
+    <p>
+      A site that never styles <code>:focus</code> is not worth the guard rule at all: the browser's own ring already skips mouse clicks, so a <code>:focus-visible</code> style on its own is enough.
+    </p>
   </div>
 </section>
 
