@@ -5,57 +5,89 @@ description: Frontend terms A to Z, each with a plain definition and links to th
 slug: glossary
 permalink: /glossary/index.html
 ---
-<div class="casebook-about casebook-glossary">
-  <h1>Glossary</h1>
-  <p>{{ glossary.count }} terms, A to Z: the principles the cases teach and the terms <a href="{{ '/book/' | url }}">the book</a> defines, each with the case or chapter that teaches it.</p>
+<div class="casebook-hub glossary">
+  <header class="casebook-hub__hero">
+    <h1 class="casebook-hub__title">Glossary</h1>
+    <p class="casebook-hub__subtitle">{{ glossary.count }} frontend terms, A to Z. Each has a plain definition and links to the case or <a href="{{ '/book/' | url }}">book</a> chapter that teaches it.</p>
+  </header>
+  <noscript><style>.glossary-filter { display: none; }</style></noscript>
+  <div class="glossary-filter">
+    <label for="glossary-filter" class="visually-hidden">Filter the glossary</label>
+    <input type="search" id="glossary-filter" class="casebook-search__input" placeholder="Filter, e.g. hydration" autocomplete="off" spellcheck="false" aria-describedby="glossary-count" data-clearable="Clear filter">
+    <p id="glossary-count" class="glossary-filter__count" aria-live="polite"></p>
+  </div>
   <nav class="glossary-az" aria-label="Jump to a letter">
-    {% for g in glossary.groups %}<a href="#letter-{{ 'other' if g.letter == '#' else g.letter | lower }}">{{ g.letter }}</a>{% endfor %}
+    {%- for g in glossary.groups %}
+    {%- if g.terms.length %}<a href="#letter-{{ g.letter | lower }}" data-letter="{{ g.letter }}">{{ g.letter }}</a>{% else %}<span aria-disabled="true" title="No terms under {{ g.letter }}">{{ g.letter }}</span>{% endif %}
+    {%- endfor %}
   </nav>
-  {% for g in glossary.groups %}
-  {% set lid = 'letter-' ~ ('other' if g.letter == '#' else g.letter | lower) %}
-  <details class="glossary-group" id="{{ lid }}">
-    <summary class="glossary-letter">
-      <h2>{{ g.letter }}</h2>
-      <span class="glossary-letter__count">{{ g.terms | length }} term{{ 's' if g.terms | length != 1 }}</span>
-    </summary>
+  <p class="glossary-empty" data-glossary-empty hidden>No term matches <q data-glossary-q></q>. <a href="{{ '/search/' | url }}" data-glossary-search>Search the cases and articles</a> instead.</p>
+  {%- for g in glossary.groups %}{% if g.terms.length %}
+  <section class="glossary-group" aria-labelledby="letter-{{ g.letter | lower }}">
+    <h2 id="letter-{{ g.letter | lower }}" class="glossary-group__letter">{{ g.letter }}</h2>
     <dl class="glossary-list">
-      {% for t in g.terms %}
+      {%- for t in g.terms %}
       <div class="glossary-term" id="{{ t.id }}">
-        <dt>{{ t.name }}</dt>
-        {% if t.def %}<dd class="glossary-def">{{ t.def | fdmInline | safe }}</dd>{% endif %}
-        {% for c in t.cases %}<dd><a href="{{ ('/' ~ c.slug ~ '/') | url }}">{{ c.title }}</a>. {{ c.description }}</dd>{% endfor %}
+        <dt><a href="#{{ t.id }}">{{ t.name }}</a></dt>
+        <dd class="glossary-def">{{ t.def | fdmInline | safe }}</dd>
+        {%- if t.cases.length %}
+        <dd class="glossary-src"><span class="glossary-src__k">Case{{ 's' if t.cases.length > 1 }}</span> {% for c in t.cases %}<a href="{{ ('/' ~ c.slug ~ '/') | url }}">{{ c.title }}</a>{{ ', ' if not loop.last }}{% endfor %}</dd>
+        {%- endif %}
+        {%- if t.chapters.length %}
+        <dd class="glossary-src"><span class="glossary-src__k">Book</span> {% for c in t.chapters %}<a href="{{ ('/book/' ~ c.slug ~ '/') | url }}">{{ c.num }}. {{ c.title }}</a>{{ ', ' if not loop.last }}{% endfor %}</dd>
+        {%- endif %}
       </div>
-      {% endfor %}
+      {%- endfor %}
     </dl>
-  </details>
-  {% endfor %}
+  </section>
+  {%- endif %}{% endfor %}
 </div>
 <script>
 (function () {
-  var page = document.querySelector('.casebook-glossary');
-  function groupOf(hash) {
-    var el = document.getElementById(hash.slice(1));
-    return el && el.closest('.glossary-group');
-  }
-  function openLinked() {
-    var group = groupOf(location.hash);
-    if (!group || group.open) return;
-    group.open = true;
-    document.getElementById(location.hash.slice(1)).scrollIntoView();
-  }
-  ((history.state && history.state.letters) || []).forEach(function (id) {
-    var group = groupOf('#' + id);
-    if (group) group.open = true;
+  var input = document.getElementById('glossary-filter');
+  var count = document.getElementById('glossary-count'), empty = document.querySelector('[data-glossary-empty]');
+  var groups = [].map.call(document.querySelectorAll('.glossary-group'), function (g) {
+    return { el: g, link: document.querySelector('[data-letter="' + g.querySelector('h2').textContent + '"]'),
+      terms: [].map.call(g.querySelectorAll('.glossary-term'), function (t) { return { el: t, text: t.textContent.toLowerCase() }; }) };
   });
-  page.addEventListener('toggle', function () {
-    var open = Array.from(page.querySelectorAll('.glossary-group[open]'), function (g) { return g.id; });
-    history.replaceState(Object.assign({}, history.state, { letters: open }), '');
-  }, true);
-  page.querySelector('.glossary-az').addEventListener('click', function (e) {
-    if (e.target.hash) groupOf(e.target.hash).open = true;
+  var total = groups.reduce(function (n, g) { return n + g.terms.length; }, 0);
+  function apply() {
+    var q = input.value.trim().toLowerCase().replace(/\s+/g, ' '), n = 0;
+    groups.forEach(function (g) {
+      var shown = 0;
+      g.terms.forEach(function (t) { var on = !q || t.text.indexOf(q) !== -1; t.el.hidden = !on; shown += on; });
+      g.el.hidden = !shown; n += shown;
+      if (shown) g.link.removeAttribute('aria-disabled'); else g.link.setAttribute('aria-disabled', 'true');
+    });
+    count.textContent = q ? n + ' of ' + total + ' terms' : '';
+    empty.hidden = !q || n > 0;
+    if (q && !n) {
+      empty.querySelector('[data-glossary-q]').textContent = input.value.trim();
+      empty.querySelector('[data-glossary-search]').search = '?q=' + encodeURIComponent(input.value.trim());
+    }
+    var url = new URL(location.href);
+    if (q) url.searchParams.set('q', input.value.trim()); else url.searchParams.delete('q');
+    history.replaceState(history.state, '', url);
+  }
+  input.addEventListener('input', apply);
+  input.addEventListener('keydown', function (e) { if (e.key === 'Escape' && input.value) { input.value = ''; input.dispatchEvent(new Event('input')); } });
+  document.querySelector('.glossary-az').addEventListener('click', function (e) {
+    if (e.target.closest('[aria-disabled]')) e.preventDefault();
   });
-  window.addEventListener('hashchange', openLinked);
-  openLinked();
-}());
+  var az = document.querySelector('.glossary-az'), current;
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      var link = groups.filter(function (g) { return g.el === e.target; })[0].link;
+      if (current) current.removeAttribute('aria-current');
+      link.setAttribute('aria-current', 'location'); current = link;
+      if (link.offsetLeft < az.scrollLeft || link.offsetLeft + link.offsetWidth > az.scrollLeft + az.clientWidth) az.scrollLeft = link.offsetLeft - az.clientWidth / 2;
+    });
+  }, { rootMargin: '-130px 0px -65% 0px' });
+  groups.forEach(function (g) { io.observe(g.el); });
+  var initial = new URLSearchParams(location.search).get('q');
+  if (initial) { input.value = initial; apply(); }
+})();
 </script>
+<script src="{{ '/assets/js/input-clear.js' | url }}" defer></script>
 <script type="application/ld+json">{{ glossary.ld | jsonLd | safe }}</script>

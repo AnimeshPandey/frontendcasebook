@@ -230,36 +230,42 @@ function trackLabel(slug) {
 }
 const glossaryId = (term) => term.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const glossary = (() => {
-  const matter = require('gray-matter');
+  const own = require('./src/_data/casebook-glossary.json');
+  const chapters = new Map(require('./src/_data/fdm/chapters.json').map((c) => [c.slug, c]));
   const terms = new Map();
-  manifest.cases.filter((c) => c.status === 'live').forEach((c) => {
-    const { data } = matter(fs.readFileSync(path.join(__dirname, 'src/cases', c.slug, 'index.njk'), 'utf8'));
-    const id = glossaryId(c.principle);
-    if (!terms.has(id)) terms.set(id, { id, name: c.principle, cases: [] });
-    terms.get(id).cases.push({ slug: c.slug, title: c.title, description: data.description || '' });
-  });
+  const add = (name, def, book, refs = []) => {
+    const id = glossaryId(name);
+    if ([...terms.values()].some((t) => t.id === id)) throw new Error(`glossary: duplicate term "${name}"`);
+    terms.set(name, { id, name, def, book, chapters: refs, cases: [] });
+  };
   require('./src/_data/fdm/glossary.json').forEach((g) => {
-    const id = glossaryId(g.name);
-    if (!terms.has(id)) terms.set(id, { id, name: g.name, cases: [] });
-    terms.get(id).def = g.def.replace(/\[(\d{2,3})\]\(/g, '[chapter $1](');
+    const tail = g.def.match(/\s*\((?:every chapter|(?:\[\d{2,3}\]\(\/book\/[^)]+\)(?:,\s*)?)+)\)\s*$/);
+    const refs = tail ? [...tail[0].matchAll(/\(\/book\/([^/)]+)\/\)/g)].map((m) => chapters.get(m[1])).filter(Boolean)
+      .map((c) => ({ slug: c.slug, num: c.num, title: c.title })) : [];
+    add(g.name, tail ? g.def.slice(0, tail.index) : g.def, true, refs);
   });
-  const sorted = [...terms.values()].sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
-  const groups = [];
-  sorted.forEach((t) => {
-    const letter = /^[a-z]/i.test(t.name) ? t.name[0].toUpperCase() : '#';
-    if (!groups.length || groups[groups.length - 1].letter !== letter) groups.push({ letter, terms: [] });
-    groups[groups.length - 1].terms.push(t);
+  Object.entries(own.terms).forEach(([name, def]) => add(name, def, false));
+  const byCase = {};
+  manifest.cases.forEach((c) => {
+    const t = terms.get(own.cases[c.slug]);
+    if (!t) throw new Error(`glossary: case ${c.slug} has no term in casebook-glossary.json`);
+    byCase[c.slug] = { id: t.id, name: t.name };
+    if (c.status === 'live') t.cases.push({ slug: c.slug, title: c.title });
   });
+  const key = (t) => t.name.replace(/^[^a-z0-9]+/i, '');
+  const sorted = [...terms.values()].filter((t) => t.book || t.cases.length)
+    .sort((a, b) => key(a).localeCompare(key(b), 'en', { sensitivity: 'base' }));
+  const groups = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map((letter) => ({ letter, terms: sorted.filter((t) => key(t)[0].toUpperCase() === letter) }));
   const url = require('./src/_data/site.json').url + 'glossary/';
   const ld = {
     '@context': 'https://schema.org', '@type': 'DefinedTermSet', '@id': url, url,
     name: 'Frontend Casebook glossary',
     hasDefinedTerm: sorted.map((t) => ({
       '@type': 'DefinedTerm', '@id': url + '#' + t.id, name: t.name, url: url + '#' + t.id,
-      description: t.def ? t.def.replace(/\s*\((?:\[chapter[^\]]*\]\([^)]*\)(?:,\s*)?)+\)\s*$/, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/`/g, '') : t.cases[0].description, inDefinedTermSet: url,
+      description: t.def.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/`/g, ''), inDefinedTermSet: url,
     })),
   };
-  return { count: sorted.length, groups, ld };
+  return { count: sorted.length, groups, ld, byCase };
 })();
 const tracksProgress = (() => {
   const byTrack = {};
@@ -322,7 +328,7 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addGlobalData('libraryEntries', libraryEntries);
   eleventyConfig.addGlobalData('hubFacets', hubFacets);
   eleventyConfig.addGlobalData('glossary', glossary);
-  eleventyConfig.addFilter('glossaryId', glossaryId);
+  eleventyConfig.addFilter('glossaryTerm', (slug) => glossary.byCase[slug]);
   eleventyConfig.addGlobalData('hubIndex', hubIndex);
   eleventyConfig.addGlobalData('caseyHub', caseyHub);
   eleventyConfig.addGlobalData('caseyLibrary', caseyLibrary);

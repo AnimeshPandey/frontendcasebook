@@ -49,14 +49,18 @@ test.describe('Casebook agent and search discovery', () => {
     expect(md).toContain('## For AI assistants');
   });
 
-  test('the glossary links every live case once, defines the book terms, and is in the sitemap and llms.txt', async ({ page, request }) => {
+  test('the glossary defines every term, links every live case once, and is in the sitemap and llms.txt', async ({ page, request }) => {
     await page.goto('/glossary/');
-    await expect(page.locator('.glossary-def')).toHaveCount(161);
-    expect(await page.locator('.glossary-def a').evaluateAll((as) => as.every((a) => /^\/book\/|^https:\/\/github\.com\//.test(new URL((a as HTMLAnchorElement).href).pathname) || (a as HTMLAnchorElement).href.startsWith('https://github.com/')))).toBe(true);
-    const links = await page.locator('.glossary-term dd:not(.glossary-def) a').evaluateAll((as) => as.map((a) => new URL((a as HTMLAnchorElement).href).pathname));
-    expect(links.sort()).toEqual(liveSlugs.map((s) => `/${s}/`).sort());
+    const terms = await page.locator('.glossary-term').count();
+    expect(terms).toBeGreaterThan(300);
+    expect(await page.locator('.glossary-def').evaluateAll((dds) => dds.filter((d) => d.textContent!.trim().length > 40).length)).toBe(terms);
+    expect(await page.locator('.glossary-def a').evaluateAll((as) => as.every((a) => /^\/book\//.test(new URL((a as HTMLAnchorElement).href).pathname) || (a as HTMLAnchorElement).href.startsWith('https://github.com/')))).toBe(true);
+    const links = await page.locator('.glossary-src a').evaluateAll((as) => as.map((a) => new URL((a as HTMLAnchorElement).href).pathname));
+    expect(links.filter((l) => !l.startsWith('/book/')).sort()).toEqual(liveSlugs.map((s) => `/${s}/`).sort());
+    expect(links.filter((l) => l.startsWith('/book/')).length).toBeGreaterThan(150);
     const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').last().textContent() as string);
     expect(ld['@type']).toBe('DefinedTermSet');
+    expect(ld.hasDefinedTerm).toHaveLength(terms);
     const ids = await page.locator('[id]').evaluateAll((els) => els.map((e) => e.id));
     expect(ids.length).toBe(new Set(ids).size);
     expect(await (await request.get('/sitemap.xml')).text()).toContain('<loc>https://frontendcasebook.com/glossary/</loc>');
@@ -64,7 +68,7 @@ test.describe('Casebook agent and search discovery', () => {
   });
 
   test('deep links land below the header after fonts swap, including case chapters', async ({ page }) => {
-    for (const [url, sel] of [['/glossary/#images', '#images'], [`/${liveSlugs[0]}/#takeaway`, '[data-chapter="takeaway"]']]) {
+    for (const [url, sel] of [[`/${liveSlugs[0]}/#takeaway`, '[data-chapter="takeaway"]']]) {
       await page.goto(url, { waitUntil: 'load' });
       await page.evaluate(() => document.fonts.ready);
       await expect.poll(() => page.locator(sel).evaluate((e) => { const t = e.getBoundingClientRect().top; return t >= 56 && t < 120; }), { message: url }).toBe(true);
