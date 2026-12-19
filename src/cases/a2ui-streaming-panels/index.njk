@@ -70,7 +70,7 @@ ogImage: https://frontendcasebook.com/brand/cases/a2ui-streaming-panels-og.png
   </div>
   <div class="tone-staff">
     <p>
-      Interactive components are held until the panels above them are filled, or placed where nothing can arrive above them. Misclicks on the table stopped.
+      Interactive components are held until the panels above them are filled, or placed where nothing can arrive above them.
     </p>
   </div>
 </section>
@@ -150,6 +150,20 @@ ogImage: https://frontendcasebook.com/brand/cases/a2ui-streaming-panels-og.png
   <div class="tone-staff">
     <p>
       Ignore input on controls for a short moment after they move, or after they first appear. It stops a tap meant for something else from triggering them.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>.slot[data-type="metric"] { min-height: 6rem; }
+.slot[data-type="chart"] { aspect-ratio: 16 / 9; }
+.slot[data-type="table"] { min-height: 18rem; }</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('streamed panels do not move the Approve button', async ({ page }) =&gt; {
+  await page.goto('/ask?q=how-did-q3-go');
+  const approve = page.getByRole('button', { name: 'Approve forecast' });
+  await approve.waitFor();
+  const before = await approve.boundingBox();
+  await page.getByRole('table').waitFor();
+  expect((await approve.boundingBox()).y).toBe(before.y);
+});</code></pre>
+    <p>
+      Skip it when the answer has nothing to press, or arrives in one message: a text reply or a single card can't move a control under someone's finger.
     </p>
   </div>
 </section>
