@@ -50,7 +50,7 @@ ogImage: https://frontendcasebook.com/brand/cases/scroll-driven-animation-og.png
   </div>
   <div class="tone-staff">
     <p>
-      The browser drives these timelines itself, so a busy main thread doesn't delay them. <code>animation-timeline</code> became Baseline in October 2026, so older browsers still need a fallback.
+      The browser drives these timelines itself, so when the animation only changes transform or opacity, it can run off the main thread and a busy script doesn't delay it. <code>animation-timeline</code> became Baseline in October 2026, so older browsers still need a fallback.
     </p>
   </div>
 </section>
@@ -70,7 +70,7 @@ ogImage: https://frontendcasebook.com/brand/cases/scroll-driven-animation-og.png
   </div>
   <div class="tone-staff">
     <p>
-      Under reduced motion, the fades are turned off and the bar stays, since it shows position without moving content around. The page's interaction latency improved because the listener no longer ran on every scroll.
+      Under reduced motion, the fades are turned off and the bar stays, since it shows position without moving content around. And the work the listener used to do on every scroll event is gone.
     </p>
   </div>
 </section>
@@ -150,6 +150,31 @@ ogImage: https://frontendcasebook.com/brand/cases/scroll-driven-animation-og.png
   <div class="tone-staff">
     <p>
       Keep scroll-driven effects to transform and opacity, so the browser can keep them on the compositor, and treat them as enhancement: content must read fine without them.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>@keyframes grow { from { transform: scaleX(0); } }
+@keyframes fade-in { from { opacity: 0; transform: translateY(1rem); } }
+
+@supports (animation-timeline: scroll()) {
+  .progress {
+    transform-origin: left;
+    animation: grow linear both;
+    animation-timeline: scroll(root block); /* after the shorthand, which resets it */
+  }
+  section {
+    animation: fade-in linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 80%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  section { animation: none; }
+}</code></pre>
+    <p>
+      To check it, record a scroll in the DevTools Performance panel with the CPU throttled. The listener version shows a scripting task on every scroll; the CSS version shows none.
+    </p>
+    <p>
+      Not every scroll effect fits a timeline. Anything that changes state, such as loading the next page or marking the current heading in a table of contents, still needs JavaScript, usually an IntersectionObserver, because a CSS animation can only animate properties.
     </p>
   </div>
 </section>
