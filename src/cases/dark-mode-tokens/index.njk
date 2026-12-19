@@ -17,63 +17,63 @@ ogImage: https://frontendcasebook.com/brand/cases/dark-mode-tokens-og.png
 
 {# ── Chapter: Hook ── #}
 <section class="case-chapter" data-chapter="hook">
-  <h2>The card that stayed white in dark mode, and the 40 selectors that fixed one of it</h2>
+  <h2>The card that stayed white</h2>
   <div class="tone-junior">
     <p>
-      A team added dark mode the fast way: ship the light-themed app, then go component by component adding a <code>.dark .card { background: #1e1e1e; }</code> override for anything that still looked wrong. It worked, sort of. Three weeks later a designer filed a bug: a pricing card nested inside a modal nested inside a dashboard widget was still rendering white-on-white in dark mode, because the override that would have fixed it targeted <code>.dark .card</code>, and this particular card was rendered by a component that used a different class name.
+      A team added dark mode the fast way: ship the light app, then add an override such as <code>.dark .card { background: #1e1e1e; }</code> for each component that looked wrong. Three weeks later a designer reported a pricing card, inside a modal inside a dashboard widget, still white in dark mode. Its component used a different class, so <code>.dark .card</code> never matched it.
     </p>
     <p>
-      By then there were over 40 dark-mode-specific override rules scattered across a dozen files, and nobody could say with confidence whether they covered every component or just the ones someone had happened to notice were broken.
+      By then there were more than 40 dark-mode overrides across a dozen files, and nobody could say whether they covered every component or only the ones someone had noticed.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      Hardcoded colors plus reactive overrides is an approach with no ceiling on how it fails: every new component is a new place a dark-mode override might be missing, and the override list only grows, it never gets structurally smaller. There's no single place to look to answer "is this themed correctly," only a growing list of patches applied after the fact.
+      Hardcoded colours plus overrides fail without limit: every new component is another place an override can be missing, and the list only grows. There is no one place to check whether something is themed.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      The actual defect was treating color as a per-component implementation detail instead of a themeable value with a single source of truth. Every hardcoded hex value is a value that has to be found and duplicated for every theme a product ever ships: a burden that compounds linearly with both component count and theme count, which is exactly the kind of growth a design system exists to prevent.
+      The underlying problem is treating colour as a detail of each component instead of a value with one source of truth. Every hardcoded hex has to be found and repeated for every theme, so the work grows with both the number of components and the number of themes.
     </p>
   </div>
 </section>
 
 {# ── Chapter: Concept ── #}
 <section class="case-chapter" data-chapter="concept">
-  <h2>Name the role, not the color, and redefine it once per theme</h2>
+  <h2>Name the role, not the colour</h2>
   <div class="tone-junior">
     <p>
-      A design token is a CSS custom property that names what a color is <em>for</em>, not what it looks like: <code>--color-surface</code> instead of <code>#ffffff</code>, <code>--color-ink</code> instead of <code>#111111</code>. Components reference the token (<code>background: var(--color-surface)</code>), never the raw value. A theme is just a different set of values assigned to those same token names, defined once at the root.
+      A design token is a CSS custom property named for what a colour is for, not what it looks like: <code>--color-surface</code> instead of <code>#ffffff</code>. Components use the token, <code>background: var(--color-surface)</code>, never the raw value. A theme is a different set of values for the same names, defined once at the root.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      Switching themes becomes swapping which value block is active: light theme sets <code>--color-surface: #ffffff</code> at <code>:root</code>, a <code>[data-theme="dark"]</code> selector (or a <code>prefers-color-scheme: dark</code> media query) redefines the same token to <code>#1e1e1e</code>. Every component that already referenced <code>var(--color-surface)</code> updates automatically: zero component code changes, because the component never knew a specific color, only a role.
+      Switching themes swaps the value block. The light theme sets <code>--color-surface: #ffffff</code> on <code>:root</code>; a <code>[data-theme="dark"]</code> selector or a <code>prefers-color-scheme: dark</code> query sets the same token to <code>#1e1e1e</code>. Every component using <code>var(--color-surface)</code> follows, with no component changes.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      This is an inversion of where the theming decision lives: with hardcoded colors, "what should this look like in dark mode" is a question asked and answered separately for every component that has one. With tokens, it's asked and answered exactly once, at the theme root, and every consumer inherits the answer through normal CSS cascade and inheritance: the same mechanism that already makes CSS scale, applied to color instead of fought against.
+      The theming question moves. With hardcoded colours, "what should this look like in dark mode?" is answered once per component. With tokens it is answered once at the root, and custom properties inherit like any other CSS property, so every component picks up the answer.
     </p>
   </div>
 </section>
 
 {# ── Chapter: Story ── #}
 <section class="case-chapter" data-chapter="story-1">
-  <h2>The design system migration that took an afternoon instead of a sprint</h2>
+  <h2>From overrides to tokens</h2>
   <div class="tone-junior">
     <p>
-      After the pricing-card incident, the team spent a sprint doing a real token migration: audit every hardcoded color in the codebase, map each one to a semantic token name (<code>--color-surface</code>, <code>--color-surface-raised</code>, <code>--color-border</code>, <code>--color-ink</code>, <code>--color-ink-muted</code>, <code>--color-accent</code>), replace every raw hex value with the matching <code>var()</code> reference, then delete all 40-plus dark-mode override rules. They were no longer needed, because every component now read from a token that dark mode already redefined.
+      After the pricing card, the team spent a sprint on tokens: list every hardcoded colour, map each to a role (<code>--color-surface</code>, <code>--color-surface-raised</code>, <code>--color-border</code>, <code>--color-ink</code>, <code>--color-ink-muted</code>, <code>--color-accent</code>), replace each hex with its <code>var()</code>, and delete the 40-plus overrides.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      Six months later, the design team wanted to add a third theme: a high-contrast mode for accessibility. Under the old override-per-component approach, that would have meant writing a second parallel set of 40-plus overrides. Under the token approach, it was one new value block at the root defining the same eight token names with high-contrast values. No component code touched. It shipped in an afternoon.
+      Later the designers asked for a high-contrast theme. With overrides it would have meant a second set of 40-plus rules. With tokens it was one new block at the root giving the same names high-contrast values, and no component code changed.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      The token layer also caught a category of bug the override approach structurally couldn't: a few components turned out to be using <code>--color-ink</code> (primary text) where they needed <code>--color-ink-muted</code> (secondary text). A distinction that was invisible in light mode because both values happened to have enough contrast against white, but became a real legibility problem once dark mode's much narrower contrast range exposed the difference. Naming the role forced someone to pick the correct role, which naming nothing (just a hex value) never had.
+      Naming roles also surfaced mistakes: some components used <code>--color-ink</code> (primary text) where they meant <code>--color-ink-muted</code> (secondary text). Choosing a role meant someone had to decide which one was right.
     </p>
   </div>
 </section>
@@ -95,7 +95,9 @@ ogImage: https://frontendcasebook.com/brand/cases/dark-mode-tokens-og.png
     <p>The broken panel's new card ships with a hardcoded light-mode color and needs its own override to fix. The token panel's new card already references the shared tokens and themes correctly with zero extra code.</p>
   </div>
   <div class="tone-staff">
-    <p>This is the actual cost curve: broken mode's override count grows with every component; the token panel's override count is flat at "redefine 5 tokens once," regardless of how many components exist.</p>
+    <p>
+      That is the cost curve: overrides grow with every component, while the token panel stays at one block of five tokens however many components there are.
+    </p>
   </div>
 
   <section class="case-demo"
@@ -133,20 +135,42 @@ ogImage: https://frontendcasebook.com/brand/cases/dark-mode-tokens-og.png
 
 {# ── Chapter: FE Depth ── #}
 <section class="case-chapter" data-chapter="fe-depth">
-  <h2>Tokens are still a naming discipline, not a magic fix</h2>
+  <h2>Naming, layers and scope</h2>
   <div class="tone-junior">
     <p>
-      Naming matters: <code>--color-surface</code> (what role it plays) ages much better than <code>--color-gray-100</code> (what it currently looks like). A gray that becomes the "surface" color in light mode might need to become a dark navy in dark mode, and a token named after its role can make that jump cleanly while one named after its current appearance reads as a contradiction.
+      Name by role. <code>--color-surface</code> ages better than <code>--color-gray-100</code>: the surface may be grey in light mode and dark navy in dark mode, and a name based on today's appearance then reads as a contradiction.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      A two-layer token system scales further: primitive tokens (<code>--gray-900: #111</code>) hold raw values, semantic tokens (<code>--color-ink: var(--gray-900)</code>) alias them to a role, and components only ever reference the semantic layer. This lets a theme remap which primitive backs a given semantic token without renaming anything components already depend on.
+      Two layers scale further: primitive tokens hold raw values (<code>--gray-900: #111</code>), semantic tokens point at them (<code>--color-ink: var(--gray-900)</code>), and components use only the semantic layer. A theme can then remap primitives without renaming anything components use.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      Watch inheritance and specificity: a token redefined on a scoped element (say, a themed sidebar nested inside a page using the opposite theme) cascades correctly to its descendants by default, since custom properties inherit like any other CSS property, but a component that reads the token via JS (<code>getComputedStyle</code>) rather than through CSS needs to re-read it on theme change, since JS doesn't get cascade updates for free the way CSS declarations do. The newer <code>light-dark()</code> CSS function and <code>@property</code> (for typed, non-inheriting custom properties) are worth knowing for cases where you want a token to explicitly *not* inherit or want both theme values expressed in one declaration.
+      A token redefined on a section, such as a dark sidebar on a light page, passes to its descendants, because custom properties inherit. Code that reads a token in JavaScript with <code>getComputedStyle</code> has to read it again when the theme changes. <code>light-dark()</code>, Baseline since May 2024, puts both theme values in one declaration and follows the element's <code>color-scheme</code>:
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>:root {
+  color-scheme: light dark;
+  --color-surface: light-dark(#ffffff, #1e1e1e);
+  --color-ink: light-dark(#111111, #f2f2f2);
+  --color-ink-muted: light-dark(#555555, #b0b0b0);
+}
+[data-theme="light"] { color-scheme: light; }
+[data-theme="dark"] { color-scheme: dark; }
+
+.card { background: var(--color-surface); color: var(--color-ink); }</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('every card is themed in dark mode', async ({ page }) =&gt; {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/pricing');
+  for (const card of await page.locator('.card').all()) {
+    await expect(card).toHaveCSS('background-color', 'rgb(30, 30, 30)');
+  }
+  const results = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
+  expect(results.violations).toEqual([]);
+});</code></pre>
+    <p>
+      A small site with one theme and a handful of colours doesn't need two token layers; a few role-named custom properties is enough until a second theme arrives.
     </p>
   </div>
 </section>
@@ -163,9 +187,9 @@ ogImage: https://frontendcasebook.com/brand/cases/dark-mode-tokens-og.png
     <h3>Key takeaways</h3>
     <ul>
       <li>
-        <div class="tone-junior">Hardcoded colors plus reactive dark-mode overrides never stop growing: every new component is a new place an override can be missing.</div>
-        <div class="tone-mid">Name colors by role (<code>--color-surface</code>, <code>--color-ink</code>), reference the token everywhere, and redefine the token set once per theme at the root: components need zero changes to support a new theme.</div>
-        <div class="tone-staff">A two-layer token system (primitive values aliased to semantic roles) scales further, but the real win is structural: the theming decision moves from "asked per component" to "asked once at the root."</div>
+        <div class="tone-junior">Hardcoded colours plus dark-mode overrides keep growing: every new component is another place one can be missing.</div>
+        <div class="tone-mid">Name colours by role, use the token everywhere, and redefine the set once per theme at the root.</div>
+        <div class="tone-staff">Primitive tokens aliased to semantic roles scale further, and the theming decision is made once instead of per component.</div>
       </li>
     </ul>
   </div>
