@@ -194,6 +194,10 @@ function interviews(dir) {
 }
 
 const ENGINES = ['chromium', 'firefox', 'webkit'];
+export function glossary(md, slugByNum) {
+  return [...md.matchAll(/^- \*\*(.+?)\*\*: (.+)$/gm)].map((m) => ({ name: m[1].trim(), def: rewriteLinks(m[2].trim(), 'docs', slugByNum) }));
+}
+
 export function labs(dir, slugByNum) {
   if (!fs.existsSync(path.join(dir, 'labs/results.json'))) return null;
   const res = JSON.parse(read(dir, 'labs/results.json'));
@@ -228,6 +232,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     interviews: interviews(dir),
     docs: docs(dir, Object.fromEntries(list.map((c) => [c.num, c.slug]))),
     labs: labs(dir, Object.fromEntries(list.map((c) => [c.num, c.slug]))),
+    glossary: glossary(read(dir, 'docs/GLOSSARY.md'), Object.fromEntries(list.map((c) => [c.num, c.slug]))),
   };
   for (const [k, v] of Object.entries(out)) fs.writeFileSync(path.join(OUT, `${k}.json`), JSON.stringify(v) + '\n');
   fs.rmSync(dir, { recursive: true, force: true });

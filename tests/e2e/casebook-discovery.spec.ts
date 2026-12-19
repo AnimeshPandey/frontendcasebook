@@ -49,9 +49,11 @@ test.describe('Casebook agent and search discovery', () => {
     expect(md).toContain('## For AI assistants');
   });
 
-  test('the glossary links every live case once and is in the sitemap and llms.txt', async ({ page, request }) => {
+  test('the glossary links every live case once, defines the book terms, and is in the sitemap and llms.txt', async ({ page, request }) => {
     await page.goto('/glossary/');
-    const links = await page.locator('.glossary-term dd a').evaluateAll((as) => as.map((a) => new URL((a as HTMLAnchorElement).href).pathname));
+    await expect(page.locator('.glossary-def')).toHaveCount(161);
+    expect(await page.locator('.glossary-def a').evaluateAll((as) => as.every((a) => /^\/book\/|^https:\/\/github\.com\//.test(new URL((a as HTMLAnchorElement).href).pathname) || (a as HTMLAnchorElement).href.startsWith('https://github.com/')))).toBe(true);
+    const links = await page.locator('.glossary-term dd:not(.glossary-def) a').evaluateAll((as) => as.map((a) => new URL((a as HTMLAnchorElement).href).pathname));
     expect(links.sort()).toEqual(liveSlugs.map((s) => `/${s}/`).sort());
     const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').last().textContent() as string);
     expect(ld['@type']).toBe('DefinedTermSet');

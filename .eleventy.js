@@ -238,6 +238,11 @@ const glossary = (() => {
     if (!terms.has(id)) terms.set(id, { id, name: c.principle, cases: [] });
     terms.get(id).cases.push({ slug: c.slug, title: c.title, description: data.description || '' });
   });
+  require('./src/_data/fdm/glossary.json').forEach((g) => {
+    const id = glossaryId(g.name);
+    if (!terms.has(id)) terms.set(id, { id, name: g.name, cases: [] });
+    terms.get(id).def = g.def.replace(/\[(\d{2,3})\]\(/g, '[chapter $1](');
+  });
   const sorted = [...terms.values()].sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
   const groups = [];
   sorted.forEach((t) => {
@@ -248,10 +253,10 @@ const glossary = (() => {
   const url = require('./src/_data/site.json').url + 'glossary/';
   const ld = {
     '@context': 'https://schema.org', '@type': 'DefinedTermSet', '@id': url, url,
-    name: 'Frontend Casebook principles glossary',
+    name: 'Frontend Casebook glossary',
     hasDefinedTerm: sorted.map((t) => ({
       '@type': 'DefinedTerm', '@id': url + '#' + t.id, name: t.name, url: url + '#' + t.id,
-      description: t.cases[0].description, inDefinedTermSet: url,
+      description: t.def ? t.def.replace(/\s*\((?:\[chapter[^\]]*\]\([^)]*\)(?:,\s*)?)+\)\s*$/, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/`/g, '') : t.cases[0].description, inDefinedTermSet: url,
     })),
   };
   return { count: sorted.length, groups, ld };
