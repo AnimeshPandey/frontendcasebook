@@ -70,7 +70,7 @@ ogImage: https://frontendcasebook.com/brand/cases/snapshot-tests-smell-og.png
   </div>
   <div class="tone-staff">
     <p>
-      CSS class name changes no longer fail any test. A lint rule now flags new snapshot files over 50 lines, and the review checklist asks what a snapshot is protecting.
+      CSS class name changes no longer fail any test. The <code>jest/no-large-snapshots</code> lint rule from eslint-plugin-jest, which Jest's own docs suggest, now flags snapshots over 50 lines, its default, and the review checklist asks what a snapshot is protecting.
     </p>
   </div>
 </section>
@@ -150,6 +150,21 @@ ogImage: https://frontendcasebook.com/brand/cases/snapshot-tests-smell-og.png
   <div class="tone-staff">
     <p>
       If a snapshot is updated in most pull requests that touch its component, it isn't testing anything people check. Delete it and write the assertions it was standing in for.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import { render, screen } from '@testing-library/react';
+
+test('shows the order total', () =&gt; {
+  render(&lt;Checkout items={[{ price: 2000, qty: 2 }, { price: 200, qty: 1 }]} /&gt;);
+  expect(screen.getByText('Total: £42.00')).toBeInTheDocument();
+});
+
+// eslint.config.js
+import jest from 'eslint-plugin-jest';
+export default [
+  { files: ['**/*.test.*'], plugins: { jest }, rules: { 'jest/no-large-snapshots': ['warn', { maxSize: 50 }] } },
+];</code></pre>
+    <p>
+      Not every snapshot has to go. A small one for a serialised value, such as an error object, is enough, and cheaper than writing out each field by hand.
     </p>
   </div>
 </section>
