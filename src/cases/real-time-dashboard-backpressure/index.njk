@@ -151,6 +151,32 @@ ogImage: https://frontendcasebook.com/brand/cases/real-time-dashboard-backpressu
     <p>
       For very high rates, parse messages in a Web Worker and post only the merged snapshot to the main thread each frame, so parsing never competes with input.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const latest = new Map();          // symbol -&gt; newest tick
+let scheduled = false;
+
+socket.onmessage = (e) =&gt; {
+  const tick = JSON.parse(e.data);
+  latest.set(tick.symbol, tick);   // conflate: newer replaces older
+  if (!scheduled) { scheduled = true; requestAnimationFrame(draw); }
+};
+
+function draw() {
+  scheduled = false;
+  for (const [symbol, tick] of latest) renderRow(symbol, tick.price, Date.now() - tick.sentAt);
+  latest.clear();
+}</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('250 messages in one frame draw each symbol once, with its newest price', () =&gt; {
+  for (let i = 0; i &lt; 250; i++) socket.emit({ symbol: ['AAPL', 'MSFT'][i % 2], price: 100 + i, sentAt: Date.now() });
+  runAnimationFrame();
+  expect(renderRow).toHaveBeenCalledTimes(2);
+  expect(renderRow).toHaveBeenCalledWith('MSFT', 349, expect.any(Number));
+});</code></pre>
+    <p>
+      To check it under load, record a busy minute in the DevTools Performance panel: per-message rendering shows back-to-back tasks with no idle gaps, and the merged version shows one short task per frame.
+    </p>
+    <p>
+      A feed that sends a few updates a second doesn't need any of this; rendering each message is enough until the rate approaches the frame rate.
+    </p>
   </div>
 </section>
 
