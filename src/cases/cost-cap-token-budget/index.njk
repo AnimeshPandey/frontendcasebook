@@ -17,7 +17,7 @@ ogImage: https://frontendcasebook.com/brand/cases/cost-cap-token-budget-og.png
 
 {# ── Chapter: Hook ── #}
 <section class="case-chapter" data-chapter="hook">
-  <h2>The support bot that retried itself into a five-figure line item</h2>
+  <h2>The support bot that retried itself onto the monthly invoice</h2>
   <div class="tone-junior">
     <p>
       A team shipped an "agent mode" for their support widget: instead of one model call per reply, it could call tools in a loop (search docs, check order status, retry if a call failed) until the task looked done. One session hit a tool call that kept failing validation. The agent didn't give up, it retried. Sixty-some times, over about twenty minutes, before anyone noticed.
@@ -48,12 +48,12 @@ ogImage: https://frontendcasebook.com/brand/cases/cost-cap-token-budget-og.png
   </div>
   <div class="tone-mid">
     <p>
-      "Something has to change" means graceful degradation, not a silent continue and not a hard crash. A common pattern: at a warning threshold (say 70% of budget), switch the session to a cheaper model for the rest of the conversation; at the hard cap, stop making further tool calls and tell the user their session budget is used up, rather than returning a raw 402 or silently eating the overage.
+      "Something has to change" means graceful degradation, not a silent continue and not a hard crash. A common pattern: at a warning threshold (say 70% of budget), switch the session to a cheaper model for the rest of the conversation; at the hard cap, stop making further tool calls and tell the user their session budget is used up, rather than surfacing a raw API error or silently eating the overage.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      The budget should be scoped to a session, not a global daily total: a global cap just delays the same failure mode until day's end and then blocks every user at once, while a per-session cap contains a single runaway loop to the one conversation that's misbehaving. Track cumulative input and output tokens separately too; a retry loop that keeps re-sending growing context inflates input tokens specifically, which is a different signal than a session that's just long.
+      The budget should be scoped to a session, not a global daily total: a global cap just delays the same failure mode until day's end and then blocks every user at once, while a per-session cap contains a single runaway loop to the one conversation that's misbehaving. Track cumulative input and output tokens separately too; a retry loop that keeps re-sending growing context inflates input tokens specifically, which is a different signal than a session that's just long. The provider's own limits don't do this job: Anthropic's spend limits and OpenAI's are monthly caps for a whole organization or project, so they stop every session at once, long after one loop has done the damage.
     </p>
   </div>
 </section>
@@ -66,7 +66,7 @@ ogImage: https://frontendcasebook.com/brand/cases/cost-cap-token-budget-og.png
       A SaaS company's in-app help widget used an agent loop to search documentation and, if needed, look up the user's account details through an internal tool. One user's phrasing tripped a bug in the tool's argument parser: every call came back "invalid arguments," and the agent's own retry logic just tried again, tweaking its request slightly each time, convinced it was one attempt away from success.
     </p>
     <p>
-      It wasn't capped, so it kept going. Each retry appended the previous failure to the context it sent, so each one cost more than the last. The session ran for twenty minutes and burned through roughly what a thousand normal sessions cost, combined, before the user finally closed the tab.
+      It wasn't capped, so it kept going. Each retry appended the previous failure to the context it sent, so each one cost more than the last. The session ran for twenty minutes, until the user finally closed the tab.
     </p>
   </div>
   <div class="tone-mid">
@@ -98,7 +98,7 @@ ogImage: https://frontendcasebook.com/brand/cases/cost-cap-token-budget-og.png
     <p>The broken mode has no meter and no cap, so the loop just keeps running and getting more expensive per retry. The fixed mode shows the running cost, swaps to a cheaper model at the warning threshold, and hard-stops at the cap.</p>
   </div>
   <div class="tone-staff">
-    <p>Notice the per-retry cost itself grows in both modes: that's the re-sent, growing context. The fixed mode doesn't stop that growth, it just makes it visible and bounded instead of invisible and unbounded.</p>
+    <p>Notice the per-retry cost grows in both modes (only the fixed one shows it): that's the re-sent, growing context. The fixed mode doesn't stop that growth, it just makes it visible and bounded instead of invisible and unbounded.</p>
   </div>
 
   <section class="case-demo"
@@ -146,10 +146,29 @@ ogImage: https://frontendcasebook.com/brand/cases/cost-cap-token-budget-og.png
     <p>
       Decide up front what "graceful" means for your product before you're debugging it live: a downgrade to a cheaper model changes response quality, a hard block ends the interaction. Both are better than a silent overrun, but which one fires at which threshold is a product decision worth writing down, not improvising during an incident.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// server: checked before every model call, not once per agent turn
+const PRICE = { inputPerM: 3, outputPerM: 15 }; // example: dollars per million tokens, use your model's
+
+async function callModel(session, request) {
+  if (session.spent &gt;= session.cap) throw new BudgetExhausted(session.id);
+  const model = session.spent &gt;= 0.7 * session.cap ? CHEAPER_MODEL : PRIMARY_MODEL;
+  const res = await client.messages.create({ ...request, model });
+  const { input_tokens, output_tokens } = res.usage;
+  session.spent += (input_tokens * PRICE.inputPerM + output_tokens * PRICE.outputPerM) / 1e6;
+  session.inputTokens += input_tokens; // a retry loop shows up here first
+  await saveSession(session);
+  return res;
+}</code></pre>
+    <p>
+      To check it, write the test the story needed: stub the tool to fail every time, run the agent, and assert that it stops with <code>BudgetExhausted</code> and that the session's saved spend is at or just over the cap. Agent frameworks have a cruder version built in: the OpenAI Agents SDK stops after <code>max_turns</code> and raises <code>MaxTurnsExceeded</code>. A turn count caps the loop, not the money, since each turn costs more than the last.
+    </p>
   </div>
   <div class="tone-staff">
     <p>
       Enforce the cap on the server as well as in the UI: a client-rendered meter that stops updating is a display bug, not a spend control, if the backend will still happily process the next tool call. The UI meter is for visibility and trust; the actual budget enforcement needs to be a check the server makes before it spends money, independent of whether the tab is even open.
+    </p>
+    <p>
+      When not to: a feature that makes one model call per user action, with <code>max_tokens</code> set, already has a bounded cost per request, and a per-session meter adds bookkeeping for nothing. And the live number is for whoever pays: show it in an operator or debug view, or as "budget left" to users on a paid plan, rather than a dollar figure that makes every customer nervous.
     </p>
   </div>
 </section>
