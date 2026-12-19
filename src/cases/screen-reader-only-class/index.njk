@@ -70,7 +70,7 @@ ogImage: https://frontendcasebook.com/brand/cases/screen-reader-only-class-og.pn
   </div>
   <div class="tone-staff">
     <p>
-      They also added a test to the component library: tab to each form control in a rendered story and assert that some element in it has a non-<code>none</code> outline. It caught a later regression, when a CSS reset added <code>*:focus { outline: none }</code> to one product's global styles.
+      They also added a test to the component library: tab to each form control in a rendered story and assert that some element in it has a non-<code>none</code> outline. It fails the moment a CSS reset such as <code>*:focus { outline: none }</code> lands in any product's global styles.
     </p>
   </div>
 </section>
@@ -145,6 +145,35 @@ ogImage: https://frontendcasebook.com/brand/cases/screen-reader-only-class-og.pn
     <p>
       Never put <code>aria-hidden="true"</code> on something focusable, the opposite mistake: a screen reader then lands on a control it's been told doesn't exist. And watch global resets. One <code>*:focus { outline: none }</code> undoes every focus style in the product, so if you must remove default rings, do it with <code>:focus:not(:focus-visible)</code>.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* the hidden input takes focus; its visible stand-in shows it */
+.switch input:focus-visible + .track,
+.radio-card input:focus-visible + .card,
+input[type="file"]:focus-visible + label {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* a skip link is hidden only until it has focus */
+.skip-link:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}</code></pre>
+    <p>Text every user would benefit from is not worth hiding: if a sighted user would also want the label, show it.</p>
   </div>
 </section>
 
