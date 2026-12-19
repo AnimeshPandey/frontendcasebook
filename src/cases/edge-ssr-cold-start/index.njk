@@ -151,6 +151,19 @@ ogImage: https://frontendcasebook.com/brand/cases/edge-ssr-cold-start-og.png
     <p>
       Vercel now recommends Node.js functions over its edge runtime for performance and reliability. Choose a region by where the data lives, and use the edge for caching, redirects and other work that doesn't need the database.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code># wrangler.toml: run the Worker next to the database, not the visitor
+[placement]
+region = "aws:us-east-1"</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// time each query so DevTools shows where the wait went
+const t0 = performance.now();
+const product = await db.query(PRODUCT_SQL, [id]);
+const dbMs = performance.now() - t0;
+return new Response(html, {
+  headers: { 'Server-Timing': `db;dur=${dbMs.toFixed(1)}`, 'Content-Type': 'text/html' },
+});</code></pre>
+    <p>
+      In DevTools, open the Network panel, select the document request and read the Timing tab: the <code>db</code> entry from <code>Server-Timing</code> sits beside "Waiting for server response". A render that reads only cached or static data needs none of this; the edge is enough there.
+    </p>
   </div>
 </section>
 
