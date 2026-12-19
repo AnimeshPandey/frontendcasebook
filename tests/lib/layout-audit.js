@@ -4,7 +4,7 @@ function layoutAudit({ width, touch, except = [] }) {
   const out = new Set();
   const name = (el) => `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}${el.classList[0] ? '.' + el.classList[0] : ''} "${(el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 32)}"`;
   const excused = (el) => except.some((x) => el.matches(x.selector));
-  const shown = (el) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+  const shown = (el) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true, contentVisibilityAuto: true });
   // What scrolls or ends in an ellipsis on purpose only counts as far as its own box.
   const boxes = (el) => {
     const found = [];
