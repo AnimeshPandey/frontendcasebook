@@ -52,6 +52,13 @@ ogImage: https://frontendcasebook.com/brand/cases/prototype-pollution-merge-og.p
     <p>
       This isn't hypothetical in libraries. lodash before 4.17.12 could be polluted through <code>defaultsDeep</code> with the <code>constructor.prototype</code> path (CVE-2019-10744), and jQuery before 3.4.0 through <code>jQuery.extend(true, {}, ...)</code> with an enumerable <code>__proto__</code> (CVE-2019-11358). The second half of an attack is a "gadget": code that reads a property it didn't set, like a renderer option or a <code>fetch()</code> init field.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a crafted link cannot reach Object.prototype', () =&gt; {
+  for (const json of ['{"__proto__":{"polluted":1}}', '{"constructor":{"prototype":{"polluted":1}}}']) {
+    safeMerge({ theme: 'light' }, JSON.parse(json));
+    expect({}.polluted).toBeUndefined();
+  }
+});</code></pre>
+    <p>Freezing <code>Object.prototype</code> for the whole app is not worth it as the main fix: libraries and polyfills that add to built-in prototypes break, and the merge is still wrong.</p>
   </div>
 </section>
 
