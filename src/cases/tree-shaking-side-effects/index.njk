@@ -151,6 +151,20 @@ ogImage: https://frontendcasebook.com/brand/cases/tree-shaking-side-effects-og.p
     <p>
       Verify tree shaking in a real bundle analyzer: a <code>sideEffects: false</code> field that's present but ineffective (because the bundler's minifier ran before dead-code elimination, or the import is dynamic) gives you false confidence with zero size benefit.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// your own package.json: pure except styles and one polyfill
+{
+  "type": "module",
+  "exports": { ".": "./dist/index.js" },
+  "sideEffects": ["*.css", "./dist/polyfill.js"]
+}
+
+// webpack.config.js: a third-party package you read and found pure
+module.exports = {
+  module: {
+    rules: [{ test: /node_modules[\\/]utils-lib[\\/]/, sideEffects: false }],
+  },
+};</code></pre>
+    <p>An app's own entry files are not worth marking: the field matters for libraries other code imports, and a wrong promise there costs more than the bytes it saves.</p>
   </div>
 </section>
 
