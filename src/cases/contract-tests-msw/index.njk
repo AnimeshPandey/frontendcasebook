@@ -8,7 +8,7 @@ slug: contract-tests-msw
 track: testing-quality
 readMin: 10
 flagship: false
-demoType: code-only
+demoType: toggle
 principle: Mocking
 schemaType: Article
 relatedCases: []
@@ -65,7 +65,7 @@ ogImage: https://frontendcasebook.com/brand/cases/contract-tests-msw-og.png
   </div>
   <div class="tone-mid">
     <p>
-      The team adopted MSW with response mocks generated from the backend's published OpenAPI schema rather than hand-typed per test. The next time the backend changed a field's shape, the generated mock changed with it automatically (the schema generation step failed loudly, flagging exactly which field's shape no longer matched what the frontend's TypeScript types expected), surfacing the break at build time, in CI, instead of after a real deploy.
+      The team adopted MSW with response mocks generated from the backend's published OpenAPI schema rather than hand-typed per test. The next time the backend changed a field's format, the regenerated mocks carried the new shape, and the date-formatting test failed in CI on the pull request that pulled in the new spec, instead of after a real deploy. Types alone would not have caught it: a date and a timestamp are both <code>string</code> to TypeScript, so the check has to run against example data in the new format.
     </p>
   </div>
   <div class="tone-staff">
@@ -86,19 +86,19 @@ ogImage: https://frontendcasebook.com/brand/cases/contract-tests-msw-og.png
 <section class="case-chapter" data-chapter="demo">
   <h2>The same field rename, two different test outcomes</h2>
   <div class="tone-junior">
-    <p>Compare a test file with a hand-typed mock fixture against one using MSW with a schema-derived mock, both facing the same backend field rename.</p>
+    <p>Switch between the two test files and tick the backend rename on and off. One stays green while the real API makes the component render "undefined"; the other fails the test run. Below it is the code each one stands for.</p>
   </div>
   <div class="tone-mid">
-    <p>The hand-typed fixture has no relationship to the real endpoint at all, it's just an object literal. The MSW version's mock is generated from the same schema the real API is validated against.</p>
+    <p>The hand-typed fixture has no relationship to the real endpoint at all, it's just an object literal. The fixed version parses the same fixture with the schema the real API is validated against, so the schema bump that ships with the rename fails the test. The demo's schema check is a few lines standing in for Zod; the component code is the same in both modes.</p>
   </div>
   <div class="tone-staff">
-    <p>Notice where each one fails: the hand-typed version fails in production, silently, weeks later. The schema-derived version fails in CI, loudly, at the PR that introduced the mismatch.</p>
+    <p>Notice where each one fails: the hand-typed version fails in production, silently, whenever someone notices. The schema-checked version fails in CI at the pull request that brings in the new schema, which only works if that schema comes from the backend's own contract.</p>
   </div>
 
   <section class="case-demo"
            aria-label="Mocking strategy comparison: hand-typed fixture objects with no relationship to the real API (broken) vs. MSW with schema-derived mocks (fixed)"
            data-required="true"
-           data-demo-type="code-only"
+           data-demo-type="toggle"
            data-demo-slug="contract-tests-msw">
 
     <div class="case-demo__header">
@@ -113,38 +113,37 @@ ogImage: https://frontendcasebook.com/brand/cases/contract-tests-msw-og.png
       </noscript>
 
       <div class="case-demo__interactive" hidden>
-        <div class="case-demo__viewport" id="demo-viewport" style="min-height:160px;">
-        <pre class="case-demo__code"><code>// Broken: hand-typed fixture, no relationship to the real API
-// profile.test.ts
+        <div class="case-demo__controls" role="group" aria-label="Demo controls">
+          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">Hand-typed fixture</button>
+          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">Schema-checked fixture</button>
+        </div>
+        <p class="case-demo__state-label" aria-live="polite">Showing: Schema-checked fixture</p>
+        <div class="case-demo__viewport" id="demo-viewport" style="min-height:220px;"></div>
+        <pre class="case-demo__code"><code>// Broken: a hand-typed fixture, checked against nothing
+// profile.test.tsx
 test('renders profile name', () => {
-  const mockUser = { fullName: 'Jane Doe' }; // <- someone's guess, frozen
+  const mockUser = { fullName: 'Jane Doe' }; // someone's guess, frozen
   render(&lt;Profile user={mockUser} /&gt;);
   expect(screen.getByText('Jane Doe')).toBeVisible();
 });
-// Backend renames fullName -> displayName. This test still passes.
-// Production renders "undefined" for every real user. Nothing caught it.
+// Backend renames fullName to displayName. This test still passes.
 
+// Fixed: one fixture, parsed with the schema the backend publishes
+// user.contract.test.ts
+import { UserSchema } from '../contracts/user.schema'; // generated from the OpenAPI spec
+import { userFixture } from '../fixtures/user'; // { fullName: 'Jane Doe' }
 
-// Fixed: MSW intercepts the real request, response comes from a shared schema
-// handlers.ts
-import { http, HttpResponse } from 'msw';
-import { UserSchema } from '../contracts/user.schema'; // shared w/ backend
-
-export const handlers = [
-  http.get('/api/profile', () => {
-    const mockUser = UserSchema.parse({ displayName: 'Jane Doe' });
-    return HttpResponse.json(mockUser); // throws at test-time if shape drifts
-  }),
-];
-
-// profile.test.ts — component's real fetch() call runs, MSW intercepts it
-test('renders profile name', async () => {
-  render(&lt;Profile /&gt;); // fetches /api/profile for real, MSW returns the mock
-  expect(await screen.findByText('Jane Doe')).toBeVisible();
+test('the fixture matches the API contract', () => {
+  UserSchema.parse(userFixture); // after the rename: ZodError, displayName is required
 });
-// Backend renames fullName -> displayName: UserSchema.parse() throws at
-// test-time, this test fails loudly in CI instead of production, silently.</code></pre>
-      </div>
+
+// handlers.ts: MSW answers the component's real fetch() with the same fixture
+import { http, HttpResponse } from 'msw';
+export const handlers = [
+  http.get('/api/profile', () => HttpResponse.json(UserSchema.parse(userFixture))),
+];
+// A throw inside a handler reaches the app as a 500 "Unhandled Exception",
+// so the component test fails as well; the contract test names the field.</code></pre>
       </div>
     </div>
   </section>
@@ -165,7 +164,10 @@ test('renders profile name', async () => {
   </div>
   <div class="tone-staff">
     <p>
-      Consider running the same MSW-backed contract tests in CI on backend PRs that touch the shared schema too, since a backend-only change is exactly the failure mode this pattern exists to catch, and it produces zero signal if only the frontend repository's CI ever runs it. For services without a formal OpenAPI spec, a lighter version still works: generate the schema from the backend's actual runtime response via a contract-testing tool (Pact and similar) that verifies both sides against a shared, versioned contract rather than trusting either side's independent belief.
+      Consider running the same MSW-backed contract tests in CI on backend PRs that touch the shared schema too, since a backend-only change is exactly the failure mode this pattern exists to catch, and it produces zero signal if only the frontend repository's CI ever runs it. For services without a formal OpenAPI spec, consumer-driven contract testing covers the same gap from the other side: with Pact, the frontend's tests record the requests they make and the responses they rely on into a contract file, and the backend's build replays that contract against the real provider and fails if a response no longer matches. Neither side's belief is trusted on its own.
+    </p>
+    <p>
+      When not to: if the frontend and backend live in one repository and share TypeScript types from one source, the compiler already catches a renamed field and a schema pipeline adds little. And none of this tests the backend itself; mocked responses can't show its validation, its errors or its speed, so keep a few end-to-end tests against a real environment. The cost is upkeep: the generation step, the fixtures and the backend's CI job all need an owner.
     </p>
   </div>
 </section>
