@@ -69,7 +69,7 @@ ogImage: https://frontendcasebook.com/brand/cases/agent-purchase-mandates-og.png
   </div>
   <div class="tone-staff">
     <p>
-      They stopped handing the agent a card number. It gets a one-time payment token tied to a shop, a maximum amount and an expiry, and the mandate can be spent once, so a retried payment can't charge twice.
+      They stopped handing the agent a card number. It gets a shared payment token scoped to one shop, with a maximum amount and an expiry, and the agent can revoke it; a revoked token can't pay for anything.
     </p>
   </div>
 </section>
@@ -149,6 +149,24 @@ ogImage: https://frontendcasebook.com/brand/cases/agent-purchase-mandates-og.png
   <div class="tone-staff">
     <p>
       Mandates don't catch everything. The right shop and the right price can still be the wrong size, so ask when the items differ from what the person named, and keep the record of what they approved apart from any one protocol, because these protocols are still changing.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const mandate = { maxPerOrder: 60, category: 'office', shops: ['paperco.example', 'deskhub.example'], until: '2026-12-31' };
+
+export function check(order, m = mandate, today = new Date().toISOString().slice(0, 10)) {
+  if (today &gt; m.until) return `This mandate ended on ${m.until}.`;
+  if (!m.shops.includes(order.shop)) return `${order.shop} isn't one of your shops.`;
+  if (order.category !== m.category) return `${order.category} isn't ${m.category}.`;
+  if (order.total &gt; m.maxPerOrder) return `$${order.total} is over your $${m.maxPerOrder} limit.`;
+  return null; // inside the mandate: no question
+}</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a lookalike shop and a big order both ask, a normal order does not', () =&gt; {
+  const d = '2026-12-01';
+  expect(check({ shop: 'paperc0.example', category: 'office', total: 20 }, mandate, d)).toMatch("isn't one of your shops");
+  expect(check({ shop: 'paperco.example', category: 'office', total: 148 }, mandate, d)).toBe('$148 is over your $60 limit.');
+  expect(check({ shop: 'paperco.example', category: 'office', total: 30 }, mandate, d)).toBeNull();
+});</code></pre>
+    <p>
+      For a one-off purchase, a single confirmation is enough; a mandate is overkill. Mandates pay off when the same kind of order repeats and people start approving without reading.
     </p>
   </div>
 </section>
