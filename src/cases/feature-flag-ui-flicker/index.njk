@@ -72,6 +72,24 @@ ogImage: https://frontendcasebook.com/brand/cases/feature-flag-ui-flicker-og.png
     <p>
       The team's first fix treated it as an animation-smoothness problem, adding a fade-and-slide transition to the banner's entrance. That didn't fix it, smoothing a transition doesn't remove a layout shift, it just makes the same shift take longer to finish moving the content underneath it. The actual fix was moving flag evaluation into their edge middleware, which already ran on every request and kept a flag cache synced from the flag provider with single-digit-millisecond lookups, so the HTML sent to the browser already had the right variant baked in before any client JavaScript ran at all.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// server or edge render: the first HTML already has the right variant
+export async function renderPricing(request) {
+  const userId = await sessionUser(request);
+  const showBanner = flagCache.isEnabled('new-pricing-banner', { userId });  // local cache, no network hop
+  return html`&lt;main&gt;${showBanner ? promoBanner() : ''}${pricingTable()}&lt;/main&gt;`;
+}</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('the pricing page loads without a layout shift', async ({ page }) =&gt; {
+  await page.goto('/pricing');
+  await page.waitForLoadState('networkidle');
+  const cls = await page.evaluate(() =&gt; new Promise((resolve) =&gt; {
+    let total = 0;
+    new PerformanceObserver((list) =&gt; {
+      for (const e of list.getEntries()) if (!e.hadRecentInput) total += e.value;
+    }).observe({ type: 'layout-shift', buffered: true });
+    setTimeout(() =&gt; resolve(total), 100);
+  }));
+  expect(cls).toBeLessThan(0.01);                         // Chromium reports layout-shift entries
+});</code></pre>
   </div>
 </section>
 
