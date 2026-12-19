@@ -65,7 +65,7 @@ ogImage: https://frontendcasebook.com/brand/cases/subagent-parallel-tasks-og.png
   </div>
   <div class="tone-mid">
     <p>
-      The Cart tests ran first, then the empty state built on top of them. All five tasks landed, in 11 minutes instead of 20 for one agent working alone.
+      The Cart tests ran first, then the empty state built on top of them. All five tasks landed. With these task lengths the schedule takes 11 minutes, against 20 for one agent working through them alone.
     </p>
   </div>
   <div class="tone-staff">
@@ -151,6 +151,28 @@ ogImage: https://frontendcasebook.com/brand/cases/subagent-parallel-tasks-og.png
     <p>
       Use parallel subagents where the speed or the focus is worth the extra tokens. Five two-minute chores may be cheaper done in order.
     </p>
+    <p>
+      The scheduler is a few lines. Each task goes in the wave right after the last one that touches any of its files, so tasks that share a file run in order and the rest run together:
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>function schedule(tasks) {
+  const waves = [];
+  for (const task of tasks) {
+    const clash = (wave) =&gt; wave.some((t) =&gt; t.files.some((f) =&gt; task.files.includes(f)));
+    const after = waves.findLastIndex(clash);
+    (waves[after + 1] ??= []).push(task);
+  }
+  return waves; // waves run one after another; tasks inside a wave run in parallel
+}
+
+test('tasks that share a file never run together, and keep their order', () =&gt; {
+  const waves = schedule([
+    { id: 'tests', files: ['Cart.tsx', 'Cart.test.tsx'] },
+    { id: 'readme', files: ['README.md'] },
+    { id: 'empty', files: ['Cart.tsx'] },
+  ]);
+  expect(waves.map((w) =&gt; w.map((t) =&gt; t.id))).toEqual([['tests', 'readme'], ['empty']]);
+});</code></pre>
+
   </div>
 </section>
 
