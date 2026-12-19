@@ -60,7 +60,7 @@ ogImage: https://frontendcasebook.com/brand/cases/env-vars-build-time-og.png
   <h2>Same commit, same build, two different backends</h2>
   <div class="tone-junior">
     <p>
-      A team's CI pipeline built their frontend once per commit and pushed the resulting <code>dist/</code> folder to a staging bucket for QA sign-off, then, once approved, copied the identical files to the production bucket. It looked correct: same commit, same build, same files. But the build had run with <code>VITE_API_URL</code> pointing at staging, so the "promoted" production files were silently still calling the staging API. They happened to be reading data close enough to production's that nobody noticed for two days.
+      A team's CI pipeline built their frontend once per commit and pushed the resulting <code>dist/</code> folder to a staging bucket for QA sign-off, then, once approved, copied the identical files to the production bucket. It looked correct: same commit, same build, same files. But the build had run with <code>VITE_API_URL</code> pointing at staging, so the "promoted" production files were silently still calling the staging API. The staging data looked close enough to production's that nothing looked wrong at first.
     </p>
   </div>
   <div class="tone-mid">
@@ -144,6 +144,20 @@ ogImage: https://frontendcasebook.com/brand/cases/env-vars-build-time-og.png
   <div class="tone-staff">
     <p>
       <code>config.json</code> itself needs the opposite caching behavior from the rest of the bundle. The JS and CSS assets should be aggressively, immutably cached, they're content-hashed, but config.json has to be fetched fresh on every boot, <code>Cache-Control: no-cache</code> or a cache-busting query param, otherwise a stale cached config defeats the entire point of decoupling config from the build: a browser or CDN serving a day-old config.json is the same failure mode as a stale build-time constant, just moved one layer over.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// main.js: read config at boot, not at build
+const config = await fetch('/config.json', { cache: 'no-store' }).then((r) =&gt; r.json());
+createApp({ apiUrl: config.apiUrl }).mount('#app');</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code># the deploy step writes config.json; the dist/ files are never rebuilt
+echo '{"apiUrl":"https://api.example.com"}' &gt; dist/config.json
+
+# check: the built JS must not contain any environment's URL
+grep -rl "staging.api.example.com" dist/assets/ &amp;&amp; echo "baked in" || echo "clean"</code></pre>
+    <p>
+      In the DevTools Network panel, <code>config.json</code> should load on every visit with status 200, never "(disk cache)".
+    </p>
+    <p>
+      Values that really are fixed per build, such as <code>import.meta.env.DEV</code> or a release version, are fine as build-time constants; that is what they are for. Move only the values that differ between environments.
     </p>
   </div>
 </section>
