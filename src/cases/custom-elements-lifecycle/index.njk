@@ -70,7 +70,7 @@ ogImage: https://frontendcasebook.com/brand/cases/custom-elements-lifecycle-og.p
   </div>
   <div class="tone-staff">
     <p>
-      A move still restarted the ticker, which flashed a stale price for a moment. MDN now documents <code>moveBefore()</code>: a custom element moved with it gets <code>connectedMoveCallback</code> instead of the disconnect and connect pair, so state survives the move.
+      A move still restarted the ticker, which flashed a stale price for a moment. MDN now documents <code>moveBefore()</code>, in Chrome since 133 and Firefox since 144 but not yet in Safari: a custom element moved with it gets <code>connectedMoveCallback</code> instead of the disconnect and connect pair, so state survives the move.
     </p>
   </div>
 </section>
@@ -150,6 +150,41 @@ ogImage: https://frontendcasebook.com/brand/cases/custom-elements-lifecycle-og.p
   <div class="tone-staff">
     <p>
       Children aren't guaranteed to exist in <code>connectedCallback</code> when the element is parsed from HTML, because the parser connects the element before its children. Use a <code>slotchange</code> event or a <code>MutationObserver</code> rather than reading children once.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>class PriceTicker extends HTMLElement {
+  static observedAttributes = ['symbol'];
+  #ac = null;
+
+  connectedCallback() {
+    this.#ac?.abort();                       // safe to run twice
+    this.#ac = new AbortController();
+    const { signal } = this.#ac;
+    const id = setInterval(() =&gt; this.#refresh(signal), 1000);
+    signal.addEventListener('abort', () =&gt; clearInterval(id));
+    this.addEventListener('click', () =&gt; this.#open(), { signal });
+  }
+  disconnectedCallback() { this.#ac?.abort(); }
+  connectedMoveCallback() {}                 // moveBefore(): keep the timer running
+  attributeChangedCallback() { if (this.isConnected) this.#refresh(this.#ac.signal); }
+
+  async #refresh(signal) {
+    const r = await fetch(`/quotes/${this.getAttribute('symbol')}`, { signal });
+    this.textContent = (await r.json()).price;
+  }
+  #open() { /* … */ }
+}
+customElements.define('price-ticker', PriceTicker);</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('moving and removing a ticker leaves one timer, then none', () =&gt; {
+  vi.useFakeTimers();
+  const list = document.body.appendChild(document.createElement('ul'));
+  const t = list.appendChild(document.createElement('price-ticker'));
+  list.appendChild(t); list.appendChild(t);  // two moves
+  expect(vi.getTimerCount()).toBe(1);
+  t.remove();
+  expect(vi.getTimerCount()).toBe(0);
+});</code></pre>
+    <p>
+      An element that only renders markup from its attributes, with no timers, listeners on other nodes or requests, has nothing to stop: <code>connectedCallback</code> alone is enough there.
     </p>
   </div>
 </section>
