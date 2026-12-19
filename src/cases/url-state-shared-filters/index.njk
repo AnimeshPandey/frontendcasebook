@@ -51,6 +51,45 @@ ogImage: https://frontendcasebook.com/brand/cases/url-state-shared-filters-og.pn
     <p>
       Write the URL in one canonical form, with only the values that differ from the defaults and lists sorted, so the same filters always make the same link. Parse it with defaults, allowed values and clamped numbers, so any link opens something sensible.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const DEFAULTS = { q: '', cat: 'all', brands: [], max: 500, rating: 0, sort: 'relevance' };
+const clamp = (v, min, max, fallback) =&gt; {
+  const n = Number(v);
+  return v &amp;&amp; Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
+};
+
+export function fromSearch(search) {                    // read it like a form field
+  const p = new URLSearchParams(search);
+  return {
+    q: (p.get('q') ?? '').slice(0, 200),
+    cat: CATEGORIES.includes(p.get('cat')) ? p.get('cat') : DEFAULTS.cat,
+    brands: [...new Set(p.getAll('brand'))].filter((b) =&gt; BRANDS.has(b)).sort(),
+    max: clamp(p.get('max'), 0, 5000, DEFAULTS.max),
+    rating: clamp(p.get('rating'), 0, 5, DEFAULTS.rating),
+    sort: SORTS.includes(p.get('sort')) ? p.get('sort') : DEFAULTS.sort,
+  };
+}
+
+export function toSearch(state) {                       // one canonical link per set of filters
+  const p = new URLSearchParams();
+  for (const [key, value] of Object.entries(state)) {
+    if (key === 'brands') [...value].sort().forEach((b) =&gt; p.append('brand', b));
+    else if (value !== DEFAULTS[key]) p.set(key, value);
+  }
+  return p.toString();
+}
+
+let typing = false;
+input.addEventListener('input', () =&gt; {
+  const url = '?' + toSearch({ ...state, q: input.value });
+  typing ? history.replaceState(null, '', url) : history.pushState(null, '', url);
+  typing = true;
+});
+input.addEventListener('blur', () =&gt; { typing = false; });</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('an old, hand-edited link still opens a search', () =&gt; {
+  const state = fromSearch('?cat=sneakers&amp;rating=abc&amp;brand=acme&amp;brand=acme');
+  expect(state).toMatchObject({ cat: 'all', rating: 0, brands: ['acme'] });
+  expect(fromSearch(toSearch(state))).toEqual(state);   // the round trip is stable
+});</code></pre>
   </div>
 </section>
 
