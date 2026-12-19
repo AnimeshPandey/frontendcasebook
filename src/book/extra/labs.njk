@@ -1,0 +1,28 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: book
+bookStyles: true
+title: "Browser lab results: the book's browser claims in Chromium, Firefox and WebKit"
+description: "Which browser behaviour claims in frontend-design-mastery were checked in real Chromium, Firefox and WebKit, and the result in each, per chapter."
+permalink: /book/labs/index.html
+---
+{% set heading = "Browser lab results" %}{% set source = fdm.meta.repo ~ "/tree/" ~ fdm.meta.tag ~ "/labs" %}
+{% set lede = "Most chapters prove their point with a model that runs in Node. Where a chapter makes a claim about how browsers behave, a lab checks it in real Chromium, Firefox and WebKit with Playwright." %}
+{% set E = [["chromium", "Chromium"], ["firefox", "Firefox"], ["webkit", "WebKit"]] %}
+<div class="casebook-hub book book-flags book-labs">
+  {% include 'partials/book-head.njk' %}
+  <p class="book-labs__run">{{ fdm.labs.labs | length }} labs, run on {{ fdm.labs.run | readableDate }} with Playwright {{ fdm.labs.playwright }}.</p>
+  {% for lab in fdm.labs.labs %}{% set ch = lab.num | bookChapter %}
+  <section class="book-flags__chapter" id="lab-{{ lab.num }}">
+    <h2><a href="{{ ('/book/' ~ lab.slug ~ '/') | url }}">{{ lab.num }} · {{ ch.title }}</a></h2>
+    <p>{{ lab.claim | fdmInline | safe }}</p>
+    <ul class="book-labs__engines">
+      {% for e in E %}{% set n = lab.passed[e[0]] %}<li><strong>{{ e[1] }}:</strong> {% if n == lab.checks.length %}passed{% else %}{{ n }} of {{ lab.checks.length }} passed{% endif %}</li>{% endfor %}
+    </ul>
+    {% if lab.engines != "all three" %}<p class="book-labs__note">Engines: {{ lab.engines }}. The lab records which engine does what, so a difference here is the finding, not a failure.</p>{% endif %}
+    {% if lab.checks.length > 1 %}<details><summary>{{ lab.checks.length }} checks</summary><ul>{% for c in lab.checks %}<li>{{ c.title }}</li>{% endfor %}</ul></details>{% endif %}
+    {% set cases = lab.num | bookCasesFor %}{% if cases.length %}<p class="book-labs__cases">Cases on this topic: {% for c in cases %}{% if loop.index <= 4 %}{% if loop.index > 1 %} · {% endif %}<a href="{{ ('/' ~ c.slug ~ '/') | url }}">{{ c.title }}</a>{% endif %}{% endfor %}</p>{% endif %}
+    <p class="book-source"><a href="{{ lab.source }}" rel="noopener">The lab's code on GitHub</a></p>
+  </section>
+  {% endfor %}
+</div>

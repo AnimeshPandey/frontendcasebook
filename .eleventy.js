@@ -457,6 +457,13 @@ module.exports = function (eleventyConfig) {
   const fdmDocs = fdmData('docs.json');
   eleventyConfig.addGlobalData('kitPages', [...fdmDocs.kit.templates, ...fdmDocs.kit.adrs]);
   eleventyConfig.addFilter('absLinks', (md) => String(md).replace(/\]\(\//g, `](${require('./src/_data/site.json').origin}/`));
+  const fdmLabs = fdmData('labs.json');
+  eleventyConfig.addFilter('bookChapter', (num) => fdmChapters.find((c) => c.num === num));
+  eleventyConfig.addFilter('labVerdict', (lab) => {
+    if (lab.engines !== 'all three') return 'Recorded in Chromium, Firefox and WebKit; the engines differ by design';
+    return ['chromium', 'firefox', 'webkit'].every((e) => lab.passed[e] === lab.checks.length) ? 'Passes in Chromium, Firefox and WebKit' : 'Fails in at least one engine';
+  });
+  eleventyConfig.addFilter('bookLab', (num) => fdmLabs && fdmLabs.labs.find((l) => l.num === num));
   eleventyConfig.addFilter('bookLeadsTo', (num) => fdmChapters.filter((c) => c.buildsOn.includes(num)).map((c) => c.num));
   eleventyConfig.addFilter('bookMapSvg', (chapters) => {
     const col = 56, row = 40, pad = 24, at = {}, seen = {};
