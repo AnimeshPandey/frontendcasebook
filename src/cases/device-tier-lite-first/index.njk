@@ -29,7 +29,7 @@ ogImage: https://frontendcasebook.com/brand/cases/device-tier-lite-first-og.png
   </div>
   <div class="tone-staff">
     <p>
-      In 10,000 visits, about 1,000 crashed that way and never reached an error tracker, because the tab that would have reported the crash was the tab that died.
+      In the demo's 10,000 simulated visits below, about 1,000 crash that way. Crashes like these never reach an error tracker, because the tab that would have reported the crash was the tab that died.
     </p>
   </div>
 </section>
@@ -39,7 +39,7 @@ ogImage: https://frontendcasebook.com/brand/cases/device-tier-lite-first-og.png
   <h2>Start small, then add</h2>
   <div class="tone-junior">
     <p>
-      Phones differ far more than laptops do. The same JavaScript can take ten times longer on a cheap phone, and some have an eighth of the memory.
+      Phones differ far more than laptops do. In the demo's mix, the same JavaScript takes about ten times longer on the slowest phones, and they have an eighth of the memory.
     </p>
   </div>
   <div class="tone-mid">
@@ -149,6 +149,32 @@ ogImage: https://frontendcasebook.com/brand/cases/device-tier-lite-first-og.png
   <div class="tone-staff">
     <p>
       Crashes don't show up in JavaScript errors. The Reporting API can send a crash report after the fact in Chromium, and a rise in sessions that end without a <code>visibilitychange</code> event is a rough signal everywhere else.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>function fastEnough() {
+  if (navigator.connection?.saveData) return false;
+  let best = Infinity;
+  for (let i = 0; i &lt; 3; i++) {                       // best of three, so one busy moment doesn't decide
+    const t = performance.now();
+    let x = 0; for (let j = 0; j &lt; 2e6; j++) x += Math.sqrt(j);
+    best = Math.min(best, performance.now() - t);
+  }
+  const memory = navigator.deviceMemory ?? 4;          // Safari and Firefox: undefined, not "low"
+  return best &lt; 20 &amp;&amp; memory &gt;= 2;
+}
+
+if (fastEnough()) requestIdleCallback(() =&gt; import('./viewer-3d.js').then((m) =&gt; m.mount(slot)));
+loadLink.addEventListener('click', () =&gt; import('./viewer-3d.js').then((m) =&gt; m.mount(slot)));</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a throttled phone gets the photo page and can still ask for 3D', async ({ page }) =&gt; {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 });
+  await page.goto('/chairs/linden');
+  await expect(page.getByRole('img', { name: /Linden chair/ }).first()).toBeVisible();
+  await expect(page.locator('canvas')).toHaveCount(0);
+  await page.getByRole('link', { name: 'Load 3D view' }).click();
+  await expect(page.locator('canvas')).toBeVisible();
+});</code></pre>
+    <p>
+      A page whose heaviest part is a 40 KB script is not worth a device check; send the same page to everyone and keep it small.
     </p>
   </div>
 </section>
