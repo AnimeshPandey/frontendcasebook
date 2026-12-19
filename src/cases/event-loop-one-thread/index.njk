@@ -24,15 +24,14 @@ ogImage: https://frontendcasebook.com/brand/cases/event-loop-one-thread-og.png
   <h2>Zero milliseconds, but not zero wait</h2>
 
   <div class="tone-junior">
-    <p>It doesn't. Something else runs first. You <code>await</code> a fetch, and code from another Promise runs before your next line. The console logs come out in the wrong order.</p>
+    <p>You write <code>setTimeout(fn, 0)</code> expecting <code>fn</code> to run immediately. It doesn't. Something else runs first. You <code>await</code> a fetch, and code from another Promise runs before your next line. The console logs come out in the wrong order.</p>
     <p>
       JavaScript has exactly one thread. Yet it can handle user clicks, network responses,
       animations, and timers all at once, without crashing or mixing them up.
       How? The event loop.
     </p>
     <p>
-      Once you see the event loop clearly, a whole category of "why did this run first?" bugs
-      disappears forever.
+      Once you can see the event loop, "why did this run first?" stops being a guess: you can predict the order.
     </p>
   </div>
 
@@ -48,6 +47,7 @@ ogImage: https://frontendcasebook.com/brand/cases/event-loop-one-thread-og.png
 
   <div class="tone-staff">
     <p>The HTML Living Standard defines the processing model precisely: choose a task queue that has something ready, run its oldest task, drain all microtasks, update the rendering if a frame is due, repeat. There can be several task queues, and the browser picks which one goes next. That's how it can let input go ahead of timers. Frames follow the screen: about every 16.7ms at 60Hz, 8.3ms at 120Hz. The gap between "task runs" and "user sees the result" is where perceived latency lives.</p>
+    <p>Splitting work across tasks is not worth it for code that finishes in a few milliseconds: each <code>setTimeout</code> hop adds a wait, and browsers clamp nested timers to at least 4 ms after five levels.</p>
   </div>
 </section>
 
