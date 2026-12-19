@@ -50,7 +50,7 @@ ogImage: https://frontendcasebook.com/brand/cases/parallax-accessibility-og.png
   </div>
   <div class="tone-staff">
     <p>
-      WCAG 2.3.3, Animation from Interactions, asks that motion triggered by interaction can be turned off unless it's essential, and it names parallax scrolling as a common example of non-essential motion.
+      WCAG 2.3.3, Animation from Interactions (Level AAA), asks that motion triggered by interaction can be turned off unless it's essential. Its Understanding page names parallax scrolling, "when backgrounds move at a different rate to foregrounds," as animation that is often non-essential. AAA isn't required for AA conformance, but the people it protects are the same.
     </p>
   </div>
 </section>
@@ -65,7 +65,7 @@ ogImage: https://frontendcasebook.com/brand/cases/parallax-accessibility-og.png
   </div>
   <div class="tone-mid">
     <p>
-      For everyone else, the movement is much smaller: the layers drift a few pixels apart instead of a hundred. Most visitors still noticed the depth.
+      For everyone else, the movement is much smaller: the layers drift a few pixels apart instead of a hundred. The depth is still there, just gentler.
     </p>
   </div>
   <div class="tone-staff">
@@ -150,6 +150,24 @@ ogImage: https://frontendcasebook.com/brand/cases/parallax-accessibility-og.png
   <div class="tone-staff">
     <p>
       Reduced motion doesn't mean no motion. Fades and colour changes usually stay; what goes is large movement, zooming, spinning and anything tied to scroll.
+    </p>
+    <p>
+      In code, read the setting once, listen for changes, and let a site-wide pause win too. The layers move with <code>transform</code> only, one write per frame:
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const DEPTH = [0.02, 0.05, 0.08]; // a few pixels, not a hundred
+
+function frame() {
+  const still = reduce.matches || localStorage.getItem('motion') === 'off';
+  const y = still ? 0 : scroller.scrollTop;
+  layers.forEach((el, i) =&gt; { el.style.transform = `translateY(${-y * DEPTH[i]}px)`; });
+}
+reduce.addEventListener('change', frame);</code></pre>
+    <p>
+      To check it, turn the setting on without touching the OS: Chrome DevTools, Rendering panel, "Emulate CSS media feature prefers-reduced-motion", then scroll. In Playwright, <code>await page.emulateMedia({ reducedMotion: 'reduce' })</code>, scroll the hero, and expect each layer's transform to stay at zero.
+    </p>
+    <p>
+      Not every animation needs the switch. A short fade on a button press is fine for most people with reduced motion set; keep the check for large moving areas, zooming, spinning and anything tied to scroll.
     </p>
   </div>
 </section>
