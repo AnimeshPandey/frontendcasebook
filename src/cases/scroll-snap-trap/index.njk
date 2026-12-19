@@ -45,7 +45,7 @@ ogImage: https://frontendcasebook.com/brand/cases/scroll-snap-trap-og.png
   </div>
   <div class="tone-mid">
     <p>
-      With <code>proximity</code>, the container may snap, and the browser decides based on how far you scrolled. Near a snap point it settles there; in the middle of long content it leaves you where you stopped.
+      With <code>proximity</code>, the container may snap, and the browser decides based on the scroll. Near a snap point it settles there; in the middle of long content it leaves you where you stopped.
     </p>
   </div>
   <div class="tone-staff">
@@ -144,6 +144,31 @@ ogImage: https://frontendcasebook.com/brand/cases/scroll-snap-trap-og.png
   <div class="tone-staff">
     <p>
       Use <code>scroll-snap-stop: always</code> sparingly: it stops a fast swipe from skipping past an item, which is useful in a carousel and frustrating in a long page. Treat mandatory snapping as a layout guarantee you have to keep at every size.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>.plan-panel {
+  overflow-y: auto;
+  scroll-snap-type: y proximity;
+  scroll-padding-top: 3rem; /* the sticky panel header */
+}
+.plan-panel &gt; section { scroll-snap-align: start; }
+
+/* mandatory only where every item fits the screen */
+.cards { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; }
+.cards &gt; li { flex: 0 0 min(80vw, 20rem); scroll-snap-align: center; }</code></pre>
+    <p>
+      A Playwright test that tries to stop on every line catches the trap at any size:
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('every line of the terms can rest on screen', async ({ page }) =&gt; {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/signup');
+  for (const line of await page.locator('.terms li').all()) {
+    await line.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300); // let snapping settle
+    await expect(line).toBeInViewport({ ratio: 1 });
+  }
+});</code></pre>
+    <p>
+      Not every scroller should snap. Long reading content usually reads better with no snapping at all; snapping earns its place in carousels and full-screen galleries where every item fits.
     </p>
   </div>
 </section>
