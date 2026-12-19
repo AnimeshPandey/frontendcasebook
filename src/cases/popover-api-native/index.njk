@@ -172,6 +172,27 @@ ogImage: https://frontendcasebook.com/brand/cases/popover-api-native-og.png
     <p>
       The newer <code>commandfor</code> and <code>command</code> attributes generalize <code>popovertarget</code> to dialogs and other commands. Check browser support before relying on them, and keep <code>popovertarget</code> where you need the widest reach.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>&lt;button popovertarget="doc-7-menu" aria-label="Actions for Q3 report"&gt;⋯&lt;/button&gt;
+&lt;div id="doc-7-menu" popover class="row-menu"&gt;
+  &lt;button&gt;Rename&lt;/button&gt; &lt;button&gt;Duplicate&lt;/button&gt; &lt;button&gt;Delete&lt;/button&gt;
+&lt;/div&gt;
+
+.row-menu {
+  margin: 0; inset: auto;                     /* undo the centred default */
+  position-area: bottom span-left;            /* the invoking button is the implicit anchor */
+  position-try-fallbacks: flip-block;         /* open upward near the bottom */
+}</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('the last row can be deleted, and Escape closes the menu', async ({ page }) =&gt; {
+  await page.goto('/documents');
+  await page.getByRole('button', { name: 'Actions for Q3 report' }).click();
+  await expect(page.getByRole('button', { name: 'Delete' })).toBeInViewport();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#doc-7-menu')).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Actions for Q3 report' })).toBeFocused();
+});</code></pre>
+    <p>
+      When the page behind must stop responding, such as a confirm-delete step, a popover is not worth bending into a modal: use <code>&lt;dialog&gt;</code> with <code>showModal()</code>. And <code>position-try-fallbacks</code> is only Baseline since January 2026, so keep the <code>toggle</code> fallback for older browsers.
+    </p>
   </div>
 </section>
 
