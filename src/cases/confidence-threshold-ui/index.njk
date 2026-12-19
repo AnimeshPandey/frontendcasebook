@@ -20,7 +20,7 @@ ogImage: https://frontendcasebook.com/brand/cases/confidence-threshold-ui-og.png
   <h2>The auto-tagged ticket that was confidently wrong</h2>
   <div class="tone-junior">
     <p>
-      Your support tool uses a model to auto-tag incoming tickets by category, and applies the tag immediately so agents don't have to do it by hand. Most of the time it's right. Then a ambiguous ticket comes in, the model guesses a category it's barely sure about, and that guess gets applied exactly the same way as a confident, obvious one.
+      Your support tool uses a model to auto-tag incoming tickets by category, and applies the tag immediately so agents don't have to do it by hand. Most of the time it's right. Then an ambiguous ticket comes in, the model guesses a category it's barely sure about, and that guess gets applied exactly the same way as a confident, obvious one.
     </p>
     <p>
       Nothing in the UI told anyone the model was unsure. A 51%-confidence guess and a 99%-confidence guess look identical once they're both silently applied.
@@ -28,7 +28,7 @@ ogImage: https://frontendcasebook.com/brand/cases/confidence-threshold-ui-og.png
   </div>
   <div class="tone-mid">
     <p>
-      A classifier returns a score with every label, and most integrations never read it. A chat model gives you no score by default: OpenAI's API returns token log-probabilities only when you ask for them, Anthropic's Messages API doesn't return them at all, and a confidence the model writes in its own reply tends to run high (Xiong et al., 2023, five models including GPT-4). Either way, treating every output as equally trustworthy throws away a signal you could have had.
+      A classifier returns a score with every label, and most integrations never read it. A chat model gives you no score by default: OpenAI's API returns token log-probabilities only when you ask for them, Claude's Messages API reference lists no log-probability option, and a confidence the model writes in its own reply tends to run high (Xiong et al., 2023, five models including GPT-4). Either way, treating every output as equally trustworthy throws away a signal you could have had.
     </p>
   </div>
   <div class="tone-staff">
@@ -48,7 +48,7 @@ ogImage: https://frontendcasebook.com/brand/cases/confidence-threshold-ui-og.png
   </div>
   <div class="tone-mid">
     <p>
-      A confidence threshold turns one uniform behavior into two: <code>score >= threshold</code> auto-applies, anything below sits in a reviewable pending state with the suggestion visible but not yet committed. The threshold itself is a product decision, not a technical constant, tune it against how costly a wrong auto-apply is for that specific action.
+      A confidence threshold turns one behavior into two: <code>score &gt;= threshold</code> applies automatically, and anything below waits in a pending state with the suggestion visible but not yet committed. The threshold is a product decision, not a technical constant. Tune it to how costly a wrong auto-apply is for that action.
     </p>
   </div>
   <div class="tone-staff">
@@ -71,12 +71,12 @@ ogImage: https://frontendcasebook.com/brand/cases/confidence-threshold-ui-og.png
   </div>
   <div class="tone-mid">
     <p>
-      The team added a confidence threshold specifically on the refund-eligible tag (a high-stakes action), leaving low-stakes tags like "billing question" auto-applying at a much lower bar. Ambiguous refund requests now sit in a review queue with the model's suggestion pre-filled, an agent confirms or overrides in seconds instead of the workflow firing blind.
+      The team added a confidence threshold to the refund-eligible tag, a high-stakes action, and left low-stakes tags like "billing question" auto-applying at a much lower bar. Ambiguous refund requests now wait in a review queue with the model's suggestion filled in, and an agent confirms or overrides it instead of the workflow firing blind.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      They also logged the confidence score alongside every tag, auto-applied or reviewed, so a later audit could check whether the threshold itself was set correctly, catching threshold drift as the underlying model changed versions was something the original all-or-nothing design had no way to detect at all.
+      They also logged the confidence score with every tag, applied or reviewed. When the model changed versions, the log could show whether the threshold still matched what reviewers decided, which the all-or-nothing design had no way to show.
     </p>
   </div>
 </section>
@@ -139,7 +139,7 @@ ogImage: https://frontendcasebook.com/brand/cases/confidence-threshold-ui-og.png
   <h2>A threshold alone isn't the whole answer</h2>
   <div class="tone-junior">
     <p>
-      Once a suggestion is sitting in "needs review," make it easy to act on, a one-click accept and a one-click reject, with the original suggestion clearly visible. A review queue nobody looks at is barely better than no gate at all.
+      Once a suggestion is waiting for review, make it easy to act on: one click to accept, one to reject, with the suggestion in view. A review queue nobody looks at is barely better than no gate at all.
     </p>
   </div>
   <div class="tone-mid">
@@ -149,7 +149,19 @@ ogImage: https://frontendcasebook.com/brand/cases/confidence-threshold-ui-og.png
   </div>
   <div class="tone-staff">
     <p>
-      Confidence scores from different model versions or providers aren't always calibrated the same way, a 0.8 from one model release doesn't necessarily mean the same real-world accuracy as 0.8 from the next. Re-validate the threshold against actual review outcomes whenever the underlying model changes, don't assume the old cutoff still means what it used to. Guo et al. (2017) found modern neural networks overconfident, and that one fitted setting, temperature scaling, fixes most of it on held-out data.
+      Confidence scores from different model versions or providers aren't calibrated the same way: a 0.8 from one release doesn't promise the same accuracy as a 0.8 from the next. Re-check the threshold against real review outcomes whenever the model changes. Guo et al. (2017) found modern neural networks poorly calibrated, and that temperature scaling, a single fitted setting, is surprisingly effective at correcting it on most datasets.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const THRESHOLDS = { 'billing-question': 0.6, 'refund-eligible': 0.95 };
+
+const route = (tag, score) =&gt; (score &gt;= (THRESHOLDS[tag] ?? 0.9) ? 'apply' : 'review');
+
+test('a low-confidence refund tag waits for review', () =&gt; {
+  expect(route('refund-eligible', 0.62)).toBe('review');
+  expect(route('billing-question', 0.62)).toBe('apply');
+  expect(route('new-tag', 0.95)).toBe('apply');
+});</code></pre>
+    <p>
+      Not every suggestion needs a gate. If undoing a wrong one takes a click and nothing acts on it in the meantime, like a draft label, applying everything with an easy undo is enough. The gate earns its place where a wrong apply sets something real in motion.
     </p>
   </div>
 </section>
