@@ -24,7 +24,7 @@ ogImage: https://frontendcasebook.com/brand/cases/slo-burn-rate-alerts-og.png
   </div>
   <div class="tone-mid">
     <p>
-      The alert paged the on-call engineer whenever more than 1% of the last five minutes of page views were slow. In a month with nothing wrong, it paged 326 times.
+      The alert paged the on-call engineer whenever more than 1% of the last five minutes of page views were slow. Replayed over a month with nothing wrong, as the demo below does, it pages 326 times.
     </p>
   </div>
   <div class="tone-staff">
@@ -149,6 +149,35 @@ ogImage: https://frontendcasebook.com/brand/cases/slo-burn-rate-alerts-og.png
   <div class="tone-staff">
     <p>
       Browser SLIs only count page views that report, and views that end quickly often never send their data, so the real slow share is usually a little worse than the measured one. Count page views, not events, or chatty pages dominate the SLI.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code># 99% of views with INP &lt;= 200 ms over 28 days; budget = 0.01
+- alert: InpBudgetFastBurn
+  expr: |
+    sum(rate(inp_slow_views_total[1h])) / sum(rate(inp_views_total[1h])) &gt; 14.4 * 0.01
+    and
+    sum(rate(inp_slow_views_total[5m])) / sum(rate(inp_views_total[5m])) &gt; 14.4 * 0.01
+  labels: { severity: page }
+- alert: InpBudgetBurn
+  expr: |
+    sum(rate(inp_slow_views_total[6h])) / sum(rate(inp_views_total[6h])) &gt; 6 * 0.01
+    and
+    sum(rate(inp_slow_views_total[30m])) / sum(rate(inp_views_total[30m])) &gt; 6 * 0.01
+  labels: { severity: page }
+- alert: InpBudgetSlowBurn
+  expr: |
+    sum(rate(inp_slow_views_total[3d])) / sum(rate(inp_views_total[3d])) &gt; 1 * 0.01
+    and
+    sum(rate(inp_slow_views_total[6h])) / sum(rate(inp_views_total[6h])) &gt; 1 * 0.01
+  labels: { severity: ticket }</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import { SCENARIOS, traffic, naive, burnRate } from './slo-burn-rate-alerts.js';
+
+test('a healthy month pages 326 times on a 5-minute threshold and never on burn rate', () =&gt; {
+  const healthy = traffic(SCENARIOS[0].rate);
+  expect(naive(healthy)).toHaveLength(326);
+  expect(burnRate(healthy)).toHaveLength(0);
+});</code></pre>
+    <p>
+      A low-traffic page, with a few hundred views a day, is not worth burn-rate alerts: the short windows hold too few views to mean anything. A daily report on the 28-day SLI is enough there.
     </p>
   </div>
 </section>
