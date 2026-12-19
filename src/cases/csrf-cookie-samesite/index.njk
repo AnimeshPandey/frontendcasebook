@@ -17,66 +17,66 @@ ogImage: https://frontendcasebook.com/brand/cases/csrf-cookie-samesite-og.png
 
 {# ── Chapter: Hook ── #}
 <section class="case-chapter" data-chapter="hook">
-  <h2>The security audit closed the CSRF ticket, then the pentest reopened it</h2>
+  <h2>The CSRF ticket closed, then reopened</h2>
   <div class="tone-junior">
     <p>
-      A team adds <code>SameSite=Lax</code> to their session cookie after a security review flags missing CSRF protection. It ships, the ticket closes, everyone moves on. A pentest six months later still finds a working CSRF exploit, on an action that deletes an API key through a plain link the admin panel happened to implement as <code>GET</code>.
+      A team adds <code>SameSite=Lax</code> to its session cookie after a review flags missing CSRF protection, and the ticket closes. Six months later a pentest still finds a working CSRF attack: the admin panel revokes a session through a plain <code>GET</code> link.
     </p>
     <p>
-      <code>SameSite=Lax</code> did exactly what it says: it blocks the cookie from being sent on cross-site <code>POST</code> requests. It was never going to stop a cross-site <code>GET</code>, because Lax mode explicitly allows the cookie through for top-level navigations using a "safe" HTTP method, and <code>GET</code> counts as safe regardless of what the endpoint does with it.
+      <code>SameSite=Lax</code> did what it says. It withholds the cookie from cross-site requests except top-level navigations that use a safe method, such as following a link, and <code>GET</code> counts as safe whatever the endpoint does with it.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      "We set SameSite, CSRF is handled" treats the attribute as a blanket fix rather than what it is: a browser-enforced rule about when a cookie is attached to a request, scoped to specific request shapes. Any state-changing endpoint that doesn't match those scoped rules, most commonly a <code>GET</code> route, sits entirely outside what SameSite protects.
+      "We set SameSite, so CSRF is handled" treats the attribute as a blanket fix. It is a browser rule about when a cookie goes with a request, and a state-changing <code>GET</code> route sits outside it.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      The deeper issue is treating "site" and "origin" as the same boundary. SameSite's notion of "same site" is the registrable domain, not the exact origin, so a request from a different subdomain of the same registrable domain is still same-site as far as the cookie is concerned. If any subdomain is attacker-influenced (user-generated content served on a shared domain, a compromised internal tool on a sibling subdomain), SameSite provides no protection against it at all.
+      "Site" is also wider than "origin". SameSite compares the registrable domain, so a request from another subdomain of the same domain is same-site. If any subdomain can be influenced by an attacker, such as user uploads served from it, SameSite doesn't protect you from it.
     </p>
   </div>
 </section>
 
 {# ── Chapter: Concept ── #}
 <section class="case-chapter" data-chapter="concept">
-  <h2>What Lax and Strict gate, and what they don't touch</h2>
+  <h2>What Lax and Strict block</h2>
   <div class="tone-junior">
     <p>
-      <code>SameSite=Strict</code> never sends the cookie on a cross-site request of any kind, including a link a user clicks from an email or another site. <code>SameSite=Lax</code> is the middle ground: it blocks the cookie on cross-site <code>POST</code>s, image loads, iframe loads, and fetch/XHR calls, but still sends it when the user's browser does a top-level navigation (typing a URL, following a link, a page-level redirect) using a safe method like <code>GET</code>. That one carve-out is deliberate, without it, following a link into a site you're logged into would log you out.
+      <code>SameSite=Strict</code> never sends the cookie cross-site, not even when someone follows a link from an email. <code>SameSite=Lax</code> withholds it from cross-site <code>POST</code>s, images, iframes and <code>fetch</code> calls, but sends it on top-level navigations with a safe method, such as following a link. Without that exception, following a link into a site you're signed in to would show you signed out.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      Concretely: an attacker page with <code>&lt;a href="https://victim.com/settings/revoke-session?id=42"&gt;</code>, or JavaScript that redirects the top-level page there, counts as a top-level navigation with a safe method. The Lax-scoped cookie goes along for the ride. The same attacker page trying the equivalent via a hidden auto-submitting <code>&lt;form method="POST"&gt;</code>, or an <code>&lt;img&gt;</code> tag pointed at that URL, does not get the cookie attached, both are exactly the shapes Lax was built to block.
+      So an attacker page with <code>&lt;a href="https://victim.com/settings/revoke-session?id=42"&gt;</code>, or a script that sends the top-level page there, gets the cookie sent. A hidden auto-submitting <code>&lt;form method="POST"&gt;</code> or an <code>&lt;img&gt;</code> pointed at the same URL does not.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      This means the SameSite attribute only closes the gap for requests it was designed to gate; it does nothing to fix an application that exposes state changes over <code>GET</code> in the first place, that's a separate, older mistake (GET should be safe/idempotent per the HTTP spec) that SameSite can't retroactively patch. A real CSRF token remains necessary wherever a state-changing action can't be moved off <code>GET</code>, wherever a same-registrable-domain subdomain isn't fully trusted, or as defense-in-depth against a browser or proxy that doesn't correctly enforce SameSite (older WebViews, some non-browser HTTP clients ignore the attribute entirely since it's a client-side cookie-jar behavior, not something the server can verify happened).
+      SameSite can't fix an app that changes state over <code>GET</code>; that is an older mistake, since HTTP defines <code>GET</code> as safe. OWASP's advice: don't use <code>GET</code> for state changes, and treat SameSite as defense in depth beside a CSRF token unless every <code>GET</code> handler has been audited.
     </p>
   </div>
 </section>
 
 {# ── Chapter: Story ── #}
 <section class="case-chapter" data-chapter="story-1">
-  <h2>The "quick revoke" link that outlived the migration to SameSite</h2>
+  <h2>The "quick revoke" link</h2>
   <div class="tone-junior">
     <p>
-      An admin panel had a "revoke session" action implemented years earlier as a plain link, <code>GET /settings/revoke-session?id=42</code>, because at the time it was the fastest way to ship a one-click action with no JavaScript required. When the security team added <code>SameSite=Lax</code> to the session cookie during a later hardening pass, this endpoint didn't come up in the review, it wasn't flagged as unusual, GET links are everywhere in the admin UI.
+      An admin panel had a "revoke session" action built years earlier as a plain link, <code>GET /settings/revoke-session?id=42</code>, because it was the quickest way to ship a one-click action without JavaScript. When the team added <code>SameSite=Lax</code>, nobody looked at it: the admin UI is full of <code>GET</code> links.
     </p>
     <p>
-      A pentest found it within an hour: a page hosted elsewhere with a link styled to look like a normal outbound link, and a short script that auto-triggered a top-level navigation to it if the visitor didn't click fast enough. Any logged-in admin who opened that page had their own session silently revoked by their own browser, carrying their own valid SameSite=Lax cookie straight to a GET endpoint that never should have been allowed to change state.
+      The pentest built a page elsewhere with a link to it, plus a script that navigated there if the visitor didn't click. Any signed-in admin who opened the page revoked their own session, through their own browser and their own valid cookie.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      The fix had two parts, not one: the revoke action moved to <code>POST</code> with a CSRF token validated server-side, and the team added a lint rule flagging any route handler that mutated data while only accepting <code>GET</code>. SameSite stayed in place, it was correctly protecting every other endpoint, this one had simply never been inside the boundary it draws.
+      The fix had two parts. The action moved to <code>POST</code> with a CSRF token checked on the server, and a lint rule now flags any route that changes data while accepting <code>GET</code>. SameSite stayed: it was protecting every other endpoint correctly.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      The retrospective's real finding wasn't "SameSite doesn't work," it was that the security review had validated the cookie attribute in isolation without auditing which endpoints could mutate state and by what method, the two need to be checked together, one without the other leaves exactly this kind of gap invisible until someone goes looking for it on purpose.
+      The retrospective found that the review had checked the cookie attribute without listing which endpoints change state and by what method. The two have to be checked together.
     </p>
   </div>
 </section>
@@ -90,7 +90,7 @@ ogImage: https://frontendcasebook.com/brand/cases/csrf-cookie-samesite-og.png
 </section>
 
 <section class="case-chapter" data-chapter="demo">
-  <h2>Simulate a cross-site attack against each version of the endpoint</h2>
+  <h2>Attack each version</h2>
   <div class="tone-junior">
     <p>Click "Simulate cross-site attack" in each mode and watch whether the simulated attacker page manages to trigger the state change.</p>
   </div>
@@ -98,7 +98,9 @@ ogImage: https://frontendcasebook.com/brand/cases/csrf-cookie-samesite-og.png
     <p>The vulnerable version fires over a plain GET link, the SameSite=None cookie rides along, the action fires. The hardened version blocks the GET from mutating anything and rejects the cross-site POST attempt too, for two independent reasons.</p>
   </div>
   <div class="tone-staff">
-    <p>Notice the hardened log shows two separate rejections, not one, the SameSite cookie policy blocks the cross-site POST attempt on its own, and the missing CSRF token would have blocked it even if the cookie had somehow been sent, that overlap is the defense-in-depth point.</p>
+    <p>
+      The hardened log shows two rejections: SameSite stops the cross-site <code>POST</code> carrying the cookie, and the missing token would have stopped it even if the cookie had gone. That overlap is the defense in depth.
+    </p>
   </div>
 
   <section class="case-demo"
@@ -136,20 +138,39 @@ ogImage: https://frontendcasebook.com/brand/cases/csrf-cookie-samesite-og.png
 
 {# ── Chapter: FE Depth ── #}
 <section class="case-chapter" data-chapter="fe-depth">
-  <h2>The subdomain gap, and why the browser can't be the only enforcement point</h2>
+  <h2>Subdomains, and checks the server can see</h2>
   <div class="tone-junior">
     <p>
-      Never implement a state-changing action, anything that deletes, revokes, transfers, or updates something, so that it can be triggered by a plain <code>GET</code> request. This is true independent of SameSite entirely, it's the older and more fundamental rule that GET requests should be safe to fire without side effects, SameSite=Lax's carve-out for top-level GET is exactly why that older rule still matters today.
+      Never let a plain <code>GET</code> delete, revoke, transfer or update anything. That rule is older than SameSite, and Lax's exception for top-level <code>GET</code> is why it still matters.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      SameSite's "same site" boundary is the registrable domain, so <code>uploads.victim.com</code> and <code>app.victim.com</code> are the same site to a cookie scoped there, even though they're different origins and may be operated by different, less-trusted teams. If either subdomain can be influenced by an attacker (unsanitized user-uploaded HTML served from it, a lower-security internal tool on it), that subdomain can issue same-site requests carrying the cookie, and SameSite offers zero protection against that path.
+      <code>uploads.victim.com</code> and <code>app.victim.com</code> are the same site, though they are different origins and may be run by different teams. If an attacker can influence either, for example through user-uploaded HTML, that subdomain can send same-site requests with the cookie.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      SameSite is enforced entirely by the browser reading a cookie attribute, it verifies nothing server-side, and it isn't sent at all by non-browser HTTP clients or older WebView-based apps that don't implement the SameSite cookie-jar rules correctly. A server that has no CSRF-token check at all, relying purely on the client to have honored SameSite correctly, has no way to detect or reject a request from a client that simply didn't. Server-side token validation is the only half of this defense the server can verify happened.
+      SameSite is enforced by the browser, and the server can't confirm it happened. Users on browsers that don't enforce it get no protection. A token checked on the server works whatever the browser does.
+    </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Set-Cookie: session=...; Secure; HttpOnly; SameSite=Lax; Path=/
+import { timingSafeEqual } from 'node:crypto';
+
+const tokensMatch = (a = '', b = '') =&gt;
+  a.length === b.length &amp;&amp; timingSafeEqual(Buffer.from(a), Buffer.from(b));
+
+app.post('/settings/revoke-session', requireAdmin, (req, res) =&gt; {
+  if (!tokensMatch(req.body.csrf, req.session.csrf)) return res.sendStatus(403);
+  revokeSession(req.body.id);
+  res.sendStatus(204);
+});</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('revoke needs POST and a token', async ({ request }) =&gt; {
+  // request runs with a signed-in admin's storageState
+  expect((await request.get('/settings/revoke-session?id=42')).status()).toBe(404);
+  expect((await request.post('/settings/revoke-session', { form: { id: '42' } })).status()).toBe(403);
+});</code></pre>
+    <p>
+      Read-only routes don't need a token: a <code>GET</code> that changes nothing gives a forged request nothing to do, so a token there is not worth the plumbing.
     </p>
   </div>
 </section>
@@ -166,9 +187,9 @@ ogImage: https://frontendcasebook.com/brand/cases/csrf-cookie-samesite-og.png
     <h3>Key takeaways</h3>
     <ul>
       <li>
-        <div class="tone-junior">SameSite=Lax blocks a cookie from being sent on cross-site POST requests and subresource loads, but still sends it on a cross-site top-level GET navigation: a state change reachable via a plain link is not protected by SameSite at all.</div>
-        <div class="tone-mid">Never implement a state-changing action behind GET. SameSite is scoped to specific request shapes, it can't retroactively protect an endpoint that was never inside the boundary it draws.</div>
-        <div class="tone-staff">SameSite's "same site" is the registrable domain, not the origin, so an untrusted subdomain is unprotected, and the browser-enforced attribute can't be verified server-side: a real CSRF token is still the only check the server can confirm happened.</div>
+        <div class="tone-junior">SameSite=Lax still sends the cookie when someone follows a cross-site link, so a state change behind GET isn't protected.</div>
+        <div class="tone-mid">Never change state behind GET. SameSite can't protect an endpoint outside the requests it covers.</div>
+        <div class="tone-staff">"Same site" means the registrable domain, so subdomains count. Keep a CSRF token the server checks.</div>
       </li>
     </ul>
   </div>
