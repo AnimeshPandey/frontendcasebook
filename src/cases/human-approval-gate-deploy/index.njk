@@ -151,6 +151,31 @@ ogImage: https://frontendcasebook.com/brand/cases/human-approval-gate-deploy-og.
     <p>
       Log every approval and rejection with who approved it and the exact parameters shown, this is the audit trail that matters after an incident, not the agent's internal reasoning trace, since the reasoning didn't cause the outcome, the click did.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const pending = new Map();
+
+// the tool the agent calls: it proposes and never runs
+export function proposeFlagChange({ flag, from, to, reason }) {
+  const id = crypto.randomUUID();
+  pending.set(id, { flag, from, to, reason, expiresAt: Date.now() + 15 * 60_000 });
+  return { status: 'pending_approval', id };
+}
+
+// called only from the approval UI, by a signed-in person
+export async function approve(id, user) {
+  const p = pending.get(id);
+  if (!p || Date.now() &gt; p.expiresAt) throw new Error('Expired: ask the agent to propose again');
+  if ((await flags.get(p.flag)) !== p.from) throw new Error('The flag changed since the proposal');
+  pending.delete(id);
+  await flags.set(p.flag, p.to);
+  await audit.log({ action: 'flag.set', ...p, approvedBy: user.id });
+}</code></pre>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a proposal changes nothing until a person approves it, and only once', async () =&gt; {
+  const { id } = proposeFlagChange({ flag: 'new-checkout', from: 50, to: 5, reason: 'error rate' });
+  expect(await flags.get('new-checkout')).toBe(50);
+  await approve(id, { id: 'ana' });
+  expect(await flags.get('new-checkout')).toBe(5);
+  await expect(approve(id, { id: 'ana' })).rejects.toThrow('Expired');
+});</code></pre>
   </div>
 </section>
 
