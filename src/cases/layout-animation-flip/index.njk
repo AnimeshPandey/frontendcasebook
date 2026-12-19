@@ -148,6 +148,25 @@ ogImage: https://frontendcasebook.com/brand/cases/layout-animation-flip-og.png
     <p>
       For long lists, batch all First measurements before any DOM mutation happens (avoid interleaving reads and writes, which forces synchronous layout thrashing), then batch all Last measurements after the single DOM update, this is why FLIP implementations measure everything up front rather than element-by-element.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>export function flip(container, mutate) {
+  const first = new Map([...container.children].map((el) =&gt; [el, el.getBoundingClientRect()]));  // all reads
+  mutate();                                                                                      // one write
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (const el of container.children) {
+    const a = first.get(el);
+    if (!a) continue;                                   // new items have no First: fade them in separately
+    const b = el.getBoundingClientRect();
+    const dx = a.left - b.left, dy = a.top - b.top;
+    if (dx || dy) el.animate(
+      [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }],
+      { duration: 250, easing: 'cubic-bezier(0.2, 0, 0, 1)' });
+  }
+}
+
+shuffleButton.onclick = () =&gt; flip(list, () =&gt; list.append(...shuffle([...list.children])));</code></pre>
+    <p>
+      Where <code>document.startViewTransition()</code> works (Chrome 111, Safari 18, Firefox 144) and each item has its own <code>view-transition-name</code>, hand-written FLIP is not worth keeping: the browser measures and animates the move for you.
+    </p>
   </div>
 </section>
 
