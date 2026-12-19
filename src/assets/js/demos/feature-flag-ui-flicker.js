@@ -37,7 +37,7 @@ function articleMarkup(withBannerNow) {
 }
 
 const BANNER_HTML = `<div id="cbk-ffl-banner" style="background:color-mix(in srgb, var(--casebook-accent) 18%, var(--casebook-surface-2));border:1px solid var(--casebook-accent);border-radius:6px;padding:8px 10px;margin-bottom:10px;font-size:11.5px;">
-  🎉 New pricing is here: <strong>see what changed</strong>
+  New pricing is here: <strong>see what changed</strong>
 </div>`;
 
 function setupBroken(vp) {

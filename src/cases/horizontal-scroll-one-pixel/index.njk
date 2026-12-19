@@ -70,27 +70,27 @@ document.querySelectorAll('*').forEach(el => {
 <section class="case-chapter" data-chapter="story-1">
   <h2>The fix hierarchy</h2>
   <div class="tone-junior">
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>/* ❌ Hides the symptom, and whatever sticks out */
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>/* ✗ Hides the symptom, and whatever sticks out */
 html, body { overflow-x: hidden; }
 
-/* ✅ Fix the element instead */
+/* ✓ Fix the element instead */
 .hero-image { max-width: 100%; }
 .code-block { overflow-x: auto; }
 .long-link { overflow-wrap: anywhere; }
 .full-bleed { margin-inline: calc(-1 * var(--page-pad)); }
 
-/* ✅ Safe container default */
+/* ✓ Safe container default */
 *, *::before, *::after { box-sizing: border-box; }
 img, video, canvas { max-width: 100%; }</code></pre>
     <p>The quick fix has a trap. With <code>overflow-x: hidden</code> on <code>body</code> alone, or on <code>html</code> alone, browsers apply it to the whole viewport and <code>position: sticky</code> keeps working. Set it on <strong>both</strong>, as many snippets do, and <code>body</code> becomes a scroll container of its own. Sticky headers then scroll away with the page.</p>
   </div>
   <div class="tone-mid">
     <p>The real culprit is often a flex or grid child that refuses to shrink. Add <code>min-width: 0</code> to flex children; by default they have <code>min-width: auto</code> which prevents shrinking below content size.</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>/* ❌ flex child refuses to shrink, overflows container */
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>/* ✗ flex child refuses to shrink, overflows container */
 .flex-container { display: flex; }
 .flex-child { } /* min-width: auto by default */
 
-/* ✅ Allow shrinking */
+/* ✓ Allow shrinking */
 .flex-child { min-width: 0; overflow: hidden; }</code></pre>
   </div>
   <div class="tone-staff">
@@ -120,7 +120,7 @@ img, video, canvas { max-width: 100%; }</code></pre>
   <div class="case-ui-strip">
     <figure>
       <figcaption>Before: 100vw includes the scrollbar's space, so it overflows wherever scrollbars take up room</figcaption>
-      <pre><code>/* ❌ 100vw counts the space under a classic scrollbar */
+      <pre><code>/* ✗ 100vw counts the space under a classic scrollbar */
 .hero {
   width: 100vw;       /* 1000px, but only 985px is free */
   background: #0066ff;
@@ -132,7 +132,7 @@ img, video, canvas { max-width: 100%; }</code></pre>
     </figure>
     <figure>
       <figcaption>After: 100% stays within the parent (no scrollbar gutter issue)</figcaption>
-      <pre><code>/* ✅ A block already fills its parent. 100% never counts the scrollbar */
+      <pre><code>/* ✓ A block already fills its parent. 100% never counts the scrollbar */
 .hero {
   width: 100%;        /* always fits the content area */
   background: #0066ff;
@@ -160,7 +160,7 @@ img, video, svg { max-width: 100%; }</code></pre>
   <div class="tone-staff"><p>That comparison is the whole test. Run <code>document.documentElement.scrollWidth &gt; document.documentElement.clientWidth</code> on every page in your browser tests and this bug can't come back unnoticed.</p></div>
 
   <section class="case-demo" aria-label="Try it: horizontal overflow" data-required="true" data-demo-type="toggle" data-demo-slug="horizontal-scroll-one-pixel">
-    <div class="case-demo__header"><span class="case-demo__title">⚡ Interactive demo</span></div>
+    <div class="case-demo__header"><span class="case-demo__title">Interactive demo</span></div>
     <div class="case-demo__body">
       <noscript><div class="case-demo__noscript"><p><strong>Demo requires JavaScript.</strong></p></div></noscript>
       <div class="case-demo__interactive" hidden>

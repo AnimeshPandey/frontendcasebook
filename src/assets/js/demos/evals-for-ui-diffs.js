@@ -35,7 +35,7 @@ function renderBroken(vp) {
       </div>
       <div id="eud-broken-result" style="font-size:12px;color:var(--casebook-ink-muted);min-height:40px;">
         ${laterRevealed
-          ? '<strong style="color:var(--casebook-critical);">⚠ 7 complaints filed: "suggestions have been kind of bad lately."</strong><br>No record of which inputs regressed or why. The only signal is the aggregate complaint count.'
+          ? '<strong style="color:var(--casebook-critical);">7 complaints filed: "suggestions have been kind of bad lately."</strong><br>No record of which inputs regressed or why. The only signal is the aggregate complaint count.'
           : shipped
             ? 'Live now. No scores, no comparison: quality is unknown until someone notices.'
             : ''}
@@ -68,7 +68,7 @@ function renderFixed(vp) {
       return `<tr>
         <td style="padding:4px 8px;font-size:12px;">${c.label}</td>
         <td style="padding:4px 8px;font-size:12px;text-align:center;">${c.oldPass ? '✓' : '✗'}</td>
-        <td style="padding:4px 8px;font-size:12px;text-align:center;${regressed ? 'color:var(--casebook-critical);font-weight:600;' : ''}">${c.newPass ? '✓' : '✗'}${regressed ? ' ⚠' : ''}</td>
+        <td style="padding:4px 8px;font-size:12px;text-align:center;${regressed ? 'color:var(--casebook-critical);font-weight:600;' : ''}">${c.newPass ? '✓' : '✗'}${regressed ? ' ⚠︎' : ''}</td>
       </tr>`;
     }).join('');
     const regressedCount = GOLDEN_SET.filter((c) => c.oldPass && !c.newPass).length;
@@ -84,7 +84,7 @@ function renderFixed(vp) {
         <tbody>${rows}</tbody>
       </table>
       <p style="font-size:12px;font-weight:600;${regressedCount ? 'color:var(--casebook-critical);' : 'color:var(--casebook-ink);'}margin:0;">
-        ${regressedCount ? `⛔ Merge blocked, ${regressedCount} of ${GOLDEN_SET.length} cases regressed.` : '✓ All cases pass, safe to merge.'}
+        ${regressedCount ? `✗ Merge blocked, ${regressedCount} of ${GOLDEN_SET.length} cases regressed.` : '✓ All cases pass, safe to merge.'}
       </p>
     `;
   }

@@ -39,7 +39,7 @@ function setup(vp, mode) {
     if (fixed) {
       return `<div data-field="${id}" style="padding:${err ? '6px 0 6px 10px' : '6px 0'};${err ? `border-left:4px solid ${RED};` : ''}">
         <label for="vr-${id}" style="font-weight:600;">${label}${optional ? ' <span style="font-weight:400;color:var(--casebook-ink-muted);">(optional)</span>' : ''}</label>
-        ${err ? `<p id="vr-${id}-err" data-red style="margin:4px 0 0;color:${RED_TEXT};font-weight:700;">⚠ <span class="vr-sr">Error: </span>${msg}</p>` : ''}
+        ${err ? `<p id="vr-${id}-err" data-red style="margin:4px 0 0;color:${RED_TEXT};font-weight:700;">⚠︎ <span class="vr-sr">Error: </span>${msg}</p>` : ''}
         <input id="vr-${id}" value="${val}" ${err ? `aria-invalid="true" aria-describedby="vr-${id}-err"` : ''} style="${input}border:${err ? `2px solid ${RED}` : '1px solid var(--casebook-border)'};">
       </div>`;
     }

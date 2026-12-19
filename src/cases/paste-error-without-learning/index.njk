@@ -39,12 +39,12 @@ ogImage: https://frontendcasebook.com/brand/cases/paste-error-without-learning-o
   <h2>The diagnosis-first pattern</h2>
   <div class="tone-junior">
     <p>Before pasting an error into AI, write one sentence: <em>what you think is wrong</em>. That's it. One sentence forces your brain to engage with the error message instead of treating it as a black box to hand off.</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ❌ Paste-without-diagnosis
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✗ Paste-without-diagnosis
 "TypeError: Cannot read properties of undefined (reading 'map')
 [stack trace]
 fix this"
 
-// ✅ Diagnosis-first
+// ✓ Diagnosis-first
 "Getting 'Cannot read properties of undefined (reading map)' at line 47.
 I think products is undefined on the first render because the React Query
 hook hasn't resolved yet. Is that right? And if so, why doesn't the
@@ -97,7 +97,7 @@ component wait for isLoading before rendering?"</code></pre>
   <div class="case-ui-strip">
     <figure>
       <figcaption>Before: raw compiler output pasted directly into agent turn</figcaption>
-      <pre><code>// ❌ 214 lines of raw tsc output as agent input
+      <pre><code>// ✗ 214 lines of raw tsc output as agent input
 const agentInput = `
 src/api.ts(42,14): error TS2345: Argument of type 'string' is not
   assignable to parameter of type 'number'.
@@ -111,7 +111,7 @@ src/utils.ts(18,11): error TS7006: Parameter 'x' implicitly has an
     </figure>
     <figure>
       <figcaption>After: structured error digest: file, line, code, message</figcaption>
-      <pre><code>// ✅ Structured digest, ~400 tokens for the same 19 errors
+      <pre><code>// ✓ Structured digest, ~400 tokens for the same 19 errors
 function parseTscOutput(rawOutput) {
   const lines = rawOutput.split('\n');
   const seen = new Set();
@@ -141,7 +141,7 @@ function parseTscOutput(rawOutput) {
   <div class="tone-staff"><p>In the paste mode, the suggested fix adds <code>?.map()</code>, which hides the undefined rather than preventing it. The diagnose mode identifies the missing loading guard and the type annotation that should have caught this at compile time.</p></div>
 
   <section class="case-demo" aria-label="Try it: paste vs diagnose-first" data-required="true" data-demo-type="toggle" data-demo-slug="paste-error-without-learning">
-    <div class="case-demo__header"><span class="case-demo__title">⚡ Interactive demo</span></div>
+    <div class="case-demo__header"><span class="case-demo__title">Interactive demo</span></div>
     <div class="case-demo__body">
       <noscript><div class="case-demo__noscript"><p><strong>Demo requires JavaScript.</strong></p></div></noscript>
       <div class="case-demo__interactive" hidden>

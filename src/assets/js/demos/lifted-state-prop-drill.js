@@ -66,7 +66,7 @@ function shell() {
 function cardHtml(name, sig, touched) {
   const border = touched ? 'var(--casebook-accent)' : 'var(--casebook-border)';
   const badge = touched
-    ? '<span style="font-size:11px;font-weight:700;color:var(--casebook-accent-ink);">✏️ edited</span>'
+    ? '<span style="font-size:11px;font-weight:700;color:var(--casebook-accent-ink);">edited</span>'
     : '<span style="font-size:11px;color:var(--casebook-ink-faint);">, unchanged, </span>';
   return `
     <div style="border:1px solid ${border};border-radius:8px;padding:8px 10px;background:var(--casebook-bg);transition:border-color .2s;">

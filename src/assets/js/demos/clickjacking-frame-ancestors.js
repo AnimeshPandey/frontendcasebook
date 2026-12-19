@@ -48,7 +48,7 @@ function setupBroken(vp) {
     const hidden = overlay.querySelector('#cbk-cja-hidden');
     if (hidden) {
       hidden.addEventListener('click', () => {
-        log.textContent = '💥 Click landed on the hidden "Disable 2FA" button, not the visible decoy. 2FA disabled.';
+        log.textContent = 'Click landed on the hidden "Disable 2FA" button, not the visible decoy. 2FA disabled.';
         log.style.color = 'var(--casebook-critical)';
       });
     }

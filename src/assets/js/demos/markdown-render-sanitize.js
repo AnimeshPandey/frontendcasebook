@@ -92,7 +92,7 @@ function setup(vp, mode) {
   let ran = false;
   window.__cbkMrsPayloadRan = () => {
     ran = true;
-    banner.textContent = '⚠️ Payload executed: the img onload handler ran real JavaScript inside this page.';
+    banner.textContent = '✗ Payload executed: the img onload handler ran real JavaScript inside this page.';
     banner.style.background = '#c0392b';
     banner.style.color = '#fff';
     banner.style.borderColor = '#c0392b';

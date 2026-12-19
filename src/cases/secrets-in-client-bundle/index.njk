@@ -40,10 +40,10 @@ ogImage: https://frontendcasebook.com/brand/cases/secrets-in-client-bundle-og.pn
   <h2>Three patterns that keep secrets on the server</h2>
   <div class="tone-junior">
     <p><strong>Pattern 1: API proxy (simplest)</strong>: your frontend calls your own backend; your backend calls the third-party API with the key.</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ❌ Frontend calls third-party directly with key
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✗ Frontend calls third-party directly with key
 fetch(`https://api.weather.com?key=${process.env.REACT_APP_KEY}`)
 
-// ✅ Frontend calls your proxy; key lives on server
+// ✓ Frontend calls your proxy; key lives on server
 fetch('/api/weather') // → your server → weather API with key</code></pre>
     <p><strong>Pattern 2: serverless function</strong>: a Vercel/Netlify/Cloudflare function holds the key and proxies the request. Frontend calls the function URL.</p>
     <p><strong>Pattern 3: BFF (Backend for Frontend)</strong>: a thin Express/Fastify server routes all third-party API calls, adds auth, and exposes a safe API surface to the frontend.</p>
@@ -99,10 +99,10 @@ fetch('/api/weather') // → your server → weather API with key</code></pre>
   <div class="case-ui-strip">
     <figure>
       <figcaption>Before: secret key in client component, visible in bundle</figcaption>
-      <pre><code>// ❌ .env.local (or .env)
+      <pre><code>// ✗ .env.local (or .env)
 NEXT_PUBLIC_STRIPE_KEY=sk_live_abc123secret
 
-// ❌ ClientComponent.tsx: key baked into JS bundle at build time
+// ✗ ClientComponent.tsx: key baked into JS bundle at build time
 import Stripe from 'stripe';
 const stripe = new Stripe(process.env.NEXT_PUBLIC_STRIPE_KEY!);
 
@@ -113,11 +113,11 @@ export async function createPaymentIntent(amount: number) {
     </figure>
     <figure>
       <figcaption>After: secret key in API route only; client calls the API route</figcaption>
-      <pre><code>// ✅ .env.local, no NEXT_PUBLIC_ prefix: server-only
+      <pre><code>// ✓ .env.local, no NEXT_PUBLIC_ prefix: server-only
 STRIPE_SECRET_KEY=sk_live_abc123secret
 NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_live_xyz789public
 
-// ✅ app/api/create-payment-intent/route.ts (server-only)
+// ✓ app/api/create-payment-intent/route.ts (server-only)
 import Stripe from 'stripe';
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 
@@ -129,7 +129,7 @@ export async function POST(req: Request) {
   return Response.json({ clientSecret: intent.client_secret });
 }
 
-// ✅ ClientComponent.tsx: only publishable key reaches browser
+// ✓ ClientComponent.tsx: only publishable key reaches browser
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);</code></pre>
     </figure>
   </div>
@@ -142,7 +142,7 @@ const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!
   <div class="tone-staff"><p>Run strings on the minified bundle (cat bundle.js | grep -o 'KEY[^&]*'). Even in production builds with dead-code elimination, environment-variable substitution bakes the key into the output at build time.</p></div>
 
   <section class="case-demo" aria-label="Try it: exposed vs proxied secret" data-required="true" data-demo-type="toggle" data-demo-slug="secrets-in-client-bundle">
-    <div class="case-demo__header"><span class="case-demo__title">⚡ Interactive demo</span></div>
+    <div class="case-demo__header"><span class="case-demo__title">Interactive demo</span></div>
     <div class="case-demo__body">
       <noscript><div class="case-demo__noscript"><p><strong>Demo requires JavaScript.</strong></p></div></noscript>
       <div class="case-demo__interactive" hidden>

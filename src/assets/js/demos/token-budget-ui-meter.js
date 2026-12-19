@@ -32,12 +32,12 @@ function setup(vp, mode) {
       if (!fixed) {
         const hot = pct > 0.5;
         if (hot) warnings += 1;
-        $('[data-meter]').innerHTML = `<div style="display:flex;justify-content:space-between;"><span style="color:${hot ? BAD : 'inherit'};font-weight:${hot ? 700 : 400};">${hot ? '⚠ ' : ''}${used().toLocaleString('en-GB')} / ${WINDOW.toLocaleString('en-GB')} tokens (${Math.round(pct * 100)}%)</span></div><div style="height:8px;background:var(--casebook-border);border-radius:4px;"><div style="height:100%;width:${Math.min(100, pct * 100)}%;background:${hot ? BAD : 'var(--casebook-ink)'};border-radius:4px;"></div></div>`;
+        $('[data-meter]').innerHTML = `<div style="display:flex;justify-content:space-between;"><span style="color:${hot ? BAD : 'inherit'};font-weight:${hot ? 700 : 400};">${hot ? '⚠︎ ' : ''}${used().toLocaleString('en-GB')} / ${WINDOW.toLocaleString('en-GB')} tokens (${Math.round(pct * 100)}%)</span></div><div style="height:8px;background:var(--casebook-border);border-radius:4px;"><div style="height:100%;width:${Math.min(100, pct * 100)}%;background:${hot ? BAD : 'var(--casebook-ink)'};border-radius:4px;"></div></div>`;
       } else if (pct > 0.7) {
         const left = Math.max(0, Math.floor((WINDOW * 0.95 - used()) / 6000));
         $('[data-meter]').innerHTML = `<span>Room for about ${left} more long messages. Older messages will be summarised when space runs out; your pinned note stays.</span>`;
       }
-      $('[data-msgs]').innerHTML = `${summary ? `<li><em>Summary of ${summary.count} earlier messages</em></li>` : ''}${msgs.map((m) => `<li>${m.pinned ? '📌 ' : ''}${m.text}</li>`).join('')}`;
+      $('[data-msgs]').innerHTML = `${summary ? `<li><em>Summary of ${summary.count} earlier messages</em></li>` : ''}${msgs.map((m) => `<li>${m.pinned ? 'Pinned: ' : ''}${m.text}</li>`).join('')}`;
       $('[data-msgs]').scrollTop = 1e6;
     };
     const step = () => {
