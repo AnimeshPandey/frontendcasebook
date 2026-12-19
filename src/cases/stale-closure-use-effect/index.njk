@@ -75,6 +75,22 @@ ogImage: https://frontendcasebook.com/brand/cases/stale-closure-use-effect-og.pn
     <p>
       The fixes split on intent. If the callback only needs to change state, use a functional update. If it needs to read the latest value without reacting to it, use <code>useEffectEvent</code> (stable since React 19.2) or a ref. If the effect should restart when the value changes, list the value.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// the callback only changes state: a functional update, one interval
+useEffect(() =&gt; {
+  const id = setInterval(() =&gt; setCount((c) =&gt; c + 1), 1000);
+  return () =&gt; clearInterval(id);
+}, []);
+
+// the listener must read the latest draft without re-subscribing (React 19.2)
+const onKey = useEffectEvent((e) =&gt; {
+  if (e.key === 'Enter' &amp;&amp; e.ctrlKey) send(draft);
+});
+useEffect(() =&gt; {
+  const handler = (e) =&gt; onKey(e);
+  window.addEventListener('keydown', handler);
+  return () =&gt; window.removeEventListener('keydown', handler);
+}, []);</code></pre>
+    <p>A callback that runs once and never reads changing values, such as a page-view ping on mount, is not worth a ref or an Effect Event: <code>[]</code> is enough there.</p>
   </div>
 <aside class="case-pin">
   <p class="case-check__kind">Pin this</p>

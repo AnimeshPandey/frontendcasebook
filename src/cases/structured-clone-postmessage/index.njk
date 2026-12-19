@@ -52,6 +52,13 @@ ogImage: https://frontendcasebook.com/brand/cases/structured-clone-postmessage-o
     <p>
       Large binary data has a third option. An <code>ArrayBuffer</code> can be transferred instead of copied: the memory moves to the other side and the original is detached, left with a <code>byteLength</code> of 0. That's how you hand 30 MB to a worker without paying for a copy.
     </p>
+    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a report message survives the trip to the worker', () =&gt; {
+  const report = sampleReport();
+  const copy = structuredClone(toMessage(report));     // throws DataCloneError if a function sneaks in
+  expect(copy.createdAt).toBeInstanceOf(Date);
+  expect(fromMessage(copy).total.format()).toBe(report.total.format());
+});</code></pre>
+    <p>A message of a few strings and numbers is not worth a <code>toMessage</code> layer: send it as it is.</p>
   </div>
 </section>
 
