@@ -9,10 +9,10 @@ function panel(label, radius, pad) {
 export function initDemo(root) {
   wireToggleDemo(root, {
     renderBroken(vp) {
-      vp.innerHTML = `<div style="padding:16px;display:flex;gap:10px;">${panel('MFE A (v1 tokens)', 4, 8)}${panel('MFE B (v3 tokens)', 12, 14)}</div>`;
+      vp.innerHTML = `<div style="padding:16px;display:flex;gap:10px;">${panel('Checkout (DS v2)', 4, 8)}${panel('Catalog (DS v3)', 8, 12)}</div>`;
     },
     renderFixed(vp) {
-      vp.innerHTML = `<div style="padding:16px;display:flex;gap:10px;">${panel('MFE A (shared DS)', 8, 10)}${panel('MFE B (shared DS)', 8, 10)}</div>`;
+      vp.innerHTML = `<div style="padding:16px;display:flex;gap:10px;">${panel('Checkout (shared DS v3)', 8, 12)}${panel('Catalog (shared DS v3)', 8, 12)}</div>`;
     },
   });
 }

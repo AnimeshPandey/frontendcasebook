@@ -156,6 +156,41 @@ test('main bundle stays under 200 KB after brotli', () =&gt; {
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A team agreed to keep the main bundle under 200 KB and wrote it in a performance doc. Months later it is 340 KB, yet every pull request passed review. Which change stops this happening again?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Ask reviewers to read the performance doc before approving any pull request that adds a dependency</button>
+    <button class="case-check__opt" data-correct>Add a CI check like size-limit that fails the pull request when the built bundle is over the limit</button>
+    <button class="case-check__opt">Measure the bundle once a quarter and open a cleanup ticket whenever it is over the budget</button>
+  </div>
+  <p class="case-check__why">The concept chapter: a tool like size-limit measures the built files in CI and fails the pull request when they go over the limit, so every pull request stays under budget or raises it on purpose. Review asks whether a change looks reasonable, not whether the total stays under budget.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Your size-limit config tracks only dist/main.js. A pull request adds a 60 KB dependency that is used only on a lazy-loaded reports route. What does the check tell you?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It fails, because size-limit adds every chunk the build produces into one total</button>
+    <button class="case-check__opt">Nothing, and that is fine because lazy-loaded code is never downloaded by users</button>
+    <button class="case-check__opt" data-correct>Nothing, because growth in a lazy chunk is hidden when only main.js is tracked</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter says to track each entry point that matters: one main.js number hides growth in a lazy-loaded route or vendor chunk, which people on that page still download.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">You add size-limit to a project whose bundle has drifted to 410 KB against a documented 200 KB budget. Where does the case set the first limit, and why?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Just above the current size, so the check starts green and each cut is its own reviewed change</button>
+    <button class="case-check__opt">At the documented 200 KB, so the failing check forces the team to shrink the bundle right away</button>
+    <button class="case-check__opt">At the current raw file size, since compressed size varies too much between CDNs to budget on</button>
+  </div>
+  <p class="case-check__why">The story chapter: the team set the first limit just above the real size, not at the original 200 KB, so the check started green, merges kept flowing, and each step down toward 200 KB became its own reviewed change. The fe-depth chapter also says to measure compressed size, not raw size.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

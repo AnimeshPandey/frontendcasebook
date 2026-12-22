@@ -140,6 +140,41 @@ async function accessToken() {
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Three tabs share one refresh token. The access token expires and all three tabs are signed out at the same moment. What causes it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">An expired access token ends the whole session on its own</button>
+    <button class="case-check__opt" data-correct>Each tab refreshes with the same token, and reuse looks like theft</button>
+    <button class="case-check__opt">localStorage is wiped when several tabs write to it at once</button>
+  </div>
+  <p class="case-check__why">The hook: each tab read the same refresh token and refreshed at once; the server rotated it on the first request and saw the old token again on the second, which is what theft looks like, so the whole token family was revoked.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">In the fixed design, the access token expires in three tabs. One tab gets the Web Lock first. What do the other two tabs do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Refresh in parallel, since the lock only guards localStorage</button>
+    <button class="case-check__opt">Sign out and sign back in through a silent sign-in each</button>
+    <button class="case-check__opt" data-correct>Wait for the lock, then find a newer token already there</button>
+  </div>
+  <p class="case-check__why">Story 1: the first tab to get the Web Lock refreshes while the others wait and then find a newer token already there, shared over BroadcastChannel, so there is one request per expiry.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Which app does the case say can skip the Web Lock and simply refresh when the token expires?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>A kiosk app that people only ever use in one tab</button>
+    <button class="case-check__opt">An app whose server rotates every refresh token</button>
+    <button class="case-check__opt">An app that uses PKCE for its code exchange</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: an app used in only one tab, such as a kiosk, can skip the lock, but it should be added as soon as two tabs can share one refresh token. Rotation is what makes a shared token risky, not a reason to drop the lock.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

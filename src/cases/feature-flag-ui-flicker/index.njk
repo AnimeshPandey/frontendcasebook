@@ -120,9 +120,44 @@ export async function renderPricing(request) {
   </div>
   <div class="tone-staff">
     <p>
-      Worth distinguishing two kinds of flags here: bucketing flags, deciding which variant a given user sees, are usually stable enough to resolve server-side, often from a hashed user ID, with no live network call needed at all. Killswitch flags, meant to instantly disable a broken feature without a deploy, need to stay pollable and fresh, so the fix there isn't "move it server-side," it's designing the flagged feature as additive UI that only ever appears, never replaces default content the reader has already started engaging with, so there's nothing to visibly swap out from under them.
+      Worth distinguishing two kinds of flags here: bucketing flags, deciding which variant a given user sees, are usually stable enough to resolve server-side, often from a hashed user ID, with no live network call needed at all. Killswitch flags, meant to instantly disable a broken feature without a deploy, need to stay pollable and fresh, so the fix there isn't "move it server-side," it's designing the flagged feature as additive UI that only ever appears, in space reserved for it from first paint, and never replaces default content the reader has already started engaging with, so there's nothing to visibly swap out from under them.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A pricing banner is behind a client-side flag that is fetched after first paint, so it pops in and pushes the page down. Which fix removes the jump?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Add a fade and slide transition so the banner eases in instead of popping in</button>
+    <button class="case-check__opt" data-correct>Evaluate the flag on the server so the first HTML already has the right variant</button>
+    <button class="case-check__opt">Speed up the flag fetch so it usually resolves about 50 ms after first paint</button>
+  </div>
+  <p class="case-check__why">The concept chapter: evaluate the flag on the server so the client's first paint already shows the right variant, with nothing to swap in later. The story shows a fade transition only made the same shift take longer, and fe-depth says even a 50 ms fetch shifts layout after paint.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Server-side flag evaluation is not available for a banner above the fold. Which client-side change stops the content below it from moving when the flag resolves?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Reserve the banner's height whether or not the flag ends up turning it on</button>
+    <button class="case-check__opt">Fetch the flag in parallel with the page's other data so it arrives sooner</button>
+    <button class="case-check__opt">Keep the banner out of the DOM until the flag resolves, then insert it whole</button>
+  </div>
+  <p class="case-check__why">The concept chapter: make the flagged and unflagged states occupy the same space by reserving height for the banner, so a late flag changes what is inside a box, not the box's existence or size. Fe-depth adds that speeding up the fetch does not remove the shift.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A killswitch flag must stay pollable on the client so a broken feature can be turned off without a deploy. How does the case avoid a visible swap for it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Resolve it on the server from a hashed user ID, the same way as a bucketing flag</button>
+    <button class="case-check__opt">Cache its value for the whole session so it cannot change after first paint</button>
+    <button class="case-check__opt" data-correct>Build the flagged feature as additive UI that never replaces content already shown</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: bucketing flags can resolve server-side from a hashed user ID, but killswitch flags must stay pollable and fresh, so the fix is designing the feature as additive UI that never replaces default content the reader has already started engaging with.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

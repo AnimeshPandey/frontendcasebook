@@ -93,3 +93,26 @@ test('axe: answered checks and the pin card have no WCAG 2.2 AA violations in ev
   }
   expect(found, found.join('\n')).toEqual([]);
 });
+
+test('Check yourself on a case without a story: three levelled checks, a score, and no axe violations in any theme', async ({ page }) => {
+  await page.goto('/alt-text-decorative/', { waitUntil: 'networkidle' });
+  await page.addStyleTag({ content: SHOW });
+  const chapter = page.locator('[data-chapter="check"]');
+  await expect(chapter.locator('h2')).toHaveText('Check yourself');
+  const boxes = chapter.locator('.case-check');
+  await expect(boxes).toHaveCount(3);
+  for (const [i, level] of ['junior', 'mid', 'staff'].entries()) {
+    await expect(boxes.nth(i)).toHaveAttribute('data-level', level);
+    await boxes.nth(i).locator('[data-correct]').click();
+    await expect(boxes.nth(i).locator('.case-check__why')).toBeVisible();
+  }
+  await expect(chapter.locator('.case-check__score')).toHaveText(/^3 of 3 on the first try/);
+  await page.addScriptTag({ content: axeSource });
+  const found: string[] = [];
+  for (const theme of tokens.THEMES) {
+    await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme);
+    const { violations } = await page.evaluate(() => (window as any).axe.run(document.querySelector('[data-chapter="check"]'), { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] } }));
+    for (const v of violations) found.push(`[${theme}] ${v.id}: ${v.nodes[0].target.join(' ')}`);
+  }
+  expect(found, found.join('\n')).toEqual([]);
+});

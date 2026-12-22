@@ -97,7 +97,7 @@ relatedCases: []
   </div>
   <div class="tone-mid">
     <p>
-      The fix is an instrumented deprecation date: log every real hit of the shim somewhere visible (a console warning is easy to miss), so the platform team has an actual answer to "is anyone still using this" instead of assuming a changelog entry was sufficient notice.
+      The fix is a deprecation window that measurement ends, not a calendar: log every real hit of the shim somewhere visible (a console warning is easy to miss), so the platform team has an actual answer to "is anyone still using this" instead of assuming a changelog entry was sufficient notice.
     </p>
   </div>
   <div class="tone-staff">
@@ -128,6 +128,42 @@ export function Button({ size = 'md', ...props }) {
       To find duplicate copies, run <code>npm ls @internal/design-system</code> in each app: more than one version listed means both ship. A shim is overkill for a library with two consumers you can update in one afternoon; a coordinated release is enough there.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A shared design system renames <code>&lt;Button size="small"&gt;</code> to <code>size="sm"</code> in v3. What lets its 40 consuming apps keep working and migrate on their own schedule?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>A shim in v3 that maps small to sm, warns once, and points at a codemod</button>
+    <button class="case-check__opt">A major version bump, since semver already tells every app the change breaks</button>
+    <button class="case-check__opt">A Slack post and changelog entry announcing the rename before v3 is published</button>
+  </div>
+  <p class="case-check__why">The concept chapter: a safer v3 keeps the old API working, mapping small to sm internally and logging a one-time warning that points at a codemod, so each team migrates on its own schedule. In the story, publishing v3.0.0 with a Slack message broke 11 apps' CI within a day.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">An app depends on the design system with the range <code>^2.4.0</code>. What happens to that app when the platform team publishes 3.0.0?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">npm installs 3.0.0 on the next install, because a caret accepts any newer version</button>
+    <button class="case-check__opt">npm installs 3.0.0 only once the app's CI passes, because majors need a green build</button>
+    <button class="case-check__opt" data-correct>npm stays on 2.x, because a caret range never crosses into the next major version</button>
+  </div>
+  <p class="case-check__why">The hook chapter: a caret range like ^2.4.0 would never install 3.0.0. Only apps that ask for latest, or merge every bot update on green CI, get the new major with no way to opt in on their own timeline.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Shim telemetry shows zero deprecated-prop hits across every app for two weeks. What does the case say to check before calling the v3 migration done?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">That the shim removal has a fixed calendar date announced to every team in advance</button>
+    <button class="case-check__opt" data-correct>That no app still ships two major versions of the design system, using <code>npm ls</code></button>
+    <button class="case-check__opt">Nothing more, because zero shim hits proves every app now runs only the v3 package</button>
+    <button class="case-check__opt">That every app has deleted its lockfile so the next install resolves v3 alone</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: some apps end up with two major versions in their tree, one direct and one transitive, and both ship. It says to check for duplicate majors even after shim usage hits zero, by running npm ls @internal/design-system in each app.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}
