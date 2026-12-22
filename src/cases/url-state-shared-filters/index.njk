@@ -152,6 +152,43 @@ input.addEventListener('blur', () =&gt; { typing = false; });</code></pre>
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A customer opens an old shared search link with <code>cat=sneakers</code>, a category renamed months ago, and <code>rating=abc</code>. The page shows "No results". Which fix makes such links open something sensible?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Stop putting filters in the URL and keep them in component state instead</button>
+    <button class="case-check__opt">Encode the filters as base64 JSON so nobody can edit the link by hand</button>
+    <button class="case-check__opt" data-correct>Parse each value like form input, keeping known ones and defaulting the rest</button>
+    <button class="case-check__opt">Show an error page saying the link is out of date and can't be opened</button>
+  </div>
+  <p class="case-check__why">The concept and story chapters: anything in the URL can arrive from outside your app, so read it the way you would a form field; the team's <code>fromSearch</code> keeps known values, clamps numbers and falls back to the default for anything else, and the old link now shows results.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A search page keeps its query in the URL and pushes one history entry when typing starts. Which call should each later keystroke make, and why?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct><code>replaceState</code>, since the person is still making the same change</button>
+    <button class="case-check__opt"><code>pushState</code>, so that Back can undo the search one letter at a time</button>
+    <button class="case-check__opt"><code>pushState</code>, since <code>replaceState</code> does not update the address bar</button>
+  </div>
+  <p class="case-check__why">The concept chapter: <code>pushState</code> adds an entry to the tab's history and <code>replaceState</code> changes the current one; push when the person would expect Back to undo the change, and replace while they are still making it, such as typing a query.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A shop renames its sneakers category to shoes, but links with <code>cat=sneakers</code> will keep arriving from old emails. What should the parser do so they still show what the sender meant?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Fall back to the default category, as it does for any unknown value</button>
+    <button class="case-check__opt" data-correct>Map <code>sneakers</code> to <code>shoes</code>, and keep supporting the old name</button>
+    <button class="case-check__opt">Send the visitor to the home page with a notice that the link has expired</button>
+    <button class="case-check__opt">Show the No results page with a hint to ask the sender for a new link</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: treat the URL format as an API you support forever, because old links keep arriving, and when you rename a value, map the old name to the new one in the parser.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

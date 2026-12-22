@@ -133,6 +133,43 @@ test('two concurrent edits end in the same text on both copies', () =&gt; {
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Ben's app sends "delete the character at index 4", meaning the f of "fox" in "The fox jumps." Ana has just typed " quick" after "The" on her copy. What does that delete remove on her copy?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The f of fox, because the delete names the letter Ben saw</button>
+    <button class="case-check__opt">Nothing, because the app sees the note has changed and rejects it</button>
+    <button class="case-check__opt" data-correct>The q of quick, because her insert moved every later letter along</button>
+  </div>
+  <p class="case-check__why">The concept chapter: "delete the character at index 4" works on your own copy, but on Ana's copy, after she typed " quick", index 4 is the q, not the f Ben meant. A position in shared text moves when someone else types.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">In a sequence CRDT, Ana and Ben each type a word right after the same character at the same moment. Once all the edits are synced, what does every copy show?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Both words side by side, ordered by a fixed rule, the same on every copy</button>
+    <button class="case-check__opt">Only the word typed last, since the later edit replaces the earlier one</button>
+    <button class="case-check__opt">Both words, ordered by which arrived first, so the copies can differ</button>
+    <button class="case-check__opt">A conflict marker the two users must resolve by hand, as in a Git merge</button>
+  </div>
+  <p class="case-check__why">The story chapter: when two people type after the same character, a fixed rule decides the order, and every copy applies the same rule, so every copy gets the same text. The fe-depth chapter adds that both words end up side by side, in an order the rule picked.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A long-lived CRDT document keeps every deleted character as a hidden tombstone, and the tombstones keep growing. When can a tombstone safely be removed?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">After a fixed delay, since a letter typed after it rarely arrives that late</button>
+    <button class="case-check__opt" data-correct>Once every copy has seen the delete, which means knowing who all the copies are</button>
+    <button class="case-check__opt">As soon as the local copy saves, since the text no longer shows the character</button>
+    <button class="case-check__opt">Never needs doing, since Yjs stores runs of characters and tombstones cost nothing</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: tombstones grow with every delete and can only be removed once every copy has seen the delete, which means knowing who all the copies are. Long-lived documents need a plan for that, such as compaction on a server every client syncs through.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

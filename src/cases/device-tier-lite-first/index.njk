@@ -122,7 +122,8 @@ relatedCases: []
   return best &lt; 20 &amp;&amp; memory &gt;= 2;
 }
 
-if (fastEnough()) requestIdleCallback(() =&gt; import('./viewer-3d.js').then((m) =&gt; m.mount(slot)));
+const whenIdle = window.requestIdleCallback ?? setTimeout;   // not every browser has requestIdleCallback
+if (fastEnough()) whenIdle(() =&gt; import('./viewer-3d.js').then((m) =&gt; m.mount(slot)));
 loadLink.addEventListener('click', () =&gt; import('./viewer-3d.js').then((m) =&gt; m.mount(slot)));</code></pre>
     <pre class="case-code"><code>test('a throttled phone gets the photo page and can still ask for 3D', async ({ page }) =&gt; {
   const cdp = await page.context().newCDPSession(page);
@@ -137,6 +138,43 @@ loadLink.addEventListener('click', () =&gt; import('./viewer-3d.js').then((m) =&
       A page whose heaviest part is a 40 KB script is not worth a device check; send the same page to everyone and keep it small.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A furniture shop sends its 2.4 MB 3D viewer page to every visitor, and phones with 1 GB of memory keep crashing. What does the case's team change?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Send everyone a light photo page, and add 3D on devices that prove fast</button>
+    <button class="case-check__opt">Keep the full page, and catch the crashes in the JavaScript error tracker</button>
+    <button class="case-check__opt">Send the full page unless <code>navigator.deviceMemory</code> says memory is low</button>
+    <button class="case-check__opt">Keep 3D for everyone, but load the viewer later, once the page is idle</button>
+  </div>
+  <p class="case-check__why">The story chapter: the team sent everyone a 300 KB page with photos and loaded the 3D viewer only when the page found the device fast. Crashes never reach an error tracker, and Safari and Firefox send no memory hint.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">In Safari and Firefox, <code>navigator.deviceMemory</code> is undefined. How should a device check treat that?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">As a low-memory phone, so the visitor always gets the photo page</button>
+    <button class="case-check__opt" data-correct>As no answer at all, so the page's own timing makes the call</button>
+    <button class="case-check__opt">As a fast device, since those browsers mostly run on newer hardware</button>
+    <button class="case-check__opt">As a cue to let the server decide from the client hint headers</button>
+  </div>
+  <p class="case-check__why">The concept chapter: Safari and Firefox don't send these hints, so a missing hint tells you nothing. The fe-depth code reads undefined as not low and lets its best-of-three timing loop decide.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Tabs on low-memory phones run out of memory and die, and the JavaScript error tracker shows nothing. How can the team see how often that still happens after the fix?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Wrap the viewer's mount call in try/catch and send what it catches to the tracker</button>
+    <button class="case-check__opt">Listen for the window <code>error</code> event, which fires as memory runs out, and log it</button>
+    <button class="case-check__opt" data-correct>Use Chromium's Reporting API crash reports, and count sessions ending with no <code>visibilitychange</code></button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: crashes don't show up in JavaScript errors. The Reporting API can send a crash report after the fact in Chromium, and a rise in sessions that end without a <code>visibilitychange</code> event is a rough signal everywhere else.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

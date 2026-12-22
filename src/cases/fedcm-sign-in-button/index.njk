@@ -39,7 +39,7 @@ relatedCases: []
   </div>
   <div class="tone-staff">
     <p>
-      The browser fetches the account list from the provider with its cookies and without saying which site asked: no client id, no <code>Origin</code>, no <code>Referer</code>. The provider learns the site's name when someone chooses to sign in there.
+      The browser fetches the account list from the provider with its cookies and without saying which site asked: no client id, no <code>Origin</code>, no <code>Referer</code>. The provider can't tie a person to a site until that person chooses to sign in there.
     </p>
   </div>
 </section>
@@ -136,6 +136,41 @@ test('a token made for another site is refused', async () =&gt; {
       If people sign in only with your own email and password, FedCM is not worth adding: it helps when another site vouches for who someone is.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A recipe site's "Sign in with Acme ID" button is Acme ID's page in an iframe, reading Acme ID's cookie. For some visitors already signed in to Acme ID, clicking it does nothing. Why?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Their browsers block third-party cookies, so Acme ID sees a stranger</button>
+    <button class="case-check__opt">Their browsers refuse to show another site's page inside an iframe</button>
+    <button class="case-check__opt">Their browsers block pop-ups, which the iframe needs to finish sign-in</button>
+  </div>
+  <p class="case-check__why">The hook chapter: the button read Acme ID's cookie to see who you were, and browsers that block third-party cookies stopped sending it, so to Acme ID those people were strangers.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Visitors already signed in to Acme ID open a recipe page, and none of them clicks sign in. In which setup can Acme ID tell they were there?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">FedCM, because the browser asks Acme ID for their accounts on page load</button>
+    <button class="case-check__opt" data-correct>The iframe, in browsers that send Acme ID's cookie on every page view</button>
+    <button class="case-check__opt">Neither, because Acme ID hears nothing until someone presses its button</button>
+  </div>
+  <p class="case-check__why">The hook chapter: where the cookie arrived, it arrived on every page view, so Acme ID could tell which recipes each person opened, including people who never clicked. With FedCM the browser asks for the account list without saying which site asked.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Another site that also uses Acme ID sends your server a fresh token that Acme ID issued to it for one of your users. Which check refuses that token?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Checking that Acme ID's signature on the token is valid</button>
+    <button class="case-check__opt">Checking that the issuer named in the token is Acme ID</button>
+    <button class="case-check__opt" data-correct>Checking that the token's audience is your own site</button>
+  </div>
+  <p class="case-check__why">The story chapter lists the checks: the signature, the expiry, that the issuer is Acme ID, and that the token was made for this site. A token Acme ID really issued to another site passes the signature and issuer checks, and the fe-depth test refuses it because its aud names another site.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

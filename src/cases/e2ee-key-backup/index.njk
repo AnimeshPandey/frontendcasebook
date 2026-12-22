@@ -103,7 +103,7 @@ relatedCases: []
   </div>
   <div class="tone-mid">
     <p>
-      Create the key as non-extractable once the backup is made. Scripts on the page can then use it and can't copy it out, which limits what an injected script can take.
+      Keep the key non-extractable wherever you can: the first device needs it extractable once, to wrap the backup, and <code>restore()</code> gives every new device a non-extractable copy. Scripts on the page can then use it and can't copy it out, which limits what an injected script can take.
     </p>
   </div>
   <div class="tone-staff">
@@ -143,6 +143,41 @@ export async function restore(code, wrapped) {
       In the DevTools Network panel, the backup request should carry 40 bytes (the 32-byte key plus AES-KW's 8-byte check), never the raw key and never the recovery code.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">An end-to-end encrypted notes app keeps its only key in the browser. Which change lets someone who loses their laptop get their notes back, while the company still can't read them?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Keep a plain copy of the key on the server, sent after a normal sign-in</button>
+    <button class="case-check__opt">Let support re-encrypt the notes with a new key for the new laptop</button>
+    <button class="case-check__opt" data-correct>Keep a copy of the key on the server, locked with a printed recovery code</button>
+  </div>
+  <p class="case-check__why">The concept chapter: a plain copy of the key on the server would let the server read everything, so the safer copy is locked with something only you have, such as a printed recovery code. Support can't help on its own, because only your key opens the notes.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A notes app keeps a copy of each person's key on its server, locked with their account password. A thief steals a copy of the server's data. What can the thief do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Nothing useful, since sign-in limits stop them after a few wrong tries</button>
+    <button class="case-check__opt" data-correct>Try passwords against the locked key on their own computer, all day</button>
+    <button class="case-check__opt">Nothing useful, since an AES-locked key can't be opened by guessing</button>
+  </div>
+  <p class="case-check__why">The story chapter: locking the key with the person's password meant a stolen copy of the server's data would let a thief try passwords all day on their own computer, which is why the team switched to a random 128-bit code.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Notes are encrypted in the browser and the server stores only locked copies. Why can a breached server still expose them in a web app?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>It sends the app's code, so it could send a script that leaks the key</button>
+    <button class="case-check__opt">It keeps the recovery code's hash, so it can unlock the key backup</button>
+    <button class="case-check__opt">It stores each note's IV, and anyone with the IV can decrypt AES-GCM</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: a web app still downloads its code from the server it doesn't trust, so a breached server could send a script that leaks the key. Meta's Code Verify checks WhatsApp Web's scripts against hashes held by Cloudflare for this reason.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

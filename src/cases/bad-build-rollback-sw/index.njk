@@ -108,7 +108,7 @@ relatedCases: []
   </div>
   <div class="tone-staff">
     <p>
-      When people sign in again, a <code>Clear-Site-Data: "cache", "storage"</code> header clears what the old build left behind, service workers included. All of this has to be in the build before the incident, because you can't add a version check to a page that is already open.
+      When people sign in again, a <code>Clear-Site-Data: "cache", "storage"</code> header clears what the old build left behind, service workers included. It clears saved drafts too, so keep drafts on the server, or upload them before sending it. All of this has to be in the build before the incident, because you can't add a version check to a page that is already open.
     </p>
     <pre class="case-code"><code>// app: ask every five minutes whether this build was withdrawn
 setInterval(async () =&gt; {
@@ -128,6 +128,41 @@ self.addEventListener('activate', (event) =&gt; {
       To check it, open DevTools, go to Application, then Service workers: after the fix deploys, the old worker should not sit in "waiting to activate". A forced reload is overkill for a normal release; keep it for withdrawn builds.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A team puts the previous version back on the server minutes after a bad release. Why do tabs opened before that keep running the bad build?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The old files stay cached, and tabs swap only when that cache expires</button>
+    <button class="case-check__opt" data-correct>An open tab keeps the code it started with unless the page asks</button>
+    <button class="case-check__opt">A rollback only reaches people after they sign out and back in</button>
+  </div>
+  <p class="case-check__why">The concept chapter: a tab you leave open keeps running the code it started with, and nothing on the server can change that unless the page asks.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">An app reloads itself when it learns its build was withdrawn. In a drill, most people got the same bad build after every reload. What served it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The server, because a rollback takes about a day to reach everyone</button>
+    <button class="case-check__opt">The page's memory, since a reload reruns the scripts already parsed</button>
+    <button class="case-check__opt" data-correct>The service worker, showing its saved copy first and updating for next time</button>
+  </div>
+  <p class="case-check__why">The story chapter: in the drill the service worker served the same saved copy, because many apps have it show the saved copy first and fetch the new one in the background for next time, so the page reloaded again every five minutes.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">The fix release ships a service worker that calls <code>self.skipWaiting()</code>. Why keep that for incidents rather than every release?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>It can leave an old page running with new files mixed in</button>
+    <button class="case-check__opt">It makes the new worker wait until every open tab has closed</button>
+    <button class="case-check__opt">It stops the browser checking for a newer worker after this one</button>
+  </div>
+  <p class="case-check__why">The concept chapter: a new worker otherwise waits until no tab uses the old one, and <code>self.skipWaiting()</code> ends the wait. During an incident that is what you want, though as a habit it can mix an old page with new files.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

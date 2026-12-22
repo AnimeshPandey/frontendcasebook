@@ -34,7 +34,7 @@ relatedCases: []
   </div>
   <div class="tone-mid">
     <p>
-      Stack traces from minified code have the same problem. The function names stay the same, but the file name, line and column change with every build.
+      Stack traces from minified code have the same problem. Minifiers rename the functions, and the file name, line and column change with every build. Source maps bring the real names back.
     </p>
   </div>
   <div class="tone-staff">
@@ -119,8 +119,8 @@ Sentry.init({
   beforeSend(event, hint) {
     const err = hint.originalException;
     if (err instanceof Error) {
-      const frames = event.exception?.values?.[0]?.stacktrace?.frames ?? [];
-      event.fingerprint = [normalize(err.message), ...frames.map((f) =&gt; f.function ?? '?')];
+      // frames here are still minified; the server groups by stack after source maps
+      event.fingerprint = [err.name, normalize(err.message)];
     }
     return event;
   },
@@ -135,6 +135,43 @@ Sentry.init({
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">An error tracker groups errors by their raw message, and each message carries an order id, a price or a chunk hash. A day's 1,000 errors show as 999 issues. Which change groups them by bug?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Sort the issues by event count so the biggest ones rise to the top</button>
+    <button class="case-check__opt">Group by the top stack frame, with its file name, line and column</button>
+    <button class="case-check__opt">Hide issues seen fewer than three times, since they are only noise</button>
+    <button class="case-check__opt" data-correct>Group by the message with ids, URLs and quoted values replaced by placeholders</button>
+  </div>
+  <p class="case-check__why">The concept and story chapters: two errors from the same bug have different text when the values in them differ, so the team grouped by the message with URLs, quoted values and runs of digits and hex replaced by placeholders, plus the stack's function names, and 999 issues became 3.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A tracker groups errors by the top stack frame, file name, line and column included. One bug in minified code keeps throwing across five builds. How many issues does it become?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">One issue, since the same function throws it in every build</button>
+    <button class="case-check__opt" data-correct>Five issues, since each build changes the file name, line and column</button>
+    <button class="case-check__opt">Hundreds of issues, since every event's stack has its own positions</button>
+  </div>
+  <p class="case-check__why">The concept and story chapters: in minified code the file name, line and column change with every build, so grouping by the top frame gives one issue per bug per build, 15 for three bugs over five builds.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A team keeps adding fingerprint rules that replace more of each message with placeholders. What is the risk, and how should they check a new rule?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Issues split again per build; upload source maps before adding more rules</button>
+    <button class="case-check__opt">Issue titles get vaguer but counts stay exact, so no check is needed</button>
+    <button class="case-check__opt" data-correct>Two different bugs merge into one issue; check the rules on a week of real events</button>
+    <button class="case-check__opt">Rules slow down every event; turn them on for a small share of traffic first</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: normalize too much and two different bugs share an issue, and the smaller one disappears behind the bigger, so check new fingerprint rules against a week of real events before you turn them on.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>
@@ -143,7 +180,7 @@ Sentry.init({
     <ul>
       <li>
         <div class="tone-junior">Group errors by the bug, not by the exact message text.</div>
-        <div class="tone-mid">Fingerprint on the normalized message and the stack's function names, without positions.</div>
+        <div class="tone-mid">Fingerprint on the normalized message and the stack's source-mapped function names, without positions.</div>
         <div class="tone-staff">Upload source maps, tag releases, and test fingerprint rules for over-merging.</div>
       </li>
     </ul>
