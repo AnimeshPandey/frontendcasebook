@@ -138,6 +138,41 @@ writeFileSync('strict-baseline.json', JSON.stringify(now, null, 2));</code></pre
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Turning on <code>"strict": true</code> in one go reported about 4,000 errors, and the change was reverted. What does the case do instead?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Turn strict on in the main config and suppress every error with a comment</button>
+    <button class="case-check__opt" data-correct>Count strict errors per file with a separate config, and fail CI if any rise</button>
+    <button class="case-check__opt">Leave strict off and rely on code review to catch null and any problems</button>
+  </div>
+  <p class="case-check__why">The concept and story chapters: a second tsconfig with strict on is used only for counting, the error count per file is saved in the repo, and CI fails if any file's count goes up, so the build and the old config keep working.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The baseline has search.ts at 10 strict errors and checkout.ts at 2. A pull request brings them to 6 and 3. What does the per-file ratchet do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Passes it, because the total fell from 12 to 9</button>
+    <button class="case-check__opt">Passes it and lowers the baseline for search.ts only</button>
+    <button class="case-check__opt" data-correct>Fails it, because checkout.ts went up from 2 to 3</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the count is per file on purpose, so fixing errors in one file cannot pay for new errors in another; CI fails if any file's count goes up.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A pull request adds a new file with 3 strict errors and changes no other file. The file is not in the baseline yet. What does the ratchet do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Fails it, because a new file starts at a baseline of zero</button>
+    <button class="case-check__opt">Passes it, because only files in the baseline are compared</button>
+    <button class="case-check__opt">Passes it and records 3 as the new file's baseline count</button>
+  </div>
+  <p class="case-check__why">The concept chapter: new files start at zero, so new code is strict from day one; the script compares each file against its baseline entry or zero.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

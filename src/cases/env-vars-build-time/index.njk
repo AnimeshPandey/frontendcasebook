@@ -113,12 +113,47 @@ echo '{"apiUrl":"https://api.example.com"}' &gt; dist/config.json
 # check: the built JS must not contain any environment's URL
 grep -rl "staging.api.example.com" dist/assets/ &amp;&amp; echo "baked in" || echo "clean"</code></pre>
     <p>
-      In the DevTools Network panel, <code>config.json</code> should load on every visit with status 200, never "(disk cache)".
+      In the DevTools Network panel, <code>config.json</code> should load on every visit with status 200 (or 304 after revalidation), never "(disk cache)".
     </p>
     <p>
       Values that really are fixed per build, such as <code>import.meta.env.DEV</code> or a release version, are fine as build-time constants; that is what they are for. Move only the values that differ between environments.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A team builds once with <code>VITE_API_URL</code> set to the staging URL, then copies the same dist/ files to the production bucket. Which API does production call?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The production API, because Vite reads the variable again when the page loads</button>
+    <button class="case-check__opt" data-correct>The staging API, because the URL was inlined into the bundle as a literal string</button>
+    <button class="case-check__opt">The production API, because the production server's environment overrides it</button>
+  </div>
+  <p class="case-check__why">The hook chapter: a value read through <code>import.meta.env</code> is baked into the bundle as a literal string when the build runs, so redeploying the same files to production still points at staging.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The JS bundle is identical in every environment. With window-injected config, how does the app learn which API URL to use?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The bundle reads <code>import.meta.env</code> at boot, so the server's variables apply</button>
+    <button class="case-check__opt">The deploy tool rewrites the URL string inside the minified bundle for each target</button>
+    <button class="case-check__opt" data-correct>The HTML shell is templated per deploy and sets a global before the app script runs</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the HTML shell, which is usually regenerated or templated per deploy, sets <code>window.__APP_CONFIG__</code> before the app's script tag runs, and the app reads from it instead of <code>import.meta.env</code>.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">The hashed JS and CSS are cached immutably, and the CDN applies the same long cache rule to config.json. What happens after a deploy changes config.json?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Browsers can keep a stale config, the same failure as a stale build-time constant</button>
+    <button class="case-check__opt">Nothing breaks, because config.json is refreshed whenever the bundle hashes change</button>
+    <button class="case-check__opt">Nothing breaks, because fetch always skips the HTTP cache for JSON responses</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: config.json has to be fetched fresh on every boot, with <code>Cache-Control: no-cache</code> or a cache-busting param, because a day-old cached config.json is the same failure as a stale build-time constant, moved one layer over.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

@@ -137,6 +137,41 @@ const giveUp = setTimeout(() =&gt; observer.disconnect(), 10_000); // it may nev
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">To style a third-party widget once it appears, your code runs a <code>setInterval</code> every 100 ms that checks for it, and never clears it. What is the main problem?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It can miss the widget entirely if it appears between two checks</button>
+    <button class="case-check__opt">It blocks the third-party script from inserting its widget</button>
+    <button class="case-check__opt" data-correct>It keeps querying the DOM long after the widget has appeared</button>
+  </div>
+  <p class="case-check__why">The hook chapter: the page keeps running a DOM query ten times a second, forever, even ten minutes after the widget appeared. A MutationObserver tells you the moment the change happens instead.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A widget's node is inserted into a container that a MutationObserver watches for child list changes. Compared with polling every 100 ms, when does your code find out?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>As soon as the children change, and the observer runs just that once</button>
+    <button class="case-check__opt">On the next 100 ms tick, but with a cheaper check than querySelector</button>
+    <button class="case-check__opt">After a short delay the browser picks, like a throttled interval</button>
+  </div>
+  <p class="case-check__why">The demo chapter: the interval checks every 100 ms and can notice the widget up to 100 ms late, while the observer runs once, when the box's children change, then disconnects.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">You observe the page for a third-party widget that might never load, and disconnect once it appears. What else does the case add?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A fallback interval that keeps checking in case the observer misses it</button>
+    <button class="case-check__opt" data-correct>A timeout that disconnects the observer and logs a warning if it never appears</button>
+    <button class="case-check__opt">Nothing, since an observer that sees no mutations costs nothing to keep</button>
+  </div>
+  <p class="case-check__why">The story chapter: the team added a timeout that disconnects the observer and logs a warning after 10 seconds, since an observer alone doesn't tell you when to give up waiting for something that may never arrive.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

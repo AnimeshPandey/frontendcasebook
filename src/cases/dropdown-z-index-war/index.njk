@@ -32,7 +32,7 @@ relatedCases: []
   <h2>Stacking contexts are nested folders</h2>
   <div class="tone-junior">
     <p>
-      Think of a stacking context as a folder. <code>z-index</code> sorts the items inside a folder. The folder itself gets one position in its parent folder. A menu ranked 9999 inside a folder ranked 1 still sits below everything in a folder ranked 2, the same way the best file in the bottom drawer is still in the bottom drawer.
+      Think of a stacking context as a folder. <code>z-index</code> sorts the items inside a folder. The folder itself gets one position in its parent folder. A menu ranked 9999 inside a folder ranked 0 still sits below everything in a folder ranked 2, the same way the best file in the bottom drawer is still in the bottom drawer.
     </p>
     <p>
       So the fix is never a bigger number. Either move the menu into the right folder, or change the folder's rank.
@@ -87,7 +87,7 @@ relatedCases: []
 <section class="case-chapter" data-chapter="ui-strip">
   <h2>Pattern at a glance</h2>
   <div class="case-ui-strip">
-    <p class="case-ui-strip__label">A menu with z-index 9999 trapped inside a toolbar stacking context at z-index 1 paints under a card at z-index 2 (broken) vs. the same menu rendered into an overlay layer above the content (fixed)</p>
+    <p class="case-ui-strip__label">A menu with z-index 9999 trapped inside a toolbar stacking context with no z-index (level 0) paints under a card at z-index 2 (broken) vs. the same menu rendered into an overlay layer above the content (fixed)</p>
   </div>
 </section>
 
@@ -142,6 +142,41 @@ relatedCases: []
       <code>popover</code> has been Baseline since January 2025, when Safari on iOS fixed dismissing popovers by touch. On a page with one dropdown and no transformed ancestors, a named layer scale is overkill; add it when overlays start colliding.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A dropdown with <code>z-index: 9999</code> opens behind a card with <code>z-index: 2</code>. Raising it to 99999 changes nothing. What should you do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Use the largest 32-bit value, 2147483647, so nothing can outrank it</button>
+    <button class="case-check__opt">Add <code>position: relative</code> to the menu so its z-index starts to apply</button>
+    <button class="case-check__opt" data-correct>Find the ancestor that made its stacking context, then move the menu or fix it</button>
+  </div>
+  <p class="case-check__why">The concept chapter: z-index only sorts items inside one stacking context, so the fix is never a bigger number. Either move the menu into the right context or change the rank of the one it is stuck in.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A toolbar gets <code>transform: translateZ(0)</code> to stop a Safari flicker. Its dropdown now opens under cards with <code>z-index: 2</code>. Why?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The transform makes the toolbar a stacking context that paints at level 0</button>
+    <button class="case-check__opt">The transform moves the toolbar onto a GPU layer drawn behind the cards</button>
+    <button class="case-check__opt">The transform resets every descendant's <code>z-index</code> back to auto</button>
+  </div>
+  <p class="case-check__why">The story chapter: the toolbar's transform made it a stacking context with no z-index of its own, so it painted at level 0, below the cards at z-index 2. The menu could now only compete with the toolbar's other children.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">In React, you render a toolbar's dropdown into a portal at the end of <code>&lt;body&gt;</code>. Which of these is still true afterwards?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The menu still inherits the toolbar's font size and theme variables</button>
+    <button class="case-check__opt" data-correct>A click handler on the toolbar still sees clicks inside the menu</button>
+    <button class="case-check__opt">The menu still follows its trigger on scroll with no extra code</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: in React, events from a portal still bubble through the React tree to the component that rendered it, so a toolbar click handler still sees menu clicks. Inherited CSS stops applying and the position must be recomputed on scroll and resize.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

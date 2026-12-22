@@ -9,10 +9,10 @@ relatedCases: []
   <h2>You imported one function. The bundle grew by 80KB anyway</h2>
   <div class="tone-junior">
     <p>
-      <code>import { debounce } from 'utils-lib'</code>. One function. But the built bundle jumped by 80KB, roughly the size of the entire library. The bundler didn't remove the 40 other functions you never touched.
+      <code>import { debounce } from 'utils-lib'</code>. One function. But the built bundle jumped by 80KB, roughly the size of the entire library. The bundler didn't remove the 39 other functions you never touched.
     </p>
     <p>
-      This isn't a bundler bug. The bundler is being cautious on purpose, because it can't prove those other 40 functions are safe to delete.
+      This isn't a bundler bug. The bundler is being cautious on purpose, because it can't prove those other 39 functions are safe to delete.
     </p>
   </div>
   <div class="tone-mid">
@@ -60,7 +60,7 @@ relatedCases: []
   </div>
   <div class="tone-mid">
     <p>
-      The team couldn't change the library's own package.json (it was a third-party dependency), so they added a per-import override in their bundler config declaring that specific package side-effect-free, verified by reading through its source for anything that ran on import, and found nothing that did.
+      The team couldn't change the library's own package.json (it was a third-party dependency), so they added a package-wide override in their bundler config declaring that specific package side-effect-free, verified by reading through its source for anything that ran on import, and found nothing that did.
     </p>
   </div>
   <div class="tone-staff">
@@ -108,7 +108,7 @@ relatedCases: []
   </div>
   <div class="tone-staff">
     <p>
-      Verify tree shaking in a real bundle analyzer: a <code>sideEffects: false</code> field that's present but ineffective (because the bundler's minifier ran before dead-code elimination, or the import is dynamic) gives you false confidence with zero size benefit.
+      Verify tree shaking in a real bundle analyzer: a <code>sideEffects: false</code> field that's present but ineffective (because the package ships CommonJS, or the import is dynamic) gives you false confidence with zero size benefit.
     </p>
     <pre class="case-code"><code>// your own package.json: pure except styles and one polyfill
 {
@@ -125,6 +125,41 @@ module.exports = {
 };</code></pre>
     <p>An app's own entry files are not worth marking: the field matters for libraries other code imports, and a wrong promise there costs more than the bytes it saves.</p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">An app imports only <code>debounce</code> from a utility library whose package.json has no sideEffects field. Why does the bundle grow by roughly the whole library?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Named imports load the whole module at runtime, unlike default imports</button>
+    <button class="case-check__opt" data-correct>The bundler can't prove the other files are safe to drop, so it keeps them</button>
+    <button class="case-check__opt">The bundler failed to tree shake, which is a bug to report upstream</button>
+  </div>
+  <p class="case-check__why">The hook chapter: this isn't a bundler bug. Without an explicit signal, the bundler must assume module code might have side effects, so it can't prove the other functions are safe to delete.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Your package is pure except a polyfill that patches a global and some CSS imports. What does the case recommend for its sideEffects field?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Mark the whole package false, since a polyfill and CSS are too small to matter</button>
+    <button class="case-check__opt">Leave the field out, since any side-effectful file rules out tree shaking</button>
+    <button class="case-check__opt" data-correct>List only the polyfill and the CSS files so everything else can be removed</button>
+  </div>
+  <p class="case-check__why">The concept chapter: if a package has a few side-effectful files, list them explicitly instead of marking the whole package; everything not listed is fair game for removal.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A team marks their own app's entry files with <code>"sideEffects": false</code> to save bytes. What does the case say about that?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Not worth it: the field matters for libraries, and a wrong promise costs more</button>
+    <button class="case-check__opt">Worth it, since entry files hold most of an app's unused exports</button>
+    <button class="case-check__opt">Worth it, as long as the app is shipped as ES modules, not CommonJS</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: an app's own entry files are not worth marking, because the field matters for libraries other code imports, and a wrong promise there costs more than the bytes it saves.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}
