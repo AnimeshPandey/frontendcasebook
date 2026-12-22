@@ -30,7 +30,3 @@ Node 24, then `npm install` and `npm start` (http://localhost:8080/, rebuilds on
 4. Open a pull request. CI runs the full suite; `main` deploys to GitHub Pages on merge.
 
 Look at what you changed in a browser at 375 px first, then 320 px, then desktop. Most readers are on phones.
-
-## Content written with a model
-
-`scripts/content/draft-case-prose.mjs` drafts, the validators check the draft, and a person reads every paragraph before `apply-case-prose.mjs` writes it. Run `npm run eval:drafts` before changing the prompt, the model or a validator.
