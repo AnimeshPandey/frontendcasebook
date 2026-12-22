@@ -14,7 +14,7 @@ relatedCases: []
   </div>
   <div class="tone-mid">
     <p>
-      The AI was right that the code is simpler without the check and wrong that it wasn't needed. It couldn't know <code>cents</code> arrives as <code>null</code> while loading; that lives in the calling component. Nothing failed loudly: the function still returned a string, just the wrong one.
+      The AI was right that the code is simpler without the check and wrong that it wasn't needed. It couldn't know <code>cents</code> arrives as <code>undefined</code> while loading; that lives in the calling component. Nothing failed loudly: the function still returned a string, just the wrong one.
     </p>
   </div>
   <div class="tone-staff">
@@ -125,6 +125,41 @@ relatedCases: []
       Not every suggestion needs a gate. For a one-word completion as you type, or a formatter run, reviewing the pull request diff is enough; save the per-suggestion step for edits that rewrite or remove existing code.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">An editor's AI quick fix replaces the selected function in place, and one edit silently drops a null check. Which change to the tool catches that?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Switch to a model that can read the calling component</button>
+    <button class="case-check__opt">Rely on CI, since a removed guard will fail the build</button>
+    <button class="case-check__opt" data-correct>Show the edit as a diff and change the file only on Accept</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the assistant proposes a diff and you press Accept or Reject, and nothing changes until you decide. The team changed the UI, not the model, and CI was green because no test covered the loading state.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The assistant removed a null guard from <code>formatPrice()</code> because it looked unnecessary. Why did the assistant get this wrong?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The reason cents can be undefined lived in a caller it never saw</button>
+    <button class="case-check__opt">A test showed null could never reach the function</button>
+    <button class="case-check__opt">The guard sat after the return and could never run</button>
+  </div>
+  <p class="case-check__why">The hook chapter: the AI couldn't know cents arrives as undefined while loading, because that lives in the calling component.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A tool shows each AI edit as a diff, but the edit is already applied and users can scroll past it. How well does that protect the code?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Well, because the change is now visible on screen</button>
+    <button class="case-check__opt" data-correct>No better than a silent edit, as nothing waits for a decision</button>
+    <button class="case-check__opt">Well, as long as the removed lines are highlighted</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the decision matters more than the rendering, and a diff you can scroll past protects no more than an edit applied silently; each change should wait for an explicit Accept or Reject.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

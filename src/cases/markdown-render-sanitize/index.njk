@@ -50,7 +50,7 @@ function renderModelMarkdown(modelText) {
   </div>
   <div class="tone-staff">
     <p>
-      Sanitize <em>after</em> markdown conversion, not the raw model text before it, some payloads only become dangerous once assembled into HTML (a markdown link syntax resolving to a <code>javascript:</code> href, for instance), so sanitizing pre-conversion text can miss what the converter later produces. Also disable raw-HTML passthrough at the markdown parser itself where the library supports it (<code>marked</code>'s <code>sanitize</code> option is deprecated in favor of exactly this DOMPurify-after pattern; <code>markdown-it</code>'s <code>html: false</code> stops raw HTML from ever being emitted in the first place), and still run DOMPurify afterward, defense in depth beats relying on any single library's default configuration staying safe across every version.
+      Sanitize <em>after</em> markdown conversion, not the raw model text before it, some payloads only become dangerous once assembled into HTML (a markdown link syntax resolving to a <code>javascript:</code> href, for instance), so sanitizing pre-conversion text can miss what the converter later produces. Also disable raw-HTML passthrough at the markdown parser itself where the library supports it (<code>marked</code> dropped its old <code>sanitize</code> option in favor of exactly this DOMPurify-after pattern; <code>markdown-it</code>'s <code>html: false</code> stops raw HTML from ever being emitted in the first place), and still run DOMPurify afterward, defense in depth beats relying on any single library's default configuration staying safe across every version.
     </p>
     <p>A reply the panel only ever shows as plain prose is not worth a markdown pipeline at all: render it with <code>textContent</code> and there is no HTML to sanitize.</p>
   </div>
@@ -66,7 +66,7 @@ function renderModelMarkdown(modelText) {
   </div>
   <div class="tone-mid">
     <p>
-      DOMPurify's default allowlist already covers exactly that: standard formatting tags, safe attributes, links, stay intact; anything that can execute is gone. The team added one explicit hook on top of the default config to force <code>rel="noopener noreferrer"</code> and <code>target="_blank"</code> onto every link DOMPurify let through, since a model-generated link with a bare <code>target="_blank"</code> and no <code>rel</code> is its own smaller footgun (reverse tabnabbing) even once the obviously dangerous tags are stripped.
+      DOMPurify's default allowlist already covers exactly that: standard formatting tags, safe attributes, links, stay intact; anything that can execute is gone. The team added one explicit hook on top of the default config to force <code>rel="noopener noreferrer"</code> and <code>target="_blank"</code> onto every link DOMPurify let through, so a link the model wrote never hands the opened page a handle back to the app (reverse tabnabbing); current browsers imply <code>noopener</code> for <code>target="_blank"</code>, older ones did not.
     </p>
   </div>
   <div class="tone-staff">
@@ -117,6 +117,41 @@ function renderModelMarkdown(modelText) {
       This applies regardless of which model or provider you're using, and regardless of how much you trust that provider's alignment work, the vulnerable step is entirely on your own rendering path, not inside the model. Prompt injection (text hidden in a document the model reads, or in this case a customer's own pasted content) can steer what a model reproduces even when the model itself is behaving exactly as designed; the only reliable boundary is treating every string that reaches your DOM through a markdown-to-HTML-to-innerHTML pipeline as untrusted, the same way you'd treat a raw form field, no matter how many systems it passed through first.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">An AI panel runs the model's markdown reply through <code>marked</code> and into <code>dangerouslySetInnerHTML</code>. A quoted message contains <code>&lt;img onerror&gt;</code>. What fixes it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Nothing, since marked escapes any raw HTML in its input by default</button>
+    <button class="case-check__opt">Tell the model in the prompt never to output HTML in its replies</button>
+    <button class="case-check__opt" data-correct>Run the converted HTML through a sanitizer such as DOMPurify first</button>
+  </div>
+  <p class="case-check__why">The concept chapter: marked lets raw HTML pass through by default, so the fix is a second pass after conversion that runs the HTML through a sanitizer before it reaches dangerouslySetInnerHTML.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A converted reply contains <code>&lt;strong&gt;</code>, a bullet list and <code>&lt;img onerror=...&gt;</code>. What does DOMPurify with its defaults do to it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Keeps the formatting tags and strips the onerror event handler</button>
+    <button class="case-check__opt">Removes every tag and returns the reply as plain text only</button>
+    <button class="case-check__opt">Escapes all the tags so they show on the page as literal text</button>
+  </div>
+  <p class="case-check__why">The concept chapter: DOMPurify walks every node and removes scripts, inline event handlers such as onerror, and javascript: URLs, while keeping the formatting tags you want.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Why does the case say to sanitize the HTML after markdown conversion rather than the raw model text before it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A sanitizer can't parse markdown, so running it first fails outright</button>
+    <button class="case-check__opt" data-correct>Some payloads, like a javascript: link, only form once markdown converts</button>
+    <button class="case-check__opt">Sanitizing first strips characters markdown needs, such as asterisks</button>
+  </div>
+  <p class="case-check__why">The concept chapter: some payloads only become dangerous once assembled into HTML, such as markdown link syntax resolving to a javascript: href, so sanitizing the pre-conversion text can miss what the converter produces.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

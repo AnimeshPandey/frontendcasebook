@@ -132,6 +132,41 @@ await mail.send(reply, { idempotencyKey: `reply-${ticket.id}` });</code></pre>
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A team's agent logic has been stable for months, but most recent work goes into failed steps, invisible run status and retries that repeat side effects. What does that signal?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>It is time to graduate to a hosted agent platform built to solve those problems</button>
+    <button class="case-check__opt">The prompts and tool definitions need rewriting before anything else changes</button>
+    <button class="case-check__opt">The team needs more engineers before the loop can handle the workload</button>
+  </div>
+  <p class="case-check__why">The concept chapter: a hosted platform earns its cost once the team spends more time on failure handling, visibility and safe retries than on the agent's own decision logic, not at a fixed team size.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">In the demo, a redeploy lands while twelve triage runs are in flight. Why does the hand-rolled loop send some customers the reply twice?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The model rereads its earlier steps and decides to send the reply again</button>
+    <button class="case-check__opt">The redeploy drops the mail queue, so the service delivers old messages</button>
+    <button class="case-check__opt" data-correct>Run state lives in memory and its retry carries no key, so steps repeat</button>
+  </div>
+  <p class="case-check__why">The demo chapter: the hand-rolled loop keeps state in memory, so the redeploy sends every run back to step 1, and its retry has no key, so a timed-out send goes out twice. The durable loop saves each step and sends with the key reply-&lt;ticket&gt;.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A team moves its agent onto a hosted platform with durable execution. One step charges a payment. What does the case say is still the team's job?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Nothing, since the platform's retries make every defined step safe to repeat</button>
+    <button class="case-check__opt" data-correct>Making that step idempotent or gating the platform's retry around it</button>
+    <button class="case-check__opt">Rewriting the prompts and tool definitions in the platform's own format</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: a platform durably executes the steps you defined, but it won't notice a retry is unsafe to repeat, such as a payment charge, unless you design that step to be idempotent or gate the retry.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>
