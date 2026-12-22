@@ -136,6 +136,41 @@ worker.postMessage({ csv: buffer }, [buffer]);   // buffer.byteLength is now 0 h
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A worker sends a report containing a <code>Date</code> and a <code>Map</code> back to the page. Which way of sending gets both across as the same kind of value?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>JSON.stringify</code> in the worker and <code>JSON.parse</code> on the page</button>
+    <button class="case-check__opt" data-correct><code>postMessage</code> with the object itself, copied by structured clone</button>
+    <button class="case-check__opt">Either one, since both copy built-in types such as Date the same way</button>
+  </div>
+  <p class="case-check__why">The concept chapter: <code>postMessage</code> copies with the structured clone algorithm, which keeps <code>Date</code> and <code>Map</code>. JSON turns dates into strings and a Map into <code>{}</code>.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A report holds a <code>Money</code> class instance with a <code>format()</code> method and no functions as own properties. It is sent with <code>postMessage</code>. What arrives?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A <code>Money</code> instance, since structured clone keeps the prototype</button>
+    <button class="case-check__opt">A <code>DataCloneError</code>, since class instances cannot be cloned</button>
+    <button class="case-check__opt" data-correct>A plain object with the data but no <code>format()</code> method</button>
+  </div>
+  <p class="case-check__why">The concept chapter: structured clone does not walk the prototype chain, so a <code>Money</code> instance arrives as a plain object with no <code>format()</code> method. A function in the message is what throws <code>DataCloneError</code>.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">The page runs <code>worker.postMessage({ csv: buffer }, [buffer])</code> with a large <code>ArrayBuffer</code>. What is true of <code>buffer</code> on the page afterwards?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>It is detached with a <code>byteLength</code> of 0 and no longer usable</button>
+    <button class="case-check__opt">It still holds the data, and the worker shares the same memory</button>
+    <button class="case-check__opt">It still holds the data, and the worker received its own copy</button>
+  </div>
+  <p class="case-check__why">The concept chapter: a transferred <code>ArrayBuffer</code> moves to the other side and the original is detached, with a <code>byteLength</code> of 0. So transfer only what you no longer need on the sending side.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

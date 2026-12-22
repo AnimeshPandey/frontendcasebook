@@ -126,6 +126,42 @@ Access-Control-Max-Age: 7200</code></pre>
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A page on app.example.com sends a <code>GET</code> to api.example.com with an <code>Authorization</code> header. What does the browser do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Sends the GET straight away, since GET requests never need a preflight</button>
+    <button class="case-check__opt" data-correct>Sends an OPTIONS preflight first, then the GET once the server allows it</button>
+    <button class="case-check__opt">Sends the GET, then checks the CORS headers only on its response</button>
+  </div>
+  <p class="case-check__why">The concept chapter: Authorization triggers a preflight, so the browser first sends an OPTIONS request asking permission and sends the real request only when the server says yes, costing one extra round trip.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Which cross-origin <code>GET</code> can skip the preflight?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">One sending <code>Content-Type: application/json</code>, even with no body</button>
+    <button class="case-check__opt">One adding an <code>X-Request-Id</code> header for request tracing</button>
+    <button class="case-check__opt">One sending an <code>Authorization</code> header with a bearer token</button>
+    <button class="case-check__opt" data-correct>One sending only safelisted headers such as <code>Accept</code></button>
+  </div>
+  <p class="case-check__why">The concept chapter: a request skips the preflight only if it uses safelisted headers such as Accept; Authorization, any custom X- header, or Content-Type: application/json all trigger one.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">The API now sends <code>Access-Control-Max-Age: 7200</code> and URLs are stable, yet the first dashboard load still preflights every call. What removes preflights on the first load too?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Raise Access-Control-Max-Age to 24 hours so more answers stay cached</button>
+    <button class="case-check__opt">Send one preflight for the origin up front so it covers every endpoint</button>
+    <button class="case-check__opt" data-correct>Route app.example.com/api/ to the API so the calls are same-origin</button>
+  </div>
+  <p class="case-check__why">Caching can't help the first request to a URL, and the cache is per URL, not per origin. The story's lasting fix was a same-origin route through the CDN: no CORS, so no preflights on the first load or any other.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

@@ -264,6 +264,42 @@ observer.observe({ type: 'longtask', buffered: true });</code></pre>
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">You call <code>setTimeout(a, 0)</code> and then <code>Promise.resolve().then(b)</code>. Why does <code>b</code> run before <code>a</code>?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Every setTimeout waits at least 4ms, so the timer is still counting</button>
+    <button class="case-check__opt" data-correct>Microtasks drain completely before the next macrotask runs</button>
+    <button class="case-check__opt">Promise callbacks run on a separate thread that finishes first</button>
+  </div>
+  <p class="case-check__why">The concept chapter: finish one task, clear all microtasks, paint if it is time, then the next task. A Promise callback is a microtask and setTimeout is a macrotask, so the microtask jumps ahead.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A loop over 10,000 items does <code>await getCached(item)</code>, where every promise is already resolved. Does the page stay responsive while it runs?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Yes: each await hands control back to the browser so it can paint</button>
+    <button class="case-check__opt" data-correct>No: each await continues in a microtask, and microtasks run before the next paint</button>
+    <button class="case-check__opt">Yes: the browser splits long promise chains into tasks after 50ms</button>
+  </div>
+  <p class="case-check__why">The story chapter: await on an already resolved promise continues in a microtask, and microtasks all run before the next paint, so the loop freezes the page exactly like a plain for loop.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A two second job does pure computation on data that is cheap to copy and never touches the DOM. Which approach does the case recommend for it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Queue it with <code>queueMicrotask</code> so it runs off the main thread</button>
+    <button class="case-check__opt">Run it in <code>requestAnimationFrame</code> so it fits between frames</button>
+    <button class="case-check__opt" data-correct>Move it to a Web Worker and send the results back with postMessage</button>
+    <button class="case-check__opt">Wrap it in an async function so it runs in the background</button>
+  </div>
+  <p class="case-check__why">The story chapter: if the work touches the DOM or comes in short bursts, yield between chunks; if it is long, pure computation on data that is cheap to copy, use a Worker, which keeps the main thread free.</p>
+</div>
+</section>
+
 {# -- Chapter: Takeaway -- #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

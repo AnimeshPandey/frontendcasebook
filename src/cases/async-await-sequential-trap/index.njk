@@ -136,6 +136,41 @@ test('independent calls start before either finishes', async () =&gt; {
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">In <code>const user = await fetchUser(); const settings = await fetchSettings();</code> the second request starts only after the first finishes, though it needs nothing from it. Why?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">JavaScript has one thread, so two requests cannot be on the network at once</button>
+    <button class="case-check__opt" data-correct>The <code>await</code> on the first line pauses the function before the second line runs</button>
+    <button class="case-check__opt">Browsers queue requests to the same API host and send them one at a time</button>
+  </div>
+  <p class="case-check__why">The hook chapter: the second request waits only because the await on the first line pauses the function before the second line runs. The concept chapter adds that both requests can be on the network at once.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A dashboard loads six optional widgets together, and one widget's fetch fails. You want the other five to still render. Which call fits?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>Promise.all</code>, since it waits for every widget and gives you each error in place</button>
+    <button class="case-check__opt"><code>Promise.race</code>, since it renders whichever widget comes back first</button>
+    <button class="case-check__opt" data-correct><code>Promise.allSettled</code>, since it keeps the overlap and reports each result</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: Promise.all rejects as soon as any promise rejects, so one failing fetch would blank the page. Promise.allSettled keeps the overlap and lets you render what succeeded.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">You need to fetch 200 records by ID and plan to use <code>Promise.all(ids.map(fetchOne))</code>. What does the case recommend?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Run a fixed number at a time and start the next one as each finishes</button>
+    <button class="case-check__opt">Keep it: Promise.all is concurrency, so the requests still go one at a time</button>
+    <button class="case-check__opt">Switch to a for loop with await so the server only sees one request at a time</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: 200 requests at once can hit the browser's per-host connection limit or a backend rate limit, so run a fixed number at a time and start the next as one finishes.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

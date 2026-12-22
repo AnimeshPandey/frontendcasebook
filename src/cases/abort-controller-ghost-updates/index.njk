@@ -91,9 +91,9 @@ controller.abort();</code></pre>
 
   <div class="tone-staff">
     <p>
-      AbortController's signal propagates through the entire fetch chain including any
-      intermediary services (e.g., <code>fetch</code> wrappers, TanStack Query's internal
-      fetcher). Libraries built on the Fetch API honour the signal natively. For non-fetch
+      AbortController's signal reaches every layer that forwards it, such as a
+      <code>fetch</code> wrapper or TanStack Query's fetcher. It cancels the browser's request,
+      not work a server has already started. Libraries built on the Fetch API honour the signal natively. For non-fetch
       async operations, check the signal manually:
     </p>
     <pre class="case-code"><code>async function longOperation(signal) {
@@ -112,7 +112,7 @@ controller.abort();</code></pre>
   <div class="tone-junior">
     <p><strong>Problem 1: Search box flicker</strong>: results flash between old and new as requests resolve out of order.</p>
     <p><strong>Problem 2: Tab-switching stale data</strong>: user switches tabs quickly; the last-selected tab shows data for a previously-selected one.</p>
-    <p><strong>Problem 3: Unmounted component setState</strong>: fetch resolves after navigation; React warns "Can't perform a React state update on an unmounted component."</p>
+    <p><strong>Problem 3: Unmounted component setState</strong>: fetch resolves after navigation and sets state on an unmounted component. React 17 and earlier warned "Can't perform a React state update on an unmounted component"; React 18 dropped the warning, but the wasted request remains.</p>
     <pre class="case-code"><code>// ✗ All three bugs live here
 useEffect(() => {
   fetch(`/api/data?id=${id}`)
@@ -258,16 +258,16 @@ const { data } = useQuery({
   <h2>Try it: race condition vs abort</h2>
 
   <div class="tone-junior">
-    <p>Click "Broken" and rapidly type different letters, then watch the results flicker between them. Switch to "Fixed" and the same fast input always shows only the latest result.</p>
+    <p>Click "Broken" and press the Load buttons quickly, one after another, then watch the profile flicker between them. Switch to "Fixed" and the same fast clicks always end on the last profile you asked for.</p>
   </div>
   <div class="tone-mid">
-    <p>The demo simulates variable network latency. The broken version resolves all requests; the fixed version aborts superseded ones. Check the request count in both modes.</p>
+    <p>The demo simulates variable network latency. The broken version resolves all requests; the fixed version aborts superseded ones. The log marks each superseded request "Cancelled" in fixed mode.</p>
   </div>
   <div class="tone-staff">
-    <p>Open the Network panel in DevTools. "Fixed" mode shows cancelled requests with a red strikethrough, proof the browser aborted the connection.</p>
+    <p>The demo uses timers, not the network, so nothing appears in DevTools. With real <code>fetch</code> calls, the Network panel lists aborted requests as cancelled.</p>
   </div>
 
-  {% demo {"title":"Try it: race condition vs AbortController","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> Shows a simulated search with race condition (broken) vs AbortController cancellation (fixed).","broken":"Broken (race condition)","fixed":"Fixed (AbortController)","label":"Showing: Fixed (AbortController)"} %}{% enddemo %}
+  {% demo {"title":"Try it: race condition vs AbortController","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> Shows a simulated profile loader with a race condition (broken) vs AbortController cancellation (fixed).","broken":"Broken (race condition)","fixed":"Fixed (AbortController)","label":"Showing: Fixed (AbortController)"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -276,9 +276,8 @@ const { data } = useQuery({
 
   <div class="tone-junior">
     <p>
-      AbortController works with fetch, but also with any modern API that accepts a signal:
-      <code>addEventListener</code>, <code>setTimeout</code> via <code>AbortSignal.timeout()</code>,
-      and Web Animations API.
+      AbortController works with fetch, and also with other APIs that accept a signal,
+      such as <code>addEventListener</code> and a stream's <code>pipeTo()</code>.
     </p>
   </div>
 
@@ -314,11 +313,47 @@ await fetch('/api/upload', { signal });</code></pre>
       <li><code>AbortSignal.any()</code>: compose multiple abort conditions</li>
     </ul>
     <p>
-      In data fetching libraries: TanStack Query v5 passes signal automatically; SWR passes it
-      via <code>fetcher(key, { signal })</code>; Apollo Client has its own cancellation model
+      In data fetching libraries: TanStack Query v5 passes signal automatically; SWR passes no signal to
+      the fetcher, so it ignores responses for an old key rather than cancelling them; Apollo Client has its own cancellation model
       via observables.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A <code>useEffect</code> fetches data for <code>id</code> with no cleanup. When the user switches quickly, an older response sometimes overwrites the newer one. Which fix stops this?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Debounce the effect so fewer requests fire while the user is switching</button>
+    <button class="case-check__opt">Set a mounted flag in the cleanup and check it before calling <code>setData</code></button>
+    <button class="case-check__opt" data-correct>Create an AbortController per effect, pass its signal, abort it in cleanup</button>
+  </div>
+  <p class="case-check__why">The story chapters: one controller per effect, its signal passed to fetch and abort() in the cleanup means only the last started request can call setData. Debouncing still lets responses arrive out of order, and the mounted flag lets the later arriving response win.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">You call <code>controller.abort()</code> while a fetch that uses its signal is still in flight. What happens to that fetch's promise?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It resolves with an empty response that the next .then() receives</button>
+    <button class="case-check__opt" data-correct>It rejects with an AbortError, which you catch and ignore on purpose</button>
+    <button class="case-check__opt">It never settles, so any .then() or .catch() handlers are skipped</button>
+    <button class="case-check__opt">It resolves normally, but the browser discards the response body</button>
+  </div>
+  <p class="case-check__why">The concept chapter: when you call abort(), the fetch rejects with an AbortError. You catch it and ignore it, because the cancellation was on purpose.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A user clicks Save twice quickly. Should the second click abort the first save request with AbortController?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>No: abort() stops the browser waiting, not the server writing, so let it finish</button>
+    <button class="case-check__opt">Yes: abort() rolls back the server's work, so only the second save is ever stored</button>
+    <button class="case-check__opt">Yes: aborting is always safe because the server sees the cancelled request and skips it</button>
+  </div>
+  <p class="case-check__why">The hook chapter: cancelling is not worth it for a request that changes server state, because abort() stops the browser waiting, not the server writing. Let the save finish and make it safe to repeat.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

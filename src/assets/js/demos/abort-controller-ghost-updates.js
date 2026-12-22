@@ -43,23 +43,25 @@ export function initDemo(root) {
         reqCount++;
         const thisReq = reqCount;
 
-        if (useAbort && controller) { controller.abort(); }
-        if (useAbort) controller = new AbortController();
+        let signal = null;
+        if (useAbort) { controller?.abort(); controller = new AbortController(); signal = controller.signal; }
 
-        log.unshift(`#${thisReq}: Loading ${user.name}…`);
-        vp.querySelector('#cbk-log').innerHTML = log.slice(0,4).join('<br>');
+        const entry = { text: `#${thisReq}: Loading ${user.name}…` };
+        log.unshift(entry);
+        const show = () => { vp.querySelector('#cbk-log').innerHTML = log.slice(0, 4).map((e) => e.text).join('<br>'); };
+        show();
 
         const delay = PRM ? 0 : (200 + Math.random() * 600);
         await simulateAsync(delay);
 
-        if (useAbort && controller && controller.signal.aborted) {
-          log[0] = `#${thisReq}: Cancelled (${user.name})`;
-          vp.querySelector('#cbk-log').innerHTML = log.slice(0,4).join('<br>');
+        if (signal?.aborted) {
+          entry.text = `#${thisReq}: Cancelled (${user.name})`;
+          show();
           return;
         }
 
-        log[0] = `#${thisReq}: Showed ${user.name}`;
-        vp.querySelector('#cbk-log').innerHTML = log.slice(0,4).join('<br>');
+        entry.text = `#${thisReq}: Showed ${user.name}`;
+        show();
         const profile = vp.querySelector('#cbk-profile');
         if (profile) profile.innerHTML = profileCard(user, thisReq);
       });

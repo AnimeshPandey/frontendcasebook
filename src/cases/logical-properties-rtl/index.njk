@@ -131,6 +131,41 @@ relatedCases: []
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A product row mirrors correctly in Arabic, but Next runs <code>row.scrollLeft += 240</code> and nothing moves. Why?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The mirrored layout swapped the buttons, so Next now runs the Previous handler</button>
+    <button class="case-check__opt" data-correct>In right to left, scrollLeft starts at 0 and goes negative, so 240 is clamped to 0</button>
+    <button class="case-check__opt">Right-to-left rows ignore scrollLeft and need a scrollRight value set instead</button>
+  </div>
+  <p class="case-check__why">The hook chapter: in a right-to-left scroll container scrollLeft is 0 at the start and goes negative, so adding 240 asks for a position past the start and the browser clamps it to 0.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Your carousel still needs to scroll by a fixed distance, and it must work in right to left too. Which approach does the case use?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>scrollBy({ inline: 240 })</code>, the logical version of the scroll API</button>
+    <button class="case-check__opt"><code>scrollLeft += 240</code>, since all current browsers use positive values in RTL</button>
+    <button class="case-check__opt" data-correct><code>scrollBy({ left: dir * 240 })</code>, with dir set to -1 when direction is rtl</button>
+  </div>
+  <p class="case-check__why">The concept chapter says scroll APIs did not get logical versions and current browsers use negative x for forward in RTL, so the story multiplies the distance by a sign read from getComputedStyle(row).direction.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">You save a carousel's scroll position and restore it later, possibly after the user switches from English to Arabic. How should you store it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>As Math.abs(scrollLeft), the distance from the start, applied with the current direction's sign</button>
+    <button class="case-check__opt">As the raw scrollLeft value, because the browser converts it when the direction changes</button>
+    <button class="case-check__opt">As a positive offset from the left edge, because scroll positions are physical in both directions</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: store the position as distance from the start with Math.abs(scrollLeft) and apply it with the sign of the current direction, or a position saved in one language lands somewhere random in another.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

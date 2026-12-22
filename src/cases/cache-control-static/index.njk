@@ -32,7 +32,7 @@ relatedCases: []
   <h2>Cache forever, invalidate by renaming the file</h2>
   <div class="tone-junior">
     <p>
-      Instead of always naming the file <code>app.js</code>, the build tool names it something like <code>app.a3f8c1.js</code>, where <code>a3f8c1</code> is generated from the file's own contents. Change one line of code, and the hash, and therefore the filename, changes too.
+      Instead of always naming the file <code>app.js</code>, the build tool names it something like <code>assets/app.a3f8c1d2.js</code>, where <code>a3f8c1d2</code> is generated from the file's own contents. Change one line of code, and the hash, and therefore the filename, changes too.
     </p>
     <p>
       Because the URL itself changes whenever the content changes, you can tell the browser "cache this forever" with zero risk, a URL that never changes can only ever point at one exact set of bytes.
@@ -40,7 +40,7 @@ relatedCases: []
   </div>
   <div class="tone-mid">
     <p>
-      <code>Cache-Control: public, max-age=31536000, immutable</code> on a content-hashed asset is safe specifically because the URL is a function of the content. The HTML that references it (<code>&lt;script src="/app.a3f8c1.js"&gt;</code>) is what changes on deploy, and the HTML itself gets a short or no-cache lifetime.
+      <code>Cache-Control: public, max-age=31536000, immutable</code> on a content-hashed asset is safe specifically because the URL is a function of the content. The HTML that references it (<code>&lt;script src="/assets/app.a3f8c1d2.js"&gt;</code>) is what changes on deploy, and the HTML itself gets a short or no-cache lifetime.
     </p>
   </div>
   <div class="tone-staff">
@@ -130,6 +130,41 @@ if (unhashed.length) throw new Error(`Unhashed assets: ${unhashed.join(', ')}`);
       To check, open DevTools, reload twice, and read the Network panel: hashed files should show "(memory cache)" or "(disk cache)" with no request, and the HTML a 304 or a fresh 200.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A same-named <code>app.js</code> has a one-hour cache, so a hotfix took an hour to reach users. Which change fixes the staleness without re-downloading the file on every visit?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Set the cache lifetime to zero for every file, HTML and JS alike</button>
+    <button class="case-check__opt">Shorten the cache on app.js to five minutes so deploys show up sooner</button>
+    <button class="case-check__opt" data-correct>Put a content hash in the filename and cache that file for a year</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the hash comes from the file's contents, so the URL changes whenever the content does and the file can be cached forever safely. Dropping the lifetime to zero made every repeat visit download the unchanged file again.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Assets are content-hashed and cached for a year. Which header should <code>index.html</code> get so users pick up new filenames cheaply after a deploy?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct><code>Cache-Control: no-cache</code>, so it is stored but revalidated each time</button>
+    <button class="case-check__opt"><code>Cache-Control: no-store</code>, so the browser never keeps a copy</button>
+    <button class="case-check__opt"><code>max-age=31536000, immutable</code>, to match the assets it loads</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: no-cache, not no-store, still lets the browser cache the HTML but forces a revalidation request every time, which is cheap (a 304) and guarantees freshness.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Assets are hashed and immutable and the HTML is no-cache, but a stale-while-revalidate service worker serves the HTML. Users still see old code after deploys. Why?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A 304 for the HTML tells the browser to keep using the old asset URLs</button>
+    <button class="case-check__opt" data-correct>The worker's cache runs its own lifecycle, independent of Cache-Control</button>
+    <button class="case-check__opt">Hashed filenames stop working once a service worker handles requests</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: a service worker's cache lifecycle is independent of HTTP Cache-Control headers, so a stale-while-revalidate worker can bring back the staleness hashing solved unless its update lifecycle gets the same discipline.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}
