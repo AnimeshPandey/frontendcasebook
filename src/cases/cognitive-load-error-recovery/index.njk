@@ -1,5 +1,5 @@
 ---
-description: "Why error summaries at the top of forms are cruel, and how inline errors with actionable copy reduce recovery time by 60%."
+description: "Why an error box at the top of a form, with no field marked, leaves people stuck, and how inline errors with actionable copy help them recover."
 slug: cognitive-load-error-recovery
 relatedCases:
   - slug: miller-chunking-forms
@@ -85,7 +85,7 @@ relatedCases:
     <p>She scrolled up and down looking for something wrong. Nothing looked wrong to her. She tried submitting again. Same message. She closed the tab and bought from a competitor. The session recordings showed other people doing exactly the same.</p>
   </div>
   <div class="tone-mid">
-    <p>The technical cause: a server-side 422 Unprocessable Entity came back because the payment provider declined the card, with a clear message in the response body. But the frontend swallowed the API error body and displayed only the HTTP status code. No field was marked invalid, no message was rendered inline, and no action was offered. The error was correct at the API layer; the failure was purely in the UI's error-handling contract.</p>
+    <p>The technical cause: a server-side 422 Unprocessable Entity came back because the payment provider declined the card, with a clear message in the response body but no field name. The frontend swallowed the API error body and displayed only the HTTP status code. No field was marked invalid, no message was rendered inline, and no action was offered. The API knew what had gone wrong but not which field it belonged to, and the frontend threw even the message away.</p>
   </div>
   <div class="tone-staff">
     <p>In production analytics, "Error 422" checkout abandonment had been logged as "payment failure," masking the UX root cause in the data. Because no error-specific funnel existed, the team spent weeks investigating the payment provider instead of the display layer. The systemic lesson: vague error messages corrupt your analytics as much as they frustrate your users.</p>
@@ -176,14 +176,13 @@ relatedCases:
   <div class="tone-mid">
     <p>In React Hook Form, wire inline errors through the <code>errors</code> object from <code>useFormState</code> and display them in a consistent <code>&lt;FieldError&gt;</code> component. Four implementation rules:</p>
     <ol>
-      <li><strong>Validate on blur, not change.</strong> Use <code>mode: 'onBlur'</code> in <code>useForm</code>. <code>mode: 'onChange'</code> marks fields invalid before the user finishes typing.</li>
-      <li><strong>Revalidate on change after first blur.</strong> Use <code>reValidateMode: 'onChange'</code> so the error clears as soon as the user fixes it; don't wait for another blur.</li>
+      <li><strong>Validate on blur, not change.</strong> <code>mode: 'onChange'</code> marks fields invalid before the user finishes typing.</li>
+      <li><strong>Revalidate on change after first blur.</strong> Use <code>mode: 'onTouched'</code>: it validates on the first blur, then on every change, so the error clears as soon as the user fixes it. <code>reValidateMode</code> only applies after the form is submitted.</li>
       <li><strong>Keep error IDs stable.</strong> Use <code>id={`${fieldName}-error`}</code> consistently: <code>aria-describedby</code> must match the exact error element ID.</li>
       <li><strong>Server errors need manual setError.</strong> Call <code>setError('cardNumber', { message: data.message })</code> from your API error handler, since React Hook Form doesn't automatically handle server-returned field errors.</li>
     </ol>
     <pre class="case-code"><code>const { register, formState: { errors }, setError } = useForm({
-  mode: 'onBlur',
-  reValidateMode: 'onChange',
+  mode: 'onTouched', // first blur, then every change
 });
 
 // On API error response:
@@ -195,6 +194,43 @@ relatedCases:
       A one-field form, like a newsletter signup, is not worth a summary box and a field map; one inline message under the field is enough.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Baymard and GOV.UK disagree about when to validate a checkout form. Which practice do the two guides agree on?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Validate each field on every keystroke so errors appear as early as possible</button>
+    <button class="case-check__opt">List every error in a summary at the top so the fields themselves stay clean</button>
+    <button class="case-check__opt">Clear any field with an error so the user can start it again from scratch</button>
+    <button class="case-check__opt" data-correct>Put each error next to its field and keep what the user already typed</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the guides disagree on checking a field on blur or waiting for submit, but agree on the rest: never validate before the user has finished typing, keep what they typed, and put each error next to its field.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A phone field rejects the input 98765. Which message follows the case's pattern for actionable error copy?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">"Phone number format incorrect"</button>
+    <button class="case-check__opt" data-correct>"Enter a 10-digit phone number like 9876543210"</button>
+    <button class="case-check__opt">"Phone number must match the required format"</button>
+    <button class="case-check__opt">"This field is invalid, please check it"</button>
+  </div>
+  <p class="case-check__why">The concept chapter: actionable copy says what to do and gives an example of what's right. "Phone number format incorrect" only describes the violation; users already know the form rejected their input and need to see what correct looks like.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A design system builds each field's error ID at runtime from the field name, so a lint rule can't check it. What catches an <code>aria-describedby</code> that points at a missing ID?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>A component test that looks up every <code>aria-describedby</code> ID in the rendered DOM</button>
+    <button class="case-check__opt">A Zod schema at the API boundary that checks every error carries a field name</button>
+    <button class="case-check__opt">A shared TypeScript type for the error contract, so a wrong ID fails to compile</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: a lint rule can only check IDs written as literal strings, and a component test that looks up every aria-describedby ID in the rendered DOM catches the rest. The shared type and the Zod schema are there to enforce the API error contract.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

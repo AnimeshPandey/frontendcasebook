@@ -220,6 +220,42 @@ function searchLocal(query) {
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A search box uses a 600ms debounce and its API answers in about 300ms. Roughly how long after the last keystroke does the user see results?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">About 300ms, because the debounce only decides how often requests go out</button>
+    <button class="case-check__opt">About 600ms, because the request is sent while the debounce is still waiting</button>
+    <button class="case-check__opt" data-correct>About 900ms, because the user waits for the debounce and then the request</button>
+  </div>
+  <p class="case-check__why">The concept chapter: a debounce waits for a pause in typing, and the user waits for the debounce plus the request. In the story, 600ms plus 300ms meant 900ms of nothing after each word.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">An item toggle uses the case's optimistic pattern: the screen changes first, then <code>api.toggleFavorite(itemId)</code> runs. What happens if that request fails?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The item stays a favorite, because optimistic updates trust the client over the server</button>
+    <button class="case-check__opt" data-correct>The item flips back to its old state and a message asks the user to try again</button>
+    <button class="case-check__opt">The item stays a favorite and the request is retried quietly until it succeeds</button>
+  </div>
+  <p class="case-check__why">The concept chapter: optimistic updates apply the state change immediately and roll back on failure; the catch block flips the item back and shows "Could not save. Please try again."</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A slow typist makes the debounced search fire for "rea" and then for "react", and the "rea" response arrives last. What keeps the results showing "react"?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A longer debounce, so two searches can never be in flight at the same time</button>
+    <button class="case-check__opt">Rendering each response as it lands, since the last one to arrive is the newest</button>
+    <button class="case-check__opt">Nothing extra, since the browser resolves fetch calls in the order they were sent</button>
+    <button class="case-check__opt" data-correct>Aborting the older request, or checking a request ID before showing a result</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: a debounce limits how many requests go out, but a slow typist can still have several in flight and the second may resolve before the first, so use an AbortController or a request ID to show only the most recent result.</p>
+</div>
+</section>
+
 {# -- Chapter: Takeaway -- #}
 
 <section class="case-chapter" data-chapter="takeaway">

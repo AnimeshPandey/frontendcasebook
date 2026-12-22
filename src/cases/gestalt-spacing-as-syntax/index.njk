@@ -54,7 +54,7 @@ relatedCases:
     <pre class="case-code"><code>/* Semantically named spacing for grouping */
 :root {
   --space-in-group:    4px;   /* label → its field */
-  --space-between:     20px;  /* field → next group's label */
+  --space-between-groups: 24px;  /* field → next group's label */
   --space-section-gap: 40px;  /* between major form sections */
 }
 
@@ -137,19 +137,19 @@ relatedCases:
   <div class="tone-junior">
     <p>The core pattern: two CSS variables that make label-to-field spacing always less than field-to-next-label spacing. Apply them once in your form stylesheet and every form inherits correct proximity ratios automatically.</p>
     <pre class="case-code"><code>:root {
-  --space-intra-group: 4px;   /* label → its input */
-  --space-inter-group: 24px;  /* input → next label */
+  --space-in-group: 4px;   /* label → its input */
+  --space-between-groups: 24px;  /* input → next label */
 }
 
 .form-label {
   display: block;
-  margin-bottom: var(--space-intra-group);
+  margin-bottom: var(--space-in-group);
 }
 
 .form-input {
   display: block;
   width: 100%;
-  margin-bottom: var(--space-inter-group);
+  margin-bottom: var(--space-between-groups);
 }</code></pre>
     <p>Key pitfall: one rule such as <code>.form &gt; * { margin-bottom: 16px }</code> makes both gaps the same, and every label ends up equally far from two fields. Set the two gaps separately.</p>
   </div>
@@ -164,21 +164,56 @@ relatedCases:
 .form-group {
   display: flex;
   flex-direction: column;
-  gap: var(--space-inter-group); /* space BETWEEN groups */
+  gap: var(--space-between-groups); /* space BETWEEN groups */
 }
 
 .form-group__field {
   display: flex;
   flex-direction: column;
-  gap: var(--space-intra-group); /* label tight to input */
+  gap: var(--space-in-group); /* label tight to input */
 }</code></pre>
   </div>
   <div class="tone-staff">
-    <p>In a design system, spacing token names should say what they group as well as how big they are. A scale of <code>--space-1</code> through <code>--space-8</code> is a menu of sizes; <code>--space-intra-group</code> and <code>--space-inter-group</code> are a contract. When designers and developers use the same semantic name for the same intent, the ratio is preserved even when absolute values change (e.g. a density update that reduces all spacing by 20% preserves the ratio as long as both tokens scale together). Add a Storybook story with the blur-test instructions embedded as a comment in the story file; it becomes discoverable documentation. For lint tooling, a Stylelint rule that warns when <code>margin-bottom</code> is set to the same value on both <code>.form-label</code> and <code>.form-input</code> within the same rule block will catch the equal-spacing accident at authoring time.</p>
+    <p>In a design system, spacing token names should say what they group as well as how big they are. A scale of <code>--space-1</code> through <code>--space-8</code> is a menu of sizes; <code>--space-in-group</code> and <code>--space-between-groups</code> are a contract. When designers and developers use the same semantic name for the same intent, the ratio is preserved even when absolute values change (e.g. a density update that reduces all spacing by 20% preserves the ratio as long as both tokens scale together). Add a Storybook story with the blur-test instructions embedded as a comment in the story file; it becomes discoverable documentation. For lint tooling, a Stylelint rule that warns when <code>margin-bottom</code> is set to the same value on both <code>.form-label</code> and <code>.form-input</code> within the same rule block will catch the equal-spacing accident at authoring time.</p>
     <p>
       A form whose labels sit beside their fields, in a two-column grid, is not worth the vertical ratio: the row already groups each pair, so equal row gaps are enough.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A sign-up form puts <code>margin-bottom: 16px</code> on every label and input, and testers pause at "Password" before typing. Which change fixes the pause?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Raise every gap to 24px, so the form has more room between its elements</button>
+    <button class="case-check__opt">Make the labels bold and add a divider line between each field and the next</button>
+    <button class="case-check__opt" data-correct>Put 4px under each label and 24px under each field, so labels hug their fields</button>
+  </div>
+  <p class="case-check__why">The hook chapter: with 16px everywhere the "Password" label sat exactly as far from the email field as from its own, and the fix was 4px under each label and 24px under each field. Equal gaps leave a label with two possible owners.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">You want to check whether a form's spacing alone shows which label belongs to which field. Which check does the case recommend?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Confirm in DevTools that every gap in the form uses one shared spacing token</button>
+    <button class="case-check__opt" data-correct>Blur a screenshot until the text is unreadable and see if the groups still show</button>
+    <button class="case-check__opt">Ask the designers who built the form to review it carefully at full size</button>
+  </div>
+  <p class="case-check__why">The concept chapter's diagnostic: blur a screenshot until the text is illegible; if you can still tell which labels belong to which fields, the spacing is correct, and if it's ambiguous, fix the ratio.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A design system's density update cuts every spacing value by 20%. Which token setup does the case say keeps each form's label-to-field ratio intact?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Semantic in-group and between-group tokens that both shrink by the same 20%</button>
+    <button class="case-check__opt">A numbered scale from <code>--space-1</code> to <code>--space-8</code> that each form picks sizes from</button>
+    <button class="case-check__opt">One shared form gap token, so every gap shrinks evenly and stays consistent</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: a numbered scale is a menu of sizes, while <code>--space-in-group</code> and <code>--space-between-groups</code> are a contract, so a density update that cuts all spacing by 20% keeps the ratio as long as both tokens scale together.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

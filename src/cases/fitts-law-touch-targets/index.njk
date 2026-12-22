@@ -25,7 +25,7 @@ relatedCases:
 <section class="case-chapter" data-chapter="concept">
   <h2>Hit area vs visual size</h2>
   <div class="tone-junior">
-    <p>The key insight: visual size and interactive hit area are separate things in CSS. You can show a 16×16px icon while giving it a 44×44px tap target by padding the containing element:</p>
+    <p>The key insight: visual size and interactive hit area are separate things in CSS. You can show a 16×16px icon while giving it a 44×44px tap target by setting a minimum size on the containing button:</p>
     <pre class="case-code"><code>/* ✗ Small hit area: same as visual size */
 .icon-btn {
   width: 20px;
@@ -136,7 +136,7 @@ relatedCases:
 <section class="case-chapter" data-chapter="fe-depth">
   <h2>Implementing 44px minimum touch targets</h2>
   <div class="tone-junior">
-    <p>The padding-extension technique: make the visible element smaller than the tap area by padding the container button rather than setting explicit width/height on the icon.</p>
+    <p>Make the visible element smaller than the tap area: give the container button a <code>min-width</code> and <code>min-height</code> of 44px, and let the icon keep its own small size.</p>
     <pre class="case-code"><code>/* ✗ Visual size = hit area (too small) */
 .icon-btn svg {
   width: 16px;
@@ -159,7 +159,7 @@ relatedCases:
 .icon-btn svg {
   width: 16px;
   height: 16px;
-  pointer-events: none; /* prevent SVG from swallowing clicks */
+  pointer-events: none; /* e.target is the button, not the svg */
 }</code></pre>
     <p>Key pitfall: setting <code>width: 44px</code> instead of <code>min-width: 44px</code>. Use <code>min-width</code> so the button grows if a label is added later without breaking the touch target floor.</p>
   </div>
@@ -191,6 +191,41 @@ relatedCases:
       A dense desktop table used only with a mouse is not worth 44px rows everywhere: the 24px minimum is enough there, and showing more rows at once matters more.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Users keep changing the wrong setting on a mobile screen of 20×20px toggles stacked 6px apart. Which change stops the mistaps?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Draw the toggle graphics larger so they are easier to see and aim at</button>
+    <button class="case-check__opt" data-correct>Give each control <code>min-width: 44px; min-height: 44px</code> around the graphic</button>
+    <button class="case-check__opt">Raise the toggles' contrast so people can aim at them more precisely</button>
+  </div>
+  <p class="case-check__why">The hook chapter: the developer made the toggles look bigger, but the invisible hit area stayed 20×20px and the problem didn't go away; what you can press matters, not what you can see. The concept chapter gives the element <code>min-width: 44px; min-height: 44px</code> and keeps the icon small inside it.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">By Fitts's Law, <code>MT = a + b·log₂(1 + D/W)</code>, what does doubling a touch target's width W buy you?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It halves the time to reach the target, however far away it is</button>
+    <button class="case-check__opt">Nothing on touch screens, since the law models mouse pointers only</button>
+    <button class="case-check__opt" data-correct>At most one <code>b</code> of time; on touch, the bigger win is accuracy</button>
+  </div>
+  <p class="case-check__why">The hook chapter: because of the logarithm, doubling the width saves at most one <code>b</code>, however far away the target is. For touch the bigger win is usually accuracy, because a finger covers what it's aiming at and small neighbours get hit by mistake.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A design system team wants CI to fail when a frequently pressed button is smaller than 44px. Which check catches that?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>A Playwright test that measures each button with <code>getBoundingClientRect()</code></button>
+    <button class="case-check__opt">axe-core's <code>target-size</code> rule, once turned on, since it checks for 44px</button>
+    <button class="case-check__opt">The accessibility checker, since passing Level AA means the targets are big enough</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: axe-core's <code>target-size</code> rule covers the 24px minimum, so for 44px write a Playwright test that measures your buttons with <code>getBoundingClientRect()</code>. Story 2 shows why AA is only a floor: a 26px link passed it while customers kept removing the wrong items.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

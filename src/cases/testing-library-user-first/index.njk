@@ -124,6 +124,44 @@ expect(onDelete).toHaveBeenCalled();</code></pre>
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Someone rebuilds the Delete button as a <code>&lt;div&gt;</code> with a click handler, keeping its class, test ID and text. Keyboard users can no longer delete. Which query makes the test fail, as it should?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>container.querySelector('.btn-danger')</code></button>
+    <button class="case-check__opt"><code>screen.getByTestId('delete-button')</code></button>
+    <button class="case-check__opt" data-correct><code>screen.getByRole('button', { name: /delete/i })</code></button>
+    <button class="case-check__opt"><code>screen.getByText('Delete')</code></button>
+  </div>
+  <p class="case-check__why">The concept chapter: <code>getByRole('button', { name: /delete/i })</code> finds a button whose accessible name is Delete, so it fails exactly when the button loses its role or its name. The other queries never ask whether the element is a button, which is how every test stayed green in the hook.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Testing Library's docs rank its queries in a priority order. When is <code>getByTestId</code> the right query to reach for?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>When nothing a user can see or hear identifies the element, such as dynamic text</button>
+    <button class="case-check__opt">When a role query is slow, since test IDs skip the costly accessibility checks</button>
+    <button class="case-check__opt">When class names keep changing, since a test ID is the only hook a redesign won't touch</button>
+    <button class="case-check__opt">When a form field has no label, since a placeholder can't be used to find it</button>
+  </div>
+  <p class="case-check__why">The concept chapter: <code>getByRole</code> comes first, then <code>getByLabelText</code> for form fields (<code>getByPlaceholderText</code> only when a field has no label), then <code>getByText</code>, and <code>getByTestId</code> last, for cases where nothing a user can see or hear identifies the element, such as dynamic text.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A large suite slows down, and profiling points at <code>getByRole</code> on big DOM trees. What do the Testing Library docs suggest?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Swap the slow role queries for test IDs, which skip the accessibility tree entirely</button>
+    <button class="case-check__opt" data-correct>Pass <code>hidden: true</code> to skip the visibility checks, or use label and text queries on hot paths</button>
+    <button class="case-check__opt">Find elements through <code>container.querySelector</code> on hot paths, and keep role queries elsewhere</button>
+    <button class="case-check__opt">Switch the role queries to <code>findByRole</code>, so the lookups wait in the background</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: <code>getByRole</code> does real work to decide what's visible and how each element is named, so the docs suggest <code>hidden: true</code> to skip the visibility checks, or <code>getByLabelText</code> and <code>getByText</code> for hot paths. Test IDs are invisible to users, so they verify nothing about what users get.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

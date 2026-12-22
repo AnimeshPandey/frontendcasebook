@@ -59,7 +59,7 @@ relatedCases: []
   </div>
   <div class="tone-staff">
     <p>
-      London colleagues now see it at 13:00 for a few weeks each spring and autumn, when the US and the UK change their clocks on different dates. That is correct: the meeting belongs to New York.
+      London colleagues now see it at 13:00 for two or three weeks each spring and one week each autumn, when the US and the UK change their clocks on different dates. That is correct: the meeting belongs to New York.
     </p>
   </div>
 </section>
@@ -127,6 +127,44 @@ export function occurrences(meeting, days, viewerZone) {
 });</code></pre>
     <p>A one-off event, or a reminder meant for an exact moment such as a server job, is not worth a rule and a zone: one UTC timestamp is enough.</p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A daily 09:00 stand-up in New York was stored as one UTC instant repeated daily, and it showed at 10:00 after the clocks went forward. What should the app store instead?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The local time 09:00 with the offset <code>-05:00</code> it had in January</button>
+    <button class="case-check__opt" data-correct>The local time 09:00 with the zone name <code>America/New_York</code></button>
+    <button class="case-check__opt">The same UTC instant, plus a flag that shifts it an hour in summer</button>
+    <button class="case-check__opt">The instant in each viewer's own time zone instead of in UTC</button>
+  </div>
+  <p class="case-check__why">The concept and story chapters: a UTC timestamp names one moment, but 09:00 in New York is a time on a local clock that jumps twice a year, so the team stored 09:00, America/New_York, repeat daily instead of 14:00 UTC.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">With the stand-up stored as 09:00 in America/New_York, how does the fixed app work out when to show it to a colleague in another time zone?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It adds 24 hours to the first occurrence, then converts that to the viewer's zone</button>
+    <button class="case-check__opt">It shows 09:00 in the viewer's own zone, since the meeting is at 09:00</button>
+    <button class="case-check__opt">It converts 09:00 New York to the viewer's zone once, and repeats that daily</button>
+    <button class="case-check__opt" data-correct>It works out each day's 09:00 in New York, then converts that to the viewer's zone</button>
+  </div>
+  <p class="case-check__why">The story chapter: the app works out each day's 09:00 in New York, then converts that moment to each viewer's own zone; adding 24 hours instead keeps the same UTC time each day, which lands an hour off after a clock change.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">After the fix, London colleagues see the New York stand-up at 13:00 instead of 14:00 on some days each spring and autumn. What should the team do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Leave it, since the US and the UK change their clocks on different dates</button>
+    <button class="case-check__opt">Expand each repeat in the viewer's zone so London always sees 14:00</button>
+    <button class="case-check__opt">Store a separate London rule so the meeting stays at 14:00 there</button>
+    <button class="case-check__opt">Update the browser's time zone data, since London's offset looks wrong</button>
+  </div>
+  <p class="case-check__why">The story chapter: London sees it at 13:00 on those days because the US and the UK change their clocks on different dates, and that is correct, since the meeting belongs to New York.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

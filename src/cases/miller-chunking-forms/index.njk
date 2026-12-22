@@ -142,7 +142,7 @@ function CheckoutForm({ onPlaceOrder }) {
   <h2>Try it: one page vs three steps</h2>
   <div class="tone-junior"><p>"Single page" shows all 10 fields at once. "Chunked" asks for the same 10 in three steps, with "Step 1 of 3" at the top. Look at each one before you type anything. Which would you rather start?</p></div>
   <div class="tone-mid"><p>Go forward and back in the chunked version. Your answers are still there, because all three steps share one form state. Losing typed answers on "Back" is the quickest way to make a stepped form worse than a long one.</p></div>
-  <div class="tone-staff"><p>Leave a field empty in the chunked version and press "Continue". The message appears beside that field and focus moves to it, before you've left the step. On a single page the same mistake often waits until the final submit.</p></div>
+  <div class="tone-staff"><p>Leave a field empty in the chunked version and press "Continue". A message names that field and focus moves to it, before you've left the step. On a single page the same mistake often waits until the final submit.</p></div>
 
   {% demo {"title":"Try it: single page vs chunked form","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong>","broken":"Single page: 10 fields","fixed":"Chunked: 3 steps","label":"Showing: Chunked, 3 steps"} %}{% enddemo %}
 </section>
@@ -177,9 +177,11 @@ function CheckoutForm({ onPlaceOrder }) {
         &lt;/fieldset&gt;
       )}
 
-      &lt;button type="button" onClick={() =&gt; setStep(s =&gt; s + 1)}&gt;
-        {step &lt; 3 ? 'Continue' : 'Submit'}
-      &lt;/button&gt;
+      {step &lt; 3 ? (
+        &lt;button type="button" onClick={() =&gt; setStep(s =&gt; s + 1)}&gt;Continue&lt;/button&gt;
+      ) : (
+        &lt;button type="submit"&gt;Submit&lt;/button&gt;
+      )}
     &lt;/form&gt;
   );
 }</code></pre>
@@ -208,6 +210,44 @@ const advance = async () => {
   <div class="tone-staff">
     <p>At design system scale, multi-step forms need a typed step schema: each step defines its fields, validation rules, and accessible legend. A <code>&lt;FormWizard steps={schema} /&gt;</code> component consumes the schema and handles step rendering, progress display, and per-step validation automatically. This prevents the common regression where a developer adds a field to a step array without adding its validation rules. For measurement, instrument three separate events: <code>form_step_started</code>, <code>form_step_completed</code>, and <code>form_abandoned</code> with a <code>step</code> property. This gives you per-step funnel data and pinpoints where users drop. Without per-step instrumentation, you can only see overall completion rate, which masks which step is the actual problem. Add a Storybook interaction test that steps through all steps and asserts the final submit fires correctly, catching step-skip regressions that unit tests miss.</p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A 15-field signup form loses most people before they type anything. Which change should the team make first?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Split the same 15 fields into three steps, keeping every field</button>
+    <button class="case-check__opt">Add a percentage progress bar so the form feels shorter to fill in</button>
+    <button class="case-check__opt" data-correct>Cut the fields nobody uses, then group what's left into steps</button>
+    <button class="case-check__opt">Keep one page, but move the optional fields to the end of the form</button>
+  </div>
+  <p class="case-check__why">The story chapter: the team first cut what nobody used and merged first and last name, then put the 10 fields left into three steps. The hook cites Baymard: the number of fields matters more than the number of steps, so cut fields first, then group what's left.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A reviewer insists a form must have fewer than seven fields, citing Miller's 7±2. Why does the case say that rule doesn't carry over to forms?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Cowan's 2001 review raised the limit, so forms can safely go past seven</button>
+    <button class="case-check__opt" data-correct>Miller's limit is about memory, and fields on a screen stay in view</button>
+    <button class="case-check__opt">The limit counts steps rather than fields, so any one step can be long</button>
+    <button class="case-check__opt">It covers only required fields; optional fields don't count toward it</button>
+  </div>
+  <p class="case-check__why">The hook chapter: Miller's seven chunks and Cowan's nearer four are both about remembering, and fields on a screen don't have to be remembered because they stay in view. What carries over is the idea of a chunk: related things, grouped, are easier to take in.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A signup form's completion rate is low, and the team is torn between splitting it into steps and cutting fields. What should they measure first?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The overall completion rate over a longer window, for a steadier average</button>
+    <button class="case-check__opt">Which single field has the most errors, since one field is usually the cause</button>
+    <button class="case-check__opt">The time spent on the whole form, since slower forms are left more often</button>
+    <button class="case-check__opt" data-correct>Starts and finishes separately, since splitting helps only those who never start</button>
+  </div>
+  <p class="case-check__why">The story chapter: completion rate mixes people who leave without typing with people who start and mostly finish. Splitting a form can only help the first group and asking for less helps both, so measure starts and finishes separately before you decide what to change.</p>
+</div>
 </section>
 
 {# -- Chapter: Takeaway -- #}

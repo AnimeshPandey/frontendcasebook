@@ -20,7 +20,7 @@ function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
     <pre style="margin:0;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;overflow:auto;"><code>${fixed
-      ? "test('shows the order total', () => {\n  render(&lt;Checkout items={cart} /&gt;);\n  expect(screen.getByRole('status', { name: /total/i }))\n    .toHaveTextContent('£42.00');\n});"
+      ? "test('shows the order total', () => {\n  render(&lt;Checkout items={cart} /&gt;);\n  expect(screen.getByText(/total/i))\n    .toHaveTextContent('£42.00');\n});"
       : "test('renders', () => {\n  const { container } = render(&lt;Checkout items={cart} /&gt;);\n  expect(container).toMatchSnapshot(); // 640 lines\n});"}</code></pre>
     <button class="dk-btn dk-mt-8" type="button" data-run>Run tests on the pull request</button>
     <div data-review style="margin-top:8px;"></div>
