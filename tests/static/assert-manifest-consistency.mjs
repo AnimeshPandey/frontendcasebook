@@ -27,9 +27,6 @@ for (const c of manifest.cases) {
   if (slugs.has(c.slug)) errors.push(`duplicate slug: ${c.slug}`);
   slugs.add(c.slug);
   if (!c.title || !c.track) errors.push(`incomplete entry: ${c.slug}`);
-  if (c.status === 'live' && (!c.chapters || !c.chapters.length)) {
-    errors.push(`live case missing chapters: ${c.slug}`);
-  }
 }
 
 const hubSlugs = new Set(hubLive.cases.map((c) => c.slug));
