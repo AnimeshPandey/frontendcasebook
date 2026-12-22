@@ -41,6 +41,7 @@ const scripts = [
   'assert-data-contracts.mjs',
   'assert-library-categories.mjs',
   'assert-challenges-unlisted.mjs',
+  'assert-token-colours.mjs',
 ];
 
 let failed = 0;

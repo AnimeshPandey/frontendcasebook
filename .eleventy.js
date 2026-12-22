@@ -3,6 +3,7 @@ const syntaxHighlight = require('@11ty/eleventy-plugin-syntaxhighlight');
 const { addHeadingIds, toc, readingMinutes } = require('./lib/article-headings');
 const { demoFirst } = require('./lib/demo-first');
 const { stripBalancedToneBlocks, caseMarkdown } = require('./lib/case-markdown');
+const tokens = require('./lib/tokens');
 const { chaptersForCase } = require('./lib/fdm-links');
 const path = require('path');
 const nunjucks = require('nunjucks');
@@ -291,6 +292,8 @@ const tracksProgressTotals = tracksProgress.reduce(
 );
 
 module.exports = function (eleventyConfig) {
+  eleventyConfig.on('eleventy.before', () => tokens.write());
+  eleventyConfig.addWatchTarget('./tokens/');
   const nunjucksEnvironment = nunjucks.configure(
     [
       path.join(__dirname, 'src/_includes'),

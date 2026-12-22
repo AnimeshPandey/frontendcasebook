@@ -88,7 +88,7 @@ It shares anmshpndy.com's habit of letting the work be the page, but not its loo
 
 ## Colors
 
-Tokens are set per theme in `src/assets/css/casebook-look-a.css` on `[data-look="a"][data-theme="…"]` and reach components as `--casebook-*`. Never put a raw hex value in a component or a demo.
+Every colour is a token in `tokens/tokens.json`, one group per theme. The build writes them to `src/assets/css/generated/tokens.css` on `[data-look="a"][data-theme="…"]`, and they reach components as `--casebook-*`. The `/accessibility/` table and the contrast test read the same file. A static test rejects a raw colour in any stylesheet; demos follow in Phase 4.
 
 - **Themes:** Auto (follows the system's light, dark and more-contrast settings), Light, Dark, Pocket (green handheld screen), Blueprint (white on blueprint blue), Thermal (yellow on deep violet) and High contrast. Each sets its own `--broken`, `--fixed` and `--on-state`, so the demo states hold at least 4.5:1 for text in every theme.
 - **Status colours** `--casebook-critical`, `--casebook-ok` and `--casebook-warn` are mixed from red, green and amber with the ink. Pocket and Blueprint set their own, because the mix fails on their saturated backgrounds.
