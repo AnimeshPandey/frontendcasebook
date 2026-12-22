@@ -1,4 +1,5 @@
 import { mergeProgress } from '../../lib/progress-merge.mjs';
+import { mcp } from './mcp.js';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -189,9 +190,9 @@ export default {
     const response = request.method === 'OPTIONS'
       ? new Response(null, {
         status: 204,
-        headers: { 'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' },
+        headers: { 'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE', 'Access-Control-Allow-Headers': 'Content-Type, Mcp-Protocol-Version', 'Access-Control-Max-Age': '86400' },
       })
-      : await route(request, env).catch((error) => {
+      : await (new URL(request.url).pathname === '/mcp' ? mcp(request, env) : route(request, env)).catch((error) => {
         console.error(JSON.stringify({ path: new URL(request.url).pathname, error: error.message }));
         return fail(500, 'Something went wrong. Try again.');
       });

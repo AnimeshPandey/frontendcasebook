@@ -27,9 +27,6 @@ for (const c of manifest.cases) {
   if (slugs.has(c.slug)) errors.push(`duplicate slug: ${c.slug}`);
   slugs.add(c.slug);
   if (!c.title || !c.track) errors.push(`incomplete entry: ${c.slug}`);
-  if (c.status === 'live' && (!c.chapters || !c.chapters.length)) {
-    errors.push(`live case missing chapters: ${c.slug}`);
-  }
 }
 
 const hubSlugs = new Set(hubLive.cases.map((c) => c.slug));
@@ -39,8 +36,7 @@ for (const c of liveFromManifest) {
 
 const caseDir = path.join(ROOT, 'src/cases');
 for (const c of liveFromManifest) {
-  const idx = path.join(caseDir, c.slug, 'index.njk');
-  if (!fs.existsSync(idx)) errors.push(`live case missing source: ${c.slug}/index.njk`);
+  if (!require('../../lib/case-source.js').caseFile(c.slug)) errors.push(`live case missing source: ${c.slug}/index.njk or case.md`);
   const casey = path.join(caseDir, c.slug, 'casey.json');
   if (!fs.existsSync(casey)) errors.push(`live case missing casey.json: ${c.slug}`);
 }

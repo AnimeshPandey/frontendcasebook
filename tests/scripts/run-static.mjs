@@ -32,6 +32,7 @@ const scripts = [
   'assert-case-continue.mjs',
   'assert-no-em-dashes.mjs',
   'assert-manifest-consistency.mjs',
+  'assert-blueprints.mjs',
   'assert-reading-time-honesty.mjs',
   'assert-internal-links-sample.mjs',
   'assert-json-embeds.mjs',

@@ -42,10 +42,11 @@ import Anthropic from '@anthropic-ai/sdk';
 import { loadManifestCase } from '../social/lib/content.mjs';
 import { parseFlags } from '../social/lib/cli-args.mjs';
 import { chapterProse, readCaseHtml, caseSourcePath } from './lib/case-source.mjs';
+import { validateDraft } from './lib/validate-draft.mjs';
 
 const __dir = dirname(fileURLToPath(import.meta.url));
 const DRAFTS_DIR = resolve(__dir, 'drafts');
-const MODEL = 'claude-opus-4-8';
+const MODEL = 'claude-opus-5-5';
 const TONES = ['junior', 'mid', 'staff'];
 const CHAPTERS = ['hook', 'concept', 'story-1', 'fe-depth', 'takeaway'];
 
@@ -131,15 +132,15 @@ function buildUserPrompt(manifestCase) {
   return lines.join('\n');
 }
 
-async function draftCase(client, manifestCase, { dryRun, force }) {
-  const draftPath = resolve(DRAFTS_DIR, `${manifestCase.slug}-prose.json`);
+export async function draftCase(client, manifestCase, { dryRun, force, outDir = DRAFTS_DIR }) {
+  const draftPath = resolve(outDir, `${manifestCase.slug}-prose.json`);
   if (!dryRun && !force && existsSync(draftPath)) {
     console.log(`  skip ${manifestCase.slug} — draft already exists (--force to regenerate)`);
     return 'skipped';
   }
 
-  if (!existsSync(caseSourcePath(manifestCase.slug))) {
-    console.error(`  ${manifestCase.slug}: no index.njk found — run scaffold-case.mjs promote first`);
+  if (!caseSourcePath(manifestCase.slug)) {
+    console.error(`  ${manifestCase.slug}: no case.md or index.njk found — run npm run new -- case ${manifestCase.slug} first`);
     return 'error';
   }
 
@@ -156,19 +157,26 @@ async function draftCase(client, manifestCase, { dryRun, force }) {
 
   let response;
   try {
-    response = await client.messages.create({
+    // On a policy decline the API reruns the request on a fallback model it picks by category.
+    response = await client.beta.messages.stream({
       model: MODEL,
-      max_tokens: 8192,
+      max_tokens: 16000,
+      betas: ['server-side-fallback-2026-07-01'],
+      fallbacks: 'default',
       thinking: { type: 'adaptive' },
       system: [{ type: 'text', text: SYSTEM_PROMPT, cache_control: { type: 'ephemeral' } }],
-      output_config: { format: { type: 'json_schema', schema: DRAFT_SCHEMA } },
+      output_config: { effort: 'high', format: { type: 'json_schema', schema: DRAFT_SCHEMA } },
       messages: [{ role: 'user', content: userPrompt }],
-    });
+    }).finalMessage();
   } catch (err) {
     console.error(`  ${manifestCase.slug}: API call failed — ${err.message}`);
     return 'error';
   }
 
+  if (response.stop_reason === 'refusal' || response.stop_reason === 'max_tokens') {
+    console.error(`  ${manifestCase.slug}: stopped early (stop_reason: ${response.stop_reason}), nothing written`);
+    return 'error';
+  }
   const textBlock = response.content.find((b) => b.type === 'text');
   if (!textBlock) {
     console.error(`  ${manifestCase.slug}: no text block in response (stop_reason: ${response.stop_reason})`);
@@ -192,13 +200,15 @@ async function draftCase(client, manifestCase, { dryRun, force }) {
   const draft = {
     slug: manifestCase.slug,
     generatedAt: new Date().toISOString(),
-    model: MODEL,
+    model: response.model,
     chapters: parsed.chapters ?? [],
   };
+  draft.problems = validateDraft(draft);
+  for (const p of draft.problems) console.warn(`  ${manifestCase.slug}: ${p}`);
 
-  mkdirSync(DRAFTS_DIR, { recursive: true });
+  mkdirSync(outDir, { recursive: true });
   writeFileSync(draftPath, `${JSON.stringify(draft, null, 2)}\n`, 'utf8');
-  console.log(`  wrote drafts/${manifestCase.slug}-prose.json (${draft.chapters.length} chapter${draft.chapters.length === 1 ? '' : 's'})`);
+  console.log(`  wrote ${draftPath.replace(process.cwd() + '/', '')} (${draft.chapters.length} chapter${draft.chapters.length === 1 ? '' : 's'})`);
   return 'drafted';
 }
 
@@ -237,7 +247,9 @@ async function main() {
   }
 }
 
-main().catch((err) => {
-  console.error('error:', err.message);
-  process.exit(1);
-});
+if (import.meta.url === `file://${process.argv[1]}`) {
+  main().catch((err) => {
+    console.error('error:', err.message);
+    process.exit(1);
+  });
+}

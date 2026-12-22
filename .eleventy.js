@@ -5,6 +5,7 @@ const { demoFirst } = require('./lib/demo-first');
 const { stripBalancedToneBlocks, caseMarkdown } = require('./lib/case-markdown');
 const tokens = require('./lib/tokens');
 const components = require('./lib/components');
+const caseSource = require('./lib/case-source');
 const { chaptersForCase } = require('./lib/fdm-links');
 const path = require('path');
 const nunjucks = require('nunjucks');
@@ -184,13 +185,9 @@ const caseReadingStats = {};
    file — it would be the identical date as this stamp, not a distinct fact. */
 const caseLastUpdated = {};
 liveCases.forEach((c) => {
-  const filePath = path.join(__dirname, 'src/cases', c.slug, 'index.njk');
-  let raw;
-  try {
-    raw = components.expand(fs.readFileSync(filePath, 'utf8'), c.slug);
-  } catch (e) {
-    return; // no source file — leave the hand-typed readMin as a fallback
-  }
+  const filePath = caseSource.caseFile(c.slug);
+  const raw = filePath && caseSource.caseHtml(c.slug);
+  if (!raw) return; // no source file — leave the hand-typed readMin as a fallback
   const body = raw.replace(/^---[\s\S]*?---\s*/, ''); // drop front matter
   const tone = c.defaultTone || 'junior';
   const allTones = ['junior', 'mid', 'staff'];
@@ -384,7 +381,7 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addPlugin(syntaxHighlight, { preAttributes: { tabindex: 0 } });
   eleventyConfig.addFilter('highlightCode', (code, file) => syntaxHighlight.pairedShortcode(code.trim(), file.split('.').pop()));
   let md;
-  eleventyConfig.amendLibrary('md', (lib) => { md = lib; });
+  eleventyConfig.amendLibrary('md', (lib) => { md = caseSource.codeFences(lib); });
   eleventyConfig.addPairedShortcode('casey', (content, kind) => caseyAside(md, content, kind));
   eleventyConfig.addFilter('liveCasesBySlug', (slugs) =>
     (slugs || []).map((s) => manifest.cases.find((c) => c.slug === s)).filter((c) => c && c.status === 'live')
@@ -399,7 +396,7 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addFilter('readingMinutes', readingMinutes);
   eleventyConfig.addFilter('isoDate', (d) => new Date(d).toISOString());
   eleventyConfig.addFilter('caseMarkdown', (c) =>
-    caseMarkdown(components.expand(fs.readFileSync(path.join(__dirname, 'src/cases', c.slug, 'index.njk'), 'utf8'), c.slug), c.defaultTone || 'junior')
+    caseMarkdown(caseSource.caseHtml(c.slug), c.defaultTone || 'junior')
   );
   eleventyConfig.addFilter('markdownSource', (inputPath) =>
     fs.readFileSync(inputPath, 'utf8').replace(/^---[\s\S]*?---\s*/, '')
@@ -458,7 +455,7 @@ module.exports = function (eleventyConfig) {
   /* Zero-pad a number for the case-file "No." stamp (e.g. 7 -> "007") */
   eleventyConfig.addFilter('pad3', (n) => String(n).padStart(3, '0'));
   eleventyConfig.addFilter('caseDemo', (slug) => {
-    const src = components.expand(fs.readFileSync(path.join(__dirname, 'src/cases', slug, 'index.njk'), 'utf8'), slug);
+    const src = caseSource.caseHtml(slug);
     const m = src.match(/<section class="case-demo"[\s\S]*?<\/section>/);
     if (!m) throw new Error(`caseDemo: no demo in ${slug}`);
     return m[0].replace(/ id="demo-viewport"/, '');
@@ -467,7 +464,7 @@ module.exports = function (eleventyConfig) {
     .replace('class="case-demo"', 'class="case-demo" data-start="broken"')
     .replace('class="case-demo__state-label"', 'class="case-demo__state-label visually-hidden"'));
   eleventyConfig.addFilter('firstBench', (cases) => (cases.find((c) =>
-    /<section class="case-demo"[\s\S]*?data-demo-state="broken"[\s\S]*?<\/section>/.test(components.expand(fs.readFileSync(path.join(__dirname, 'src/cases', c.slug, 'index.njk'), 'utf8'), c.slug))) || {}).slug || '');
+    /<section class="case-demo"[\s\S]*?data-demo-state="broken"[\s\S]*?<\/section>/.test(caseSource.caseHtml(c.slug))) || {}).slug || '');
 
   const fdmMd = require('markdown-it')({ html: true });
   const fdmData = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, 'src/_data/fdm', f), 'utf8'));

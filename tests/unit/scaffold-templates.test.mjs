@@ -9,10 +9,12 @@ import {
   deriveEnums,
   validateNewCaseInput,
   buildManifestEntry,
-  buildIndexNjk,
+  buildCaseMd,
   buildCaseyJson,
 } from '../../scripts/lib/scaffold-templates.mjs';
 import { findBoilerplateSlots } from '../../scripts/content/lib/boilerplate.mjs';
+
+const require = createRequire(import.meta.url);
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/_data/manifest.json'), 'utf8'));
@@ -101,7 +103,7 @@ describe('buildManifestEntry', () => {
     assert.equal(entry.status, 'idea');
     assert.equal(entry.mvpLaunch, false);
     assert.equal(entry.artPanels, 8);
-    assert.deepEqual(entry.chapters, ['hook', 'concept', 'story', 'ui-strip', 'demo', 'fe-depth', 'references', 'takeaway', 'next']);
+    assert.equal(entry.chapters, undefined);
   });
 
   it('produces a shape with exactly the same keys as a real manifest entry', () => {
@@ -115,36 +117,37 @@ describe('buildManifestEntry', () => {
   });
 });
 
-describe('buildIndexNjk', () => {
-  const entry = buildManifestEntry({
+describe('buildCaseMd', () => {
+  const blueprint = require('../../src/_data/blueprints.json').case;
+  const { renderMd } = require('../../lib/case-source.js');
+  const { checkCase } = require('../../lib/blueprint.js');
+  const entryOf = (demoType) => buildManifestEntry({
     slug: 'test-case', title: 'Test Case', track: 'react', tier: 'free', wave: 2,
-    readMin: 10, principle: 'Testing', demoType: 'toggle', storyType: 'generic', flagship: false,
+    readMin: 10, principle: 'Testing', demoType, storyType: 'generic', flagship: false,
   });
-  const njk = buildIndexNjk(entry);
+  const md = buildCaseMd(entryOf('toggle'), blueprint);
+  const html = renderMd(md);
 
   it('leaves defaults and manifest facts to the folder data', () => {
-    assert.doesNotMatch(njk, /^(layout|permalink|schemaType|ogImage|title|track|readMin|principle|demoType|flagship|publishedAt):/m);
+    assert.doesNotMatch(md, /^(layout|permalink|schemaType|ogImage|title|track|readMin|principle|demoType|flagship|publishedAt):/m);
   });
 
-  it('includes all 9 chapter sections', () => {
-    for (const chapter of ['hook', 'concept', 'story-1', 'ui-strip', 'demo', 'fe-depth', 'takeaway']) {
-      assert.match(njk, new RegExp(`data-chapter="${chapter}"`));
-    }
-    assert.doesNotMatch(njk, /case-references\.njk/);
+  it('renders every required chapter in blueprint order', () => {
+    assert.equal(checkCase('test-case', html), null);
+    assert.doesNotMatch(html, /\{%|case-references\.njk/);
+    assert.equal((html.match(/class="tone-(junior|mid|staff)"/g) || []).length, 18);
   });
 
-  it('renders toggle-specific broken/fixed buttons for demoType: toggle', () => {
-    assert.match(njk, /data-demo-state="broken"/);
-    assert.match(njk, /data-demo-state="fixed"/);
+  it('keeps the demo shell as HTML, not a Markdown code block', () => {
+    assert.match(html, /data-demo-slug="test-case"/);
+    assert.match(html, /data-demo-state="broken"/);
+    assert.doesNotMatch(html, /<pre|<code/);
   });
 
   it('does not render toggle buttons for demoType: code-only', () => {
-    const codeOnlyEntry = buildManifestEntry({
-      slug: 'test-case-2', title: 'Test 2', track: 'react', tier: 'free', wave: 2,
-      readMin: 10, principle: 'Testing', demoType: 'code-only', storyType: 'generic', flagship: false,
-    });
-    const codeOnlyNjk = buildIndexNjk(codeOnlyEntry);
-    assert.doesNotMatch(codeOnlyNjk, /data-demo-state="broken"/);
+    const codeOnly = renderMd(buildCaseMd(entryOf('code-only'), blueprint));
+    assert.doesNotMatch(codeOnly, /data-demo-state="broken"/);
+    assert.match(codeOnly, /id="demo-viewport"/);
   });
 });
 
@@ -177,7 +180,7 @@ describe('buildCaseyJson', () => {
 
 
 describe('cases.11tydata.js', () => {
-  const { eleventyComputed } = createRequire(import.meta.url)('../../src/cases/cases.11tydata.js');
+  const { eleventyComputed } = require('../../src/cases/cases.11tydata.js');
   const manifest = { cases: [{ slug: 'up', status: 'live' }, { slug: 'soon', status: 'scheduled' }] };
 
   it('gives a live case its URL', () => {

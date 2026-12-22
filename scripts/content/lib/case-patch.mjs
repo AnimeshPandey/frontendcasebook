@@ -86,3 +86,27 @@ export function patchToneBody(html, chapter, tone, newBodyHtml) {
 export function buildParagraphsHtml(paragraphs) {
   return paragraphs.map((p) => `<p>\n      ${p}\n    </p>`).join('\n    ');
 }
+
+/** Writes a draft into a case.md made by the scaffolder; returns the new text and what it could not place. */
+export function applyDraftToMd(md, draft) {
+  let applied = 0;
+  const skipped = [];
+  for (const ch of draft.chapters) {
+    const id = ch.chapter === 'story-1' ? 'story' : ch.chapter;
+    const m = md.match(new RegExp(`(\\{% chapter "${id}", ")[^"]*(" %\\})([\\s\\S]*?)(\\{% endchapter %\\})`));
+    if (!m) { skipped.push(ch.chapter); continue; }
+    let body = m[3];
+    for (const tone of ['junior', 'mid', 'staff']) {
+      const ps = ch.tones?.[tone] ?? [];
+      const re = ch.chapter === 'takeaway'
+        ? new RegExp(`(<div class="tone-${tone}">)[\\s\\S]*?(</div>)`)
+        : new RegExp(`(\\{% tone "${tone}" %\\}\\n)[\\s\\S]*?(\\n\\{% endtone %\\})`);
+      const next = ps.length ? body.replace(re, (_, a, b) => a + ps.join(ch.chapter === 'takeaway' ? ' ' : '\n\n') + b) : body;
+      if (next === body) skipped.push(`${ch.chapter}/${tone}`); else applied++;
+      body = next;
+    }
+    md = md.replace(m[0], () => `${m[1]}${ch.headline.replace(/"/g, '&quot;')}${m[2]}${body}${m[4]}`);
+    applied++;
+  }
+  return { md, applied, skipped };
+}

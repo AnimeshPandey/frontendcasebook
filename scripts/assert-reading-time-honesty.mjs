@@ -25,7 +25,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { createRequire } from 'module';
-const { expand } = createRequire(import.meta.url)('../lib/components.js');
+const { caseHtml } = createRequire(import.meta.url)('../lib/case-source.js');
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const manifest = JSON.parse(
@@ -35,8 +35,7 @@ const live = manifest.cases.filter((c) => c.status === 'live');
 const siteDir = path.join(ROOT, '_site');
 
 function rawWordCount(slug) {
-  const filePath = path.join(ROOT, 'src/cases', slug, 'index.njk');
-  const raw = expand(fs.readFileSync(filePath, 'utf8'), slug);
+  const raw = caseHtml(slug);
   const body = raw.replace(/^---[\s\S]*?---\s*/, '');
   const text = body
     .replace(/\{#[\s\S]*?#\}/g, ' ')

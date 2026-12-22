@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import fs from 'fs';
 import path from 'path';
+import tokens from '../../lib/tokens.js';
 
 const PAGE = '/challenges/departure-board/';
 const KEY = 'casebook-challenges-v1';
@@ -8,7 +9,7 @@ const DIR = path.join(__dirname, '../../src/challenges/departure-board');
 const read = (f: string) => fs.readFileSync(path.join(DIR, f), 'utf8');
 const { stages } = JSON.parse(read('challenge.json'));
 const axeSource = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
-const THEMES = ['light', 'dark', 'pocket', 'blueprint', 'thermal', 'high-contrast'];
+const { THEMES } = tokens;
 
 const $ = (page: Page, name: string) => page.locator(`[data-${name}]`);
 const seed = (page: Page, saved: object) =>

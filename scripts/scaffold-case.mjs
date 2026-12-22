@@ -3,7 +3,8 @@
  * scaffold-case.mjs — turns "add a new Casebook case" from a 6-file,
  * error-prone manual assembly into one command plus content-writing.
  *
- * Subcommands:
+ * Subcommands (npm run new -- <subcommand>):
+ *   case <slug>          promote <slug> when the manifest has it, else new.
  *   new                  Interactive: define a brand-new case (adds a
  *                        manifest.json entry AND scaffolds its directory).
  *   promote <slug>       Non-interactive: scaffold the directory for a
@@ -30,10 +31,17 @@ import {
   deriveEnums,
   validateNewCaseInput,
   buildManifestEntry,
-  buildIndexNjk,
+  buildCaseMd,
   buildCaseyJson,
 } from './lib/scaffold-templates.mjs';
 import { findBoilerplateSlots } from './content/lib/boilerplate.mjs';
+import { findVoiceBoilerplateSlots } from './content/lib/voice-boilerplate.mjs';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const blueprints = require('../src/_data/blueprints.json');
+const { caseFile, caseHtml } = require('../lib/case-source.js');
+const { checkCase } = require('../lib/blueprint.js');
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MANIFEST_PATH = path.join(ROOT, 'src/_data/manifest.json');
@@ -68,7 +76,7 @@ function writeCaseFiles(entry) {
     throw new Error(`${dir} already exists — refusing to overwrite`);
   }
   fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, 'index.njk'), buildIndexNjk(entry));
+  fs.writeFileSync(path.join(dir, 'case.md'), buildCaseMd(entry, blueprints.case));
   fs.writeFileSync(path.join(dir, 'casey.json'), buildCaseyJson(entry.slug));
   return dir;
 }
@@ -113,8 +121,8 @@ async function promptNew() {
 
     console.log(`\n✓ Slug: ${slug}`);
     console.log(`✓ manifest.json entry appended (${manifest.cases.length} total, status: idea)`);
-    console.log(`✓ ${path.relative(ROOT, dir)}/index.njk, casey.json created`);
-    console.log(`\nNext: author the chapter prose and casey.json hints (all TODO-marked), then run:`);
+    console.log(`✓ ${path.relative(ROOT, dir)}/case.md, casey.json created`);
+    console.log(`\nNext: author the chapter prose and casey.json (all TODO-marked), map the case to a term under "cases" in src/_data/casebook-glossary.json, then run:`);
     console.log(`  node scripts/scaffold-case.mjs check ${slug}`);
   } finally {
     rl.close();
@@ -133,7 +141,7 @@ function promote(slug) {
   const dir = writeCaseFiles(entry);
   console.log(`✓ Scaffolded ${path.relative(ROOT, dir)}/ from the existing manifest entry (status stays "${entry.status}")`);
   console.log(`  track: ${entry.track} | tier: ${entry.tier} | demoType: ${entry.demoType} | principle: ${entry.principle}`);
-  console.log(`\nNext: author the chapter prose and casey.json hints (all TODO-marked), then run:`);
+  console.log(`\nNext: author the chapter prose and casey.json (all TODO-marked), map the case to a term under "cases" in src/_data/casebook-glossary.json, then run:`);
   console.log(`  node scripts/scaffold-case.mjs check ${slug}`);
 }
 
@@ -144,17 +152,21 @@ function check(slug) {
     throw new Error(`"${slug}" not found in manifest.json`);
   }
   const dir = caseDir(slug);
-  const indexPath = path.join(dir, 'index.njk');
+  const indexPath = caseFile(slug);
   const caseyPath = path.join(dir, 'casey.json');
   const problems = [];
 
-  if (!fs.existsSync(indexPath)) {
-    problems.push(`no index.njk found at ${path.relative(ROOT, indexPath)}`);
+  if (!indexPath) {
+    problems.push(`no case.md or index.njk in ${path.relative(ROOT, dir)}`);
   } else {
+    const blueprintProblem = checkCase(slug, caseHtml(slug));
+    if (blueprintProblem) problems.push(blueprintProblem);
     const raw = fs.readFileSync(indexPath, 'utf8');
+    const todos = (raw.match(/TODO\(/g) || []).length;
+    if (todos) problems.push(`${todos} TODO marker(s) left in ${path.basename(indexPath)}`);
     const fmBlock = raw.match(/^---([\s\S]*?)---/);
     if (!fmBlock) {
-      problems.push('front-matter block not found in index.njk');
+      problems.push(`front-matter block not found in ${path.basename(indexPath)}`);
     } else {
       const fm = fmBlock[1];
       const repeated = fm.match(/^(title|track|readMin|principle|demoType|flagship|publishedAt):/gm);
@@ -172,6 +184,10 @@ function check(slug) {
       problems.push(`casey.json is not valid JSON: ${err.message}`);
     }
     if (casey) {
+      const todos = (JSON.stringify(casey).match(/TODO\(/g) || []).length;
+      if (todos) problems.push(`${todos} TODO marker(s) left in casey.json`);
+      const voice = findVoiceBoilerplateSlots(casey);
+      if (voice.length) problems.push(`${voice.length} voice slot(s) empty or boilerplate: ${voice.map((s) => `${s.chapter}/${s.tone}`).join(', ')}`);
       const slots = findBoilerplateSlots(casey);
       if (slots.length) {
         problems.push(
@@ -181,18 +197,26 @@ function check(slug) {
     }
   }
 
+  if (!require('../src/_data/casebook-glossary.json').cases[slug]) {
+    problems.push(`no glossary term: add "${slug}": "<term>" under "cases" in src/_data/casebook-glossary.json (the build stops without it)`);
+  }
+
   if (problems.length) {
     console.log(`✗ ${slug} — ${problems.length} issue(s):`);
     problems.forEach((p) => console.log(`  - ${p}`));
     process.exit(1);
   }
-  console.log(`✓ ${slug} — front matter OK, no boilerplate hint slots remain`);
+  console.log(`✓ ${slug} — follows the blueprint, no TODO or boilerplate left, glossary term set`);
 }
 
 async function main() {
   const [, , cmd, arg] = process.argv;
   try {
-    if (cmd === 'new') {
+    if (cmd === 'case') {
+      if (!arg) throw new Error('usage: npm run new -- case <slug>');
+      if (loadManifest().cases.some((c) => c.slug === arg)) promote(arg);
+      else await promptNew();
+    } else if (cmd === 'new') {
       await promptNew();
     } else if (cmd === 'promote') {
       if (!arg) throw new Error('usage: scaffold-case.mjs promote <slug>');
@@ -201,7 +225,7 @@ async function main() {
       if (!arg) throw new Error('usage: scaffold-case.mjs check <slug>');
       check(arg);
     } else {
-      console.error('usage: scaffold-case.mjs <new|promote|check> [slug]');
+      console.error('usage: npm run new -- <case|new|promote|check> [slug]');
       process.exit(2);
     }
   } catch (err) {

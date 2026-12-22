@@ -52,6 +52,18 @@ npx wrangler d1 execute casebook --remote --command "DELETE FROM entitlements WH
 
 Nothing on the site checks for Pro yet.
 
+## MCP server
+
+`POST /mcp` is a read-only [MCP](https://modelcontextprotocol.io) server (Streamable HTTP, one JSON response per request, no session). Its tools read the site's public files, so it needs no binding and stores nothing:
+
+| Tool | Reads |
+|---|---|
+| `search_cases { query, limit? }` | `/data/cases.json`: cases whose title, slug or track contains every word |
+| `get_case { slug }` | `/<slug>/index.md` |
+| `get_checks { slug }` | the case page's checks: question, options, answer and why (`lib/case-checks.mjs`) |
+
+It goes live with the rest of the Worker. To try it locally, run `npx wrangler dev` and point an MCP client at `http://localhost:8787/mcp`.
+
 ## Tests
 
 `npm test` runs the Worker over an in-memory SQLite with these migrations (`tests/helpers/api.mjs`). `tests/e2e/casebook-account.spec.ts` runs the site against it in a browser. Only the email is faked.

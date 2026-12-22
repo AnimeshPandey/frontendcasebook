@@ -22,7 +22,7 @@ describe('manifest.json', () => {
       assert.ok(c.slug, 'slug');
       assert.ok(c.title, 'title');
       assert.ok(c.track, 'track');
-      assert.ok(Array.isArray(c.chapters) && c.chapters.includes('takeaway'), c.slug);
+      assert.equal(c.chapters, undefined, `${c.slug}: chapter order lives in blueprints.json`);
     }
   });
 

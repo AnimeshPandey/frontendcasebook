@@ -1,10 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
+
+const { caseHtml } = createRequire(import.meta.url)('../../lib/case-source.js');
 
 const dir = new URL('../../src/cases/', import.meta.url);
 const stories = readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory())
-  .map((d) => ({ slug: d.name, src: readFileSync(new URL(`${d.name}/index.njk`, dir), 'utf8') }))
+  .map((d) => ({ slug: d.name, src: caseHtml(d.name) || '' }))
   .filter((c) => /^story: true$/m.test(c.src));
 
 test('story cases carry well-formed checks and a 3-question Your turn', () => {
