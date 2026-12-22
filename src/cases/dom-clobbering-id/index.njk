@@ -108,7 +108,7 @@ relatedCases: []
   </div>
   <div class="tone-staff">
     <p>
-      Clobbering becomes script execution when the clobbered value reaches a sink: a script URL, <code>innerHTML</code> or a redirect. A Content Security Policy with a strict <code>script-src</code> would have blocked the attacker's script here, so treat the sanitizer as the first layer and CSP as the second.
+      Clobbering becomes script execution when the clobbered value reaches a sink: a script URL, <code>innerHTML</code> or a redirect. A <code>script-src</code> that lists allowed hosts, without <code>'strict-dynamic'</code>, would have blocked the attacker's script here. A nonce policy with <code>'strict-dynamic'</code> would not, because it trusts scripts that an already trusted loader inserts, so treat the sanitizer as the first layer and CSP as the second.
     </p>
     <pre class="case-code"><code>import DOMPurify from 'dompurify';
 import { chatConfig } from './config.js'; // export const chatConfig = Object.freeze({ cdn: 'https://chat.example.com' });
@@ -123,6 +123,43 @@ loadScript(new URL('/widget.js', chatConfig.cdn));</code></pre>
       If reviews are plain text rendered with <code>textContent</code>, there is no markup to clobber anything, and that is enough; the sanitizer settings matter only where user HTML is allowed.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A review sanitizer strips scripts but keeps <code>id</code> attributes, and a review adds <code>&lt;a id="appConfig"&gt;</code>. With no real variable of that name, what is <code>window.appConfig</code>?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Nothing, since ids are only reachable through <code>getElementById</code></button>
+    <button class="case-check__opt">Nothing, since a sanitized review can't add anything to <code>window</code></button>
+    <button class="case-check__opt" data-correct>That link element, since browsers add a <code>window</code> property for each id</button>
+  </div>
+  <p class="case-check__why">The concept chapter: browsers create a property on window for every element with an id, so <code>&lt;a id="appConfig"&gt;</code> makes window.appConfig return that link, unless a real variable already has the name.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The chat loader reads <code>(window.appConfig || defaults).cdn</code>. A review adds two links with <code>id="appConfig"</code>, one also with <code>name="cdn"</code> and the attacker's <code>href</code>. What does the loader get?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The attacker's href, since the id pair forms an HTMLCollection looked up by name</button>
+    <button class="case-check__opt">The default CDN, since duplicate ids make <code>window.appConfig</code> undefined</button>
+    <button class="case-check__opt">The default CDN, since a link element has no <code>cdn</code> property to read</button>
+    <button class="case-check__opt">"[object HTMLAnchorElement]", since a link doesn't turn into its URL</button>
+  </div>
+  <p class="case-check__why">The concept chapter: two elements with the same id give you an HTMLCollection, which lets you look up a member by its name, so appConfig.cdn returns the link named cdn, and turning a link into a string gives its href.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">The sanitizer now prefixes ids and names, but a code search finds more reads of the form <code>window.x || default</code>. What should happen to them?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Give each global an unguessable name so review markup can't target it</button>
+    <button class="case-check__opt" data-correct>Move each read to a module import or a frozen object read at start-up</button>
+    <button class="case-check__opt">Keep the reads, since the prefixing sanitizer already blocks every clobber</button>
+    <button class="case-check__opt">Check that each value is an object before using it, then keep the read</button>
+  </div>
+  <p class="case-check__why">The story chapter: each read of the form window.x || default moved to a module or to a frozen object read once at start-up, and ESLint's no-restricted-properties rule now flags new property reads on window; the takeaway is to remove the optional global read.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

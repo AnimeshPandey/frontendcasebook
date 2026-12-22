@@ -32,7 +32,7 @@ relatedCases: []
   <h2>Give value a real string from the very first render</h2>
   <div class="tone-junior">
     <p>
-      <code>value={user?.name ?? ''}</code> fixes it. Before the fetch resolves, <code>value</code> is an empty string, so the field is controlled from the first render, and loading only changes its text.
+      <code>value={user?.name ?? ''}</code> stops the switch. Before the fetch resolves, <code>value</code> is an empty string, so the field is controlled from the first render. Text typed before the data arrives is still replaced when it loads, unless the field remembers that someone edited it (see FE depth).
     </p>
   </div>
   <div class="tone-mid">
@@ -57,7 +57,7 @@ relatedCases: []
   </div>
   <div class="tone-mid">
     <p>
-      They reproduced it by typing in the name field before the profile fetch resolved and watching the text vanish when it did. The fix was to start the field's state as an empty string and let <code>onChange</code> do the rest.
+      They reproduced it by typing in the name field before the profile fetch resolved and watching the text vanish when it did. The fix was to start the field's state as an empty string, and to stop the loaded profile from overwriting the field once someone had typed in it.
     </p>
   </div>
   <div class="tone-staff">
@@ -107,7 +107,7 @@ relatedCases: []
   </div>
   <div class="tone-staff">
     <p>
-      The sturdier fix is not to render the real form until the data is there: show a skeleton or a disabled field while loading. Then "no data yet" and "empty string" never meet, and you don't need <code>?? ''</code> at every call site.
+      One fix is not to render the real form until the data is there: show a skeleton or a disabled field while loading. Then "no data yet" and "empty string" never meet. The code below keeps the field usable instead: it starts as an empty string and fills in the loaded name only if nobody has typed yet.
     </p>
     <pre class="case-code"><code>function NameField({ user }) {
   const [name, setName] = useState('');
@@ -130,9 +130,44 @@ test('text typed before the profile loads is kept', async () =&gt; {
   expect(error).not.toHaveBeenCalled();
 });</code></pre>
     <p>
-      Skip it when the form renders only after its data has loaded: with no undefined first render, there is nothing to switch.
+      Skip the edited flag when the form renders only after its data has loaded: with no undefined first render, there is nothing to switch.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">An edit form renders <code>&lt;input value={user?.name} onChange={...} /&gt;</code> and fetches user. React warns the input changed from uncontrolled to controlled. Which change stops the switch?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Add <code>defaultValue=""</code> next to value, so the field starts with a string</button>
+    <button class="case-check__opt" data-correct>Pass <code>value={user?.name ?? ''}</code>, so value is a string on the first render</button>
+    <button class="case-check__opt">Leave out the value prop until the fetch resolves, then pass the string</button>
+  </div>
+  <p class="case-check__why">The concept chapter: with <code>value={user?.name ?? ''}</code>, value is an empty string before the fetch resolves, so the field is controlled from the first render. Leaving the prop out still starts the field uncontrolled, and mixing defaultValue with value is a separate warning.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A settings form renders <code>&lt;input type="checkbox" checked={prefs?.email} onChange={...} /&gt;</code>, and prefs load after the first render. Is it safe from the uncontrolled to controlled switch?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>No: checked must always be a boolean, so use <code>checked={prefs?.email ?? false}</code></button>
+    <button class="case-check__opt">Yes: undefined is falsy, so React already treats the box as unchecked and controlled</button>
+    <button class="case-check__opt">Yes: the rule covers text values only, as a checkbox has no typed text to lose</button>
+  </div>
+  <p class="case-check__why">The concept and fe-depth chapters: the same rule applies to checked on checkboxes and radios, which must always be a boolean, so they need <code>checked={value ?? false}</code>.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A profile form shows a skeleton while the user loads and renders the real inputs only once the data is there. Do its value props still need <code>?? ''</code>?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Yes: every controlled input needs a fallback string, whatever the loading pattern</button>
+    <button class="case-check__opt">No, as long as each input also gets a <code>defaultValue</code> to start from</button>
+    <button class="case-check__opt" data-correct>No: the form never renders with undefined values, so there is nothing to switch</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: if the real form renders only after its data has loaded, no data yet and empty string never meet, so with no undefined first render there is nothing to switch and no need for <code>?? ''</code> at every call site.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

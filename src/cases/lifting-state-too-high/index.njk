@@ -136,6 +136,41 @@ function Composer({ onPost }) {
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A page keeps a comment box's draft in its own state, so every keystroke re-renders 500 comments. Only the box reads the draft. Which change removes the cause?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Wrap the comment list in <code>React.memo</code> so typing skips it</button>
+    <button class="case-check__opt" data-correct>Move the draft's <code>useState</code> into the comment box component</button>
+    <button class="case-check__opt">Debounce the box's onChange so the page re-renders less often</button>
+  </div>
+  <p class="case-check__why">The concept and story chapters: state re-renders the component that owns it and everything inside it, so the team moved the draft's useState into Composer. React.memo would also stop the renders but needs stable props, while moving the state down removes the cause.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A <code>Panel</code> holds hover state and renders <code>{children}</code> that its parent passed in. When Panel's hover state changes, do those children re-render?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Yes, since a state change re-renders every component inside its owner</button>
+    <button class="case-check__opt">Yes, unless each child is wrapped in <code>React.memo</code> to skip the render</button>
+    <button class="case-check__opt" data-correct>No, because the parent created those elements, not Panel</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: a component that owns the state and renders children doesn't re-render them when its state changes, because its parent created them, which is why passing the slow part as children is another fix.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A live preview beside the comment box now needs the draft on every keystroke. Where should the draft state go?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Lift it to a shared parent of the box and preview, with the list kept outside</button>
+    <button class="case-check__opt">Keep it in the composer and copy it to the preview from an effect</button>
+    <button class="case-check__opt">Back up to the page, since a second reader means it belongs at the top</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: when a second component needs the live draft, such as a preview beside the box, lifting it is right; keep the expensive list out of that shared parent instead of fighting to move the state down.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

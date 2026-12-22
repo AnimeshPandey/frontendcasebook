@@ -37,7 +37,7 @@ relatedCases: []
   </div>
   <div class="tone-mid">
     <p>
-      <code>&lt;iframe sandbox="allow-scripts" src="https://widget.vendor.com/embed.html"&gt;</code> (no <code>allow-same-origin</code>) puts the widget in a unique, opaque origin: <code>document.cookie</code> inside that frame is empty, <code>window.parent.document</code> throws a cross-origin error, and it cannot read anything from your page except what you explicitly hand it via <code>postMessage</code>. CSP's <code>connect-src https://widget.vendor.com</code> then constrains where any script-initiated request can go, catching the case where the widget (or code it pulls in) tries to call an origin you didn't expect, including its own third-party trackers.
+      <code>&lt;iframe sandbox="allow-scripts" src="https://widget.vendor.com/embed.html"&gt;</code> (no <code>allow-same-origin</code>) puts the widget in a unique, opaque origin: reading <code>document.cookie</code> inside that frame throws a security error, <code>window.parent.document</code> throws a cross-origin error, and it cannot read anything from your page except what you explicitly hand it via <code>postMessage</code>. Your page's CSP does not reach inside that frame: the vendor's document runs under its own policy. On your page, <code>frame-src https://widget.vendor.com</code> limits which frames can load, and <code>connect-src</code> limits where any script you still run directly, such as a loader, can send requests.
     </p>
   </div>
   <div class="tone-staff">
@@ -134,6 +134,42 @@ window.addEventListener('message', (e) =&gt; {
       A widget your own team builds and serves from your own origin is not worth the sandbox and message plumbing; code review and your existing CSP are enough there.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A support page embeds a vendor's AI chat widget as one <code>&lt;script src&gt;</code> tag loaded from the vendor's domain. What can that script read from the page?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Only its own widget container, because each script gets its own sandbox</button>
+    <button class="case-check__opt">Only data from the vendor's domain, because the same-origin policy keeps it out</button>
+    <button class="case-check__opt" data-correct>Everything your own code can: visible DOM text and any cookie the page can read</button>
+    <button class="case-check__opt">Nothing until the user opens the chat and agrees to share the page</button>
+  </div>
+  <p class="case-check__why">The hook chapter: the widget's script tag doesn't run in an isolated sandbox, it runs with the same permissions as your own first-party JavaScript, so it can read anything visible in the DOM and any cookie your page can read, with no confirmation dialog.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The widget is moved into <code>&lt;iframe sandbox="allow-scripts"&gt;</code> with no <code>allow-same-origin</code>. What happens when its code reads <code>window.parent.document</code>?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>It throws a cross-origin error, since the frame now runs in a unique, opaque origin</button>
+    <button class="case-check__opt">It returns the host page, since allow-scripts lets its code use the parent normally</button>
+    <button class="case-check__opt">It returns the host page read-only, so the widget can read the DOM but not change it</button>
+  </div>
+  <p class="case-check__why">The concept chapter: sandbox="allow-scripts" without allow-same-origin puts the widget in a unique, opaque origin, so <code>window.parent.document</code> throws a cross-origin error and the widget sees only what you hand it via <code>postMessage</code>.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">The widget now runs in a sandboxed iframe, and the integration code posts it the whole ticket object with <code>postMessage</code> for convenience. What risk is left?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">None, because the sandbox already stops the widget seeing anything sensitive</button>
+    <button class="case-check__opt" data-correct>Your code hands it every field, internal notes included, which the sandbox can't stop</button>
+    <button class="case-check__opt">The wildcard <code>postMessage</code> target, which should name the vendor's origin instead</button>
+  </div>
+  <p class="case-check__why">The concept chapter: even a perfectly sandboxed widget can still be handed too much if your integration passes a whole object; the sandbox stops the widget reaching for data, while an explicit field allowlist stops you handing it more than it needs. The fe-depth code notes the wildcard target is the only one that matches the frame's opaque origin.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

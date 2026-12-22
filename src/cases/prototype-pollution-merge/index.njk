@@ -148,6 +148,42 @@ function safeMerge(target, source) {
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A shared link holds <code>{"__proto__": {"allowRawHtml": true}}</code>, and a naive recursive merge copies it into the default view settings. What happens?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>JSON.parse</code> drops the <code>__proto__</code> key, so nothing gets copied</button>
+    <button class="case-check__opt" data-correct><code>allowRawHtml</code> lands on <code>Object.prototype</code>, so every plain object has it</button>
+    <button class="case-check__opt">Only the view settings object gains its own <code>allowRawHtml</code> property</button>
+  </div>
+  <p class="case-check__why">The hook and concept chapters: the merge walks into the key <code>__proto__</code>, which on a normal object leads to <code>Object.prototype</code>, and sets <code>allowRawHtml</code> there, so every plain object in the page seems to have it. <code>JSON.parse</code> keeps <code>__proto__</code> as an ordinary property, harmless until a merge copies it.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A merge now skips the key <code>__proto__</code> and is otherwise unchanged. Why does <code>{"constructor": {"prototype": {"isAdmin": true}}}</code> still reach every object?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>JSON.parse</code> rewrites a <code>constructor</code> key as <code>__proto__</code> before merging</button>
+    <button class="case-check__opt">The merge calls <code>constructor</code> as a function, which runs the payload</button>
+    <button class="case-check__opt" data-correct><code>target.constructor</code> is <code>Object</code>, so the merge recurses into <code>Object.prototype</code></button>
+  </div>
+  <p class="case-check__why">The concept chapter: <code>{"constructor": {"prototype": {...}}}</code> reaches the same place as <code>__proto__</code>, because <code>target.constructor</code> is <code>Object</code>. The story's first patch blocked only <code>__proto__</code>, and this payload worked just as well.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A bug elsewhere may still pollute <code>Object.prototype</code>. How do you stop that from switching on a renderer's <code>allowRawHtml</code> option, which it never sets itself?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Give the renderer's options object a null prototype</button>
+    <button class="case-check__opt">Default the flag with <code>options.allowRawHtml ?? false</code> before reading it</button>
+    <button class="case-check__opt">Check <code>typeof options.allowRawHtml === 'boolean'</code> before trusting it</button>
+    <button class="case-check__opt">Freeze the renderer's options object so nothing can be added to it</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: give security-relevant option objects a null prototype, or read flags with <code>Object.hasOwn()</code>, so a polluted <code>Object.prototype</code> can't switch them on. Any other read of a flag the object doesn't have still looks in its prototype, as the concept chapter explains.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

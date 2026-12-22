@@ -123,6 +123,42 @@ app.use((req, res, next) =&gt; {
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A settings page has a one-click Disable 2FA button. An attacker frames it at near-zero opacity over a decoy button on their own site. Which fix stops this?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Require a valid session cookie so only signed-in users can press the button</button>
+    <button class="case-check__opt">Raise the button's z-index so nothing on another page can sit above it</button>
+    <button class="case-check__opt">Serve the page only over HTTPS so other sites can't load its content</button>
+    <button class="case-check__opt" data-correct>Send <code>Content-Security-Policy: frame-ancestors 'self'</code> with the page</button>
+  </div>
+  <p class="case-check__why">The concept chapter: frame-ancestors 'self' tells the browser only pages on your own origin may embed it, so another site's frame stays empty and there is nothing to click through to. The hook chapter notes the attack rides the victim's own logged-in session, so a session check doesn't help.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A booking page must be embeddable by two specific partner domains and by no other site. Which header can express that?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>X-Frame-Options</code> with both partner domains listed after <code>SAMEORIGIN</code></button>
+    <button class="case-check__opt" data-correct><code>frame-ancestors</code> with the two partner origins in its source list</button>
+    <button class="case-check__opt"><code>X-Frame-Options: SAMEORIGIN</code>, with both partners allowed through CORS</button>
+  </div>
+  <p class="case-check__why">The concept chapter: X-Frame-Options only supports DENY and SAMEORIGIN and has no syntax for a handful of trusted partners, while frame-ancestors accepts a real source list of specific origins.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A page's only CSP is <code>default-src 'none'</code>, and it sends no <code>X-Frame-Options</code>. Can another site still frame it invisibly?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Yes, because <code>frame-ancestors</code> doesn't fall back to <code>default-src</code></button>
+    <button class="case-check__opt">No, because <code>default-src 'none'</code> covers every directive left unset</button>
+    <button class="case-check__opt">No, because sending any CSP header makes the browser refuse cross-site framing</button>
+  </div>
+  <p class="case-check__why">The concept chapter: frame-ancestors doesn't fall back to default-src the way most other directives do, so a policy of default-src 'none' alone still allows framing by anyone unless frame-ancestors is set explicitly.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

@@ -142,6 +142,44 @@ helpFrame.contentWindow.postMessage({ type: 'theme', value: 'dark' }, HELP_ORIGI
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A store's help widget runs at <code>https://help.northwind-support.com</code>, saved as <code>HELP_ORIGIN</code>. Which first line in the store's message listener ignores messages from every other site?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>if (!event.origin.includes('northwind')) return;</code></button>
+    <button class="case-check__opt" data-correct><code>if (event.origin !== HELP_ORIGIN) return;</code></button>
+    <button class="case-check__opt"><code>if (!KNOWN_TYPES.includes(event.data.type)) return;</code></button>
+    <button class="case-check__opt"><code>if (!event.origin.endsWith('northwind-support.com')) return;</code></button>
+  </div>
+  <p class="case-check__why">The story chapter: the listener's first line compares <code>event.origin</code> with the help provider's exact origin. The fe-depth chapter warns that includes or endsWith checks also match look-alike origins, and the hook shows a listener that checked only the message type obeying an ad iframe.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">After a bug on its side, the trusted help widget posts <code>{ type: 'resize', height: 99999 }</code>. Which part of the fixed listener stops it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Comparing <code>event.origin</code> with the help provider's origin</button>
+    <button class="case-check__opt">Comparing <code>event.source</code> with the help iframe's window</button>
+    <button class="case-check__opt" data-correct>Checking the height is a whole number between 100 and 800</button>
+    <button class="case-check__opt">Replying with an exact target origin instead of a wildcard</button>
+  </div>
+  <p class="case-check__why">The story and demo chapters: the message really comes from the help iframe, so the origin and source checks pass, and only validating its shape, a whole-number height between 100 and 800, drops it. MDN's advice is to verify the message's syntax even when the sender is trusted.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">The store sends <code>{ type: 'theme', value: 'dark' }</code> to the help iframe. Why should it pass <code>HELP_ORIGIN</code> as the target origin rather than a wildcard?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The iframe may have navigated to another site since it loaded</button>
+    <button class="case-check__opt">With a wildcard, the message goes to every window on the page</button>
+    <button class="case-check__opt">The iframe can only read <code>event.origin</code> when a target is given</button>
+    <button class="case-check__opt">A target origin makes the browser check the message's shape</button>
+  </div>
+  <p class="case-check__why">The concept chapter: when you send, use an exact target origin, never a wildcard, since the other window may have navigated somewhere else. The story chapter's replies to the widget now use <code>postMessage(data, HELP_ORIGIN)</code>.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

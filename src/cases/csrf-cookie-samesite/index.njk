@@ -84,7 +84,7 @@ relatedCases: []
     <p>Click "Simulate cross-site attack" in each mode and watch whether the simulated attacker page manages to trigger the state change.</p>
   </div>
   <div class="tone-mid">
-    <p>The vulnerable version fires over a plain GET link, the SameSite=None cookie rides along, the action fires. The hardened version blocks the GET from mutating anything and rejects the cross-site POST attempt too, for two independent reasons.</p>
+    <p>The vulnerable version fires over a plain GET link, the cookie, set with no SameSite attribute, rides along (a top-level GET carries it even where browsers treat a missing attribute as Lax), the action fires. The hardened version blocks the GET from mutating anything and rejects the cross-site POST attempt too, for two independent reasons.</p>
   </div>
   <div class="tone-staff">
     <p>
@@ -132,6 +132,43 @@ app.post('/settings/revoke-session', requireAdmin, (req, res) =&gt; {
       Read-only routes don't need a token: a <code>GET</code> that changes nothing gives a forged request nothing to do, so a token there is not worth the plumbing.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A team sets <code>SameSite=Lax</code> on its session cookie, but an admin action still revokes a session through a plain <code>GET</code> link. Can another site trigger it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">No, because the attacker's page can't read the session cookie to send it along</button>
+    <button class="case-check__opt">No, because the browser blocks cross-site GETs that change data on the server</button>
+    <button class="case-check__opt" data-correct>Yes, because Lax still sends the cookie when someone follows a cross-site link</button>
+    <button class="case-check__opt">No, because Lax withholds the cookie from every request started on another site</button>
+  </div>
+  <p class="case-check__why">The hook and concept chapters: SameSite=Lax withholds the cookie from cross-site requests except top-level navigations with a safe method, such as following a link, and GET counts as safe whatever the endpoint does with it.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Under <code>SameSite=Lax</code>, which request from an attacker's page to <code>https://victim.com/settings/revoke-session?id=42</code> carries the victim's session cookie?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>A script that sends the top-level page to that URL</button>
+    <button class="case-check__opt">An <code>&lt;img&gt;</code> whose src points at that URL</button>
+    <button class="case-check__opt">A hidden form that auto-submits a POST to that URL</button>
+    <button class="case-check__opt">A <code>fetch</code> call to that URL from the attacker's page</button>
+  </div>
+  <p class="case-check__why">The concept chapter: a link, or a script that sends the top-level page there, gets the cookie sent, while a hidden auto-submitting POST form or an image pointed at the same URL does not; Lax also withholds it from cross-site fetch calls.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">User-uploaded HTML is served from <code>uploads.victim.com</code>; the app runs on <code>app.victim.com</code> with a <code>SameSite=Strict</code> session cookie. Does Strict stop a forged POST from an uploaded page?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Yes, because they are different origins, so the request counts as cross-site</button>
+    <button class="case-check__opt" data-correct>No, because they share a registrable domain, so the request counts as same-site</button>
+    <button class="case-check__opt">No, because Strict only covers link navigations and lets form POSTs through</button>
+  </div>
+  <p class="case-check__why">The hook and fe-depth chapters: SameSite compares the registrable domain, so uploads.victim.com and app.victim.com are different origins but the same site, and an attacker-influenced subdomain can send same-site requests with the cookie.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

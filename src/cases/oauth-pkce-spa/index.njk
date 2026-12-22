@@ -160,6 +160,44 @@ test('the token request proves it holds the verifier', async ({ page }) =&gt; {
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A single-page app's sign-in code leaks from the callback URL, and anyone holding it can get a token. What does PKCE add so only the tab that started sign-in can redeem it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A client secret built into the app's JavaScript bundle</button>
+    <button class="case-check__opt">A state value the callback compares with the stored one</button>
+    <button class="case-check__opt" data-correct>A random code verifier the tab keeps and sends at token time</button>
+    <button class="case-check__opt">A shorter code lifetime so a leaked code expires sooner</button>
+  </div>
+  <p class="case-check__why">The concept chapter: PKCE adds a secret that never appears in a URL, a random string called the code verifier that the app keeps in that tab and sends when it swaps the code for a token. A browser app can't keep a client secret, and codes that expired after 60 seconds could still be used inside those 60 seconds.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">With PKCE using S256, an attacker copies both the authorization code and the code challenge from the URLs. Why does their token request still fail?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The server needs the verifier, which can't be worked out from the challenge</button>
+    <button class="case-check__opt">The code is single-use, and the app always redeems it before an attacker</button>
+    <button class="case-check__opt">The challenge is encrypted with a key that only the sign-in server holds</button>
+    <button class="case-check__opt">The server only redeems a code from the IP address that signed in</button>
+  </div>
+  <p class="case-check__why">The concept chapter: at token time the app sends the verifier itself, and the server hashes it and checks it matches the challenge. Someone who copies the code doesn't have the verifier and can't work it out from the challenge, which is only its SHA-256 hash.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">An end-to-end test captures the code challenge at sign-in and the body of the token request. What should it assert to prove PKCE with S256 is wired up?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The token request's <code>code_verifier</code> equals the challenge sent at sign-in</button>
+    <button class="case-check__opt" data-correct>The base64url SHA-256 of <code>code_verifier</code> equals the challenge sent at sign-in</button>
+    <button class="case-check__opt">The token request carries a <code>client_secret</code> along with the code</button>
+    <button class="case-check__opt">The token request repeats the <code>state</code> value sent at sign-in</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter's test hashes the <code>code_verifier</code> from the token request with SHA-256, encodes it as base64url and expects it to equal the challenge. Only the <code>plain</code> method sends the verifier itself as the challenge.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

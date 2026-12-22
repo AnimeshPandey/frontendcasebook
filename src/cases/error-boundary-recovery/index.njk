@@ -42,7 +42,7 @@ relatedCases: []
   </div>
   <div class="tone-staff">
     <p>
-      Both mechanisms produce a genuine new render attempt of the previously-crashing children, not a cached "looks fixed" state. That matters: if the underlying cause hasn't changed, the fresh attempt throws again and the boundary re-catches it, which is correct behavior, not a bug in the reset. The dangerous version is a reset that fires unconditionally (on a timer, or on every parent re-render) which produces a crash-reset-crash loop that can pin the main thread or spam an error-reporting service. A <code>resetKeys</code> array (or an explicit, user-triggered button) that only fires on an actual state change is the safer default over an automatic interval retry.
+      Both mechanisms produce a genuine new render attempt of the previously-crashing children, not a cached "looks fixed" state. That matters: if the underlying cause hasn't changed, the fresh attempt throws again and the boundary re-catches it, which is correct behavior, not a bug in the reset. The dangerous version is a reset that fires unconditionally (on a timer, or on every parent re-render) which produces a crash-reset-crash loop that wastes renders and can spam an error-reporting service. A <code>resetKeys</code> array (or an explicit, user-triggered button) that only fires on an actual state change is the safer default over an automatic interval retry.
     </p>
   </div>
 </section>
@@ -98,17 +98,17 @@ relatedCases: []
   <h2>What a boundary still can't catch, and how resets can misfire</h2>
   <div class="tone-junior">
     <p>
-      Error boundaries only catch errors thrown while React is rendering, in lifecycle methods, or in constructors of the components below them, not errors inside event handlers (an <code>onClick</code> that throws needs its own <code>try</code>/<code>catch</code>), not errors in asynchronous code like a <code>setTimeout</code> or a fetch callback, and not errors in the boundary component itself. A recovery design that only wires up the render-phase boundary and assumes it also protects a broken click handler will leave that click handler crashing the whole page anyway.
+      Error boundaries only catch errors thrown while React is rendering, in lifecycle methods, or in constructors of the components below them, not errors inside event handlers (an <code>onClick</code> that throws needs its own <code>try</code>/<code>catch</code>), not errors in asynchronous code like a <code>setTimeout</code> or a fetch callback, and not errors in the boundary component itself. A recovery design that only wires up the render-phase boundary and assumes it also protects a broken click handler will leave that click handler failing silently: the error goes uncaught, the boundary never shows its fallback or reports it, and the handler stops halfway through its work.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      This means "add error boundary recovery" is really two separate jobs: the boundary/<code>resetKeys</code> pattern covers render-phase failures in descendants, while event-handler and async failures need their own <code>try</code>/<code>catch</code> (or a wrapping utility) that reports and recovers locally, often by just setting local component state rather than involving the boundary at all. Conflating the two leads to false confidence, "we have an error boundary", while a crash in an async callback still takes down the page.
+      This means "add error boundary recovery" is really two separate jobs: the boundary/<code>resetKeys</code> pattern covers render-phase failures in descendants, while event-handler and async failures need their own <code>try</code>/<code>catch</code> (or a wrapping utility) that reports and recovers locally, often by just setting local component state rather than involving the boundary at all. Conflating the two leads to false confidence, "we have an error boundary", while an error in an async callback goes unreported and leaves the screen half-updated.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      The other real footgun is a reset that fires too eagerly. <code>resetKeys</code> is a shallow comparison against the previous render's array: if you accidentally include a value that changes on every render (an inline object or array literal, a timestamp recomputed on each pass), the boundary resets on every single render, which defeats the point of catching anything: it immediately re-attempts and re-throws in a tight loop. The safe pattern ties a <code>resetKeys</code> entry to something that only changes when the actual upstream condition changes (a request ID, a websocket connection ID, a data version number) verified in DevTools by confirming the reset only fires when you'd expect it to, not on every parent re-render.
+      The other real footgun is a reset that fires too eagerly. <code>resetKeys</code> is a shallow comparison against the previous render's array: if you accidentally include a value that changes on every render (an inline object or array literal, a timestamp recomputed on each pass), the boundary resets on every single render, which defeats the point of catching anything: it re-attempts and re-throws on every parent re-render. The safe pattern ties a <code>resetKeys</code> entry to something that only changes when the actual upstream condition changes (a request ID, a websocket connection ID, a data version number) verified in DevTools by confirming the reset only fires when you'd expect it to, not on every parent re-render.
     </p>
     <pre class="case-code"><code>import { ErrorBoundary } from 'react-error-boundary';
 
@@ -142,6 +142,41 @@ export function PriceWidget() {
       A boundary around the whole app, whose fallback is a "Reload" page, is not worth a reset key: a reload is the reset, and it's the right one when the app state itself may be broken.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A widget inside an error boundary crashed on one bad update. The data is valid again, yet the fallback stays until a full reload. Which change lets the widget come back?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Re-render the parent, so the boundary checks its children again</button>
+    <button class="case-check__opt">Wrap the widget in a second error boundary inside the first one</button>
+    <button class="case-check__opt" data-correct>Change the boundary's key, or call a reset from a Try again button</button>
+  </div>
+  <p class="case-check__why">The concept chapter: once the error flag is set there is no built-in timer or condition that flips it back, so recovery needs a new <code>key</code> on the boundary, which mounts a fresh instance, or an explicit reset such as <code>resetErrorBoundary()</code> from a Try again button.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A component inside an error boundary has an <code>onClick</code> handler that throws. What does the boundary do with that error?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Nothing: event handler errors need their own try/catch in the handler</button>
+    <button class="case-check__opt">Catches it and shows the fallback, as it does for a render error</button>
+    <button class="case-check__opt">Passes it to componentDidCatch for logging, but keeps the children shown</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: boundaries only catch errors thrown while rendering, in lifecycle methods or in constructors of the components below them, not in event handlers, so an onClick that throws needs its own try/catch that reports and recovers locally.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A boundary uses <code>resetKeys={[{ id: requestId }]}</code>, an object literal built on each render. The widget crashes while the cause persists. What happens?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Nothing extra: resetKeys compares entries deeply, so it resets only when requestId changes</button>
+    <button class="case-check__opt" data-correct>It resets on every render, so it re-attempts and re-throws, and catching achieves nothing</button>
+    <button class="case-check__opt">It never resets, because object entries are skipped by the resetKeys comparison</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: resetKeys is a shallow comparison against the previous render's array, so an entry that changes on every render, such as an inline object, resets the boundary on every render and it re-attempts and re-throws, which defeats the point of catching anything.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}
