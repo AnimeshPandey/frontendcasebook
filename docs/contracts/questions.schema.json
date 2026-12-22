@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://frontendcasebook.com/data/questions.json",
+  "title": "Questions",
+  "description": "Every multiple-choice question on the site: the checks in live cases and the book's quiz. The quiz builder at /quiz/ reads it.",
+  "type": "object",
+  "required": ["version", "bookLevels", "tracks", "parts", "chapters", "cases", "questions"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "bookLevels": {
+      "description": "How the book's chapter levels map onto the Casebook's three reading levels.",
+      "type": "object",
+      "additionalProperties": { "enum": ["junior", "mid", "staff"] }
+    },
+    "tracks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "label"],
+        "additionalProperties": false,
+        "properties": { "id": { "type": "string", "pattern": "^[a-z0-9-]+$" }, "label": { "type": "string" } }
+      }
+    },
+    "parts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["n", "name"],
+        "additionalProperties": false,
+        "properties": { "n": { "type": "integer" }, "name": { "type": "string" } }
+      }
+    },
+    "chapters": {
+      "description": "Book chapters by number, such as \"01\".",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["slug", "title", "part"],
+        "additionalProperties": false,
+        "properties": { "slug": { "type": "string", "pattern": "^[a-z0-9-]+$" }, "title": { "type": "string" }, "part": { "type": "integer" } }
+      }
+    },
+    "cases": {
+      "description": "Live cases by slug.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["title", "track"],
+        "additionalProperties": false,
+        "properties": { "title": { "type": "string" }, "track": { "type": "string", "pattern": "^[a-z0-9-]+$" } }
+      }
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "source", "level", "prompt", "options", "answer", "why", "cases"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "description": "Stable while the prompt's text stays the same.", "type": "string", "pattern": "^[a-z0-9]{1,8}$" },
+          "source": { "enum": ["case", "book"] },
+          "level": { "enum": ["junior", "mid", "staff"] },
+          "bookLevel": { "enum": ["L3", "L4", "L5", "L6"] },
+          "kind": { "description": "Case checks only: where the check sits in the case.", "enum": ["predict", "spot", "recall"] },
+          "track": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "slug": { "description": "Case checks only: the case it comes from.", "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "part": { "type": "integer" },
+          "chapter": { "type": "string", "pattern": "^[0-9]{2,3}$" },
+          "prompt": { "description": "Plain text; code is wrapped in backticks.", "type": "string" },
+          "options": { "type": "array", "items": { "type": "string" } },
+          "answer": { "description": "Index of the right option.", "type": "integer" },
+          "why": { "type": "string" },
+          "hint": { "type": "string" },
+          "cases": { "description": "Live cases that explain the answer.", "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9-]+$" } }
+        }
+      }
+    }
+  }
+}
