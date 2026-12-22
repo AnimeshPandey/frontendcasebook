@@ -2,7 +2,6 @@ import { wireToggleDemo, PRM } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const ITEMS = ['Desk lamp', 'Notebook', 'Mug', 'Backpack', 'Headphones', 'Plant pot', 'Keyboard', 'Water bottle', 'Sketchbook', 'Phone stand', 'Tote bag', 'Desk mat'];
 
 let teardown = null;
@@ -28,7 +27,7 @@ function setup(vp, mode) {
       ${fixed ? '' : '.cbk-wc .card { will-change: transform, opacity; }'}
     </style>
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-      <button type="button" data-replay style="${BTN}">Replay the entrance</button>
+      <button class="dk-btn" type="button" data-replay>Replay the entrance</button>
     </div>
     <div class="cbk-wc" data-grid>
       ${ITEMS.map((n, i) => `<div class="card"><b>${n}</b>$${(i * 7 + 12)}.00${i === 0 ? `<div style="margin-top:8px;"><button type="button" class="more" data-more aria-expanded="true" aria-controls="cbk-wc-menu">More ▾</button></div><ul class="menu" id="cbk-wc-menu" data-menu><li>Edit</li><li>Duplicate</li><li data-last>Delete</li></ul>` : ''}</div>`).join('')}

@@ -2,7 +2,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const TILE = 'padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;';
 
 let teardown = null;
@@ -21,7 +20,7 @@ function setup(vp, mode) {
 
   vp.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:13px;color:var(--casebook-ink);">
-      <button type="button" data-reload style="${BTN}font-weight:600;">Reload the app</button>
+      <button class="dk-btn" type="button" data-reload>Reload the app</button>
       <label style="display:flex;gap:6px;align-items:center;">Drag the sidebar to <input type="range" data-w min="110" max="200" step="10" value="170" style="width:110px;"> <output data-wout>170 px</output></label>
       ${fixed ? '' : '<label style="display:flex;gap:6px;align-items:center;"><input type="checkbox" data-raf> Silence the error with requestAnimationFrame</label>'}
     </div>

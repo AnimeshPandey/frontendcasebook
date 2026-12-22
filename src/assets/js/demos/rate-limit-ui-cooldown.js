@@ -23,7 +23,7 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
       <button type="button" data-send style="${BTN}position:relative;overflow:hidden;min-width:9.5em;"><span data-bar aria-hidden="true" style="position:absolute;inset:0 auto 0 0;width:0;background:rgba(184,86,47,.18);"></span><span data-label style="position:relative;">Send next prompt</span></button>
-      <button type="button" data-burst style="${BTN}">Send all 6 quickly</button>
+      <button class="dk-btn" type="button" data-burst>Send all 6 quickly</button>
     </div>
     <p style="margin:8px 0 0;font-size:12px;color:var(--casebook-ink-muted);">Simulated API: ${LIMIT} requests per ${WINDOW / 1000} seconds, then 429 with Retry-After.</p>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:10px;">

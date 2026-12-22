@@ -1,7 +1,5 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
 const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const UPLINK = 2_000_000 / 8;
 // Claude's standard tier: long edge and visual tokens of 28x28 px.
@@ -41,7 +39,7 @@ function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-      <button type="button" data-sample style="${BTN}font-weight:600;">Attach a sample photo</button>
+      <button class="dk-btn" type="button" data-sample>Attach a sample photo</button>
       <label style="font-size:13px;max-width:100%;">Or choose your own: <input type="file" accept="image/*" data-file style="font:inherit;font-size:12px;max-width:100%;"></label>
     </div>
     <div data-composer style="margin-top:8px;min-height:90px;padding:8px;border:1px solid var(--casebook-border);border-radius:8px;font-size:13px;display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;">Message the assistant…</div>
@@ -70,7 +68,7 @@ function setup(vp, mode) {
       if (!done) return;
       const url = URL.createObjectURL(file);
       box.innerHTML = `<img src="${url}" alt="Attached photo" style="max-height:80px;border-radius:6px;">`;
-      out.innerHTML = `<strong style="color:${BAD};">The preview appeared after ${((performance.now() - started) / 1000).toFixed(1)} s</strong>, once all ${mb(file.size)} had gone up at a simulated 2 Mbps. The original goes with whatever metadata the camera saved, and the model shrinks a 12-megapixel 4:3 photo to ${fitToModel(4032, 3024).join('×')} anyway.`;
+      out.innerHTML = `<strong class="dk-bad">The preview appeared after ${((performance.now() - started) / 1000).toFixed(1)} s</strong>, once all ${mb(file.size)} had gone up at a simulated 2 Mbps. The original goes with whatever metadata the camera saved, and the model shrinks a 12-megapixel 4:3 photo to ${fitToModel(4032, 3024).join('×')} anyway.`;
       return;
     }
     const url = URL.createObjectURL(file);
@@ -82,7 +80,7 @@ function setup(vp, mode) {
     const done = await upload(small.blob.size, (p) => { const cap = $('[data-cap]'); if (cap) cap.textContent = `Sending ${Math.round(p * 100)}%`; });
     if (!done) return;
     $('[data-cap]').textContent = 'Ready';
-    out.innerHTML = `<strong style="color:${OK};">Preview in ${Math.round(shown)} ms</strong>, straight from the file. Resized from ${small.ow}×${small.oh} to ${small.w}×${small.h}: ${mb(file.size)} became ${mb(small.blob.size)}, sent in ${((performance.now() - started) / 1000).toFixed(1)} s. The canvas writes a new file with only the pixels, so camera metadata like GPS location stays behind.`;
+    out.innerHTML = `<strong class="dk-ok">Preview in ${Math.round(shown)} ms</strong>, straight from the file. Resized from ${small.ow}×${small.oh} to ${small.w}×${small.h}: ${mb(file.size)} became ${mb(small.blob.size)}, sent in ${((performance.now() - started) / 1000).toFixed(1)} s. The canvas writes a new file with only the pixels, so camera metadata like GPS location stays behind.`;
   }
 
   $('[data-sample]').addEventListener('click', async () => { box.textContent = 'Taking a sample photo…'; attach(new File([await samplePhoto()], 'IMG_2041.jpg', { type: 'image/jpeg' })); });

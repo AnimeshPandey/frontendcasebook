@@ -2,7 +2,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const FONT = '/assets/fonts/plus-jakarta-sans-latin.woff2';
 const LATE = 1500;
-const BTN = 'padding:8px 14px;min-height:44px;border:1px solid var(--casebook-border);border-radius:7px;background:var(--casebook-surface-2);color:var(--casebook-ink);font:inherit;font-size:14px;cursor:pointer;';
 const RULE = `@font-face {
   font-family: 'Demo Fallback';
   src: local('Arial'), local('Liberation Sans'), local('Roboto');
@@ -24,7 +23,7 @@ export function initDemo(root) {
     if (face) document.fonts.delete(face);
     const stack = fixed ? "'Demo Brand','Demo Fallback',Arial,sans-serif" : "'Demo Brand',Arial,sans-serif";
     vp.innerHTML = `<div style="padding:14px 12px;">
-      <button type="button" data-run style="${BTN}">Load the page</button>
+      <button class="dk-btn" type="button" data-run>Load the page</button>
       <div data-card style="position:relative;box-sizing:border-box;width:226px;min-height:226px;margin:12px 0;padding:12px;border:1px solid var(--casebook-border);border-radius:8px;background:var(--casebook-bg);color:var(--casebook-ink);">
         <p data-title style="margin:0 0 8px;font-family:${stack};font-size:24px;line-height:1.25;">Lightweight jacket with deep hood</p>
         <p style="margin:0 0 12px;font-size:14px;">£120</p>

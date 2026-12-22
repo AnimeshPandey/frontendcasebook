@@ -1,8 +1,6 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const STATUSES = ['packed', 'shipped', 'delivered', 'returned'];
 const TOOL = {
   name: 'get_order',
@@ -30,8 +28,8 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">A support assistant answers questions about 5,000 orders. ${fixed ? 'It has one MCP tool that looks up a single order.' : 'Its prompt includes this morning\'s full order export.'}</p>
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
-      <button type="button" data-ship style="${BTN}">Warehouse ships A-1042</button>
-      <button type="button" data-ask style="${BTN}font-weight:600;">Ask: where is order A-1042?</button>
+      <button class="dk-btn" type="button" data-ship>Warehouse ships A-1042</button>
+      <button class="dk-btn" type="button" data-ask>Ask: where is order A-1042?</button>
     </div>
     <pre data-call tabindex="0" aria-label="Call" style="margin:8px 0 0;padding:6px 8px;border:1px solid var(--casebook-border);border-radius:6px;font-size:11.5px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:150px;overflow:auto;">${fixed ? JSON.stringify(TOOL, null, 1) : `${snapshot.slice(0, 160)}…\n(${db.size.toLocaleString('en-GB')} rows)`}</pre>
     <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
@@ -53,7 +51,7 @@ function setup(vp, mode) {
     const result = db.get('A-1042');
     $('[data-call]').textContent = `→ ${JSON.stringify(call)}\n← ${JSON.stringify({ content: [{ type: 'text', text: JSON.stringify(result) }] })}`;
     const tokens = est(JSON.stringify(TOOL)) + est(JSON.stringify(result));
-    $('[data-out]').innerHTML = `Answer: "A-1042 is ${result.status}."<br><strong style="color:${OK};">Live and right.</strong> The tool definition and one order cost about ${tokens} tokens of context.`;
+    $('[data-out]').innerHTML = `Answer: "A-1042 is ${result.status}."<br><strong class="dk-ok">Live and right.</strong> The tool definition and one order cost about ${tokens} tokens of context.`;
   });
 }
 

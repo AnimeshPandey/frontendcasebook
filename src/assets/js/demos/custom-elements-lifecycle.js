@@ -2,7 +2,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const TILE = 'padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;';
 const SYMBOLS = ['ABC', 'XYZ', 'QRS'];
 
@@ -59,9 +58,9 @@ function setup(vp, mode) {
 
   vp.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;gap:8px;">
-      <button type="button" data-move style="${BTN}font-weight:600;">Move to bottom</button>
-      <button type="button" data-remove style="${BTN}">Remove top ticker</button>
-      <button type="button" data-reset style="${BTN}">Reset</button>
+      <button class="dk-btn" type="button" data-move>Move to bottom</button>
+      <button class="dk-btn" type="button" data-remove>Remove top ticker</button>
+      <button class="dk-btn" type="button" data-reset>Reset</button>
     </div>
     <div data-list style="display:grid;gap:6px;margin-top:10px;"></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-top:10px;font-size:12px;">

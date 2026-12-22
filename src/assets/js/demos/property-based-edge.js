@@ -1,6 +1,3 @@
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const ALPHABET = ['a', 'b', 'c', ' ', ',', '"'];
 const RUNS = 1000;
 
@@ -81,18 +78,18 @@ export function initDemo(root) {
   const host = root.querySelector('[data-runner]');
   host.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
-      <button type="button" data-run style="${BTN}font-weight:600;">Run 1,000 random rows against both</button>
+      <button class="dk-btn" type="button" data-run>Run 1,000 random rows against both</button>
     </div>
     <div data-out role="status" style="margin-top:10px;font-size:12.5px;line-height:1.6;color:var(--casebook-ink);word-break:break-word;"></div>`;
 
   host.querySelector('[data-run]').addEventListener('click', () => {
     const examples = [['a', 'b'], ['lamp', 'desk']].every((r) => holds(broken, r));
-    const lines = [`Example tests on the split version (<code>["a","b"]</code>, <code>["lamp","desk"]</code>): <strong style="color:${OK};">${examples ? 'pass' : 'fail'}</strong>`];
+    const lines = [`Example tests on the split version (<code>["a","b"]</code>, <code>["lamp","desk"]</code>): <strong class="dk-ok">${examples ? 'pass' : 'fail'}</strong>`];
     for (const [name, impl] of [['Split on commas', broken], ['RFC 4180 quoting', fixed]]) {
       const fail = check(impl);
       lines.push(fail
-        ? `${name}: <strong style="color:${BAD};">failed on run ${fail.run}</strong> with <code>${show(fail.row)}</code>. Shrunk to <code>${show(fail.small)}</code>, which came back as <code>${show(fail.got)}</code>.`
-        : `${name}: <strong style="color:${OK};">${RUNS.toLocaleString('en')} runs passed</strong>.`);
+        ? `${name}: <strong class="dk-bad">failed on run ${fail.run}</strong> with <code>${show(fail.row)}</code>. Shrunk to <code>${show(fail.small)}</code>, which came back as <code>${show(fail.got)}</code>.`
+        : `${name}: <strong class="dk-ok">${RUNS.toLocaleString('en')} runs passed</strong>.`);
     }
     host.querySelector('[data-out]').innerHTML = lines.map((l) => `<p style="margin:0 0 6px;">${l}</p>`).join('');
   });

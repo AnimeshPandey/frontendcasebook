@@ -2,7 +2,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const NAMES = ['Ana Silva', 'Ben Okafor', 'Chen Wei', 'Dana Novak', 'Eli Haddad', 'Fatima Iyer', 'Goran Rossi', 'Hana Tanaka', 'Ivan Larsen', 'Jun Park'];
 const COLOURS = ['#3B6EA5', '#2E7D4F', '#8A5A9E', '#B8562F', '#0F7B6C'];
 const PERMS = ['projects.read', 'projects.write', 'billing.read', 'members.invite', 'reports.export', 'tokens.manage', 'sso.configure', 'audit.read'];
@@ -28,7 +27,7 @@ function setup(vp, mode) {
   const fragment = mode === 'broken' ? 'members { ...UserDetails }' : 'members { ...AvatarUser }';
   vp.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;gap:8px;">
-      <button type="button" data-run style="${BTN}font-weight:600;">Fetch 200 people</button>
+      <button class="dk-btn" type="button" data-run>Fetch 200 people</button>
     </div>
     <pre style="margin:10px 0 0;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;overflow:auto;"><code>query Team { team(id: "design") { ${fragment} } }</code></pre>
     <div data-avatars role="group" aria-label="Team members" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:10px;min-height:28px;"></div>

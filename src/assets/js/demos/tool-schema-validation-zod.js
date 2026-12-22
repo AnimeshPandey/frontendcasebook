@@ -1,6 +1,5 @@
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const MONO = 'font-family:var(--casebook-mono,monospace);font-size:12px;';
 const TONIGHT = [2, 4];
 
@@ -90,11 +89,11 @@ export function initDemo(root) {
     <div style="margin-top:12px;">
       <div style="font-size:12.5px;color:var(--casebook-ink-muted);margin-bottom:6px;">Arguments the model sent with its book_table call</div>
       <div role="group" aria-label="Example tool calls" style="display:flex;flex-wrap:wrap;gap:6px;">
-        ${Object.entries(PRESETS).map(([k, p], i) => `<button type="button" data-preset="${k}" aria-pressed="${i === 0}" style="${BTN}">${p.label}</button>`).join('')}
+        ${Object.entries(PRESETS).map(([k, p], i) => `<button class="dk-btn" type="button" data-preset="${k}" aria-pressed="${i === 0}">${p.label}</button>`).join('')}
       </div>
       <label style="display:block;margin-top:8px;font-size:12.5px;color:var(--casebook-ink-muted);" for="cbk-tsv-args">Arguments (JSON, editable)</label>
       <textarea id="cbk-tsv-args" data-args rows="4" spellcheck="false" style="box-sizing:border-box;width:100%;margin-top:4px;padding:8px;border-radius:6px;border:1px solid var(--casebook-border);background:var(--casebook-bg);color:var(--casebook-ink);${MONO}"></textarea>
-      <button type="button" data-run style="${BTN}margin-top:6px;">Handle the tool call</button>
+      <button class="dk-btn dk-mt-6" type="button" data-run>Handle the tool call</button>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin-top:10px;">
         <section aria-label="Trusting the arguments" style="padding:10px;border:1px solid var(--casebook-border);border-radius:10px;">
           <div style="${MONO}color:var(--casebook-ink-muted);margin-bottom:6px;">args as Booking</div><div data-trust></div>

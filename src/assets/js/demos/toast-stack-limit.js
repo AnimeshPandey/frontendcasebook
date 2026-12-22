@@ -24,7 +24,7 @@ function setup(vp, mode) {
   let batch = 0;
 
   vp.innerHTML = `
-    <button type="button" data-upload style="${BTN}font-weight:600;">Upload 12 photos</button>
+    <button class="dk-btn" type="button" data-upload>Upload 12 photos</button>
     <div data-app style="position:relative;display:flex;flex-direction:column;height:19rem;margin-top:10px;border:1px solid var(--casebook-border);border-radius:10px;overflow:hidden;background:var(--casebook-bg);">
       <div style="padding:8px 12px;border-bottom:1px solid var(--casebook-border);font-size:13px;font-weight:700;color:var(--casebook-ink);">Project photos</div>
       <div style="position:relative;flex:1;min-height:0;display:flex;flex-direction:column;">

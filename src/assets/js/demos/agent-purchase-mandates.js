@@ -2,7 +2,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:44px;padding:6px 14px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 export const MANDATE = { limit: 60, shops: ['Paperly', 'DeskCo'], until: 'Friday' };
 export const CARTS = [
   { item: 'Printer paper, 5 reams', price: 32, shop: 'Paperly' },
@@ -26,7 +25,7 @@ const RULES = `<dl style="margin:8px 0 0;padding:8px 10px;border:1px solid var(-
 function broken(vp) {
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">You asked an agent to restock the office, with these limits. It will ask you before each of its ${CARTS.length} orders.</p>${RULES}
-    <button type="button" data-run style="${BTN}font-weight:600;margin-top:8px;">Start shopping</button>
+    <button class="dk-btn dk-mt-8" type="button" data-run>Start shopping</button>
     <div data-ask style="margin-top:8px;"></div>
     <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;"></div>`;
   const ask = vp.querySelector('[data-ask]');
@@ -55,7 +54,7 @@ function broken(vp) {
     answers = [];
     t0 = performance.now();
     e.currentTarget.hidden = true;
-    ask.innerHTML = `<div style="display:flex;gap:8px;"><button type="button" data-yes style="${BTN}font-weight:600;">Approve</button><button type="button" data-no style="${BTN}">Decline</button></div>`;
+    ask.innerHTML = `<div style="display:flex;gap:8px;"><button class="dk-btn" type="button" data-yes>Approve</button><button class="dk-btn" type="button" data-no>Decline</button></div>`;
     const answer = (yes) => { answers.push(yes); i++; next(); };
     ask.querySelector('[data-yes]').addEventListener('click', () => answer(true));
     ask.querySelector('[data-no]').addEventListener('click', () => answer(false));
@@ -67,13 +66,13 @@ function broken(vp) {
 function fixedView(vp) {
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">You sign these limits once, as a mandate. The shop and the payment provider check every order against it, and you are asked only when one doesn't fit.</p>${RULES}
-    <button type="button" data-run style="${BTN}font-weight:600;margin-top:8px;">Start shopping</button>
+    <button class="dk-btn dk-mt-8" type="button" data-run>Start shopping</button>
     <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {
     const held = CARTS.filter((c) => problem(c));
     vp.querySelector('[data-out]').innerHTML = `
       <ul role="list" style="list-style:none;padding:0;margin:0;display:grid;gap:4px;">${CARTS.map((c) => { const p = problem(c); return `<li style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;"><span>${c.item}, $${c.price}</span><span style="color:${p ? BAD : OK};">${p ? 'asks you' : 'bought'}</span>${p ? `<span style="grid-column:1/-1;font-size:12px;">${p}</span>` : ''}</li>`; }).join('')}</ul>
-      <p style="margin:8px 0 0;"><strong style="color:${OK};">${CARTS.length - held.length} orders went through, and you were asked ${held.length} times.</strong> Each question says which limit the order breaks, so there is something to decide.</p>`;
+      <p style="margin:8px 0 0;"><strong class="dk-ok">${CARTS.length - held.length} orders went through, and you were asked ${held.length} times.</strong> Each question says which limit the order breaks, so there is something to decide.</p>`;
   });
 }
 

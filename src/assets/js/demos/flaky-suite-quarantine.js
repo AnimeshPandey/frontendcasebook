@@ -2,7 +2,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const TESTS = 500;
 const FLAKY = 50;
 const RATE = 0.02;
@@ -45,7 +44,7 @@ function setup(vp, mode) {
   const retries = mode === 'fixed' ? 1 : 0;
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">A suite of ${TESTS} tests. ${FLAKY} of them fail 2% of the time for no reason, an average of 0.2% across the suite. The CI gate runs it ${RUNS.toLocaleString('en')} times: half on clean code, half with a real bug in one random test. ${retries ? 'A failed test is retried once, and a test that passes on the retry is reported as flaky.' : 'Any failed test turns the run red.'}</p>
-    <button type="button" data-run style="${BTN}font-weight:600;margin-top:8px;">Run the suite ${RUNS.toLocaleString('en')} times</button>
+    <button class="dk-btn dk-mt-8" type="button" data-run>Run the suite ${RUNS.toLocaleString('en')} times</button>
     <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {
     const s = simulate(retries);
@@ -55,8 +54,8 @@ function setup(vp, mode) {
       ? `<p style="margin:6px 0 0;">Flake report: ${s.flakes.length} tests passed only on the retry, most often test #${s.flakes[0][0] + 1} (${s.flakes[0][1]} times). They still need fixing, but they no longer block a merge.</p>`
       : '';
     vp.querySelector('[data-out]').innerHTML = `${retries
-      ? `<strong style="color:${OK};">${pct(s.falseRed)} of clean runs go red.</strong>`
-      : `<strong style="color:${BAD};">${pct(s.falseRed)} of clean runs go red</strong>, nearly two in three, with no bug in the code.`} Real bugs caught: ${pct(s.caught)}.
+      ? `<strong class="dk-ok">${pct(s.falseRed)} of clean runs go red.</strong>`
+      : `<strong class="dk-bad">${pct(s.falseRed)} of clean runs go red</strong>, nearly two in three, with no bug in the code.`} Real bugs caught: ${pct(s.caught)}.
       <p style="margin:6px 0 2px;">The first 100 clean runs, red or green:</p>
       <div aria-hidden="true" style="line-height:0;">${dots}</div>${report}`;
   });

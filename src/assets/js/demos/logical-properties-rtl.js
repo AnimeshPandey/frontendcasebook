@@ -2,7 +2,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:44px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const STEP = 240;
 const CSS = '.lpr-arrow{display:inline-block;}[dir=rtl] .lpr-arrow{transform:scaleX(-1);}';
 
@@ -13,9 +12,9 @@ function setup(vp, mode) {
       <label style="display:flex;gap:6px;align-items:center;min-height:40px;"><input type="radio" name="lpr-dir" value="rtl" style="width:18px;height:18px;"> Right to left</label>
     </div>
     <div data-frame dir="ltr" style="display:flex;align-items:center;gap:6px;margin-top:8px;">
-      <button type="button" data-prev aria-label="Previous" style="${BTN}"><span class="lpr-arrow" aria-hidden="true">←</span></button>
+      <button class="dk-btn" type="button" data-prev aria-label="Previous"><span class="lpr-arrow" aria-hidden="true">←</span></button>
       <div data-row role="group" tabindex="0" aria-label="Scrolling row" style="display:flex;gap:8px;overflow-x:auto;flex:1;padding:4px 0;border-radius:8px;"></div>
-      <button type="button" data-next aria-label="Next" style="${BTN}"><span class="lpr-arrow" aria-hidden="true">→</span></button>
+      <button class="dk-btn" type="button" data-next aria-label="Next"><span class="lpr-arrow" aria-hidden="true">→</span></button>
     </div>
     <p data-read style="margin:8px 0 0;font-size:12.5px;color:var(--casebook-ink);font-variant-numeric:tabular-nums;"></p>
     <p data-status role="status" style="margin:4px 0 0;font-size:12.5px;color:var(--casebook-ink-muted);">Press Next.</p>`;

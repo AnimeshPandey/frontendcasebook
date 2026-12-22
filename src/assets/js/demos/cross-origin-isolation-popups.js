@@ -2,7 +2,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 
 export const EMBEDS = [
   { name: 'App script', origin: 'same' },
@@ -32,7 +31,7 @@ function setup(vp, mode) {
     <p style="margin:0;font-size:13px;">A photo editor wants its WebAssembly filter to run on 8 threads, which needs <code>SharedArrayBuffer</code>, so the page has to be cross-origin isolated. ${fixed ? 'The team isolated the editor route only, after fixing each embed that the report-only headers listed.' : 'The team added both headers to every page of the site.'}</p>
     <pre style="margin:8px 0 0;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;">Cross-Origin-Opener-Policy: same-origin
 Cross-Origin-Embedder-Policy: require-corp</pre>
-    <button type="button" data-run style="${BTN}font-weight:600;margin-top:8px;">Load the editor</button>
+    <button class="dk-btn dk-mt-8" type="button" data-run>Load the editor</button>
     <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {
     const p = page(fixed);
@@ -44,8 +43,8 @@ Cross-Origin-Embedder-Policy: require-corp</pre>
         ${p.flows.map((f) => row(f, 'works', 'no reply')).join('')}
       </ul>
       <p style="margin:8px 0 0;">${fixed
-        ? `<strong style="color:${OK};">0 of ${p.embeds.length} embeds blocked, 0 of ${p.flows.length} flows broken.</strong> The rest of the site keeps its popups, because it never sends these headers.`
-        : `<strong style="color:${BAD};">${p.blocked} of ${p.embeds.length} embeds blocked, ${p.broken} of ${p.flows.length} popup flows broken.</strong> Each popup opens, finishes its work, and finds <code>window.opener</code> is <code>null</code>, so it can't tell the page.`}</p>
+        ? `<strong class="dk-ok">0 of ${p.embeds.length} embeds blocked, 0 of ${p.flows.length} flows broken.</strong> The rest of the site keeps its popups, because it never sends these headers.`
+        : `<strong class="dk-bad">${p.blocked} of ${p.embeds.length} embeds blocked, ${p.broken} of ${p.flows.length} popup flows broken.</strong> Each popup opens, finishes its work, and finds <code>window.opener</code> is <code>null</code>, so it can't tell the page.`}</p>
       <p style="margin:6px 0 0;color:var(--casebook-ink-muted);">For comparison, the page you are reading: <code>crossOriginIsolated</code> is ${String(Boolean(window.crossOriginIsolated))} and <code>SharedArrayBuffer</code> is ${typeof window.SharedArrayBuffer === 'undefined' ? 'missing' : 'available'}.</p>`;
   });
 }

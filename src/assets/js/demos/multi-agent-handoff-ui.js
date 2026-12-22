@@ -1,8 +1,5 @@
 import { wireToggleDemo, PRM } from './_demo-utils.js';
 
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const USER_FACTS = { order: 'A-1042', email: 'sam@example.com', issue: 'charged twice' };
 const ASK = { order: "What's your order number?", email: 'What email is on the account?', issue: 'What can I help with today?' };
 const ANSWER = { order: 'A-1042, as I said.', email: 'sam@example.com', issue: 'I was charged twice for order A-1042.' };
@@ -39,7 +36,7 @@ function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">A support chat runs on three agents: Triage, Billing and Refunds. Each one hands the customer to the next.</p>
-    <button type="button" data-play style="${BTN}font-weight:600;margin-top:8px;">Play the conversation</button>
+    <button class="dk-btn dk-mt-8" type="button" data-play>Play the conversation</button>
     <ol data-chat style="list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px;font-size:12.5px;line-height:1.5;"></ol>
     <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
   const $ = (s) => vp.querySelector(s);
@@ -64,8 +61,8 @@ function setup(vp, mode) {
       $('[data-chat]').append(li);
     }
     $('[data-out]').innerHTML = asks
-      ? `<strong style="color:${BAD};">You were asked ${asks} times for things you'd already said.</strong> Each agent started a fresh thread with nothing passed across, and every agent spoke as "Assistant", so the restart looked like one confused bot.`
-      : `<strong style="color:${OK};">No repeated questions.</strong> Each handoff passed the order, email and issue, labelled where it happened, and each agent says who it is.`;
+      ? `<strong class="dk-bad">You were asked ${asks} times for things you'd already said.</strong> Each agent started a fresh thread with nothing passed across, and every agent spoke as "Assistant", so the restart looked like one confused bot.`
+      : `<strong class="dk-ok">No repeated questions.</strong> Each handoff passed the order, email and issue, labelled where it happened, and each agent says who it is.`;
   });
 }
 

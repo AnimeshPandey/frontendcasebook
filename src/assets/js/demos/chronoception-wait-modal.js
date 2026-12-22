@@ -16,7 +16,7 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <style>@keyframes cbk-spin{to{transform:rotate(360deg)}}</style>
     <div data-app style="position:relative;min-height:230px;padding:10px;border:1px solid var(--casebook-border);border-radius:8px;font-size:13px;overflow:hidden;">
-      <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;"><strong>Launch video</strong><button type="button" data-export style="${BTN}font-weight:600;">Export video</button></div>
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;"><strong>Launch video</strong><button class="dk-btn" type="button" data-export>Export video</button></div>
       <ul style="list-style:none;margin:8px 0 0;padding:0;">${NOTES.map((n, i) => `<li style="padding:4px 0;border-top:1px solid var(--casebook-border);"><label style="display:flex;gap:8px;align-items:center;min-height:44px;"><input type="checkbox" data-note="${i}"> ${n}</label></li>`).join('')}</ul>
       <div data-layer></div>
     </div>
@@ -37,7 +37,7 @@ function setup(vp, mode) {
       layer.querySelector('[data-fill]').style.width = `${(t / WAIT) * 100}%`;
     }
     timer.innerHTML = fixed
-      ? `Waited ${t.toFixed(1)} s. Tasks done while waiting: <strong style="color:${OK};">${doneWhile}</strong>.`
+      ? `Waited ${t.toFixed(1)} s. Tasks done while waiting: <strong class="dk-ok">${doneWhile}</strong>.`
       : `Waited <strong style="color:${t > 10 ? BAD : 'inherit'};">${t.toFixed(1)} s</strong> with no estimate. Clicks the modal blocked: <strong style="color:${blocked ? BAD : 'inherit'};">${blocked}</strong>.`;
     if (t >= WAIT) {
       started = 0;
@@ -45,7 +45,7 @@ function setup(vp, mode) {
         ? `<div style="position:absolute;right:8px;bottom:8px;left:8px;padding:8px 10px;border:1px solid ${OK};border-radius:8px;background:var(--casebook-bg);">Export ready. <button type="button" style="${BTN}min-height:44px;">Download</button></div>`
         : '';
       out.innerHTML = fixed
-        ? `The export finished in the background. You did <strong style="color:${OK};">${doneWhile} ${doneWhile === 1 ? 'task' : 'tasks'}</strong> while it ran.`
+        ? `The export finished in the background. You did <strong class="dk-ok">${doneWhile} ${doneWhile === 1 ? 'task' : 'tasks'}</strong> while it ran.`
         : `The export finished after ${WAIT} s with no estimate, and the modal blocked <strong style="color:${blocked ? BAD : 'inherit'};">${blocked} ${blocked === 1 ? 'click' : 'clicks'}</strong>.`;
       return;
     }

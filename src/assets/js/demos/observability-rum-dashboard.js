@@ -3,7 +3,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
 const WARN = 'var(--casebook-warn)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const TD = 'padding:4px 6px;border-top:1px solid var(--casebook-border);text-align:end;';
 const TEMPLATES = [['home', 0.35], ['product', 0.35], ['search', 0.18], ['checkout', 0.12]];
 const BASE = { home: 1500, product: 1800, search: 1400, checkout: 1700 };
@@ -39,7 +38,7 @@ function spark(values) {
 function setup(vp, mode) {
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">It's 15:30. Support says checkout is slow on phones. Deploy #482 went out at 14:00.</p>
-    <button type="button" data-open style="${BTN}font-weight:600;margin-top:8px;">Open the RUM dashboard</button>
+    <button class="dk-btn dk-mt-8" type="button" data-open>Open the RUM dashboard</button>
     <div data-dash style="margin-top:8px;overflow-x:auto;"></div>
     <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
   const $ = (s) => vp.querySelector(s);
@@ -51,7 +50,7 @@ function setup(vp, mode) {
     if (mode === 'broken') {
       const hourly = Array.from({ length: 16 }, (_, h) => mean(data.filter((v) => v.hour === h).map((v) => v.lcp)));
       $('[data-dash]').innerHTML = `<div style="border:1px solid var(--casebook-border);border-radius:8px;padding:8px 10px;"><div style="font-size:12px;opacity:.8;">Average LCP, all pages, all devices, today</div><div style="font-size:26px;font-weight:700;color:${OK};">${sec(mean(data.map((v) => v.lcp)))}</div>${spark(hourly)}</div>`;
-      $('[data-out]').innerHTML = `The average went from ${sec(mean(before.map((v) => v.lcp)))} before the deploy to ${sec(mean(recent.map((v) => v.lcp)))} after. <strong style="color:${BAD};">Nothing here points at checkout</strong>, so the team closed the tab and started reading logs.`;
+      $('[data-out]').innerHTML = `The average went from ${sec(mean(before.map((v) => v.lcp)))} before the deploy to ${sec(mean(recent.map((v) => v.lcp)))} after. <strong class="dk-bad">Nothing here points at checkout</strong>, so the team closed the tab and started reading logs.`;
       return;
     }
     const rows = [];
@@ -66,7 +65,7 @@ function setup(vp, mode) {
       <caption style="text-align:start;font-size:12px;opacity:.8;padding-bottom:4px;">p75 LCP by page and device, since deploy #482 vs. before</caption>
       <thead><tr><th scope="col" style="text-align:start;padding:4px 6px;">Page, device</th><th scope="col" style="text-align:end;padding:4px 6px;">Before</th><th scope="col" style="text-align:end;padding:4px 6px;">Since 14:00</th></tr></thead>
       <tbody>${rows.map((r) => `<tr><td style="${TD}text-align:start;">${r.tpl}, ${r.mobile ? 'mobile' : 'desktop'}</td><td style="${TD}">${sec(r.was)}</td><td style="${TD}color:${color(r.now)};font-weight:${r === top ? 700 : 400};">${sec(r.now)}</td></tr>`).join('')}</tbody></table>`;
-    $('[data-out]').innerHTML = `<strong style="color:${BAD};">Checkout on mobile: p75 LCP ${sec(top.now)} since the deploy, up from ${sec(top.was)}.</strong> Sorted by change, it's the first row, and 2.5 s and 4 s are the good and poor lines.`;
+    $('[data-out]').innerHTML = `<strong class="dk-bad">Checkout on mobile: p75 LCP ${sec(top.now)} since the deploy, up from ${sec(top.was)}.</strong> Sorted by change, it's the first row, and 2.5 s and 4 s are the good and poor lines.`;
   });
 }
 

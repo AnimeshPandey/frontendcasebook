@@ -2,7 +2,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
 function authServer() {
@@ -34,7 +33,7 @@ function setup(vp, mode) {
   const id = Math.random().toString(36).slice(2);
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">${fixed ? 'Authorization code flow with PKCE. Tokens live in memory, one tab refreshes at a time, and the result is broadcast to the others.' : 'Each tab reads the refresh token from <code>localStorage</code> and refreshes on its own.'} The server rotates refresh tokens and revokes the whole family if an old one comes back.</p>
-    <button type="button" data-expire style="${BTN}font-weight:600;margin-top:8px;">Access token expires in all three tabs</button>
+    <button class="dk-btn dk-mt-8" type="button" data-expire>Access token expires in all three tabs</button>
     <div data-tabs style="display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px;margin-top:8px;"></div>
     <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
   const $ = (s) => vp.querySelector(s);
@@ -77,8 +76,8 @@ function setup(vp, mode) {
     const out = tabs.filter((t) => t.state === 'Signed out').length;
     const reuse = results.some((r) => r.reuse);
     $('[data-out]').innerHTML = out
-      ? `<strong style="color:${BAD};">${out} of 3 tabs signed out.</strong> ${server.calls} refresh requests went out with the same token. The first one rotated it${reuse ? ', the next arrived with the old token, and the server treated that as theft and revoked the whole token family. The tab that won holds a revoked refresh token, so it signs out at its next refresh.' : ', and the rest were refused.'}`
-      : `<strong style="color:${OK};">All three tabs stay signed in</strong> with ${server.calls} refresh request. ${navigator.locks ? 'The Web Locks API' : 'A lock'} let one tab refresh while the others waited, and BroadcastChannel gave them the new token.`;
+      ? `<strong class="dk-bad">${out} of 3 tabs signed out.</strong> ${server.calls} refresh requests went out with the same token. The first one rotated it${reuse ? ', the next arrived with the old token, and the server treated that as theft and revoked the whole token family. The tab that won holds a revoked refresh token, so it signs out at its next refresh.' : ', and the rest were refused.'}`
+      : `<strong class="dk-ok">All three tabs stay signed in</strong> with ${server.calls} refresh request. ${navigator.locks ? 'The Web Locks API' : 'A lock'} let one tab refresh while the others waited, and BroadcastChannel gave them the new token.`;
     tabs.forEach((t) => t.ch?.close());
   });
 }

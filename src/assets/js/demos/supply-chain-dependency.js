@@ -1,8 +1,5 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const RANGE = '^2.3.0';
 const LOCKED = '2.3.1';
 
@@ -25,15 +22,15 @@ npm ci --ignore-scripts` : `// package-lock.json is in .gitignore
 # CI
 npm install`}</code></pre>
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
-      <button type="button" data-publish style="${BTN}">Attacker publishes 2.4.0</button>
-      <button type="button" data-ci style="${BTN}font-weight:600;">Run the CI install</button>
+      <button class="dk-btn" type="button" data-publish>Attacker publishes 2.4.0</button>
+      <button class="dk-btn" type="button" data-ci>Run the CI install</button>
     </div>
     <p data-reg style="margin:8px 0 0;font-size:13px;color:var(--casebook-ink);"></p>
     <pre data-log role="log" aria-label="Install log" style="margin:8px 0 0;padding:8px 10px;min-height:60px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;line-height:1.5;white-space:pre-wrap;"></pre>
     <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
 
   const $ = (s) => vp.querySelector(s);
-  const showRegistry = () => { $('[data-reg]').innerHTML = 'Registry has: ' + registry.map((r) => r.scripts ? `<strong style="color:${BAD};">${r.v} (postinstall)</strong>` : r.v).join(', '); };
+  const showRegistry = () => { $('[data-reg]').innerHTML = 'Registry has: ' + registry.map((r) => r.scripts ? `<strong class="dk-bad">${r.v} (postinstall)</strong>` : r.v).join(', '); };
   showRegistry();
 
   $('[data-publish]').addEventListener('click', (e) => {
@@ -52,8 +49,8 @@ npm install`}</code></pre>
       : [`$ npm install`, `no lockfile, resolving ${RANGE}: newest match is ${pick.v}`, ...(pick.scripts ? ['> tiny-format@2.4.0 postinstall', '> node collect.js', 'reading NPM_TOKEN, GITHUB_TOKEN, AWS_SECRET_ACCESS_KEY'] : []), 'added 1 package'];
     $('[data-log]').textContent = lines.join('\n');
     $('[data-out]').innerHTML = ran
-      ? `<strong style="color:${BAD};">CI ran code nobody reviewed, with its secrets in the environment.</strong>`
-      : `<strong style="color:${OK};">Installed ${pick.v}.</strong> ${mode === 'fixed' && registry.length > 2 ? '2.4.0 exists, but nothing installs it until someone updates the lockfile in a reviewed PR.' : ''}`;
+      ? `<strong class="dk-bad">CI ran code nobody reviewed, with its secrets in the environment.</strong>`
+      : `<strong class="dk-ok">Installed ${pick.v}.</strong> ${mode === 'fixed' && registry.length > 2 ? '2.4.0 exists, but nothing installs it until someone updates the lockfile in a reviewed PR.' : ''}`;
   });
 }
 

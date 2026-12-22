@@ -1,7 +1,5 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
 const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const TOTAL = 480;
 const PAGE = 12;
@@ -14,8 +12,8 @@ function setup(vp, mode) {
   let tries = 0;
   vp.innerHTML = `
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button type="button" data-footer style="${BTN}font-weight:600;">Scroll to the footer</button>
-      <button type="button" data-open style="${BTN}">Open the last item, then Back</button>
+      <button class="dk-btn" type="button" data-footer>Scroll to the footer</button>
+      <button class="dk-btn" type="button" data-open>Open the last item, then Back</button>
     </div>
     <div style="margin-top:6px;font-size:12px;">URL: <code data-url></code></div>
     <div data-scroll tabindex="0" aria-label="Search results, scrollable" style="margin-top:6px;height:260px;overflow:auto;overflow-anchor:none;border:1px solid var(--casebook-border);border-radius:8px;">
@@ -61,8 +59,8 @@ function setup(vp, mode) {
     await frame();
     await frame();
     out.innerHTML = footerVisible()
-      ? `<strong style="color:${OK};">Footer reached</strong> on attempt ${tries}. ${loaded} items on the page.`
-      : `<strong style="color:${BAD};">Attempt ${tries}: the footer moved away again.</strong> Reaching the bottom loaded ${PAGE} more, so ${loaded} items are on the page now.`;
+      ? `<strong class="dk-ok">Footer reached</strong> on attempt ${tries}. ${loaded} items on the page.`
+      : `<strong class="dk-bad">Attempt ${tries}: the footer moved away again.</strong> Reaching the bottom loaded ${PAGE} more, so ${loaded} items are on the page now.`;
   });
 
   $('[data-open]').addEventListener('click', async () => {
@@ -75,8 +73,8 @@ function setup(vp, mode) {
     }
     await frame();
     out.innerHTML = fixed
-      ? `<strong style="color:${OK};">Back to item ${was}.</strong> The URL held page=${page()}, so the list rebuilt the same ${loaded} items and scrolled to the one you opened.`
-      : `<strong style="color:${BAD};">Back at the top, with ${PAGE} items.</strong> You had opened item ${was}, and nothing in the URL remembered how far you had scrolled.`;
+      ? `<strong class="dk-ok">Back to item ${was}.</strong> The URL held page=${page()}, so the list rebuilt the same ${loaded} items and scrolled to the one you opened.`
+      : `<strong class="dk-bad">Back at the top, with ${PAGE} items.</strong> You had opened item ${was}, and nothing in the URL remembered how far you had scrolled.`;
   });
 }
 

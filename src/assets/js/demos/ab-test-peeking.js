@@ -1,8 +1,6 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const TESTS = 1000;
 const LOOKS = 10;
 const PER_LOOK = 2000;
@@ -43,7 +41,7 @@ function setup(vp, mode) {
   const peek = mode === 'broken';
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">1,000 A/A tests: both arms show the same page, so any "winner" is a false positive. Each test collects ${PER_LOOK.toLocaleString('en')} visitors per arm a day for ${LOOKS} days. ${peek ? 'The team checks every day and stops at the first significant result.' : 'The team looks once, on day 10.'}</p>
-    <button type="button" data-run style="${BTN}font-weight:600;margin-top:8px;">Run 1,000 A/A tests</button>
+    <button class="dk-btn dk-mt-8" type="button" data-run>Run 1,000 A/A tests</button>
     <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {
     const { wins, stops } = run(peek);
@@ -53,8 +51,8 @@ function setup(vp, mode) {
       ? `<ul role="list" style="list-style:none;padding:0;margin:8px 0 0;display:grid;gap:3px;font-size:12px;">${stops.map((n, d) => `<li style="display:grid;grid-template-columns:3.5rem 1fr 2rem;gap:8px;align-items:center;"><span>Day ${d + 1}</span><span aria-hidden="true" style="height:8px;border-radius:4px;background:${BAD};width:${Math.max(2, (n / max) * 100)}%;"></span><span style="font-variant-numeric:tabular-nums;text-align:right;">${n}</span></li>`).join('')}</ul>`
       : '';
     vp.querySelector('[data-out]').innerHTML = peek
-      ? `<strong style="color:${BAD};">${wins} of 1,000 identical tests declared a winner (${pct}%).</strong> The 0.05 threshold assumes one look. Ten looks give chance ten tries. Where the false wins were called:${bars}`
-      : `<strong style="color:${OK};">${wins} of 1,000 identical tests declared a winner (${pct}%)</strong>, close to the 5% the threshold promises. Fixing the sample size before the test keeps that promise.`;
+      ? `<strong class="dk-bad">${wins} of 1,000 identical tests declared a winner (${pct}%).</strong> The 0.05 threshold assumes one look. Ten looks give chance ten tries. Where the false wins were called:${bars}`
+      : `<strong class="dk-ok">${wins} of 1,000 identical tests declared a winner (${pct}%)</strong>, close to the 5% the threshold promises. Fixing the sample size before the test keeps that promise.`;
   });
 }
 

@@ -1,6 +1,5 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const MONO = 'font-family:var(--casebook-mono,monospace);font-size:12px;';
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
@@ -29,7 +28,7 @@ function setup(vp, mode) {
       <div data-thread style="display:flex;flex-direction:column;gap:8px;font-size:13.5px;color:var(--casebook-ink);"></div>
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;">
-      <button type="button" data-ask style="${BTN}">Ask about a refund</button>
+      <button class="dk-btn" type="button" data-ask>Ask about a refund</button>
       <p data-live role="status" style="margin:0;font-size:12.5px;color:var(--casebook-ink-muted);"></p>
     </div>
     <p data-hidden style="margin:8px 0 0;font-size:12.5px;color:var(--casebook-ink-muted);"></p>`;
@@ -61,7 +60,7 @@ function setup(vp, mode) {
       spin.remove();
       reply('Done! I\'ve refunded $64.00 to your card. Anything else?');
       announce('Reply received.');
-      hidden.innerHTML = `<strong style="color:${BAD};">Hidden from the customer:</strong> 3 tool calls, 1 timeout and retry, and a $64.00 refund issued without asking.`;
+      hidden.innerHTML = `<strong class="dk-bad">Hidden from the customer:</strong> 3 tool calls, 1 timeout and retry, and a $64.00 refund issued without asking.`;
       ask.disabled = false;
       ask.textContent = 'Ask again';
     });
@@ -101,7 +100,7 @@ function setup(vp, mode) {
           refund.el.open = true;
           const actions = document.createElement('div');
           actions.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;';
-          actions.innerHTML = `<span style="font-size:13px;">This can't be undone from here.</span><button type="button" data-approve style="${BTN}">Approve refund</button><button type="button" data-deny style="${BTN}">Deny</button>`;
+          actions.innerHTML = `<span style="font-size:13px;">This can't be undone from here.</span><button class="dk-btn" type="button" data-approve>Approve refund</button><button class="dk-btn" type="button" data-deny>Deny</button>`;
           refund.el.append(actions);
           announce('Approval needed: refund $64.00 to Visa ending 4242.');
           const finish = (approved) => {

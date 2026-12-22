@@ -1,6 +1,3 @@
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const ICON = '<svg aria-hidden="true"></svg>';
 const CASES = [
   { id: 'Delete account', check: ['critical tone', (b) => b.matches('.btn--critical') && b.textContent.trim()],
@@ -27,7 +24,7 @@ export function initDemo(root) {
   const runner = root.querySelector('[data-runner]');
   runner.innerHTML = `
     <p style="margin:12px 0 0;font-size:13px;">Prompt v2 adds "keep the markup minimal". Its three showcase examples (${SHOWCASE.join(', ')}) looked fine.</p>
-    <button type="button" data-run style="${BTN}font-weight:600;margin-top:8px;">Run the evals on v1 and v2</button>
+    <button class="dk-btn dk-mt-8" type="button" data-run>Run the evals on v1 and v2</button>
     <div data-out role="status" style="margin-top:10px;font-size:12.5px;line-height:1.6;color:var(--casebook-ink);overflow-x:auto;"></div>`;
   runner.querySelector('[data-run]').addEventListener('click', () => {
     const rows = CASES.map((c) => {
@@ -35,7 +32,7 @@ export function initDemo(root) {
       const [label, fn] = c.check;
       return { id: c.id, label, exact, v1: !!fn(parse(c.v1)), v2: !!fn(parse(c.v2)) };
     });
-    const mark = (ok) => (ok ? `<span style="color:${OK};">✓</span>` : `<span style="color:${BAD};">✕</span>`);
+    const mark = (ok) => (ok ? `<span class="dk-ok">✓</span>` : `<span class="dk-bad">✕</span>`);
     const exactFails = rows.filter((r) => !r.exact).length;
     const regressions = rows.filter((r) => r.v1 && !r.v2);
     runner.querySelector('[data-out]').innerHTML = `
@@ -44,6 +41,6 @@ export function initDemo(root) {
         <tbody>${rows.map((r) => `<tr style="border-top:1px solid var(--casebook-border);"><th scope="row" style="text-align:start;font-weight:500;">${r.id}</th><td style="text-align:center;">${mark(r.exact)}</td><td>${r.label}</td><td style="text-align:center;">${mark(r.v1)}</td><td style="text-align:center;">${mark(r.v2)}</td></tr>`).join('')}</tbody>
       </table>
       <p style="margin:6px 0 0;"><strong>Exact match against golden files:</strong> v2 fails ${exactFails} of ${rows.length}, mostly because attributes changed order. Too noisy to read.</p>
-      <p style="margin:4px 0 0;"><strong style="color:${BAD};">Property checks: v2 breaks ${regressions.length}</strong> (${regressions.map((r) => `${r.id}: ${r.label}`).join('; ')}). Neither is in the showcase.</p>`;
+      <p style="margin:4px 0 0;"><strong class="dk-bad">Property checks: v2 breaks ${regressions.length}</strong> (${regressions.map((r) => `${r.id}: ${r.label}`).join('; ')}). Neither is in the showcase.</p>`;
   });
 }

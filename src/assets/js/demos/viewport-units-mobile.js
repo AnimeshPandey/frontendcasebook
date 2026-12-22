@@ -3,7 +3,6 @@ import { wireToggleDemo, PRM } from './_demo-utils.js';
 const LARGE = 520;
 const BAR = 64;
 const UNITS = ['vh', 'svh', 'lvh', 'dvh'];
-const BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const MONO = 'font-family:var(--casebook-mono,monospace);font-size:12px;';
 
 let teardown = null;
@@ -44,7 +43,7 @@ function setup(vp, mode) {
         </div>
       </div>
       <div style="flex:1;min-width:200px;">
-        <button type="button" data-scroll style="${BTN}">Scroll the page</button>
+        <button class="dk-btn" type="button" data-scroll>Scroll the page</button>
         <p data-state aria-live="polite" style="margin:10px 0 0;font-size:13px;color:var(--casebook-ink);"></p>
         <p style="margin:8px 0 0;${MONO}color:var(--casebook-ink-muted);">checkout: height: ${fixed ? '100dvh' : '100vh'}</p>
       </div>

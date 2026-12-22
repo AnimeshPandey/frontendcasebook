@@ -18,7 +18,7 @@ function setup(vp, mode) {
       </div>`}
       <div style="padding:10px;">
         <table style="width:100%;border-collapse:collapse;">${ROWS.map(([k, v]) => `<tr><th scope="row" style="text-align:left;font-weight:400;padding:4px 0;border-bottom:1px solid var(--casebook-border);">${k}</th><td style="text-align:right;padding:4px 0;border-bottom:1px solid var(--casebook-border);">${v}</td></tr>`).join('')}</table>
-        <button type="button" data-export style="${BTN}font-weight:600;margin-top:10px;">Export CSV</button>
+        <button class="dk-btn dk-mt-10" type="button" data-export>Export CSV</button>
         <div data-msg style="margin-top:6px;"></div>
       </div>
     </div>
@@ -42,7 +42,7 @@ function setup(vp, mode) {
       ? `<div role="alert" style="padding:8px 10px;border:1px solid ${BAD};border-radius:6px;">Export needs an active plan. Your card ending 4242 expired on 30 November. <button type="button" data-update style="${BTN}min-height:32px;margin-left:4px;">Update card</button></div>`
       : `<span style="font-size:12px;opacity:.7;">Something went wrong. Try again.</span>`;
     $('[data-msg] [data-update]')?.addEventListener('click', update);
-    out.innerHTML = `Export attempts that failed: <strong style="color:${BAD};">${exports}</strong>. Find out why and fix it.`;
+    out.innerHTML = `Export attempts that failed: <strong class="dk-bad">${exports}</strong>. Find out why and fix it.`;
   });
 }
 

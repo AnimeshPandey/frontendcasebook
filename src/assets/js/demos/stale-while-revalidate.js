@@ -23,8 +23,8 @@ function setup(vp, mode) {
 
   vp.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-      <button type="button" data-reload style="${BTN}font-weight:600;">↻ Reload the app</button>
-      <button type="button" data-add style="${BTN}">A teammate adds a project</button>
+      <button class="dk-btn" type="button" data-reload>↻ Reload the app</button>
+      <button class="dk-btn" type="button" data-add>A teammate adds a project</button>
     </div>
     <div role="group" aria-label="Network" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:12.5px;color:var(--casebook-ink-muted);">
       Network:
@@ -109,7 +109,7 @@ function setup(vp, mode) {
       } else {
         list.innerHTML = '';
         main.removeAttribute('aria-busy');
-        main.innerHTML = `<span style="color:${BAD};">Couldn't load your workspace. Check your connection and reload.</span>`;
+        main.innerHTML = `<span class="dk-bad">Couldn't load your workspace. Check your connection and reload.</span>`;
         $('[data-ttc]').textContent = 'never';
         $('[data-ttc]').style.color = BAD;
       }

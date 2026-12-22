@@ -2,14 +2,13 @@ const ROWS = 400;
 const PAYLOAD = 256;
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 
 export function initDemo(root) {
   const host = root.querySelector('[data-runner]');
   host.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
-      <button type="button" data-render style="${BTN}font-weight:600;">Re-render both lists 10 times</button>
-      <button type="button" data-gc style="${BTN}">Make garbage to invite a GC</button>
+      <button class="dk-btn" type="button" data-render>Re-render both lists 10 times</button>
+      <button class="dk-btn" type="button" data-gc>Make garbage to invite a GC</button>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px;">
       ${['map', 'weak'].map((k) => `

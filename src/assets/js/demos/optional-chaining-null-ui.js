@@ -2,7 +2,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const MONO = 'font-family:var(--casebook-mono,monospace);font-size:12px;';
 const base = () => ({ customer: { name: 'Ana' }, item: { name: 'Steel kettle', stock: 3 }, discountPct: 15, shipping: { city: 'Porto' } });
 const SCENARIOS = {
@@ -63,7 +62,7 @@ function setup(vp, mode, key = 'normal', reported = []) {
 
   vp.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;gap:6px;" role="group" aria-label="API response">
-      ${Object.entries(SCENARIOS).map(([k, v]) => `<button type="button" data-scenario="${k}" aria-pressed="${k === key}" style="${BTN}">${v.label}</button>`).join('')}
+      ${Object.entries(SCENARIOS).map(([k, v]) => `<button class="dk-btn" type="button" data-scenario="${k}" aria-pressed="${k === key}">${v.label}</button>`).join('')}
     </div>
     <pre style="margin:10px 0;padding:8px 10px;border-radius:6px;background:var(--casebook-bg);border:1px solid var(--casebook-border);${MONO}color:var(--casebook-ink);white-space:pre-wrap;overflow-wrap:anywhere;">${JSON.stringify(raw)}</pre>
     <div data-card>${html}</div>

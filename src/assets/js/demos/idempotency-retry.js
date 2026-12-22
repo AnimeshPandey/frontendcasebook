@@ -1,6 +1,5 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const MONO = 'font-family:var(--casebook-mono,monospace);font-size:12px;';
 const PANEL = 'padding:10px 12px;border:1px solid var(--casebook-border);border-radius:10px;background:var(--casebook-surface-2);';
 const OK = 'var(--casebook-ok)';
@@ -27,10 +26,10 @@ function setup(vp, mode) {
 
   vp.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:13px;color:var(--casebook-ink);">
-      <button type="button" data-place style="${BTN}font-weight:600;">Place order · $42.00</button>
+      <button class="dk-btn" type="button" data-place>Place order · $42.00</button>
       <label style="display:flex;gap:6px;align-items:center;"><input type="checkbox" data-lose checked> Lose the first response</label>
       <label style="display:flex;gap:6px;align-items:center;"><input type="checkbox" data-slow> Slow server (2.5 s)</label>
-      <button type="button" data-reset style="${BTN}">Reset</button>
+      <button class="dk-btn" type="button" data-reset>Reset</button>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px;margin-top:10px;">
       <div style="${PANEL}">

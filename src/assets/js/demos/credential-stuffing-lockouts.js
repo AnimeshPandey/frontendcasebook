@@ -2,7 +2,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 export const PAIRS = 20000;
 export const PEOPLE = 8000;
 const ADDRESSES = 2500;
@@ -59,7 +58,7 @@ function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">Someone bought ${PAIRS.toLocaleString('en-US')} email and password pairs stolen from other sites. Their script tries each pair here once, from ${ADDRESSES.toLocaleString('en-US')} home internet addresses. ${PEOPLE.toLocaleString('en-US')} real people sign in on the same day. ${fixed ? 'The app refuses passwords that are in public breach lists, and emails a code when a correct password comes from a new device.' : `The app locks an account after ${LIMIT} wrong passwords, and blocks an address after ${LIMIT} in an hour.`}</p>
-    <button type="button" data-run style="${BTN}font-weight:600;margin-top:8px;">Run the day</button>
+    <button class="dk-btn dk-mt-8" type="button" data-run>Run the day</button>
     <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.5;"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', async () => {
     const d = day(fixed);
@@ -73,8 +72,8 @@ function setup(vp, mode) {
         ${fixed ? row('Real people asked for a new password', d.peopleReset) + row('Real people asked for an emailed code', d.peopleStepUp) : row('Real people locked out', d.peopleLocked, BAD)}
       </dl>
       <p style="margin:8px 0 0;">${fixed
-        ? `<strong style="color:${OK};">${d.taken} ${d.taken === 1 ? 'account was' : 'accounts were'} taken over,</strong> because the thief could read the owner's email as well. The breach-list check never sends the password. For "password123" it sends the first five characters of a hash, <code>${q.sent}</code>, and compares the rest here.`
-        : `<strong style="color:${BAD};">${d.taken} accounts were taken over, and neither limit fired once.</strong> Each account saw one attempt, and no address made more than ${d.perAddress} in the whole day. The ${d.peopleLocked} people who were locked out had mistyped their own password.`}</p>`;
+        ? `<strong class="dk-ok">${d.taken} ${d.taken === 1 ? 'account was' : 'accounts were'} taken over,</strong> because the thief could read the owner's email as well. The breach-list check never sends the password. For "password123" it sends the first five characters of a hash, <code>${q.sent}</code>, and compares the rest here.`
+        : `<strong class="dk-bad">${d.taken} accounts were taken over, and neither limit fired once.</strong> Each account saw one attempt, and no address made more than ${d.perAddress} in the whole day. The ${d.peopleLocked} people who were locked out had mistyped their own password.`}</p>`;
   });
 }
 

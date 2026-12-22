@@ -2,7 +2,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 export const STEPS = [
   { name: 'Find two leads' },
   { name: "Draft Ana's email" },
@@ -48,7 +47,7 @@ function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">A sales agent writes to two leads in ${STEPS.length} steps. The server restarts for a deploy just after Ben's email goes out, before the run can save that it did. ${fixed ? 'A journal records each finished step, and every email and CRM entry carries a key, so the service ignores a repeat.' : 'The run then starts again from the top.'}</p>
-    <button type="button" data-run style="${BTN}font-weight:600;margin-top:8px;">Run it through a restart</button>
+    <button class="dk-btn dk-mt-8" type="button" data-run>Run it through a restart</button>
     <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {
     const r = runAgent(fixed, { step: CRASH_AFTER, saved: false });
@@ -61,8 +60,8 @@ function setup(vp, mode) {
     vp.querySelector('[data-out]').innerHTML = `
       <ol style="margin:0;padding-left:1.5rem;display:grid;gap:2px;">${STEPS.map((s, i) => { const [t, c] = label(s, i); return `<li><span style="display:flex;justify-content:space-between;gap:8px;"><span>${s.name}</span><span style="color:${c};">${t}</span></span></li>`; }).join('')}</ol>
       <p style="margin:8px 0 0;">${fixed
-        ? `<strong style="color:${OK};">Each lead got one email.</strong> The run picked up at the step that was cut off.`
-        : `<strong style="color:${BAD};">Ana and Ben both got the same email twice.</strong> Ana's entry is in the CRM twice as well.`}</p>
+        ? `<strong class="dk-ok">Each lead got one email.</strong> The run picked up at the step that was cut off.`
+        : `<strong class="dk-bad">Ana and Ben both got the same email twice.</strong> Ana's entry is in the CRM twice as well.`}</p>
       <p style="margin:6px 0 0;">Then the demo restarted the server at each of the ${all.total} possible moments, before and after every save: ${all.bad} of ${all.total} runs repeated an email or a CRM entry, and a restart redid ${all.redone.toFixed(1)} steps on average.</p>`;
   });
 }

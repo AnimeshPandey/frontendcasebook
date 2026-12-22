@@ -3,7 +3,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 const OK = 'var(--casebook-ok)';
 const RED = '#C42B1C';
 const RED_TEXT = 'var(--casebook-critical)';
-const BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const TILE = 'padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;';
 const FIELDS = [
   ['name', 'Full name', 'Sam Lee', null, false],
@@ -65,7 +64,7 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <style>.vr-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}</style>
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-      <button type="button" data-submit style="${BTN}font-weight:600;">Submit the order</button>
+      <button class="dk-btn" type="button" data-submit>Submit the order</button>
       <span style="font-size:12.5px;color:var(--casebook-ink-muted);">Then click, or start typing in, the field with the problem, as fast as you can.</span>
     </div>
     <form data-form novalidate style="margin:10px 0 0;padding:10px 12px;border:1px solid var(--casebook-border);border-radius:10px;font-size:13px;color:var(--casebook-ink);"></form>

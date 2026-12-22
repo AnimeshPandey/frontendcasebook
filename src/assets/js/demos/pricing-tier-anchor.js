@@ -1,7 +1,5 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
 const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const SEATS = 8;
 const PLANS = [
@@ -17,7 +15,7 @@ function setup(vp, mode) {
   const cell = (v) => (v === true ? '✓' : v === false ? '✕' : v);
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;"><strong>Your task:</strong> your team of ${SEATS} needs single sign-on. Pick the plan that costs least per year. Press "Start" first.</p>
-    <button type="button" data-start style="${BTN}font-weight:600;margin-top:8px;">Start</button>
+    <button class="dk-btn dk-mt-8" type="button" data-start>Start</button>
     <div data-plans style="margin-top:8px;font-size:12px;overflow-x:auto;">${fixed
       ? `<table style="border-collapse:collapse;width:100%;">
           <thead><tr><th scope="col" style="text-align:start;padding:4px;">For ${SEATS} users</th>${PLANS.map((p) => `<th scope="col" style="padding:4px 2px;text-align:center;">${p.name}<br><span style="font-weight:400;">$${p.yearly(SEATS).toLocaleString('en-US')}<br>a year</span></th>`).join('')}</tr></thead>
@@ -32,7 +30,7 @@ function setup(vp, mode) {
     const p = PLANS.find((x) => x.id === b.dataset.pick);
     const secs = t0 ? `${((performance.now() - t0) / 1000).toFixed(1)} s` : 'no timer (press Start first)';
     const right = p === best;
-    $('[data-out]').innerHTML = `${right ? `<strong style="color:${OK};">Right:</strong>` : `<strong style="color:${BAD};">Not quite:</strong>`} ${p.name} costs $${p.yearly(SEATS).toLocaleString('en-US')} a year for ${SEATS} users${p.sso ? '' : ' and has no SSO'}. ${right ? '' : `${best.name} has SSO for $${best.yearly(SEATS).toLocaleString('en-US')}. `}Time: ${secs}.`;
+    $('[data-out]').innerHTML = `${right ? `<strong class="dk-ok">Right:</strong>` : `<strong class="dk-bad">Not quite:</strong>`} ${p.name} costs $${p.yearly(SEATS).toLocaleString('en-US')} a year for ${SEATS} users${p.sso ? '' : ' and has no SSO'}. ${right ? '' : `${best.name} has SSO for $${best.yearly(SEATS).toLocaleString('en-US')}. `}Time: ${secs}.`;
   }));
 }
 

@@ -2,7 +2,6 @@ import { wireToggleDemo, PRM } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const DUR = 250;
 const PLAN = {
   broken: { step: 100, cap: Infinity, onScreen: Infinity },
@@ -17,7 +16,7 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;">
       <label style="display:flex;gap:6px;align-items:center;">Items <input type="range" data-n min="5" max="40" value="${count}" style="width:120px;"> <span data-nv>${count}</span></label>
-      <button type="button" data-play style="${BTN}font-weight:600;">Open notifications</button>
+      <button class="dk-btn" type="button" data-play>Open notifications</button>
     </div>
     <ul data-list style="list-style:none;margin:8px 0 0;padding:0;height:230px;overflow:auto;border:1px solid var(--casebook-border);border-radius:8px;"></ul>
     <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
@@ -33,7 +32,7 @@ function setup(vp, mode) {
     const t = performance.now() - started;
     const ready = +li.dataset.ready;
     out.innerHTML = t < ready
-      ? `<strong style="color:${BAD};">You clicked item ${+li.dataset.i + 1} before it had finished appearing</strong> (${Math.round(t)} ms in, it is ready at ${ready} ms).`
+      ? `<strong class="dk-bad">You clicked item ${+li.dataset.i + 1} before it had finished appearing</strong> (${Math.round(t)} ms in, it is ready at ${ready} ms).`
       : `Item ${+li.dataset.i + 1} opened.`;
   });
 

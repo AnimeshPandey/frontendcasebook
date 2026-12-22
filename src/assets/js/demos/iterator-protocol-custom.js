@@ -1,6 +1,5 @@
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const ROWS = Array.from({ length: 120 }, (_, i) => ({ id: i + 1, total: 40 + i }));
 
 class BrokenResults {
@@ -27,8 +26,8 @@ export function initDemo(root) {
   const host = root.querySelector('[data-runner]');
   host.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
-      <button type="button" data-run style="${BTN}font-weight:600;">Render the table, then export</button>
-      <button type="button" data-break style="${BTN}">Loop twice with break</button>
+      <button class="dk-btn" type="button" data-run>Render the table, then export</button>
+      <button class="dk-btn" type="button" data-break>Loop twice with break</button>
     </div>
     <div data-out style="margin-top:10px;font-size:12.5px;color:var(--casebook-ink);"></div>`;
   const out = host.querySelector('[data-out]');

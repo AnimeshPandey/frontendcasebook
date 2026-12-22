@@ -2,7 +2,6 @@ import { wireToggleDemo, PRM } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const KBPS = 1638.4 / 8;
 const RTT = 0.15;
 const SPAN = 3.2;
@@ -37,7 +36,7 @@ function plan(mode) {
 function setup(vp, mode) {
   vp.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;gap:8px;">
-      <button type="button" data-run style="${BTN}font-weight:600;">Load the page</button>
+      <button class="dk-btn" type="button" data-run>Load the page</button>
     </div>
     <div data-rows style="display:grid;gap:5px;margin-top:10px;font-size:12px;color:var(--casebook-ink);"></div>
     <div data-axis style="display:flex;justify-content:space-between;margin-top:4px;margin-inline-start:128px;font-size:11.5px;color:var(--casebook-ink-muted);"></div>

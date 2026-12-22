@@ -2,7 +2,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const FIRST = ['Ana', 'Ben', 'Chen', 'Dana', 'Eli', 'Fatima', 'Gus', 'Hana', 'Ivan', 'Jo'];
 const LAST = ['Smith', 'Jones', 'Patel', 'Garcia', 'Kim', 'Novak', 'Silva', 'Brown', 'Haddad', 'Lee'];
 const N = 2000;
@@ -22,8 +21,8 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
       ${fixed ? '<label style="font-size:13px;">Find a customer <input data-q value="Okafor" style="font:inherit;font-size:13px;width:110px;min-height:36px;padding:4px 8px;border:1px solid var(--casebook-border);border-radius:6px;background:var(--casebook-bg);color:var(--casebook-ink);"></label>' : ''}
-      <button type="button" data-find style="${BTN}font-weight:600;">${fixed ? 'Search the table' : 'Find "Okafor" (Ctrl+F)'}</button>
-      <button type="button" data-sr style="${BTN}">What a screen reader hears</button>
+      <button class="dk-btn" type="button" data-find>${fixed ? 'Search the table' : 'Find "Okafor" (Ctrl+F)'}</button>
+      <button class="dk-btn" type="button" data-sr>What a screen reader hears</button>
     </div>
     <div data-scroll tabindex="0" aria-label="Customers, scrollable" style="margin-top:8px;height:${H}px;overflow:auto;border:1px solid var(--casebook-border);border-radius:8px;">
       <table ${fixed ? `aria-rowcount="${N + 1}"` : ''} style="width:100%;border-collapse:collapse;font-size:13px;">
@@ -64,11 +63,11 @@ function setup(vp, mode) {
     }
     const q = $('[data-q]').value.trim().toLowerCase();
     hit = q ? DATA.findIndex((r) => r.name.toLowerCase().includes(q) || String(r.id) === q) : -1;
-    if (hit < 0) { out.innerHTML = `<strong style="color:${BAD};">No customer matches "${q.replace(/[<>&"]/g, '')}".</strong>`; render(); return; }
+    if (hit < 0) { out.innerHTML = `<strong class="dk-bad">No customer matches "${q.replace(/[<>&"]/g, '')}".</strong>`; render(); return; }
     scroller.scrollTop = hit * ROW - H / 2 + ROW;
     render();
     tbody.querySelector(`[data-i="${hit}"]`)?.focus({ preventScroll: true });
-    out.innerHTML = `Table search: <strong style="color:${OK};">found row ${fmt(hit + 2)} of ${fmt(N + 1)}</strong>, ${DATA[hit].name}. The table scrolled to it and moved focus to the row.`;
+    out.innerHTML = `Table search: <strong class="dk-ok">found row ${fmt(hit + 2)} of ${fmt(N + 1)}</strong>, ${DATA[hit].name}. The table scrolled to it and moved focus to the row.`;
   });
 
   $('[data-sr]').addEventListener('click', () => {

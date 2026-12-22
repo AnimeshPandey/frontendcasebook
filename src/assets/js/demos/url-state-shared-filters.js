@@ -1,8 +1,5 @@
 import { wireToggleDemo, PRM } from './_demo-utils.js';
 
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const QUERY = 'trail running shoes';
 const OLD_LINK = '?q=shoes&cat=sneakers&min=-20&max=999999&rating=abc&sort=%3Cscript%3E&brand=acme&brand=acme';
 const CATS = ['all', 'shoes', 'jackets', 'socks'];
@@ -74,8 +71,8 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">A shop's search page keeps its filters in the URL. ${fixed ? 'Typing pushes one history entry, then replaces it on each keystroke. Opening a link parses every value as untrusted input and falls back to the default when a value is unknown or out of range.' : 'Typing pushes a history entry on every keystroke. Opening a link reads the values as they are.'}</p>
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
-      <button type="button" data-run style="${BTN}font-weight:600;">Type “${QUERY}”</button>
-      <button type="button" data-open style="${BTN}">Open an old shared link</button>
+      <button class="dk-btn" type="button" data-run>Type “${QUERY}”</button>
+      <button class="dk-btn" type="button" data-open>Open an old shared link</button>
     </div>
     <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;"></div>`;
   const out = vp.querySelector('[data-out]');
@@ -92,8 +89,8 @@ function setup(vp, mode) {
       draw(QUERY.length);
       const backs = stack.length - 1;
       out.insertAdjacentHTML('beforeend', fixed
-        ? `<p style="margin:6px 0 0;"><strong style="color:${OK};">${backs} presses of Back return to the home page.</strong> One for the search page with the query, one for the search page as it was before typing.</p>`
-        : `<p style="margin:6px 0 0;"><strong style="color:${BAD};">${backs} presses of Back return to the home page.</strong> Each press removes one letter from the query.</p>`);
+        ? `<p style="margin:6px 0 0;"><strong class="dk-ok">${backs} presses of Back return to the home page.</strong> One for the search page with the query, one for the search page as it was before typing.</p>`
+        : `<p style="margin:6px 0 0;"><strong class="dk-bad">${backs} presses of Back return to the home page.</strong> Each press removes one letter from the query.</p>`);
     };
     if (PRM) return done();
     let n = 0;
@@ -107,8 +104,8 @@ function setup(vp, mode) {
     out.innerHTML = `<p style="margin:0;">Link: <code style="overflow-wrap:anywhere;">${esc(OLD_LINK)}</code></p>
       <p style="margin:4px 0 0;">Filters read: <code style="overflow-wrap:anywhere;">${esc(JSON.stringify(parsed))}</code></p>
       ${fixed
-        ? `<p style="margin:6px 0 0;"><strong style="color:${OK};">${found.length} results:</strong> ${found.map((r) => r[0]).join(', ')}. The renamed category, the bad prices, rating and sort fall back to defaults, the duplicate brand is dropped, and the page rewrites the address to <code>${esc(toSearch(parsed))}</code>.</p>`
-        : `<p style="margin:6px 0 0;"><strong style="color:${BAD};">${found.length} results.</strong> The category <code>sneakers</code> was renamed months ago, a rating of <code>abc</code> becomes <code>NaN</code> and fails every comparison, and the sort is a script tag that only escaping keeps off the page.</p>`}`;
+        ? `<p style="margin:6px 0 0;"><strong class="dk-ok">${found.length} results:</strong> ${found.map((r) => r[0]).join(', ')}. The renamed category, the bad prices, rating and sort fall back to defaults, the duplicate brand is dropped, and the page rewrites the address to <code>${esc(toSearch(parsed))}</code>.</p>`
+        : `<p style="margin:6px 0 0;"><strong class="dk-bad">${found.length} results.</strong> The category <code>sneakers</code> was renamed months ago, a rating of <code>abc</code> becomes <code>NaN</code> and fails every comparison, and the sort is a script tag that only escaping keeps off the page.</p>`}`;
   });
 }
 

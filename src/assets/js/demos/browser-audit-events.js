@@ -2,7 +2,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 // sent: the audit request as it left the browser, or null if it never did.
 export const ACTIONS = [
   { did: 'Sam opened the customer list', how: 'nothing unusual', sent: 'Sam opened the customer list' },
@@ -38,8 +37,8 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">Sam does four things in a customer database. ${fixed ? 'The server writes a log entry as it handles each API call, and it builds the export file itself, so the browser has nothing to report.' : 'After each one, the app in the browser sends an audit event, the way it sends analytics.'}</p>
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
-      <button type="button" data-run style="${BTN}font-weight:600;">Do four things</button>
-      ${fixed && canHash ? `<button type="button" data-tamper style="${BTN}" hidden>Edit the log as a database admin</button>` : ''}
+      <button class="dk-btn" type="button" data-run>Do four things</button>
+      ${fixed && canHash ? `<button class="dk-btn" type="button" data-tamper hidden>Edit the log as a database admin</button>` : ''}
     </div>
     <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;"></div>`;
   const out = vp.querySelector('[data-out]');

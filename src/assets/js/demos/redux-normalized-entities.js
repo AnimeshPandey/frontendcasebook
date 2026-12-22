@@ -2,7 +2,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const USERS = [{ id: 'u1', name: 'Ana Silva' }, { id: 'u2', name: 'Ben Okafor' }, { id: 'u3', name: 'Chen Wei' }];
 const POSTS = [
@@ -48,7 +47,7 @@ function setup(vp, mode) {
       <label style="font-size:13px;color:var(--casebook-ink);">Ana's display name
         <input data-name value="Ana Okafor" style="display:block;margin-top:4px;min-height:40px;padding:4px 8px;border:1px solid var(--casebook-border);border-radius:6px;font:inherit;background:var(--casebook-bg);color:var(--casebook-ink);">
       </label>
-      <button type="button" data-rename style="${BTN}font-weight:600;">Save name</button>
+      <button class="dk-btn" type="button" data-rename>Save name</button>
     </div>
     <div data-feed style="margin-top:10px;font-size:13px;line-height:1.5;color:var(--casebook-ink);"></div>
     <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
@@ -57,7 +56,7 @@ function setup(vp, mode) {
   const draw = () => {
     const v = view(state, mode);
     const target = mode === 'broken' ? state.me.name : state.users.u1.name;
-    const mark = (by, uid) => (uid === 'u1' && by !== target ? `<strong style="color:${BAD};">${esc(by)}</strong>` : esc(by));
+    const mark = (by, uid) => (uid === 'u1' && by !== target ? `<strong class="dk-bad">${esc(by)}</strong>` : esc(by));
     $('[data-feed]').innerHTML = `<p style="margin:0 0 6px;">Signed in as <strong>${esc(v.me)}</strong></p>` + v.posts.map((p, i) =>
       `<div style="padding:6px 8px;margin-bottom:6px;border:1px solid var(--casebook-border);border-radius:8px;"><strong>${p.title}</strong> · ${mark(p.by, POSTS[i].author)}<ul style="margin:4px 0 0;padding-inline-start:18px;">${p.comments.map((c, k) => `<li>${mark(c.by, POSTS[i].comments[k][1])}: ${c.text}</li>`).join('')}</ul></div>`).join('');
     const copies = mode === 'broken' ? 1 + POSTS.filter((p) => p.author === 'u1').length + POSTS.flatMap((p) => p.comments).filter((c) => c[1] === 'u1').length : 1;

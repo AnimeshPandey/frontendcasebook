@@ -1,6 +1,5 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
 const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const STEPS = [
@@ -57,9 +56,9 @@ function setup(vp, mode) {
       : `<dl style="margin:6px 0 0;font-size:13px;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;">${Object.entries(answers).map(([k, v]) => `<dt>${k}</dt><dd style="margin:0;color:${v ? 'inherit' : BAD};">${v ? esc(v) : 'missing'}</dd>`).join('')}</dl>`;
     $('[data-app]').innerHTML = `<div role="group" aria-label="Steps" style="display:flex;gap:4px;flex-wrap:wrap;">${tabs}</div>${body}
       <div style="display:flex;gap:6px;margin-top:10px;">
-        ${step !== 'details' ? `<button type="button" data-prev style="${BTN}">Previous</button>` : ''}
-        <button type="button" data-next style="${BTN}font-weight:600;">${step === 'review' ? 'Create account' : 'Next'}</button>
-        ${cur.fields.length ? `<button type="button" data-fill style="${BTN}">Fill sample</button>` : ''}
+        ${step !== 'details' ? `<button class="dk-btn" type="button" data-prev>Previous</button>` : ''}
+        <button class="dk-btn" type="button" data-next>${step === 'review' ? 'Create account' : 'Next'}</button>
+        ${cur.fields.length ? `<button class="dk-btn" type="button" data-fill>Fill sample</button>` : ''}
       </div>`;
     vp.querySelectorAll('[data-f]').forEach((el) => el.addEventListener('input', () => { answers[el.dataset.f] = el.value; }));
     $('[data-fill]')?.addEventListener('click', () => { cur.fields.forEach(([k, , ph]) => { answers[k] = ph; }); draw(); });
@@ -68,12 +67,12 @@ function setup(vp, mode) {
     $('[data-next]').addEventListener('click', () => {
       const event = step === 'review' ? 'SUBMIT' : 'NEXT';
       if (!fixed) {
-        if (event === 'SUBMIT') { out.innerHTML = missing() ? `<strong style="color:${BAD};">Submitted with ${missing()} empty required ${missing() === 1 ? 'field' : 'fields'}.</strong> The step tabs let you skip ahead.` : 'Submitted.'; go('done'); return; }
+        if (event === 'SUBMIT') { out.innerHTML = missing() ? `<strong class="dk-bad">Submitted with ${missing()} empty required ${missing() === 1 ? 'field' : 'fields'}.</strong> The step tabs let you skip ahead.` : 'Submitted.'; go('done'); return; }
         go(STEPS[STEPS.findIndex((s) => s.id === step) + 1].id);
         return;
       }
-      if (!valid(step)) { out.innerHTML = `<strong style="color:${BAD};">Can't go on:</strong> fill in this step first. The machine only takes ${event} from "${step}" when the step is valid.`; return; }
-      if (event === 'SUBMIT' && missing()) { out.innerHTML = `<strong style="color:${BAD};">${missing()} fields missing.</strong>`; return; }
+      if (!valid(step)) { out.innerHTML = `<strong class="dk-bad">Can't go on:</strong> fill in this step first. The machine only takes ${event} from "${step}" when the step is valid.`; return; }
+      if (event === 'SUBMIT' && missing()) { out.innerHTML = `<strong class="dk-bad">${missing()} fields missing.</strong>`; return; }
       out.innerHTML = `${step} + ${event} → ${MACHINE[step][event]}`;
       go(MACHINE[step][event]);
     });
@@ -86,12 +85,12 @@ function setup(vp, mode) {
     if (url === '/pricing') {
       left = true;
       const lost = Object.values(answers).filter((v) => v.trim()).length;
-      out.innerHTML = fixed ? 'Back to the pricing page. Answers are kept in sessionStorage until the account is created.' : `<strong style="color:${BAD};">You left the sign-up page.</strong> The step lived in component state, so Back skipped every step. ${lost} ${lost === 1 ? 'answer' : 'answers'} lost.`;
+      out.innerHTML = fixed ? 'Back to the pricing page. Answers are kept in sessionStorage until the account is created.' : `<strong class="dk-bad">You left the sign-up page.</strong> The step lived in component state, so Back skipped every step. ${lost} ${lost === 1 ? 'answer' : 'answers'} lost.`;
       if (!fixed) answers = { name: '', email: '', street: '', postcode: '' };
     } else {
       left = false;
       step = new URLSearchParams(url.split('?')[1] || '').get('step') || 'details';
-      out.innerHTML = `<strong style="color:${OK};">Back went to the previous step</strong>, "${step}", with every answer kept.`;
+      out.innerHTML = `<strong class="dk-ok">Back went to the previous step</strong>, "${step}", with every answer kept.`;
     }
     draw();
   });

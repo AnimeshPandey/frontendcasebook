@@ -2,7 +2,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const TABS = 8;
 const MAX_H1 = 6;
 let runs = 0;
@@ -50,8 +49,8 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">One person has a support inbox open in ${TABS} tabs, over HTTP/1.1. ${fixed ? 'Every tab asks for the same Web Lock. The browser gives it to one, and only that tab opens the stream and passes messages on.' : 'Every tab opens its own event stream and plays its own sound.'}</p>
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
-      <button type="button" data-run style="${BTN}font-weight:600;">Open ${TABS} tabs, get a message</button>
-      ${fixed ? `<button type="button" data-close style="${BTN}" hidden>Close the tab with the stream</button>` : ''}
+      <button class="dk-btn" type="button" data-run>Open ${TABS} tabs, get a message</button>
+      ${fixed ? `<button class="dk-btn" type="button" data-close hidden>Close the tab with the stream</button>` : ''}
     </div>
     <ul data-tabs role="list" aria-label="Open tabs" style="list-style:none;padding:0;margin:8px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(7.5rem,1fr));gap:6px;"></ul>
     <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;"></div>`;
@@ -69,8 +68,8 @@ function setup(vp, mode) {
     const streams = app.tabs.filter((t) => t.stream).length;
     const sounds = app.tabs.reduce((n, t) => n + t.sounds, 0);
     out.innerHTML = fixed
-      ? `<strong style="color:${OK};">${streams} ${streams === 1 ? 'stream' : 'streams'}, ${sounds} ${sounds === 1 ? 'sound' : 'sounds'} for one message, ${MAX_H1 - streams} connections free.</strong> ${said}`
-      : `<strong style="color:${BAD};">${streams} streams, ${sounds} sounds for one message, 0 connections free.</strong> HTTP/1.1 allows ${MAX_H1} connections per site, so ${TABS - streams} tabs get no messages, and every other request on the site waits for a connection that never frees up.`;
+      ? `<strong class="dk-ok">${streams} ${streams === 1 ? 'stream' : 'streams'}, ${sounds} ${sounds === 1 ? 'sound' : 'sounds'} for one message, ${MAX_H1 - streams} connections free.</strong> ${said}`
+      : `<strong class="dk-bad">${streams} streams, ${sounds} sounds for one message, 0 connections free.</strong> HTTP/1.1 allows ${MAX_H1} connections per site, so ${TABS - streams} tabs get no messages, and every other request on the site waits for a connection that never frees up.`;
   };
   vp.querySelector('[data-run]').addEventListener('click', async () => {
     stop();

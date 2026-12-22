@@ -25,8 +25,8 @@ function setup(vp, mode) {
 
   vp.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;gap:8px;">
-      <button type="button" data-all style="${BTN}font-weight:600;">Check off all four quickly</button>
-      <button type="button" data-unlock style="${BTN}">Priya finishes editing</button>
+      <button class="dk-btn" type="button" data-all>Check off all four quickly</button>
+      <button class="dk-btn" type="button" data-unlock>Priya finishes editing</button>
     </div>
     <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;margin-top:10px;padding:8px 12px;border:1px solid var(--casebook-border);border-radius:10px;font-size:13px;color:var(--casebook-ink);">
       <div style="font-size:12px;font-weight:700;color:var(--casebook-ink-muted);padding-bottom:4px;">On screen</div>

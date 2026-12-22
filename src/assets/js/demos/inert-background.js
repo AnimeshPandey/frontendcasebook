@@ -2,7 +2,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const PRODUCTS = ['Running shoes', 'Rain jacket', 'Trail socks'];
 
 let teardown = null;
@@ -15,18 +14,18 @@ function setup(vp, mode) {
 
   vp.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;gap:8px;">
-      <button type="button" data-check style="${BTN}font-weight:600;">Check every background link</button>
+      <button class="dk-btn" type="button" data-check>Check every background link</button>
     </div>
     <div data-stage style="position:relative;margin-top:10px;min-height:230px;border:1px solid var(--casebook-border);border-radius:10px;overflow:hidden;background:var(--casebook-bg);">
       <div data-panel role="region" aria-label="Filters" hidden style="position:absolute;inset:0 0 0 auto;width:min(220px,70%);z-index:2;padding:12px;background:var(--casebook-surface-2, var(--casebook-bg));border-inline-start:1px solid var(--casebook-border);font-size:13px;color:var(--casebook-ink);">
         <div style="font-weight:700;margin-bottom:6px;">Filters</div>
         <label style="display:flex;gap:6px;align-items:center;min-height:36px;"><input type="checkbox" style="width:18px;height:18px;"> In stock</label>
         <label style="display:flex;gap:6px;align-items:center;min-height:36px;"><input type="checkbox" style="width:18px;height:18px;"> On sale</label>
-        <button type="button" data-close style="${BTN}margin-top:6px;">Close</button>
+        <button class="dk-btn dk-mt-6" type="button" data-close>Close</button>
       </div>
       <div data-scrim hidden style="position:absolute;inset:0;z-index:1;background:rgba(0,0,0,.35);"></div>
       <div data-bg style="padding:12px;font-size:13px;color:var(--casebook-ink);">
-        <button type="button" data-open style="${BTN}">Open filters</button>
+        <button class="dk-btn" type="button" data-open>Open filters</button>
         <ul style="margin:10px 0 0;padding-left:18px;line-height:2;">
           ${PRODUCTS.map((p, i) => `<li><a href="#product-${i}" data-link style="color:var(--casebook-ink);">${p}</a></li>`).join('')}
         </ul>
@@ -75,9 +74,9 @@ function setup(vp, mode) {
     if (!open || !vp.contains(el) || el.closest('[data-check]')) return;
     const out = $('[data-focus]');
     if (bg.contains(el)) {
-      out.innerHTML = `<strong style="color:${BAD};">Focus is on "${name(el)}" behind the panel.</strong> ${hidden(el) ? 'Screen readers can\'t read it, so they announce nothing.' : ''}`;
+      out.innerHTML = `<strong class="dk-bad">Focus is on "${name(el)}" behind the panel.</strong> ${hidden(el) ? 'Screen readers can\'t read it, so they announce nothing.' : ''}`;
     } else {
-      out.innerHTML = `Focus is on "${name(el)}" in the panel. <span style="color:${OK};">Readable.</span>`;
+      out.innerHTML = `Focus is on "${name(el)}" in the panel. <span class="dk-ok">Readable.</span>`;
     }
   }, { signal: ac.signal });
 

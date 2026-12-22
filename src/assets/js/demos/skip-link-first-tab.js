@@ -1,7 +1,6 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
 const NAV = ['World', 'Business', 'Tech', 'Science', 'Culture', 'Sport', 'Opinion'];
-const BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const MONO = 'font-family:var(--casebook-mono,monospace);font-size:12px;';
 const HEADER = 56;
 
@@ -22,7 +21,7 @@ function setup(vp, mode) {
       .cbk-skl__skip:focus { top:8px; }
     </style>
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;">
-      <button type="button" data-start style="${BTN}">Start here</button>
+      <button class="dk-btn" type="button" data-start>Start here</button>
       <span style="font-size:12.5px;color:var(--casebook-ink-muted);">then press Tab</span>
     </div>
     <div class="cbk-skl" data-scroller tabindex="-1" style="position:relative;height:300px;overflow:auto;border:1px solid var(--casebook-border);border-radius:10px;background:#fff;color:#1f1d1a;font:13.5px/1.45 system-ui,sans-serif;">

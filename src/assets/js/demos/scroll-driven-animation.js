@@ -1,8 +1,6 @@
 import { wireToggleDemo, PRM } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const SUPPORTED = CSS.supports('animation-timeline: scroll()');
 const CSS_RULES = `
 [data-sda] .bar{transform-origin:0 50%;animation:sda-grow linear both;animation-timeline:scroll(nearest block)}
@@ -17,7 +15,7 @@ function setup(vp, mode) {
   let updates = 0;
   vp.innerHTML = `
     ${css ? `<style>${CSS_RULES}</style>` : ''}
-    <button type="button" data-busy aria-pressed="false" style="${BTN}font-weight:600;">Make the main thread busy</button>
+    <button class="dk-btn" type="button" data-busy aria-pressed="false">Make the main thread busy</button>
     <div data-scroll ${css ? 'data-sda' : ''} tabindex="0" aria-label="Article, scrollable" style="margin-top:8px;height:240px;overflow:auto;border:1px solid var(--casebook-border);border-radius:8px;">
       <div style="position:sticky;top:0;height:6px;background:var(--casebook-border);z-index:1;"><div class="bar" data-bar style="height:100%;background:${OK};transform-origin:0 50%;transform:scaleX(0);"></div></div>
       ${Array.from({ length: 10 }, (_, i) => `<div class="card" data-card style="margin:10px;padding:12px;border:1px solid var(--casebook-border);border-radius:8px;font-size:13px;">Section ${i + 1}. A paragraph of the article.</div>`).join('')}
@@ -44,8 +42,8 @@ function setup(vp, mode) {
   const report = () => {
     if (vp.querySelector('[data-out]') !== out) return;
     out.innerHTML = css
-      ? `<strong style="color:${OK};">0 JavaScript updates.</strong> The bar and the fade-ins follow <code>scroll()</code> and <code>view()</code> timelines, so a busy main thread doesn't hold them back.`
-      : `Scroll handler runs so far: <strong>${updates}</strong>. ${busyTimer ? `<strong style="color:${BAD};">The main thread is busy, so the bar and cards lag behind your scrolling.</strong>` : 'Turn on the busy main thread and scroll again.'}${mode === 'fixed' && !SUPPORTED ? ' This browser lacks scroll-driven animations, so the fixed version falls back to the script.' : ''}`;
+      ? `<strong class="dk-ok">0 JavaScript updates.</strong> The bar and the fade-ins follow <code>scroll()</code> and <code>view()</code> timelines, so a busy main thread doesn't hold them back.`
+      : `Scroll handler runs so far: <strong>${updates}</strong>. ${busyTimer ? `<strong class="dk-bad">The main thread is busy, so the bar and cards lag behind your scrolling.</strong>` : 'Turn on the busy main thread and scroll again.'}${mode === 'fixed' && !SUPPORTED ? ' This browser lacks scroll-driven animations, so the fixed version falls back to the script.' : ''}`;
   };
   $('[data-busy]').addEventListener('click', (e) => {
     if (busyTimer) { clearInterval(busyTimer); busyTimer = 0; } else {

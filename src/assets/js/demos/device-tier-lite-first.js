@@ -2,7 +2,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const VISITS = 10000;
 const FULL = { kb: 2400, js: 1200, mb: 700 };
 const LITE = { kb: 300, js: 90, mb: 160 };
@@ -60,7 +59,7 @@ function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">A product page with a 3D viewer: ${(FULL.kb / 1000).toFixed(1)} MB, half of it JavaScript. ${VISITS.toLocaleString('en')} people open it on laptops, mid-range phones and phones with 1 GB of memory. ${fixed ? `Everyone gets the ${LITE.kb} KB page with photos first. If that page ran and downloaded quickly, the 3D viewer loads after it.` : 'Everyone gets all of it.'}</p>
-    <button type="button" data-run style="${BTN}font-weight:600;margin-top:8px;">Serve ${VISITS.toLocaleString('en')} visits</button>
+    <button class="dk-btn dk-mt-8" type="button" data-run>Serve ${VISITS.toLocaleString('en')} visits</button>
     <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {
     const r = serve(fixed ? 'lite' : 'full');

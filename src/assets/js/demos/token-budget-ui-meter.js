@@ -1,8 +1,6 @@
 import { wireToggleDemo, PRM } from './_demo-utils.js';
 
-const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const WINDOW = 200_000;
 const PINNED = 'Budget must stay under £2,000, and the venue must be step-free.';
 const TOPICS = ['venues', 'catering', 'dates', 'travel', 'speakers', 'AV kit', 'name badges', 'dietary needs', 'invites', 'agenda'];
@@ -13,7 +11,7 @@ function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">A long planning chat about a team offsite. Your first message: "${PINNED}"</p>
-    <button type="button" data-play style="${BTN}font-weight:600;margin-top:8px;">Play a long session</button>
+    <button class="dk-btn dk-mt-8" type="button" data-play>Play a long session</button>
     <div data-meter style="margin-top:8px;min-height:44px;font-size:13px;"></div>
     <ol data-msgs tabindex="0" aria-label="Messages" style="margin:4px 0 0;padding-inline-start:20px;font-size:12.5px;line-height:1.6;max-height:150px;overflow:auto;"></ol>
     <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
@@ -58,8 +56,8 @@ function setup(vp, mode) {
       if (turn < 46) { setTimeout(step, PRM ? 0 : 70); return; }
       const kept = msgs.some((m) => m.pinned);
       $('[data-out]').innerHTML = kept
-        ? `<strong style="color:${OK};">After ${turn} turns, the assistant still has your rule:</strong> "${PINNED}" It recommends the £1,850 step-free venue. The meter stayed hidden until 70% and spoke in messages, not tokens.`
-        : `<strong style="color:${BAD};">After ${turn} turns, your first message was dropped</strong> to make room, with no notice. The assistant now recommends a £2,400 venue with stairs. Meanwhile the meter showed a red warning on ${warnings} turns.`;
+        ? `<strong class="dk-ok">After ${turn} turns, the assistant still has your rule:</strong> "${PINNED}" It recommends the £1,850 step-free venue. The meter stayed hidden until 70% and spoke in messages, not tokens.`
+        : `<strong class="dk-bad">After ${turn} turns, your first message was dropped</strong> to make room, with no notice. The assistant now recommends a £2,400 venue with stairs. Meanwhile the meter showed a red warning on ${warnings} turns.`;
     };
     draw();
     step();

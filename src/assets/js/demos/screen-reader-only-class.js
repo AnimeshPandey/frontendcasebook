@@ -2,7 +2,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const SWITCHES = ['Email me a weekly summary', 'Push alerts for mentions', 'SMS reminders'];
 
 let teardown = null;
@@ -30,7 +29,7 @@ function setup(vp, mode) {
       .cbk-sro.is-fixed input:focus-visible + .track, .cbk-sro.is-fixed input:focus-visible + .upload { outline:3px solid #B8562F; outline-offset:2px; }
     </style>
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;">
-      <button type="button" data-start style="${BTN}">Start here</button>
+      <button class="dk-btn" type="button" data-start>Start here</button>
       <span style="font-size:12.5px;color:var(--casebook-ink-muted);">then press Tab through the form</span>
     </div>
     <form class="cbk-sro ${fixed ? 'is-fixed' : ''}" data-form>

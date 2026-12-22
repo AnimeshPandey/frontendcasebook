@@ -10,7 +10,6 @@ const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
 const PRE = '#C98A1B';
 const REQ = '#2F6FA8';
-const BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const MONO = 'font-family:var(--casebook-mono,monospace);font-size:12px;';
 
 let teardown = null;
@@ -32,9 +31,9 @@ function setup(vp, mode) {
       <div>Preflight response: ${fixed ? `Access-Control-Max-Age: ${MAX_AGE_FIXED}` : `no Access-Control-Max-Age (browser default ${MAX_AGE_DEFAULT} s)`}</div>
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:8px;">
-      <button type="button" data-load style="${BTN}">Load dashboard</button>
-      <button type="button" data-again style="${BTN}">Load again 30 s later</button>
-      <button type="button" data-reset style="${BTN}">Reset</button>
+      <button class="dk-btn" type="button" data-load>Load dashboard</button>
+      <button class="dk-btn" type="button" data-again>Load again 30 s later</button>
+      <button class="dk-btn" type="button" data-reset>Reset</button>
     </div>
     <div data-fall style="margin-top:12px;"></div>
     <div style="display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:12px;color:var(--casebook-ink-muted);">

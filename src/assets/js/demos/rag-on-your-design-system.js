@@ -2,7 +2,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const QUESTION = 'How do I make a delete button?';
 const DOCS = [
   { id: 'button-v1', version: 1, title: 'Button (v1, removed)', text: 'For a delete button, use the Button with variant="danger". Button variants: default, primary, danger.' },
@@ -36,7 +35,7 @@ function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">A docs assistant answers questions about your design system. Its index holds the current v2 docs and the old v1 pages.</p>
-    <button type="button" data-ask style="${BTN}font-weight:600;margin-top:8px;">Ask: "${QUESTION}"</button>
+    <button class="dk-btn dk-mt-8" type="button" data-ask>Ask: "${QUESTION}"</button>
     <ol data-chunks style="margin:8px 0 0;padding-inline-start:20px;font-size:12px;line-height:1.5;"></ol>
     <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);overflow-wrap:anywhere;"></div>`;
   const $ = (s) => vp.querySelector(s);
@@ -49,7 +48,7 @@ function setup(vp, mode) {
     const valid = BUTTON_PROPS.includes(prop);
     const escCode = code.replace(/</g, '&lt;');
     $('[data-out]').innerHTML = fixed
-      ? `Answer: use <code>${escCode}</code>${extra}. Sources: ${chunks.map((c) => c.title).join(', ')}.<br><strong style="color:${OK};">Props check passed:</strong> <code>${prop}</code> is a prop of Button in v2.`
+      ? `Answer: use <code>${escCode}</code>${extra}. Sources: ${chunks.map((c) => c.title).join(', ')}.<br><strong class="dk-ok">Props check passed:</strong> <code>${prop}</code> is a prop of Button in v2.`
       : `Answer: use <code>${escCode}</code>.<br><strong style="color:${valid ? OK : BAD};">Props check failed:</strong> <code>${prop}</code> isn't a prop of Button in v2. The top match was the removed v1 page, and the answer gave no source to check.`;
   });
 }

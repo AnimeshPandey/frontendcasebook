@@ -1,7 +1,5 @@
 import { wireToggleDemo, PRM } from './_demo-utils.js';
 
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
 const BTN = 'min-height:36px;padding:4px 10px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const PAGES = {
   '/': ['Docs home', 'Start here, then pick a guide.'],
@@ -33,7 +31,7 @@ function setup(vp, mode) {
       const swap = () => { render(p); url = p; title = PAGES[p][0]; };
       if (VT) await document.startViewTransition(swap).finished; else swap();
       main.querySelector('h3').focus();
-      out.innerHTML = `<strong style="color:${OK};">A normal page load.</strong> URL ${url}, title "${title}", focus on the new heading, scroll at the top, Back works. ${VT ? 'The browser cross-faded the two pages.' : 'No transition here (unsupported or reduced motion), and the page still works.'}`;
+      out.innerHTML = `<strong class="dk-ok">A normal page load.</strong> URL ${url}, title "${title}", focus on the new heading, scroll at the top, Back works. ${VT ? 'The browser cross-faded the two pages.' : 'No transition here (unsupported or reduced motion), and the page still works.'}`;
       return;
     }
     main.style.transition = PRM ? 'none' : 'opacity .2s';
@@ -41,7 +39,7 @@ function setup(vp, mode) {
     setTimeout(() => {
       render(p);
       main.style.opacity = '1';
-      out.innerHTML = `<strong style="color:${BAD};">The router swapped the HTML by hand.</strong> URL still ${url}, title still "${title}", focus left on the link you clicked, and Back would leave the docs.`;
+      out.innerHTML = `<strong class="dk-bad">The router swapped the HTML by hand.</strong> URL still ${url}, title still "${title}", focus left on the link you clicked, and Back would leave the docs.`;
     }, PRM ? 0 : 200);
   }));
 }

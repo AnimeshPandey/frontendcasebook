@@ -20,7 +20,7 @@ function setup(vp, mode) {
   const fixed = mode === 'fixed';
 
   vp.innerHTML = `
-    <button type="button" data-run style="${BTN}font-weight:600;">Generate the quarterly report</button>
+    <button class="dk-btn" type="button" data-run>Generate the quarterly report</button>
     <div data-panel style="margin-top:10px;min-height:190px;padding:12px;border:1px solid var(--casebook-border);border-radius:10px;background:var(--casebook-bg);font-size:13px;color:var(--casebook-ink);"></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;margin-top:8px;font-size:12px;">
       <div style="padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="color:var(--casebook-ink-muted);">Total wait</div><div data-total style="font-size:18px;font-weight:700;">-</div></div>
@@ -71,7 +71,7 @@ function setup(vp, mode) {
         const pct = Math.round((t / TOTAL) * 100);
         panel.querySelector('[data-fill]').style.width = `${pct}%`;
         const items = STEPS.map(([name, a, z]) => {
-          if (t >= z) return `<li style="color:${OK};">✓ ${name}</li>`;
+          if (t >= z) return `<li class="dk-ok">✓ ${name}</li>`;
           if (t < a) return `<li style="color:var(--casebook-ink-muted);">${name}</li>`;
           if (name.startsWith('Joining')) {
             const rows = Math.round(((t - a) / (z - a)) * ROWS / 10000) * 10000;

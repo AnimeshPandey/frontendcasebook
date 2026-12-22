@@ -1,6 +1,5 @@
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const MONO = 'font-family:var(--casebook-mono,monospace);font-size:12px;';
 
 class Money {
@@ -55,7 +54,7 @@ export function initDemo(root) {
   const host = root.querySelector('[data-runner]');
   host.innerHTML = `
     <div style="margin-top:12px;">
-      <button type="button" data-run style="${BTN}">Send each field both ways</button>
+      <button class="dk-btn" type="button" data-run>Send each field both ways</button>
       <div style="max-width:100%;overflow-x:auto;margin-top:10px;">
         <table style="border-collapse:collapse;width:100%;font-size:12.5px;color:var(--casebook-ink);">
           <caption style="text-align:left;font-weight:700;padding-bottom:6px;">What arrives on the other side</caption>
@@ -65,7 +64,7 @@ export function initDemo(root) {
       </div>
       <div data-whole style="margin-top:12px;font-size:12.5px;"></div>
       <div style="margin-top:12px;padding:10px;border:1px solid var(--casebook-border);border-radius:8px;">
-        <button type="button" data-buf style="${BTN}">Copy vs transfer a 32 MB buffer</button>
+        <button class="dk-btn" type="button" data-buf>Copy vs transfer a 32 MB buffer</button>
         <div data-bufout style="margin-top:6px;font-size:12.5px;color:var(--casebook-ink);"></div>
       </div>
       <p data-status role="status" style="margin:8px 0 0;font-size:12.5px;color:var(--casebook-ink-muted);"></p>

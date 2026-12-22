@@ -10,7 +10,6 @@ const IMPLS = [
 ];
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const MONO = 'font-family:var(--casebook-mono,monospace);font-size:12px;';
 
 const FRAME = `<!doctype html><script>
@@ -78,11 +77,11 @@ export function initDemo(root) {
   host.innerHTML = `
     <div style="margin-top:14px;">
       <div style="display:flex;flex-wrap:wrap;gap:6px;" role="group" aria-label="Payload presets">
-        ${PRESETS.map((p, i) => `<button type="button" data-preset="${i}" aria-pressed="${i === 1}" style="${BTN}">${p.label}</button>`).join('')}
+        ${PRESETS.map((p, i) => `<button class="dk-btn" type="button" data-preset="${i}" aria-pressed="${i === 1}">${p.label}</button>`).join('')}
       </div>
       <label style="display:block;margin-top:10px;font-size:12.5px;color:var(--casebook-ink-muted);" for="cbk-pp-json">JSON from the shared link</label>
       <textarea id="cbk-pp-json" data-json rows="2" spellcheck="false" style="box-sizing:border-box;width:100%;margin-top:4px;padding:8px;border-radius:6px;border:1px solid var(--casebook-border);background:var(--casebook-bg);color:var(--casebook-ink);${MONO}">${esc(PRESETS[1].json)}</textarea>
-      <button type="button" data-run style="${BTN}margin-top:8px;">Merge</button>
+      <button class="dk-btn dk-mt-8" type="button" data-run>Merge</button>
       <div role="region" tabindex="0" aria-label="Merge results" style="overflow-x:auto;margin-top:10px;">
         <table style="width:100%;min-width:480px;border-collapse:collapse;font-size:12.5px;color:var(--casebook-ink);">
           <thead><tr style="text-align:left;border-bottom:1px solid var(--casebook-border);">

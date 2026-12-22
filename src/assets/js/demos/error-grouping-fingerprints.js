@@ -1,8 +1,5 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const SEED = 1;
 const EVENTS = 1000;
 
@@ -62,7 +59,7 @@ function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">1,000 errors from one day, caused by three bugs, spread over five builds. ${fixed ? 'The tracker groups by a fingerprint: the message with ids, URLs and quoted values replaced, plus the function names in the stack, without file, line or column.' : 'The tracker groups by the raw error message.'}</p>
-    <button type="button" data-run style="${BTN}font-weight:600;margin-top:8px;">Group 1,000 errors</button>
+    <button class="dk-btn dk-mt-8" type="button" data-run>Group 1,000 errors</button>
     <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {
     const events = errorStream();
@@ -72,8 +69,8 @@ function setup(vp, mode) {
     const rows = [['Raw message', counts.message], ['Top frame with file, line and column', counts.frame], ['Fingerprint', counts.fingerprint]]
       .map(([k, v]) => `<tr><th scope="row" style="text-align:left;font-weight:400;padding:2px 12px 2px 0;">${k}</th><td style="text-align:right;font-variant-numeric:tabular-nums;">${v.toLocaleString('en')}</td></tr>`).join('');
     vp.querySelector('[data-out]').innerHTML = `${fixed
-      ? `<strong style="color:${OK};">${groups.length} issues, biggest first.</strong> The order bug alone is ${groups[0][1]} of the 1,000 errors, so it gets fixed first.`
-      : `<strong style="color:${BAD};">${groups.length.toLocaleString('en')} issues.</strong> Almost every error is its own issue, each seen once or twice, so nobody can tell that one bug caused 6 in 10 of them.`}
+      ? `<strong class="dk-ok">${groups.length} issues, biggest first.</strong> The order bug alone is ${groups[0][1]} of the 1,000 errors, so it gets fixed first.`
+      : `<strong class="dk-bad">${groups.length.toLocaleString('en')} issues.</strong> Almost every error is its own issue, each seen once or twice, so nobody can tell that one bug caused 6 in 10 of them.`}
       <p style="margin:8px 0 4px;">Top five issues:</p>
       <ol style="list-style:none;padding:0;margin:0;display:grid;gap:4px;font-size:12px;">${top}</ol>
       <table style="margin-top:10px;font-size:13px;border-collapse:collapse;"><caption style="text-align:left;padding-bottom:4px;">Issues per grouping key</caption><tbody>${rows}</tbody></table>`;

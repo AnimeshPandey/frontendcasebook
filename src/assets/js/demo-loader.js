@@ -16,7 +16,7 @@ function runnerFirst(root) {
 // Status colours also get a mark, so colour is never the only signal.
 const ROLES = [['--casebook-ok', 'ok'], ['--casebook-critical', 'bad'], ['--casebook-warn', 'warn']];
 const SKIP = 'button, a, input, select, textarea, label, pre, code, svg, [data-no-mark]';
-const PICK = ['--casebook-ok', '--casebook-critical', '--casebook-warn'].map((v) => `.case-demo__viewport [style*="${v}"]`).join(', ') + ', [data-mark]';
+const PICK = ['--casebook-ok', '--casebook-critical', '--casebook-warn'].map((v) => `.case-demo__viewport [style*="${v}"]`).join(', ') + ', [data-mark], .dk-ok, .dk-bad, .dk-warn';
 function markStates(root) {
   let t;
   const scan = () => {

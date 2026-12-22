@@ -59,7 +59,7 @@ export function initDemo(root) {
     vp.innerHTML = `<div style="padding:14px 16px;">
       <p style="${SMALL}">Two uploads run one after the other. Watch both, then say which one felt faster.</p>
       ${track('A')}${track('B')}
-      <div data-ask style="display:flex;flex-wrap:wrap;gap:8px;"><button type="button" data-play style="${BTN}">Play both</button><button type="button" data-skip style="${BTN}background:none;border-color:transparent;text-decoration:underline;">Skip, just show me</button></div>
+      <div data-ask style="display:flex;flex-wrap:wrap;gap:8px;"><button class="dk-btn" type="button" data-play>Play both</button><button type="button" data-skip style="${BTN}background:none;border-color:transparent;text-decoration:underline;">Skip, just show me</button></div>
       <p data-live aria-live="polite" style="${SMALL}margin:10px 0 0;"></p>
       <div data-result tabindex="-1" style="outline-offset:4px;"></div>
     </div>`;
@@ -72,7 +72,7 @@ export function initDemo(root) {
       live.textContent = 'Playing A, then B.';
       await play(vp, 'A', bar('Late pause').f, token);
       await play(vp, 'B', bar('Steady').f, token);
-      ask.innerHTML = [['a', 'A felt faster'], ['b', 'B felt faster'], ['same', 'Both the same']].map(([k, label]) => `<button type="button" data-guess="${k}" style="${BTN}">${label}</button>`).join('');
+      ask.innerHTML = [['a', 'A felt faster'], ['b', 'B felt faster'], ['same', 'Both the same']].map(([k, label]) => `<button class="dk-btn" type="button" data-guess="${k}">${label}</button>`).join('');
       live.textContent = 'Both are done. Which one felt faster?';
       ask.querySelectorAll('[data-guess]').forEach((b) => b.addEventListener('click', () => reveal(vp, b.textContent)));
     };
@@ -82,7 +82,7 @@ export function initDemo(root) {
 
   function reveal(vp, guess) {
     run++;
-    vp.querySelector('[data-ask]').innerHTML = `<button type="button" data-again style="${BTN}">Start again</button>`;
+    vp.querySelector('[data-ask]').innerHTML = `<button class="dk-btn" type="button" data-again>Start again</button>`;
     vp.querySelector('[data-again]').addEventListener('click', () => { renderGuess(vp); vp.querySelector('[data-play]').focus(); });
     vp.querySelector('[data-live]').textContent = '';
     const out = vp.querySelector('[data-result]');

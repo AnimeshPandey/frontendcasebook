@@ -2,7 +2,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const ACCENTS = ['#2F6FDE', '#0F7B6C', '#8A4FBF'];
 
 const HOST_CSS = `
@@ -22,7 +21,7 @@ const WIDGET = `<div class="fw"><h3 class="fw-title">Send feedback</h3><div clas
 function setup(vp, mode) {
   vp.innerHTML = `<style>${HOST_CSS}</style>
     <div style="display:flex;flex-wrap:wrap;gap:8px;">
-      <button type="button" data-accent style="${BTN}font-weight:600;">Change the brand colour</button>
+      <button class="dk-btn" type="button" data-accent>Change the brand colour</button>
     </div>
     <div class="sdh" data-host style="margin-top:10px;padding:12px;border:1px solid var(--casebook-border);border-radius:10px;background:var(--casebook-bg);">
       <div style="font-size:11px;font-family:system-ui,sans-serif;color:var(--casebook-ink-muted);">A customer's page, with its own CSS</div>

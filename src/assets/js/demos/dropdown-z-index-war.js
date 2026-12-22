@@ -3,7 +3,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 const STEPS = [10, 100, 9999, 99999, 2147483647];
 const OPTIONS = ['Open', 'In review', 'Merged', 'Draft'];
 const CARDS = [['Revenue', '$48.2k'], ['Active users', '3,914']];
-const BTN = 'padding:6px 12px;border-radius:6px;font-size:13px;cursor:pointer;font-family:inherit;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const MONO = 'font-family:var(--casebook-mono,monospace);font-size:12px;';
 
 let teardown = null;
@@ -38,7 +37,7 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <div data-page style="position:relative;isolation:isolate;padding:12px;border:1px solid var(--casebook-border);border-radius:10px;background:var(--casebook-surface-2);">
       <div data-name="Toolbar" style="display:flex;align-items:center;gap:8px;padding:8px;border-radius:8px;background:var(--casebook-bg);border:1px solid var(--casebook-border);transform:translateZ(0);">
-        <button type="button" data-trigger aria-expanded="false" aria-controls="cbk-dzw-menu" style="${BTN}">Filter ▾</button>
+        <button class="dk-btn" type="button" data-trigger aria-expanded="false" aria-controls="cbk-dzw-menu">Filter ▾</button>
         <span style="font-size:12.5px;color:var(--casebook-ink-muted);">Pull requests</span>
       </div>
       <p style="margin:14px 2px 8px;font-size:12px;color:var(--casebook-ink-muted);">This week</p>
@@ -52,7 +51,7 @@ function setup(vp, mode) {
       ${mode === 'fixed' ? '<div data-overlay data-name="Overlay layer" style="position:absolute;inset:0;z-index:30;pointer-events:none;"></div>' : ''}
     </div>
     <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;">
-      <button type="button" data-raise style="${BTN}">Raise the menu's z-index</button>
+      <button class="dk-btn" type="button" data-raise>Raise the menu's z-index</button>
       <span data-z style="${MONO}color:var(--casebook-ink-muted);"></span>
     </div>
     <p data-verdict aria-live="polite" style="margin:10px 0 4px;font-size:13px;color:var(--casebook-ink);min-height:2.6em;"></p>

@@ -2,7 +2,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const N = 3000;
 const ROW = 36;
 const VIEW = 288;
@@ -22,7 +21,7 @@ function setup(vp, mode) {
       <label style="font-size:12.5px;color:var(--casebook-ink-muted);">Filter by customer
         <input data-filter type="search" autocomplete="off" style="display:block;margin-top:4px;width:180px;padding:8px;font:inherit;font-size:16px;border:1px solid var(--casebook-border);border-radius:8px;background:var(--casebook-bg);color:var(--casebook-ink);">
       </label>
-      <button type="button" data-rerender style="${BTN}">Render again</button>
+      <button class="dk-btn" type="button" data-rerender>Render again</button>
     </div>
     <div data-scroll tabindex="0" aria-label="Orders" style="margin-top:10px;height:${VIEW}px;overflow:auto;border:1px solid var(--casebook-border);border-radius:10px;background:var(--casebook-bg);">
       <table data-table style="border-collapse:collapse;font-size:12.5px;color:var(--casebook-ink);min-width:640px;">

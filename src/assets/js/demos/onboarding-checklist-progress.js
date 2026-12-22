@@ -2,7 +2,6 @@ import { wireToggleDemo, PRM } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:36px;padding:4px 10px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const TASKS = {
   broken: [
     ['Connect your data warehouse', 20],
@@ -36,7 +35,7 @@ function setup(vp, mode) {
       </div>
       <div aria-hidden="true" style="height:8px;margin:6px 0 8px;border-radius:4px;background:var(--casebook-border);overflow:hidden;"><div data-bar style="height:100%;width:0;background:${OK};${PRM ? '' : 'transition:width .3s ease-out;'}"></div></div>
       <ul data-list style="list-style:none;margin:0;padding:0;"></ul>
-      ${fixed ? `<button type="button" data-hide style="${BTN}margin-top:6px;">Hide this checklist</button>` : ''}
+      ${fixed ? `<button class="dk-btn dk-mt-6" type="button" data-hide>Hide this checklist</button>` : ''}
     </div>
     <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
   const $ = (s) => vp.querySelector(s);
@@ -49,14 +48,14 @@ function setup(vp, mode) {
     $('[data-list]').innerHTML = tasks.map((t, i) => `
       <li style="display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-top:1px solid var(--casebook-border);font-size:13px;">
         <span style="${t.done ? 'text-decoration:line-through;color:var(--casebook-ink-faint);' : ''}">${t.done ? '✓ ' : ''}${t.label}${fixed && !t.done ? ` <span style="color:var(--casebook-ink-faint);">· ${t.min} min</span>` : ''}</span>
-        ${t.done ? '' : `<button type="button" data-task="${i}" style="${BTN}">Do it</button>`}
+        ${t.done ? '' : `<button class="dk-btn" type="button" data-task="${i}">Do it</button>`}
       </li>`).join('');
     vp.querySelectorAll('[data-task]').forEach((b) => b.addEventListener('click', () => { tasks[+b.dataset.task].done = true; draw(); }));
     const next = tasks.find((t) => !t.done);
     if (!next && fixed) vp.firstElementChild.hidden = true;
     $('[data-out]').innerHTML = next
       ? `Progress <strong style="color:${done ? OK : BAD};">${pct}%</strong>. The next task takes about <strong style="color:${next.min > 5 ? BAD : OK};">${next.min} ${next.min === 1 ? 'minute' : 'minutes'}</strong>: ${next.label}.${fixed && done === 2 ? ' The two ticked steps were really done at sign-up.' : ''}`
-      : `<strong style="color:${OK};">All done.</strong>${fixed ? ' The checklist hides itself now.' : ' The checklist stays on every page until someone deletes it.'}`;
+      : `<strong class="dk-ok">All done.</strong>${fixed ? ' The checklist hides itself now.' : ' The checklist stays on every page until someone deletes it.'}`;
   };
   $('[data-hide]')?.addEventListener('click', () => { $('[data-out]').textContent = 'Hidden. It comes back from the Help menu, with your progress kept.'; vp.firstElementChild.hidden = true; });
   draw();

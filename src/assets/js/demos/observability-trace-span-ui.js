@@ -1,9 +1,6 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const WARN = 'var(--casebook-warn)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const SPANS = [
   { id: 'run', name: 'agent.run', start: 0, end: 9200, depth: 0 },
   { id: 'plan', name: 'llm.plan', start: 0, end: 700, depth: 1 },
@@ -34,7 +31,7 @@ function setup(vp, mode) {
   const row = 'display:block;width:100%;text-align:start;font:inherit;background:none;border:0;color:inherit;cursor:pointer;padding:2px 0;min-height:24px;';
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;"><strong>Your task:</strong> an agent run took 9.2 s. Press Start, then click the step that made it slow.</p>
-    <button type="button" data-start style="${BTN}font-weight:600;margin-top:8px;">Start</button>
+    <button class="dk-btn dk-mt-8" type="button" data-start>Start</button>
     <div data-panel style="margin-top:8px;font-size:11.5px;font-family:var(--casebook-mono, monospace);border:1px solid var(--casebook-border);border-radius:8px;padding:6px;max-height:230px;overflow:auto;">${fixed
       ? `<div style="font-size:11px;margin-bottom:4px;">trace 4bf92f35 · ${TOTAL / 1000} s</div>${SPANS.map((s) => `<button type="button" data-pick="${s.id}" style="${row}"><span style="display:block;padding-inline-start:${s.depth * 10}px;">${s.name} <span style="opacity:.75;">${((s.end - s.start) / 1000).toFixed(1)} s</span></span><span aria-hidden="true" style="display:block;height:6px;margin-inline-start:${(s.start / TOTAL) * 100}%;width:${Math.max(1, ((s.end - s.start) / TOTAL) * 100)}%;background:${s.end - s.start > 4000 ? BAD : 'var(--casebook-accent)'};border-radius:3px;"></span></button>`).join('')}`
       : flatLog().map(([t, id, text]) => `<button type="button" data-pick="${id}" style="${row}">${clock(t)} ${text}</button>`).join('')}</div>
@@ -46,10 +43,10 @@ function setup(vp, mode) {
     const id = b.dataset.pick;
     const time = t0 ? `${((performance.now() - t0) / 1000).toFixed(1)} s` : 'no timer (press Start first)';
     const verdict = id === 'wait'
-      ? `<strong style="color:${OK};">Right:</strong> a 429 from the search API led to a 6.0 s retry backoff inside tool.search_docs.`
+      ? `<strong class="dk-ok">Right:</strong> a 429 from the search API led to a 6.0 s retry backoff inside tool.search_docs.`
       : id === 'search' || id === 'try1'
-        ? `<strong style="color:${WARN};">Close:</strong> the time went to the 6.0 s retry backoff inside tool.search_docs, after its first request got a 429.`
-        : `<strong style="color:${BAD};">Not this one.</strong> ${SPANS.find((s) => s.id === id).name} took ${((SPANS.find((s) => s.id === id).end - SPANS.find((s) => s.id === id).start) / 1000).toFixed(1)} s.`;
+        ? `<strong class="dk-warn">Close:</strong> the time went to the 6.0 s retry backoff inside tool.search_docs, after its first request got a 429.`
+        : `<strong class="dk-bad">Not this one.</strong> ${SPANS.find((s) => s.id === id).name} took ${((SPANS.find((s) => s.id === id).end - SPANS.find((s) => s.id === id).start) / 1000).toFixed(1)} s.`;
     $('[data-out]').innerHTML = `${verdict} Time: ${time}.`;
   }));
 }

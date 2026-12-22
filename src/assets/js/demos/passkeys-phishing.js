@@ -1,8 +1,5 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const RP_ID = 'example.com';
 const FAKE = 'example-login.com';
 const VISITORS = 727;
@@ -38,16 +35,16 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <div style="display:flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--casebook-border);border-radius:6px;font-size:13px;"><span aria-hidden="true">🔒</span><span>https://<strong>${FAKE}</strong>/sign-in</span></div>
     <p style="margin:8px 0 0;font-size:13px;">A phishing email sends people to a copy of the real sign-in page. ${VISITORS} of them do what it asks. ${fixed ? 'The real site, example.com, signs people in with a passkey.' : 'The real site, example.com, asks for a password and then a 6-digit code from an app. The fake page forwards both to the real site as soon as they are typed.'}</p>
-    <button type="button" data-run style="${BTN}font-weight:600;margin-top:8px;">Run the phishing campaign</button>
+    <button class="dk-btn dk-mt-8" type="button" data-run>Run the phishing campaign</button>
     <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {
     const taken = campaign(fixed ? 'passkey' : 'code');
-    const rule = HOSTS.map((h) => `<li style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;"><code style="overflow-wrap:anywhere;justify-self:start;">${h}</code><span>${rpIdAllowed(h, RP_ID) ? `<span style="color:${OK};">may use it</span>` : `<span style="color:${BAD};">refused</span>`}</span></li>`).join('');
+    const rule = HOSTS.map((h) => `<li style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;"><code style="overflow-wrap:anywhere;justify-self:start;">${h}</code><span>${rpIdAllowed(h, RP_ID) ? `<span class="dk-ok">may use it</span>` : `<span class="dk-bad">refused</span>`}</span></li>`).join('');
     vp.querySelector('[data-out]').innerHTML = fixed
-      ? `<strong style="color:${OK};">0 of ${VISITORS} accounts taken over.</strong> The passkey belongs to <code>${RP_ID}</code>, and the browser only offers it to that host or its subdomains. On <code>${FAKE}</code> there is nothing to type and nothing to forward.
+      ? `<strong class="dk-ok">0 of ${VISITORS} accounts taken over.</strong> The passkey belongs to <code>${RP_ID}</code>, and the browser only offers it to that host or its subdomains. On <code>${FAKE}</code> there is nothing to type and nothing to forward.
         <p style="margin:6px 0 2px;">Which pages the browser lets ask for the <code>${RP_ID}</code> passkey:</p>
         <ul role="list" style="list-style:none;padding:0;margin:0;display:grid;gap:3px;">${rule}</ul>`
-      : `<strong style="color:${BAD};">${taken} of ${VISITORS} accounts taken over.</strong> The password is a secret the user can hand to anyone, and the code is too: forwarded within seconds, it reaches the real site while it is still valid. Only the ${VISITORS - taken} people whose code was forwarded too late kept their account. The person decided whether the page was real, and a good copy fooled them.`;
+      : `<strong class="dk-bad">${taken} of ${VISITORS} accounts taken over.</strong> The password is a secret the user can hand to anyone, and the code is too: forwarded within seconds, it reaches the real site while it is still valid. Only the ${VISITORS - taken} people whose code was forwarded too late kept their account. The person decided whether the page was real, and a good copy fooled them.`;
   });
 }
 

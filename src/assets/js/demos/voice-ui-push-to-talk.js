@@ -1,6 +1,5 @@
 import { wireToggleDemo, PRM } from './_demo-utils.js';
 
-const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
 const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const ROOM = [
@@ -17,7 +16,7 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">You're in a shared office with the TV on. Press "Play the room". ${fixed ? 'Hold the mic button, or hold Space on it, while <strong>You</strong> is speaking. Release to send; press Escape or slide off to cancel.' : 'The mic is always listening.'}</p>
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center;">
-      <button type="button" data-play style="${BTN}font-weight:600;">Play the room</button>
+      <button class="dk-btn" type="button" data-play>Play the room</button>
       ${fixed ? `<button type="button" data-mic aria-pressed="false" style="${BTN}flex:1 1 100%;touch-action:none;user-select:none;">🎙 Hold to talk</button>` : `<span style="font-size:13px;color:${BAD};">● Listening</span>`}
     </div>
     <div aria-hidden="true" style="height:6px;margin-top:8px;background:var(--casebook-border);border-radius:3px;"><div data-bar style="height:100%;width:0;background:var(--casebook-accent);border-radius:3px;"></div></div>
@@ -55,8 +54,8 @@ function setup(vp, mode) {
       const heard = fixed ? ROOM.filter(([a, b]) => holds.some(([h0, h1]) => h0 < b && h1 > a)) : ROOM;
       const strangers = heard.filter((r) => r[2] !== 'You').length;
       $('[data-out]').innerHTML = `Sent to the assistant: ${heard.length ? heard.map((r) => `"${r[3]}"`).join(' ') : 'nothing'}<br>${strangers
-        ? `<strong style="color:${BAD};">${strangers} of those weren't you.</strong> The assistant now thinks you asked about the weather and lunch, and the TV and your colleague were sent to a server.`
-        : heard.length ? `<strong style="color:${OK};">Only your words were sent</strong>, and only while you held the button.` : 'Hold the mic button while You is speaking, then play the room again by toggling the version.'}`;
+        ? `<strong class="dk-bad">${strangers} of those weren't you.</strong> The assistant now thinks you asked about the weather and lunch, and the TV and your colleague were sent to a server.`
+        : heard.length ? `<strong class="dk-ok">Only your words were sent</strong>, and only while you held the button.` : 'Hold the mic button while You is speaking, then play the room again by toggling the version.'}`;
     };
     requestAnimationFrame(tick);
   });

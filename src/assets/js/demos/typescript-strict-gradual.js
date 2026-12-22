@@ -1,6 +1,5 @@
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const TD = 'padding:4px 6px;border-top:1px solid var(--casebook-border);vertical-align:top;';
 
 const BASELINE = { 'src/cart.ts': 14, 'src/checkout.ts': 9, 'src/search.ts': 22, 'src/legacy/report.ts': 61 };
@@ -23,7 +22,7 @@ export function initDemo(root) {
   const host = root.querySelector('[data-runner]');
   host.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
-      <button type="button" data-run style="${BTN}font-weight:600;">Check four pull requests</button>
+      <button class="dk-btn" type="button" data-run>Check four pull requests</button>
     </div>
     <div data-out role="status" style="margin-top:10px;font-size:12.5px;color:var(--casebook-ink);overflow-x:auto;"></div>`;
 

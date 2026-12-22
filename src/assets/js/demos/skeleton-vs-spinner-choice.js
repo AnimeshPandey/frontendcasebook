@@ -2,7 +2,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const LOAD_MS = 1200;
 const COUNT = 4;
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const CARD = 'height:46px;box-sizing:border-box;padding:6px 10px;border:1px solid var(--casebook-border);border-radius:8px;';
 const PRM = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 let timer = 0;
@@ -21,7 +20,7 @@ function setup(vp, mode) {
       <label><input type="radio" name="cbk-svs-n" value="${COUNT}" checked> ${COUNT} results</label>
       <label><input type="radio" name="cbk-svs-n" value="0"> No results</label>
     </fieldset>
-    <button type="button" data-go style="${BTN}">Search</button>
+    <button class="dk-btn" type="button" data-go>Search</button>
     <div data-box aria-busy="false" style="margin-top:10px;"></div>
     <p data-below style="margin:10px 0 0;padding-top:8px;border-top:1px dashed var(--casebook-border);font-size:12px;color:var(--casebook-ink-muted);">The next section starts here</p>
     <p data-out role="status" style="margin:8px 0 0;font-size:13px;"></p>
