@@ -90,37 +90,7 @@ relatedCases: []
     </p>
   </div>
 
-  <section class="case-demo"
-           aria-label="Eight orders placed by a shopping agent, with a prompt for each (broken) or checked against limits set once (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="agent-purchase-mandates">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo lets you approve eight agent purchases one by one, then shows the same orders checked against limits you set once.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Ask about every order
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Set the limits once
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Set the limits once</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"Eight orders placed by a shopping agent, with a prompt for each (broken) or checked against limits set once (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo lets you approve eight agent purchases one by one, then shows the same orders checked against limits you set once.","broken":"Ask about every order","fixed":"Set the limits once","label":"Showing: Set the limits once"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -140,7 +110,7 @@ relatedCases: []
     <p>
       Mandates don't catch everything. The right shop and the right price can still be the wrong size, so ask when the items differ from what the person named, and keep the record of what they approved apart from any one protocol, because these protocols are still changing.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const mandate = { maxPerOrder: 60, category: 'office', shops: ['paperco.example', 'deskhub.example'], until: '2026-12-31' };
+    <pre class="case-code"><code>const mandate = { maxPerOrder: 60, category: 'office', shops: ['paperco.example', 'deskhub.example'], until: '2026-12-31' };
 
 export function check(order, m = mandate, today = new Date().toISOString().slice(0, 10)) {
   if (today &gt; m.until) return `This mandate ended on ${m.until}.`;
@@ -149,7 +119,7 @@ export function check(order, m = mandate, today = new Date().toISOString().slice
   if (order.total &gt; m.maxPerOrder) return `$${order.total} is over your $${m.maxPerOrder} limit.`;
   return null; // inside the mandate: no question
 }</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a lookalike shop and a big order both ask, a normal order does not', () =&gt; {
+    <pre class="case-code"><code>test('a lookalike shop and a big order both ask, a normal order does not', () =&gt; {
   const d = '2026-12-01';
   expect(check({ shop: 'paperc0.example', category: 'office', total: 20 }, mandate, d)).toMatch("isn't one of your shops");
   expect(check({ shop: 'paperco.example', category: 'office', total: 148 }, mandate, d)).toBe('$148 is over your $60 limit.');

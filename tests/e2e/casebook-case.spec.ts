@@ -80,7 +80,7 @@ test.describe('Casebook case page', () => {
 
 const CASES = join(__dirname, '../../src/cases');
 const TWO_UP = readdirSync(CASES).filter((d) => {
-  try { return readFileSync(join(CASES, d, 'index.njk'), 'utf8').includes('grid-template-columns: 1fr 1fr'); } catch { return false; }
+  try { return readFileSync(join(CASES, d, 'index.njk'), 'utf8').includes('class="case-compare"'); } catch { return false; }
 });
 
 test('two-panel UI strips stack at 320 px instead of clipping the second panel', async ({ page, browserName }) => {

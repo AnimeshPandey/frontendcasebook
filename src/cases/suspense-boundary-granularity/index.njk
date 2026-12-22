@@ -84,37 +84,7 @@ relatedCases: []
     <p>The boundaries are simulated in plain JavaScript, including React's rule of revealing at most once every 300 ms. A single boundary for everything would show nothing until 2.4 s.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="A dashboard with a Suspense boundary per widget whose spinners resolve one by one and shift the layout (broken) versus three boundaries matching the loading sequence with content-sized fallbacks (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="suspense-boundary-granularity">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo loads a dashboard with a loading boundary per widget, and with boundaries grouped by loading sequence.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Boundary per widget
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Boundary per loading step
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Boundary per loading step</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"A dashboard with a Suspense boundary per widget whose spinners resolve one by one and shift the layout (broken) versus three boundaries matching the loading sequence with content-sized fallbacks (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo loads a dashboard with a loading boundary per widget, and with boundaries grouped by loading sequence.","broken":"Boundary per widget","fixed":"Boundary per loading step","label":"Showing: Boundary per loading step"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -134,7 +104,7 @@ relatedCases: []
     <p>
       If two regions are related, such as a chart and its legend, keep them in one boundary so they can't appear out of step. If one region is slow and optional, give it its own boundary at the end of the sequence, and consider fetching its data earlier so it isn't always last.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>export function Dashboard() {
+    <pre class="case-code"><code>export function Dashboard() {
   return (
     &lt;&gt;
       &lt;Suspense fallback={&lt;KpiRowSkeleton /&gt;}&gt;      {/* revenue, orders, refunds together */}
@@ -154,7 +124,7 @@ relatedCases: []
 // refresh without falling back to skeletons
 const [isPending, startTransition] = useTransition();
 const refresh = () =&gt; startTransition(() =&gt; setRange(nextRange));</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('the numbers do not move once they are on screen', async ({ page }) =&gt; {
+    <pre class="case-code"><code>test('the numbers do not move once they are on screen', async ({ page }) =&gt; {
   await page.goto('/dashboard');
   const orders = page.getByText('Orders');
   await expect(orders).toBeVisible();

@@ -90,24 +90,7 @@ relatedCases: []
     <p>The fixed mode is not a formatting trick, the response is constrained by the API to match the schema at generation time.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="Model JSON output comparison: prose-wrapped response vs schema-constrained response"
-           data-required="true"
-           data-demo-type="code-only"
-           data-demo-slug="structured-output-json">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo compares a free-form model response against a schema-constrained one; it requires JavaScript to run the parse attempt in your browser.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
+  {% demo {"title":"Model JSON output comparison: prose-wrapped response vs schema-constrained response","type":"code-only","noscript":"<strong>Demo requires JavaScript.</strong> This demo compares a free-form model response against a schema-constrained one; it requires JavaScript to run the parse attempt in your browser."} %}
         <div class="case-demo__viewport" id="demo-viewport">
         <pre class="case-demo__code"><code>// Broken: hope the model's prose-wrapped JSON parses
 const response = "Sure! Here's the JSON: {\"title\":\"Sales\",\"chart\":\"bar\"} Let me know if you need changes!";
@@ -123,9 +106,7 @@ const response = await client.messages.create({
 if (response.stop_reason !== 'end_turn') throw new Error(`No widget: ${response.stop_reason}`);
 const widget = JSON.parse(response.content.find((b) =&gt; b.type === 'text').text);</code></pre>
       </div>
-      </div>
-    </div>
-  </section>
+{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -145,7 +126,7 @@ const widget = JSON.parse(response.content.find((b) =&gt; b.type === 'text').tex
     <p>
       Structured output narrows what the model can say, but it doesn't guarantee the values are correct, only that they're shaped correctly. A schema-valid response can still contain a hallucinated data source name or a nonsensical title; treat schema conformance as a parsing guarantee, not a correctness guarantee, and validate semantic constraints separately.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>function checkWidget(widget, sources) {
+    <pre class="case-code"><code>function checkWidget(widget, sources) {
   return sources.includes(widget.source) ? [] : [`unknown data source: ${widget.source}`];
 }
 

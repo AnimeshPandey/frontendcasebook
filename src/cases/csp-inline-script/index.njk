@@ -90,37 +90,7 @@ relatedCases: []
     <p>Notice the fixed state blocks the injected script for a different reason than the broken state blocks everything: the broken policy blocks all inline script indiscriminately, the fixed policy discriminates by nonce, which is the entire point.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="CSP inline script comparison: script-src 'self' with no allowlist (broken) vs. nonce-based script-src (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="csp-inline-script">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo simulates a browser evaluating a Content-Security-Policy against an inline script the page owns and an inline script an attacker injected; it requires JavaScript to run the simulated policy check in your browser.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            script-src 'self' only
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Nonce-based policy
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Nonce-based policy</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"CSP inline script comparison: script-src 'self' with no allowlist (broken) vs. nonce-based script-src (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo simulates a browser evaluating a Content-Security-Policy against an inline script the page owns and an inline script an attacker injected; it requires JavaScript to run the simulated policy check in your browser.","broken":"script-src 'self' only","fixed":"Nonce-based policy","label":"Showing: Nonce-based policy"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -140,7 +110,7 @@ relatedCases: []
     <p>
       A hash covers the script's exact bytes, whitespace included, so a minifier or template that reformats the script breaks the match unless the build regenerates the hash. And check <code>style-src</code> too: inline <code>style</code> attributes and <code>&lt;style&gt;</code> blocks are gated the same way.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import { randomBytes } from 'node:crypto';
+    <pre class="case-code"><code>import { randomBytes } from 'node:crypto';
 
 app.use((req, res, next) =&gt; {
   res.locals.nonce = randomBytes(16).toString('base64');
@@ -148,7 +118,7 @@ app.use((req, res, next) =&gt; {
   next();
 });
 // template: &lt;script nonce="&#123;&#123; nonce }}"&gt;...&lt;/script&gt;</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('checkout runs with no CSP violations', async ({ page }) =&gt; {
+    <pre class="case-code"><code>test('checkout runs with no CSP violations', async ({ page }) =&gt; {
   const violations = [];
   page.on('console', (m) =&gt; {
     if (m.text().includes('Content Security Policy')) violations.push(m.text());

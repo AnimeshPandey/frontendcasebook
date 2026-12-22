@@ -84,37 +84,7 @@ relatedCases: []
     <p>The media arrives within half a second of your click, on purpose: shifts right after an input don't count toward CLS, so this demo doesn't damage the page's own score.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="An article whose image, video embed and thumbnails take no space until loaded so the content below jumps (broken) versus the same article with reserved aspect ratios so nothing moves (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="aspect-ratio-media">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo loads an image, a video embed and thumbnails with and without reserved aspect ratios and measures how far the content below them moves.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            No reserved space
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            aspect-ratio reserved
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: aspect-ratio reserved</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"An article whose image, video embed and thumbnails take no space until loaded so the content below jumps (broken) versus the same article with reserved aspect ratios so nothing moves (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo loads an image, a video embed and thumbnails with and without reserved aspect ratios and measures how far the content below them moves.","broken":"No reserved space","fixed":"aspect-ratio reserved","label":"Showing: aspect-ratio reserved"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -134,7 +104,7 @@ relatedCases: []
     <p>
       Reserve space for anything that arrives late: ad slots with a <code>min-height</code> for the most common size, embeds in fixed-ratio boxes, and content loaded on scroll with a placeholder the same size. When the true size is unknown, such as a user's uploaded photo, store its dimensions at upload time so the page can render them later. A skeleton only helps if it's the same size as what replaces it.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>&lt;img src="tram-1200.jpg" srcset="tram-600.jpg 600w, tram-1200.jpg 1200w"
+    <pre class="case-code"><code>&lt;img src="tram-1200.jpg" srcset="tram-600.jpg 600w, tram-1200.jpg 1200w"
      sizes="(min-width: 48rem) 42rem, 100vw" width="1200" height="800" alt="A tram on the harbour bridge"&gt;
 
 &lt;picture&gt;
@@ -146,7 +116,7 @@ img { max-width: 100%; height: auto; }
 .embed { aspect-ratio: 16 / 9; }
 .embed iframe { width: 100%; height: 100%; border: 0; }
 .thumbs img { aspect-ratio: 1; object-fit: cover; }</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('the Book button does not move while media loads', async ({ page }) =&gt; {
+    <pre class="case-code"><code>test('the Book button does not move while media loads', async ({ page }) =&gt; {
   await page.goto('/articles/lisbon-trams');
   const cls = await page.evaluate(() =&gt; new Promise((resolve) =&gt; {
     let total = 0;

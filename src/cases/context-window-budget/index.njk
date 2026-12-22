@@ -27,7 +27,7 @@ relatedCases:
       <li><strong>Tool outputs</strong>: variable, truncate long outputs</li>
     </ul>
     <p>For single-shot code tasks, the principle is simpler: send the least that still answers the question. Usually that's the error, the stack trace, the function it points to and the types it uses.</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a long chat still fits the budget and keeps the question', () =&gt; {
+    <pre class="case-code"><code>test('a long chat still fits the budget and keeps the question', () =&gt; {
   const history = Array.from({ length: 200 }, (_, i) =&gt;
     ({ role: i % 2 ? 'assistant' : 'user', content: `turn ${i} `.repeat(300) }));
   const prompt = buildPrompt({ system, history, retrieved, question: 'Why does ProductList crash?' });
@@ -57,7 +57,7 @@ relatedCases:
     </ul>
   </div>
   <div class="tone-mid">
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✗ Low-signal context: 400-line file dump
+    <pre class="case-code"><code>// ✗ Low-signal context: 400-line file dump
 // Model has to search for the bug in noise
 
 // ✓ High-signal context: targeted excerpt
@@ -124,21 +124,21 @@ function ProductList({ products }) {
   <h2>Pattern at a glance</h2>
   <div class="case-ui-strip">
     <p class="case-ui-strip__label">Annotated example: prompting for a React bug</p>
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
-      <div style="border: 1px solid var(--casebook-border); border-radius: 8px; padding: 16px; background: var(--casebook-bg);">
-        <p style="font-family: var(--mono, monospace); font-size: 11px; color: var(--casebook-ink-faint); margin-bottom: 12px;">✗ FULL FILE DUMP</p>
-        <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// [10,000 lines of codebase]
+    <div class="case-compare">
+      <div class="case-compare__panel">
+        <p class="case-compare__label">✗ FULL FILE DUMP</p>
+        <pre class="case-code"><code>// [10,000 lines of codebase]
 // imports, configs, helpers,
 // unrelated components...
 // ... line 4847:
 function ProductList({ products }) {
   return products.map(p =&gt; ...);
 }</code></pre>
-        <p style="font-size: 11px; color: var(--casebook-ink-faint); text-align: center; margin-top: 8px;">About 100,000 tokens: the relevant function is buried in the middle</p>
+        <p class="case-compare__note">About 100,000 tokens: the relevant function is buried in the middle</p>
       </div>
-      <div style="border: 1px solid var(--casebook-border); border-radius: 8px; padding: 16px; background: var(--casebook-bg);">
-        <p style="font-family: var(--mono, monospace); font-size: 11px; color: var(--casebook-ink-faint); margin-bottom: 12px;">✓ FOCUSED SNIPPET</p>
-        <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Error: Cannot read properties of
+      <div class="case-compare__panel">
+        <p class="case-compare__label">✓ FOCUSED SNIPPET</p>
+        <pre class="case-code"><code>// Error: Cannot read properties of
 // undefined (reading 'map')
 // Stack: ProductList.tsx:47
 
@@ -147,7 +147,7 @@ function ProductList({ products }) {
 }
 // Props type: { products: Product[] }
 // Caller: &lt;ProductList {...useProducts()}/&gt;</code></pre>
-        <p style="font-size: 11px; color: var(--casebook-ink-faint); text-align: center; margin-top: 8px;">About 100 tokens: error, function, types and caller</p>
+        <p class="case-compare__note">About 100 tokens: error, function, types and caller</p>
       </div>
     </div>
   </div>
@@ -159,20 +159,14 @@ function ProductList({ products }) {
   <div class="tone-mid"><p>Compare two numbers at the end of each run: how much room is left, and how many tokens were sent. Fetching leaves far more room. It sends about the same total, because every call carries the whole conversation again.</p></div>
   <div class="tone-staff"><p>The tool result decides this run. The paste looks fine at 27,500 tokens, and fails one step later on an 8,000 token log. Budget for what the tools will return, as well as for what you send.</p></div>
 
-  <section class="case-demo" aria-label="A replay of one debugging run, with every file pasted first or with files fetched when needed" data-required="true" data-demo-type="toggle" data-demo-slug="context-window-budget">
-    <div class="case-demo__header"><span class="case-demo__title">Interactive demo</span></div>
-    <div class="case-demo__body">
-      <noscript><div class="case-demo__noscript"><p><strong>Demo requires JavaScript.</strong> It replays one debugging run in a 32,000 token window. Pasting 40 files first leaves no room for the test log, so the second call is refused. Fetching two files when they are needed leaves room for the log and ends with an answer, after four calls that send 27,100 tokens between them.</p></div></noscript>
-      <div class="case-demo__interactive" hidden>
+  {% demo {"title":"A replay of one debugging run, with every file pasted first or with files fetched when needed","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It replays one debugging run in a 32,000 token window. Pasting 40 files first leaves no room for the test log, so the second call is refused. Fetching two files when they are needed leaves room for the log and ends with an answer, after four calls that send 27,100 tokens between them."} %}
         <div class="case-demo__controls" role="group" aria-label="Demo controls">
           <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="true">Paste everything</button>
           <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="false">Fetch when needed</button>
         </div>
         <p class="case-demo__state-label" aria-live="polite">Showing: Paste everything</p>
         <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -180,7 +174,7 @@ function ProductList({ products }) {
   <h2>Counting tokens and chunking context programmatically</h2>
   <div class="tone-junior">
     <p>To count tokens before you send a prompt, use the <code>tiktoken</code> library for OpenAI models, or <code>client.messages.countTokens()</code> in Anthropic's SDK. Each model family counts differently, so use the matching one. Blank lines and comments cost tokens too, but less than you'd think: removing them from 70,000 lines of JavaScript saved 11%. Leaving out files you don't need saves far more.</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Count tokens before sending (Node.js, tiktoken)
+    <pre class="case-code"><code>// Count tokens before sending (Node.js, tiktoken)
 import { encoding_for_model } from 'tiktoken';
 const enc = encoding_for_model('gpt-4o');
 const tokens = enc.encode(myPromptString).length;
@@ -193,7 +187,7 @@ console.log(`Token count: ${tokens}`);</code></pre>
       <li><strong>Semantic relevance chunking</strong>: embed all files, cosine-search against the task description, send only the top-N chunks. Works well for RAG-style code assistants.</li>
       <li><strong>API surface only</strong>: for dependencies, send only exported function signatures and their JSDoc, not the full implementation. The model needs the contract, not the code.</li>
     </ul>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Tool call pattern: incremental context in agentic loop
+    <pre class="case-code"><code>// Tool call pattern: incremental context in agentic loop
 const tools = [{
   name: 'read_file',
   description: 'Read a file by path. Call once per file needed.',

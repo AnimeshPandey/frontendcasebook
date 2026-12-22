@@ -39,7 +39,7 @@ relatedCases: []
     <p>
       Treat the request as three distinct outcomes, not two: success, a clear failure the user can retry, and (where it's viable) a degraded but still-useful fallback that doesn't depend on the model at all, showing the raw notes unsummarized, or the last successfully generated summary from cache, so the feature keeps giving the user something useful.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>async function summarize(notes) {
+    <pre class="case-code"><code>async function summarize(notes) {
   setStatus('loading');
   try {
     const res = await fetch('/api/summarize', { method: 'POST', body: notes, signal: AbortSignal.timeout(15000) });
@@ -102,37 +102,7 @@ relatedCases: []
     <p>Click "Retry" a few times in fixed mode: the first two attempts fail (simulated), matching a real backoff-then-fallback flow, and the fallback banner appears once retries are exhausted, exactly the point at which continuing to retry silently would stop being useful to the user.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="An AI summarize call that fails: no error handling leaves the spinner running forever (broken) vs. a caught error with retry and a non-AI fallback view (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="fallback-model-degraded">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo simulates an AI summarize call that fails, comparing a handler with no error handling (the spinner never stops) against one with a caught error, retry, and a non-AI fallback view; it requires JavaScript to run in your browser.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            No fallback
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Degraded mode
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Degraded mode</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"An AI summarize call that fails: no error handling leaves the spinner running forever (broken) vs. a caught error with retry and a non-AI fallback view (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo simulates an AI summarize call that fails, comparing a handler with no error handling (the spinner never stops) against one with a caught error, retry, and a non-AI fallback view; it requires JavaScript to run in your browser.","broken":"No fallback","fixed":"Degraded mode","label":"Showing: Degraded mode"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -152,7 +122,7 @@ relatedCases: []
     <p>
       Log the failure rate of the AI call path on its own, apart from generic request errors: a spike in <code>429</code>/<code>5xx</code> responses from one upstream is exactly the signal that should page someone before the support queue does, and let the team make a proactive call (a status banner, a temporary "AI summaries are running slowly" notice) instead of finding out from a wave of tickets. At larger scale, a circuit breaker that stops sending new requests to a provider that's already failing consistently (rather than letting every user's request individually time out) reduces both wasted load on a struggling provider and the number of users who have to personally wait through a timeout before seeing the fallback.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a rate limit ends in an error with retry and the raw notes, not a spinner', async ({ page }) =&gt; {
+    <pre class="case-code"><code>test('a rate limit ends in an error with retry and the raw notes, not a spinner', async ({ page }) =&gt; {
   await page.route('**/api/summarize', (route) =&gt;
     route.fulfill({ status: 429, headers: { 'Retry-After': '1' }, body: '{"error":"rate_limited"}' }));
   await page.goto('/meetings/weekly-sync');

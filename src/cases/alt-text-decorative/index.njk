@@ -87,37 +87,7 @@ relatedCases: []
     <p>Notice the fixed log doesn't just add wording to the chart: it also removes an announcement from the banner. Fixing this bug touches both images at once, because "missing alt" and "wrongly-decorative alt" are the same root mistake pointed in opposite directions.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="A decorative banner image with no alt attribute and a data chart marked alt='' (broken) vs. the banner correctly marked alt='' and the chart given real descriptive alt text (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="alt-text-decorative">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo simulates a screen reader pass over a decorative banner image and a data chart, comparing a version with no alt attribute on the banner and alt="" on the chart against a version with alt="" correctly on the banner and real descriptive alt text on the chart; it requires JavaScript to run in your browser.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Missing / wrong alt
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Correct alt
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Correct alt</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"A decorative banner image with no alt attribute and a data chart marked alt='' (broken) vs. the banner correctly marked alt='' and the chart given real descriptive alt text (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo simulates a screen reader pass over a decorative banner image and a data chart, comparing a version with no alt attribute on the banner and alt=\"\" on the chart against a version with alt=\"\" correctly on the banner and real descriptive alt text on the chart; it requires JavaScript to run in your browser.","broken":"Missing / wrong alt","fixed":"Correct alt","label":"Showing: Correct alt"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -137,12 +107,12 @@ relatedCases: []
     <p>
       Watch for this pattern specifically: a CMS or component library that defaults every image without manually-entered text to <code>alt=""</code>. That default is correct for images that are decorative and silently wrong for every other image an editor forgets to fill in, and because both outcomes render identically on screen, this class of bug survives visual QA indefinitely. Audit for it by grepping rendered HTML for <code>alt=""</code> on images inside content areas, not template chrome, rather than by looking at the page.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>function CmsImage({ src, decorative, alt }) {
+    <pre class="case-code"><code>function CmsImage({ src, decorative, alt }) {
   if (decorative) return &lt;img src={src} alt="" /&gt;;
   if (!alt) throw new Error(`Image ${src} needs a description or the decorative box ticked`);
   return &lt;img src={src} alt={alt} /&gt;;
 }</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import AxeBuilder from '@axe-core/playwright';
+    <pre class="case-code"><code>import AxeBuilder from '@axe-core/playwright';
 
 test('every image has an alt attribute', async ({ page }) =&gt; {
   await page.goto('/products/42');

@@ -87,37 +87,7 @@ relatedCases: []
     <p>The fixed mode here calls real <code>indexedDB.open()</code>, <code>put()</code>, and <code>getAll()</code>, this is the actual browser API doing the persisting, not a log pretending to be one. Open DevTools' Application → IndexedDB panel while running it to see the object store fill in live.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="A project list held only in a JS variable that's empty after every simulated reload and fails outright offline (broken) vs. the same list backed by a real IndexedDB object store that repaints instantly on reload and survives being offline (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="indexeddb-offline-cache">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo loads a small project list, then lets you simulate a page reload with and without a simulated network, comparing memory-only state (empty after every reload, broken outright while offline) against an IndexedDB-backed read model (repaints instantly from the cache, survives offline); it requires JavaScript and a browser with IndexedDB support to run.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Memory-only state
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            IndexedDB read model
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: IndexedDB read model</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"A project list held only in a JS variable that's empty after every simulated reload and fails outright offline (broken) vs. the same list backed by a real IndexedDB object store that repaints instantly on reload and survives being offline (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo loads a small project list, then lets you simulate a page reload with and without a simulated network, comparing memory-only state (empty after every reload, broken outright while offline) against an IndexedDB-backed read model (repaints instantly from the cache, survives offline); it requires JavaScript and a browser with IndexedDB support to run.","broken":"Memory-only state","fixed":"IndexedDB read model","label":"Showing: IndexedDB read model"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -137,7 +107,7 @@ relatedCases: []
     <p>
       This pattern, read from cache first, then revalidate over the network, is the same "stale-while-revalidate" idea that HTTP caching and libraries like SWR/React Query apply to network responses; the difference here is that the cache layer is a real disk-backed store instead of an in-memory query cache, so it survives a reload and works fully offline, beyond the component remounts of one session. It composes with a service worker for full offline asset support, but doesn't require one, this pattern alone gets an app most of the perceived resilience of "offline mode" for its data layer, without taking on request interception or asset caching at all.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import { openDB } from 'idb';
+    <pre class="case-code"><code>import { openDB } from 'idb';
 
 const db = openDB('tracker', 1, {
   upgrade(db) { db.createObjectStore('projects', { keyPath: 'id' }); },
@@ -155,7 +125,7 @@ export async function loadProjects(render) {
     if (!cached.length) render(null);                      // offline with nothing saved: show the empty state
   }
 }</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import 'fake-indexeddb/auto';
+    <pre class="case-code"><code>import 'fake-indexeddb/auto';
 
 test('a reload while offline shows the last list', async () =&gt; {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(new Response('[{"id":1,"name":"Atlas"}]')));

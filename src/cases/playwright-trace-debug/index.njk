@@ -90,37 +90,7 @@ relatedCases: []
     <p>Notice the fixed mode doesn't just show more data, it shows the <em>overlay element</em> that was never in the error message at all: that's the actual root cause, and it was only ever visible in a DOM snapshot, never in stdout.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="Debugging a failed checkout test: bare error log (broken) vs. Playwright trace viewer with DOM snapshot, screenshot, and network (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="playwright-trace-debug">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo compares debugging a failed Playwright test from a bare CI log against debugging the same failure with a full trace; it requires JavaScript to run in your browser.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Bare CI log
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Trace viewer
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Trace viewer</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"Debugging a failed checkout test: bare error log (broken) vs. Playwright trace viewer with DOM snapshot, screenshot, and network (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo compares debugging a failed Playwright test from a bare CI log against debugging the same failure with a full trace; it requires JavaScript to run in your browser.","broken":"Bare CI log","fixed":"Trace viewer","label":"Showing: Trace viewer"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -140,7 +110,7 @@ relatedCases: []
     <p>
       Trace files aren't small: a busy suite can produce gigabytes of them across a CI run, so most teams set a retention policy (days, not indefinitely) and upload only the traces for failed tests rather than every retry attempt. It's also worth recording traces for tests you're actively trying to de-flake even when they're not failing outright, via <code>trace: 'on'</code> temporarily scoped to that one file. You get the full timeline for a test that's slow or borderline as well as one that hard-fails.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// playwright.config.ts
+    <pre class="case-code"><code>// playwright.config.ts
 export default defineConfig({
   retries: process.env.CI ? 2 : 0,          // on-first-retry needs a retry to fire
   use: { trace: 'on-first-retry' },
@@ -150,7 +120,7 @@ export default defineConfig({
 await page.addLocatorHandler(page.getByRole('button', { name: 'Accept cookies' }), (btn) =&gt; btn.click());
 await page.getByRole('button', { name: 'Place order' }).click();
 await expect(page.getByRole('heading', { name: 'Order confirmed' })).toBeVisible();</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code># .github/workflows/e2e.yml, after the test step
+    <pre class="case-code"><code># .github/workflows/e2e.yml, after the test step
 - uses: actions/upload-artifact@v4
   if: failure()
   with:

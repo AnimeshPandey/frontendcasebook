@@ -46,7 +46,7 @@ relatedCases:
   </div>
   <div class="tone-mid">
     <p>The modern fix for CLS without sacrificing the custom font: <strong>metric-matched fallback</strong> using <code>@font-face</code> overrides:</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>@font-face {
+    <pre class="case-code"><code>@font-face {
   font-family: 'Inter-Fallback';
   src: local('Arial');
   size-adjust: 107%;
@@ -103,7 +103,7 @@ body {
   </div>
   <div class="tone-mid">
     <p>They used the metric-matched fallback technique: a synthetic <code>@font-face</code> declaration for "BrandFont-Fallback" that loaded <code>local('Arial')</code> but applied <code>size-adjust</code>, <code>ascent-override</code>, and <code>descent-override</code> to match the brand font's exact metrics. Values were generated from <a href="https://screenspan.net/fallback" rel="noopener noreferrer">screenspan.net/fallback</a>. They also added <code>&lt;link rel="preload"&gt;</code> for the font file, so the browser asks for it straight away instead of after it has read the CSS.</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>@font-face {
+    <pre class="case-code"><code>@font-face {
   font-family: 'BrandFont-Fallback';
   src: local('Arial');
   size-adjust: 104%;
@@ -126,10 +126,10 @@ body {
   <h2>Pattern at a glance</h2>
   <div class="case-ui-strip">
     <p class="case-ui-strip__label">Annotated example: font loading with and without metric-matched fallback</p>
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
-      <div style="border: 1px solid var(--casebook-border); border-radius: 8px; padding: 16px; background: var(--casebook-bg);">
-        <p style="font-family: var(--mono, monospace); font-size: 11px; color: var(--casebook-ink-faint); margin-bottom: 12px;">✗ FONT SWAP WITHOUT METRIC MATCH</p>
-        <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>/* @font-face: bare swap */
+    <div class="case-compare">
+      <div class="case-compare__panel">
+        <p class="case-compare__label">✗ FONT SWAP WITHOUT METRIC MATCH</p>
+        <pre class="case-code"><code>/* @font-face: bare swap */
 @font-face {
   font-family: 'BrandFont';
   src: url('/fonts/brand.woff2');
@@ -143,11 +143,11 @@ body {
 /* Result: Arial renders at ~14px line-height,
    BrandFont renders at ~18px; layout shifts
    on swap, the button moves */</code></pre>
-        <p style="font-size: 11px; color: var(--casebook-ink-faint); text-align: center; margin-top: 8px;">Different fallback metrics: text reflows on swap</p>
+        <p class="case-compare__note">Different fallback metrics: text reflows on swap</p>
       </div>
-      <div style="border: 1px solid var(--casebook-border); border-radius: 8px; padding: 16px; background: var(--casebook-bg);">
-        <p style="font-family: var(--mono, monospace); font-size: 11px; color: var(--casebook-ink-faint); margin-bottom: 12px;">✓ METRIC-MATCHED FALLBACK</p>
-        <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>/* Synthetic fallback matching BrandFont metrics */
+      <div class="case-compare__panel">
+        <p class="case-compare__label">✓ METRIC-MATCHED FALLBACK</p>
+        <pre class="case-code"><code>/* Synthetic fallback matching BrandFont metrics */
 @font-face {
   font-family: 'BrandFont-Fallback';
   src: local('Arial');
@@ -165,7 +165,7 @@ body {
 
 /* Result: fallback occupies same space as
    BrandFont; every line stays put */</code></pre>
-        <p style="font-size: 11px; color: var(--casebook-ink-faint); text-align: center; margin-top: 8px;">Matched metrics: swap is imperceptible</p>
+        <p class="case-compare__note">Matched metrics: swap is imperceptible</p>
       </div>
     </div>
   </div>
@@ -177,20 +177,7 @@ body {
   <div class="tone-mid"><p>The button position is measured, not scripted. Press "Load the page" in both modes: the same font file arrives 1.5 seconds late. In broken mode the headline goes from two lines to three. In fixed mode it takes three lines from the start.</p></div>
   <div class="tone-staff"><p>The fallback here is Arial with <code>size-adjust: 106.1%</code>, worked out from the two font files for this one headline. You can still see the letters change at the swap. That's fine: CLS counts boxes that move, not letters that change shape.</p></div>
 
-  <section class="case-demo" aria-label="Try it: font loading CLS" data-required="true" data-demo-type="toggle" data-demo-slug="font-loading-cls">
-    <div class="case-demo__header"><span class="case-demo__title">Interactive demo</span></div>
-    <div class="case-demo__body">
-      <noscript><div class="case-demo__noscript"><p><strong>Demo requires JavaScript.</strong></p></div></noscript>
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">Broken: font-display: swap</button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">Fixed: metric-matched fallback</button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Fixed, metric-matched fallback</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"Try it: font loading CLS","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong>","broken":"Broken: font-display: swap","fixed":"Fixed: metric-matched fallback","label":"Showing: Fixed, metric-matched fallback"} %}{% enddemo %}
 </section>
 
 {# -- Chapter: FE Depth -- #}
@@ -198,7 +185,7 @@ body {
   <h2>Eliminating font-induced CLS: the full toolkit</h2>
   <div class="tone-junior">
     <p>Step 1: preload the font. Step 2: match the fallback metrics. The first makes the swap early, the second makes it harmless.</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>&lt;!-- In &lt;head&gt;: preload critical font file --&gt;
+    <pre class="case-code"><code>&lt;!-- In &lt;head&gt;: preload critical font file --&gt;
 &lt;link rel="preload" href="/fonts/brand.woff2"
       as="font" type="font/woff2" crossorigin&gt;
 
@@ -230,7 +217,7 @@ body {
   </div>
   <div class="tone-staff">
     <p>To find the element behind a shift in Chromium, use <code>PerformanceObserver</code> with the <code>sources</code> array:</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>new PerformanceObserver((list) =&gt; {
+    <pre class="case-code"><code>new PerformanceObserver((list) =&gt; {
   for (const entry of list.getEntries()) {
     if (!entry.hadRecentInput) {
       for (const source of entry.sources) {

@@ -90,37 +90,7 @@ relatedCases: []
     </p>
   </div>
 
-  <section class="case-demo"
-           aria-label="CI installing a caret range with no lockfile and running a compromised postinstall (broken) versus npm ci with a committed lockfile and scripts off (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="supply-chain-dependency">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo runs a CI install before and after a compromised release, with and without a committed lockfile.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            npm install, no lockfile
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Lockfile + npm ci
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Lockfile + npm ci</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"CI installing a caret range with no lockfile and running a compromised postinstall (broken) versus npm ci with a committed lockfile and scripts off (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo runs a CI install before and after a compromised release, with and without a committed lockfile.","broken":"npm install, no lockfile","fixed":"Lockfile + npm ci","label":"Showing: Lockfile + npm ci"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -140,14 +110,14 @@ relatedCases: []
     <p>
       Keep CI tokens narrow. The install step doesn't need deploy credentials, so give it none, and pass secrets only to the step that deploys.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code># CI install step: exact versions, no install scripts, no secrets
+    <pre class="case-code"><code># CI install step: exact versions, no install scripts, no secrets
 - run: npm ci --ignore-scripts
 - run: npm rebuild esbuild sharp
 - run: npm audit signatures</code></pre>
     <p>
       A Vitest test fails the build if the lockfile ever points outside the registry or loses a hash:
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import lock from '../package-lock.json' with { type: 'json' };
+    <pre class="case-code"><code>import lock from '../package-lock.json' with { type: 'json' };
 
 test('every locked package comes from the npm registry with a hash', () =&gt; {
   for (const [path, pkg] of Object.entries(lock.packages)) {

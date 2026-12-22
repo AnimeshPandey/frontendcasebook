@@ -90,37 +90,7 @@ relatedCases: []
     <p>This demo simulates a password manager rather than triggering a real one (no page can script one). Broken mode shows one plausible guess, not what every browser does: real heuristics differ, and some would get this form right. The tokens are what make every manager agree.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="A login form with no autocomplete attribute failing simulated autofill (broken) vs. the same form with autocomplete='current-password' filling correctly (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="autocomplete-attributes">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo simulates a password manager attempting to autofill a login form with and without correct autocomplete attributes; it requires JavaScript to run in your browser.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            No autocomplete
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Correct tokens
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Correct tokens</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"A login form with no autocomplete attribute failing simulated autofill (broken) vs. the same form with autocomplete='current-password' filling correctly (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo simulates a password manager attempting to autofill a login form with and without correct autocomplete attributes; it requires JavaScript to run in your browser.","broken":"No autocomplete","fixed":"Correct tokens","label":"Showing: Correct tokens"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -140,13 +110,13 @@ relatedCases: []
     <p>
       <code>autocomplete="off"</code> on a password field is explicitly not a reliable way to prevent saving in modern browsers: most major browsers ignore <code>off</code> for login and password fields specifically, on the reasoning that letting sites opt out of password-manager support outright is worse for user security than respecting the site's preference. If a saved password must not be filled in (an admin setting another user's password, say), MDN's advice is <code>autocomplete="new-password"</code>: it tells the browser this field wants a new value, not the stored one. Made-up values meant to defeat autofill only leave the field's purpose unknown, which MDN warns against.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>&lt;form&gt;
+    <pre class="case-code"><code>&lt;form&gt;
   &lt;input type="text" name="username" autocomplete="username" value="ana@example.com" hidden&gt;
   &lt;label&gt;Current password &lt;input type="password" autocomplete="current-password"&gt;&lt;/label&gt;
   &lt;label&gt;New password &lt;input type="password" autocomplete="new-password"&gt;&lt;/label&gt;
   &lt;label&gt;Confirm new password &lt;input type="password" autocomplete="new-password"&gt;&lt;/label&gt;
 &lt;/form&gt;</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('every password field says what it is for', async ({ page }) =&gt; {
+    <pre class="case-code"><code>test('every password field says what it is for', async ({ page }) =&gt; {
   await page.goto('/settings/password');
   const tokens = await page.locator('input[type=password]')
     .evaluateAll((els) =&gt; els.map((el) =&gt; el.getAttribute('autocomplete')));

@@ -90,37 +90,7 @@ relatedCases: []
     </p>
   </div>
 
-  <section class="case-demo"
-           aria-label="Four actions and their audit log entries, reported by the browser (broken) or written by the server with a hash chain (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="browser-audit-events">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo performs four actions and compares the audit log written by the browser with one written by the server.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            The browser reports
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            The server records
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: The server records</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"Four actions and their audit log entries, reported by the browser (broken) or written by the server with a hash chain (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo performs four actions and compares the audit log written by the browser with one written by the server.","broken":"The browser reports","fixed":"The server records","label":"Showing: The server records"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -140,7 +110,7 @@ relatedCases: []
     <p>
       When support signs in as a customer, record both names: the engineer, and the person they acted for. Token exchange has an <code>act</code> claim for this. Without it, your own staff's clicks are logged as the customer's.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import { createHash } from 'node:crypto';
+    <pre class="case-code"><code>import { createHash } from 'node:crypto';
 
 export async function audit(db, req, action, detail) {
   const prev = (await db.lastAuditEntry())?.hash ?? '';
@@ -159,7 +129,7 @@ app.post('/exports/customers', async (req, res) =&gt; {
   await audit(db, req, 'export.customers', { filters: req.body.filters, count: rows.length });
   res.type('text/csv').send(toCsv(rows));
 });</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('editing one entry breaks the chain from there on', async () =&gt; {
+    <pre class="case-code"><code>test('editing one entry breaks the chain from there on', async () =&gt; {
   const log = await seedAuditLog(4);
   log[1].detail.count = 10;
   expect(verifyChain(log)).toEqual({ ok: false, firstBad: 1 });

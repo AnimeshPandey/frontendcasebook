@@ -41,7 +41,7 @@ relatedCases: []
     <p>
       Large binary data has a third option. An <code>ArrayBuffer</code> can be transferred instead of copied: the memory moves to the other side and the original is detached, left with a <code>byteLength</code> of 0. That's how you hand 30 MB to a worker without paying for a copy.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a report message survives the trip to the worker', () =&gt; {
+    <pre class="case-code"><code>test('a report message survives the trip to the worker', () =&gt; {
   const report = sampleReport();
   const copy = structuredClone(toMessage(report));     // throws DataCloneError if a function sneaks in
   expect(copy.createdAt).toBeInstanceOf(Date);
@@ -91,24 +91,7 @@ relatedCases: []
     <p>The runner uses a <code>MessageChannel</code> in this tab, which clones the same way a worker's <code>postMessage</code> does. The buffer test times <code>structuredClone</code> with and without a transfer list on your device.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="Code comparison: sending a report object to a worker with JSON or postMessage versus a plain message shape, with a runner that sends each field both ways and times copying versus transferring a buffer"
-           data-required="true"
-           data-demo-type="code-only"
-           data-demo-slug="structured-clone-postmessage">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo sends a report object through JSON and through postMessage and shows which values survive.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
+  {% demo {"title":"Code comparison: sending a report object to a worker with JSON or postMessage versus a plain message shape, with a runner that sends each field both ways and times copying versus transferring a buffer","type":"code-only","noscript":"<strong>Demo requires JavaScript.</strong> This demo sends a report object through JSON and through postMessage and shows which values survive."} %}
         <div class="case-demo__viewport" id="demo-viewport">
         <pre class="case-demo__code"><code>// Broken: rich objects straight across the boundary
 worker.postMessage(JSON.parse(JSON.stringify(report))); // Dates become strings, Maps become {}
@@ -130,9 +113,7 @@ worker.onmessage = (e) =&gt; render(fromMessage(e.data));
 worker.postMessage({ csv: buffer }, [buffer]);   // buffer.byteLength is now 0 here</code></pre>
         <div data-runner></div>
         </div>
-      </div>
-    </div>
-  </section>
+{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}

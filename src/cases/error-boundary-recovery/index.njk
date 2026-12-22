@@ -90,37 +90,7 @@ relatedCases: []
     <p>Notice fixed mode can crash twice in a row: click "Try again" before pushing a valid update, and it re-crashes immediately. That's the reset path working correctly, not a demo bug: a genuine remount attempt against a still-broken condition should fail again.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="Error boundary with no reset path stuck on a fallback forever (broken) vs. a boundary with a working reset that attempts a genuine fresh mount (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="error-boundary-recovery">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo simulates a crashing widget inside a React error boundary with and without a working reset path; it requires JavaScript to run in your browser.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            No reset path
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Reset on retry
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Reset on retry</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"Error boundary with no reset path stuck on a fallback forever (broken) vs. a boundary with a working reset that attempts a genuine fresh mount (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo simulates a crashing widget inside a React error boundary with and without a working reset path; it requires JavaScript to run in your browser.","broken":"No reset path","fixed":"Reset on retry","label":"Showing: Reset on retry"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -140,7 +110,7 @@ relatedCases: []
     <p>
       The other real footgun is a reset that fires too eagerly. <code>resetKeys</code> is a shallow comparison against the previous render's array: if you accidentally include a value that changes on every render (an inline object or array literal, a timestamp recomputed on each pass), the boundary resets on every single render, which defeats the point of catching anything: it immediately re-attempts and re-throws in a tight loop. The safe pattern ties a <code>resetKeys</code> entry to something that only changes when the actual upstream condition changes (a request ID, a websocket connection ID, a data version number) verified in DevTools by confirming the reset only fires when you'd expect it to, not on every parent re-render.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import { ErrorBoundary } from 'react-error-boundary';
+    <pre class="case-code"><code>import { ErrorBoundary } from 'react-error-boundary';
 
 function PriceFallback({ resetErrorBoundary }) {
   return (
@@ -160,7 +130,7 @@ export function PriceWidget() {
     &lt;/ErrorBoundary&gt;
   );
 }</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('the widget comes back once a valid update arrives', async () =&gt; {
+    <pre class="case-code"><code>test('the widget comes back once a valid update arrives', async () =&gt; {
   vi.spyOn(console, 'error').mockImplementation(() =&gt; {});
   render(&lt;PriceWidget /&gt;);
   act(() =&gt; feed.push({ id: 1, price: 'NaN-garbage' }));

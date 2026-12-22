@@ -87,37 +87,7 @@ relatedCases: []
     <p>Open DevTools' Performance panel while shuffling in each mode: the broken mode shows recurring Layout/Recalculate Style work per frame that the fixed mode doesn't.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="List reorder animated via top/left (broken) vs. the FLIP technique animating only transform (fixed)"
-           data-required="true"
-           data-demo-type="animation"
-           data-demo-slug="layout-animation-flip">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo compares a list reorder animated via top/left against the same reorder animated with the FLIP technique; it requires JavaScript to run in your browser.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            top/left animation
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            FLIP (transform)
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: FLIP (transform)</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"List reorder animated via top/left (broken) vs. the FLIP technique animating only transform (fixed)","type":"animation","noscript":"<strong>Demo requires JavaScript.</strong> This demo compares a list reorder animated via top/left against the same reorder animated with the FLIP technique; it requires JavaScript to run in your browser.","broken":"top/left animation","fixed":"FLIP (transform)","label":"Showing: FLIP (transform)"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -137,7 +107,7 @@ relatedCases: []
     <p>
       For long lists, batch all First measurements before any DOM mutation happens (avoid interleaving reads and writes, which forces synchronous layout thrashing), then batch all Last measurements after the single DOM update, this is why FLIP implementations measure everything up front rather than element-by-element.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>export function flip(container, mutate) {
+    <pre class="case-code"><code>export function flip(container, mutate) {
   const first = new Map([...container.children].map((el) =&gt; [el, el.getBoundingClientRect()]));  // all reads
   mutate();                                                                                      // one write
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;

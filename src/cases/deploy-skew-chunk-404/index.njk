@@ -90,37 +90,7 @@ relatedCases: []
     </p>
   </div>
 
-  <section class="case-demo"
-           aria-label="A tab opened before a deploy, with old assets deleted (broken) or kept with a version poll (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="deploy-skew-chunk-404">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo plays a deploy while a tab is open, with old assets deleted or kept for an hour with a version poll.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Delete old assets
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Keep 1 h + poll
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Keep 1 h + poll</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"A tab opened before a deploy, with old assets deleted (broken) or kept with a version poll (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo plays a deploy while a tab is open, with old assets deleted or kept for an hour with a version poll.","broken":"Delete old assets","fixed":"Keep 1 h + poll","label":"Showing: Keep 1 h + poll"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -140,11 +110,11 @@ relatedCases: []
     <p>
       Keep old assets for longer than most sessions last, and know your API's oldest supported client. Measure how long tabs stay open before you pick the window.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code># deploy: upload new files, never delete; a lifecycle rule expires old ones
+    <pre class="case-code"><code># deploy: upload new files, never delete; a lifecycle rule expires old ones
 aws s3 sync dist/assets s3://app/assets --cache-control "public, max-age=31536000, immutable"
 aws s3 cp dist/index.html s3://app/index.html --cache-control "no-cache"
 echo "{\"version\":\"$GIT_SHA\"}" | aws s3 cp - s3://app/version.json --cache-control "no-cache"</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const BOOT = import.meta.env.VITE_GIT_SHA;
+    <pre class="case-code"><code>const BOOT = import.meta.env.VITE_GIT_SHA;
 let stale = false;
 setInterval(async () =&gt; {
   const { version } = await fetch('/version.json', { cache: 'no-store' }).then((r) =&gt; r.json());
@@ -153,7 +123,7 @@ setInterval(async () =&gt; {
 
 router.beforeEach((to) =&gt; { if (stale) { location.assign(to.fullPath); return false; } });
 window.addEventListener('vite:preloadError', () =&gt; location.reload());   // safety net</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a tab from the last build still loads its lazy route', async ({ page }) =&gt; {
+    <pre class="case-code"><code>test('a tab from the last build still loads its lazy route', async ({ page }) =&gt; {
   await page.goto(PREVIOUS_BUILD_URL);         // preview of build N-1
   await deploy('HEAD');                         // build N goes live
   await page.getByRole('link', { name: 'Reports' }).click();

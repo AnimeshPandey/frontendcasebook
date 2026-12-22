@@ -84,37 +84,7 @@ relatedCases: []
     <p>The loop errors are real: the page listens for the browser's <code>error</code> event on <code>window</code> and counts the ResizeObserver ones. The sidebar has 12 px of padding on each side, so each pass loses 24 px until it hits its 110 px minimum.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="A sidebar whose ResizeObserver writes its content-box width back as its border-box width and shrinks it to the minimum (broken) versus an observer that only reads the border-box size (fixed), with real loop errors counted"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="resize-observer-loop">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo runs a real ResizeObserver on a sidebar, with and without writing the measured width back.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Write back contentRect
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Read only, border box
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Read only, border box</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"A sidebar whose ResizeObserver writes its content-box width back as its border-box width and shrinks it to the minimum (broken) versus an observer that only reads the border-box size (fixed), with real loop errors counted","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo runs a real ResizeObserver on a sidebar, with and without writing the measured width back.","broken":"Write back contentRect","fixed":"Read only, border box","label":"Showing: Read only, border box"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -134,7 +104,7 @@ relatedCases: []
     <p>
       Watch for breakpoint flip-flops: a callback that switches layout at a width, where the new layout changes that width back across the line. web.dev's introduction explains the depth rule that defers these to the next frame. A guard such as hysteresis, or measuring the parent instead, breaks the cycle.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>sidebar.style.width = `${loadSavedWidth() ?? 280}px`;            // write 1: on load
+    <pre class="case-code"><code>sidebar.style.width = `${loadSavedWidth() ?? 280}px`;            // write 1: on load
 
 let lastSaved;
 new ResizeObserver(([entry]) =&gt; {
@@ -145,7 +115,7 @@ new ResizeObserver(([entry]) =&gt; {
 handle.addEventListener('pointermove', (e) =&gt; {
   if (dragging) sidebar.style.width = `${e.clientX}px`;            // write 2: the person drags
 });</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('the sidebar opens at the saved width and stays there', async ({ page }) =&gt; {
+    <pre class="case-code"><code>test('the sidebar opens at the saved width and stays there', async ({ page }) =&gt; {
   await page.addInitScript(() =&gt; {
     localStorage.setItem('sidebarWidth', '320');
     window.roErrors = 0;

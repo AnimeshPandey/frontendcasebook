@@ -90,37 +90,7 @@ relatedCases: []
     </p>
   </div>
 
-  <section class="case-demo"
-           aria-label="A nested store where renaming a user misses copies inside comments (broken) versus a normalized store with one copy per user (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="redux-normalized-entities">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo renames a user in a nested store and in a normalized store and shows which comments keep the old name.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Nested copies
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Normalized by id
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Normalized by id</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"A nested store where renaming a user misses copies inside comments (broken) versus a normalized store with one copy per user (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo renames a user in a nested store and in a normalized store and shows which comments keep the old name.","broken":"Nested copies","fixed":"Normalized by id","label":"Showing: Normalized by id"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -140,7 +110,7 @@ relatedCases: []
     <p>
       Join the tables in selectors close to the component, and memoize those selectors so each join runs once per change.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const users = createEntityAdapter();
+    <pre class="case-code"><code>const users = createEntityAdapter();
 
 const usersSlice = createSlice({
   name: 'users',
@@ -153,7 +123,7 @@ const usersSlice = createSlice({
 });
 
 export const { selectById: selectUserById } = users.getSelectors((state) =&gt; state.users);</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a rename reaches every post and comment', () =&gt; {
+    <pre class="case-code"><code>test('a rename reaches every post and comment', () =&gt; {
   let state = reducer(undefined, threadLoaded(nestedThreadFixture));
   state = reducer(state, usersSlice.actions.renamed({ id: 'ana', name: 'Ana Okafor' }));
   const names = selectThread(state).flatMap((p) =&gt; [p.author.name, ...p.comments.map((c) =&gt; c.author.name)]);

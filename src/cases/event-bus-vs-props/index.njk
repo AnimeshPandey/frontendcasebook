@@ -87,37 +87,7 @@ relatedCases: []
     <p>Notice the props version doesn't have "eleven emitters" as a category of problem at all: a value can only be set from the one place that's allowed to set it.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="Debugging trace comparison: global event bus with many emitters (broken) vs. explicit props with one traceable source (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="event-bus-vs-props">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo simulates tracing a stale cart-total bug through a global event bus with multiple emitters, versus through an explicit props chain with a single source; it requires JavaScript to run the trace simulation in your browser.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Event bus
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Explicit props
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Explicit props</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"Debugging trace comparison: global event bus with many emitters (broken) vs. explicit props with one traceable source (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo simulates tracing a stale cart-total bug through a global event bus with multiple emitters, versus through an explicit props chain with a single source; it requires JavaScript to run the trace simulation in your browser.","broken":"Event bus","fixed":"Explicit props","label":"Showing: Explicit props"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -137,7 +107,7 @@ relatedCases: []
     <p>
       Even for legitimate bus use cases, keep a typed event map (a discriminated union of event name → payload shape) so at minimum the compiler catches a payload mismatch, and consider a lightweight lint rule or code-search convention (a consistent `EVENT_` naming prefix, a checked-in registry of event names and their known emitters/listeners) so "who else touches this event" is discoverable without running the app. The debugging cost never fully goes away, but it can be bounded instead of open-ended.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// one owner, one write path: the total is computed, never emitted
+    <pre class="case-code"><code>// one owner, one write path: the total is computed, never emitted
 function cartReducer(state, action) {
   switch (action.type) {
     case 'coupon': return { ...state, coupon: action.coupon };
@@ -147,7 +117,7 @@ function cartReducer(state, action) {
 }
 export const cartTotal = ({ items, coupon, shipping }) =&gt;
   items.reduce((sum, i) =&gt; sum + i.price * i.qty, 0) - (coupon?.amount ?? 0) + shipping;</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('coupon and shipping changes in either order give the same total', () =&gt; {
+    <pre class="case-code"><code>test('coupon and shipping changes in either order give the same total', () =&gt; {
   const start = { items: [{ price: 20, qty: 2 }], coupon: null, shipping: 0 };
   const a = [{ type: 'coupon', coupon: { amount: 5 } }, { type: 'shipping', shipping: 3 }].reduce(cartReducer, start);
   const b = [{ type: 'shipping', shipping: 3 }, { type: 'coupon', coupon: { amount: 5 } }].reduce(cartReducer, start);

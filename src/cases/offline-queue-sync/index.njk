@@ -90,37 +90,7 @@ relatedCases: []
     </p>
   </div>
 
-  <section class="case-demo"
-           aria-label="An offline notes queue kept in memory without keys (broken) versus persisted with idempotency keys (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="offline-queue-sync">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo saves notes offline, closes and reopens a simulated tab, and replays the queue.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            In-memory queue
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Persisted, keyed queue
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Persisted, keyed queue</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"An offline notes queue kept in memory without keys (broken) versus persisted with idempotency keys (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo saves notes offline, closes and reopens a simulated tab, and replays the queue.","broken":"In-memory queue","fixed":"Persisted, keyed queue","label":"Showing: Persisted, keyed queue"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -140,7 +110,7 @@ relatedCases: []
     <p>
       Decide what happens on conflict before you build the queue: if someone edited the same record on another device while you were offline, the replay needs a version number and a rule, not a silent overwrite.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import { openDB } from 'idb';
+    <pre class="case-code"><code>import { openDB } from 'idb';
 const db = openDB('notes', 1, { upgrade: (d) =&gt; d.createObjectStore('outbox', { keyPath: 'key' }) });
 
 export async function saveNote(text) {

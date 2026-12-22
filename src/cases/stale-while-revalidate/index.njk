@@ -84,37 +84,7 @@ relatedCases: []
     <p>The very first load in the fixed mode still waits, because there's nothing saved yet. Every reload after that shows content in a few milliseconds, and the skeleton timer stops growing.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="An app shell that shows a skeleton until the network answers on every reload (broken) versus one that renders the saved copy at once and refreshes in the background (fixed), with slow and offline network settings"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="stale-while-revalidate">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo reloads a simulated app shell over a slow or offline network, with and without a saved copy.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Wait every time
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Stale, then revalidate
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Stale, then revalidate</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"An app shell that shows a skeleton until the network answers on every reload (broken) versus one that renders the saved copy at once and refreshes in the background (fixed), with slow and offline network settings","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo reloads a simulated app shell over a slow or offline network, with and without a saved copy.","broken":"Wait every time","fixed":"Stale, then revalidate","label":"Showing: Stale, then revalidate"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -134,7 +104,7 @@ relatedCases: []
     <p>
       Persist the cache across visits (IndexedDB or a service worker cache) or the first load of every session still waits. Version the saved shape, so a deploy that changes the response doesn't render an old object the new code can't read. And keep must-be-current data out of it.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const KEY = 'shell:v3';  // bump when the response shape changes
+    <pre class="case-code"><code>const KEY = 'shell:v3';  // bump when the response shape changes
 
 export function useShell() {
   const [shell, setShell] = useState(() =&gt; JSON.parse(localStorage.getItem(KEY) ?? 'null'));
@@ -150,7 +120,7 @@ export function useShell() {
 
 // server side, for responses a minute old can't hurt:
 // Cache-Control: max-age=1, stale-while-revalidate=59</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a reload shows the saved projects before the network answers', async () =&gt; {
+    <pre class="case-code"><code>test('a reload shows the saved projects before the network answers', async () =&gt; {
   localStorage.setItem('shell:v3', JSON.stringify({ projects: [{ id: 1, name: 'Website' }] }));
   server.delay('/api/shell', 2000);
   render(&lt;Sidebar /&gt;);

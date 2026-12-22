@@ -31,7 +31,7 @@ relatedCases:
   </div>
   <div class="tone-mid">
     <p>The tool call flow, how a model uses a tool you built:</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>1. User: "Search the docs for AbortController"
+    <pre class="case-code"><code>1. User: "Search the docs for AbortController"
 2. Host sends message to model
 3. Model emits: { type: "tool_use", name: "search_docs", input: { query: "AbortController" } }
 4. Client receives tool_use, routes to your MCP Server
@@ -43,7 +43,7 @@ relatedCases:
   </div>
   <div class="tone-staff">
     <p>Building an MCP Server with the TypeScript SDK:</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import { Server } from "@modelcontextprotocol/sdk/server/index.js";
+    <pre class="case-code"><code>import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 
@@ -159,20 +159,7 @@ await server.connect(new StdioServerTransport());</code></pre>
   <div class="tone-mid"><p>Watch the Client layer in the animation: it's translating between the model's tool_use format and the Server's JSON-RPC interface. This is the protocol adapter work the SDK handles for you. Your Server just gets a clean function call.</p></div>
   <div class="tone-staff"><p>The initialize handshake (not shown) happens before any tool calls: Host → Client → Server sends an initialize request; Server responds with its capabilities (tools, resources, prompts); Client stores the capability negotiation result. This is where version mismatches between SDK versions surface.</p></div>
 
-  <section class="case-demo" aria-label="Watch: tool call through MCP roles" data-required="true" data-demo-type="animation" data-demo-slug="mcp-host-client-server">
-    <div class="case-demo__header"><span class="case-demo__title">Interactive demo</span></div>
-    <div class="case-demo__body">
-      <noscript><div class="case-demo__noscript"><p><strong>Demo requires JavaScript.</strong></p></div></noscript>
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">Confused (wrong role)</button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">Clear (three roles)</button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Clear, three roles</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"Watch: tool call through MCP roles","type":"animation","noscript":"<strong>Demo requires JavaScript.</strong>","broken":"Confused (wrong role)","fixed":"Clear (three roles)","label":"Showing: Clear, three roles"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -180,7 +167,7 @@ await server.connect(new StdioServerTransport());</code></pre>
   <h2>Implementation depth</h2>
   <div class="tone-mid">
     <p>MCP uses JSON-RPC 2.0 as its wire format. Every tool call from the Client to the Server is a JSON-RPC request with <code>method: "tools/call"</code> and params containing the tool name and arguments. The Server responds with a JSON-RPC result containing the tool output. The schema for both is defined in the MCP spec; mismatches between the tool definition schema and the actual arguments the model sends are the most common source of silent failures.</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Tool definition: what the model sees (via ListTools)
+    <pre class="case-code"><code>// Tool definition: what the model sees (via ListTools)
 {
   name: "write_file",
   description: "Write content to a file at the specified path",
@@ -210,7 +197,7 @@ await server.connect(new StdioServerTransport());</code></pre>
       <li><strong>Tool definition vs tool execution drift</strong>: if you add a new tool to the ListTools response but forget the corresponding handler in CallTool, the model will call it and your server returns an error. Keep definitions and handlers co-located.</li>
       <li><strong>Error propagation</strong>: return a tool failure as a result with <code>isError: true</code> and a readable message, so the model can correct itself and retry. A thrown error becomes a JSON-RPC protocol error instead, which hosts may not show to the model.</li>
     </ul>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+    <pre class="case-code"><code>import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 
 test('write_file is listed and actually writes', async () =&gt; {

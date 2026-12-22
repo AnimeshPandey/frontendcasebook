@@ -84,37 +84,7 @@ relatedCases: []
     <p>This is your browser's real scroll snapping, not a simulation. On a phone the Terms wrap onto more lines, so more of them become unreachable.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="A plan details panel with mandatory scroll snapping on headings, where lines of a long Terms section can never be scrolled into view (broken), versus proximity snapping on whole sections (fixed), measured in your browser"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="scroll-snap-trap">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo measures which lines of a scroll-snapping panel can be scrolled into view.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Mandatory, on headings
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Proximity, on sections
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Proximity, on sections</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"A plan details panel with mandatory scroll snapping on headings, where lines of a long Terms section can never be scrolled into view (broken), versus proximity snapping on whole sections (fixed), measured in your browser","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo measures which lines of a scroll-snapping panel can be scrolled into view.","broken":"Mandatory, on headings","fixed":"Proximity, on sections","label":"Showing: Proximity, on sections"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -134,7 +104,7 @@ relatedCases: []
     <p>
       Use <code>scroll-snap-stop: always</code> sparingly: it stops a fast swipe from skipping past an item, which is useful in a carousel and frustrating in a long page. Treat mandatory snapping as a layout guarantee you have to keep at every size.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>.plan-panel {
+    <pre class="case-code"><code>.plan-panel {
   overflow-y: auto;
   scroll-snap-type: y proximity;
   scroll-padding-top: 3rem; /* the sticky panel header */
@@ -147,7 +117,7 @@ relatedCases: []
     <p>
       A Playwright test that tries to stop on every line catches the trap at any size:
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('every line of the terms can rest on screen', async ({ page }) =&gt; {
+    <pre class="case-code"><code>test('every line of the terms can rest on screen', async ({ page }) =&gt; {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/signup');
   for (const line of await page.locator('.terms li').all()) {

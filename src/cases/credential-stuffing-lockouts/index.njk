@@ -90,37 +90,7 @@ relatedCases: []
     </p>
   </div>
 
-  <section class="case-demo"
-           aria-label="One day of a credential stuffing attack against lockouts (broken) or against breach checks and new-device codes (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="credential-stuffing-lockouts">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo runs a day of stolen-password sign-ins and compares lockouts with breached-password checks and codes for new devices.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Count the failures
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Check password and device
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Check password and device</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"One day of a credential stuffing attack against lockouts (broken) or against breach checks and new-device codes (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo runs a day of stolen-password sign-ins and compares lockouts with breached-password checks and codes for new devices.","broken":"Count the failures","fixed":"Check password and device","label":"Showing: Check password and device"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -140,7 +110,7 @@ relatedCases: []
     <p>
       Timing can tell as well. If the server hashes the password only when the account exists, real accounts answer more slowly. OWASP calls this the "quick exit" and the fix is to hash every time.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import { createHash } from 'node:crypto';
+    <pre class="case-code"><code>import { createHash } from 'node:crypto';
 
 export async function isBreached(password) {
   const sha1 = createHash('sha1').update(password).digest('hex').toUpperCase();
@@ -154,7 +124,7 @@ export async function isBreached(password) {
 if (await isBreached(password)) return requirePasswordChange(user);
 if (!knownDevice(user, req)) return sendEmailCode(user);
 return signIn(user);</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a correct but breached password asks for a new one', async () =&gt; {
+    <pre class="case-code"><code>test('a correct but breached password asks for a new one', async () =&gt; {
   server.use(http.get('https://api.pwnedpasswords.com/range/:p', () =&gt;
     HttpResponse.text(`${sha1('Summer2024!').slice(5)}:4210\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA:0`)));
   const res = await signInRequest('ana@example.com', 'Summer2024!');

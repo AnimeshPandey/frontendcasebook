@@ -113,15 +113,15 @@ relatedCases: []
   <h2>Pattern at a glance</h2>
   <div class="case-ui-strip">
     <p class="case-ui-strip__label">Three nested boxes, one click, two possible orders</p>
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
-      <div style="border: 1px solid var(--casebook-border); border-radius: 8px; padding: 16px; background: var(--casebook-bg);">
-        <p style="font-family: var(--mono, monospace); font-size: 11px; color: var(--casebook-ink-faint); margin-bottom: 12px;">BUBBLE (the default)</p>
-        <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:10px;border-radius:6px;font-size:0.75rem;"><code>outer.addEventListener('click', fn)
+    <div class="case-compare">
+      <div class="case-compare__panel">
+        <p class="case-compare__label">BUBBLE (the default)</p>
+        <pre class="case-code case-code--compact"><code>outer.addEventListener('click', fn)
 // click order: Inner &#8594; Middle &#8594; Outer</code></pre>
       </div>
-      <div style="border: 1px solid var(--casebook-border); border-radius: 8px; padding: 16px; background: var(--casebook-bg);">
-        <p style="font-family: var(--mono, monospace); font-size: 11px; color: var(--casebook-ink-faint); margin-bottom: 12px;">CAPTURE</p>
-        <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:10px;border-radius:6px;font-size:0.75rem;"><code>outer.addEventListener('click', fn, { capture: true })
+      <div class="case-compare__panel">
+        <p class="case-compare__label">CAPTURE</p>
+        <pre class="case-code case-code--compact"><code>outer.addEventListener('click', fn, { capture: true })
 // click order: Outer &#8594; Middle &#8594; Inner</code></pre>
       </div>
     </div>
@@ -153,37 +153,7 @@ relatedCases: []
     </p>
   </div>
 
-  <section class="case-demo"
-           aria-label="Try it: click order in bubble vs capture phase"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="capture-vs-bubble">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> Shows three nested boxes and the click-handler firing order in bubble vs. capture phase.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Bubble (default)
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Capture
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Capture</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"Try it: click order in bubble vs capture phase","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> Shows three nested boxes and the click-handler firing order in bubble vs. capture phase.","broken":"Bubble (default)","fixed":"Capture","label":"Showing: Capture"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -215,12 +185,12 @@ relatedCases: []
       <code>removeEventListener</code> call leaves a listener attached forever, a real
       memory/behavior leak in any component that mounts and unmounts repeatedly.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>export function onClickOutside(el, close) {
+    <pre class="case-code"><code>export function onClickOutside(el, close) {
   const handler = (e) =&gt; { if (!el.contains(e.target)) close(); };
   document.addEventListener('pointerdown', handler, { capture: true });
   return () =&gt; document.removeEventListener('pointerdown', handler, { capture: true }); // same capture value
 }</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('an inner stopPropagation cannot hide an outside click', async () =&gt; {
+    <pre class="case-code"><code>test('an inner stopPropagation cannot hide an outside click', async () =&gt; {
   const close = vi.fn();
   document.body.innerHTML = '&lt;div id="menu"&gt;&lt;/div&gt;&lt;button id="other"&gt;Other&lt;/button&gt;';
   document.getElementById('other').addEventListener('pointerdown', (e) =&gt; e.stopPropagation());

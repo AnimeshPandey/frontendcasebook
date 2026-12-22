@@ -89,37 +89,7 @@ relatedCases: []
     </p>
   </div>
 
-  <section class="case-demo"
-           aria-label="Dark mode via hardcoded colors and per-component overrides (broken) vs. semantic design tokens redefined once at the theme root (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="dark-mode-tokens">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo compares hardcoded per-component dark-mode overrides against theme-root design tokens; it requires JavaScript to run in your browser.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Hardcoded + overrides
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Design tokens
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Design tokens</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"Dark mode via hardcoded colors and per-component overrides (broken) vs. semantic design tokens redefined once at the theme root (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo compares hardcoded per-component dark-mode overrides against theme-root design tokens; it requires JavaScript to run in your browser.","broken":"Hardcoded + overrides","fixed":"Design tokens","label":"Showing: Design tokens"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -139,7 +109,7 @@ relatedCases: []
     <p>
       A token redefined on a section, such as a dark sidebar on a light page, passes to its descendants, because custom properties inherit. Code that reads a token in JavaScript with <code>getComputedStyle</code> has to read it again when the theme changes. <code>light-dark()</code>, Baseline since May 2024, puts both theme values in one declaration and follows the element's <code>color-scheme</code>:
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>:root {
+    <pre class="case-code"><code>:root {
   color-scheme: light dark;
   --color-surface: light-dark(#ffffff, #1e1e1e);
   --color-ink: light-dark(#111111, #f2f2f2);
@@ -149,7 +119,7 @@ relatedCases: []
 [data-theme="dark"] { color-scheme: dark; }
 
 .card { background: var(--color-surface); color: var(--color-ink); }</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('every card is themed in dark mode', async ({ page }) =&gt; {
+    <pre class="case-code"><code>test('every card is themed in dark mode', async ({ page }) =&gt; {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/pricing');
   for (const card of await page.locator('.card').all()) {

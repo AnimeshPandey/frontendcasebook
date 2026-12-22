@@ -40,7 +40,7 @@ relatedCases: []
     <p>
       There's a second, easy-to-miss half of this fix: even a single-purpose context still needs its <code>value</code> to be memoized. If a provider does <code>value=&#123;&#123; theme, setTheme &#125;&#125;</code> inline, that object is a brand-new reference on every render of the provider, and every consumer re-renders on every provider render regardless of whether <code>theme</code> itself changed, because React compares context value by reference, not by deep equality.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Broken: one context, unmemoized value
+    <pre class="case-code"><code>// Broken: one context, unmemoized value
 const AppContext = createContext();
 function AppProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -111,24 +111,7 @@ function ThemeProvider({ children }) {
     <p>Notice the comment on the setter functions: a memoized value object with an unstable function inside it still breaks the optimization, memoization has to go all the way down, past the outermost object.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="One Context holding user, theme, and notifications together re-renders every consumer on any change (broken) vs. splitting into focused, memoized contexts so each consumer only re-renders for what it reads (fixed)"
-           data-required="true"
-           data-demo-type="code-only"
-           data-demo-slug="context-rerender-storm">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo compares one shared Context re-rendering every consumer on any value change against split, individually memoized contexts that scope re-renders to only interested consumers; it requires JavaScript to run in your browser.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
+  {% demo {"title":"One Context holding user, theme, and notifications together re-renders every consumer on any change (broken) vs. splitting into focused, memoized contexts so each consumer only re-renders for what it reads (fixed)","type":"code-only","noscript":"<strong>Demo requires JavaScript.</strong> This demo compares one shared Context re-rendering every consumer on any value change against split, individually memoized contexts that scope re-renders to only interested consumers; it requires JavaScript to run in your browser."} %}
         <div class="case-demo__viewport" id="demo-viewport">
         <pre class="case-demo__code"><code>// Broken: one context, unmemoized value, ThemeToggle re-renders on
 // every notification too, even though it never reads `notifications`
@@ -165,9 +148,7 @@ function ThemeToggle() {
   return &lt;button onClick={() =&gt; setTheme(t =&gt; t === 'light' ? 'dark' : 'light')}&gt;{theme}&lt;/button&gt;;
 }</code></pre>
       </div>
-      </div>
-    </div>
-  </section>
+{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}

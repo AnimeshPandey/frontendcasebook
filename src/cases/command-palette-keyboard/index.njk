@@ -90,37 +90,7 @@ relatedCases: []
     <p>Try Tabbing in the fixed mode: it stays inside the palette. Close it and check where focus lands; it should return to the trigger, not fall to the document body.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="Command palette keyboard interaction: mouse-only selection with no focus trap (broken) vs. full keyboard navigation with focus trap and restore (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="command-palette-keyboard">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo compares a mouse-only command palette against one with full keyboard navigation and focus management; it requires JavaScript to run in your browser.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Mouse-only
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Full keyboard
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Full keyboard</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"Command palette keyboard interaction: mouse-only selection with no focus trap (broken) vs. full keyboard navigation with focus trap and restore (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo compares a mouse-only command palette against one with full keyboard navigation and focus management; it requires JavaScript to run in your browser.","broken":"Mouse-only","fixed":"Full keyboard","label":"Showing: Full keyboard"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -140,7 +110,7 @@ relatedCases: []
     <p>
       Verify the whole interaction with a screen reader on as well as by eye: <code>aria-activedescendant</code> announcements should read the highlighted option's label as it changes, the palette needs <code>role="dialog"</code> with <code>aria-modal="true"</code> (or equivalent) so background content is excluded from the accessibility tree while open, and the trigger button needs <code>aria-expanded</code> kept in sync with actual open state. A command palette that "looks" keyboard-first in DevTools but wasn't checked with assistive tech reliably has at least one of these missing.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>&lt;dialog id="palette" aria-label="Command palette"&gt;
+    <pre class="case-code"><code>&lt;dialog id="palette" aria-label="Command palette"&gt;
   &lt;input role="combobox" aria-expanded="true" aria-controls="cmds" aria-autocomplete="list"&gt;
   &lt;ul id="cmds" role="listbox"&gt;&lt;/ul&gt;
 &lt;/dialog&gt;
@@ -161,7 +131,7 @@ input.addEventListener('keydown', (e) =&gt; {
 document.addEventListener('keydown', (e) =&gt; {
   if ((e.metaKey || e.ctrlKey) &amp;&amp; e.key === 'k') { e.preventDefault(); palette.showModal(); }
 });</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('open, pick and close without the mouse', async ({ page }) =&gt; {
+    <pre class="case-code"><code>test('open, pick and close without the mouse', async ({ page }) =&gt; {
   await page.goto('/dashboard');
   const trigger = page.getByRole('button', { name: 'Search commands' });
   await trigger.focus();

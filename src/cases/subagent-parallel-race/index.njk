@@ -90,37 +90,7 @@ relatedCases: []
     </p>
   </div>
 
-  <section class="case-demo"
-           aria-label="Parallel subagent results overwriting each other (broken) versus run IDs and cancellation (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="subagent-parallel-race">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo asks two questions in quick succession to subagents with and without run IDs and cancellation.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Last write wins
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Run IDs, cancel old
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Run IDs, cancel old</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"Parallel subagent results overwriting each other (broken) versus run IDs and cancellation (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo asks two questions in quick succession to subagents with and without run IDs and cancellation.","broken":"Last write wins","fixed":"Run IDs, cancel old","label":"Showing: Run IDs, cancel old"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -135,7 +105,7 @@ relatedCases: []
     <p>
       Pass the abort signal through to every <code>fetch</code> each subagent makes, so cancelling stops network work as well as UI updates.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>let current = null;
+    <pre class="case-code"><code>let current = null;
 
 async function ask(question) {
   current?.controller.abort();                                   // stop the old run's subagents
@@ -150,7 +120,7 @@ async function ask(question) {
     fillSlot(agent, result);
   }));
 }</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a slow answer to the first question never lands', async () =&gt; {
+    <pre class="case-code"><code>test('a slow answer to the first question never lands', async () =&gt; {
   vi.useFakeTimers();
   runSubagent.mockImplementation((agent, q) =&gt;
     new Promise((r) =&gt; setTimeout(() =&gt; r(`${agent}: ${q}`), q === 'first' ? 900 : 100)));

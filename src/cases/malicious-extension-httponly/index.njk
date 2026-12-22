@@ -90,37 +90,7 @@ relatedCases: []
     </p>
   </div>
 
-  <section class="case-demo"
-           aria-label="Five attacks by a malicious extension on a banking session with an HttpOnly cookie (broken) or a device-bound session and passkey checks (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="malicious-extension-httponly">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo simulates a malicious extension trying five attacks on a banking app, with and without a device-bound session.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            HttpOnly cookie
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Tied to the device
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Tied to the device</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"Five attacks by a malicious extension on a banking session with an HttpOnly cookie (broken) or a device-bound session and passkey checks (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo simulates a malicious extension trying five attacks on a banking app, with and without a device-bound session.","broken":"HttpOnly cookie","fixed":"Tied to the device","label":"Showing: Tied to the device"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -140,14 +110,14 @@ relatedCases: []
     <p>
       If you ship an extension yourself, ask for less. <code>activeTab</code> gives access to one tab after the user clicks your extension, so a stolen update has far less to read, and people see a milder warning when they install it.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code># after sign-in: ask Chrome to bind the session to a device key
+    <pre class="case-code"><code># after sign-in: ask Chrome to bind the session to a device key
 HTTP/1.1 200 OK
 Secure-Session-Registration: (ES256 RS256); path="/StartSession"
 Set-Cookie: auth_cookie=session_id; Secure; SameSite=Lax
 
 # /StartSession stores the public key and swaps in a short-lived cookie
 Set-Cookie: auth_cookie=short_lived_grant; Max-Age=600; Secure; SameSite=Lax</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('changing the payout account needs a fresh passkey assertion', async () =&gt; {
+    <pre class="case-code"><code>test('changing the payout account needs a fresh passkey assertion', async () =&gt; {
   const res = await request(app).post('/payout-account')
     .set('Cookie', stolenSessionCookie)
     .send({ iban: 'GB33BUKB20201555555555' });

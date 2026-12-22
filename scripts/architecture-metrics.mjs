@@ -19,7 +19,7 @@ export function measure() {
   const front = (f) => read(f).split(/^---$/m)[1] || '';
 
   return {
-    'Inline styles in case pages': count(pages, /style="/g),
+    'Inline styles in case pages': count(pages, /<[a-z][^>]*\sstyle="/g),
     'Inline style strings in demos': count(demos, /style="|cssText/g),
     'Raw hex colours in demos': count(demos, /#[0-9a-fA-F]{3,6}\b/g),
     'Raw hex colours in stylesheets': count(css, /#[0-9a-fA-F]{3,6}\b/g),

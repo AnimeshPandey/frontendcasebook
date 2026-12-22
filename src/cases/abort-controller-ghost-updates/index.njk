@@ -54,7 +54,7 @@ relatedCases:
       mid-flight. You create a controller, pass its <code>signal</code> to the fetch call,
       and call <code>abort()</code> when you want to cancel.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const controller = new AbortController();
+    <pre class="case-code"><code>const controller = new AbortController();
 
 fetch('/api/search?q=react', { signal: controller.signal })
   .then(r => r.json())
@@ -77,7 +77,7 @@ controller.abort();</code></pre>
       The pattern in a React <code>useEffect</code> combines AbortController with the cleanup
       function: every new search creates a new controller; the cleanup aborts the previous one.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>useEffect(() => {
+    <pre class="case-code"><code>useEffect(() => {
   const controller = new AbortController();
 
   fetch(`/api/search?q=${query}`, { signal: controller.signal })
@@ -96,7 +96,7 @@ controller.abort();</code></pre>
       fetcher). Libraries built on the Fetch API honour the signal natively. For non-fetch
       async operations, check the signal manually:
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>async function longOperation(signal) {
+    <pre class="case-code"><code>async function longOperation(signal) {
   for (const item of largeList) {
     if (signal.aborted) return; // exit early if cancelled
     await processItem(item);
@@ -113,7 +113,7 @@ controller.abort();</code></pre>
     <p><strong>Problem 1: Search box flicker</strong>: results flash between old and new as requests resolve out of order.</p>
     <p><strong>Problem 2: Tab-switching stale data</strong>: user switches tabs quickly; the last-selected tab shows data for a previously-selected one.</p>
     <p><strong>Problem 3: Unmounted component setState</strong>: fetch resolves after navigation; React warns "Can't perform a React state update on an unmounted component."</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✗ All three bugs live here
+    <pre class="case-code"><code>// ✗ All three bugs live here
 useEffect(() => {
   fetch(`/api/data?id=${id}`)
     .then(r => r.json())
@@ -125,7 +125,7 @@ useEffect(() => {
     <p>
       A naïve "fix" is to track whether the component is still mounted:
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Better, but request is still in-flight, wasting bandwidth
+    <pre class="case-code"><code>// Better, but request is still in-flight, wasting bandwidth
 useEffect(() => {
   let mounted = true;
   fetch(`/api/data?id=${id}`)
@@ -153,7 +153,7 @@ useEffect(() => {
   <h2>The complete cancellation pattern</h2>
 
   <div class="tone-junior">
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✓ Full pattern: abort on re-run and unmount
+    <pre class="case-code"><code>// ✓ Full pattern: abort on re-run and unmount
 useEffect(() => {
   const controller = new AbortController();
   const { signal } = controller;
@@ -183,7 +183,7 @@ useEffect(() => {
     <p>
       If you're using TanStack Query or SWR, they handle this for you:
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// TanStack Query: automatic cancellation via AbortSignal
+    <pre class="case-code"><code>// TanStack Query: automatic cancellation via AbortSignal
 const { data } = useQuery({
   queryKey: ['item', id],
   queryFn: ({ signal }) => fetch(`/api/data?id=${id}`, { signal }).then(r => r.json()),
@@ -199,7 +199,7 @@ const { data } = useQuery({
       For non-hook contexts (vanilla JS, custom data layers), the same pattern applies with
       a controller stored in a ref or closure:
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>class SearchService {
+    <pre class="case-code"><code>class SearchService {
   #controller = null;
 
   async search(query) {
@@ -220,22 +220,22 @@ const { data } = useQuery({
   <h2>Pattern at a glance</h2>
   <div class="case-ui-strip">
     <p class="case-ui-strip__label">Annotated example: fetch in useEffect, no abort vs AbortController</p>
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+    <div class="case-compare">
 
-      <div style="border: 1px solid var(--casebook-border); border-radius: 8px; padding: 16px; background: var(--casebook-bg);">
-        <p style="font-family: var(--mono, monospace); font-size: 11px; color: var(--casebook-ink-faint); margin-bottom: 12px;">✗ NO ABORT</p>
-        <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:10px;border-radius:6px;font-size:0.75rem;"><code>useEffect(() =&gt; {
+      <div class="case-compare__panel">
+        <p class="case-compare__label">✗ NO ABORT</p>
+        <pre class="case-code case-code--compact"><code>useEffect(() =&gt; {
   fetch(`/api/data?id=${id}`)
     .then(r =&gt; r.json())
     .then(data =&gt; setState(data));
   // no cleanup, so ghost update on unmount
 }, [id]);</code></pre>
-        <p style="font-size: 11px; color: var(--casebook-ink-faint); text-align: center; margin-top: 8px;">No abort: stale response updates unmounted component</p>
+        <p class="case-compare__note">No abort: stale response updates unmounted component</p>
       </div>
 
-      <div style="border: 1px solid var(--casebook-border); border-radius: 8px; padding: 16px; background: var(--casebook-bg);">
-        <p style="font-family: var(--mono, monospace); font-size: 11px; color: var(--casebook-ink-faint); margin-bottom: 12px;">✓ ABORTCONTROLLER</p>
-        <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:10px;border-radius:6px;font-size:0.75rem;"><code>useEffect(() =&gt; {
+      <div class="case-compare__panel">
+        <p class="case-compare__label">✓ ABORTCONTROLLER</p>
+        <pre class="case-code case-code--compact"><code>useEffect(() =&gt; {
   const ctrl = new AbortController();
   fetch(`/api/data?id=${id}`, {
     signal: ctrl.signal
@@ -247,7 +247,7 @@ const { data } = useQuery({
     });
   return () =&gt; ctrl.abort();
 }, [id]);</code></pre>
-        <p style="font-size: 11px; color: var(--casebook-ink-faint); text-align: center; margin-top: 8px;">AbortController: in-flight request cancelled on unmount</p>
+        <p class="case-compare__note">AbortController: in-flight request cancelled on unmount</p>
       </div>
 
     </div>
@@ -267,37 +267,7 @@ const { data } = useQuery({
     <p>Open the Network panel in DevTools. "Fixed" mode shows cancelled requests with a red strikethrough, proof the browser aborted the connection.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="Try it: race condition vs AbortController"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="abort-controller-ghost-updates">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> Shows a simulated search with race condition (broken) vs AbortController cancellation (fixed).</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Broken (race condition)
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Fixed (AbortController)
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Fixed (AbortController)</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"Try it: race condition vs AbortController","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> Shows a simulated search with race condition (broken) vs AbortController cancellation (fixed).","broken":"Broken (race condition)","fixed":"Fixed (AbortController)","label":"Showing: Fixed (AbortController)"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -317,7 +287,7 @@ const { data } = useQuery({
       <code>AbortSignal.timeout(ms)</code> creates a signal that automatically aborts after
       a timeout, useful for fetch timeout without manual controller management:
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Auto-cancels after 5 seconds
+    <pre class="case-code"><code>// Auto-cancels after 5 seconds
 const res = await fetch('/api/data', {
   signal: AbortSignal.timeout(5000)
 });</code></pre>
@@ -325,7 +295,7 @@ const res = await fetch('/api/data', {
       <code>AbortSignal.any([signal1, signal2])</code> (Chrome 116, Firefox 124, Safari 17.4) combines multiple signals,
       useful for "cancel on timeout OR on user action":
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const userController = new AbortController();
+    <pre class="case-code"><code>const userController = new AbortController();
 const signal = AbortSignal.any([
   userController.signal,
   AbortSignal.timeout(10_000)

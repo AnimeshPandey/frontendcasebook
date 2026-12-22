@@ -40,7 +40,7 @@ relatedCases: []
     <p>
       The worker can't trigger a file download itself, no DOM access means no <code>&lt;a download&gt;</code> element to click, so the pattern is: main thread <code>postMessage()</code>s the export request to the worker, the worker serializes the CSV and periodically <code>postMessage()</code>s progress updates back (row count processed, percent complete), then posts the finished result once done. The main thread updates a progress bar off those messages and, on the final message, creates the actual <code>Blob</code>/download from the returned data.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// main thread
+    <pre class="case-code"><code>// main thread
 const worker = new Worker('csv-export.worker.js');
 worker.postMessage({ type: 'export', rows });
 worker.onmessage = (e) =&gt; {
@@ -111,37 +111,7 @@ self.onmessage = (e) =&gt; {
     <p>The worker here is created from an inline Blob URL so this demo needs no separate file, the pattern is identical to a real <code>csv-export.worker.js</code>, just packaged for a self-contained page. Try "Cancel export" mid-run in the fixed mode, <code>worker.terminate()</code> actually stops it, something the broken mode's synchronous loop structurally cannot offer.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="Building a CSV synchronously on the main thread, freezing a live heartbeat counter (broken) vs. building it in a Web Worker while the heartbeat keeps ticking (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="csv-export-main-thread">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo runs a real CPU-bound CSV export, comparing one run on the main thread against one inside a Web Worker, while a live heartbeat counter shows whether the page stays responsive; it requires JavaScript to run in your browser.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Main thread export
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Web Worker export
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Web Worker export</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"Building a CSV synchronously on the main thread, freezing a live heartbeat counter (broken) vs. building it in a Web Worker while the heartbeat keeps ticking (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo runs a real CPU-bound CSV export, comparing one run on the main thread against one inside a Web Worker, while a live heartbeat counter shows whether the page stays responsive; it requires JavaScript to run in your browser.","broken":"Main thread export","fixed":"Web Worker export","label":"Showing: Web Worker export"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}

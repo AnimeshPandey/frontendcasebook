@@ -93,37 +93,7 @@ relatedCases: []
     <p>The demo moves focus the way a real <code>#main</code> link does, without changing this page's URL. The article has <code>tabindex="-1"</code>, and the demo scrolls it to just below the sticky header, the spot <code>scroll-margin-top</code> gives you on a real page.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="A small web page whose skip link is hidden with display none so the keyboard has to pass every header link (broken) versus one whose skip link appears on the first Tab and moves focus to the article (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="skip-link-first-tab">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo counts how many Tab presses it takes to reach an article with and without a working skip link.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Skip link hidden
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Skip link on first Tab
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Skip link on first Tab</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"A small web page whose skip link is hidden with display none so the keyboard has to pass every header link (broken) versus one whose skip link appears on the first Tab and moves focus to the article (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo counts how many Tab presses it takes to reach an article with and without a working skip link.","broken":"Skip link hidden","fixed":"Skip link on first Tab","label":"Showing: Skip link on first Tab"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -143,7 +113,7 @@ relatedCases: []
     <p>
       Single-page apps break the model in a second place. A client-side route change doesn't reset focus, so the next Tab continues from wherever the clicked link was, often deep in the old page's nav. On route change, move focus to the new page's <code>&lt;h1&gt;</code> or <code>&lt;main&gt;</code> (with <code>tabindex="-1"</code>), and make sure every route renders the skip link's target.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>&lt;body&gt;
+    <pre class="case-code"><code>&lt;body&gt;
   &lt;a class="skip-link" href="#main"&gt;Skip to main content&lt;/a&gt;
   &lt;div class="cookie-banner"&gt;…&lt;/div&gt;
   &lt;header class="site-header"&gt;…&lt;/header&gt;
@@ -153,7 +123,7 @@ relatedCases: []
 .skip-link:focus { top: 1rem; outline: 3px solid; }
 #main { scroll-margin-top: 80px; }   /* the sticky header is 72 px */
 #main:focus { outline: none; }</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('the first Tab shows the skip link and Enter lands in the content', async ({ page }) =&gt; {
+    <pre class="case-code"><code>test('the first Tab shows the skip link and Enter lands in the content', async ({ page }) =&gt; {
   await page.goto('/articles/harbour-reopens');
   await page.keyboard.press('Tab');
   const skip = page.getByRole('link', { name: 'Skip to main content' });

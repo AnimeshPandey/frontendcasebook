@@ -84,37 +84,7 @@ relatedCases: []
     <p>This demo isn't React, so it reproduces React's rule by hand: a click inside the menu is passed to the card's handler unless the menu stops it. The click-outside check is a real capture listener on <code>pointerdown</code>.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="A card menu rendered outside the card like a React portal, whose click-outside check and event bubbling break menu actions (broken) versus one that checks the menu too and stops propagation (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="portal-modal-layer">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo opens a card menu rendered outside the card and logs what happens when you choose an action with the mouse and the keyboard.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Checks the DOM only
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Accounts for both trees
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Accounts for both trees</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"A card menu rendered outside the card like a React portal, whose click-outside check and event bubbling break menu actions (broken) versus one that checks the menu too and stops propagation (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo opens a card menu rendered outside the card and logs what happens when you choose an action with the mouse and the keyboard.","broken":"Checks the DOM only","fixed":"Accounts for both trees","label":"Showing: Accounts for both trees"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -134,7 +104,7 @@ relatedCases: []
     <p>
       Keep click handlers on real controls, not on wrappers that contain other controls. If you do need a wrapper handler, stop propagation at the portal root, or render the portal higher in the React tree. And check whether the popover attribute or <code>&lt;dialog&gt;</code> can give you the top layer without moving the node at all.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>function useClickOutside(refs, onOutside) {
+    <pre class="case-code"><code>function useClickOutside(refs, onOutside) {
   useEffect(() =&gt; {
     const onDown = (e) =&gt; { if (!refs.some((r) =&gt; r.current?.contains(e.target))) onOutside(); };
     document.addEventListener('pointerdown', onDown, true);
@@ -152,7 +122,7 @@ function CardMenu({ cardRef, onDuplicate, onClose }) {
     document.body,
   );
 }</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('Duplicate from the menu duplicates and does not open the file', async () =&gt; {
+    <pre class="case-code"><code>test('Duplicate from the menu duplicates and does not open the file', async () =&gt; {
   const onOpen = vi.fn(), onDuplicate = vi.fn();
   render(&lt;FileCard name="Q3 report" onOpen={onOpen} onDuplicate={onDuplicate} /&gt;);
   await user.click(screen.getByRole('button', { name: 'Actions for Q3 report' }));

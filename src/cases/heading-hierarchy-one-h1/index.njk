@@ -84,37 +84,7 @@ relatedCases: []
     <p>The list is read from the live markup with <code>querySelectorAll('h1, h2, h3, h4, h5, h6')</code>. The skipped-level warning matches axe's <code>heading-order</code> rule. The other two come from MDN's one-<code>h1</code> advice and a count of bold titles that aren't headings.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="A docs page whose section titles are styled divs, with a logo h1 and an h4 in the sidebar (broken) versus one with one h1 and nested h2 and h3 headings (fixed), with the headings list a screen reader would show"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="heading-hierarchy-one-h1">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo shows the headings list a screen reader builds for a page with styled divs as titles and one with real nested headings.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Styled divs
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Real headings
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Real headings</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"A docs page whose section titles are styled divs, with a logo h1 and an h4 in the sidebar (broken) versus one with one h1 and nested h2 and h3 headings (fixed), with the headings list a screen reader would show","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo shows the headings list a screen reader builds for a page with styled divs as titles and one with real nested headings.","broken":"Styled divs","fixed":"Real headings","label":"Showing: Real headings"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -134,11 +104,11 @@ relatedCases: []
     <p>
       Test what users get. axe catches a missing <code>h1</code> and skipped levels, but not a section title that isn't a heading (its experimental <code>p-as-heading</code> rule, off by default, only looks at bold <code>&lt;p&gt;</code> elements). A short script that lists the headings, or a pass with a screen reader's headings list, catches both. Only use <code>role="heading"</code> with <code>aria-level</code> when you can't change the element, such as in third-party markup.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>function Title({ level, size = 'md', children }) {
+    <pre class="case-code"><code>function Title({ level, size = 'md', children }) {
   const Tag = `h${level}`; // level is required: structure, not looks
   return &lt;Tag className={`title title--${size}`}&gt;{children}&lt;/Tag&gt;;
 }</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('the install guide has one h1, no skipped levels, and every section', async ({ page }) =&gt; {
+    <pre class="case-code"><code>test('the install guide has one h1, no skipped levels, and every section', async ({ page }) =&gt; {
   await page.goto('/docs/install');
   const hs = await page.locator('h1, h2, h3, h4, h5, h6').evaluateAll((els) =&gt;
     els.map((el) =&gt; ({ level: +el.tagName[1], text: el.textContent.trim() })));

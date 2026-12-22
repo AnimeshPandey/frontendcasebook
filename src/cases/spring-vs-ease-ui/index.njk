@@ -84,37 +84,7 @@ relatedCases: []
     <p>The broken mode reads the pill's real animated position from the transition every frame. The fixed mode runs a spring with stiffness 170 and damping 26, which settles without bouncing.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="A segmented control whose sliding indicator uses a 500 millisecond ease transition that stalls when the target changes mid-move (broken) versus a spring that keeps its speed and flows on to the new target (fixed)"
-           data-required="true"
-           data-demo-type="animation"
-           data-demo-slug="spring-vs-ease-ui">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo animates a segmented control indicator with a CSS ease transition and with a spring, and counts sudden slowdowns when the target changes mid-move.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            500 ms ease
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Spring
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Spring</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"A segmented control whose sliding indicator uses a 500 millisecond ease transition that stalls when the target changes mid-move (broken) versus a spring that keeps its speed and flows on to the new target (fixed)","type":"animation","noscript":"<strong>Demo requires JavaScript.</strong> This demo animates a segmented control indicator with a CSS ease transition and with a spring, and counts sudden slowdowns when the target changes mid-move.","broken":"500 ms ease","fixed":"Spring","label":"Showing: Spring"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -134,7 +104,7 @@ relatedCases: []
     <p>
       Read your library's docs on this. Motion, for example, documents that a spring given a fixed <code>duration</code> starts from rest and ignores velocity, while one given <code>visualDuration</code> uses the speed of whatever it interrupts. Keep animating <code>transform</code> so the frames stay cheap, and respect <code>prefers-reduced-motion</code>.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>export function spring(el, { stiffness = 170, damping = 26 } = {}) {
+    <pre class="case-code"><code>export function spring(el, { stiffness = 170, damping = 26 } = {}) {
   let x = 0, v = 0, target = 0, raf = 0;
   const step = (dt) =&gt; {
     const a = stiffness * (target - x) - damping * v;  // pull toward target, damped

@@ -27,7 +27,7 @@ relatedCases:
   <h2>Module Federation singleton shared dependencies</h2>
   <div class="tone-junior">
     <p>Module Federation lets micro-frontends share dependencies at runtime: the design system loads once and is reused by all micro-frontends. The key setting is <code>singleton: true</code>: if multiple micro-frontends try to load the design system, only the first-loaded version runs.</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Shell app's webpack.config.js (module federation plugin)
+    <pre class="case-code"><code>// Shell app's webpack.config.js (module federation plugin)
 new ModuleFederationPlugin({
   name: 'shell',
   shared: {
@@ -47,7 +47,7 @@ new ModuleFederationPlugin({
       <li><strong><code>requiredVersion: '^3.0.0'</code></strong>: throws at runtime if the loaded version doesn't satisfy the semver range</li>
       <li><strong><code>strictVersion: true</code></strong>: throws if exact version doesn't match (use for breaking changes)</li>
     </ul>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Each micro-frontend also declares the shared dep
+    <pre class="case-code"><code>// Each micro-frontend also declares the shared dep
 // They don't need to specify a version; they accept the shell's
 new ModuleFederationPlugin({
   name: 'checkout',
@@ -145,20 +145,7 @@ function broadcastAuthChange(token) {
   <div class="tone-mid"><p>Inspect the buttons in each mode. In drifted mode, the catalog button uses the v3 token scale (border-radius: 8px, gap: 12px) and the checkout button uses the v2 token scale (border-radius: 4px, gap: 8px). Same brand, two versions, silent divergence.</p></div>
   <div class="tone-staff"><p>Open DevTools → Sources in the drifted mode. You'll find both design system versions in the bundle: the same library shipped twice. In aligned mode, one version, shared. This is the bundle size argument alongside the visual consistency argument.</p></div>
 
-  <section class="case-demo" aria-label="Try it: drifted vs aligned design system" data-required="true" data-demo-type="toggle" data-demo-slug="micro-frontend-boundary-drift">
-    <div class="case-demo__header"><span class="case-demo__title">Interactive demo</span></div>
-    <div class="case-demo__body">
-      <noscript><div class="case-demo__noscript"><p><strong>Demo requires JavaScript.</strong></p></div></noscript>
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">Drifted: two versions</button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">Aligned: singleton</button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Aligned, singleton</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"Try it: drifted vs aligned design system","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong>","broken":"Drifted: two versions","fixed":"Aligned: singleton","label":"Showing: Aligned, singleton"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -166,7 +153,7 @@ function broadcastAuthChange(token) {
   <h2>Implementation depth</h2>
   <div class="tone-mid">
     <p>Module Federation's <code>shared</code> config is where boundary contracts are encoded. The key options are <code>singleton: true</code> (one instance; first-loaded version wins), <code>requiredVersion</code> (semver range the loaded version must satisfy), and <code>strictVersion: true</code> (throws if exact version doesn't match). The session MFE should be declared <code>eager: true</code> so it initialises before any consumer MFE attempts to read auth state.</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// shell webpack.config.js: session MFE as eager singleton
+    <pre class="case-code"><code>// shell webpack.config.js: session MFE as eager singleton
 new ModuleFederationPlugin({
   shared: {
     '@company/session-mfe': {

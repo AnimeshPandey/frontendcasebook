@@ -90,37 +90,7 @@ relatedCases: []
     </p>
   </div>
 
-  <section class="case-demo"
-           aria-label="A CI gate running a 500-test suite with 50 flaky tests, with no retries (broken) or one retry and a flake report (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="flaky-suite-quarantine">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo runs a 500-test suite with 50 flaky tests 1,000 times, with and without one retry per failed test.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            No retry
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Retry once, report flakes
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Retry once, report flakes</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"A CI gate running a 500-test suite with 50 flaky tests, with no retries (broken) or one retry and a flake report (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo runs a 500-test suite with 50 flaky tests 1,000 times, with and without one retry per failed test.","broken":"No retry","fixed":"Retry once, report flakes","label":"Showing: Retry once, report flakes"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -140,7 +110,7 @@ relatedCases: []
     <p>
       Retries also hide intermittent real bugs, such as a race in the product code that fails one run in fifty. Keep retries at one, and treat a test that flakes often as a possible product bug before you quarantine it.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// playwright.config.ts
+    <pre class="case-code"><code>// playwright.config.ts
 export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: [['list'], ['json', { outputFile: 'results.json' }]],

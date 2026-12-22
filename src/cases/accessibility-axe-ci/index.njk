@@ -36,7 +36,7 @@ relatedCases: []
     <p>
       Each axe-core violation has an <code>id</code> (the rule, like <code>color-contrast</code> or <code>image-alt</code>) and a <code>nodes</code> array where each node's <code>target</code> is the CSS selector it was found on. A baseline entry is that pair, rule id plus selector, so fixing one instance of <code>color-contrast</code> doesn't accidentally un-baseline every other instance of that same rule elsewhere on the page.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const results = await axe.run();
+    <pre class="case-code"><code>const results = await axe.run();
 const key = (v, node) => `${v.id}::${node.target.join(',')}`;
 const found = new Set(
   results.violations.flatMap(v => v.nodes.map(n => key(v, n)))
@@ -97,37 +97,7 @@ if (newViolations.length) {
     <p>Notice the baseline is keyed by rule id plus CSS selector. That's what lets the check catch a brand-new color-contrast failure on a different element while still ignoring the tracked one.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="CI failing on any axe violation (broken) vs. a baseline diff failing only on new violations (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="accessibility-axe-ci">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo simulates running axe-core in CI against a page with pre-existing violations, comparing a fail-on-any-violation policy against a baseline diff that fails only on new violations; it requires JavaScript to run in your browser.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Fail on any violation
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Baseline: new only
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Baseline: new only</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"CI failing on any axe violation (broken) vs. a baseline diff failing only on new violations (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo simulates running axe-core in CI against a page with pre-existing violations, comparing a fail-on-any-violation policy against a baseline diff that fails only on new violations; it requires JavaScript to run in your browser.","broken":"Fail on any violation","fixed":"Baseline: new only","label":"Showing: Baseline: new only"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}

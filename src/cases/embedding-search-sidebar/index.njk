@@ -87,37 +87,7 @@ relatedCases: []
     <p>The fixed mode's cost moves earlier: watch the one-time load happen before the first query, then compare per-query latency after that against the broken mode's per-query network cost.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="Semantic search over a small doc set: server-side round trip per query (broken) vs. client-side model loaded once, then instant local search (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="embedding-search-sidebar">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo compares server-side embedding search (a round trip per query) against client-side embedding search (a one-time model load, then instant local queries); it requires JavaScript to run in your browser.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Server round trip
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Client-side, loaded once
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Client-side, loaded once</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"Semantic search over a small doc set: server-side round trip per query (broken) vs. client-side model loaded once, then instant local search (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo compares server-side embedding search (a round trip per query) against client-side embedding search (a one-time model load, then instant local queries); it requires JavaScript to run in your browser.","broken":"Server round trip","fixed":"Client-side, loaded once","label":"Showing: Client-side, loaded once"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -137,7 +107,7 @@ relatedCases: []
     <p>
       Don't treat this as one static decision either: a hybrid is legitimate: ship a small client-side index for the fixed core of your content (the material that rarely changes and needs to be fast) and fall back to a server-side call for anything outside that fixed set, like recently added content not yet baked into the shipped index. The two approaches aren't mutually exclusive within the same feature.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import { pipeline } from '@huggingface/transformers';
+    <pre class="case-code"><code>import { pipeline } from '@huggingface/transformers';
 
 const embed = await pipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2');
 const docs = await fetch('/docs-index.json').then((r) =&gt; r.json()); // [{ url, title, vector }]

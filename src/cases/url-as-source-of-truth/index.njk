@@ -24,7 +24,7 @@ relatedCases:
 <section class="case-chapter" data-chapter="concept">
   <h2>Reading and writing URL params</h2>
   <div class="tone-junior">
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Read from URL
+    <pre class="case-code"><code>// Read from URL
 const params = new URLSearchParams(window.location.search);
 const category = params.get('category') || 'all';
 const sort = params.get('sort') || 'popular';
@@ -44,7 +44,7 @@ window.addEventListener('popstate', () => {
   </div>
   <div class="tone-mid">
     <p>In React with React Router v6:</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import { useSearchParams } from 'react-router-dom';
+    <pre class="case-code"><code>import { useSearchParams } from 'react-router-dom';
 
 function ProductFilters() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -99,7 +99,7 @@ function ProductFilters() {
   </div>
   <div class="tone-mid">
     <p>The migration was mechanical. Each <code>useState</code> filter was replaced with a read from <code>URLSearchParams</code> and writes through <code>history.pushState</code>. A <code>popstate</code> listener keeps the UI in sync when the user navigates back/forward. In React Router v6, <code>useSearchParams</code> does this in one hook:</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Before (component state, not shareable)
+    <pre class="case-code"><code>// Before (component state, not shareable)
 const [status, setStatus] = useState('active');
 const [region, setRegion] = useState('all');
 
@@ -121,10 +121,10 @@ const setFilter = (key, value) =&gt;
   <h2>Pattern at a glance</h2>
   <div class="case-ui-strip">
     <p class="case-ui-strip__label">Annotated example: filter state in useState vs URL query params</p>
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
-      <div style="border: 1px solid var(--casebook-border); border-radius: 8px; padding: 16px; background: var(--casebook-bg);">
-        <p style="font-family: var(--mono, monospace); font-size: 11px; color: var(--casebook-ink-faint); margin-bottom: 12px;">✗ FILTER STATE IN COMPONENT STATE</p>
-        <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// State lives in React memory only
+    <div class="case-compare">
+      <div class="case-compare__panel">
+        <p class="case-compare__label">✗ FILTER STATE IN COMPONENT STATE</p>
+        <pre class="case-code"><code>// State lives in React memory only
 const [status, setStatus] = useState('active');
 const [sort, setSort] = useState('date');
 const [page, setPage] = useState(1);
@@ -135,11 +135,11 @@ const [page, setPage] = useState(1);
 // On refresh: state resets to defaults
 // On share: colleague sees unfiltered view
 // On back: browser back doesn't restore filters</code></pre>
-        <p style="font-size: 11px; color: var(--casebook-ink-faint); text-align: center; margin-top: 8px;">URL: <code>/customers</code> (unshareable, lost on refresh)</p>
+        <p class="case-compare__note">URL: <code>/customers</code> (unshareable, lost on refresh)</p>
       </div>
-      <div style="border: 1px solid var(--casebook-border); border-radius: 8px; padding: 16px; background: var(--casebook-bg);">
-        <p style="font-family: var(--mono, monospace); font-size: 11px; color: var(--casebook-ink-faint); margin-bottom: 12px;">✓ FILTER STATE IN URL PARAMS</p>
-        <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// React Router v6
+      <div class="case-compare__panel">
+        <p class="case-compare__label">✓ FILTER STATE IN URL PARAMS</p>
+        <pre class="case-code"><code>// React Router v6
 const [searchParams, setSearchParams] = useSearchParams();
 const status = searchParams.get('status') ?? 'active';
 const sort = searchParams.get('sort') ?? 'date';
@@ -149,7 +149,7 @@ const page = Number(searchParams.get('page') ?? 1);
 // On refresh: URL parsed, same filters applied
 // On share: colleague sees identical filtered view
 // On back: browser back restores previous filter state</code></pre>
-        <p style="font-size: 11px; color: var(--casebook-ink-faint); text-align: center; margin-top: 8px;">URL: <code>/customers?status=active&sort=date</code> (shareable)</p>
+        <p class="case-compare__note">URL: <code>/customers?status=active&sort=date</code> (shareable)</p>
       </div>
     </div>
   </div>
@@ -161,20 +161,7 @@ const page = Number(searchParams.get('page') ?? 1);
   <div class="tone-mid"><p>Notice the URL bar in fixed mode as you click filters. Each filter change updates the querystring. Browser back/forward restores the previous filter state.</p></div>
   <div class="tone-staff"><p>Copy the filtered URL from the fixed demo and open in a new tab. The filters are applied immediately on page load. That's the sharing and SEO benefit in action.</p></div>
 
-  <section class="case-demo" aria-label="Try it: URL state vs component state" data-required="true" data-demo-type="toggle" data-demo-slug="url-as-source-of-truth">
-    <div class="case-demo__header"><span class="case-demo__title">Interactive demo</span></div>
-    <div class="case-demo__body">
-      <noscript><div class="case-demo__noscript"><p><strong>Demo requires JavaScript.</strong></p></div></noscript>
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">Broken: component state</button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">Fixed: URL state</button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Fixed, URL state</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"Try it: URL state vs component state","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong>","broken":"Broken: component state","fixed":"Fixed: URL state","label":"Showing: Fixed, URL state"} %}{% enddemo %}
 </section>
 
 {# -- Chapter: FE Depth -- #}
@@ -182,7 +169,7 @@ const page = Number(searchParams.get('page') ?? 1);
   <h2>Implementing URL state: native API to framework patterns</h2>
   <div class="tone-junior">
     <p>No framework needed for the basics:</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Read: parse current URL querystring
+    <pre class="case-code"><code>// Read: parse current URL querystring
 const params = new URLSearchParams(window.location.search);
 const status = params.get('status') ?? 'all';
 
@@ -204,7 +191,7 @@ window.addEventListener('popstate', () =&gt; {
   </div>
   <div class="tone-mid">
     <p>React Router v6 and Next.js patterns:</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// React Router v6: useSearchParams
+    <pre class="case-code"><code>// React Router v6: useSearchParams
 import { useSearchParams } from 'react-router-dom';
 
 function Filters() {
@@ -242,7 +229,7 @@ function Filters() {
   <div class="tone-staff">
     <p>At design system / team scale, consider a typed URL state hook:</p>
     <p>Not every piece of state belongs in the URL. An open menu, a hover, a draft in a text field or a selection that only matters until the next click would clutter history and links; skip it when the state wouldn't make sense to someone opening the link cold.</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// nuqs has adapters for Next.js, React Router, Remix and TanStack Router
+    <pre class="case-code"><code>// nuqs has adapters for Next.js, React Router, Remix and TanStack Router
 import { useQueryState } from 'nuqs';
 
 function Filters() {

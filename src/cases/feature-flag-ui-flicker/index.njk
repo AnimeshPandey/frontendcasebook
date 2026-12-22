@@ -61,13 +61,13 @@ relatedCases: []
     <p>
       The team's first fix treated it as an animation-smoothness problem, adding a fade-and-slide transition to the banner's entrance. That didn't fix it, smoothing a transition doesn't remove a layout shift, it just makes the same shift take longer to finish moving the content underneath it. The actual fix was moving flag evaluation into their edge middleware, which already ran on every request and kept a flag cache synced from the flag provider with single-digit-millisecond lookups, so the HTML sent to the browser already had the right variant baked in before any client JavaScript ran at all.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// server or edge render: the first HTML already has the right variant
+    <pre class="case-code"><code>// server or edge render: the first HTML already has the right variant
 export async function renderPricing(request) {
   const userId = await sessionUser(request);
   const showBanner = flagCache.isEnabled('new-pricing-banner', { userId });  // local cache, no network hop
   return html`&lt;main&gt;${showBanner ? promoBanner() : ''}${pricingTable()}&lt;/main&gt;`;
 }</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('the pricing page loads without a layout shift', async ({ page }) =&gt; {
+    <pre class="case-code"><code>test('the pricing page loads without a layout shift', async ({ page }) =&gt; {
   await page.goto('/pricing');
   await page.waitForLoadState('networkidle');
   const cls = await page.evaluate(() =&gt; new Promise((resolve) =&gt; {
@@ -102,37 +102,7 @@ export async function renderPricing(request) {
     <p>The measured shift in broken mode is the actual height of the inserted banner, read from the DOM after insertion, the same way a real Cumulative Layout Shift score is computed from actual element movement rather than an assumed constant.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="A simulated article page comparing a feature flag that resolves after first paint and shifts the layout when its banner swaps in, against a flag resolved before paint with no visible shift"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="feature-flag-ui-flicker">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo simulates a page load with a client-side feature flag, comparing a flag that resolves after first paint and shifts the layout when its banner swaps in, against a flag resolved before paint with no visible shift; it requires JavaScript to run in your browser.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Flag after paint
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Flag before paint
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Flag before paint</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"A simulated article page comparing a feature flag that resolves after first paint and shifts the layout when its banner swaps in, against a flag resolved before paint with no visible shift","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo simulates a page load with a client-side feature flag, comparing a flag that resolves after first paint and shifts the layout when its banner swaps in, against a flag resolved before paint with no visible shift; it requires JavaScript to run in your browser.","broken":"Flag after paint","fixed":"Flag before paint","label":"Showing: Flag before paint"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
