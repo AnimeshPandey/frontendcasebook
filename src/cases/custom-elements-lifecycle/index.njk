@@ -148,6 +148,43 @@ customElements.define('price-ticker', PriceTicker);</code></pre>
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A custom element starts a <code>setInterval</code> in <code>connectedCallback</code>. After users drag it to new spots it ticks faster, and once removed it keeps fetching. What fix covers both?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Start the interval in the constructor, which runs once</button>
+    <button class="case-check__opt" data-correct>Clear the interval in <code>disconnectedCallback</code></button>
+    <button class="case-check__opt">Clear any old interval at the top of <code>connectedCallback</code></button>
+    <button class="case-check__opt">Nothing, as the browser stops timers of removed elements</button>
+  </div>
+  <p class="case-check__why">The concept and story chapters: whatever <code>connectedCallback</code> starts, <code>disconnectedCallback</code> should stop, so the fix clears the timer there. A move runs the pair, and a removal runs disconnect.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A custom element already in a list is moved to the bottom with <code>list.appendChild(el)</code>. Which of its lifecycle callbacks run?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">None, because it never left the document</button>
+    <button class="case-check__opt">Only <code>connectedCallback</code>, as it is inserted again</button>
+    <button class="case-check__opt" data-correct><code>disconnectedCallback</code>, then <code>connectedCallback</code></button>
+    <button class="case-check__opt"><code>connectedMoveCallback</code> only, as it was a move</button>
+  </div>
+  <p class="case-check__why">The hook chapter: moving an element with <code>appendChild</code> or <code>insertBefore</code> removes and inserts it again, so the browser calls <code>disconnectedCallback</code> and then <code>connectedCallback</code>.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">An element parsed from HTML reads its child elements once in <code>connectedCallback</code> and sometimes finds none. Why, and what does the case suggest?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The parser connects it before its children; use <code>slotchange</code> or a <code>MutationObserver</code></button>
+    <button class="case-check__opt">Children are not readable until the constructor ends; read them there instead</button>
+    <button class="case-check__opt">Children only appear after <code>attributeChangedCallback</code>; read them there</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: children aren't guaranteed to exist in <code>connectedCallback</code> for parsed elements, because the parser connects the element before its children, so use <code>slotchange</code> or a <code>MutationObserver</code>.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

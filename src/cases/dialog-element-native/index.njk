@@ -132,7 +132,7 @@ relatedCases: []
   const ref = useRef(null);
   useEffect(() =&gt; {
     const d = ref.current;
-    if (open &amp;&amp; !d.open) d.showModal();
+    if (open &amp;&amp; !d.open) { d.returnValue = ''; d.showModal(); } // Escape keeps the last value
     if (!open &amp;&amp; d.open) d.close();
   }, [open]);
   return (
@@ -163,6 +163,41 @@ relatedCases: []
       A message that doesn't block the page, like a cookie notice or a toast, is not worth <code>showModal()</code>; a non-modal <code>show()</code> or a plain region is enough.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A delete confirmation is a <code>div</code> with <code>position: fixed</code> and a dark overlay, so mouse users can't click the page behind. What still goes wrong for a keyboard user?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Nothing, because if the mouse can't reach the page, Tab can't either</button>
+    <button class="case-check__opt">Escape closes it, but focus is not returned to the trigger</button>
+    <button class="case-check__opt" data-correct>Tab walks focus into the page behind, and Escape does nothing</button>
+  </div>
+  <p class="case-check__why">The hook chapter: a div overlay blocks the mouse and nothing else. Tab moves focus out of the box into links behind the overlay, and Escape does nothing.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A dialog opened with <code>showModal()</code> sits inside a parent with <code>overflow: hidden</code>, and a sticky header has <code>z-index: 9999</code>. How does the dialog render?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>In the top layer, above the header and not clipped by the parent</button>
+    <button class="case-check__opt">Under the header, unless the dialog gets a higher z-index</button>
+    <button class="case-check__opt">Clipped by the parent, unless it is portalled into the body</button>
+  </div>
+  <p class="case-check__why">The concept chapter: a modal dialog renders in the top layer, above the normal stacking order, so no <code>z-index</code> on any ancestor can cover it and <code>overflow: hidden</code> on a parent can't clip it.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">While a modal dialog is open, a date picker inside it renders its popup into <code>document.body</code> through a portal. The popup can't be clicked or focused. Why?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The popup's z-index puts it below the dialog's backdrop</button>
+    <button class="case-check__opt" data-correct>Everything outside the open modal dialog is inert, the portal too</button>
+    <button class="case-check__opt"><code>showModal()</code> runs a focus trap that rejects outside targets</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: everything outside the open modal dialog is inert, including menus, date pickers and tooltips that render into <code>document.body</code>; point the portal's container at the dialog instead.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

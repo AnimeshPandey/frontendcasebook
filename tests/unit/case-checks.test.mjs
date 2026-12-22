@@ -11,7 +11,7 @@ const all = readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirector
 const stories = all.filter((c) => /^story: true$/m.test(c.src));
 const live = new Set(JSON.parse(readFileSync(new URL('../fixtures/live-slugs.json', import.meta.url), 'utf8')));
 // Live cases still waiting for their Check yourself chapter; this may only fall.
-const STILL_WITHOUT = 156;
+const STILL_WITHOUT = 136;
 
 test('story cases carry well-formed checks and a 3-question Your turn', () => {
   assert.ok(stories.length >= 3, 'expected at least the 3 pilot story cases');

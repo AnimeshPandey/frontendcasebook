@@ -143,7 +143,7 @@ relatedCases:
 
 <section class="case-chapter" data-chapter="demo">
   <h2>Try it: motion without guard vs motion safe</h2>
-  <div class="tone-junior"><p>"No guard" shows a slide animation that runs regardless of your OS motion setting. "Motion safe" wraps the animation in a no-preference query: if your OS has Reduce Motion on, no animation plays. Toggle your OS setting (System Preferences → Accessibility → Motion) to see the difference.</p></div>
+  <div class="tone-junior"><p>"No guard" shows a slide animation that runs regardless of your OS motion setting. "Motion safe" wraps the animation in a no-preference query: if your OS has Reduce Motion on, no animation plays. Toggle your OS setting (on macOS, System Settings → Accessibility → Display → Reduce motion; on iOS, Settings → Accessibility → Motion) to see the difference.</p></div>
   <div class="tone-mid"><p>In the motion-safe version, the CSS media query is doing the work, with no JavaScript, no class toggling, no matchMedia listener. The browser reads the OS preference at paint time and applies the right styles. This is the correct default approach.</p></div>
   <div class="tone-staff"><p>For JavaScript-driven animations (Web Animations API, Framer Motion, GSAP), use <code>window.matchMedia('(prefers-reduced-motion: reduce)').matches</code> to read the preference and conditionally skip the animation. Add a change listener to respond to OS preference changes mid-session.</p></div>
 
@@ -157,7 +157,7 @@ relatedCases:
     <p>Phones and computers have a setting, called Reduce Motion on Apple devices, for people who feel dizzy or sick when things move on screen. CSS reads it with <code>@media (prefers-reduced-motion: reduce)</code>, and JavaScript reads it with <code>window.matchMedia</code>. Reading it in JavaScript also lets the page react when someone changes the setting while the page is open, so the still version appears straight away instead of after a reload.</p>
   </div>
   <div class="tone-mid">
-    <p>The <code>prefers-reduced-motion</code> media query can be read in JavaScript using <code>window.matchMedia</code>. Add a <code>change</code> listener to respond to users toggling the setting mid-session; this matters for accessibility users who may adjust OS settings while using the app. The listener fires synchronously when the OS preference changes, so you can immediately swap states.</p>
+    <p>The <code>prefers-reduced-motion</code> media query can be read in JavaScript using <code>window.matchMedia</code>. Add a <code>change</code> listener to respond to users toggling the setting mid-session; this matters for accessibility users who may adjust OS settings while using the app. The listener fires when the OS preference changes, at the browser's next rendering update, so you can swap states straight away.</p>
     <pre class="case-code"><code>// JS check for motion preference, used for JS-driven animations
 const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -180,9 +180,47 @@ mq.addEventListener('change', applyMotionPreference); // on change</code></pre>
       <li><strong>Classify animations by vestibular risk:</strong> parallax, spinning, zooming, and large-area translates are high-risk; opacity crossfades and color transitions are low-risk. High-risk animations need a full static fallback; low-risk animations can run in reduced-motion mode.</li>
       <li><strong>Jump-to-end state:</strong> when removing animation, always show the end state of the animation, not the start state. A collapsed menu should appear fully open; a fade-in element should appear fully visible. The start state is often invisible or partial.</li>
       <li><strong>Test with DevTools emulation:</strong> Chrome DevTools → Rendering panel → "Emulate CSS media feature prefers-reduced-motion" lets you test without changing OS settings. Add this to your visual regression test matrix.</li>
-      <li><strong>WCAG 2.1 SC 2.3.3 (AAA)</strong> requires animations triggered by interaction to be disableable. If your animation plays on scroll, click, or hover, Reduce Motion must stop it. Decorative background animations (not interaction-triggered) fall under the AAA criterion and are strongly recommended to respect but not strictly required at AA.</li>
+      <li><strong>WCAG 2.1 SC 2.3.3 (AAA)</strong> requires animations triggered by interaction to be disableable. If your animation plays on scroll, click, or hover, Reduce Motion must stop it. Decorative background animations that start on their own are not covered by 2.3.3. If one runs for more than five seconds, 2.2.2 Pause, Stop, Hide (Level A) requires a way to pause it, and respecting Reduce Motion is still the kind choice.</li>
     </ul>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">An onboarding flow shows three arrows one after another using animation timing. Adding <code>animation: none</code> under reduce left them overlapping. Which fix does the case use?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Use the global override that sets every animation duration to 0.01ms</button>
+    <button class="case-check__opt">Keep the arrows and stagger them with <code>transition-delay</code> instead</button>
+    <button class="case-check__opt" data-correct>Show a static numbered list by default, and arrows only under no-preference</button>
+    <button class="case-check__opt">Show all three arrows at once, but label each one with its step number</button>
+  </div>
+  <p class="case-check__why">The second story: a static numbered list became the base layer, always in the DOM, and the animated arrows only rendered inside prefers-reduced-motion: no-preference.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Why does the case call the no-preference guard easier to maintain than the reduce override?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>A new animation is opt-in, so it cannot ship without reduced motion protection</button>
+    <button class="case-check__opt">Browsers evaluate no-preference earlier, so animations start with less delay</button>
+    <button class="case-check__opt">One guard rule also removes focus ring transitions, so nothing is missed</button>
+    <button class="case-check__opt">Some browsers ignore the reduce value, so its overrides often never apply</button>
+  </div>
+  <p class="case-check__why">The concept chapter: with the guard, animations are inherently opt-in, so you never accidentally ship one without protection; the reduce override needs a matching override for every new animation.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">You are classifying a site's animations by vestibular risk. Which one may keep running when the user has set reduced motion?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A hero whose layers move at different rates as the page scrolls</button>
+    <button class="case-check__opt">A panel that slides in across a large area of the screen</button>
+    <button class="case-check__opt">A logo that zooms and spins into place as the page loads</button>
+    <button class="case-check__opt" data-correct>A short opacity crossfade between two states of a card</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: parallax, spinning, zooming and large-area translates are high-risk, while opacity crossfades and colour transitions are low-risk and can run in reduced-motion mode.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

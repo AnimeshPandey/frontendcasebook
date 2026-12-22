@@ -111,6 +111,44 @@ new IntersectionObserver(([entry]) =&gt; {
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A scroll handler that shrinks a header and moves a progress bar stutters on a phone. Wrapping it in <code>requestAnimationFrame</code> changes nothing. Why?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">rAF callbacks run after layout, so the handler's layout runs twice</button>
+    <button class="case-check__opt">The listener needs <code>{ passive: true }</code> before rAF can throttle it</button>
+    <button class="case-check__opt">rAF only throttles at 60 Hz, and the phone's screen runs at 120 Hz</button>
+    <button class="case-check__opt" data-correct>Scroll events already arrive at most once per frame, so rAF can't cut them</button>
+  </div>
+  <p class="case-check__why">The hook: browsers already deliver scroll at most once per frame, so a rAF wrapper cannot make it fewer; the cost is the work the handler does in each frame.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Inside a scroll handler, which order avoids making the browser recalculate layout on the spot?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Write the custom properties first, then read <code>offsetHeight</code></button>
+    <button class="case-check__opt" data-correct>Read <code>offsetHeight</code> and <code>scrollY</code> first, then write styles</button>
+    <button class="case-check__opt">Write styles, then read only <code>scrollY</code>, which never forces layout</button>
+    <button class="case-check__opt">Read and write in any order, as long as it all runs inside rAF</button>
+  </div>
+  <p class="case-check__why">The concept chapter: read first and write after, because a style write followed by a read of offsetHeight, getBoundingClientRect() or even scrollY forces layout, while reads at the top use the layout the browser already has.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Where does the case say a <code>requestAnimationFrame</code> tick still earns its place?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Coalescing WebSocket price ticks that would redraw the same chart</button>
+    <button class="case-check__opt">Throttling a scroll listener that reads layout after writing styles</button>
+    <button class="case-check__opt">Replacing a scroll listener that only stores <code>scrollY</code> in a variable</button>
+    <button class="case-check__opt">Letting a <code>touchmove</code> listener stop blocking the page's scrolling</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: coalesce with a rAF tick when updates come from sources not tied to frames, such as a WebSocket pushing 200 price ticks a second, or several sources redrawing the same chart.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

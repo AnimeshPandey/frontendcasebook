@@ -47,14 +47,14 @@ container.addEventListener('click', (e) => {
   if (e.target.matches('.delete-btn')) deleteRow(e.target);
 });
 
-// Pattern 3: stop propagation for specific children
+// Pattern 3: skip specific children
 container.addEventListener('click', (e) => {
   if (e.target.closest('.no-bubble')) return; // opt-out
   handleClick(e);
 });</code></pre>
   </div>
   <div class="tone-staff">
-    <p>When NOT to use delegation: when you need to listen to non-bubbling events (focus, blur; use focusin/focusout instead), or when the parent element has <code>pointer-events: none</code>, or in virtual DOM frameworks where the framework already delegates (React's synthetic event system delegates to the root, so adding native listeners per-item fights the framework).</p>
+    <p>When NOT to use delegation: when you need to listen to non-bubbling events (focus, blur; use focusin/focusout instead), or when the parent element has <code>pointer-events: none</code> and its children don't set it back to <code>auto</code>, or in virtual DOM frameworks where the framework already delegates (React's synthetic event system delegates to the root, so adding native listeners per-item fights the framework).</p>
   </div>
 </section>
 
@@ -62,13 +62,13 @@ container.addEventListener('click', (e) => {
 <section class="case-chapter" data-chapter="story-1">
   <h2>The table that got slower every sort</h2>
   <div class="tone-junior">
-    <p>Alex built an admin panel with a 1000-row activity log table. Each row had a "View details" button. He attached a click listener to every button in a loop when the table mounted. It worked fine. Then the team added filter and sort controls. Every time you filtered or sorted, the table re-rendered: the old rows were removed from the DOM, new rows were created, and the loop ran again to attach 1000 new listeners. After three filter operations, the page was noticeably sluggish. In Firefox's memory profiler, detached DOM nodes were accumulating, old row elements that had been removed from the DOM but not garbage collected because their listener references kept them alive.</p>
+    <p>Alex built an admin panel with a 1000-row activity log table. Each row had a "View details" button. He attached a click listener to every button in a loop when the table mounted. It worked fine. Then the team added filter and sort controls. Every time you filtered or sorted, the table re-rendered: the old rows were removed from the DOM, new rows were created, and the loop ran again to attach 1000 new listeners. After three filter operations, the page was noticeably sluggish. In Firefox's memory profiler, detached DOM nodes were accumulating: old row elements removed from the DOM but never garbage collected.</p>
   </div>
   <div class="tone-mid">
-    <p>The root cause: 1000 calls to <code>addEventListener</code> on mount, no calls to <code>removeEventListener</code> on unmount/re-render. Each listener holds a reference to its row element. When rows were re-created after sort, the old elements became "detached DOM nodes": no longer in the tree, but still in memory because the JavaScript listener closure referenced them. This is the classic event listener memory leak pattern, amplified by the re-render cycle.</p>
+    <p>The root cause was one line in that loop. Besides attaching a listener, it pushed each button into a module-level array for keyboard shortcuts, and nothing ever cleared it. The array kept every old row alive, and each row's listener and data object with it. A listener that points only at its own removed row is not a leak by itself, because the garbage collector frees the pair. It becomes one when something long-lived still holds the row, such as that array, or a listener on <code>window</code> whose closure points at it.</p>
   </div>
   <div class="tone-staff">
-    <p>Memory profiling showed ~4MB of detached DOM nodes after 10 sort operations on a 1000-row table. The leak was proportional: each row's listener held a reference to its <code>&lt;tr&gt;</code> element plus the row's data object. Multiplied by 1000 rows, 10 re-renders, this created 10,000 unreachable but uncollected element references. On Safari iOS (which has a smaller JS heap limit), this was causing tab crashes on the activity log page after extended sessions.</p>
+    <p>Memory profiling showed ~4MB of detached DOM nodes after 10 sort operations on a 1000-row table. The leak was proportional: 1000 rows times 10 re-renders left 10,000 old rows in the array, each with its listener and data object. Delegation removed the per-row loop, and the array went with it. On Safari iOS (which has a smaller JS heap limit), this was causing tab crashes on the activity log page after extended sessions.</p>
   </div>
 </section>
 
@@ -119,8 +119,8 @@ rows.forEach(row =&gt; {
 });
 // 1000 rows = 1000 addEventListener calls
 // Re-render after sort = another 1000 calls
-// Old rows: detached but not GC'd (leak)</code></pre>
-        <p class="case-compare__note">O(n) listeners, grows with list, leaks on re-render</p>
+// Old rows: leak if anything else still holds them</code></pre>
+        <p class="case-compare__note">O(n) listeners, rebound on every render</p>
       </div>
       <div class="case-compare__panel">
         <p class="case-compare__label">✓ ONE DELEGATED LISTENER ON PARENT</p>
@@ -133,7 +133,7 @@ tbody.addEventListener('click', (event) =&gt; {
 });
 // 1000 rows = 1 addEventListener call
 // Re-render after sort = 0 additional calls
-// Old rows: GC'd immediately, no leak</code></pre>
+// Old rows: nothing to unbind or clean up</code></pre>
         <p class="case-compare__note">O(1) listeners: constant cost regardless of row count</p>
       </div>
     </div>
@@ -195,8 +195,8 @@ container.addEventListener('click', (e) =&gt; {
     <ul>
       <li><strong>When delegation fails</strong>: <code>focus</code> and <code>blur</code> do not bubble; use <code>focusin</code>/<code>focusout</code> instead, which do bubble</li>
       <li><strong>stopPropagation</strong>: any child that calls <code>event.stopPropagation()</code> will prevent the event reaching your delegated parent listener, so avoid stopPropagation in component libraries</li>
-      <li><strong>pointer-events: none</strong>: if the parent has this CSS, it won't receive clicks, so check the computed style if delegation mysteriously stops working</li>
-      <li><strong>Shadow DOM</strong>: events don't bubble across shadow boundaries by default, so delegation only works within the same shadow root</li>
+      <li><strong>pointer-events: none</strong>: clicks pass through the parent and every child that inherits it, so check the computed style if delegation mysteriously stops working</li>
+      <li><strong>Shadow DOM</strong>: composed events such as click do cross shadow boundaries, but <code>event.target</code> is retargeted to the host, so read <code>event.composedPath()</code> to see what was clicked inside</li>
     </ul>
   </div>
   <div class="tone-staff">
@@ -218,6 +218,41 @@ React.useEffect(() =&gt; {
 // or listen on window/document</code></pre>
     <p>For virtual lists (react-window, react-virtual): the component only renders visible rows, so per-row listeners are re-attached on every scroll. Delegation on the scroller container is essential here: the container is always mounted, rows come and go. Pass <code>data-id</code> attributes to virtual row elements and delegate from the container.</p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A table attaches a click listener to each of its 1000 rows, and rows added later by Load more have no handler. Which approach does the case recommend?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Re-run the attach loop after every render so new rows get listeners</button>
+    <button class="case-check__opt" data-correct>One listener on the <code>tbody</code> that finds the row with <code>closest()</code></button>
+    <button class="case-check__opt">Keep one listener per row, but remove them before each re-render</button>
+  </div>
+  <p class="case-check__why">The story and concept chapters: one listener on the <code>tbody</code> hears clicks from every row through bubbling, and <code>event.target.closest()</code> finds which row; rows added later work with no re-binding.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A delegated list handler reads <code>event.target.dataset.itemId</code> to find the clicked item. Clicking the icon <code>span</code> inside an item's button finds nothing. Why?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct><code>event.target</code> is the innermost element, the span; use <code>closest()</code></button>
+    <button class="case-check__opt">The span's click doesn't bubble, so the list gets a different event</button>
+    <button class="case-check__opt"><code>event.target</code> is the list; the item is in <code>event.currentTarget</code></button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: <code>event.target</code> is the innermost element clicked, so a click on a span inside your button has the span as its target; use <code>event.target.closest()</code> instead.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">In a React table, a developer adds a native <code>addEventListener</code> to each row in <code>useEffect</code>, hoping to save React work. What does the case say about this?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It is faster, since native listeners skip React's synthetic events</button>
+    <button class="case-check__opt">It is needed, since <code>onClick</code> attaches one listener per element</button>
+    <button class="case-check__opt" data-correct>React already delegates to the root, so this adds a second listener</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: React's synthetic event system already delegates events to the root container, so native listeners per item fight the framework and add a second listener alongside React's delegation.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}
