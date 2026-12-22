@@ -8,7 +8,7 @@ Live at **[frontendcasebook.com](https://frontendcasebook.com/)**.
 | Layer | Choice |
 |-------|--------|
 | SSG | Eleventy 11 (`@11ty/eleventy ^2.0.1`) |
-| CSS | Vanilla custom properties (casebook-tokens + casebook-layout + casebook-components) |
+| CSS | Vanilla custom properties; colours from `tokens/tokens.json` |
 | JS | Vanilla ES modules (no bundler, no framework) |
 | Progress | `localStorage` (`casebook-companion-v1`) + hub/case UI via `casebook-progression.js` |
 | Sign-in (built, not switched on) | `/account/`: email link through the Worker in `workers/api/`; hidden until `api.enabled` is true in `site.json` |
@@ -53,7 +53,7 @@ npm run build && npm run snapshot -- compare /tmp/before   # exits 1 and lists t
 ## Content
 
 - **`src/_data/manifest.json`** — the list of every planned case; its `stats` block has the counts. Only entries with `status: "live"` get permalinks, sitemap entries, and RSS items.
-- **`src/cases/<slug>/index.njk`** — one Nunjucks file per case; uses `case-layout.njk`
+- **`src/cases/<slug>/index.njk`** — one Nunjucks file per case; uses `case-layout.njk`. Cases made with `npm run new` are `case.md` instead (Markdown with the component shortcodes)
 - **`src/cases/<slug>/casey.json`** — tier-aware hints, anecdotes, and voice script for Casey
 - **`src/writing/<slug>/index.md`** — a Writing post (Markdown, `article-layout.njk`). Front matter `cases: [slug, …]` lists the live cases it extends; Casey links them at the end. Asides in Casey's voice: `{% casey "tip" %}…{% endcasey %}` (`tldr` for the opening summary, `tip`, `gotcha` or `staff`). Share and Substack cover card: `python3 scripts/casey-images.py og-posts`.
 
@@ -92,13 +92,13 @@ hidden forever), ui-strip, references, chapter order/learning path, and the
 pre-done quality checklist. Read that before authoring a case; this is just the
 command sequence.
 
-1. Scaffold from an existing `idea`-status manifest entry:
-   `node scripts/scaffold-case.mjs promote <slug>`
+1. Scaffold from the case blueprint: `npm run new -- case <slug>` (uses the
+   manifest entry when there is one, otherwise asks for the details)
 2. Author content per the guide above (chapters, `casey.json` hints + voice +
    actions, ui-strip, references)
 3. Create `src/assets/js/demos/<slug>.js` exporting `initDemo()` — required for
    **every** `demoType`, see the guide's "The demo" section
-4. Validate: `node scripts/scaffold-case.mjs check <slug>`
+4. Validate: `npm run new -- check <slug>`
 5. Build and actually look at the rendered page before considering it done —
    content/visual correctness isn't caught by tests
 6. Going live is a separate, human-gated step: `confirm-publish.py` in the `ideas`
@@ -111,7 +111,7 @@ command sequence.
 `src/_data/manifest.json` is edited in this repo; nothing generates it. To add a case that isn't in it yet:
 
 ```bash
-node scripts/scaffold-case.mjs new
+npm run new -- new
 ```
 
 It asks for the title, track and a few other fields, adds the entry with `status: "idea"`, updates `stats` and creates the case's files. Don't set `status: "live"` or `publishedAt` by hand: step 6 above does that.
@@ -126,7 +126,7 @@ One so far, at `/challenges/departure-board/`. It is a pilot: noindex, and linke
 
 ## Architecture reference
 
-Full architecture spec: `ideas/projects/case-studies/docs/platform/PLATFORM-ARCHITECTURE.md`
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) says where each thing lives and how to make a change that reaches every page; [`docs/adr/`](docs/adr/) has the decisions behind it. [`CONTRIBUTING.md`](CONTRIBUTING.md) is the short version for anyone making a change.
 
 Key contracts:
 - `site.json` is the only URL source — all paths use `{{ '/path/' | url }}` (Eleventy pathPrefix-aware)
