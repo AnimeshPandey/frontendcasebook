@@ -16,6 +16,7 @@ const DEFAULT_PAGES = [
   '/search/?q=focus',
   '/account/',
   '/review/',
+  '/quiz/',
   '/interview/',
   '/whats-new/',
   '/links/',

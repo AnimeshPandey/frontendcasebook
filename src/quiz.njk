@@ -1,0 +1,113 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: cases
+title: "Quiz builder"
+description: "Build a frontend quiz from the Casebook's case checks and the book's questions: pick tracks or book parts, a level, a length and a mode, then share the same quiz with a link."
+hubStyles: true
+bookStyles: true
+slug: quiz
+permalink: /quiz/index.html
+---
+<div class="casebook-hub book quiz-page" data-quiz>
+  <header class="casebook-hub__hero">
+    <h1 class="casebook-hub__title">Quiz builder</h1>
+    <p class="casebook-hub__subtitle">Questions from the checks in the cases and the book's {{ fdm.quiz | length }}. Pick what to cover, a level, a length and a mode. Your answers stay on this device.</p>
+    <p class="quiz-links"><a href="{{ '/interview/' | url }}">Interview mode</a> · <a href="{{ '/review/' | url }}">Review session</a> · <a href="{{ '/book/quiz/' | url }}">Today's question</a></p>
+  </header>
+
+  <noscript><p>The quiz builder needs JavaScript. Every question also sits in its case or at the end of its book chapter.</p></noscript>
+
+  <form class="quiz-setup" data-quiz-setup hidden>
+    <p class="quiz-shared" data-shared hidden></p>
+
+    <fieldset class="quiz-field">
+      <legend class="quiz-field__legend">What to cover</legend>
+      <p class="quiz-note">Pick none to draw from everything. A track also brings in the book questions that link to its cases.</p>
+      <details class="quiz-pick">
+        <summary class="quiz-pick__summary">Case tracks <span class="quiz-pick__count" data-picked="t">all</span></summary>
+        <div class="quiz-pick__grid">
+          {% for t in tracksProgress | sort(false, false, 'label') %}{% if t.live %}
+          <label class="quiz-check"><input type="checkbox" name="t" value="{{ t.track }}"> <span>{{ t.label }}</span></label>
+          {% endif %}{% endfor %}
+        </div>
+      </details>
+      <details class="quiz-pick">
+        <summary class="quiz-pick__summary">Book parts <span class="quiz-pick__count" data-picked="p">all</span></summary>
+        <div class="quiz-pick__grid">
+          {% for p in fdm.parts %}
+          <label class="quiz-check"><input type="checkbox" name="p" value="{{ p.n }}"> <span>Part {{ p.n }}: {{ p.name }}</span></label>
+          {% endfor %}
+        </div>
+      </details>
+    </fieldset>
+
+    <fieldset class="quiz-field">
+      <legend class="quiz-field__legend">Level</legend>
+      <div class="quiz-choices">
+        <label class="quiz-check"><input type="radio" name="l" value="" checked> <span>Any</span></label>
+        <label class="quiz-check"><input type="radio" name="l" value="junior"> <span>Junior</span></label>
+        <label class="quiz-check"><input type="radio" name="l" value="mid"> <span>Mid</span></label>
+        <label class="quiz-check"><input type="radio" name="l" value="staff"> <span>Staff</span></label>
+      </div>
+      <p class="quiz-note">A case check carries its own level, mid when the case doesn't set one. A book question takes its chapter's level: L3 counts as junior, L4 and L5 as mid, L6 as staff.</p>
+    </fieldset>
+
+    <fieldset class="quiz-field">
+      <legend class="quiz-field__legend">Length</legend>
+      <div class="quiz-choices">
+        <label class="quiz-check"><input type="radio" name="n" value="5"> <span>5 questions</span></label>
+        <label class="quiz-check"><input type="radio" name="n" value="10" checked> <span>10 questions</span></label>
+        <label class="quiz-check"><input type="radio" name="n" value="20"> <span>20 questions</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="quiz-field">
+      <legend class="quiz-field__legend">Mode</legend>
+      <div class="quiz-choices quiz-choices--stack">
+        <label class="quiz-check"><input type="radio" name="m" value="learn" checked> <span><b>Learn</b>: the explanation after each answer</span></label>
+        <label class="quiz-check"><input type="radio" name="m" value="test"> <span><b>Test</b>: your score at the end</span></label>
+        <label class="quiz-check"><input type="radio" name="m" value="timed"> <span><b>Timed</b>: a test with one minute a question</span></label>
+      </div>
+    </fieldset>
+
+    <p class="quiz-pool" data-pool aria-live="polite"></p>
+    <div class="quiz-actions">
+      <button type="submit" class="btn btn--primary" data-start>Start the quiz</button>
+      <button type="button" class="btn btn--ghost" data-resume hidden>Continue your last quiz</button>
+    </div>
+  </form>
+
+  <section class="quiz-run" data-quiz-run hidden aria-labelledby="quiz-run-h">
+    <div class="quiz-run__bar">
+      <h2 id="quiz-run-h" class="quiz-run__count" tabindex="-1" data-count></h2>
+      <p class="quiz-run__timer" data-timer hidden></p>
+    </div>
+    <div data-q></div>
+    <div class="quiz-actions">
+      <button type="button" class="btn btn--primary" data-next disabled>Next question</button>
+      <button type="button" class="btn btn--ghost" data-end>End the quiz</button>
+    </div>
+    <p class="visually-hidden" aria-live="assertive" data-announce></p>
+  </section>
+
+  <section class="quiz-results" data-quiz-results hidden aria-labelledby="quiz-results-h">
+    <h2 id="quiz-results-h" class="quiz-results__score" tabindex="-1" data-score></h2>
+    <p class="quiz-note" data-summary></p>
+    <p class="quiz-review" data-review hidden></p>
+    <div data-weak></div>
+    <div data-topics></div>
+    <div data-missed></div>
+    <div class="quiz-actions">
+      <button type="button" class="btn btn--primary" data-share>Copy a link to this quiz</button>
+      <a class="btn btn--ghost" href="{{ '/quiz/' | url }}" data-again>Build another quiz</a>
+    </div>
+    <p class="quiz-note" role="status" data-share-status></p>
+  </section>
+
+  <section class="quiz-history" data-history hidden aria-labelledby="quiz-history-h">
+    <h2 id="quiz-history-h" class="book__section-title">Your recent quizzes</h2>
+    <p class="quiz-note" data-seen></p>
+    <ol class="quiz-history__list" data-runs></ol>
+  </section>
+</div>
+<script type="module" src="{{ '/assets/js/quiz/page.mjs' | url }}"></script>

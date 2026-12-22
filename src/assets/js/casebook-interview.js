@@ -323,6 +323,7 @@
         var result = btn.dataset.result;
         session.results[currentSlug] = result;
         saveSession(session);
+        if (result === 'yes' && window.CaseyCompanion && window.CaseyCompanion.clearReview) window.CaseyCompanion.clearReview(currentSlug);
 
         // Skip the reaction (and its delay) entirely under reduced-motion
         // or "off" intensity — an interview run should stay snappy for a

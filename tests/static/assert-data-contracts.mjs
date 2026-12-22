@@ -9,7 +9,7 @@ const site = deployRoot();
 const json = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 const errors = [];
 
-// Covers only the keywords our schemas use: type, const, pattern, required, properties, additionalProperties, items.
+// Covers only the keywords our schemas use: type, const, enum, pattern, required, properties, additionalProperties, items.
 function check(schema, v, at) {
   const t = Array.isArray(v) ? 'array' : v === null ? 'null' : Number.isInteger(v) ? 'integer' : typeof v;
   const types = [].concat(schema.type ?? []);
@@ -18,6 +18,7 @@ function check(schema, v, at) {
     return;
   }
   if ('const' in schema && v !== schema.const) errors.push(`${at}: is ${JSON.stringify(v)}, the contract says ${schema.const}`);
+  if (schema.enum && !schema.enum.includes(v)) errors.push(`${at}: is ${JSON.stringify(v)}, the contract allows ${schema.enum.join(', ')}`);
   if (schema.pattern && typeof v === 'string' && !new RegExp(schema.pattern).test(v)) errors.push(`${at}: "${v}" does not match ${schema.pattern}`);
   if (t === 'object') {
     for (const k of schema.required ?? []) if (!(k in v)) errors.push(`${at}.${k}: missing`);
@@ -30,7 +31,7 @@ function check(schema, v, at) {
   if (t === 'array' && schema.items) v.forEach((x, i) => check(schema.items, x, `${at}[${i}]`));
 }
 
-const files = { cases: 'data/cases.json', tracks: 'data/tracks.json', stats: 'casebook-stats.json' };
+const files = { cases: 'data/cases.json', tracks: 'data/tracks.json', stats: 'casebook-stats.json', questions: 'data/questions.json' };
 const out = {};
 for (const [name, rel] of Object.entries(files)) {
   out[name] = json(path.join(site, rel));
@@ -44,6 +45,14 @@ if (out.cases.cases.length !== live.length) errors.push(`cases.json lists ${out.
 if (liveInTracks !== live.length) errors.push(`tracks.json counts ${liveInTracks} live cases, the manifest has ${live.length}`);
 if (out.stats.liveCases !== live.length) errors.push(`casebook-stats.json says ${out.stats.liveCases} live, the manifest has ${live.length}`);
 out.cases.cases.filter((c) => !trackIds.has(c.track)).forEach((c) => errors.push(`${c.slug}: track "${c.track}" is not in tracks.json`));
+const caseSlugs = new Set(out.cases.cases.map((c) => c.slug));
+const qIds = new Set();
+for (const q of out.questions.questions) {
+  if (qIds.has(q.id)) errors.push(`questions.json: id ${q.id} is used twice`);
+  qIds.add(q.id);
+  if (!(q.answer >= 0 && q.answer < q.options.length)) errors.push(`questions.json ${q.id}: answer ${q.answer} is not one of its ${q.options.length} options`);
+  q.cases.filter((s) => !caseSlugs.has(s)).forEach((s) => errors.push(`questions.json ${q.id}: links "${s}", which is not a live case`));
+}
 if (json(path.join(site, 'feed.json')).version !== 'https://jsonfeed.org/version/1.1') errors.push('feed.json is not JSON Feed 1.1');
 
 if (errors.length) {

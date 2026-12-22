@@ -38,6 +38,7 @@
     if (!top || top.dataset.leaving) return;
     top.dataset.leaving = '1';
     results.push({ slug: due[results.length], ok: ok });
+    if (ok && C.clearReview) C.clearReview(due[results.length - 1]);
     if (reduce || !top.animate) return render();
     top.animate([{ transform: top.style.transform || 'none', opacity: 1 },
       { transform: 'translateX(' + (ok ? 120 : -120) + '%) rotate(' + (ok ? 10 : -10) + 'deg)', opacity: 0 }],
