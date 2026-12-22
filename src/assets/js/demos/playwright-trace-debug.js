@@ -36,9 +36,9 @@ function renderFixed(vp) {
       <p style="margin:0 0 8px;color:var(--casebook-ink);font-weight:600;">Snapshot at click attempt, action #14</p>
       <div style="border:1px dashed var(--casebook-accent);border-radius:6px;padding:10px;position:relative;background:var(--casebook-bg);">
         <div style="background:var(--casebook-surface-2);color:var(--casebook-warn);font-size:11px;padding:6px 10px;border-radius:4px;margin-bottom:8px;">🍪 We use cookies, <u>Accept</u></div>
-        <div style="opacity:.35;pointer-events:none;">
+        <div style="pointer-events:none;">
           <div style="font-size:12px;color:var(--casebook-ink-muted);">Order summary, $84.20</div>
-          <button style="margin-top:8px;padding:6px 12px;font-size:11px;border-radius:5px;border:none;background:var(--casebook-accent);color:var(--casebook-accent-contrast);">Place order</button>
+          <button style="margin-top:8px;padding:6px 12px;font-size:11px;border-radius:5px;border:1px dashed var(--casebook-border-2);background:var(--casebook-surface-2);color:var(--casebook-ink-muted);">Place order</button>
         </div>
         <div style="position:absolute;top:4px;right:6px;font-size:11px;color:var(--casebook-critical);">↖ click landed here, not on the button</div>
       </div>
