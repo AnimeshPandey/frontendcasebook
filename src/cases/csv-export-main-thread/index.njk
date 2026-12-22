@@ -134,6 +134,41 @@ self.onmessage = (e) =&gt; {
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">An Export to CSV button freezes the whole tab for several seconds on a 250,000 row dataset. Which change keeps the page responsive while the file is being built?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Show a loading spinner first, then run the same export loop straight after it</button>
+    <button class="case-check__opt">Replace the string concatenation with one array join so the loop finishes faster</button>
+    <button class="case-check__opt" data-correct>Build the CSV in a Web Worker and post progress messages back to the page</button>
+  </div>
+  <p class="case-check__why">The concept chapter: a Web Worker runs the CSV building on a separate thread, so the main thread stays free to keep the page responsive. The hook chapter says the CSV comes out right and the bug is where the work runs, and a long synchronous loop blocks the very handlers that would show a please wait state.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A Web Worker has finished building the CSV string for an export. How does the file actually reach the user as a download?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The worker posts the CSV back, and the main thread creates the Blob and the download</button>
+    <button class="case-check__opt">The worker creates an <code>&lt;a download&gt;</code> element itself and clicks it when the loop ends</button>
+    <button class="case-check__opt">The main thread reads the worker's csv variable directly once the loop has finished</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the worker has no DOM access, so it cannot click an <code>&lt;a download&gt;</code> element. It posts the finished result back, and the main thread creates the Blob and the download from that final message.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">The 250,000 rows are already fetched on the main thread as an array of objects. What cost does handing that array to the worker with <code>postMessage</code> add?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">None, because postMessage hands the worker a reference to the same array in memory</button>
+    <button class="case-check__opt" data-correct>The whole array is copied across with structured clone, so a large handoff is costly</button>
+    <button class="case-check__opt">It is turned into JSON text, so the worker must parse the rows again before using them</button>
+  </div>
+  <p class="case-check__why">The concept chapter: postMessage uses the structured clone algorithm by default, so the data is copied across the thread boundary, not shared. For large exports it suggests letting the worker fetch the data itself, and returning a transferable ArrayBuffer instead of one giant string.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

@@ -38,14 +38,14 @@ new ModuleFederationPlugin({
     },
   },
 });</code></pre>
-    <p>With this config, all micro-frontends receive the shell's design system version. No team can load a different version at runtime.</p>
+    <p>With this config, every micro-frontend gets the same single copy of the design system. A micro-frontend that needs a version outside <code>^3.0.0</code> gets a console warning, not an error, unless <code>strictVersion</code> is also set.</p>
   </div>
   <div class="tone-mid">
     <p>The version enforcement options:</p>
     <ul>
-      <li><strong><code>singleton: true</code></strong>: one instance; first loaded wins; logs a warning if version mismatch</li>
-      <li><strong><code>requiredVersion: '^3.0.0'</code></strong>: throws at runtime if the loaded version doesn't satisfy the semver range</li>
-      <li><strong><code>strictVersion: true</code></strong>: throws if exact version doesn't match (use for breaking changes)</li>
+      <li><strong><code>singleton: true</code></strong>: one instance; when several versions are offered, the highest one is used; logs a warning when it falls outside a consumer's required range</li>
+      <li><strong><code>requiredVersion: '^3.0.0'</code></strong>: the semver range a consumer accepts; for a singleton, a miss only warns</li>
+      <li><strong><code>strictVersion: true</code></strong>: turns that miss into a runtime error (use for breaking changes)</li>
     </ul>
     <pre class="case-code"><code>// Each micro-frontend also declares the shared dep
 // They don't need to specify a version; they accept the shell's
@@ -148,8 +148,8 @@ function broadcastAuthChange(token) {
 <section class="case-chapter" data-chapter="demo">
   <h2>Try it: drifted vs aligned design system</h2>
   <div class="tone-junior"><p>"Drifted" shows two micro-frontends side-by-side with different design system versions; notice the button border radius, spacing, and color token differences. "Aligned" shows the same two micro-frontends sharing a singleton: visually consistent across the boundary.</p></div>
-  <div class="tone-mid"><p>Inspect the buttons in each mode. In drifted mode, the catalog button uses the v3 token scale (border-radius: 8px, gap: 12px) and the checkout button uses the v2 token scale (border-radius: 4px, gap: 8px). Same brand, two versions, silent divergence.</p></div>
-  <div class="tone-staff"><p>Open DevTools → Sources in the drifted mode. You'll find both design system versions in the bundle: the same library shipped twice. In aligned mode, one version, shared. This is the bundle size argument alongside the visual consistency argument.</p></div>
+  <div class="tone-mid"><p>Inspect the buttons in each mode. In drifted mode, the catalog button uses the v3 token scale (border-radius: 8px, padding: 12px) and the checkout button uses the v2 token scale (border-radius: 4px, padding: 8px). Same brand, two versions, silent divergence.</p></div>
+  <div class="tone-staff"><p>In a real app in the drifted state, DevTools → Sources lists both design system versions: the same library shipped twice. This demo only draws the buttons. In aligned mode, one version, shared. This is the bundle size argument alongside the visual consistency argument.</p></div>
 
   {% demo {"title":"Try it: drifted vs aligned design system","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong>","broken":"Drifted: two versions","fixed":"Aligned: singleton","label":"Showing: Aligned, singleton"} %}{% enddemo %}
 </section>
@@ -161,7 +161,7 @@ function broadcastAuthChange(token) {
     <p>Each micro-frontend is built and shipped by its own team, but they all run in the same page. Module Federation is the webpack feature that lets them share code while the page runs. Its <code>shared</code> setting decides whether a library loads once for everyone or once per micro-frontend. Marking the session package as a singleton means there is exactly one copy, so the login token lives in exactly one place. Loading it first (<code>eager</code>) means nothing else on the page can ask for the token before it exists.</p>
   </div>
   <div class="tone-mid">
-    <p>Module Federation's <code>shared</code> config is where boundary contracts are encoded. The key options are <code>singleton: true</code> (one instance; first-loaded version wins), <code>requiredVersion</code> (semver range the loaded version must satisfy), and <code>strictVersion: true</code> (throws if exact version doesn't match). The session MFE should be declared <code>eager: true</code> so it initialises before any consumer MFE attempts to read auth state.</p>
+    <p>Module Federation's <code>shared</code> config is where boundary contracts are encoded. The key options are <code>singleton: true</code> (one instance; the highest version offered is used), <code>requiredVersion</code> (the semver range a consumer accepts; for a singleton a miss only warns), and <code>strictVersion: true</code> (turns that miss into a runtime error). The session MFE should be declared <code>eager: true</code> so it initialises before any consumer MFE attempts to read auth state.</p>
     <pre class="case-code"><code>// shell webpack.config.js: session MFE as eager singleton
 new ModuleFederationPlugin({
   shared: {
@@ -182,6 +182,41 @@ new ModuleFederationPlugin({
       <li><strong>Direct API calls bypassing the session MFE</strong>: adding a CI lint rule that flags direct imports of auth APIs from non-session MFE packages prevents the pattern from re-emerging.</li>
     </ul>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Catalog ships design system v3.2 and checkout ships v2.8, so buttons change shape when a user moves between them. Which change stops this at runtime?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Open a ticket asking every team to upgrade on the same day</button>
+    <button class="case-check__opt" data-correct>Share the design system as a Module Federation singleton</button>
+    <button class="case-check__opt">Let each micro-frontend bundle its own pinned copy</button>
+  </div>
+  <p class="case-check__why">The concept chapter: with singleton: true in Module Federation the design system loads once and every micro-frontend gets that one shared copy. The staff text adds that a ticket to keep versions in sync will fail where tooling will not.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The payments micro-frontend kept confirming payments with a cached token after the session expired, yet monitoring showed no 401 errors. Why?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The backend accepted recently expired tokens for a 30-minute grace window</button>
+    <button class="case-check__opt">The session micro-frontend kept the server session alive for payments</button>
+    <button class="case-check__opt">The auth-changed event refreshed the cached token with a new valid one</button>
+  </div>
+  <p class="case-check__why">Story 1: backend token validation had a 30-minute grace window for recently expired tokens, so the payments micro-frontend passed auth checks with its stale cached value.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A micro-frontend loads after the session micro-frontend has already fired its first <code>mfe-auth-changed</code> event, so it has no token. What is the fix the case recommends?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Read the last token that was saved in localStorage</button>
+    <button class="case-check__opt">Call the auth API directly from the late micro-frontend</button>
+    <button class="case-check__opt" data-correct>Send an auth state request that the session MFE answers</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: a late micro-frontend misses the initial event, so it sends a mfe-auth-state-request event that the session MFE responds to on demand. The same list warns against localStorage as shared auth state and against direct auth API calls.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

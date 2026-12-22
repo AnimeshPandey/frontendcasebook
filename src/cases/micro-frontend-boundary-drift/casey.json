@@ -15,7 +15,7 @@
     },
     {
       "chapter": "concept",
-      "junior": "singleton: true works like a first-come rule at a shared coat check: whichever micro-frontend's design system loads first is the one everyone else has to use, no exceptions.",
+      "junior": "singleton: true works like one shared coat check: every micro-frontend's design system goes to the same counter, and only one copy is handed out to everyone.",
       "mid": "requiredVersion and strictVersion are the two levers Module Federation gives you beyond singleton: a semver range that throws on mismatch, or an exact-match guard for breaking changes.",
       "staff": "The real fix is governance through tooling, not process. A Jira ticket asking teams to 'stay in sync' will fail silently; a CI check that fails the build on a missing singleton flag can't be ignored."
     },
@@ -46,19 +46,19 @@
       {
         "chapter": "concept",
         "junior": "Module Federation can share the design system so it only loads once. Set singleton to true, and every micro-frontend uses the exact same version, no exceptions.",
-        "mid": "Three settings control this: singleton for one shared instance, requiredVersion to throw on a bad semver range, and strictVersion for exact-match enforcement on breaking changes.",
+        "mid": "Three settings control this: singleton for one shared instance, requiredVersion for the semver range a micro-frontend accepts, which for a singleton only warns on a miss, and strictVersion to turn that miss into an error.",
         "staff": "The governance model: the shell app owns the version, minor updates roll out automatically, major versions are coordinated migrations, and CI checks that every micro-frontend declares the same singleton config. Tooling enforces this, not a process document."
       },
       {
         "chapter": "demo",
         "junior": "Toggle between 'Drifted' (two teams, two design system versions) and 'Aligned' (one shared singleton). Notice the button spacing and color token differences in the drifted version.",
         "mid": "In the aligned version, the shell app owns the design system version: all micro-frontends receive it as a shared external. No micro-frontend can override it or pin to a different version.",
-        "staff": "The Module Federation config: `shared: { '@designsystem/tokens': { singleton: true, requiredVersion: '^3.0.0' } }`. The `singleton: true` flag means the first-loaded version wins, and the shell's version wins if it loads first."
+        "staff": "The Module Federation config: `shared: { '@designsystem/tokens': { singleton: true, requiredVersion: '^3.0.0' } }`. With singleton set, webpack uses the highest version offered, and warns any micro-frontend whose required range it misses."
       },
       {
         "chapter": "takeaway",
         "junior": "When teams ship separate micro-frontends without enforcement, their design systems silently drift apart until the UI looks inconsistent.",
-        "mid": "Module Federation's singleton flag makes a shared dependency load exactly once at runtime. The shell's version wins, and everyone gets the same instance.",
+        "mid": "Module Federation's singleton flag makes a shared dependency load exactly once at runtime, so every micro-frontend gets the same instance.",
         "staff": "Shell owns the version. Minor updates auto-propagate via semver. Major versions are migration events. CI enforces that every micro-frontend agrees on the singleton config."
       }
     ]

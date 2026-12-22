@@ -49,7 +49,7 @@
     });
   });
 
-  var turn = document.querySelector('[data-chapter="your-turn"]');
+  var turn = document.querySelector('[data-chapter="your-turn"], [data-chapter="check"]');
   if (!turn) return;
   var mine = turn.querySelectorAll('.case-check');
   var score = document.createElement('p');
