@@ -82,6 +82,9 @@ new ModuleFederationPlugin({
   <div class="tone-mid">
     <p>The incident was invisible to monitoring. No 401 errors: the backend token validation had a 30-minute grace window for "recently expired" tokens as a UX concession. The payments MFE passed auth checks with the stale cached value. Users received payment confirmations that were technically processed in a session the system had already invalidated.</p>
   </div>
+  <div class="tone-staff">
+    <p>Nobody broke a rule here, because there was no rule to break. The session MFE was the authority by habit, not by contract, so a performance fix inside one micro-frontend changed how auth worked for the whole platform, and nothing in the review connected the two. In a micro-frontend setup the riskiest changes look local: a cache, a retry, a fallback that quietly copies another team's data. Write down which MFE owns each piece of shared state, and send any change that copies it to that team for review.</p>
+  </div>
 </section>
 
 {# ── Chapter: Story 2 ── #}
@@ -93,6 +96,9 @@ new ModuleFederationPlugin({
   </div>
   <div class="tone-mid">
     <p>The architectural lesson: MFE boundaries must be enforced at the data layer as well as the UI layer. Shared mutable state that can be forked (whether a module variable, a localStorage key, or a cookie read by multiple MFEs) is a ticking correctness hazard. The session MFE is the single writer; all others are read-only subscribers. Any deviation from this ownership model is a bug waiting to manifest.</p>
+  </div>
+  <div class="tone-staff">
+    <p>A contract only holds while something checks it. Back this one with tooling: a lint rule that rejects auth imports outside the session package, a contract test that fires <code>mfe-auth-changed</code> and checks that every MFE drops the old token, and a named owner for the event's schema. A team that joins next year then learns the rule from CI, not from the incident report.</p>
   </div>
 </section>
 
@@ -151,6 +157,9 @@ function broadcastAuthChange(token) {
 {# ── Chapter: FE Depth ── #}
 <section class="case-chapter" data-chapter="fe-depth">
   <h2>Implementation depth</h2>
+  <div class="tone-junior">
+    <p>Each micro-frontend is built and shipped by its own team, but they all run in the same page. Module Federation is the webpack feature that lets them share code while the page runs. Its <code>shared</code> setting decides whether a library loads once for everyone or once per micro-frontend. Marking the session package as a singleton means there is exactly one copy, so the login token lives in exactly one place. Loading it first (<code>eager</code>) means nothing else on the page can ask for the token before it exists.</p>
+  </div>
   <div class="tone-mid">
     <p>Module Federation's <code>shared</code> config is where boundary contracts are encoded. The key options are <code>singleton: true</code> (one instance; first-loaded version wins), <code>requiredVersion</code> (semver range the loaded version must satisfy), and <code>strictVersion: true</code> (throws if exact version doesn't match). The session MFE should be declared <code>eager: true</code> so it initialises before any consumer MFE attempts to read auth state.</p>
     <pre class="case-code"><code>// shell webpack.config.js: session MFE as eager singleton

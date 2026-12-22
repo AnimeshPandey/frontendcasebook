@@ -66,6 +66,9 @@ fetch('/api/weather') // → your server → weather API with key</code></pre>
   <div class="tone-mid">
     <p>The key was visible in the bundle because <code>NEXT_PUBLIC_</code> prefix is Next.js's explicit signal to bake a variable into client-side code. The developer used the prefix without understanding what it meant. The minifier did not obfuscate the key value. Any string literal baked into a JavaScript bundle at build time is visible in the shipped file; there is no transformation that makes it a secret.</p>
   </div>
+  <div class="tone-staff">
+    <p>Nothing in the pipeline could tell the two keys apart, so a naming mistake went straight to production. The safeguards that would have caught it are cheap: a CI check that fails when a secret key prefix such as <code>sk_live</code> appears in the built files, and keys created with only the permissions the app needs. Assume someone will make this mistake one day, and make the build refuse it.</p>
+  </div>
 </section>
 
 {# ── Chapter: Story 2 ── #}
@@ -77,6 +80,9 @@ fetch('/api/weather') // → your server → weather API with key</code></pre>
   </div>
   <div class="tone-mid">
     <p>The pattern generalises: any third-party API key that grants write access, billing access, or data access is a secret key. Only read-only, rate-limited, domain-restricted keys designed for client use should go into the browser. When in doubt, assume a key is secret and proxy it through your server. The proxy adds one network hop; a leaked secret key adds unlimited liability.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The server route stopped the next leak, but it did nothing about this one: anyone who had downloaded the bundle still had the key. Treat a leaked secret as compromised for good. Rotate it straight away, check the provider's logs for what it was used for, and only then close the incident.</p>
   </div>
 </section>
 
@@ -134,6 +140,9 @@ const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!
 {# ── Chapter: FE Depth ── #}
 <section class="case-chapter" data-chapter="fe-depth">
   <h2>Implementation depth</h2>
+  <div class="tone-junior">
+    <p>Every visitor downloads your JavaScript bundle, and anyone can open it and search it. Next.js puts a variable into that bundle only when its name starts with <code>NEXT_PUBLIC_</code>; Vite uses <code>VITE_</code> and Create React App uses <code>REACT_APP_</code> in the same way. So the name decides whether a key is public. To check what actually shipped, build the app and search the output files for the start of a secret key, such as <code>sk_live</code>.</p>
+  </div>
   <div class="tone-mid">
     <p>Bundle analysis is the most direct way to verify secrets are not in your client code. <code>source-map-explorer</code> and <code>@next/bundle-analyzer</code> both produce treemap views of your bundle contents. To check specifically for secrets, run <code>strings</code> on the production bundle output or search the built JS files for known key prefixes:</p>
     <pre class="case-code"><code># Build and inspect: check that no secret key patterns appear

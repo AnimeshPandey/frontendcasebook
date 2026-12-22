@@ -88,6 +88,9 @@ await server.connect(transport);</code></pre>
   <div class="tone-mid">
     <p>The confusion was understandable. The model can describe tools, and it can generate tool call JSON when instructed. But generating JSON is not executing a tool. Without an MCP Server (a running process that receives the JSON-RPC call and performs the actual filesystem write), the tool call is a description of intent, not an action. The missing layer was the Server: the process that turns model-generated JSON into real system effects.</p>
   </div>
+  <div class="tone-staff">
+    <p>The gap was easy to miss because the model's output looked right. A tool call that nobody runs produces plausible JSON, not an error, so a demo where a person copies the output by hand can pass for a working integration. When you review an agent design, trace every tool from its description in the prompt to the process that executes it, and treat a tool with no executor as not built yet.</p>
+  </div>
 </section>
 
 {# ── Chapter: Story 2 ── #}
@@ -99,6 +102,9 @@ await server.connect(transport);</code></pre>
   </div>
   <div class="tone-mid">
     <p>The correct mental model: the system prompt describes what tools are available (their names, schemas, and descriptions). The MCP Server is what makes those descriptions true. Without the Server, the system prompt is making promises the system cannot keep. An MCP tool is not real until there is a running Server process that implements it, and the Client is what connects the model's intent to the Server's execution.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Splitting the roles also splits the trust. The model chooses calls; the Server decides what it will actually do. That makes the Server the place for the rules that keep an agent safe: which paths it may write, how large a file may be, what needs a person's approval. Put those checks in the Server, where every Host that connects gets them, rather than in a prompt that one Host happens to send.</p>
   </div>
 </section>
 
@@ -165,6 +171,9 @@ await server.connect(new StdioServerTransport());</code></pre>
 {# ── Chapter: FE Depth ── #}
 <section class="case-chapter" data-chapter="fe-depth">
   <h2>Implementation depth</h2>
+  <div class="tone-junior">
+    <p>Three programs take part in every tool call. The Host is the app you talk to. The Client lives inside the Host and speaks the MCP protocol. The Server is a separate program that does the real work, such as writing a file. When the model wants a tool, the Client sends the Server a small JSON message naming the tool and its arguments, and the Server sends back the result. With no Server running, that message has nowhere to go, which is why the <code>write_file</code> call in the story did nothing.</p>
+  </div>
   <div class="tone-mid">
     <p>MCP uses JSON-RPC 2.0 as its wire format. Every tool call from the Client to the Server is a JSON-RPC request with <code>method: "tools/call"</code> and params containing the tool name and arguments. The Server responds with a JSON-RPC result containing the tool output. The schema for both is defined in the MCP spec; mismatches between the tool definition schema and the actual arguments the model sends are the most common source of silent failures.</p>
     <pre class="case-code"><code>// Tool definition: what the model sees (via ListTools)

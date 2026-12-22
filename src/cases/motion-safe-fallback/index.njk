@@ -85,6 +85,9 @@ relatedCases:
   <div class="tone-mid">
     <p>The root problem was that the animation was not an enhancement: it was the content. The sequence information lived entirely in the animation timing. Removing the animation without replacing it with a static representation of the same information left users with decorative elements and no instructional content. The fix is not to remove the animation; it is to provide a static alternative that communicates the same sequence through visual hierarchy rather than time.</p>
   </div>
+  <div class="tone-staff">
+    <p>The one-line fix passed review because it matched a familiar pattern, and nobody turned on Reduce Motion to look at the result. A reduced-motion change is a design change with its own screen, so review it like one: name what each animation tells the user, and for every animation that carries information, agree on the still version with the designer before it ships.</p>
+  </div>
 </section>
 
 {# ── Chapter: Story 2 ── #}
@@ -96,6 +99,9 @@ relatedCases:
   </div>
   <div class="tone-mid">
     <p>The broader principle: before adding an animation, ask what information it conveys and whether that information exists somewhere without the animation. Animations that convey sequence, state change, relationship, or spatial context must have a static equivalent. Animations that convey energy or delight (a bouncy button, a satisfying toggle) have a lower bar because removing them leaves a still-functional element, not an information gap.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Making the still version the base layer changes who carries the risk. If the animation fails to load, is switched off or breaks in an old browser, people still get the numbered steps. Make it the team default: content first, motion added inside <code>prefers-reduced-motion: no-preference</code>, and a screenshot of the reduced-motion state in the visual tests so the fallback cannot quietly decay.</p>
   </div>
 </section>
 
@@ -147,6 +153,9 @@ relatedCases:
 {# ── Chapter: FE Depth ── #}
 <section class="case-chapter" data-chapter="fe-depth">
   <h2>Implementation depth</h2>
+  <div class="tone-junior">
+    <p>Phones and computers have a setting, called Reduce Motion on Apple devices, for people who feel dizzy or sick when things move on screen. CSS reads it with <code>@media (prefers-reduced-motion: reduce)</code>, and JavaScript reads it with <code>window.matchMedia</code>. Reading it in JavaScript also lets the page react when someone changes the setting while the page is open, so the still version appears straight away instead of after a reload.</p>
+  </div>
   <div class="tone-mid">
     <p>The <code>prefers-reduced-motion</code> media query can be read in JavaScript using <code>window.matchMedia</code>. Add a <code>change</code> listener to respond to users toggling the setting mid-session; this matters for accessibility users who may adjust OS settings while using the app. The listener fires synchronously when the OS preference changes, so you can immediately swap states.</p>
     <pre class="case-code"><code>// JS check for motion preference, used for JS-driven animations

@@ -99,6 +99,9 @@ img, video, canvas { max-width: 100%; }</code></pre>
   <div class="tone-mid">
     <p>You can see it on a Mac: System Settings → Appearance → Show scroll bars → Always. Other common sources of a thin sideways scroll are a negative margin on an element that has no padding to cancel it, a <code>translateX()</code> that pushes a decoration past the edge, and a fixed-width image.</p>
   </div>
+  <div class="tone-staff">
+    <p>Nobody could reproduce it because everyone on the team used the same kind of scrollbar. That is a gap in the test setup, not in anyone's care. Add a browser with classic scrollbars to the visual checks (or set Show scroll bars to Always on one test Mac), and add a test that fails when the page is wider than the window. A sideways scroll then shows up in a pull request instead of a customer report.</p>
+  </div>
 </section>
 
 {# ── Chapter: UI Strip ── #}
@@ -152,6 +155,9 @@ img, video, svg { max-width: 100%; }</code></pre>
 {# ── Chapter: FE Depth ── #}
 <section class="case-chapter" data-chapter="fe-depth">
   <h2>Implementation depth</h2>
+  <div class="tone-junior">
+    <p><code>100vw</code> means the full width of the browser window, and <code>100%</code> means the full width of the parent box. On phones and most Macs they are the same, because the scrollbar floats over the page. On Windows the scrollbar usually takes its own strip, so <code>100vw</code> is wider than the space the page actually has, and the page scrolls sideways by the scrollbar's width. For a full-width section, <code>width: 100%</code> is almost always what you want.</p>
+  </div>
   <div class="tone-mid">
     <p><strong><code>100vw</code> against <code>100%</code>.</strong> By the CSS spec, viewport units are sized as if scrollbars didn't exist. (The exception is a page that always shows one, through <code>overflow: scroll</code> on the root.) <code>100%</code> is the width of the parent, which leaves the scrollbar out. In a test with classic scrollbars, a 1000px window left 985px for the page, and a <code>100vw</code> block made it scroll by 15px. With overlay scrollbars the same page didn't scroll at all.</p>
     <pre class="case-code"><code>// Browser console: find the overflowing element in any page

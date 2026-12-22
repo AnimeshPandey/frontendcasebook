@@ -477,7 +477,17 @@ module.exports = function (eleventyConfig) {
   // An empty top-left header means the first column labels each row.
   const rowHeaders = (html) => html.replace(/<thead>\n<tr>\n<th><\/th>([\s\S]*?)<\/table>/g, (m, rest) =>
     '<thead>\n<tr>\n<td></td>' + rest.replace(/<tr>\n<td>([\s\S]*?)<\/td>/g, '<tr>\n<th scope="row">$1</th>') + '</table>');
-  eleventyConfig.addFilter('fdmMarkdown', (s) => rowHeaders(fdmMd.render(String(s || ''))).replace(/<table>/g, '<table tabindex="0">').replace(/<em>(Hint|Follow-up):<\/em>/g, '<span class="book-label">$1:</span>'));
+  // GitHub's heading ids, so the book's README anchors land.
+  const headingIds = (html) => {
+    const seen = new Map();
+    return html.replace(/<h([1-6])>([\s\S]*?)<\/h\1>/g, (m, n, inner) => {
+      const base = inner.replace(/<[^>]+>|&[a-z0-9#]+;/gi, '').toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-');
+      const k = seen.get(base) || 0;
+      seen.set(base, k + 1);
+      return `<h${n} id="${k ? `${base}-${k}` : base}">${inner}</h${n}>`;
+    });
+  };
+  eleventyConfig.addFilter('fdmMarkdown', (s) => headingIds(rowHeaders(fdmMd.render(String(s || '')))).replace(/<table>/g, '<table tabindex="0">').replace(/<em>(Hint|Follow-up):<\/em>/g, '<span class="book-label">$1:</span>'));
   eleventyConfig.addFilter('fdmInline', (s) => fdmMd.renderInline(String(s || '')));
   eleventyConfig.addFilter('metaText', (s, max = 160) => {
     const t = String(s || '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[`*_]/g, '').replace(/\s+/g, ' ').trim();
