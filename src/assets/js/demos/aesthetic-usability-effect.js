@@ -30,7 +30,7 @@ function roughShell() {
         <option selected>Mentions only</option>
         <option>None</option>
       </select>
-      <button id="cbk-aue-save" type="button" style="padding:4px 10px;background:var(--casebook-surface);color:var(--casebook-ink);border:1px solid var(--casebook-border-2);font-size:12px;cursor:pointer;">Save changes</button>
+      <button id="cbk-aue-save" type="button" data-own-look style="padding:4px 10px;background:var(--casebook-surface);color:var(--casebook-ink);border:1px solid var(--casebook-border-2);font-size:12px;cursor:pointer;">Save changes</button>
       <span id="cbk-aue-status" style="font-size:11px;margin-left:8px;color:var(--casebook-ink);"></span>
     </div>
   `;

@@ -88,7 +88,7 @@ function setup(vp, mode, scenarioKey = 'fresh') {
         : `<div style="text-align:center;padding:12px 0;">
             <p style="margin:0 0 10px;color:var(--casebook-ink-muted);">Nothing here yet</p>
             <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;">
-              ${['Import', 'Create', 'Invite team', 'Watch tour', 'Read docs'].map((l) => `<button type="button" data-act="${l}" style="${APP_BTN}">${l}</button>`).join('')}
+              ${['Import', 'Create', 'Invite team', 'Watch tour', 'Read docs'].map((l) => `<button type="button" data-act="${l}" data-own-look style="${APP_BTN}">${l}</button>`).join('')}
             </div>
           </div>`;
     } else if (!s.projects.length) {

@@ -14,7 +14,7 @@ function panel() {
       <div style="display:flex;flex-wrap:wrap;gap:8px;">
         <button type="button" style="${GHOST}">Rename</button>
         <button type="button" style="${GHOST}">Share link</button>
-        <button type="button" id="cbk-den-open" style="${DANGER}">Delete project</button>
+        <button type="button" id="cbk-den-open" data-own-look style="${DANGER}">Delete project</button>
       </div>
     </div>
     <ol id="cbk-den-log" aria-live="polite" style="margin:12px 0 0;padding-left:20px;font-size:12.5px;color:var(--casebook-ink-muted);min-height:60px;"></ol>`;
@@ -44,7 +44,7 @@ function setup(vp, mode) {
          <div id="cbk-den-box" style="${BOX}">${body('cbk-den-div')}
            <div style="display:flex;gap:8px;justify-content:flex-end;">
              <button type="button" data-close="cancel" style="${GHOST}">Cancel</button>
-             <button type="button" data-close="delete" style="${DANGER}">Delete</button>
+             <button type="button" data-close="delete" data-own-look style="${DANGER}">Delete</button>
            </div>
          </div>
        </div>`
@@ -52,7 +52,7 @@ function setup(vp, mode) {
        <dialog id="cbk-den-dialog" aria-labelledby="cbk-den-dlg-title" style="${BOX}">${body('cbk-den-dlg')}
          <form method="dialog" style="display:flex;gap:8px;justify-content:flex-end;margin:0;">
            <button value="cancel" autofocus style="${GHOST}">Cancel</button>
-           <button value="delete" style="${DANGER}">Delete</button>
+           <button value="delete" data-own-look style="${DANGER}">Delete</button>
          </form>
        </dialog>`);
 
