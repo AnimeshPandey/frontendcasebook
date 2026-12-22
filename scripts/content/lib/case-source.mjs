@@ -6,21 +6,13 @@
  * the thing a good hint should actually be pointing at.
  */
 
-import { readFileSync, existsSync } from 'node:fs';
-import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 
-const __dir = dirname(fileURLToPath(import.meta.url));
-const CASES_ROOT = resolve(__dir, '../../..');
+const { caseFile, caseHtml } = createRequire(import.meta.url)('../../../lib/case-source.js');
 
-export function caseSourcePath(slug) {
-  return resolve(CASES_ROOT, `src/cases/${slug}/index.njk`);
-}
-
-export function readCaseHtml(slug) {
-  const path = caseSourcePath(slug);
-  return existsSync(path) ? readFileSync(path, 'utf8') : null;
-}
+// index.njk, or case.md for cases scaffolded from the blueprint.
+export const caseSourcePath = (slug) => caseFile(slug) || null;
+export const readCaseHtml = (slug) => caseHtml(slug);
 
 /** Sections in this codebase don't nest, so a plain indexOf close is safe. */
 function extractSection(html, chapter) {
@@ -92,4 +84,23 @@ export function chapterProse(html, chapter, tone) {
   const section = extractSection(html, chapter);
   if (!section) return '';
   return htmlToPlainText(extractToneBlock(section, tone));
+}
+
+// Paragraph HTML as the drafting prompt asks for it: inline <code> and <strong> kept, entities left encoded.
+const inlineHtml = (s) => s.replace(/<(?!\/?(code|strong)>)[^>]+>/gi, ' ').replace(/\s+/g, ' ').trim();
+const paragraphs = (block) => {
+  const ps = [...block.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)].map((m) => inlineHtml(m[1]));
+  return (ps.length ? ps : [inlineHtml(block)]).filter(Boolean);
+};
+
+/** A live case's prose in the drafting schema's shape: the eval set's known-good answers. */
+export function caseDraft(html, chapters = ['hook', 'concept', 'story-1', 'fe-depth', 'takeaway']) {
+  return {
+    chapters: chapters.map((chapter) => {
+      const section = extractSection(html, chapter) ?? (chapter === 'story-1' ? extractSection(html, 'story') : null) ?? '';
+      const headline = inlineHtml(section.match(/<h2[^>]*>([\s\S]*?)<\/h2>/i)?.[1] || '');
+      const tones = Object.fromEntries(['junior', 'mid', 'staff'].map((t) => [t, paragraphs(extractToneBlock(section, t))]));
+      return { chapter, headline, tones };
+    }),
+  };
 }

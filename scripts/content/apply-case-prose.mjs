@@ -15,7 +15,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseFlags } from '../social/lib/cli-args.mjs';
 import { caseSourcePath } from './lib/case-source.mjs';
-import { patchHeadline, patchToneBody, buildParagraphsHtml } from './lib/case-patch.mjs';
+import { patchHeadline, patchToneBody, buildParagraphsHtml, applyDraftToMd } from './lib/case-patch.mjs';
 
 const __dir = dirname(fileURLToPath(import.meta.url));
 const DRAFTS_DIR = resolve(__dir, 'drafts');
@@ -39,11 +39,19 @@ function main() {
   const draft = JSON.parse(readFileSync(draftPath, 'utf8'));
 
   const targetPath = caseSourcePath(slug);
-  if (!existsSync(targetPath)) {
-    console.error(`error: no index.njk at ${targetPath}`);
+  if (!targetPath) {
+    console.error(`error: no case.md or index.njk for ${slug}`);
     process.exit(1);
   }
   let html = readFileSync(targetPath, 'utf8');
+
+  if (targetPath.endsWith('.md')) {
+    const { md, applied, skipped } = applyDraftToMd(html, draft);
+    if (skipped.length) console.warn(`  skipped: ${skipped.join(', ')}`);
+    if (!dryRun && applied) writeFileSync(targetPath, md, 'utf8');
+    console.log(`${dryRun ? '[DRY RUN] would apply' : 'Applied'} ${applied} slot(s) to ${targetPath.replace(process.cwd(), '.')}`);
+    process.exit(applied ? 0 : 1);
+  }
 
   let applied = 0;
   let skipped = 0;
