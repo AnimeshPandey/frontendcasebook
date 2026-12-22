@@ -12,4 +12,4 @@ Colours were split across `theme.css`, `casebook-tokens.css` and `casebook-look-
 
 ## Consequences
 
-A colour change is one edit and re-measures itself. Adding a theme is one group in `tokens.json` plus its name in three lists: `THEMES` in `lib/tokens.js`, `partials/theme-options.njk` and the boot script at the top of `layouts/casebook-layout.njk`. Demos still carry 361 raw colours; ADR 6 moves them.
+A colour change is one edit and re-measures itself. Adding a theme is one group in `tokens.json` plus its name in four places: `THEMES` in `lib/tokens.js`, `partials/theme-options.njk`, the boot script at the top of `layouts/casebook-layout.njk`, and `LABELS` (with `DARK` for a dark theme) in `public/assets/theme.js`. The e2e checks read `THEMES`. Demos still carry 361 raw colours; ADR 6 moves them.

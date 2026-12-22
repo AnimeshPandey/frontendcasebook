@@ -35,6 +35,7 @@ import {
   buildCaseyJson,
 } from './lib/scaffold-templates.mjs';
 import { findBoilerplateSlots } from './content/lib/boilerplate.mjs';
+import { findVoiceBoilerplateSlots } from './content/lib/voice-boilerplate.mjs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -121,7 +122,7 @@ async function promptNew() {
     console.log(`\n✓ Slug: ${slug}`);
     console.log(`✓ manifest.json entry appended (${manifest.cases.length} total, status: idea)`);
     console.log(`✓ ${path.relative(ROOT, dir)}/case.md, casey.json created`);
-    console.log(`\nNext: author the chapter prose and casey.json hints (all TODO-marked), then run:`);
+    console.log(`\nNext: author the chapter prose and casey.json (all TODO-marked), map the case to a term under "cases" in src/_data/casebook-glossary.json, then run:`);
     console.log(`  node scripts/scaffold-case.mjs check ${slug}`);
   } finally {
     rl.close();
@@ -140,7 +141,7 @@ function promote(slug) {
   const dir = writeCaseFiles(entry);
   console.log(`✓ Scaffolded ${path.relative(ROOT, dir)}/ from the existing manifest entry (status stays "${entry.status}")`);
   console.log(`  track: ${entry.track} | tier: ${entry.tier} | demoType: ${entry.demoType} | principle: ${entry.principle}`);
-  console.log(`\nNext: author the chapter prose and casey.json hints (all TODO-marked), then run:`);
+  console.log(`\nNext: author the chapter prose and casey.json (all TODO-marked), map the case to a term under "cases" in src/_data/casebook-glossary.json, then run:`);
   console.log(`  node scripts/scaffold-case.mjs check ${slug}`);
 }
 
@@ -161,6 +162,8 @@ function check(slug) {
     const blueprintProblem = checkCase(slug, caseHtml(slug));
     if (blueprintProblem) problems.push(blueprintProblem);
     const raw = fs.readFileSync(indexPath, 'utf8');
+    const todos = (raw.match(/TODO\(/g) || []).length;
+    if (todos) problems.push(`${todos} TODO marker(s) left in ${path.basename(indexPath)}`);
     const fmBlock = raw.match(/^---([\s\S]*?)---/);
     if (!fmBlock) {
       problems.push(`front-matter block not found in ${path.basename(indexPath)}`);
@@ -181,6 +184,10 @@ function check(slug) {
       problems.push(`casey.json is not valid JSON: ${err.message}`);
     }
     if (casey) {
+      const todos = (JSON.stringify(casey).match(/TODO\(/g) || []).length;
+      if (todos) problems.push(`${todos} TODO marker(s) left in casey.json`);
+      const voice = findVoiceBoilerplateSlots(casey);
+      if (voice.length) problems.push(`${voice.length} voice slot(s) empty or boilerplate: ${voice.map((s) => `${s.chapter}/${s.tone}`).join(', ')}`);
       const slots = findBoilerplateSlots(casey);
       if (slots.length) {
         problems.push(
@@ -190,12 +197,16 @@ function check(slug) {
     }
   }
 
+  if (!require('../src/_data/casebook-glossary.json').cases[slug]) {
+    problems.push(`no glossary term: add "${slug}": "<term>" under "cases" in src/_data/casebook-glossary.json (the build stops without it)`);
+  }
+
   if (problems.length) {
     console.log(`✗ ${slug} — ${problems.length} issue(s):`);
     problems.forEach((p) => console.log(`  - ${p}`));
     process.exit(1);
   }
-  console.log(`✓ ${slug} — follows the blueprint, front matter OK, no boilerplate hint slots remain`);
+  console.log(`✓ ${slug} — follows the blueprint, no TODO or boilerplate left, glossary term set`);
 }
 
 async function main() {

@@ -45,9 +45,9 @@ Never write a colour into a stylesheet: `npm run test:static` fails on it.
 
 ### Add a theme
 
-1. Add a group to `tokens/tokens.json`, copying an existing theme's shape.
-2. Add its name to `THEMES` in `lib/tokens.js`, to `partials/theme-options.njk`, and to the list in the boot script at the top of `layouts/casebook-layout.njk`.
-3. `npm test`, then `npx playwright test -c tests/playwright.config.ts casebook-theme-colours casebook-a11y`.
+1. Add a group to `tokens/tokens.json`, copying an existing theme's shape, with its own `selector` and `label`.
+2. Add its name to `THEMES` in `lib/tokens.js`, to `partials/theme-options.njk`, to the list in the boot script at the top of `layouts/casebook-layout.njk`, and to `LABELS` in `public/assets/theme.js` (and `DARK` there for a dark theme). The page falls back to the system theme for any name `theme.js` doesn't know.
+3. `npm test`, then `npx playwright test -c tests/playwright.config.ts casebook-theme-colours casebook-a11y`. The e2e checks read `THEMES`, so they cover the new theme without edits.
 
 ### Retitle a case, or change its track or reading time
 
@@ -59,9 +59,14 @@ To change how a track's name is written (on both sites), add the word to `TRACK_
 ### Add a case
 
 1. `npm run new -- case <slug>` (asks for the details when the manifest has no entry yet). It writes `src/cases/<slug>/case.md` in blueprint order and `casey.json`, all copy marked `TODO(<slug>)`.
-2. Optionally draft the prose: `node scripts/content/draft-case-prose.mjs --slug=<slug>` (needs `ANTHROPIC_API_KEY`), read every paragraph with `review-case-prose.mjs`, then `apply-case-prose.mjs`.
-3. Write `src/assets/js/demos/<slug>.js`, using the kit's `btn()` and `status()`.
-4. `npm run new -- check <slug>` until it passes, then `npm start` and look at the page. [`CASE-AUTHORING-GUIDE.md`](../CASE-AUTHORING-GUIDE.md) has the rest.
+2. Map the case to a term under `cases` in `src/_data/casebook-glossary.json`. The build stops for any manifest case without one.
+3. Optionally draft the prose: `node scripts/content/draft-case-prose.mjs --slug=<slug>` (needs `ANTHROPIC_API_KEY`), read every paragraph with `review-case-prose.mjs`, then `apply-case-prose.mjs`.
+4. Write `src/assets/js/demos/<slug>.js`: export `initDemo(root)`, wire it with `wireToggleDemo` from `_demo-utils.js`, and use the kit classes (`dk-btn`, `dk-btn--primary`, `dk-ok`, `dk-bad`, `dk-warn`, `dk-mt-*`) instead of inline styles.
+5. `npm run new -- check <slug>` until it passes (no TODO left, voice and hint slots written, glossary term set), then `npm start` and look at the page.
+6. To publish, set `"status": "scheduled"` and `scheduledPublishAt` in its manifest entry. The daily job runs `node scripts/flip-scheduled-live.mjs`, which makes it live and updates `hub-live-cases.json` and `tests/fixtures/live-slugs.json`.
+7. `npm test`, `npm run build && npm run test:static`, then `npx playwright test -c tests/playwright.config.ts -g <slug>` and `PAGES=/<slug>/ npx playwright test -c tests/playwright.config.ts casebook-a11y`.
+
+[`CASE-AUTHORING-GUIDE.md`](../CASE-AUTHORING-GUIDE.md) has the writing rules.
 
 ### Add or move a section on every case
 

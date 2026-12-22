@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'fs';
 import { resetCasebookStorage } from './helpers';
+import tokens from '../../lib/tokens.js';
 
 const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const CASE = '/this-four-rules/';
@@ -82,7 +83,7 @@ test('axe: answered checks and the pin card have no WCAG 2.2 AA violations in ev
   await page.locator('.case-check[data-check="recall"] .case-check__opt:not([data-correct])').first().click();
   await page.addScriptTag({ content: axeSource });
   const found: string[] = [];
-  for (const theme of ['light', 'dark', 'pocket', 'blueprint', 'thermal', 'high-contrast']) {
+  for (const theme of tokens.THEMES) {
     await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme);
     const { violations } = await page.evaluate(() => (window as any).axe.run(
       { include: [...document.querySelectorAll('.case-check, .case-pin')].map((e) => [e]) },
