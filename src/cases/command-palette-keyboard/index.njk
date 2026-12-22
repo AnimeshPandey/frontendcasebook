@@ -116,7 +116,7 @@ relatedCases: []
 &lt;/dialog&gt;
 
 let active = 0;
-input.addEventListener('input', () =&gt; { active = 0; render(); });   // a new filter resets the highlight
+input.addEventListener('input', () =&gt; { active = 0; render(); });   // render() also points aria-activedescendant at results[active]
 input.addEventListener('keydown', (e) =&gt; {
   const n = results.length;
   if (e.key === 'ArrowDown' &amp;&amp; n) active = (active + 1) % n;
@@ -124,7 +124,6 @@ input.addEventListener('keydown', (e) =&gt; {
   else if (e.key === 'Enter' &amp;&amp; n) { palette.close(); run(results[active]); return; }
   else return;
   e.preventDefault();
-  input.setAttribute('aria-activedescendant', `cmd-${results[active].id}`);
   render();
 });
 // showModal() makes the page behind inert, Escape closes it, and close() returns focus to the opener
@@ -137,7 +136,6 @@ document.addEventListener('keydown', (e) =&gt; {
   await trigger.focus();
   await page.keyboard.press('ControlOrMeta+K');
   await page.keyboard.type('new inv');
-  await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/invoices\/new/);
   await page.goBack();
@@ -150,6 +148,41 @@ document.addEventListener('keydown', (e) =&gt; {
       An app with a handful of actions, all visible in a toolbar, is not worth a command palette; the toolbar is enough.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A Cmd+K box filters actions as you type, but arrow keys do nothing, Enter does nothing and closing it loses your place. What does it need to be a real command palette?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Better fuzzy matching, so the right action is always the first result</button>
+    <button class="case-check__opt" data-correct>Arrow keys that move a highlight, Enter to run it, Escape that restores focus</button>
+    <button class="case-check__opt">A visible close button and larger result rows that are easier to click</button>
+  </div>
+  <p class="case-check__why">The concept chapter: a real command palette needs arrow keys moving a visible highlight, Enter activating what is highlighted, and Escape closing it and returning focus to where it was, with no clicking at any step.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">In the pattern the case describes, where does DOM focus sit while a user presses the down arrow through the results?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">On each option in turn, moved there with <code>.focus()</code> on every press</button>
+    <button class="case-check__opt">On the listbox element, which tracks the selected option for itself</button>
+    <button class="case-check__opt" data-correct>On the input, with <code>aria-activedescendant</code> pointing at the highlighted option</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the input keeps DOM focus the whole time and aria-activedescendant on it points at the id of the highlighted option, because moving real focus on every press would fire a wall of focus events and confuse assistive tech.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A team restores focus to the trigger when the palette closes on Escape. A user instead picks a result with Enter and the palette closes. What does the case warn about?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Selecting a result needs the same restore step, or the happy path loses focus</button>
+    <button class="case-check__opt">Focus no longer matters after a selection, because the action changes the page</button>
+    <button class="case-check__opt">Only Escape needs a restore, because picking a result is a deliberate exit</button>
+  </div>
+  <p class="case-check__why">The story chapter: every exit route, including selecting a result, has to funnel through the same restore-focus step, or the happy path of using the palette successfully is the one case where focus gets lost.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

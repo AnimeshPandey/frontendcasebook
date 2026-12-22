@@ -145,6 +145,42 @@ flush(); // on load</code></pre>
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Notes saved offline sit in an in-memory array, and they vanish when the inspector closes the tab. Which fix does the case give?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Keep the array in a module variable so re-renders cannot reset it</button>
+    <button class="case-check__opt" data-correct>Write the queue to IndexedDB, which outlives the page</button>
+    <button class="case-check__opt">Replay the queue on the online event before the tab can close</button>
+  </div>
+  <p class="case-check__why">The concept chapter: an offline queue has to be written somewhere that outlives the page, like IndexedDB, so a save made offline is still there when the app opens again.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q"><code>navigator.onLine</code> is true and the app is about to replay its queue. What does that value actually tell it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The server is reachable, so items can be deleted as soon as they are sent</button>
+    <button class="case-check__opt">The browser has already flushed the fetch calls made while offline</button>
+    <button class="case-check__opt" data-correct>The device has some network; only a confirmed request proves the save landed</button>
+  </div>
+  <p class="case-check__why">The concept chapter: navigator.onLine being true only means the device is connected to some network; the real test is whether the request succeeds, so keep each item until the server confirms it.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A queued save reaches the server but the response is lost, so the app replays it. What stops a duplicate note?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>A key made when the note was written, which the server ignores once stored</button>
+    <button class="case-check__opt">A fresh UUID for each replay attempt, so the server can tell tries apart</button>
+    <button class="case-check__opt">Background Sync, which delivers each queued request exactly once</button>
+    <button class="case-check__opt">Waiting for the online event, which fires only when the server is reachable</button>
+  </div>
+  <p class="case-check__why">The concept chapter: give each queued save an idempotency key generated when the note was written, and have the server ignore a key it has already stored. It also says Background Sync is Chromium only and a bonus, and online means some network, not a reachable server.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

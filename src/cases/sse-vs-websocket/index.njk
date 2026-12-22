@@ -132,6 +132,41 @@ events.onerror = () =&gt; setStatus(events.readyState === EventSource.CONNECTING
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A deploy dashboard only receives log lines from the server and never sends messages back. What does the case suggest using?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A WebSocket, since only it lets the server push messages to the page</button>
+    <button class="case-check__opt">A WebSocket, since its reconnect resumes from the last message received</button>
+    <button class="case-check__opt" data-correct>EventSource, since it reconnects by itself for one-way feeds</button>
+  </div>
+  <p class="case-check__why">The concept chapter: SSE through EventSource goes one way from server to page over ordinary HTTP, MDN suggests it for feeds where the client doesn't send back, and EventSource reconnects by itself.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Each SSE event carries an <code>id:</code>. When the EventSource reconnects after a drop, what does the browser do with it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Replays the events it buffered locally while it was offline</button>
+    <button class="case-check__opt" data-correct>Sends the last id it saw in a <code>Last-Event-ID</code> header</button>
+    <button class="case-check__opt">Waits for the page to send a resume message with that id</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the HTML spec says that on reconnect the browser sends the last event id it saw in a Last-Event-ID header; replaying the gap is still the server's job.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">You decide to keep a WebSocket for a one-way feed anyway. What do you need to add so a reconnect doesn't lose messages?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>A sequence number per message, which the client sends back on reconnect</button>
+    <button class="case-check__opt">A <code>Last-Event-ID</code> header, which the browser adds to the new socket</button>
+    <button class="case-check__opt">A faster reconnect loop, so the gap is too short to lose any messages</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: if you use a WebSocket for a feed, give every message a sequence number and have the client send the last one it saw when it reconnects; WebSocket gives you a pipe, not a resumable stream.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

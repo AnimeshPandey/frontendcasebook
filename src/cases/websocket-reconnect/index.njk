@@ -134,6 +134,41 @@ test('delays stay under the cap and spread out', () =&gt; {
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A dashboard reconnects its WebSocket the instant it drops. A server restart drops every client at once. What happens when the server comes back?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Every client gets its data back fast, since the server is ready again</button>
+    <button class="case-check__opt" data-correct>Every client reconnects in the same instant and the load knocks it over again</button>
+    <button class="case-check__opt">The server queues the reconnects and serves the clients one at a time</button>
+  </div>
+  <p class="case-check__why">The story chapter: when the server came back, thousands of clients reconnected in the same second and the load made it unresponsive again, so the loop of recover, flood, fall over repeated.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Clients already wait 0.5, 1, 2, then 4 seconds between attempts. Why does the case still add jitter?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Every client computes the same delays, so they still retry together, just less often</button>
+    <button class="case-check__opt">Jitter makes the delays grow faster, so the server gets more room each round</button>
+    <button class="case-check__opt">Jitter caps the delay, so the doubling never leaves users waiting for minutes</button>
+  </div>
+  <p class="case-check__why">The concept chapter: backoff alone still lines clients up, because every client computes the same delays; jitter adds randomness to each delay so the retries spread out.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">During a deploy, the server closes every socket with a clean 1001 "going away" code. How should the client respond, according to the case?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Reconnect at once, since a clean close means the server shut down on purpose</button>
+    <button class="case-check__opt">Stop retrying and tell the user why, since the server asked clients to leave</button>
+    <button class="case-check__opt" data-correct>Back off with jitter like any other drop, since a deploy disconnects everyone</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: only closes such as a policy violation (1008) or a failed sign-in should stop retrying; everything else backs off with jitter, including a deploy's clean 1001, because a deploy disconnects every client at once.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

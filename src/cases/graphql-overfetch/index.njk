@@ -132,6 +132,42 @@ const client = new ApolloClient({ cache: new InMemoryCache(), link, dataMasking:
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A team list draws 200 avatars from <code>id</code>, <code>name</code> and <code>avatarUrl</code>, but its query spreads a 32-field profile fragment. What does the server send?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Only the three fields the avatar row reads, since GraphQL trims unused ones</button>
+    <button class="case-check__opt" data-correct>All 32 fields for every person, since GraphQL returns what the query asks for</button>
+    <button class="case-check__opt">An error, since the query asks for fields no component on screen renders</button>
+  </div>
+  <p class="case-check__why">The concept chapter: in GraphQL the client writes the list of fields it wants, and if the list is too long the server sends too much and nothing warns you.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Which change fixes the overfetch at the source, the way the case describes it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Cache the shared details fragment so its 32 fields are fetched only once</button>
+    <button class="case-check__opt">Have the server strip fields the client never reads before it responds</button>
+    <button class="case-check__opt" data-correct>Give each component a small fragment of the fields it reads, spread by the parent</button>
+    <button class="case-check__opt">Split the list into one small query per person with just three fields</button>
+  </div>
+  <p class="case-check__why">The concept chapter: with fragment colocation each component defines a small fragment with the fields it reads and the parent query spreads the children's fragments, so the query is the sum of what the screen uses.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Besides a bigger payload, what cost does a large shared fragment add on the client, according to the case?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Large responses skip the cache, so every render fetches the fragment again</button>
+    <button class="case-check__opt" data-correct>A change to any of its many cache records re-renders every component that spread it</button>
+    <button class="case-check__opt">The cache keeps the fragment as one record, so any update forces a full refetch</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: a big shared fragment touches many cache records, so any change to any of them re-renders every component that spread it; small fragments keep the re-render scope tight.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>
