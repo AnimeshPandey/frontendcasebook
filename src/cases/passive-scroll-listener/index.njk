@@ -122,6 +122,41 @@ feed.addEventListener('touchstart', () =&gt; { lastTouch = performance.now(); },
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A <code>touchstart</code> listener on a scrolling feed takes 200 ms and never calls <code>preventDefault()</code>. Why does every swipe start late?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The listener runs after the scroll and slows down the frames that follow</button>
+    <button class="case-check__opt" data-correct>The browser waits for the listener in case it cancels the scroll</button>
+    <button class="case-check__opt">Touch events are held behind the scroll event until the handler ends</button>
+  </div>
+  <p class="case-check__why">The concept chapter: a touch or wheel listener can call preventDefault() to stop scrolling, so the browser has to run it and see whether it cancels; a 200 ms listener starts the scroll 200 ms late even if it never cancels.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">You add a <code>wheel</code> listener with no options to a scrolling chat log <code>div</code>, not to <code>window</code>. Is the listener passive?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>No, the passive default only applies on window, document, html and body</button>
+    <button class="case-check__opt">Yes, browsers make wheel and touch listeners passive on every element</button>
+    <button class="case-check__opt">Yes, unless the handler calls preventDefault() the first time it runs</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the DOM spec defaults passive to true for wheel and touch listeners on window, document, html and body only; on any other element, such as a scrolling panel or chat log, the default is still false.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">After adding <code>{ passive: true }</code> to a 200 ms <code>touchstart</code> handler, swipes start straight away. What problem is still there?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Scrolling stutters because the handler now runs on every scroll frame</button>
+    <button class="case-check__opt">The handler can no longer read card positions during a passive event</button>
+    <button class="case-check__opt" data-correct>The long task still blocks the main thread, delaying taps and the next frame</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: passive fixes the waiting, not the cost. A 200 ms handler still blocks the main thread, delaying the next frame and any tap, so keep the handler tiny and move the measuring elsewhere.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

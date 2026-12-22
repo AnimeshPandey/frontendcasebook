@@ -130,6 +130,41 @@ handle.addEventListener('pointermove', (e) =&gt; {
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Your error tracker logs "ResizeObserver loop completed with undelivered notifications" thousands of times a day. What should you do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Add it to the ignore list, since it is a harmless browser warning</button>
+    <button class="case-check__opt" data-correct>Find the observer resizing what it watches and move that write out</button>
+    <button class="case-check__opt">Wrap the callback's write in requestAnimationFrame so it stops</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: treat the loop message as a bug, not noise. Find which observer changes the size of the element it watches, or of an ancestor, and move that change out of the callback.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Within one frame, after the browser processes a batch of ResizeObserver notifications, which new ones does it still deliver in that frame?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">All pending ones, until the callbacks stop changing any sizes</button>
+    <button class="case-check__opt">Only those for elements higher in the DOM than the ones just processed</button>
+    <button class="case-check__opt" data-correct>Only those for elements deeper in the DOM than the ones just processed</button>
+  </div>
+  <p class="case-check__why">The concept chapter: MDN's rule is that within one frame the browser only delivers new notifications for elements deeper in the DOM than the ones it just processed; the rest wait for the next frame and an error fires on window.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">An observer writes a measured width back onto the sidebar. Someone wraps that write in <code>requestAnimationFrame</code> and the loop error disappears. What actually happens?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The write lands a frame later, the loop keeps going and the sidebar still shrinks</button>
+    <button class="case-check__opt">The loop is broken, because the write now runs outside the observer callback</button>
+    <button class="case-check__opt">The sidebar settles after one extra frame, because the writes are batched</button>
+  </div>
+  <p class="case-check__why">The story chapter: wrapping the write in requestAnimationFrame made the error disappear, but the write just happened one frame later, the loop kept running, and the sidebar still collapsed.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

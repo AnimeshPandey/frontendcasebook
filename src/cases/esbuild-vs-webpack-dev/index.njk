@@ -124,6 +124,41 @@ console.log(`dev server on http://localhost:${port}`);</code></pre>
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A developer says esbuild only beats webpack in dev because their webpack config is badly tuned. Which reason does the case give instead?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">webpack's slowness is mostly its cache settings, which better tuning would fix</button>
+    <button class="case-check__opt">esbuild skips parsing files and copies the source straight into the bundle</button>
+    <button class="case-check__opt" data-correct>esbuild is native Go code that needs no JIT warm-up and uses every CPU core</button>
+  </div>
+  <p class="case-check__why">The concept chapter: esbuild is written in Go and compiled to native code, so it needs no engine warm-up, touches each syntax tree only a few times, and uses every CPU core; the hook says the gap is architectural and no webpack tuning closes it.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Per esbuild's FAQ as the case cites it, how does esbuild's AST work compare with a webpack pipeline of babel-loader plus two more transform loaders?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>esbuild touches the AST three times; each webpack loader re-parses and re-serializes the code</button>
+    <button class="case-check__opt">Both parse each module once; webpack is slower only because V8 has to warm up first</button>
+    <button class="case-check__opt">esbuild parses once per plugin, the same as webpack parses once per loader in its chain</button>
+  </div>
+  <p class="case-check__why">The concept chapter: esbuild touches the AST three times across a whole build, while a webpack pipeline effectively re-parses and re-serializes a module's code once per loader in the chain.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Someone times an esbuild-based dev server against a webpack plus babel-loader plus ts-loader config and concludes esbuild replaces webpack. What is really being compared?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">esbuild's bare CLI against webpack's dev server, a direct like-for-like test</button>
+    <button class="case-check__opt" data-correct>A tool built on esbuild against webpack, mostly esbuild's transform replacing the slowest step</button>
+    <button class="case-check__opt">Two full dev servers with matching HMR and plugin lifecycles, so the result is general</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: esbuild alone is not a dev server with HMR, so most comparisons pit a tool built on esbuild against a from-scratch webpack config, which is closer to esbuild's transform replacing the slowest part of webpack than esbuild replacing webpack.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

@@ -119,9 +119,6 @@ npx prettier --check .
 npx eslint .
 npx eslint-config-prettier src/main.ts</code></pre>
     <p>The last line runs eslint-config-prettier's own helper against the config ESLint resolves for that file, so CI asserts that no rule fighting Prettier has crept back in through a plugin's recommended set.</p>
-    <p>
-      To check for leftovers, run the package's own helper on any file in the project: <code>npx eslint-config-prettier src/index.js</code>. It lists every enabled rule that conflicts with Prettier, including ones added later by a plugin.
-    </p>
   </div>
   <div class="tone-staff">
     <p>
@@ -131,6 +128,41 @@ npx eslint-config-prettier src/main.ts</code></pre>
       When not to: if your team would rather keep formatting inside the linter, that is a supported choice. Use <code>@stylistic/eslint-plugin</code> and no Prettier. The bug is running both with opinions on the same lines, not picking either one.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Prettier formats on save, and the shared ESLint config requires single quotes and no semicolons. Each tool keeps undoing the other. Which fix does the case recommend?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Run eslint --fix after Prettier in the pre-commit hook so ESLint's style always wins</button>
+    <button class="case-check__opt" data-correct>Add eslint-config-prettier last and delete the team's own quote and semicolon rules</button>
+    <button class="case-check__opt">Run Prettier inside ESLint as a lint rule so a single tool reports every problem</button>
+  </div>
+  <p class="case-check__why">The story chapter: the team added eslint-config-prettier as the last item in their ESLint config and deleted their own quote and semicolon rules, so Prettier owns formatting and ESLint only reports code problems.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">After adding eslint-config-prettier, the team still wants single quotes and no semicolons. Where does the case say that preference should go?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">In ESLint's <code>quotes</code> and <code>semi</code> rules, placed after eslint-config-prettier</button>
+    <button class="case-check__opt">In each developer's editor settings, so CI only checks Prettier's defaults</button>
+    <button class="case-check__opt" data-correct>In Prettier's <code>singleQuote</code> and <code>semi</code> options in a committed <code>.prettierrc</code></button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: if you want the old style, change Prettier's options, such as singleQuote and semi, and leave ESLint out of it; commit a .prettierrc so editors and CI use the same settings.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A team would rather keep all formatting inside the linter and not use Prettier at all. What does the case say about that?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>It is a supported choice: use <code>@stylistic/eslint-plugin</code> and no Prettier</button>
+    <button class="case-check__opt">Keep ESLint's own <code>quotes</code> and <code>semi</code> rules, the core way to format</button>
+    <button class="case-check__opt">Run both tools anyway and let eslint-config-prettier settle the conflicts</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter calls formatting in the linter a supported choice with @stylistic/eslint-plugin and no Prettier; the concept chapter says ESLint deprecated its own quotes and semi rules in v8.53.0. The bug is running both with opinions on the same lines.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

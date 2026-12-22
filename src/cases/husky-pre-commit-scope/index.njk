@@ -133,6 +133,41 @@ npx lint-staged --diff="origin/main...HEAD"</code></pre>
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A Husky pre-commit hook runs lint, the type checker and the full test suite, about two minutes per commit. What does the case say happens?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Fewer bad commits reach CI, because every commit is now fully checked first</button>
+    <button class="case-check__opt">Developers wait it out, since Husky's hook cannot be bypassed once installed</button>
+    <button class="case-check__opt" data-correct>People commit with <code>--no-verify</code>, so the hook ends up catching nothing</button>
+  </div>
+  <p class="case-check__why">The hook chapter: within a week people were committing with <code>git commit --no-verify</code>, and a hook meant to catch problems early ended up catching nothing.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Why does the case move type checking to CI instead of running tsc on only the staged files in the hook?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>A type check needs the whole project, and tsc ignores <code>tsconfig.json</code> when given file names</button>
+    <button class="case-check__opt">tsc cannot read staged content, because lint-staged hides those files while it runs</button>
+    <button class="case-check__opt">Type checking three files is slower than checking the whole project in one pass</button>
+  </div>
+  <p class="case-check__why">The story chapter: a type check needs the whole project, so three files would miss errors, and the TypeScript docs say <code>tsconfig.json</code> files are ignored when file names are given on the command line.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A file is partially staged: some edits are staged and some are not. With lint-staged's default behaviour, what content does the linter check?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The whole working file, including the edits you have not staged yet</button>
+    <button class="case-check__opt" data-correct>Only the staged content, with unstaged edits hidden and put back after</button>
+    <button class="case-check__opt">Nothing in that file, because lint-staged skips partially staged files</button>
+  </div>
+  <p class="case-check__why">The concept chapter: by default lint-staged hides unstaged changes in partially staged files while it runs, then puts them back, so the linter checks exactly what you are committing.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

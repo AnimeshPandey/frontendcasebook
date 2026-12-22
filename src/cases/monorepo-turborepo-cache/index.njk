@@ -129,6 +129,41 @@ relatedCases: []
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A shared Turborepo remote cache restored the production build for a staging deploy. Why did the two builds get the same cache key?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Remote caches ignore the environment and match builds by git commit alone</button>
+    <button class="case-check__opt" data-correct><code>API_URL</code> reached the build but wasn't declared, so it wasn't in the hash</button>
+    <button class="case-check__opt">Turborepo read the .env files itself but skipped them because they were ignored</button>
+  </div>
+  <p class="case-check__why">The hook and story chapters: in loose mode every variable reaches the build but only declared ones change the hash; adding <code>"env": ["API_URL"]</code> gave staging and production different hashes.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">In Turborepo, which environment variables count as inputs to a task's hash?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Every variable set in the shell when turbo runs the task</button>
+    <button class="case-check__opt">Only variables read from .env files in the package folder</button>
+    <button class="case-check__opt" data-correct>Ones listed in <code>env</code> or <code>globalEnv</code>, plus recognised framework ones</button>
+  </div>
+  <p class="case-check__why">The concept chapter: variables count as inputs only if listed in the task's <code>env</code> key or in <code>globalEnv</code>, and Turborepo also adds recognised framework variables such as <code>NEXT_PUBLIC_*</code> automatically.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Why does the case prefer strict env mode, the default since Turborepo 2.0, over loose mode?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Undeclared variables are filtered out, so a missing one shows as a build without the value</button>
+    <button class="case-check__opt">Every variable reaches the build and is hashed, so no declaration is needed at all</button>
+    <button class="case-check__opt">Undeclared variables still reach the build, but turbo warns about each one in the log</button>
+  </div>
+  <p class="case-check__why">The concept chapter: strict mode filters undeclared variables out of the task's environment, so a missing declaration shows up as a build without the value and can't produce a cached build with the wrong value.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

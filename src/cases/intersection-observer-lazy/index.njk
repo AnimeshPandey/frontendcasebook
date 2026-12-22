@@ -1,5 +1,5 @@
 ---
-description: "A long product page measured 40 comment widgets with getBoundingClientRect on every scroll event to decide when to load them. IntersectionObserver reports only when a widget crosses a margin around the viewport, so the page does nothing while you scroll."
+description: "A long product page measured 40 lazy sections with getBoundingClientRect on every scroll event to decide when to load them. IntersectionObserver reports only when a widget crosses a margin around the viewport, so the page does nothing while you scroll."
 slug: intersection-observer-lazy
 relatedCases: []
 ---
@@ -127,6 +127,41 @@ document.querySelectorAll('[data-section]').forEach((el) =&gt; io.observe(el));
       For images and iframes, <code>loading="lazy"</code> is enough and needs no script. Use the observer for widgets that fetch data or start work of their own.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A long page loads each section's data when the visitor scrolls near it. Why is IntersectionObserver better than a scroll listener that measures every section?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It measures every section faster than getBoundingClientRect on each scroll event</button>
+    <button class="case-check__opt" data-correct>It calls your code only when a section starts or stops overlapping the viewport</button>
+    <button class="case-check__opt">It throttles the scroll listener so the measurements run less often</button>
+  </div>
+  <p class="case-check__why">The concept chapter: you give IntersectionObserver a list and it calls your function when an element starts or stops overlapping the viewport; while nothing crosses, your code doesn't run.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Cards scroll inside their own box. You observe them with <code>rootMargin: "300px 0px"</code> and leave <code>root</code> as the default. When do the cards load?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">300 px before each card reaches the edge of the box</button>
+    <button class="case-check__opt">All at once, because the margin covers the whole box</button>
+    <button class="case-check__opt" data-correct>Only once each card is already visible inside the box</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: rootMargin only grows the root, so with the default root the box's own edge still clips the cards and they load only once they're already visible. Pass the box as root.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Sections load as they near the viewport, and each one grows taller when its content arrives. What goes wrong, according to the case?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The growth shifts the sections below in and out of the margin, causing a chain of loads</button>
+    <button class="case-check__opt">The observer stops reporting a section once its height changes after it loads</button>
+    <button class="case-check__opt">The observer fires a separate callback for every pixel a section grows</button>
+  </div>
+  <p class="case-check__why">The story chapter: the observer reports against layout, so a section that changed height when it loaded shifted everything below it and caused a chain of loads. The team kept heights fixed with placeholders.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

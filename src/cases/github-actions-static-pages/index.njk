@@ -150,6 +150,41 @@ jobs:
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Three pushes to main start three Pages deploy runs at once, and the workflow has no concurrency setting. Which commit does the site end up showing?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Whichever run finishes deploying last, even if it built the oldest commit</button>
+    <button class="case-check__opt">The newest commit, because GitHub runs workflows in the order they were pushed</button>
+    <button class="case-check__opt">The newest commit, because a later run cancels earlier runs on the same branch</button>
+  </div>
+  <p class="case-check__why">The concept chapter: by default each push starts its own run and runs don't wait for each other, so whichever deploy finishes last decides what the site shows.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A workflow has <code>concurrency: group: pages</code> with <code>cancel-in-progress: false</code>. Run A is deploying, B is pending, then C is pushed. What happens?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">B and C both wait, then deploy one after the other once A finishes</button>
+    <button class="case-check__opt">A is cancelled, and B and C start deploying at the same time</button>
+    <button class="case-check__opt" data-correct>C replaces B as the pending run, so B never deploys</button>
+  </div>
+  <p class="case-check__why">The concept chapter: while one run in the group is in progress a new one waits as pending, and a newer run replaces the pending one, so only the latest commit waits.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">When does the case say <code>cancel-in-progress: true</code> is the right setting?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">For the Pages deploy, so the newest commit never waits behind an older deploy</button>
+    <button class="case-check__opt" data-correct>For test and preview workflows, where only the newest result matters</button>
+    <button class="case-check__opt">For split build and deploy jobs, since the artifact is already uploaded</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: it suits test and preview workflows, where only the newest result matters and a half-finished run costs nothing; for Pages, GitHub's starter sets it to false so a started deploy always finishes.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>
