@@ -38,7 +38,8 @@ export function score(c) {
   const sym = symptoms[c.slug] || [];
   const checks = {
     symptom: sym.length > 0,
-    demo: (/data-demo-state="broken"/.test(src) && /data-demo-state="fixed"/.test(src)) || (/data-demo-type="code-only"/.test(src) && fs.existsSync(path.join(ROOT, 'src/assets/js/demos', `${c.slug}.js`))),
+    demo: fs.existsSync(path.join(ROOT, 'src/assets/js/demos', `${c.slug}.js`))
+      && (/\{%-?\s*demo\s/.test(src) || (/data-demo-state="broken"/.test(src) && /data-demo-state="fixed"/.test(src)) || /data-demo-type="code-only"/.test(src)),
     source: PRIMARY.test(src) || PRIMARY.test(refHtml),
     fixCode: (src.match(/<pre/g) || []).length > 0,
     howToCheck: /DevTools|Performance panel|Network panel|Elements panel|Lighthouse|\baxe\b|Playwright|Vitest|Jest|expect\(|\btest\(|assert|screen reader|VoiceOver|NVDA|\bTo check it,/i.test(body),
