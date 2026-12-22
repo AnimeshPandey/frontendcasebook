@@ -59,7 +59,7 @@ relatedCases: []
   </div>
   <div class="tone-staff">
     <p>
-      Each entry stores a hash of its own text plus the previous entry's hash, so changing one line breaks every line after it. An admin could recompute the whole chain, so the latest hash is signed and copied to a separate account every hour, as AWS CloudTrail does with its digest files.
+      Each entry stores a hash of its own text plus the previous entry's hash, so changing one line breaks every line after it. An admin could recompute the whole chain, so the latest hash is signed every hour, as AWS CloudTrail does with its digest files, and copied to a separate account.
     </p>
   </div>
 </section>
@@ -116,8 +116,8 @@ export async function audit(db, req, action, detail) {
   const prev = (await db.lastAuditEntry())?.hash ?? '';
   const entry = {
     at: new Date().toISOString(),
-    actor: req.session.userId,
-    onBehalfOf: req.session.act?.sub ?? null,   // support acting as a customer
+    actor: req.session.act?.sub ?? req.session.userId,   // act.sub is the engineer acting
+    onBehalfOf: req.session.act ? req.session.userId : null,
     action, detail,                               // ids and filters, never row contents
   };
   entry.hash = createHash('sha256').update(prev + JSON.stringify(entry)).digest('hex');
@@ -138,6 +138,41 @@ app.post('/exports/customers', async (req, res) =&gt; {
       Product analytics, like which tab people open first, is not worth a server-side audit trail; a browser event that sometimes goes missing is enough for that.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">An app's audit log is filled by events the page sends. A bank asks who downloaded its customer list, and the log shows no download, though one happened. What is the fix?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Retry each audit event until the logging endpoint confirms it arrived</button>
+    <button class="case-check__opt">Send each audit event before the action runs, so it is never skipped</button>
+    <button class="case-check__opt" data-correct>Have the server write the entry as it handles each data request</button>
+  </div>
+  <p class="case-check__why">The concept and story chapters: anything the browser sends can be blocked, lost when the tab closes or edited in DevTools, so the team deleted the frontend audit calls and the server now writes an entry for every request that reads or changes customer data.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The server now writes an audit entry each time someone exports customers. What belongs in that entry?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Which records were returned and the filters used, not their contents</button>
+    <button class="case-check__opt">A full copy of the exported rows, so the file can be rebuilt later</button>
+    <button class="case-check__opt">The request's session id and access token, so it can be traced back</button>
+  </div>
+  <p class="case-check__why">The story and fe-depth chapters: the entry lists the filters that produced the file, and you log which records were returned but leave their contents out. Passwords, session ids and access tokens never go in, or the log becomes the next thing to steal.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Each audit entry stores a hash of its own text plus the previous entry's hash. Why does the team also sign the latest hash and copy it to a separate account every hour?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Each hash covers one link, so an edit two entries back would not show</button>
+    <button class="case-check__opt" data-correct>A database admin could edit a line and then recompute the whole chain</button>
+    <button class="case-check__opt">Hashes kept in the same table must stay secret, or anyone can forge them</button>
+  </div>
+  <p class="case-check__why">The story chapter: chaining the hashes means an edited line breaks the chain from there on, but an admin could recompute the whole chain, so the latest hash is signed and copied to a separate account every hour.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

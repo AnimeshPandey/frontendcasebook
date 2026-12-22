@@ -142,6 +142,44 @@ relatedCases: []
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A user renames a task in its detail panel. The panel shows the new name, but the project list beside it keeps the old one until a reload. What is going wrong?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The save failed on the server, and only the panel's local copy changed</button>
+    <button class="case-check__opt" data-correct>The save worked, but nothing told the shared cache the list was out of date</button>
+    <button class="case-check__opt">The list rendered before the rename request had time to finish</button>
+    <button class="case-check__opt">The browser's HTTP cache served the list's old response again</button>
+  </div>
+  <p class="case-check__why">The hook and concept chapters: the app saved fine, but every screen read from a shared query cache, and after a successful write nothing told the cache which of its entries were now out of date.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A move mutation invalidates the task's own tag, its new list's tag and the counts. It does not name the list the task left. What happens to that old list's query?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>It refetches, since it provided a tag for each task it held, the moved one included</button>
+    <button class="case-check__opt">It stays stale until a reload, since the mutation never named the old list</button>
+    <button class="case-check__opt">It refetches, since invalidating any list tag refetches every list query</button>
+    <button class="case-check__opt">It refetches once the cache compares its data with the server's and sees a change</button>
+  </div>
+  <p class="case-check__why">The concept and story chapters: lists provide a tag per task they contain, so a moved task's old list is reached through that task's tag, and the cache refetches the queries whose tags overlap the mutation's.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A team swaps tag invalidation for a normalized cache, like Apollo's, that updates an entity everywhere it appears. Which edits still need a refetch or a manual cache update?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Changing a field on a task that several lists and panels display</button>
+    <button class="case-check__opt">Any edit at all, because each screen keeps its own copy of the task</button>
+    <button class="case-check__opt" data-correct>Adding or removing tasks, and anything that shows a count of them</button>
+    <button class="case-check__opt">None, because every screen reads the same normalized task entity</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: a normalized cache, like Apollo's, updates an entity everywhere it appears, but additions, removals and counts still need a refetch or a manual update.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

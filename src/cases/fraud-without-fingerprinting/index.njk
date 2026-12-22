@@ -120,9 +120,9 @@ relatedCases: []
 }
 
 const intent = await stripe.paymentIntents.create({
-  amount: order.total * 100,
+  amount: Math.round(order.total * 100),
   currency: 'usd',
-  payment_method_options: { card: { request_three_d_secure: risk(order, account) &gt;= 3 ? 'any' : 'automatic' } },
+  payment_method_options: { card: { request_three_d_secure: risk(order, account) &gt;= 3 ? 'challenge' : 'automatic' } },
 });</code></pre>
     <pre class="case-code"><code>test('two pupils on identical school laptops are scored the same as anyone else', () =&gt; {
   const account = { ageDays: 400, lastShipTo: 'home', cardsTriedToday: 0 };
@@ -133,6 +133,41 @@ const intent = await stripe.paymentIntents.create({
       A shop that sells only low-value digital goods may find 3-D Secure on odd orders is enough on its own, and a scoring model is overkill until fraud losses justify one.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A shop blocks orders by browser fingerprint, and two pupils on identical school laptops are both turned away. What does the shop in the case switch to?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Reading more browser details, so identical laptops get different ids</button>
+    <button class="case-check__opt">Blocking by internet address instead, since each home has its own</button>
+    <button class="case-check__opt" data-correct>Scoring each order on what it knows, and asking the bank if it looks odd</button>
+  </div>
+  <p class="case-check__why">The story chapter: the shop deleted the fingerprint script, scores each order on things it knows anyway, and asks the bank to check with the customer when something looks odd. Two laptops set up by the same school had given the same id.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A shop wants to slow down a thief who tries many stolen cards, without catching honest customers. What should it count?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Attempts per internet address, since a thief works from one place</button>
+    <button class="case-check__opt" data-correct>Attempts per card and per account, whatever address they come from</button>
+    <button class="case-check__opt">Attempts per browser fingerprint, since a thief's device stays the same</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: a school or a phone network shares one address among many people and a thief can use thousands, so count by card and by account instead. The hook chapter adds that a thief's browser can show a new set of details every time.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Another site that already trusts a customer's browser vouches for it with a Private State Token. How should the shop treat that token?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>As a reason to ask less, and never as the only check</button>
+    <button class="case-check__opt">As proof the order is honest, so no other check is needed</button>
+    <button class="case-check__opt">As a stable id that recognises the same customer on each visit</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: Private State Tokens let a site that already trusts a browser vouch for it without saying who the person is, so treat a token as a reason to ask less, and never as the only check.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

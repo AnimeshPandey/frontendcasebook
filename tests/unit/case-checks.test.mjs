@@ -37,9 +37,10 @@ test('story cases carry well-formed checks and a 3-question Your turn', () => {
 
 test('every other case ends with a Check yourself chapter of three levelled checks', () => {
   const without = [];
+  const scheduled = [];
   for (const { slug, src } of all.filter((c) => !stories.includes(c))) {
     const ch = src.match(/data-chapter="check">([\s\S]*?)\n<\/section>/);
-    if (!ch) { if (live.has(slug)) without.push(slug); continue; }
+    if (!ch) { (live.has(slug) ? without : scheduled).push(slug); continue; }
     const checks = ch[1].split('<div class="case-check" ').slice(1).map((c) => c.split('\n</div>')[0]);
     assert.equal(checks.length, 3, `${slug}: Check yourself needs 3 checks`);
     assert.deepEqual(checks.map((c) => c.match(/data-level="(\w+)"/)?.[1]), ['junior', 'mid', 'staff'], `${slug}: one check per level, junior to staff`);
@@ -54,6 +55,7 @@ test('every other case ends with a Check yourself chapter of three levelled chec
     assert.ok(new Set(spots).size > 1, `${slug}: the right answer sits in position ${spots[0] + 1} in every check`);
     assert.ok(src.indexOf('data-chapter="check"') < src.indexOf('data-chapter="takeaway"'), `${slug}: Check yourself must come before the takeaway`);
   }
+  assert.deepEqual(scheduled, [], `scheduled cases without checks fail this test the day they go live: ${scheduled.join(', ')}`);
   assert.ok(without.length <= STILL_WITHOUT, `${without.length} live cases have no checks; the limit is ${STILL_WITHOUT}`);
 });
 

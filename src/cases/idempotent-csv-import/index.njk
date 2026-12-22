@@ -132,9 +132,45 @@ async function importRows(file, rows) {
   expect(server.contacts).toHaveLength(rows.length);
 });</code></pre>
     <p>
-      A one-row form doesn't need a content hash; a random key made when the user presses Save is enough. Derive the key from the file when the same import can be started again from another tab or another day.
+      A one-row form doesn't need a content hash; a random key made on the first press of Save, and reused on every retry, is enough. Derive the key from the file when the same import can be started again from another tab or another day.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A contact import loses its connection partway through and the page says "Import failed". What does that message actually tell you?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The server rejected the file, so none of the rows were saved</button>
+    <button class="case-check__opt" data-correct>No answer came back, so the rows may or may not be saved</button>
+    <button class="case-check__opt">Only the batches after the last confirmed one are missing</button>
+    <button class="case-check__opt">The server rolled back the rows it had started to save</button>
+  </div>
+  <p class="case-check__why">The concept chapter: when a request times out you know only one thing, that no answer came back, and the work may be done or not. That is why running the same file again put the saved contacts in twice.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Each batch of an import is sent with an <code>Idempotency-Key</code>. A retry arrives with the same key and contents as a batch the server already finished. What should the server do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Save the batch again, replacing the rows it saved the first time</button>
+    <button class="case-check__opt">Reject it with an error, so the page knows it was a duplicate</button>
+    <button class="case-check__opt" data-correct>Send back the first answer it stored for that key and save nothing</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the server remembers the key next to its answer, and a second request with the same key gets the first answer back and saves nothing.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">An import fails, and the next day the person imports the same file again from another tab. Which batch key lets the server skip the batches it already saved?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>A hash of the file's contents plus the batch number</button>
+    <button class="case-check__opt">A random id made when the import page loads, plus the batch number</button>
+    <button class="case-check__opt">The time the import started plus the batch number</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the key has to be the same on the second try, even from another tab on another day. A random id made when the page loads isn't, but a hash of the file plus the batch number is, because the same file always gives the same keys.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

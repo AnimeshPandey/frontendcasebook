@@ -103,7 +103,7 @@ relatedCases: []
   </div>
   <div class="tone-mid">
     <p>
-      Some functions break the map. <code>NOW()</code> and <code>RAND()</code> can change on their own, so a spreadsheet recalculates them, and everything that reads them, after every edit. A few hundred of them undo most of the saving.
+      Some functions break the map. <code>NOW()</code> and <code>RAND()</code> can change on their own, so a spreadsheet recalculates them, and everything that reads them, after every edit. A few hundred of them, or a few that many rows read, can undo much of the saving.
     </p>
   </div>
   <div class="tone-staff">
@@ -141,6 +141,41 @@ function recalc(values, changed) {
       For a few hundred formulas, recalculating everything takes well under a frame and is enough; a dependency graph is overkill until the full pass becomes something people feel while typing.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A quote sheet recalculates all of its formulas after every edit, and typing lags at 10,000 rows. What should a single price edit recalculate instead?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Only the formulas in the edited row, since other rows never read that price</button>
+    <button class="case-check__opt">Every formula still, but only once per few keystrokes instead of on each one</button>
+    <button class="case-check__opt" data-correct>The cells that read the price, then the cells that read those, and so on</button>
+  </div>
+  <p class="case-check__why">The concept chapter: turn the formula links around so each cell knows who reads it, follow the change forward (price, row total, subtotal, grand total), and leave every other cell alone, because it is still right.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">An engine recalculates only the dirty cells, in the order its search reached them. After an exchange rate edit, the home currency total is one edit behind. Why?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>It reads the rate directly, so it ran before the grand total it also reads</button>
+    <button class="case-check__opt">It isn't linked to the rate, so only a later price edit marks it dirty</button>
+    <button class="case-check__opt">Dirty cells wait for the next edit to run, so they always lag by one</button>
+  </div>
+  <p class="case-check__why">The story chapter: the home currency total reads the exchange rate directly, so a simple search reached it before the grand total it also needs; sorting the dirty cells so that inputs come first put it last.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">With dirty tracking in place, an exchange rate edit still freezes typing: every formula depends on the rate, so all 30,202 are dirty. Which change keeps typing smooth?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Sort the dirty cells in dependency order, so fewer of them need recalculating</button>
+    <button class="case-check__opt" data-correct>Run the recalculation in a Web Worker, so totals arrive a moment after the keystroke</button>
+    <button class="case-check__opt">Store the rate's readers as one range node, so the edit touches a single link</button>
+  </div>
+  <p class="case-check__why">The story chapter: the exchange rate feeds every formula, so all 30,202 were dirty; the team moved the engine to a Web Worker, as Google Sheets does, so typing stays smooth and the numbers arrive a moment later.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

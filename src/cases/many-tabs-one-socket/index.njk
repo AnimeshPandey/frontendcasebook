@@ -131,6 +131,43 @@ navigator.locks.request('inbox-stream', () =&gt; new Promise((release) =&gt; {
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A support inbox opens a server-sent events stream in every tab. With eight tabs open over HTTP/1.1, one message plays six sounds and two tabs never update. Which fix does the case use?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Move the site to HTTP/2 so all eight tabs can keep a stream of their own</button>
+    <button class="case-check__opt">Play the sound only in the tab the agent is looking at right now</button>
+    <button class="case-check__opt">Close and reopen each tab's stream every few seconds to free connections</button>
+    <button class="case-check__opt" data-correct>Let one tab hold the stream and pass each message on to the other tabs</button>
+  </div>
+  <p class="case-check__why">The story chapter: the team let one tab hold the connection and pass messages to the others. The concept chapter: HTTP/2 lifts the connection limit but still leaves eight copies of every message and eight sounds.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">All eight inbox tabs call <code>navigator.locks.request()</code> for the same named lock. What does the browser do with those requests?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Grants the lock to the first tab and rejects the rest, so they must retry</button>
+    <button class="case-check__opt">Grants it to the tab in the foreground and moves it as the agent switches</button>
+    <button class="case-check__opt" data-correct>Grants it to one tab and queues the rest until that tab lets it go</button>
+  </div>
+  <p class="case-check__why">The story chapter: every tab asks for the same named lock, and the browser gives it to one and queues the rest; when that tab closes, the browser releases the lock and the next tab in line takes over.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">To stop several tabs refreshing the same sign-in token, the first tab to start posts "I'm refreshing" on a <code>BroadcastChannel</code> and the others skip theirs. What is wrong with this?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Nothing, since a channel delivers each message to every tab at the same instant</button>
+    <button class="case-check__opt" data-correct>Two tabs can both announce before either one hears the other, so both refresh</button>
+    <button class="case-check__opt">The channel echoes the message back to its sender, which then skips its own refresh</button>
+    <button class="case-check__opt">Only tabs in the foreground hear the message, so background tabs refresh anyway</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: announcing over a <code>BroadcastChannel</code> doesn't do the job, because two tabs can both announce before either hears the other. A second lock around the refresh lets a tab that waited read the new token and skip its own.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

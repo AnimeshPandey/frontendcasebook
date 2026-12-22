@@ -19,7 +19,7 @@ relatedCases: []
   </div>
   <div class="tone-staff">
     <p>
-      Both headers were doing their job. They cut the page off from other sites, and the sign-in popup, the payment popup and four of the six embeds were other sites.
+      Both headers were doing their job. They cut the page off from other sites, and the sign-in popup, the payment popup and four of the six embeds were other sites that had not agreed to be embedded.
     </p>
   </div>
 </section>
@@ -39,7 +39,7 @@ relatedCases: []
   </div>
   <div class="tone-staff">
     <p>
-      An embed agrees in one of three ways: a <code>Cross-Origin-Resource-Policy</code> header, CORS headers on a CORS request, or, for an iframe, its own embedder policy. Popups have no such opt-in under <code>same-origin</code>: <code>window.opener</code> is null, and the popup can't post its result back.
+      An embed agrees with a <code>Cross-Origin-Resource-Policy</code> header or with CORS headers on a CORS request, and an iframe also needs its own embedder policy. Popups have no such opt-in under <code>same-origin</code>: <code>window.opener</code> is null, and the popup can't post its result back.
     </p>
   </div>
 </section>
@@ -98,7 +98,7 @@ relatedCases: []
   <h2>Making it robust</h2>
   <div class="tone-junior">
     <p>
-      Check <code>crossOriginIsolated</code> in the console before you debug a missing <code>SharedArrayBuffer</code>. If it is false, one of the headers is missing or has a typo.
+      Check <code>crossOriginIsolated</code> in the console before you debug a missing <code>SharedArrayBuffer</code>. If it is false, a header is usually missing or misspelt. It is also false on a page that isn't a secure context (HTTPS or localhost), and in an iframe the parent hasn't allowed to be isolated.
     </p>
   </div>
   <div class="tone-mid">
@@ -130,6 +130,43 @@ location /editor {
       If the threads only speed up something users rarely wait on, isolation is not worth it; a single-threaded worker is enough and every popup and embed keeps working.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A photo editor needs <code>SharedArrayBuffer</code> only on its editor page, but sends both isolation headers on every page, and sign-in popups across the site stop reporting back. What fix does the case's team choose?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Drop <code>Cross-Origin-Opener-Policy</code> and keep only the embedder policy sitewide</button>
+    <button class="case-check__opt">Add a CORP header to the sign-in page so the popup can report back</button>
+    <button class="case-check__opt" data-correct>Send both headers on the editor page alone, the only page needing threads</button>
+    <button class="case-check__opt">Open sign-in in a new tab instead of a popup, and keep the headers sitewide</button>
+  </div>
+  <p class="case-check__why">The story chapter: the team took the headers off the site and sent them on the editor page alone, the only page that needed threads. Isolation takes both headers, and the concept chapter says popups have no opt-in under same-origin.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">With <code>Cross-Origin-Embedder-Policy: require-corp</code> on, the page loads an analytics script from a vendor that already sends CORS headers, using a plain <code>&lt;script src&gt;</code>. What happens?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It loads, because the vendor's CORS headers already count as consent</button>
+    <button class="case-check__opt" data-correct>It is blocked until the tag gets the <code>crossorigin</code> attribute</button>
+    <button class="case-check__opt">It loads, because the embedder policy checks only iframes and images</button>
+    <button class="case-check__opt">It is blocked until the vendor also sends <code>Cross-Origin-Opener-Policy</code></button>
+  </div>
+  <p class="case-check__why">The concept chapter counts CORS headers only on a CORS request, and the fix for the analytics script, whose vendor already sent CORS, was the <code>crossorigin</code> attribute (story chapter and demo).</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">The home page sends no isolation headers and /editor sends both. A user opens the home page, then reaches the editor through a client-side route change. What does <code>crossOriginIsolated</code> read?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>False, since isolation is decided when a document loads</button>
+    <button class="case-check__opt">True, since the editor route is the one sending both headers</button>
+    <button class="case-check__opt">True, once the editor's scripts arrive carrying both headers</button>
+  </div>
+  <p class="case-check__why">The story chapter: the team kept the editor behind a full page load, because isolation is decided when a document loads and a client-side route change can't switch it on.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

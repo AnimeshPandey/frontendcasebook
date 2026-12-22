@@ -19,7 +19,7 @@ relatedCases: []
   </div>
   <div class="tone-staff">
     <p>
-      One correct try per account, spread over thousands of home internet addresses, looks like a normal day. The lockout and the address limit both count failures in one place, and there was no such place.
+      One try per account, spread over thousands of home internet addresses, looks like a normal day. The lockout and the address limit both count failures in one place, and there was no such place.
     </p>
   </div>
 </section>
@@ -49,7 +49,7 @@ relatedCases: []
   <h2>Two checks at sign-in</h2>
   <div class="tone-junior">
     <p>
-      The team added two checks. Is this password on a breach list? Then you choose a new one. Is this device new? Then we email you a code.
+      The team added two checks. Is this password on a breach list? Then we email you a link to choose a new one. Is this device new? Then we email you a code.
     </p>
   </div>
   <div class="tone-mid">
@@ -121,7 +121,7 @@ export async function isBreached(password) {
 }
 
 // at sign-in, after the password is correct
-if (await isBreached(password)) return requirePasswordChange(user);
+if (await isBreached(password)) return sendResetLink(user);   // not a new password in this session
 if (!knownDevice(user, req)) return sendEmailCode(user);
 return signIn(user);</code></pre>
     <pre class="case-code"><code>test('a correct but breached password asks for a new one', async () =&gt; {
@@ -135,6 +135,41 @@ return signIn(user);</code></pre>
       To check the timing leak, sign in from a script a few hundred times with a real and a made-up email and compare the response times; the two distributions should overlap.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A script tries a list of email and password pairs stolen from other sites, once per account. Why does a lockout after five wrong passwords never stop it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>It never guesses, so no account gets anywhere near five failures</button>
+    <button class="case-check__opt">It waits between tries, so each account's failure count resets</button>
+    <button class="case-check__opt">Lockouts only count failures that come from one internet address</button>
+  </div>
+  <p class="case-check__why">The hook and takeaway: the attacker had no need to guess and tried each stolen pair once. A lockout stops guessing, and stolen passwords need no guessing.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">How does an app check a password against the Pwned Passwords list without the password ever leaving the app?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It sends the full hash, which can't be turned back into the password</button>
+    <button class="case-check__opt">It sends the password over HTTPS, and the service never stores it</button>
+    <button class="case-check__opt" data-correct>It sends the first 5 characters of the hash and compares the endings itself</button>
+  </div>
+  <p class="case-check__why">The concept chapter: your app sends the first 5 characters of the password's hash, gets back every ending that matches, and compares them itself, so the password never leaves.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Sign-in, sign-up and reset all show everyone the same message, yet a script can tell which emails have accounts because real ones answer more slowly. Which fix does the case give?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Cache account lookups so real and unknown emails are found equally fast</button>
+    <button class="case-check__opt" data-correct>Hash the submitted password every time, whether or not the account exists</button>
+    <button class="case-check__opt">Limit each internet address so the script can't collect enough timings</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: hashing the password only when the account exists makes real accounts answer more slowly, which OWASP calls the quick exit, and the fix is to hash every time, so response times for real and made-up emails overlap.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

@@ -127,6 +127,44 @@ test('Polish file counts use the right form', () =&gt; {
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A Polish build labels folders with <code>count === 1 ? '1 plik' : count + ' plików'</code>, and users see "2 plików" where Polish needs "2 pliki". Which fix makes every count correct?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Add a branch that uses pliki for 2, 3 and 4, and keep plików for the rest</button>
+    <button class="case-check__opt" data-correct>Use an ICU plural message with a form for one, few, many and other</button>
+    <button class="case-check__opt">Ask the translator for one Polish word that fits every count above one</button>
+    <button class="case-check__opt">Glue an ending onto the stem plik, chosen from the count's last digit</button>
+  </div>
+  <p class="case-check__why">The concept and story chapters: Polish has different forms for one, few and many, plus other for fractions, so the team replaced the <code>count === 1</code> check with an ICU plural message that gives each category its own form.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A Polish build calls <code>new Intl.PluralRules("pl").select(22)</code>. What does it return, and how should the code use it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>"many"</code>, since every Polish count above one falls in the many category</button>
+    <button class="case-check__opt"><code>"other"</code>, since only the count 1 has a category of its own</button>
+    <button class="case-check__opt" data-correct><code>"few"</code>, and the translation supplies the form used for that category</button>
+    <button class="case-check__opt"><code>"pliki"</code>, the plural word itself, ready to put after the number</button>
+  </div>
+  <p class="case-check__why">The concept chapter: browsers ship CLDR's plural rules, and in Polish 22 is few because the rule looks at the last digit and the last two, so <code>select(22)</code> returns <code>"few"</code> and the translation supplies the form for that category.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">After the fix, the team wants any new Polish string that has only two plural forms to fail before it ships. Which check does that?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>A pipeline check that fails when a Polish string lacks one, few, many or other</button>
+    <button class="case-check__opt">Pseudo-localization in CI, which flags strings that skip the message catalog</button>
+    <button class="case-check__opt">A lint rule that bans <code>count === 1</code> anywhere in the source code</button>
+    <button class="case-check__opt">Nothing extra, since <code>Intl.PluralRules</code> fills in a form a message omits</button>
+  </div>
+  <p class="case-check__why">The story chapter: the team added a check to the translation pipeline that fails when a Polish string lacks any of one, few, many or other, so a new string cannot ship with two forms again; pseudo-localization catches strings that skip the catalog altogether.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

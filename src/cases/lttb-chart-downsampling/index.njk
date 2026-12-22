@@ -59,7 +59,7 @@ relatedCases: []
   </div>
   <div class="tone-staff">
     <p>
-      They also moved the downsampling into a Web Worker, so loading a week of data stopped freezing the dashboard, and for long ranges asked the metrics server for one point per pixel-wide step, so the browser stopped downloading points it would throw away.
+      They also moved the downsampling into a Web Worker, so loading a week of data stopped freezing the dashboard, and for long ranges asked the metrics server for the min and max of each pixel-wide step, so the browser stopped downloading points it would throw away.
     </p>
   </div>
 </section>
@@ -145,6 +145,43 @@ relatedCases: []
       Under a few thousand points, draw them all; downsampling is overkill when the chart can afford every segment.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A dashboard draws a million latency readings in a chart about 2,000 pixels wide by keeping every 500th reading. Why does it show a calm line during an outage?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Each block of 500 readings is averaged into one point, which flattens the spikes</button>
+    <button class="case-check__opt">The chart is too narrow for spikes, so any downsampling to 2,000 points hides them</button>
+    <button class="case-check__opt" data-correct>Each spike is one reading, so keeping one in 500 almost always skips it</button>
+  </div>
+  <p class="case-check__why">The hook: a spike is one reading, and keeping one reading in 500 keeps a given spike with a chance of 1 in 500. Switched to LTTB with the same 2,000 points, the chart shows the spikes again.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">LTTB splits a million readings into buckets to draw a 2,000-point chart. What does it keep from each bucket?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The one making the largest triangle with the last point kept and the next bucket's average</button>
+    <button class="case-check__opt">Its lowest and highest readings, two points per bucket, so no extreme is ever lost</button>
+    <button class="case-check__opt">The reading nearest the bucket's average, so random noise is smoothed out of the line</button>
+    <button class="case-check__opt">Its first reading, plus any reading far above the others so that spikes survive</button>
+  </div>
+  <p class="case-check__why">The concept chapter: LTTB keeps one point per bucket, the one that makes the largest triangle with the last point kept and the average of the next bucket, which is the point that changes the line's shape most. Keeping each bucket's lowest and highest reading is min/max downsampling, at two points per bucket.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Long ranges should be downsampled in the metrics database, which computes each pixel column from data it has already aggregated. Which method does the case pick there, and why?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">LTTB, because it keeps spikes and takes one pass over the data</button>
+    <button class="case-check__opt" data-correct>Min/max or M4, because each bucket can be computed on its own</button>
+    <button class="case-check__opt">Every Nth reading, because the database still keeps the raw record</button>
+    <button class="case-check__opt">An average per column, because averages are the cheapest to aggregate</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: LTTB depends on the point it kept in the previous bucket, so a database cannot compute it bucket by bucket from data it has already aggregated. Min/max, or M4 (first, last, min and max per pixel column), work per bucket.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

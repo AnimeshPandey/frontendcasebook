@@ -134,6 +134,41 @@ export class OutreachRun extends WorkflowEntrypoint {
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A twelve-minute agent run that emails leads is cut off by a deploy, and the job queue starts it again from the first step, so leads get emailed twice. Which change lets it finish without redoing finished work?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Retry it after a short delay, once the new server is up and healthy</button>
+    <button class="case-check__opt" data-correct>Save each step's result as it finishes, and resume after the last saved one</button>
+    <button class="case-check__opt">Wrap the whole run in one database transaction, so a crash rolls it back</button>
+  </div>
+  <p class="case-check__why">The concept chapter: like ticking each step of a recipe as you finish it, the run saves every step's result as it finishes, so after an interruption it carries on from the last tick instead of starting over.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A durable run journals each step, but the server can die after an email goes out and before that step is recorded. What stops the email going out twice when the run resumes?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A random idempotency key, generated fresh on each attempt to send</button>
+    <button class="case-check__opt">The journal, since a finished step hands back its saved result</button>
+    <button class="case-check__opt" data-correct>An idempotency key built from the run's id and the step's number</button>
+  </div>
+  <p class="case-check__why">The concept and story chapters: that gap is closed by an idempotency key built from the run and the step, such as <code>run-7:5</code>, which the email service treats as the same request; a random key per attempt protected nothing, because the retry came with a new one.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A deploy changes the steps of an agent workflow while runs that started on the old code are still waiting for a manager's approval. What should the team do so those runs resume safely?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Pin each run to the version it started on, and cap how long a run may wait</button>
+    <button class="case-check__opt">Restart them from the top on the new code, so every run follows the same steps</button>
+    <button class="case-check__opt">Let them resume on the new code, since the journal holds every finished step</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: deploys change the steps under runs that are still going, so pin each run to the version it started on, or branch on a version marker until the old runs finish, and cap how long a run may wait so that day comes.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

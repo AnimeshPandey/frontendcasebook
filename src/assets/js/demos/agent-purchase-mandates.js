@@ -6,12 +6,12 @@ export const MANDATE = { limit: 60, shops: ['Paperly', 'DeskCo'], until: 'Friday
 export const CARTS = [
   { item: 'Printer paper, 5 reams', price: 32, shop: 'Paperly' },
   { item: 'Pens, box of 50', price: 18, shop: 'Paperly' },
-  { item: 'Coffee beans, 2 kg', price: 41, shop: 'DeskCo' },
+  { item: 'Desk organiser', price: 41, shop: 'DeskCo' },
   { item: 'Toner cartridge', price: 148, shop: 'Paperly' },
   { item: 'Sticky notes', price: 12, shop: 'Paperly' },
   { item: 'Notebooks, 10', price: 35, shop: 'DeskCo' },
   { item: 'Whiteboard markers', price: 16, shop: 'Paperiy' },
-  { item: 'Dish soap', price: 9, shop: 'DeskCo' },
+  { item: 'Paper clips', price: 9, shop: 'DeskCo' },
 ];
 
 export function problem(cart, m = MANDATE) {
