@@ -70,7 +70,7 @@ relatedCases: []
       every evergreen browser. <code>Event.eventPhase</code> reports which phase a
       listener is currently running in (1 = capturing, 2 = at target, 3 = bubbling), and
       <code>Event.stopPropagation()</code> halts whichever walk is currently in progress.
-      it does not retroactively cancel listeners that already ran in an earlier phase.
+      It does not retroactively cancel listeners that already ran in an earlier phase.
     </p>
   </div>
 </section>
@@ -203,6 +203,43 @@ relatedCases: []
       A handler that only cares about its own element, like a button's click, is not worth the capture phase; the default bubble listener is enough and lets inner code opt out when it should.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Your dropdown closes from a click listener on <code>document</code> added with default options. A button elsewhere on the page calls <code>stopPropagation()</code> and its clicks no longer close the dropdown. Which change fixes it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Call <code>stopPropagation()</code> first inside your own document listener</button>
+    <button class="case-check__opt">Move the listener from <code>document</code> to <code>window</code> so it hears more clicks</button>
+    <button class="case-check__opt" data-correct>Register the document listener with <code>{ capture: true }</code> instead</button>
+    <button class="case-check__opt">Add your listener after the other widget's so it runs later</button>
+  </div>
+  <p class="case-check__why">The hook chapter: a default listener runs in the bubble phase, and <code>stopPropagation()</code> partway up stops the walk before it reaches <code>document</code>. A capture listener runs on the way down, before the click reaches the element that stops it.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Outer, Middle and Inner are nested boxes, each with a click listener added with <code>{ capture: true }</code>. You click Inner. In what order do the listeners fire?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Inner, then Middle, then Outer</button>
+    <button class="case-check__opt" data-correct>Outer, then Middle, then Inner</button>
+    <button class="case-check__opt">In the order the listeners were added</button>
+    <button class="case-check__opt">Only Inner, because it is the target</button>
+  </div>
+  <p class="case-check__why">The concept chapter: with three nested capture phase listeners, Outer fires before Middle fires before Inner; bubble phase listeners fire in the exact reverse.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A component adds a document listener with <code>{ capture: true }</code> on mount, and on unmount calls <code>removeEventListener(type, handler)</code> with no options. What happens after it unmounts?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The listener stays attached and no error is raised</button>
+    <button class="case-check__opt">The listener is removed because the handler matches</button>
+    <button class="case-check__opt">The call throws because the capture value differs</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: <code>removeEventListener</code> needs the same capture value used at registration, or it silently does nothing rather than throwing, which leaves the listener attached forever.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}
