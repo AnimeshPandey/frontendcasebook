@@ -64,6 +64,9 @@ component wait for isLoading before rendering?"</code></pre>
   <div class="tone-mid">
     <p>The failure mode was not that the agent used AI; it was that the agent's error-handling strategy was "include everything and let the model sort it out." For a 214-line compiler output, that strategy consumed roughly 4,000 tokens per turn, 24,000 tokens across six turns, just in error text. A structured parser that extracted the first diagnostic per file (file path, line, error code, message) would have produced a 19-line summary: around 400 tokens, leaving the context window for actual code fixes.</p>
   </div>
+  <div class="tone-staff">
+    <p>The loop had no budget for tool output, so the noisiest tool decided how much room the agent had left to think. That is a design gap, not a model failure. An agent that runs tools needs the limits a production service has: how much of each response it accepts, what happens to the rest, and when it stops retrying and hands the problem to a person.</p>
+  </div>
 </section>
 
 {# ── Chapter: Story 2 ── #}
@@ -75,6 +78,9 @@ component wait for isLoading before rendering?"</code></pre>
   </div>
   <div class="tone-mid">
     <p>The structural principle: an AI agent's effectiveness is bounded by the signal-to-noise ratio of its inputs. Raw tool outputs (compiler errors, test failures, linter results, stack traces) are high-noise. The agent's job is not to parse noise; it is to reason about signal. The pipeline stage that runs the tool should also produce a structured summary of the result. This is not a limitation of AI; it is good engineering practice for any automated system that processes tool output.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The parser belongs to the platform, not to one prompt. Write it once per tool (compiler, test runner, linter) and give every summary the same shape: file, line, code, message, count. Every agent loop then gets compact input, and when a summary drops something important you fix it in one place instead of in each team's prompt.</p>
   </div>
 </section>
 
@@ -133,6 +139,9 @@ function parseTscOutput(rawOutput) {
 {# ── Chapter: FE Depth ── #}
 <section class="case-chapter" data-chapter="fe-depth">
   <h2>Implementation depth</h2>
+  <div class="tone-junior">
+    <p>A compiler prints its errors for a person reading a terminal: long, repetitive and full of context lines. An agent reads every one of those lines, and each one uses room the agent needs for the code itself. So before the output reaches the agent, a small function turns it into a short list: which file, which line, which error and how many times it appears. Most tools can already print a version that is easy to read in code (<code>tsc</code> with <code>--pretty false</code>, test runners with a JSON reporter), which makes that list simple to build.</p>
+  </div>
   <div class="tone-mid">
     <p>Error summarisation in agentic loops should be a first-class pipeline stage, not an afterthought. For TypeScript specifically, <code>tsc --noEmit --pretty false</code> produces machine-parseable output without ANSI escape codes. Pipe it through a digest function before the output reaches the agent's next prompt. For test runners, most support <code>--reporter json</code> or <code>--reporter tap</code>: structured output that can be summarised without regex.</p>
     <pre class="case-code"><code>// Agentic loop: run tool, summarise, pass digest to model

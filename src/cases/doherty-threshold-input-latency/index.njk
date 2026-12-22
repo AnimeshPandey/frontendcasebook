@@ -90,6 +90,9 @@ function SearchInput({ onSearch }) {
   <div class="tone-mid">
     <p>The 600ms debounce was copied from an old tutorial and never looked at again. Two thirds of the wait came from that one number. The server wasn't the slow part: the client was built to wait.</p>
   </div>
+  <div class="tone-staff">
+    <p>One number in the code shaped the whole experience, and nobody owned it. Treat latency as a budget instead: decide the total wait a feature may have, measure each part (debounce, network, rendering) and look at the budget again when any part changes. Measured that way, the 600ms debounce would have stood out on the first day.</p>
+  </div>
 </section>
 
 {# -- Chapter: Story 2 -- #}
@@ -101,6 +104,9 @@ function SearchInput({ onSearch }) {
   </div>
   <div class="tone-mid">
     <p>What counts is the <strong>first</strong> useful response, not the last one. Someone who sees good partial results straight away and complete ones half a second later has something to read the whole time. Someone who sees nothing for 900ms starts to wonder whether the search is working.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The local index changed what people wait for, not how long the server takes, and that is often the cheaper fix: show something useful from data already in the page, label it honestly, and replace it when the full answer arrives. It does add a second source of results, so the index needs an owner and a rebuild whenever the docs change.</p>
   </div>
 </section>
 
@@ -163,6 +169,9 @@ function SearchInput() {
 {# -- Chapter: FE Depth -- #}
 <section class="case-chapter" data-chapter="fe-depth">
   <h2>Implementation depth</h2>
+  <div class="tone-junior">
+    <p>Debouncing means waiting until someone pauses typing before sending a search. The wait they feel is that pause plus the time the server takes to answer. In the story, 600ms plus 300ms made almost a second of nothing after each word. A shorter pause helps, and showing quick matches from a small list already in the page helps more, because the person sees results while the full search is still running.</p>
+  </div>
   <div class="tone-mid">
     <p>Building a local search index at idle time with <code>requestIdleCallback</code> keeps it away from the first render and from user input. Cap its size and measure it on a slow phone: a few hundred short entries is a sensible start. <code>lunr.js</code> (small, no dependencies) and <code>Pagefind</code> (WASM, built when the site is generated) are two good fits for documentation sites.</p>
     <pre class="case-code"><code>// Build local index at idle, does not block interaction
