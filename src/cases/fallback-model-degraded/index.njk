@@ -54,7 +54,7 @@ relatedCases: []
   </div>
   <div class="tone-staff">
     <p>
-      Distinguish error types where the response gives you one: a <code>429</code> with a <code>Retry-After</code> header is a temporary capacity problem worth an automatic backoff retry; a <code>4xx</code> from a malformed request is not something retrying will fix; a network timeout or <code>5xx</code> is provider-side and worth one or two retries with backoff before giving up. Collapsing all of these into one generic "error" state is fine for the user-facing copy, but the retry logic behind it should behave differently, or a transient rate limit ends up retried forever against a request that was never going to succeed, or a broken request gets retried needlessly against a provider that's already struggling.
+      Distinguish error types where the response gives you one: a <code>429</code> with a <code>Retry-After</code> header is a temporary capacity problem worth an automatic backoff retry; a <code>4xx</code> from a malformed request is not something retrying will fix; a network timeout or <code>5xx</code> is provider-side and worth one or two retries with backoff before giving up. Collapsing all of these into one generic "error" state is fine for the user-facing copy, but the retry logic behind it should behave differently, or a malformed request gets retried forever though it was never going to succeed, while a transient rate limit gets no retry at all.
     </p>
   </div>
 </section>
@@ -99,7 +99,7 @@ relatedCases: []
     <p>Broken mode's handler has no catch block, so once the simulated request rejects, nothing updates the UI again, the loading state is terminal. Fixed mode catches the same rejection and shows a real error state with a working retry and a fallback view of the raw notes.</p>
   </div>
   <div class="tone-staff">
-    <p>Click "Retry" a few times in fixed mode: the first two attempts fail (simulated), matching a real backoff-then-fallback flow, and the fallback banner appears once retries are exhausted, exactly the point at which continuing to retry silently would stop being useful to the user.</p>
+    <p>Press Summarize in fixed mode: it tries three times, 400 ms apart, every attempt fails (simulated), and the fallback banner with a Retry button appears once retries are exhausted, exactly the point at which continuing to retry silently would stop being useful to the user.</p>
   </div>
 
   {% demo {"title":"An AI summarize call that fails: no error handling leaves the spinner running forever (broken) vs. a caught error with retry and a non-AI fallback view (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo simulates an AI summarize call that fails, comparing a handler with no error handling (the spinner never stops) against one with a caught error, retry, and a non-AI fallback view; it requires JavaScript to run in your browser.","broken":"No fallback","fixed":"Degraded mode","label":"Showing: Degraded mode"} %}{% enddemo %}
@@ -136,6 +136,41 @@ relatedCases: []
       A feature where the model's answer is the whole point, like a "rewrite this paragraph" button, is not worth a degraded mode; a clear error and a retry are enough, because raw input is not a useful stand-in.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A Summarize click handler awaits the model API and replaces the spinner with the summary on success. Nobody wrote a failure branch. What do users see when the call fails?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A browser error message, since a failed request reports itself</button>
+    <button class="case-check__opt" data-correct>A spinner that never stops, since only the success path removes it</button>
+    <button class="case-check__opt">The spinner clears once the request hits the browser's default timeout</button>
+  </div>
+  <p class="case-check__why">The hook chapter: when the request fails nothing runs and the spinner keeps spinning forever, because the code that would remove it only exists inside the success path.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The model API starts returning 429 Too Many Requests with a Retry-After header. Which retry behaviour does the case recommend?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Retry at once until it succeeds, since a 429 always clears quickly</button>
+    <button class="case-check__opt">Never retry a 429; treat it like a malformed request and show an error</button>
+    <button class="case-check__opt" data-correct>Wait as Retry-After says, cap retries at two or three, then fall back</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: respect the Retry-After header rather than guessing, and cap automatic retries at two or three with exponential backoff before falling through to the degraded state.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">When does the case say a non-AI degraded fallback, such as showing the raw input, is not worth building?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>When the model's answer is the whole point, like rewriting a paragraph</button>
+    <button class="case-check__opt">When the provider is reliable enough that failures are rare to ignore</button>
+    <button class="case-check__opt">When a retry button exists, since retrying makes a fallback redundant</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: for a feature where the model's answer is the whole point, like a rewrite this paragraph button, a clear error and a retry are enough, because raw input is not a useful stand-in.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

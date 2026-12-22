@@ -125,6 +125,41 @@ test('a low-confidence refund tag waits for review', () =&gt; {
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A support tool auto-applies AI ticket tags. A 51% guess lands exactly like a 99% one. Which change stops barely sure guesses being applied like confident ones?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Improve the model's accuracy so its low confidence guesses become rare</button>
+    <button class="case-check__opt">Apply every tag, and let agents undo the wrong ones when they notice</button>
+    <button class="case-check__opt" data-correct>Read the score and send anything below the threshold to a review state</button>
+  </div>
+  <p class="case-check__why">The concept chapter: check the confidence score first; high-confidence suggestions apply automatically and low-confidence ones go into a needs review state so a human decides before anything changes.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">You want a confidence signal for each suggestion from a chat model rather than a classifier. Which approach does the case support?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Request token log-probabilities where offered; self-reported scores run high</button>
+    <button class="case-check__opt">Ask the model to state its confidence in its reply; that number is reliable</button>
+    <button class="case-check__opt">Read the score it returns with every reply, the same way a classifier does</button>
+  </div>
+  <p class="case-check__why">The hook chapter: a chat model gives no score by default; OpenAI returns token log-probabilities only when asked, and a confidence the model writes in its own reply tends to run high.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Your team upgrades to a new model release and keeps the 0.8 auto-apply threshold tuned on the old one. What does the case advise?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Keep it, since a 0.8 means the same accuracy across releases</button>
+    <button class="case-check__opt" data-correct>Re-check the threshold against real review outcomes after the change</button>
+    <button class="case-check__opt">Lower it, since a newer release will be better calibrated than the old</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: scores from different model versions aren't calibrated the same, so a 0.8 from one release doesn't promise the accuracy of a 0.8 from the next; re-check the threshold against real review outcomes.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>
@@ -134,7 +169,7 @@ test('a low-confidence refund tag waits for review', () =&gt; {
       <li>
         <div class="tone-junior">A model's confidence score is a real signal: don't apply every suggestion the same way when the model itself is telling you how sure it is.</div>
         <div class="tone-mid">Gate auto-apply behind a confidence threshold: high-confidence suggestions apply automatically, low-confidence ones wait for explicit review.</div>
-        <div class="tone-staff">Set the threshold per action based on blast radius, log scores for every auto-applied action, and re-validate the cutoff whenever the underlying model changes.</div>
+        <div class="tone-staff">Set the threshold per action based on blast radius, log the score with every action, applied or reviewed, and re-validate the cutoff whenever the underlying model changes.</div>
       </li>
     </ul>
   </div>

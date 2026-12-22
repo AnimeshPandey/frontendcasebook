@@ -140,6 +140,43 @@ function retryAfterMs(res) {
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">The model API answers a prompt with 429 Too Many Requests and a Retry-After header. What should the UI do with that prompt?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Show "Something went wrong" and let the user press Retry</button>
+    <button class="case-check__opt">Retry it at once in the background until the API accepts it</button>
+    <button class="case-check__opt">Drop it and ask the user to type it again in a minute</button>
+    <button class="case-check__opt" data-correct>Keep it as waiting and show a countdown from Retry-After</button>
+  </div>
+  <p class="case-check__why">The story chapter: on a 429 the prompt stays in the list as waiting instead of failing, and the Send button shows a countdown; the fe-depth chapter adds never make the user type it again.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Your client reads the Retry-After header on a 429. Which handling matches the case?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Read it as seconds or an HTTP date, with a short backoff if it's missing</button>
+    <button class="case-check__opt">Read it as milliseconds and wait exactly that long before the retry</button>
+    <button class="case-check__opt">Ignore it and back off exponentially with jitter, which spreads clients out</button>
+    <button class="case-check__opt">Read it as the number of requests left in the current window</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: Retry-After is usually a number of seconds but can be a date, and if it's missing fall back to a short backoff; the concept chapter says honour it instead of guessing when the server gives one.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Which failure should still get an error state with a retry, rather than a "waiting" cooldown?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A 429 whose response has no Retry-After header</button>
+    <button class="case-check__opt">A 429 that arrives while other prompts are queued</button>
+    <button class="case-check__opt" data-correct>A 500 or a timeout from the model API</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: keep errors for real errors; a 500, a timeout or a network failure deserves an error state with a retry, while for a 429 nothing is broken and the UI should say waiting.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

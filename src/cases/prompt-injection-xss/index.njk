@@ -141,6 +141,41 @@ export function renderReply(markdown) {
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A chat app renders model markdown to HTML, and a reply contains an <code>&lt;img onerror&gt;</code> tag with a script. What fix does the case describe?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Trust the tag, since the model wrote the reply and not a user</button>
+    <button class="case-check__opt" data-correct>Escape raw HTML in model output so the tag shows as text</button>
+    <button class="case-check__opt">Strip the word onerror from the reply before rendering it</button>
+  </div>
+  <p class="case-check__why">The story chapter: the renderer escapes raw HTML in model output, so an &lt;img onerror&gt; shows up as text instead of running. The concept chapter: treat model output like text from an unknown user.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The renderer already allows images only from the app's own CDN. What does the case add as a second layer in case the renderer slips?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A referrer policy so image requests carry no page address</button>
+    <button class="case-check__opt">An HttpOnly session cookie so scripts can't read the session</button>
+    <button class="case-check__opt" data-correct>A Content Security Policy <code>img-src</code> limited to expected hosts</button>
+  </div>
+  <p class="case-check__why">The story and fe-depth chapters: set img-src in the Content Security Policy to the hosts you expect, so even if a renderer slips, the browser refuses to fetch images from anywhere else.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">An injected page makes the model add a markdown image whose URL encodes the user's earlier messages. When does that data leave the page?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>As soon as the message renders, with no click needed</button>
+    <button class="case-check__opt">Only when the user clicks the image to open it</button>
+    <button class="case-check__opt">Only if the browser runs a script from the reply</button>
+  </div>
+  <p class="case-check__why">The concept chapter: rendering a markdown image makes a request with no user action, so any data in the URL leaves the page; in the hook, the browser fetched it as soon as the message rendered.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

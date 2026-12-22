@@ -73,8 +73,8 @@ component wait for isLoading before rendering?"</code></pre>
 <section class="case-chapter" data-chapter="story-2">
   <h2>The error digest pattern</h2>
   <div class="tone-junior">
-    <p>The fix was a structured error parser inserted between the compilation step and the agent's next turn. Rather than passing the raw output, the parser extracted: error code, file path, line number, and the single-sentence diagnostic message, one entry per unique error. If the same error code appeared multiple times in the same file, it was grouped as "TS2345 at src/api.ts (3 occurrences)" rather than listed three times.</p>
-    <p>The agent's context now received a clean digest: "19 errors across 8 files. Priority: TS2345 at src/api.ts:42, argument of type string not assignable to number. TS7006 at src/utils.ts:18, parameter implicitly has any type." With every error visible in a few hundred tokens, the window stayed free for the code the agent was changing.</p>
+    <p>The fix was a structured error parser inserted between the compilation step and the agent's next turn. Rather than passing the raw output, the parser extracted: error code, file path, line number, and the single-sentence diagnostic message, one entry per unique error. If the same error code appeared multiple times in the same file, it was kept once, as "TS2345 at src/api.ts", rather than listed three times.</p>
+    <p>The agent's context now received a clean digest: "19 errors, one per file. Priority: TS2345 at src/api.ts:42, argument of type string not assignable to number. TS7006 at src/utils.ts:18, parameter implicitly has any type." With every error visible in a few hundred tokens, the window stayed free for the code the agent was changing.</p>
   </div>
   <div class="tone-mid">
     <p>The structural principle: an AI agent's effectiveness is bounded by the signal-to-noise ratio of its inputs. Raw tool outputs (compiler errors, test failures, linter results, stack traces) are high-noise. The agent's job is not to parse noise; it is to reason about signal. The pipeline stage that runs the tool should also produce a structured summary of the result. This is not a limitation of AI; it is good engineering practice for any automated system that processes tool output.</p>
@@ -173,6 +173,41 @@ async function runWithDigest(command) {
     </ul>
     <p>Output that already fits the budget is not worth a parser: pass it through whole, and keep the digest for the long, repetitive cases.</p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">You hit "Cannot read properties of undefined (reading 'map')". What does the diagnosis-first pattern ask you to do before pasting it into an AI chat?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Add optional chaining first and ask only if the error comes back</button>
+    <button class="case-check__opt">Include the full stack trace so the model has more to work with</button>
+    <button class="case-check__opt" data-correct>Write one sentence saying what you think is wrong</button>
+  </div>
+  <p class="case-check__why">The concept chapter: before pasting an error, write one sentence about what you think is wrong; it forces you to engage with the message, and the hypothesis prompt gets a teaching answer instead of a patch.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">An agent loop pastes over 200 lines of raw <code>tsc</code> output into each turn and runs out of context. What did the fix put between the compiler and the agent?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A larger context window so the full output fits in every turn</button>
+    <button class="case-check__opt" data-correct>A parser that keeps code, file, line and message per unique error</button>
+    <button class="case-check__opt">A rule that sends only the last 50 lines of compiler output</button>
+  </div>
+  <p class="case-check__why">The story chapters: a structured parser extracted error code, file path, line and message once per unique error, cutting roughly 4,000 tokens of raw output per turn to around 400.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">The same TypeScript error appears in three consecutive agent turns with no progress. What does the case recommend the loop do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Surface it to the operator instead of continuing to loop</button>
+    <button class="case-check__opt">Keep retrying, since the model tries a different fix each turn</button>
+    <button class="case-check__opt">Pass the raw compiler output so the model sees more detail</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: if the same error appears across three consecutive turns without progress, surface it to the operator; infinite retry on an unresolvable error is a common failure in agentic systems.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

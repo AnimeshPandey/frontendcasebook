@@ -55,7 +55,7 @@ relatedCases: []
       A team built a feature where an LLM generates dashboard widget configs, JSON describing chart type, data source, and title, from a plain-English request. They extracted JSON from the response with a regex that looked for the first <code>{</code> and the last <code>}</code>.
     </p>
     <p>
-      It worked for months. Then a model update changed the response format slightly, adding a trailing explanation after the JSON, and the regex started capturing extra text past the closing brace, breaking the parse for every request.
+      It worked for months. Then a model update changed the response format slightly, adding a trailing explanation after the JSON with a small code sample in braces, and the regex started capturing extra text past the closing brace, breaking the parse for every request.
     </p>
   </div>
   <div class="tone-mid">
@@ -138,6 +138,41 @@ test('a schema-valid widget can still name a source we do not have', () =&gt; {
       Not every model call needs a schema. A summary written for a person to read is better as plain text, and Claude's API doesn't allow structured outputs together with citations: a request that sets both is rejected.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Your code pulls JSON out of a model's reply with a regex, and it breaks whenever the model changes its phrasing. Which fix does the case recommend?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Tell the model in the prompt to output only JSON, no prose</button>
+    <button class="case-check__opt" data-correct>Pass a JSON schema so the API returns output in that shape</button>
+    <button class="case-check__opt">Extend the regex to also strip markdown code fences</button>
+  </div>
+  <p class="case-check__why">The concept and story chapters: you give the API a schema and the response comes back in that shape, which removed the regex entirely. Prompting for "only JSON" is described as the weaker option.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">You call Claude's API with a JSON schema for structured output. When should your code parse the response text as JSON?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Always, since the schema makes every response match</button>
+    <button class="case-check__opt">Whenever the response has any text content block</button>
+    <button class="case-check__opt" data-correct>Only when stop_reason is end_turn</button>
+  </div>
+  <p class="case-check__why">The concept chapter: Claude's docs say to parse only when stop_reason is end_turn, because a response cut off at max_tokens, or a refusal, might not match the schema.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A schema-constrained call returns a widget whose source is <code>revenue_v9</code>, a data source you don't have. What does this tell you?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Schema conformance guarantees shape, not correct values</button>
+    <button class="case-check__opt">The API failed to enforce the schema and should be retried</button>
+    <button class="case-check__opt">The response was cut off at max_tokens before it finished</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: a schema-valid response can still contain a hallucinated data source name, so treat conformance as a parsing guarantee, not a correctness guarantee, and validate meaning separately.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

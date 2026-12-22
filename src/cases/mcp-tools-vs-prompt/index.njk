@@ -123,7 +123,7 @@ server.registerTool(
   },
   async ({ orderId }, ctx) =&gt; {
     const order = await db.orders.find(orderId);
-    if (!order || order.customerId !== ctx.customerId) {  // permission in code
+    if (!order || order.customerId !== ctx.authInfo?.extra?.customerId) {  // permission in code
       return { content: [{ type: 'text', text: 'No order with that ID on this account.' }], isError: true };
     }
     const { status, shippedAt, eta } = order;              // narrow result
@@ -139,6 +139,41 @@ server.registerTool(
       A small, fixed reference that every answer needs, such as a five-line returns policy, can stay in the prompt; a tool for it is overkill. Tools earn their place when the data is large, changes during the day, or belongs to one user.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A support assistant has a morning CSV export of all 5,000 orders pasted into every prompt. What goes wrong?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Nothing serious, since the model reads the whole table and finds the order</button>
+    <button class="case-check__opt" data-correct>Every question sends all the orders, so it is big, slow and stale by afternoon</button>
+    <button class="case-check__opt">The model forgets the table after one question and asks for it again</button>
+  </div>
+  <p class="case-check__why">The hook: every question sent all 5,000 orders, tens of thousands of tokens, and the 8 a.m. export still said "packed" for orders that had shipped. The takeaway: pasting data makes the prompt big, slow and stale.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">With the Model Context Protocol, how does the client get the server to run a tool such as <code>get_order</code>?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>It sends <code>tools/call</code> for a tool the server listed with a name and schema</button>
+    <button class="case-check__opt">The model runs the function itself inside its context and returns the result</button>
+    <button class="case-check__opt">It pastes the tool's source code into the prompt for the model to execute</button>
+  </div>
+  <p class="case-check__why">The concept chapter: an MCP server lists each tool with a name, description and input schema, and the client calls it with tools/call.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">The assistant also needs a five-line returns policy for every answer, and it rarely changes. What does the case advise?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Put it behind its own MCP tool so the prompt holds no data at all</button>
+    <button class="case-check__opt">Return it from <code>get_order</code> so every lookup carries the policy too</button>
+    <button class="case-check__opt" data-correct>Keep it in the prompt, since tools suit large, changing or per-user data</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: a small, fixed reference every answer needs, such as a five-line returns policy, can stay in the prompt; tools earn their place when data is large, changes during the day, or belongs to one user.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}
