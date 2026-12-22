@@ -107,8 +107,8 @@ const meta = { component: Button } satisfies Meta&lt;typeof Button&gt;;
 export default meta;
 type Story = StoryObj&lt;typeof meta&gt;;
 
-// after size was renamed to variant, this line no longer type-checks
-export const Large = { args: { variant: 'large', children: 'Continue' } } satisfies Story;</code></pre>
+// written before size was renamed to variant, so this line no longer type-checks
+export const Large = { args: { size: 'large', children: 'Continue' } } satisfies Story;</code></pre>
     <p>
       To check it, run <code>tsc</code> over the story files in CI, and render every story in a test (Storybook's Vitest addon, or plain Vitest with <code>composeStories</code>), so a story that type-checks but throws also fails the build.
     </p>
@@ -121,6 +121,42 @@ export const Large = { args: { variant: 'large', children: 'Continue' } } satisf
       When not to: a handful of components used by one team don't need a Storybook site and its upkeep; typed props and a short README per component, checked by <code>tsc</code>, cover the same drift. Storybook earns its cost when other teams consume the components and read the docs instead of the source.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A Button's markdown doc kept showing a size prop long after a refactor renamed it to variant. Which kind of docs is built so it can't drift that way?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A markdown page the design system team reviews before each release</button>
+    <button class="case-check__opt">A code comment above Button that lists each prop and its default</button>
+    <button class="case-check__opt" data-correct>A story that renders the real Button with controls from its prop types</button>
+    <button class="case-check__opt">A markdown page generated once from the component's current source</button>
+  </div>
+  <p class="case-check__why">The hook and concept chapters: a markdown doc is a second copy of what the source already holds and nothing keeps the two in sync, while a Storybook story renders the real Button with controls generated from its actual prop types.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">After size is renamed to variant on Button, an old story still sets <code>args: { size: 'large' }</code>. What does that story's controls panel show?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>A size control, since Storybook adds a control for every arg a story sets</button>
+    <button class="case-check__opt">Only variant, since controls are inferred from the component's prop types alone</button>
+    <button class="case-check__opt">An error, since Storybook won't render a story whose args the component lacks</button>
+  </div>
+  <p class="case-check__why">The concept chapter: Storybook also adds a control for every arg a story sets, so a stale story still shows a size control after the rename; typing stories with <code>satisfies Meta&lt;typeof Button&gt;</code> makes that arg a type error that <code>tsc</code> in CI catches.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A handful of components are used only by the team that builds them, and nobody else reads their docs. Which setup covers prop drift at the lowest cost?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A Storybook site with a story per component, published for every pull request</button>
+    <button class="case-check__opt" data-correct>Typed props and a short README for each component, with <code>tsc</code> checking the props</button>
+    <button class="case-check__opt">A hand-written markdown docs site in its own repo, reviewed before each release</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: a handful of components used by one team don't need a Storybook site and its upkeep; typed props and a short README per component, checked by tsc, cover the same drift, and Storybook earns its cost when other teams read the docs instead of the source.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

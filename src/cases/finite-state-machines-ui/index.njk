@@ -126,6 +126,41 @@ const [state, send] = useReducer(reducer, 'idle');
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A wizard tracks its submit step with <code>isSubmitting</code>, <code>hasError</code> and <code>isComplete</code>. A retry shows a spinner and an error banner together. Which fix makes that combination impossible?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Reset <code>hasError</code> to false in the retry handler before setting <code>isSubmitting</code></button>
+    <button class="case-check__opt" data-correct>Hold one state variable that can only equal idle, submitting, success or error</button>
+    <button class="case-check__opt">Hide the error banner in render whenever <code>isSubmitting</code> is also true</button>
+  </div>
+  <p class="case-check__why">The concept chapter: one variable holds exactly one named state at a time, so a "submitting and error" value cannot exist at all. The hook's bug came from a retry that set <code>isSubmitting</code> without anyone remembering to reset <code>hasError</code>.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The case's reducer is <code>TRANSITIONS[state][event] ?? state</code>, and <code>success</code> maps to <code>{}</code>. A stray submit event arrives while the state is <code>success</code>. What happens?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The reducer throws, because <code>success</code> has no submit key to look up</button>
+    <button class="case-check__opt">The state moves back to submitting, because submit always starts a new attempt</button>
+    <button class="case-check__opt" data-correct>The state stays success, because success declares no outgoing transitions</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter's reducer falls back to the current state when the table has no entry, and its test expects <code>reducer('success', 'submit')</code> to stay success. The concept chapter: an event that isn't a valid transition from the current state simply doesn't fire.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A header has <code>menuOpen</code> and <code>darkMode</code> booleans that change independently of each other. A teammate wants one state machine for them to avoid boolean explosion. What does the case advise?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Keep two booleans, since every combination of the two is a valid state</button>
+    <button class="case-check__opt">Merge them, since two flags already make four combinations to manage</button>
+    <button class="case-check__opt">Merge them into one string such as openDark, so render reads one variable</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: two flags that really are independent, such as menu open and dark mode, are fine as two booleans; the test is whether some combinations should never happen.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

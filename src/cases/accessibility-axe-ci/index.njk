@@ -34,7 +34,7 @@ relatedCases: []
   </div>
   <div class="tone-mid">
     <p>
-      Each axe-core violation has an <code>id</code> (the rule, like <code>color-contrast</code> or <code>image-alt</code>) and a <code>nodes</code> array where each node's <code>target</code> is the CSS selector it was found on. A baseline entry is that pair, rule id plus selector, so fixing one instance of <code>color-contrast</code> doesn't accidentally un-baseline every other instance of that same rule elsewhere on the page.
+      Each axe-core violation has an <code>id</code> (the rule, like <code>color-contrast</code> or <code>image-alt</code>) and a <code>nodes</code> array where each node's <code>target</code> is the CSS selector it was found on. A baseline entry is that pair, rule id plus selector, so a new <code>color-contrast</code> failure on a different element still fails the build, even though the rule already has baselined instances elsewhere.
     </p>
     <pre class="case-code"><code>const results = await axe.run();
 const key = (v, node) => `${v.id}::${node.target.join(',')}`;
@@ -48,7 +48,7 @@ if (newViolations.length) {
   </div>
   <div class="tone-staff">
     <p>
-      This is deliberately not the same thing as <code>axe.configure({ rules: { 'color-contrast': { enabled: false } } })</code> or a broad <code>disableRules</code> call, either of those turns a rule off everywhere, including on new code this PR adds, so a brand-new button with a genuine contrast failure would pass silently. The baseline approach allowlists specific, already-known (rule, selector) pairs, it never widens what gets checked on code that didn't exist when the baseline was recorded.
+      This is deliberately not the same thing as <code>axe.configure({ rules: [{ id: 'color-contrast', enabled: false }] })</code> or a broad <code>disableRules</code> call, either of those turns a rule off everywhere, including on new code this PR adds, so a brand-new button with a genuine contrast failure would pass silently. The baseline approach allowlists specific, already-known (rule, selector) pairs, it never widens what gets checked on code that didn't exist when the baseline was recorded.
     </p>
     <p>A new project with no existing violations is not worth a baseline: fail on any violation from the first commit, and the list never has a chance to grow.</p>
   </div>
@@ -118,6 +118,43 @@ if (newViolations.length) {
       Treat the baseline file itself as a tracked liability, not a one-time setup artifact: require a linked ticket for any addition, and put its total entry count on a dashboard so it trends toward zero rather than growing invisibly. A baseline with no burn-down discipline decays into the same "everything's allowed" state as the disabled check it replaced, just via a slower, quieter path that's easier to miss in review.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A team adds axe-core to CI on a five-year-old app, and the first run finds hundreds of violations on pages no PR touched. Which setup catches new regressions without blocking unrelated PRs?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Mark the CI step <code>continue-on-error</code> until the old violations are fixed</button>
+    <button class="case-check__opt">Turn off the noisiest rules, like color-contrast, until those pages are retrofitted</button>
+    <button class="case-check__opt" data-correct>Save today's violations as a baseline and fail only on ones a PR introduces</button>
+    <button class="case-check__opt">Fix every existing violation first, and only then fail the build on any violation</button>
+  </div>
+  <p class="case-check__why">The concept chapter: run axe once and save the results as a baseline, so every known violation is tracked, not blocking; CI then fails only on violations not in the baseline, the ones the PR introduced.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">An axe baseline must ignore a known contrast failure but still catch a new contrast failure on another element of the same page. What should each baseline entry hold?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The rule id alone, like <code>color-contrast</code>, tracked once per page</button>
+    <button class="case-check__opt" data-correct>The rule id plus the CSS selector in that node's <code>target</code></button>
+    <button class="case-check__opt">The page URL, so pages with known violations are skipped entirely</button>
+  </div>
+  <p class="case-check__why">The concept chapter: each violation has a rule id and a <code>nodes</code> array whose <code>target</code> is the CSS selector, and a baseline entry is that pair; the demo notes this is what catches a new color-contrast failure on a different element while still ignoring the tracked one.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A team's axe baseline works well today. What keeps it from slowly turning back into a check that allows everything?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Regenerate the baseline file on every merge so it always matches the live app</button>
+    <button class="case-check__opt">Once it is stable, turn off the rules it lists and delete the baseline file</button>
+    <button class="case-check__opt">Move the pages with the most entries out of the scan with <code>context.exclude</code></button>
+    <button class="case-check__opt" data-correct>Require a linked ticket for each new entry and chart the total size on a dashboard</button>
+  </div>
+  <p class="case-check__why">The story and fe-depth chapters: without a policy a baseline becomes a dumping ground, so no entry is added without a linked ticket, and its total entry count goes on a dashboard so it trends toward zero instead of growing.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

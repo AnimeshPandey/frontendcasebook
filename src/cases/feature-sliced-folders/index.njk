@@ -59,7 +59,7 @@ relatedCases: []
   </div>
   <div class="tone-staff">
     <p>
-      The migration also surfaced coupling nobody had tracked: three "single-feature" utils turned out to have a second, unexpected caller in a completely unrelated feature, imported directly from the old flat <code>utils/</code> path because nothing prevented it. Moving those into their true owning feature's folder, then re-exporting from a proper shared location for the second caller, made that cross-feature dependency visible and intentional instead of an accident of folder structure.
+      The migration also surfaced coupling nobody had tracked: three "single-feature" utils turned out to have a second, unexpected caller in a completely unrelated feature, imported directly from the old flat <code>utils/</code> path because nothing prevented it. Moving those to <code>shared/</code>, the case's rule for code with a second caller, made that cross-feature dependency visible and intentional instead of an accident of folder structure.
     </p>
   </div>
 </section>
@@ -121,6 +121,43 @@ export default [{
       When not to: a small app with two or three features and one team gets little from slices and a lint rule, and a published component library is better organised by component than by feature. Moving an existing codebase is mostly churn in git history and open pull requests; move a feature when you next work on it, not all at once.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Removing one feature means deleting its component, hook, util and API client from components/, hooks/, utils/ and services/. Which layout makes that a single step?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>One <code>features/saved-searches/</code> folder holding all of that feature's files</button>
+    <button class="case-check__opt">A subfolder for the feature inside each of the four layer folders</button>
+    <button class="case-check__opt">The same feature prefix on every file name in each layer folder</button>
+  </div>
+  <p class="case-check__why">The concept chapter: a feature-sliced layout puts a feature's component, hook, util and API client together in one folder, so deleting the feature means deleting one folder.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">An ESLint <code>no-restricted-imports</code> pattern blocks deep imports like <code>'@/features/saved-searches/formatSavedSearchLabel'</code>. Another feature imports <code>'../saved-searches/formatSavedSearchLabel'</code>. What does lint do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It fails, because the path still reaches inside the slice</button>
+    <button class="case-check__opt" data-correct>It passes, because the rule only reads the import string</button>
+    <button class="case-check__opt">It fails, because relative imports across features are always blocked</button>
+    <button class="case-check__opt">It passes, because the file is re-exported from the slice's index</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: this rule only reads the import string, so <code>'../saved-searches/formatSavedSearchLabel'</code> slips past it; require the <code>@/</code> alias between features, or use a rule that resolves paths such as <code>import/no-restricted-paths</code>.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Which project gains the least from moving to feature slices with a boundary lint rule?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A large app where several teams each own a few features</button>
+    <button class="case-check__opt">An app whose shared utils/ folder has grown to dozens of files</button>
+    <button class="case-check__opt" data-correct>A small app with two or three features and a single team</button>
+    <button class="case-check__opt">A monorepo where whole features get handed off between teams</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter, on when not to: a small app with two or three features and one team gets little from slices and a lint rule.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

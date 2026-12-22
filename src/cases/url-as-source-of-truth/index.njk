@@ -221,14 +221,14 @@ function Filters() {
     <p>Implementation notes:</p>
     <ul>
       <li>Always <strong>merge</strong> into existing params (<code>prev.set(key, val)</code>); never replace the whole querystring, or other filters get wiped</li>
-      <li>Use <code>replace</code> instead of <code>push</code> for ephemeral state like page number, which keeps history clean</li>
+      <li>Use <code>replace</code> instead of <code>push</code> for changes Back shouldn't step through, such as each keystroke in a search box; keep <code>push</code> for the page number, so Back returns to the previous page</li>
       <li>Serialize arrays as repeated params: <code>tag=a&tag=b</code>, read with <code>params.getAll('tag')</code></li>
       <li>Skip URL sync for truly ephemeral UI: dropdown open/closed, hover state, tooltip visibility. These don't need to survive refresh</li>
     </ul>
   </div>
   <div class="tone-staff">
-    <p>At design system / team scale, consider a typed URL state hook:</p>
     <p>Not every piece of state belongs in the URL. An open menu, a hover, a draft in a text field or a selection that only matters until the next click would clutter history and links; skip it when the state wouldn't make sense to someone opening the link cold.</p>
+    <p>At design system / team scale, consider a typed URL state hook:</p>
     <pre class="case-code"><code>// nuqs has adapters for Next.js, React Router, Remix and TanStack Router
 import { useQueryState } from 'nuqs';
 
@@ -251,6 +251,41 @@ function Filters() {
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A customer table keeps its four filters in <code>useState</code>. A colleague opens the copied link and sees every account unfiltered. What went wrong, and what fixes it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The filters lived in one component; move them into a global Redux store</button>
+    <button class="case-check__opt">The filters were tied to one browser; save them to localStorage instead</button>
+    <button class="case-check__opt" data-correct>The filters never reached the URL; read and write them in the query string</button>
+  </div>
+  <p class="case-check__why">The story chapters: the filters were only in React state, so the copied URL was <code>/customers</code> with no filter information; after the fix each filter reads from and writes to the query string, and the same link opens the same filtered view.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Region and plan filters are already in the URL. The status dropdown then writes the URL as <code>?status=churned</code>, built fresh from just that value. What happens?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Region and plan are wiped; the update should merge into the existing params</button>
+    <button class="case-check__opt">Region and plan stay, because setting one param never touches the others</button>
+    <button class="case-check__opt">Region and plan stay in the URL, but the page ignores them until Back is pressed</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: always merge into the existing params with <code>prev.set(key, val)</code>; never replace the whole querystring, or other filters get wiped.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A public catalog moves its filters into the URL, so pages like <code>/products?category=shoes&amp;sort=price-asc</code> can now be crawled. What should the team decide on purpose?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Let every filter combination be crawled, since more indexed pages bring more traffic</button>
+    <button class="case-check__opt" data-correct>Block crawling of filter URLs they don't need in search, since combinations multiply fast</button>
+    <button class="case-check__opt">Keep public filters in component state, so crawlers only ever see the default view</button>
+  </div>
+  <p class="case-check__why">The hook and story chapters: filtered URLs can be crawled and indexed, and Google's faceted navigation guidance says to block crawling of filter URLs you don't need in search, because the combinations multiply fast.</p>
+</div>
+</section>
+
 {# -- Chapter: Takeaway -- #}
 
 <section class="case-chapter" data-chapter="takeaway">
@@ -261,7 +296,7 @@ function Filters() {
       <li>
         <div class="tone-junior">Filter, sort, and search state belongs in the URL querystring, not component state. It's bookmarkable, shareable, and survives refresh.</div>
         <div class="tone-mid">URLSearchParams + history.pushState is the native API; no library needed for basic URL state management.</div>
-        <div class="tone-staff">URL-parameterized filter pages are indexed by search engines. Component-state filters are not. That makes it a business decision.</div>
+        <div class="tone-staff">URL-parameterized filter pages can be crawled and indexed; component-state filters cannot. Decide on purpose which ones search engines should see.</div>
       </li>
       <li>
         <div class="tone-junior">Listen to the popstate event to sync UI when user clicks back/forward. URL state also changes on navigation, with no click in your UI.</div>

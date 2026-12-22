@@ -143,6 +143,42 @@ preview.innerHTML = DOMPurify.sanitize(ticketBodyHtml);</code></pre>
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A comment preview writes the user's display name with <code>preview.innerHTML = name</code>, and one user's name is an image tag with an <code>onerror</code> attribute. What is the right fix?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Strip <code>&lt;script&gt;</code> tags from the name before inserting it</button>
+    <button class="case-check__opt" data-correct>Set the name with <code>textContent</code> so it shows as plain characters</button>
+    <button class="case-check__opt">Remove <code>onerror</code> with a <code>.replace()</code> call before inserting it</button>
+  </div>
+  <p class="case-check__why">The concept chapter: if you're showing text, set <code>textContent</code>, and the browser shows the tag as literal characters instead of building an image. The case also warns against hand-rolled <code>.replace()</code> filters, and a script tag inserted with innerHTML never runs anyway.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A support ticket body really is rich text from an editor, with bold, lists and links. Which is the safe way to insert it so the formatting still shows?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Set it with <code>textContent</code> so no tag in it can ever run</button>
+    <button class="case-check__opt">Escape it with a few <code>.replace()</code> calls, then use <code>innerHTML</code></button>
+    <button class="case-check__opt">Use <code>innerHTML</code> as is, since the API returned it exactly as stored</button>
+    <button class="case-check__opt" data-correct>Run it through DOMPurify right before inserting it with <code>innerHTML</code></button>
+  </div>
+  <p class="case-check__why">The concept chapter: when you really need the user's HTML, run it through an allowlist sanitizer like DOMPurify right before inserting it, which keeps tags like <code>&lt;b&gt;</code>, lists and links and removes scripts and event handler attributes. Hand-rolled <code>.replace()</code> filters miss some of HTML's corner cases.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">An injected script runs on a staff dashboard, but the session cookie is <code>HttpOnly</code>. What can the script still do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Call the dashboard's API as the signed-in user, cookie attached</button>
+    <button class="case-check__opt">Nothing that matters, because it can't read the session cookie</button>
+    <button class="case-check__opt">Only read what is on screen, since API calls need the cookie's value</button>
+  </div>
+  <p class="case-check__why">The story chapter: the script couldn't read the <code>HttpOnly</code> cookie, but running on the dashboard's own origin it could call the dashboard's API as the agent, cookie attached. The fe-depth chapter adds that HttpOnly limits what a script can steal, not what it can do while the page is open.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

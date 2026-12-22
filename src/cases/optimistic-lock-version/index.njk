@@ -59,7 +59,7 @@ relatedCases: []
   </div>
   <div class="tone-staff">
     <p>
-      They also changed saves to send only the fields that changed, with <code>PATCH</code>. Sending less made conflicts rarer, and the version check still caught the cases where two people changed the same field.
+      They also changed saves to send only the fields that changed, with <code>PATCH</code>. The version check still refuses any save made on a stale version, whatever fields it carries, but the form's merge now re-applies a refused save on its own unless both people changed the same field, so only those reach a person.
     </p>
   </div>
 </section>
@@ -134,6 +134,43 @@ relatedCases: []
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Ben opened a product before Ana saved a new price. His stock save then sends the whole product back and silently restores the old price. Which change lets the server catch this?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Keep a version the server bumps on every write, and send the loaded one with each save</button>
+    <button class="case-check__opt">Stamp each save with the time it was made, and let the most recent save win</button>
+    <button class="case-check__opt">Disable the Save button while a save request is still waiting on the server</button>
+    <button class="case-check__opt">Re-fetch the product right after each save so every screen shows the latest</button>
+  </div>
+  <p class="case-check__why">The story chapter: the team added a version column that the server increases on every write, and the form sends the version it loaded with each save, so the server can tell that Ben's copy is out of date.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Ben's save gets a 409 with the current record. Ana had changed only the price and Ben only the stock. What does the case's edit form do next?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Shows both versions of the record and asks Ben which one to keep</button>
+    <button class="case-check__opt">Resends Ben's same save, treating the 409 as a temporary error</button>
+    <button class="case-check__opt" data-correct>Re-applies Ben's stock change on the new version and saves again</button>
+    <button class="case-check__opt">Drops Ben's change and reloads the form with the server's record</button>
+  </div>
+  <p class="case-check__why">The story chapter: on a 409 the form compares the fields the user changed with the server's new values, and when they don't overlap it re-applies the user's change on the new version and saves again. It asks only when they overlap.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">To prevent lost updates, a teammate proposes locking a product while someone has its edit form open. Why does the case prefer a version check instead?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A version check runs entirely in the browser, so it needs no database support</button>
+    <button class="case-check__opt" data-correct>A lock left by an abandoned tab blocks everyone; a version check is free until saves collide</button>
+    <button class="case-check__opt">A lock can't stop two saves arriving at the same moment, but a version check can</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: avoid pessimistic locks taken from the UI, because a lock held by an abandoned tab blocks everyone, while a version check costs nothing until two writes collide.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>
@@ -143,7 +180,7 @@ relatedCases: []
       <li>
         <div class="tone-junior">Two saves of the same record can silently undo each other. A version number catches it.</div>
         <div class="tone-mid">Send the version you loaded, answer 409 with the current record, and merge in the form.</div>
-        <div class="tone-staff">Prefer version checks to locks, and send only changed fields so conflicts are rare.</div>
+        <div class="tone-staff">Prefer version checks to locks, and send only changed fields so most refused saves can be merged without asking anyone.</div>
       </li>
     </ul>
   </div>

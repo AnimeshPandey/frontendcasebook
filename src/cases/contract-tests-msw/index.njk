@@ -136,6 +136,42 @@ export const handlers = [
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A Profile test mocks its API response with a hand-typed <code>{ fullName: 'Jane Doe' }</code>. Which change makes a backend rename of <code>fullName</code> fail the tests instead of production?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Serve the same hand-typed object from an MSW handler instead of a mocked fetch function</button>
+    <button class="case-check__opt">Add more profile tests, each with its own carefully written fixture object</button>
+    <button class="case-check__opt" data-correct>Parse the fixture with a schema generated from the backend's own API contract</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: MSW alone doesn't fix drift, because it intercepts the network but isn't the source of truth; the fix is pairing it with a schema shared with or generated from the backend's real contract. The hook adds that more fixtures only add more copies of the same possibly wrong belief.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The backend changes <code>placedAt</code> from a plain date string to an ISO timestamp with milliseconds and an offset, breaking the date formatter. Which check fails on the PR that pulls in the new spec?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Type-checking the frontend against types regenerated from the new spec</button>
+    <button class="case-check__opt" data-correct>A test that renders with mocks generated from the new spec and checks the date</button>
+    <button class="case-check__opt">A test that renders with the existing hand-typed fixture and checks the date</button>
+    <button class="case-check__opt">A diff of the old and new spec confirming no field was renamed or removed</button>
+  </div>
+  <p class="case-check__why">The story chapter: with mocks generated from the published OpenAPI schema, the date-formatting test failed in CI on the pull request that pulled in the new spec. Types alone would not have caught it, because a date and a timestamp are both <code>string</code> to TypeScript.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Contract tests built from the backend's OpenAPI spec run only in the frontend repo's CI. The backend team changes a field in the spec and merges. When does the frontend find out?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Only when a frontend PR pulls in the new spec, or someone notices in staging</button>
+    <button class="case-check__opt">Straight away, because the generated mocks follow the backend's spec as it changes</button>
+    <button class="case-check__opt">On the backend's own PR, because a spec change starts the frontend's CI as well</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: a backend-only change is exactly the failure mode this pattern exists to catch, and it produces zero signal if only the frontend repository's CI runs the tests. The story's team closed that gap by running the same contract tests on backend PRs that touch the spec.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

@@ -120,7 +120,7 @@ test('a lost response does not create a second charge', async () =&gt; {
   const charges = new Map();
   let calls = 0;
   const send = async (order, key) =&gt; {
-    if (!charges.has(key)) charges.set(key, order.total); // the provider charges once per key
+    if (key === undefined || !charges.has(key)) charges.set(key ?? Symbol(), order.total); // once per key; no key, new charge
     if (++calls === 1) throw new Error('timeout'); // charged, but the response is lost
     return charges.get(key);
   };
@@ -131,6 +131,44 @@ test('a lost response does not create a second charge', async () =&gt; {
       Not every file needs mutation testing or a risk review. For a settings page or a marketing banner, coverage read as a list of untested code is enough; keep the costly checks for money, sign-in and data.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A payment retry's test mocks the first charge to fail and the second to succeed, then checks the function was called twice. Coverage reads 100%. What does that 100% tell you?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The code is fully tested, apart from branches that need branch coverage to show</button>
+    <button class="case-check__opt" data-correct>Every line ran during the tests, not that any test checked the right outcome</button>
+    <button class="case-check__opt">Every line ran, and some test asserted the result each of those lines produced</button>
+    <button class="case-check__opt">The retry is safe for every network failure the mocks are able to simulate</button>
+  </div>
+  <p class="case-check__why">The concept chapter: coverage shows which lines ran, not whether a test would fail if the logic were wrong. The hook adds that branch coverage reads 100% here too, because the catch block ran.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A payment module reports 100% line coverage and a 40% mutation score from Stryker Mutator. What does that pair of numbers tell you?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Every line runs, but most of the injected bugs pass the tests unnoticed</button>
+    <button class="case-check__opt">40% of the lines are well tested, and the rest only run without checks</button>
+    <button class="case-check__opt">The tests catch 60% of bugs, since the 40% are the mutants that survived</button>
+    <button class="case-check__opt">The tool is miscounting, since full coverage should kill nearly every mutant</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: the mutation score is the share of injected bugs your tests caught, so 40% means most mutants survived even though every line ran. Read next to coverage, 100% coverage with a 40% mutation score says more than either number alone.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A checkout retry double-charged a customer when the provider took the payment but the response was lost. Which check would have caught it before production?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Adding branch coverage so the catch block's path is measured as well</button>
+    <button class="case-check__opt">Running mutation testing on the payment module to score its assertions</button>
+    <button class="case-check__opt" data-correct>A test whose mock records the charge but never answers, then asserts one charge</button>
+    <button class="case-check__opt">Asserting the charge function is called exactly twice when the first call fails</button>
+  </div>
+  <p class="case-check__why">The concept chapter: mutation testing wouldn't have caught this bug, because no mock ever played out 'charge succeeded, response lost', and the hook notes branch coverage already reads 100%. The story's team added a test where the mock records the charge but never answers and asserts exactly one charge exists.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

@@ -136,6 +136,42 @@ export const { selectById: selectUserById } = users.getSelectors((state) =&gt; s
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A store keeps a full copy of the author inside every post and comment, as the API sent them. A rename updates the posts but the comments keep the old name. Which fix means no copy can be missed again?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Make the rename reducer walk the comments too, so every copy gets the new name</button>
+    <button class="case-check__opt" data-correct>Store each user once by id, with posts and comments holding only an <code>authorId</code></button>
+    <button class="case-check__opt">Refetch the whole thread from the API after every rename so the copies refresh</button>
+    <button class="case-check__opt">Remove <code>React.memo</code> from the comment list so it re-renders after a rename</button>
+  </div>
+  <p class="case-check__why">The concept chapter: nested state copies the same user into many places and every copy has to be found and updated; normalized state keeps users in <code>users.byId</code> with posts and comments holding an <code>authorId</code>, so a rename changes one object.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">An app caches API responses with TanStack Query, and the same user appears in several cached responses. After that user renames themselves, what keeps every view in step?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Nothing extra, since the query cache keeps one shared copy of each user</button>
+    <button class="case-check__opt">Update the cached profile query, since the other responses read the user from it</button>
+    <button class="case-check__opt" data-correct>Invalidate the queries that include that user, or normalize that data yourself</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: TanStack Query caches whole responses by query key, so the same user can sit in several of them; after a rename, invalidate the queries that include that user, or normalize that data yourself.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">The fetch code splits each response into tables by id, and selectors join them back. Which data is not worth normalizing this way?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>A read-only feed that is fetched, shown once and then thrown away</button>
+    <button class="case-check__opt">A small thread of a few posts whose authors can rename themselves</button>
+    <button class="case-check__opt">A thread whose users already arrive nested inside each post from the API</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: a read-only feed that is fetched, shown and thrown away is not worth normalizing, and a list you only display and never update in place can stay the way the API sent it.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

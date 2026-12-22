@@ -132,6 +132,43 @@ test('every locked package comes from the npm registry with a hash', () =&gt; {
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A package.json lists a dependency as <code>^2.3.0</code>, the lockfile is in .gitignore, and CI runs <code>npm install</code>. Version 2.4.0 was published this morning. What does the next build install?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">2.3.0, because that is the version package.json names</button>
+    <button class="case-check__opt">The same version the previous CI build installed</button>
+    <button class="case-check__opt" data-correct>2.4.0, because the caret allows any later 2.x version</button>
+  </div>
+  <p class="case-check__why">The concept chapter: a caret range like <code>^2.3.0</code> means 2.3.0 or any later 2.x version, and without a lockfile every install asks the registry again and takes the newest match.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A developer changes a dependency range in package.json but doesn't update the committed package-lock.json. What happens when CI runs <code>npm ci</code>?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>It fails, because package.json and the lockfile disagree</button>
+    <button class="case-check__opt">It rewrites the lockfile to match the new range, then installs</button>
+    <button class="case-check__opt">It installs the locked versions and ignores the new range</button>
+    <button class="case-check__opt">It resolves the new range against the registry, like npm install</button>
+  </div>
+  <p class="case-check__why">The concept chapter: <code>npm ci</code> installs exactly what the lockfile says and fails if package.json and the lockfile disagree.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">CI runs <code>npm ci --ignore-scripts</code>. One dependency with native code needs its build step, and nobody added it to the <code>npm rebuild</code> list. What happens?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">npm ci sees the skipped script and fails the install step</button>
+    <button class="case-check__opt" data-correct>The install passes, and the package fails later when its code runs</button>
+    <button class="case-check__opt">npm runs that one script anyway, since native builds are exempt</button>
+    <button class="case-check__opt">The integrity check flags the package as unbuilt and stops CI</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: turning scripts off has a cost, because packages with native code need an explicit rebuild, and a missing one fails later, when the code runs.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

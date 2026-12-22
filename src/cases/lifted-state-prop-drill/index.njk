@@ -1,15 +1,15 @@
 ---
-description: "A user prop passed through four components that never use it means every new deep feature edits files that have nothing to do with it: composition lets the untouched layers stay untouched."
+description: "A user prop passed through three components that never use it means every new deep feature edits files that have nothing to do with it: composition lets the untouched layers stay untouched."
 slug: lifted-state-prop-drill
 relatedCases: []
 ---
 
 {# ── Chapter: Hook ── #}
 <section class="case-chapter" data-chapter="hook">
-  <h2>Adding one badge to an avatar meant editing four files that don't render an avatar</h2>
+  <h2>Adding one badge to an avatar meant editing three files that don't render an avatar</h2>
   <div class="tone-junior">
     <p>
-      A dashboard fetches the current user once, at the top, in <code>&lt;Dashboard&gt;</code>. The component that needs it, <code>&lt;Avatar&gt;</code>, sits five levels down: <code>Dashboard &rarr; Layout &rarr; Sidebar &rarr; UserPanel &rarr; Avatar</code>. So <code>user</code> gets passed as a prop into <code>Layout</code>, which passes it into <code>Sidebar</code>, which passes it into <code>UserPanel</code>, which finally hands it to <code>Avatar</code>. None of those three middle components render anything about the user, they just take the prop in and immediately pass it back out.
+      A dashboard fetches the current user once, at the top, in <code>&lt;Dashboard&gt;</code>. The component that needs it, <code>&lt;Avatar&gt;</code>, sits four levels down: <code>Dashboard &rarr; Layout &rarr; Sidebar &rarr; UserPanel &rarr; Avatar</code>. So <code>user</code> gets passed as a prop into <code>Layout</code>, which passes it into <code>Sidebar</code>, which passes it into <code>UserPanel</code>, which finally hands it to <code>Avatar</code>. None of those three middle components render anything about the user, they just take the prop in and immediately pass it back out.
     </p>
     <p>
       Then a new feature needs a <code>notificationCount</code> badge on the same avatar. That value also has to travel through <code>Layout</code>, <code>Sidebar</code>, and <code>UserPanel</code>, none of which care about it either. Three files get edited for a feature that visually only touches one component.
@@ -105,7 +105,7 @@ relatedCases: []
   </div>
   <div class="tone-staff">
     <p>
-      Context has its own cost worth knowing before reaching for it reflexively: every consumer of a context re-renders when its value changes, so a context value that changes often and is read by many components can cause broad re-render fan-out unless the value is split into narrower providers or memoized carefully. Composition doesn't have this failure mode. The data never flows through a shared subscription; it's just JSX passed as a prop, so intermediate components that don't consume it don't re-render because of it. That's a real advantage composition has over Context for the specific "one path, one destination" shape, worth stating explicitly rather than treating Context as the universal upgrade from prop drilling.
+      Context has its own cost worth knowing before reaching for it reflexively: every consumer of a context re-renders when its value changes, so a context value that changes often and is read by many components can cause broad re-render fan-out unless the value is split into narrower providers or memoized carefully. Composition doesn't have this failure mode. The data never flows through a shared subscription; it's just JSX passed as a prop, so intermediate components no longer mention it. It does not skip re-renders on its own: when Dashboard's state changes, Dashboard re-renders and so does every element it builds, <code>children</code> included. To skip those, keep fast-changing state in a component that receives the static parts as <code>children</code> from above. That's a real advantage composition has over Context for the specific "one path, one destination" shape, worth stating explicitly rather than treating Context as the universal upgrade from prop drilling.
     </p>
     <pre class="case-code"><code>function Dashboard() {
   const user = useCurrentUser();
@@ -133,6 +133,41 @@ function Sidebar({ children }) {
       To check, select <code>Sidebar</code> in React DevTools: its props should show only <code>children</code>. A pull request that adds a badge should then list two changed files, the owner and the avatar.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Dashboard owns <code>user</code> and only Avatar reads it; Layout, Sidebar and UserPanel just forward it. Which fix does the case recommend for this one owner, one consumer shape?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Wrap Layout, Sidebar and UserPanel in <code>React.memo</code> so forwarding costs nothing</button>
+    <button class="case-check__opt">Put <code>user</code> in a Context provider so any component in the tree can read it</button>
+    <button class="case-check__opt" data-correct>Have Dashboard render the Avatar itself and pass that element down as children</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the owner renders the deep child itself and passes the built element down as children, so the layout components never see <code>user</code>. It calls Context premature for this shape, and the hook chapter says the cost being fixed is maintenance, not rendering.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A <code>locale</code> value is read by many components spread across unrelated branches of the tree. Which approach does the case point to?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Context or a state library, since the value is needed at many scattered points</button>
+    <button class="case-check__opt">Composition, since passing built elements down always beats drilling a prop</button>
+    <button class="case-check__opt">Prop drilling, since passing it explicitly keeps every path easy to trace</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: when the same value, such as a user, a locale or a theme, is needed at many scattered, unrelated points, Context or a state library is the right tool; composing it through every leaf just relocates the coupling.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A <code>theme</code> value goes from Page through one Card to the Button that reads it, and nothing else needs it. A teammate wants to refactor it. What does the case advise?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Use composition, since any prop a component only forwards is drilling to remove</button>
+    <button class="case-check__opt" data-correct>Keep the prop, since passing through one or two levels is explicit and easy to trace</button>
+    <button class="case-check__opt">Use Context, since a theme is the textbook value that Context exists to carry</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: passing a prop through one or even two intermediate components is fine because it is explicit and easy to trace, and a bigger pattern for a two-level pass-through adds complexity instead of removing it.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

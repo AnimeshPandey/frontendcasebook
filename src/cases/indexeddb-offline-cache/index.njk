@@ -141,6 +141,42 @@ test('a reload while offline shows the last list', async () =&gt; {
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A dashboard keeps its project list in <code>useState</code>, filled by one fetch on mount. Which change keeps the list on screen after a reload with no network?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Move the list from <code>useState</code> into a Redux store outside the component</button>
+    <button class="case-check__opt" data-correct>Write each successful fetch into IndexedDB and read it back first on load</button>
+    <button class="case-check__opt">Keep the list in a module-level variable so it outlives remounts</button>
+    <button class="case-check__opt">Retry the mount fetch in a loop until the network answers again</button>
+  </div>
+  <p class="case-check__why">The hook chapter: <code>useState</code>, a Redux store and a module-level variable all live only as long as the current JS runtime, which a reload destroys. The story's fix writes each successful fetch into an IndexedDB read model and reads it first on load.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A shipped app already opens its IndexedDB database at version 1. A new release needs an extra object store. What makes the code that creates it run?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Opening the database with a higher version, which fires <code>onupgradeneeded</code></button>
+    <button class="case-check__opt">Calling <code>createObjectStore</code> in <code>onsuccess</code> once the db handle is ready</button>
+    <button class="case-check__opt">Calling <code>put()</code> with the new store's name, which creates it on first write</button>
+  </div>
+  <p class="case-check__why">The concept chapter: <code>indexedDB.open(name, version)</code> fires <code>onupgradeneeded</code> the first time or on a version bump, and that is where object stores and indexes are created. The fe-depth chapter adds that schema changes go through the same hook, keyed to a version number.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Inside a readwrite transaction, code awaits an unrelated <code>fetch()</code>, then calls <code>put()</code> on the same transaction. What does the case say tends to happen?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The put waits its turn, since the transaction stays open until code commits it</button>
+    <button class="case-check__opt">The put succeeds with the idb wrapper, since it keeps transactions alive across awaits</button>
+    <button class="case-check__opt" data-correct>The put throws <code>TransactionInactiveError</code>, since the transaction already committed</button>
+  </div>
+  <p class="case-check__why">The concept chapter: a transaction auto-commits once it has no pending requests, so after an unrelated await it has often closed and the next request gets <code>TransactionInactiveError</code>. Wrappers like idb smooth the API without changing that constraint.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>
