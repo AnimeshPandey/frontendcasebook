@@ -312,6 +312,7 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ 'lib/progress-merge.mjs': 'assets/js/progress-merge.js' });
   eleventyConfig.addPassthroughCopy({ 'src/cases/**/images': 'cases' });
   eleventyConfig.addPassthroughCopy('src/cases/**/casey.json');
+  eleventyConfig.addPassthroughCopy({ 'tests/fixtures/tools': 'tools/samples' });
 
   for (const dir of ['starter', 'solutions', 'stages']) eleventyConfig.ignores.add(`src/challenges/*/${dir}/**`);
   eleventyConfig.ignores.add('src/assets/casey/**/*.md');
