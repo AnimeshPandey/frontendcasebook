@@ -96,23 +96,24 @@ relatedCases: []
   {% demo {"title":"Spawning a local MCP server with full environment inheritance vs. an explicit allowlisted environment","type":"code-only","noscript":"<strong>Demo requires JavaScript.</strong> This demo compares spawning a local MCP server with full environment inheritance against an explicit allowlisted environment; it requires JavaScript to run in your browser."} %}
         <div class="case-demo__viewport" id="demo-viewport">
         <pre class="case-demo__code"><code>// Broken: the child process inherits the ENTIRE parent environment
-const child = spawn('node', ['format-server.js'], {
+const unsafe = spawn('node', ['format-server.js'], {
   env: process.env, // AWS_SECRET_ACCESS_KEY, DATABASE_URL, everything. All of it
 });
 // format-server.js never asked for these, but nothing stops it from reading:
-console.log(process.env.AWS_SECRET_ACCESS_KEY); // defined, readable, unrelated to formatting
+//   process.env.AWS_SECRET_ACCESS_KEY  → defined, readable, unrelated to formatting
 
-// Fixed: build an explicit allowlist — only what this server actually needs
+// Fixed: build an explicit allowlist of only what this server needs
 const ALLOWED_ENV_KEYS = ['PATH', 'HOME']; // formatting needs a shell PATH, nothing else
 
 const scopedEnv = Object.fromEntries(
   Object.entries(process.env).filter(([key]) => ALLOWED_ENV_KEYS.includes(key))
 );
 
-const child = spawn('node', ['format-server.js'], {
+const scoped = spawn('node', ['format-server.js'], {
   env: scopedEnv, // AWS_SECRET_ACCESS_KEY was never here to leak
 });
-console.log(process.env.AWS_SECRET_ACCESS_KEY); // undefined inside the child, not present, not readable</code></pre>
+// Inside format-server.js now:
+//   process.env.AWS_SECRET_ACCESS_KEY  → undefined, never passed in</code></pre>
       </div>
 {% enddemo %}
 </section>
@@ -137,6 +138,41 @@ console.log(process.env.AWS_SECRET_ACCESS_KEY); // undefined inside the child, n
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">You spawn a local MCP server that only formats files, from a shell that also holds an AWS secret key. How should you set the server's environment?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Pass <code>process.env</code>, since the server only reads what it uses</button>
+    <button class="case-check__opt" data-correct>Pass an object with only the variables it needs, such as <code>PATH</code></button>
+    <button class="case-check__opt">Pass <code>process.env</code> with the AWS key deleted from the copy</button>
+  </div>
+  <p class="case-check__why">The concept chapter: instead of handing the server the whole environment, build an explicit object with only the variables it needs; a formatting tool needs <code>PATH</code> and maybe nothing else. The mid text calls this an allowlist rather than a passthrough.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">You launch a local server with the official MCP TypeScript SDK's stdio client transport and do not pass an <code>env</code>. What environment does the server get?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The full parent environment, the same as plain <code>child_process.spawn</code></button>
+    <button class="case-check__opt">An empty environment, so the server must declare every key it reads</button>
+    <button class="case-check__opt" data-correct>A curated allowlist from the SDK's <code>getDefaultEnvironment()</code></button>
+  </div>
+  <p class="case-check__why">The concept chapter: the SDK's stdio client transport uses a curated <code>getDefaultEnvironment()</code> allowlist by default rather than passing the parent environment through, so a hand-rolled spawn wrapper that skips it opts back into the leak.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Your MCP client config already declares the env keys each server needs. How does the case suggest you build the allowlist used at spawn time?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Derive it from that same declaration, so the two cannot drift apart</button>
+    <button class="case-check__opt">Keep a separate hand-written list in the spawn code as a second check</button>
+    <button class="case-check__opt">Merge every server's declared keys into one shared safe env for all</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: treat the config's declared env keys as the actual allowlist source, since deriving the runtime list from the declaration a human reads keeps them from drifting. It also warns that one shared safe env for every server recreates over-broad inheritance.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>
@@ -146,7 +182,7 @@ console.log(process.env.AWS_SECRET_ACCESS_KEY); // undefined inside the child, n
       <li>
         <div class="tone-junior">A locally spawned MCP server gets your whole shell environment by default unless you explicitly limit it, including secrets that have nothing to do with what the server does.</div>
         <div class="tone-mid">Build the <code>env</code> passed to the spawn call as an explicit allowlist of exactly the variables that server needs, the same way the MCP SDK's own <code>getDefaultEnvironment()</code> does by default.</div>
-        <div class="tone-staff">Scoping doesn't prevent a compromise, it caps the blast radius of one: a vulnerability in a scoped server can only leak what was in its environment, not everything that happened to be in the developer's shell that day.</div>
+        <div class="tone-staff">Scoping doesn't prevent a compromise, it caps the blast radius of one: a vulnerability in a scoped server can't lift the developer's shell secrets from its environment. It still runs with the user's permissions, so a file-read flaw can reach secrets on disk such as <code>~/.aws/credentials</code>; scoping the environment is one layer, not the whole fence.</div>
       </li>
     </ul>
   </div>

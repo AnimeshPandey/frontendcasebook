@@ -146,7 +146,7 @@ function ProductList({ products }) {
   return products.map(p =&gt; ...);
 }
 // Props type: { products: Product[] }
-// Caller: &lt;ProductList {...useProducts()}/&gt;</code></pre>
+// Caller: &lt;ProductList products={useProducts().data}/&gt;</code></pre>
         <p class="case-compare__note">About 100 tokens: error, function, types and caller</p>
       </div>
     </div>
@@ -198,6 +198,41 @@ const tools = [{
   <div class="tone-staff">
     <p>At scale, context assembly should be a pipeline stage, not a manual step. The production pattern: (1) embed all source files at build time, (2) on each task, semantic-search the index for relevant chunks, (3) re-rank with a cross-encoder or second LLM pass, (4) trim to a hard token budget (e.g. 8k for code context, reserving 4k for reasoning and output). Instrument <code>usage.input_tokens</code> from every API response to track actual spend vs budget. Track "accepted first suggestion" rate as a proxy for context quality: it should improve as context discipline improves. Tooling: LangSmith, Braintrust, or custom logging to a time-series store for per-session token metrics.</p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A component crashes on line 47 of a 400-line file. What should you paste into the AI chat to get a specific fix?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The whole file, so the model has every detail it might need</button>
+    <button class="case-check__opt">The whole file plus package.json, so the config is covered too</button>
+    <button class="case-check__opt" data-correct>The error, the stack trace, the failing function and what you expected</button>
+  </div>
+  <p class="case-check__why">The concept chapter says always include the exact error and stack trace, the function where it occurs (not the whole file), what you expected and what you tried. The hook shows the focused paste getting an exact fix where the whole file got a generic answer.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">In the demo, fetching files only when needed leaves far more room in the window. Why does it still send about as many tokens in total as the big paste?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The window counts each tool result twice</button>
+    <button class="case-check__opt" data-correct>Every call carries the whole conversation again</button>
+    <button class="case-check__opt">The model's replies grow longer with each fetch</button>
+  </div>
+  <p class="case-check__why">The demo chapter: fetching sends about the same total because every call carries the whole conversation again. It kept room for the test log, and took more trips.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Your team turns on prompt caching for a large block of context that every request repeats. What does that change about the context window?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The repeated part gets cheaper, but no room is freed</button>
+    <button class="case-check__opt">The cached tokens stop counting, so there is more room</button>
+    <button class="case-check__opt">The cached part moves out of the window into memory</button>
+  </div>
+  <p class="case-check__why">The story chapter: prompt caching makes the repeated part cheaper, but it doesn't give the room back, so a big paste still crowds out the question and the tool output.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

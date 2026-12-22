@@ -54,7 +54,7 @@ relatedCases: []
   </div>
   <div class="tone-mid">
     <p>
-      Spans over half the run's length are drawn in red. The 6.0 s <code>retry.backoff</code> span inside <code>tool.search_docs</code> stood out at once.
+      Child spans over half the run's length are drawn in red. The 6.0 s <code>retry.backoff</code> span inside <code>tool.search_docs</code> stood out at once.
     </p>
   </div>
   <div class="tone-staff">
@@ -141,6 +141,41 @@ function searchDocs(query) {
       A run with one or two sequential steps reads fine as a log; a waterfall is overkill there. It pays off once calls run in parallel or nest.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">An agent's tool calls run in parallel, and its flat debug log mixes their lines together. What view does the case replace the log with?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The same log, sorted by how long each event took</button>
+    <button class="case-check__opt" data-correct>Nested span bars on a timeline, each with its duration</button>
+    <button class="case-check__opt">A log filtered so it shows only the error lines</button>
+  </div>
+  <p class="case-check__why">The story chapter: the debug panel now draws each span as a bar on a timeline, indented under its parent, with its duration next to its name. The slow step was a retry, not an error.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A trace shows a 6 second <code>retry.backoff</code> span inside a search tool call. What does the case say to record so the trace shows why it waited?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A log line saying retry scheduled, beside the span</button>
+    <button class="case-check__opt">A red colour on the span so that it stands out</button>
+    <button class="case-check__opt" data-correct>The 429 status and the retry delay, as span attributes</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: record why a span waited, such as the 429 status and the retry delay, as span attributes. A bar shows that time passed; attributes show why.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A team is about to export its agent traces to an observability vendor. What does the case say to decide first?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>What to redact, since traces can hold prompts and personal data</button>
+    <button class="case-check__opt">Nothing, since traces hold only span names and timings</button>
+    <button class="case-check__opt">Which colour marks slow spans, so the vendor view matches</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: traces can hold prompts, tool inputs and personal data, so decide what to redact before you export them to a vendor.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

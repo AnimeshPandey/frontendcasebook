@@ -134,6 +134,41 @@ throw new Error(`No final answer after ${MAX_TURNS} turns`);</code></pre>
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">An ops agent calls the model once, runs the restart command it returns, sees it exit cleanly and reports done. The service is still down. What is the agent missing?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A stronger model that picks the right command on the first try</button>
+    <button class="case-check__opt">A try/catch so failed commands are reported instead of success</button>
+    <button class="case-check__opt" data-correct>An observe step that feeds the real result back so it can replan</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the observe step looks at the real result and feeds it back to the model, which then plans again with that result as new context; the single-shot agent never checked whether the command solved the problem.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">In a plan, act, observe loop, the restart tool returns only the command's exit code. Why does that weaken the observe step?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A zero exit code ends the loop before the model can replan</button>
+    <button class="case-check__opt" data-correct>It tells the model the command ran, not whether payments is back</button>
+    <button class="case-check__opt">Exit codes are left out of context, so the model sees nothing</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: the observe step is only as good as what the tool returns; an exit code tells the model the command ran, while also returning the health check tells it whether payments is back.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">For which task does the case say a single model call plus a check of its result is enough, without a full agent loop?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>One safe step whose result can be checked directly, like an order lookup</button>
+    <button class="case-check__opt">A long task whose context would overflow if every turn were kept</button>
+    <button class="case-check__opt">A multi-step task where a strict turn limit is already in place</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: for a task with one safe step whose result can be checked directly, such as looking up an order, a single call plus a check is enough; the loop earns its cost when the next step depends on what the last one found.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

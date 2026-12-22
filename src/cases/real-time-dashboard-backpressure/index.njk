@@ -139,6 +139,41 @@ function draw() {
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A price table re-renders on every WebSocket message. At hundreds of messages a second the prices on screen fall seconds behind. Which change fixes it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Memoise the table rows so each per-message render is cheaper</button>
+    <button class="case-check__opt" data-correct>Store each message by symbol and draw the latest once per frame</button>
+    <button class="case-check__opt">Close and reopen the socket whenever the backlog starts to grow</button>
+  </div>
+  <p class="case-check__why">The story chapter: the handler now just stores each message in a map keyed by symbol, and once per frame, in <code>requestAnimationFrame</code>, the dashboard draws the latest price for each symbol that changed.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Why do messages pile up in memory when a classic WebSocket handler is slower than the feed?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The API has no backpressure, so the producer is never told to slow down</button>
+    <button class="case-check__opt">The API drops old messages only after the TCP buffer fills up completely</button>
+    <button class="case-check__opt">The API applies backpressure only when the handler returns a promise</button>
+  </div>
+  <p class="case-check__why">The concept chapter: backpressure lets a slow consumer tell a fast producer to slow down, and the classic WebSocket API has none, so messages arriving faster than you process them fill memory, max out the CPU, or both.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">You record a busy minute in the DevTools Performance panel. What does the case say per-message rendering looks like next to the merged version?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">One very long task, against many tiny tasks inside each frame</button>
+    <button class="case-check__opt">Steady garbage collection pauses, against a flat memory line</button>
+    <button class="case-check__opt" data-correct>Back-to-back tasks with no idle gaps, against one short task per frame</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: per-message rendering shows back-to-back tasks with no idle gaps, and the merged version shows one short task per frame.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

@@ -132,6 +132,42 @@ async function callModel(session, request) {
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">An agent mode in a support widget can retry a failing tool call in a loop. Which change does the case say stops a runaway session from reaching the monthly invoice unnoticed?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Check the API invoice weekly instead of monthly so overruns show up sooner</button>
+    <button class="case-check__opt" data-correct>Count cost per session live, show it in the UI, and cap each session hard</button>
+    <button class="case-check__opt">Set <code>max_tokens</code> on each call so every request has a bounded cost</button>
+  </div>
+  <p class="case-check__why">The concept chapter: count tokens and cost per session as the agent runs, show the running total in the UI, and set a hard per-session budget that changes something automatically. A per-request limit does not bound a loop, and an invoice is after the fact.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">In the story, each retry of the same failing tool call cost more than the retry before it. Why?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The provider bills retried requests at a higher rate per token</button>
+    <button class="case-check__opt">The model wrote longer replies each time, so output tokens grew</button>
+    <button class="case-check__opt" data-correct>Each retry re-sent the conversation and its earlier failures, so input tokens grew</button>
+  </div>
+  <p class="case-check__why">The hook chapter: every retry re-sent the conversation so far, including the previous failed attempts and their error messages, so each one was larger than the last. The fe-depth code notes a retry loop shows up in input tokens first.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A team is choosing where to cap agent spend after one conversation looped for twenty minutes. Which choice does the case recommend, and why?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>A per-session cap, because it contains one runaway loop to the one conversation</button>
+    <button class="case-check__opt">A global daily cap, because it catches one runaway loop and slow drift together</button>
+    <button class="case-check__opt">The provider's spend limit, because it already stops a runaway session early</button>
+    <button class="case-check__opt">A cap in the UI meter, because the user sees it the moment the limit is hit</button>
+  </div>
+  <p class="case-check__why">The concept chapter: a per-session cap contains a single runaway loop to the conversation that is misbehaving, while a global cap delays the failure to day's end and then blocks everyone. Provider limits are monthly and organization wide, and fe-depth says a UI meter alone is not a spend control.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

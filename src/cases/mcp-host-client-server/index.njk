@@ -39,7 +39,7 @@ relatedCases:
 6. Client wraps result in tool_result format, sends back to Host
 7. Host sends tool_result to model
 8. Model continues generation with search results in context</code></pre>
-    <p>Your Server only participates in steps 5: the JSON-RPC call. Everything else is the Host and Client.</p>
+    <p>Your Server only participates in step 5: the JSON-RPC call. Everything else is the Host and Client.</p>
   </div>
   <div class="tone-staff">
     <p>Building an MCP Server with the TypeScript SDK:</p>
@@ -224,6 +224,41 @@ test('write_file is listed and actually writes', async () =&gt; {
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">You want Claude Desktop and Cursor to be able to search your team's internal docs through MCP. Which of the three MCP roles do you build?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A Host, because it manages the model and the conversation</button>
+    <button class="case-check__opt">A Client, because it speaks the JSON-RPC protocol to tools</button>
+    <button class="case-check__opt" data-correct>A Server, because it declares the tools and answers the calls</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the Server is the part you write, declaring tools, resources and prompts; the Host is the app the user runs, and the Client is the protocol adapter inside it that the SDK provides.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The model emits a tool_use block for <code>write_file</code>. What does the Client send to your MCP Server to run it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>A JSON-RPC <code>tools/call</code> request with the tool name and arguments</button>
+    <button class="case-check__opt">The model's raw tool_use block, forwarded to the Server unchanged</button>
+    <button class="case-check__opt">The whole conversation, so the Server can read the model's context</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: every tool call from Client to Server is a JSON-RPC request with <code>method: "tools/call"</code> and params holding the tool name and arguments. The concept chapter adds that the Server has no knowledge of the conversation history.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A <code>write_file</code> call fails because the path is not allowed. How should your Server report the failure so the model can correct itself and retry?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Throw an error, so the Client passes it to the model as a protocol error</button>
+    <button class="case-check__opt" data-correct>Return a result with <code>isError: true</code> and a readable message</button>
+    <button class="case-check__opt">Return an empty content array, so the model sees that nothing was written</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: return a tool failure as a result with <code>isError: true</code> and a readable message so the model can retry; a thrown error becomes a JSON-RPC protocol error, which hosts may not show to the model.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 
 <section class="case-chapter" data-chapter="takeaway">
@@ -233,7 +268,7 @@ test('write_file is listed and actually writes', async () =&gt; {
     <ul>
       <li>
         <div class="tone-junior">MCP has three roles: Host (the AI app), Client (the protocol adapter inside the Host), and Server (your tools and data). You almost always only build the Server.</div>
-        <div class="tone-mid">The Server is stateless and declarative: it lists tools and responds to JSON-RPC calls. It has no knowledge of the model, the conversation, or the Host's context. The SDK handles the protocol layer.</div>
+        <div class="tone-mid">The Server is declarative: it lists tools and responds to JSON-RPC calls. It has no knowledge of the model, the conversation, or the Host's context. The SDK handles the protocol layer.</div>
         <div class="tone-staff">Transport is pluggable: stdio for local subprocess servers, Streamable HTTP for remote servers. The protocol is the same over both transports. Build the logic once, deploy as local or remote based on your security and latency requirements.</div>
       </li>
       <li>
