@@ -20,7 +20,7 @@ manifest.json + case files ─► build-time facts ─────────�
 | Shared demo pieces | `src/assets/css/demo-kit.css`, `src/assets/js/demos/kit/kit.js` | [ADR 6](adr/0006-demo-kit.md) |
 | Reading a case's source as HTML (build steps, checks, scripts) | `lib/case-source.js` | [ADR 5](adr/0005-page-components.md) |
 | Published data for other sites | `src/data-cases.11ty.js` and friends, schemas in `docs/contracts/` | [ADR 3](adr/0003-public-data-contracts.md) |
-| Drafting, validators and evals | `scripts/content/` | [ADR 8](adr/0008-ai-layer.md) |
+| Content scripts: book sync, Casey's voice, case scores | `scripts/content/` | |
 | Sign-in API and MCP server | `workers/api/` | [ADR 8](adr/0008-ai-layer.md) |
 | Counts that may only fall | `npm run metrics`, `tests/static/architecture-baseline.json` | [ADR 1](adr/0001-ratchet-and-snapshot.md) |
 
@@ -60,11 +60,10 @@ To change how a track's name is written (on both sites), add the word to `TRACK_
 
 1. `npm run new -- case <slug>` (asks for the details when the manifest has no entry yet). It writes `src/cases/<slug>/case.md` in blueprint order and `casey.json`, all copy marked `TODO(<slug>)`.
 2. Map the case to a term under `cases` in `src/_data/casebook-glossary.json`. The build stops for any manifest case without one.
-3. Optionally draft the prose: `node scripts/content/draft-case-prose.mjs --slug=<slug>` (needs `ANTHROPIC_API_KEY`), read every paragraph with `review-case-prose.mjs`, then `apply-case-prose.mjs`.
-4. Write `src/assets/js/demos/<slug>.js`: export `initDemo(root)`, wire it with `wireToggleDemo` from `_demo-utils.js`, and use the kit classes (`dk-btn`, `dk-btn--primary`, `dk-ok`, `dk-bad`, `dk-warn`, `dk-mt-*`) instead of inline styles.
-5. `npm run new -- check <slug>` until it passes (no TODO left, voice and hint slots written, glossary term set), then `npm start` and look at the page.
-6. To publish, set `"status": "scheduled"` and `scheduledPublishAt` in its manifest entry. The daily job runs `node scripts/flip-scheduled-live.mjs`, which makes it live and updates `hub-live-cases.json` and `tests/fixtures/live-slugs.json`.
-7. `npm test`, `npm run build && npm run test:static`, then `npx playwright test -c tests/playwright.config.ts -g <slug>` and `PAGES=/<slug>/ npx playwright test -c tests/playwright.config.ts casebook-a11y`.
+3. Write `src/assets/js/demos/<slug>.js`: export `initDemo(root)`, wire it with `wireToggleDemo` from `_demo-utils.js`, and use the kit classes (`dk-btn`, `dk-btn--primary`, `dk-ok`, `dk-bad`, `dk-warn`, `dk-mt-*`) instead of inline styles.
+4. `npm run new -- check <slug>` until it passes (no TODO left, voice and hint slots written, glossary term set), then `npm start` and look at the page.
+5. To publish, set `"status": "scheduled"` and `scheduledPublishAt` in its manifest entry. The daily job runs `node scripts/flip-scheduled-live.mjs`, which makes it live and updates `hub-live-cases.json` and `tests/fixtures/live-slugs.json`.
+6. `npm test`, `npm run build && npm run test:static`, then `npx playwright test -c tests/playwright.config.ts -g <slug>` and `PAGES=/<slug>/ npx playwright test -c tests/playwright.config.ts casebook-a11y`.
 
 [`CASE-AUTHORING-GUIDE.md`](../CASE-AUTHORING-GUIDE.md) has the writing rules.
 
@@ -82,11 +81,6 @@ To change how a track's name is written (on both sites), add the word to `TRACK_
 
 1. Add it in the template (`src/data-cases.11ty.js` for `/data/cases.json`) and to its schema in `docs/contracts/` in the same change. Never rename or remove a field without a new `version` (see [`docs/contracts/README.md`](contracts/README.md)).
 2. `npm run build && npm run test:static`.
-
-### Change the drafting prompt, model or a validator
-
-1. `npm run eval:drafts` before and after. Known-good answers must still pass and every seeded fault must still be caught; `-- --write` records the scores.
-2. A real drafting run on the eval set is `npm run eval:drafts -- --model`. It is paid: run it yourself, never in CI.
 
 ### Prove a refactor changes nothing
 

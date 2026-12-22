@@ -77,17 +77,15 @@ at three lengths.** What changes tone-to-tone:
 
 `takeaway` is a special case: its markup is **bare text inside the tone div, no
 `<p>` wrapping** (`<div class="tone-junior">Some sentence.</div>`), unlike every
-other chapter. This was found the hard way — `apply-case-prose.mjs`'s first
-version wrapped every chapter's paragraphs in `<p>` uniformly, which broke a
-live-case diff against `takeaway`. If you hand-author a case, match the real
+other chapter. Wrapping
+it in `<p>` like the other chapters breaks the page. If you hand-author a case, match the real
 markup in an existing live case's `takeaway` chapter, don't infer it from the
 other chapters' pattern.
 
 **Quality bar**: this site's stated brand value is no AI slop. A tone block that
 could be pasted into any other case unchanged has failed — it needs the case's
-actual mechanism, actual numbers, actual named APIs. This is the same standard
-`scripts/content/README.md`'s draft/review/apply pipeline holds itself to, and
-the same one `KNOWN_BOILERPLATE_HINTS` / `voice-boilerplate.mjs` exist to catch
+actual mechanism, actual numbers, actual named APIs. It is the standard
+`KNOWN_BOILERPLATE_HINTS` / `voice-boilerplate.mjs` exist to catch
 automatically for Casey's hints and voice script (see below) — chapter prose has
 no automated detector, so read your own draft skeptically before committing it.
 
@@ -345,15 +343,3 @@ case uses a field or status the schema doesn't list, so add new fields there fir
 10. References added to `mvp-references.json` before the case is truly
     "release-ready" (not required to leave it in idea-status while other
     content is finished, but track it — don't forget it silently)
-
-## Tooling pipeline reference
-
-For batch content generation across many cases rather than one-at-a-time hand
-authoring, see `scripts/content/README.md` for the two draft/review/apply
-pipelines (`draft-boilerplate-fixes.mjs` for `hints`, `draft-case-prose.mjs` for
-full chapter prose) — both call the Claude API, draft to a local file, require a
-human review pass (`REVIEW.md` / `PROSE_REVIEW.md`), and only patch a real
-`casey.json`/`index.njk` on an explicit per-slug apply step. Neither pipeline
-currently covers `ui-strip` copy, demo code/labels, references, or the demo
-module itself — those stay hand-authored engineering + writing work regardless
-of which pipeline generated the chapter prose.
