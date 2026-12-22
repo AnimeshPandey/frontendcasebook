@@ -33,8 +33,8 @@ function setup(vp, mode) {
     const paused = $('[data-pause]')?.checked;
     const moving = !(fixed && (reduce || paused));
     out.innerHTML = moving
-      ? `Largest gap between layers so far: <strong style="color:${maxShift > 40 ? BAD : OK};">${Math.round(maxShift)} px</strong>.${reduce && !fixed ? ` <strong style="color:${BAD};">The page ignores the reduced motion setting.</strong>` : ''}${PRM ? ' Your device asks for reduced motion, so this demo only reports the numbers and keeps the layers still.' : ''}`
-      : `<strong style="color:${OK};">The layers stay still</strong> because ${reduce ? 'the OS asks for reduced motion' : 'motion is paused on this site'}. The page scrolls normally.`;
+      ? `Largest gap between layers so far: <strong style="color:${maxShift > 40 ? BAD : OK};">${Math.round(maxShift)} px</strong>.${reduce && !fixed ? ` <strong class="dk-bad">The page ignores the reduced motion setting.</strong>` : ''}${PRM ? ' Your device asks for reduced motion, so this demo only reports the numbers and keeps the layers still.' : ''}`
+      : `<strong class="dk-ok">The layers stay still</strong> because ${reduce ? 'the OS asks for reduced motion' : 'motion is paused on this site'}. The page scrolls normally.`;
   };
 
   const frame = () => {

@@ -3,7 +3,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 const OK = 'var(--casebook-ok)';
 const WARN = 'var(--casebook-warn)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const TH = 'text-align:start;padding:4px 6px;';
 const TD = 'padding:4px 6px;border-top:1px solid var(--casebook-border);vertical-align:top;';
 
@@ -68,7 +67,7 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <pre style="margin:0;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;overflow:auto;"><code>// eslint.config.js
 ${SOURCE[mode]}</code></pre>
-    <button type="button" data-run style="${BTN}font-weight:600;margin-top:8px;">Run eslint .</button>
+    <button class="dk-btn dk-mt-8" type="button" data-run>Run eslint .</button>
     <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.5;color:var(--casebook-ink);overflow-x:auto;"></div>`;
 
   vp.querySelector('[data-run]').addEventListener('click', () => {
@@ -77,10 +76,10 @@ ${SOURCE[mode]}</code></pre>
     let missed = 0;
     const rows = FILES.map(([file, issues]) => {
       const r = lint(CONFIGS[mode], file);
-      if (r.status === 'ignored') return [file, `<span style="color:${OK};">Ignored</span>`, '-'];
+      if (r.status === 'ignored') return [file, `<span class="dk-ok">Ignored</span>`, '-'];
       if (r.status === 'unmatched') {
         missed += issues.reduce((n, [, c]) => n + c, 0);
-        return [file, `<strong style="color:${BAD};">Never linted</strong>`, 'no config matches .tsx'];
+        return [file, `<strong class="dk-bad">Never linted</strong>`, 'no config matches .tsx'];
       }
       const found = issues.filter(([rule]) => r.rules[rule] && r.rules[rule] !== 'off');
       const e = found.filter(([rule]) => r.rules[rule] === 'error').reduce((n, [, c]) => n + c, 0);
@@ -90,7 +89,7 @@ ${SOURCE[mode]}</code></pre>
       return [file, 'Linted', `<span style="color:${e ? BAD : w ? WARN : OK};">${n(e, 'error')}, ${n(w, 'warning')}</span>`];
     });
     vp.querySelector('[data-out]').innerHTML = `<table style="border-collapse:collapse;width:100%;font-size:12.5px;"><thead><tr><th scope="col" style="${TH}">File</th><th scope="col" style="${TH}">ESLint</th><th scope="col" style="${TH}">Problems</th></tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td style="${TD}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>
-      <p style="margin:6px 0 0;">Total: <strong>${n(errors, 'error')}, ${n(warnings, 'warning')}</strong>${missed ? ` · <strong style="color:${BAD};">${missed} real problems in a file nobody linted</strong>` : ''}</p>`;
+      <p style="margin:6px 0 0;">Total: <strong>${n(errors, 'error')}, ${n(warnings, 'warning')}</strong>${missed ? ` · <strong class="dk-bad">${missed} real problems in a file nobody linted</strong>` : ''}</p>`;
   });
 }
 

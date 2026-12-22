@@ -2,7 +2,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const ROWS = 10000;
 const BLOCK = 50;
 const US_PER_FORMULA = 5;
@@ -64,8 +63,8 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">A quote sheet with ${ROWS.toLocaleString('en')} rows. Each row has a price and a quantity, and formulas turn them into local currency, tax, a subtotal every ${BLOCK} rows, one grand total and that total in the home currency: ${sheet.formulas.toLocaleString('en')} formulas. ${fixed ? 'An edit recalculates only the cells that depend on it, inputs before the formulas that read them.' : 'Any edit recalculates every formula.'}</p>
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
-      <button type="button" data-run style="${BTN}font-weight:600;">Change one price</button>
-      <button type="button" data-rate style="${BTN}">Change the exchange rate</button>
+      <button class="dk-btn" type="button" data-run>Change one price</button>
+      <button class="dk-btn" type="button" data-rate>Change the exchange rate</button>
     </div>
     <p style="margin:8px 0 0;font-size:13px;">Grand total: <strong data-total>${money(sheet.cells[sheet.total].value)}</strong> · home currency: <strong data-home>${money(sheet.cells[sheet.home].value)}</strong></p>
     <div data-out role="status" style="margin-top:4px;font-size:13px;line-height:1.6;"></div>`;

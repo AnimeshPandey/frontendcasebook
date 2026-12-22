@@ -1,8 +1,6 @@
 import { wireToggleDemo, PRM } from './_demo-utils.js';
 
-const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const TASKS = [
   { id: 'tokens', name: 'Dark-mode colour tokens', files: ['tokens.css'], min: 4, ctx: 18 },
   { id: 'tests', name: 'Tests for Cart', files: ['Cart.tsx', 'Cart.test.tsx'], min: 6, ctx: 22 },
@@ -46,7 +44,7 @@ function setup(vp, mode) {
   const scale = 12;
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">Five frontend tasks go to subagents, each in its own context. ${fixed ? 'Tasks that share a file wait for each other.' : 'All five start at once.'}</p>
-    <button type="button" data-run style="${BTN}font-weight:600;margin-top:8px;">Run the tasks</button>
+    <button class="dk-btn dk-mt-8" type="button" data-run>Run the tasks</button>
     <div data-gantt style="margin-top:8px;display:grid;gap:4px;font-size:12px;">${plan.map((t) => `<div><div>${t.name} <span style="opacity:.75;">(${t.files.join(', ')})</span></div><div style="position:relative;height:10px;background:var(--casebook-border);border-radius:5px;"><span data-bar="${t.id}" style="position:absolute;inset-block:0;left:${(t.start / scale) * 100}%;width:0;max-width:${(t.min / scale) * 100}%;background:var(--casebook-accent);border-radius:5px;"></span></div></div>`).join('')}</div>
     <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
   const $ = (s) => vp.querySelector(s);
@@ -64,8 +62,8 @@ function setup(vp, mode) {
       const solo = TASKS.reduce((a, t) => a + t.min, 0);
       const soloCtx = TASKS.reduce((a, t) => a + t.ctx, 0);
       $('[data-out]').innerHTML = lost.length
-        ? `<strong style="color:${BAD};">Done in ${total} minutes, but ${lost.length} task's work was lost:</strong> ${lost.map((l) => l.text).join('; ')}. Two subagents edited Cart.tsx at the same time.`
-        : `<strong style="color:${OK};">Done in ${total} minutes with nothing lost.</strong> The two Cart.tsx tasks ran one after the other; everything else ran in parallel. One agent doing all five in order would take ${solo} minutes, its context growing to about ${soloCtx}k tokens by the last task.`;
+        ? `<strong class="dk-bad">Done in ${total} minutes, but ${lost.length} task's work was lost:</strong> ${lost.map((l) => l.text).join('; ')}. Two subagents edited Cart.tsx at the same time.`
+        : `<strong class="dk-ok">Done in ${total} minutes with nothing lost.</strong> The two Cart.tsx tasks ran one after the other; everything else ran in parallel. One agent doing all five in order would take ${solo} minutes, its context growing to about ${soloCtx}k tokens by the last task.`;
       for (const t of plan) {
         if (lost.some((l) => l.victim === t || l.victim.id === t.id)) $(`[data-bar="${t.id}"]`).style.background = BAD;
       }

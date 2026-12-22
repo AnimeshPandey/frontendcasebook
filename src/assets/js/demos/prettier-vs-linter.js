@@ -2,7 +2,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const START = [
   `const items = ['lamp', 'desk', 'chair']`,
   `export function total(cart) {`,
@@ -34,9 +33,9 @@ ${mode === 'fixed' ? 'export default [js.configs.recommended, eslintConfigPretti
   quotes: ['error', 'single'], semi: ['error', 'never'],
 } }];`}</code></pre>
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
-      <button type="button" data-save style="${BTN}">Save (Prettier formats)</button>
-      <button type="button" data-fix style="${BTN}">eslint --fix</button>
-      <button type="button" data-ci style="${BTN}font-weight:600;">Run CI</button>
+      <button class="dk-btn" type="button" data-save>Save (Prettier formats)</button>
+      <button class="dk-btn" type="button" data-fix>eslint --fix</button>
+      <button class="dk-btn" type="button" data-ci>Run CI</button>
     </div>
     <pre data-code tabindex="0" aria-label="cart.js" style="white-space:pre;margin:8px 0 0;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;line-height:1.5;overflow:auto;"></pre>
     <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
@@ -63,7 +62,7 @@ ${mode === 'fixed' ? 'export default [js.configs.recommended, eslintConfigPretti
   $('[data-ci]').addEventListener('click', () => {
     const formatted = changed(code, prettier(code)) === 0;
     const style = mode === 'broken' ? styleProblems(code) : 0;
-    $('[data-out]').innerHTML = `prettier --check: <strong style="color:${formatted ? OK : BAD};">${formatted ? 'pass' : 'fail'}</strong><br>eslint: <strong style="color:${BAD};">${style + 1} ${style ? 'problems' : 'problem'}</strong>${style ? `, ${style} about quotes and semicolons, and 1 real one` : ', the real one'}: 'unused' is assigned a value but never used`;
+    $('[data-out]').innerHTML = `prettier --check: <strong style="color:${formatted ? OK : BAD};">${formatted ? 'pass' : 'fail'}</strong><br>eslint: <strong class="dk-bad">${style + 1} ${style ? 'problems' : 'problem'}</strong>${style ? `, ${style} about quotes and semicolons, and 1 real one` : ', the real one'}: 'unused' is assigned a value but never used`;
   });
 }
 

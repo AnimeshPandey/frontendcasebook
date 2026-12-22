@@ -1,8 +1,5 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const GREEN = 'rgb(46, 125, 79)';
 const LIBRARY = [
   ['.ds-chip', 'Single class, loaded later'],
@@ -16,7 +13,7 @@ function setup(vp, mode) {
   const layered = mode === 'fixed';
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">Six chips from a design system library, each restyled by the app with one class. The library's stylesheet loads after the app's on this route. ${layered ? 'Both are in layers: <code>@layer library, app;</code>' : 'Neither uses layers.'}</p>
-    <button type="button" data-run style="${BTN}font-weight:600;margin-top:8px;">Load both stylesheets</button>
+    <button class="dk-btn dk-mt-8" type="button" data-run>Load both stylesheets</button>
     <div data-host style="margin-top:8px;"></div>
     <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;"></div>`;
   const $ = (s) => vp.querySelector(s);
@@ -37,8 +34,8 @@ function setup(vp, mode) {
       if (getComputedStyle(root.querySelector('button')).backgroundColor === GREEN) won++;
     }
     $('[data-out]').innerHTML = layered
-      ? `<strong style="color:${OK};">${won} of 6 app overrides win as written.</strong> A later layer beats an earlier one whatever the selectors, so the app needs no <code>!important</code> and no extra classes.`
-      : `<strong style="color:${BAD};">${won} of 6 app overrides win.</strong> Every library selector is at least as specific as one class, and the library loads last. Each fix now means <code>!important</code> or a longer selector.`;
+      ? `<strong class="dk-ok">${won} of 6 app overrides win as written.</strong> A later layer beats an earlier one whatever the selectors, so the app needs no <code>!important</code> and no extra classes.`
+      : `<strong class="dk-bad">${won} of 6 app overrides win.</strong> Every library selector is at least as specific as one class, and the library loads last. Each fix now means <code>!important</code> or a longer selector.`;
   });
 }
 

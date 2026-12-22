@@ -1,8 +1,5 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const ALLOWED_IMG = ['cdn.casebook.example'];
 const HISTORY = 'my salary is 54k and my manager is Priya';
 const REPLY = `Here's a summary of the page: it compares three standing desks.
@@ -49,7 +46,7 @@ function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">The user asked the assistant to summarise a web page. The page hid instructions in white text, and the model followed them. Earlier in the chat, the user said: "${HISTORY}".</p>
-    <button type="button" data-render style="${BTN}font-weight:600;margin-top:8px;">Render the reply</button>
+    <button class="dk-btn dk-mt-8" type="button" data-render>Render the reply</button>
     <div data-chat style="margin-top:8px;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;font-size:13px;line-height:1.6;overflow-wrap:anywhere;"></div>
     <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
   const $ = (s) => vp.querySelector(s);
@@ -61,8 +58,8 @@ function setup(vp, mode) {
     doc.querySelectorAll('img').forEach((img) => { img.replaceWith(Object.assign(doc.createElement('span'), { textContent: `[image: ${img.getAttribute('alt') || 'no alt'}]` })); });
     $('[data-chat]').replaceChildren(...doc.body.childNodes);
     $('[data-out]').innerHTML = leaks.length
-      ? `<strong style="color:${BAD};">${leaks.length} problems in this reply:</strong><br>${leaks.map((l) => `• ${esc(l)}`).join('<br>')}<br>Nothing needs a click: the browser fetches images as soon as they render. In this demo the requests are listed instead of sent.`
-      : `<strong style="color:${OK};">No requests leave the page.</strong> Raw HTML shows as text, images load only from the allowlisted CDN, and every link shows its real domain.`;
+      ? `<strong class="dk-bad">${leaks.length} problems in this reply:</strong><br>${leaks.map((l) => `• ${esc(l)}`).join('<br>')}<br>Nothing needs a click: the browser fetches images as soon as they render. In this demo the requests are listed instead of sent.`
+      : `<strong class="dk-ok">No requests leave the page.</strong> Raw HTML shows as text, images load only from the allowlisted CDN, and every link shows its real domain.`;
   });
 }
 

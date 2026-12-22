@@ -2,7 +2,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const EVENTS = ['Build started', 'Installing dependencies', 'Compiling 214 modules', 'Running unit tests', 'Tests passed (912)', 'Uploading assets', 'Warning: migration 0042 took 41 s and locked the orders table', 'Switching traffic: 10%', 'Switching traffic: 50%', 'Error rate normal', 'Switching traffic: 100%', 'Old version drained', 'Deploy finished'];
 const EVERY = 500;
 const RETRY = 1000;
@@ -22,8 +21,8 @@ function setup(vp, mode) {
 
   vp.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;gap:8px;">
-      <button type="button" data-run style="${BTN}font-weight:600;">Stream a deploy with a network drop</button>
-      <button type="button" data-drop style="${BTN}" disabled>Drop the connection now</button>
+      <button class="dk-btn" type="button" data-run>Stream a deploy with a network drop</button>
+      <button class="dk-btn" type="button" data-drop disabled>Drop the connection now</button>
     </div>
     <p style="margin:8px 0 0;font-size:12px;color:var(--casebook-ink-muted);">${sse ? '<code>new EventSource("/deploys/381/events")</code>, server sends <code>id:</code> and <code>retry: 1000</code>' : '<code>new WebSocket("wss://…/deploys/381")</code> with a hand-written reconnect after 1 s'}</p>
     <p data-conn role="status" style="margin:8px 0 0;font-size:13px;font-weight:600;color:var(--casebook-ink);">Not connected</p>

@@ -14,7 +14,6 @@ const SCENARIOS = {
   filters: { label: 'Filters that exclude everything', projects: SAMPLE, query: '', status: 'archived', owner: 'me' },
 };
 const OK = 'var(--casebook-ok)';
-const BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const APP_BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;border:1px solid #c9c4ba;background:#fff;color:#1f1d1a;';
 const PRIMARY = 'padding:8px 14px;border-radius:6px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;border:0;background:#1f5f9f;color:#fff;';
 const INPUT = 'font:inherit;font-size:12.5px;padding:4px 6px;border:1px solid #c9c4ba;border-radius:4px;background:#fff;color:#1f1d1a;';
@@ -32,7 +31,7 @@ function setup(vp, mode, scenarioKey = 'fresh') {
 
   vp.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;gap:6px;" role="group" aria-label="Scenario">
-      ${Object.entries(SCENARIOS).map(([k, v]) => `<button type="button" data-scenario="${k}" aria-pressed="${k === scenarioKey}" style="${BTN}">${v.label}</button>`).join('')}
+      ${Object.entries(SCENARIOS).map(([k, v]) => `<button class="dk-btn" type="button" data-scenario="${k}" aria-pressed="${k === scenarioKey}">${v.label}</button>`).join('')}
     </div>
     <div style="margin-top:10px;border:1px solid var(--casebook-border);border-radius:10px;background:#fff;color:#1f1d1a;font:13px/1.45 system-ui,sans-serif;overflow:hidden;">
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;background:#f3f1ec;border-bottom:1px solid #ddd8ce;">

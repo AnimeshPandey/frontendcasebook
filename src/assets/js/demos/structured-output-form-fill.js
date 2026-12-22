@@ -3,7 +3,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
 const WARN = 'var(--casebook-warn)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const EMAIL = 'Hi, order A-1042 came today but two of the mugs arrived broken. Can I get my money back? Thanks, Sam Okoro';
 const MODEL = { name: 'Sam Okoro', order: 'A-1042', reason: 'arrived broken', quantity: 'two' };
 const REASONS = [['damaged', 'Damaged in transit'], ['wrong-item', 'Wrong item'], ['not-as-described', 'Not as described'], ['other', 'Other']];
@@ -30,14 +29,14 @@ function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
     <blockquote style="margin:0;padding:6px 10px;border-inline-start:3px solid var(--casebook-border);font-size:13px;">${EMAIL}</blockquote>
-    <button type="button" data-fill style="${BTN}font-weight:600;margin-top:8px;">Fill the return form from the email</button>
+    <button class="dk-btn dk-mt-8" type="button" data-fill>Fill the return form from the email</button>
     <form data-form novalidate style="display:grid;gap:6px;margin-top:8px;font-size:13px;">
       <label>Name <input name="name" style="width:100%;font:inherit;padding:4px;"></label>
       <label>Order number <input name="order" style="width:100%;font:inherit;padding:4px;"></label>
       <label>Reason <select name="reason" style="width:100%;font:inherit;padding:4px;"><option value="">Choose…</option>${REASONS.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>
       <label>Quantity <input name="quantity" type="number" min="1" style="width:100%;font:inherit;padding:4px;"></label>
       <label>Refund to <select name="refund" style="width:100%;font:inherit;padding:4px;"><option value="">Choose…</option><option value="card">Original card</option><option value="credit">Store credit</option></select></label>
-      ${fixed ? `<button type="submit" style="${BTN}font-weight:600;">Submit return</button>` : ''}
+      ${fixed ? `<button class="dk-btn" type="submit">Submit return</button>` : ''}
     </form>
     <div data-out role="status" style="margin-top:6px;overflow-wrap:anywhere;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
   const $ = (s) => vp.querySelector(s);
@@ -55,7 +54,7 @@ function setup(vp, mode) {
       for (const [k, v] of Object.entries(MODEL)) form.elements[k].value = v;
       const got = sent();
       const wrong = Object.entries(MODEL).filter(([k, v]) => String(got[k]) !== String(v)).map(([k]) => k);
-      $('[data-out]').innerHTML = `<strong style="color:${BAD};">Auto-submitted:</strong> <code>${JSON.stringify(got)}</code><br>${wrong.length} fields were dropped without a word (${wrong.join(', ')}): "arrived broken" isn't a reason option and "two" isn't a number. Refund method went empty.`;
+      $('[data-out]').innerHTML = `<strong class="dk-bad">Auto-submitted:</strong> <code>${JSON.stringify(got)}</code><br>${wrong.length} fields were dropped without a word (${wrong.join(', ')}): "arrived broken" isn't a reason option and "two" isn't a number. Refund method went empty.`;
       return;
     }
     const { out, notes } = validate(MODEL);
@@ -71,8 +70,8 @@ function setup(vp, mode) {
     const data = sent();
     const missing = Object.entries(data).filter(([, v]) => !v).map(([k]) => k);
     $('[data-out]').innerHTML = missing.length
-      ? `<strong style="color:${WARN};">Still needed:</strong> ${missing.join(', ')}.`
-      : `<strong style="color:${OK};">Return submitted:</strong> <code>${JSON.stringify(data)}</code>`;
+      ? `<strong class="dk-warn">Still needed:</strong> ${missing.join(', ')}.`
+      : `<strong class="dk-ok">Return submitted:</strong> <code>${JSON.stringify(data)}</code>`;
   });
 }
 

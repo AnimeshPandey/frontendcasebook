@@ -2,7 +2,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const NOTES = ['Boiler room: valve leaking', 'Stairwell B: handrail loose', 'Car park: exit sign out', 'Plant room: filter overdue', 'Basement: damp on north wall'];
 
 function setup(vp, mode) {
@@ -19,8 +18,8 @@ function setup(vp, mode) {
       ${[['online', 'Online'], ['offline', 'Basement (offline)'], ['flaky', 'Flaky reconnect']].map(([v, l], i) => `<label style="display:flex;gap:6px;align-items:center;min-height:40px;"><input type="radio" name="oqs-net" value="${v}" ${i ? '' : 'checked'} style="width:18px;height:18px;"> ${l}</label>`).join('')}
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;">
-      <button type="button" data-save style="${BTN}font-weight:600;">Save a note</button>
-      <button type="button" data-reopen style="${BTN}">Close and reopen the tab</button>
+      <button class="dk-btn" type="button" data-save>Save a note</button>
+      <button class="dk-btn" type="button" data-reopen>Close and reopen the tab</button>
     </div>
     <p data-queue style="margin:8px 0 0;font-size:12.5px;color:var(--casebook-ink-muted);"></p>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:6px;font-size:12.5px;color:var(--casebook-ink);">

@@ -23,7 +23,7 @@ function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">A 30-message chat planning a birthday party. Five messages state facts the assistant should keep. The assistant only sees ${fixed ? `a summary of older messages plus the last ${WINDOW}` : `the last ${WINDOW} messages`}.</p>
-    <button type="button" data-run style="${BTN}font-weight:600;margin-top:8px;">Run the chat, then quiz it</button>
+    <button class="dk-btn dk-mt-8" type="button" data-run>Run the chat, then quiz it</button>
     <div data-memory style="margin-top:8px;font-size:12.5px;"></div>
     <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
   const $ = (s) => vp.querySelector(s);
@@ -32,7 +32,7 @@ function setup(vp, mode) {
     const text = context.join(' ');
     const results = QUIZ.map(([q, a]) => [q, a, text.includes(a)]);
     const right = results.filter((r) => r[2]).length;
-    $('[data-out]').innerHTML = `${results.map(([q, a, ok]) => `${ok ? `<span style="color:${OK};">✓</span>` : `<span style="color:${BAD};">✕</span>`} ${q} ${ok ? a : "Doesn't know."}`).join('<br>')}<br><strong style="color:${right === 5 ? OK : BAD};">${right} of 5 right</strong>, using about ${tokens(context)} tokens of context (the full chat is about ${tokens(TURNS)}).`;
+    $('[data-out]').innerHTML = `${results.map(([q, a, ok]) => `${ok ? `<span class="dk-ok">✓</span>` : `<span class="dk-bad">✕</span>`} ${q} ${ok ? a : "Doesn't know."}`).join('<br>')}<br><strong style="color:${right === 5 ? OK : BAD};">${right} of 5 right</strong>, using about ${tokens(context)} tokens of context (the full chat is about ${tokens(TURNS)}).`;
   };
 
   $('[data-run]').addEventListener('click', () => {

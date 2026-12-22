@@ -33,7 +33,7 @@ function setup(vp, mode) {
   const fixed = mode === 'fixed';
   let picked = {};
   vp.innerHTML = `
-    ${fixed ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">${PRESETS.map(([l], i) => `<button type="button" data-preset="${i}" style="${BTN}">${l}</button>`).join('')}</div>` : ''}
+    ${fixed ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">${PRESETS.map(([l], i) => `<button class="dk-btn" type="button" data-preset="${i}">${l}</button>`).join('')}</div>` : ''}
     <div data-filters></div>
     <div data-chips style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;"></div>
     <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;

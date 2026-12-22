@@ -2,7 +2,6 @@ import { wireToggleDemo, PRM } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const TILE = 'padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;';
 const LINK = 'display:block;width:100%;text-align:left;background:none;border:0;padding:8px 6px;font:inherit;font-size:13px;color:var(--casebook-ink);cursor:pointer;';
 const PRODUCTS = ['Linen shirt', 'Canvas tote', 'Wool beanie', 'Rain jacket', 'Denim apron', 'Leather belt', 'Cotton socks', 'Silk scarf', 'Trail shorts', 'Field vest', 'Knit cardigan', 'Chore coat', 'Oxford shirt', 'Canvas cap', 'Fleece pullover', 'Market bag', 'Wool scarf', 'Swim shorts', 'Work pants', 'Bucket hat', 'Mohair sweater', 'Puffer vest', 'Linen trousers', 'Sun hat'];
@@ -21,14 +20,14 @@ function setup(vp, mode) {
 
   vp.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;gap:8px;">
-      <button type="button" data-check style="${BTN}font-weight:600;">Scroll, open, close</button>
+      <button class="dk-btn" type="button" data-check>Scroll, open, close</button>
     </div>
     <div data-frame style="position:relative;contain:layout paint;overflow-anchor:none;height:300px;margin-top:10px;border:1px solid var(--casebook-border);border-radius:10px;background:var(--casebook-bg);">
       <div data-page style="height:100%;overflow:auto;${fixed ? 'scrollbar-gutter:stable;' : ''}">
         <div data-content style="padding:0 10px 10px;background:var(--casebook-bg);">
           <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--casebook-border);">
             <strong style="font-size:14px;color:var(--casebook-ink);">Northwind</strong>
-            <button type="button" data-open aria-expanded="false" aria-controls="rnd-drawer" style="${BTN}">☰ Menu</button>
+            <button class="dk-btn" type="button" data-open aria-expanded="false" aria-controls="rnd-drawer">☰ Menu</button>
           </div>
           <ul style="list-style:none;margin:0;padding:0;font-size:13px;">
             ${PRODUCTS.map((p, i) => `<li style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--casebook-border);"><button type="button" style="${LINK}flex:1;">${p}</button><span style="color:var(--casebook-ink-muted);padding-right:2px;">$${(24 + i * 7) % 90 + 20}</span></li>`).join('')}
@@ -39,7 +38,7 @@ function setup(vp, mode) {
       <div id="rnd-drawer" data-drawer role="dialog" aria-modal="true" aria-label="Menu" hidden style="position:absolute;top:0;bottom:0;left:0;width:min(230px,78%);flex-direction:column;background:var(--casebook-bg);border-right:1px solid var(--casebook-border);">
         <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid var(--casebook-border);">
           <strong style="font-size:13px;color:var(--casebook-ink);">Menu</strong>
-          <button type="button" data-close style="${BTN}">Close</button>
+          <button class="dk-btn" type="button" data-close>Close</button>
         </div>
         <ul style="list-style:none;margin:0;padding:0 6px;overflow:auto;flex:1;${fixed ? 'overscroll-behavior:contain;' : ''}">
           ${SECTIONS.map((s) => `<li><button type="button" style="${LINK}">${s}</button></li>`).join('')}

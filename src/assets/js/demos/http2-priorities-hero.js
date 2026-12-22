@@ -2,7 +2,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const KB_PER_MS = 5000 / 8 / 1000;
 const RTT = 80;
 const MENU = 6;
@@ -49,7 +48,7 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">A product page: a closed menu with ${MENU} promo pictures, a hero image, four scripts, and ${GRID} product photos further down. The link carries 5 Mbps with an ${RTT} ms round trip. ${fixed ? 'The hero now says it matters.' : `Over HTTP/2 every request goes out at once, and until the layout is known, the hero is one image among ${MENU + GRID + 1}.`}</p>
     <pre style="margin:8px 0 0;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;">${fixed ? '&lt;img src="hero.avif" fetchpriority="high"&gt;' : '&lt;img src="hero.avif"&gt;'}</pre>
-    <button type="button" data-run style="${BTN}font-weight:600;margin-top:8px;">Load the page</button>
+    <button class="dk-btn dk-mt-8" type="button" data-run>Load the page</button>
     <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {
     const r = load({ hinted: fixed });
@@ -60,8 +59,8 @@ function setup(vp, mode) {
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Download times for ${r.all.length} files. The hero image finishes at ${s(r.hero)} of ${s(r.total)}" style="display:block;width:100%;height:150px;border:1px solid var(--casebook-border);border-radius:6px;">${bars}</svg>
       <p style="margin:4px 0 0;font-size:12px;color:var(--casebook-ink-muted);">One bar per file, from its first byte to its last. The coloured bar is the hero.</p>
       <p style="margin:6px 0 0;">${fixed
-        ? `<strong style="color:${OK};">Hero on screen at ${s(r.hero)}.</strong> Every file is down at ${s(r.total)}: the same bytes, in a better order.`
-        : `<strong style="color:${BAD};">Hero on screen at ${s(r.hero)}, as the last file arrives.</strong> It waited for pictures in a closed menu, then shared the link with ${GRID} photos nobody had scrolled to. On HTTP/1.1, where only six files could load at a time, the same hero was there at ${s(old.hero)}.`}</p>`;
+        ? `<strong class="dk-ok">Hero on screen at ${s(r.hero)}.</strong> Every file is down at ${s(r.total)}: the same bytes, in a better order.`
+        : `<strong class="dk-bad">Hero on screen at ${s(r.hero)}, as the last file arrives.</strong> It waited for pictures in a closed menu, then shared the link with ${GRID} photos nobody had scrolled to. On HTTP/1.1, where only six files could load at a time, the same hero was there at ${s(old.hero)}.`}</p>`;
   });
 }
 

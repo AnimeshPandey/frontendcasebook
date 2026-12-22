@@ -1,8 +1,6 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const NY = 'America/New_York';
 const LDN = 'Europe/London';
 const DAY = 864e5;
@@ -35,7 +33,7 @@ function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">A daily stand-up at 09:00 New York time, created on 1 January 2026. ${fixed ? 'Stored as 09:00 in America/New_York and expanded day by day.' : 'Stored as one UTC instant, repeated every 24 hours.'}</p>
-    <button type="button" data-run style="${BTN}font-weight:600;margin-top:8px;">Expand the meeting for 2026</button>
+    <button class="dk-btn dk-mt-8" type="button" data-run>Expand the meeting for 2026</button>
     <div data-table style="margin-top:8px;overflow-x:auto;"></div>
     <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;"></div>`;
   const $ = (s) => vp.querySelector(s);
@@ -57,8 +55,8 @@ function setup(vp, mode) {
     }).join('');
     $('[data-table]').innerHTML = `<table style="border-collapse:collapse;font-size:12.5px;"><thead><tr><th scope="col" style="${cell}text-align:left;">Day</th><th scope="col" style="${cell}text-align:left;">New York</th><th scope="col" style="${cell}text-align:left;">London</th></tr></thead><tbody>${rows}</tbody></table>`;
     $('[data-out]').innerHTML = fixed
-      ? `<strong style="color:${OK};">09:00 in New York on all 365 days.</strong> London sees it at 13:00 instead of 14:00 on ${ldnOff} days, while only the US is on summer time. That shift is correct: the meeting belongs to New York.`
-      : `<strong style="color:${BAD};">New York sees the meeting at 10:00 on ${nyOff} of 365 days</strong>, starting ${label(first)}, when the clocks went forward. The stored instant never moved; the local clock did.`;
+      ? `<strong class="dk-ok">09:00 in New York on all 365 days.</strong> London sees it at 13:00 instead of 14:00 on ${ldnOff} days, while only the US is on summer time. That shift is correct: the meeting belongs to New York.`
+      : `<strong class="dk-bad">New York sees the meeting at 10:00 on ${nyOff} of 365 days</strong>, starting ${label(first)}, when the clocks went forward. The stored instant never moved; the local clock did.`;
   });
 }
 

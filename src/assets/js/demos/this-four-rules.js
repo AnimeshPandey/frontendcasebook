@@ -1,14 +1,13 @@
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const SENTENCE = 'Ship notes: fixed the export bug';
 
 export function initDemo(root) {
   const host = root.querySelector('[data-runner]');
   host.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
-      <button type="button" data-run style="${BTN}font-weight:600;">Run each call and show this</button>
-      <button type="button" data-type style="${BTN}">Type a draft into both editors</button>
+      <button class="dk-btn" type="button" data-run>Run each call and show this</button>
+      <button class="dk-btn" type="button" data-type>Type a draft into both editors</button>
     </div>
     <div data-table style="margin-top:10px;"></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px;">
@@ -71,7 +70,7 @@ export function initDemo(root) {
   const out = (k) => host.querySelector(`[data-ed="${k}"] [data-out]`);
   const paint = (k) => {
     const s = editors[k];
-    out(k).innerHTML = `<div>Drafts saved: <strong style="color:${s.saves ? OK : BAD};">${s.saves}</strong></div><div><code>this</code> inside schedule: <strong>${s.who}</strong></div>${s.error ? `<div style="color:${BAD};">Error in the timer: ${s.error}</div>` : ''}`;
+    out(k).innerHTML = `<div>Drafts saved: <strong style="color:${s.saves ? OK : BAD};">${s.saves}</strong></div><div><code>this</code> inside schedule: <strong>${s.who}</strong></div>${s.error ? `<div class="dk-bad">Error in the timer: ${s.error}</div>` : ''}`;
   };
 
   for (const k of ['broken', 'fixed']) {

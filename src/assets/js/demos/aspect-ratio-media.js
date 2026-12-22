@@ -1,6 +1,5 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const MONO = 'font-family:var(--casebook-mono,monospace);font-size:12px;';
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
@@ -23,7 +22,7 @@ function setup(vp, mode) {
 
   vp.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px;">
-      <button type="button" data-load style="${BTN}">Load the page</button>
+      <button class="dk-btn" type="button" data-load>Load the page</button>
       <span data-moved style="font-size:13px;color:var(--casebook-ink);"></span>
       <span data-score style="${MONO}color:var(--casebook-ink-muted);"></span>
     </div>

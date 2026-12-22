@@ -5,7 +5,6 @@ const SCENARIOS = {
 };
 const LATENCY = 250;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const BTN = 'padding:6px 14px;border-radius:6px;font-size:13px;cursor:pointer;font-family:inherit;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const CELL = 'padding:6px 8px;border-top:1px solid var(--casebook-border);vertical-align:top;';
 
 function brokenSave(env, draft) {
@@ -58,7 +57,7 @@ export function initDemo(root) {
           ${Object.entries(SCENARIOS).map(([k, [label]]) => `<option value="${k}">${label}</option>`).join('')}
         </select>
       </label>
-      <button type="button" data-run style="${BTN}">Run both versions</button>
+      <button class="dk-btn" type="button" data-run>Run both versions</button>
     </div>
     <div data-out aria-live="polite" style="margin-top:10px;font-size:13px;color:var(--casebook-ink);"></div>`;
 

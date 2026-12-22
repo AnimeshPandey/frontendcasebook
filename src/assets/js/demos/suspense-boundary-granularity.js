@@ -2,7 +2,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const TILE = 'padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;';
 const THROTTLE = 300;
 const W = {
@@ -30,7 +29,7 @@ function setup(vp, mode) {
   const box = (id) => `<div data-w="${id}" style="box-sizing:border-box;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;background:var(--casebook-bg);overflow:hidden;"></div>`;
 
   vp.innerHTML = `
-    <button type="button" data-load style="${BTN}font-weight:600;">Open the dashboard</button>
+    <button class="dk-btn" type="button" data-load>Open the dashboard</button>
     <p style="margin:8px 0 0;font-size:12px;color:var(--casebook-ink-muted);">${fixed ? 'Three boundaries: the numbers, the charts, the activity list. Fallbacks are the size of what replaces them.' : 'One &lt;Suspense&gt; per widget, each with a small spinner.'}</p>
     <div data-dash style="margin-top:8px;padding:10px;border:1px solid var(--casebook-border);border-radius:10px;font-size:13px;color:var(--casebook-ink);">
       <div style="font-weight:700;margin-bottom:8px;">Store overview</div>

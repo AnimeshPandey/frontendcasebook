@@ -1,8 +1,5 @@
 import { wireToggleDemo, PRM } from './_demo-utils.js';
 
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const LOTTIE_KB = 76.8;
 const JSON_KB = 38;
 const KBPS = 1000;
@@ -21,7 +18,7 @@ function setup(vp, mode) {
         : [['lottie-web 5.13 (gzipped)', `${LOTTIE_KB} KB`], ['Animation JSON (sample)', `${JSON_KB} KB`]]
       ).map(([a, b]) => `<tr><th scope="row" style="text-align:left;font-weight:400;padding:4px 0;border-bottom:1px solid var(--casebook-border);">${a}</th><td style="text-align:right;padding:4px 0;border-bottom:1px solid var(--casebook-border);">${b}</td></tr>`).join('')}
     </table>
-    <button type="button" data-pay style="${BTN}font-weight:600;margin-top:10px;">Pay £42.00</button>
+    <button class="dk-btn dk-mt-10" type="button" data-pay>Pay £42.00</button>
     <div data-stage style="margin-top:10px;min-height:72px;display:flex;align-items:center;gap:10px;font-size:13px;"></div>
     <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
   const $ = (s) => vp.querySelector(s);
@@ -34,8 +31,8 @@ function setup(vp, mode) {
     const show = () => {
       stage.innerHTML = `${CHECK_SVG}<span>Payment confirmed.</span>`;
       out.innerHTML = fixed
-        ? `<strong style="color:${OK};">The check drew straight away</strong> from ${CSS_BYTES} bytes already in the page${PRM ? ', shown complete because reduced motion is on' : ''}.`
-        : `<strong style="color:${BAD};">${(waitMs / 1000).toFixed(1)} s</strong> before the check could start: ${kb.toFixed(1)} KB to download at a simulated ${KBPS / 1000} Mbps, for a half-second tick.`;
+        ? `<strong class="dk-ok">The check drew straight away</strong> from ${CSS_BYTES} bytes already in the page${PRM ? ', shown complete because reduced motion is on' : ''}.`
+        : `<strong class="dk-bad">${(waitMs / 1000).toFixed(1)} s</strong> before the check could start: ${kb.toFixed(1)} KB to download at a simulated ${KBPS / 1000} Mbps, for a half-second tick.`;
     };
     if (fixed) show(); else setTimeout(show, Math.min(waitMs, 2500));
   });

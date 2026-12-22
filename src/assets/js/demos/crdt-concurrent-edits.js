@@ -1,8 +1,5 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const START = 'The fox jumps.';
 const WANT = 'The quick cat jumps.';
 const ORDERS = 1000;
@@ -89,16 +86,16 @@ function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">Ana, Ben and Cleo each have a copy of <q>${START}</q> open. At the same moment, Ana types <q>quick</q> after <q>The</q> and Ben replaces <q>fox</q> with <q>cat</q>. Each applies their own edits at once and the other's when they arrive. Cleo only reads, and gets both streams mixed in a random order. ${fixed ? 'Edits travel as CRDT operations: each character has an id and names the character it was typed after.' : 'Edits travel as positions: insert this letter at index 4, delete index 4.'}</p>
-    <button type="button" data-run style="${BTN}font-weight:600;margin-top:8px;">Sync the three copies</button>
+    <button class="dk-btn dk-mt-8" type="button" data-run>Sync the three copies</button>
     <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {
     const s = session(fixed ? createRga : () => createIndexDoc());
-    const row = (who, t) => `<li style="display:grid;grid-template-columns:3rem minmax(0,1fr);gap:8px;"><span>${who}</span><span><code style="overflow-wrap:anywhere;">${esc(t)}</code> ${t === WANT ? `<span style="color:${OK};">✓</span>` : `<span style="color:${BAD};">✗</span>`}</span></li>`;
+    const row = (who, t) => `<li style="display:grid;grid-template-columns:3rem minmax(0,1fr);gap:8px;"><span>${who}</span><span><code style="overflow-wrap:anywhere;">${esc(t)}</code> ${t === WANT ? `<span class="dk-ok">✓</span>` : `<span class="dk-bad">✗</span>`}</span></li>`;
     const agree = s.outcomes.get(WANT) || 0;
     vp.querySelector('[data-out]').innerHTML = `<ul role="list" style="list-style:none;padding:0;margin:0;display:grid;gap:4px;">${row('Ana', s.ana)}${row('Ben', s.ben)}${row('Cleo', s.cleo)}</ul>
       <p style="margin:8px 0 0;">${fixed
-        ? `<strong style="color:${OK};">All three copies read <q>${WANT}</q></strong> Over ${ORDERS.toLocaleString('en')} random delivery orders, Cleo's copy came out ${s.outcomes.size === 1 ? 'one way' : `${s.outcomes.size} ways`}, every time with both edits.`
-        : `<strong style="color:${BAD};">The copies disagree.</strong> Over ${ORDERS.toLocaleString('en')} random delivery orders, Cleo's copy came out ${s.outcomes.size} different ways, and only ${agree} of the ${ORDERS.toLocaleString('en')} orders gave what Ana and Ben both meant. Index 4 meant a different letter once the other person's edit had landed.`}</p>`;
+        ? `<strong class="dk-ok">All three copies read <q>${WANT}</q></strong> Over ${ORDERS.toLocaleString('en')} random delivery orders, Cleo's copy came out ${s.outcomes.size === 1 ? 'one way' : `${s.outcomes.size} ways`}, every time with both edits.`
+        : `<strong class="dk-bad">The copies disagree.</strong> Over ${ORDERS.toLocaleString('en')} random delivery orders, Cleo's copy came out ${s.outcomes.size} different ways, and only ${agree} of the ${ORDERS.toLocaleString('en')} orders gave what Ana and Ben both meant. Index 4 meant a different letter once the other person's edit had landed.`}</p>`;
   });
 }
 

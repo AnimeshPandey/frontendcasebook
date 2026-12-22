@@ -1,10 +1,7 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
 const BUILD = '#3B6EA5';
 const DEPLOY = '#8A5A9E';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const PUSHES = [['A', 0, 90], ['B', 15, 35], ['C', 25, 40]];
 const DEPLOY_S = 10;
 
@@ -31,7 +28,7 @@ function setup(vp, mode) {
     <pre style="margin:0;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;overflow:auto;"><code>${mode === 'fixed' ? 'concurrency:\n  group: pages\n  cancel-in-progress: false\n' : '# no concurrency group\n'}jobs:
   build: …
   deploy: { needs: build, uses: actions/deploy-pages }</code></pre>
-    <button type="button" data-run style="${BTN}font-weight:600;margin-top:8px;">Push A, B and C</button>
+    <button class="dk-btn dk-mt-8" type="button" data-run>Push A, B and C</button>
     <svg data-chart viewBox="0 0 340 120" role="img" aria-label="Timeline of three workflow runs" style="display:block;width:100%;max-width:560px;margin-top:8px;"></svg>
     <div role="log" aria-label="Deploy log"><ol data-log style="margin:4px 0 0;padding-inline-start:20px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></ol></div>
     <div data-out role="status" style="margin-top:4px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
@@ -53,8 +50,8 @@ function setup(vp, mode) {
     $('[data-log]').innerHTML = done.map((r) => `<li>${r.end} s: run ${r.sha} deploys, the site now shows commit ${r.sha}</li>`).join('');
     const last = done[done.length - 1].sha;
     $('[data-out]').innerHTML = last === 'C'
-      ? `<strong style="color:${OK};">The site ends on C, the latest commit.</strong> B never deployed, because C replaced it while it waited.`
-      : `<strong style="color:${BAD};">The site ends on ${last}, the oldest commit.</strong> B and C deployed, then A, which built slowest, overwrote them.`;
+      ? `<strong class="dk-ok">The site ends on C, the latest commit.</strong> B never deployed, because C replaced it while it waited.`
+      : `<strong class="dk-bad">The site ends on ${last}, the oldest commit.</strong> B and C deployed, then A, which built slowest, overwrote them.`;
   });
 }
 

@@ -4,7 +4,6 @@ const OK = 'var(--casebook-ok)';
 const WARN = 'var(--casebook-warn)';
 const BAD = 'var(--casebook-critical)';
 const LAB = '#2F6FDE';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const LAB_LCP = 1.9;
 const GROUPS = [['Desktop', 1.7], ['Mid-range phone', 2.6], ['Low-end phone', 3.8]];
 const MAX = 8;
@@ -35,7 +34,7 @@ function visits(lowShare) {
 function setup(vp, mode) {
   vp.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
-      <button type="button" data-run style="${BTN}font-weight:600;">Run 1,000 visits</button>
+      <button class="dk-btn" type="button" data-run>Run 1,000 visits</button>
       <label style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--casebook-ink);">Low-end phones
         <input type="range" data-share min="0" max="60" step="5" value="25" style="width:140px;min-height:32px;">
         <output data-share-out>25%</output>
@@ -66,7 +65,7 @@ function setup(vp, mode) {
       ${lab}${fieldLine}</g>`;
 
     if (mode === 'broken') {
-      $('[data-out]').innerHTML = `Decision from the lab run: LCP <strong style="color:${OK};">${LAB_LCP} s, Good</strong>. Ship it.<br><span style="color:var(--casebook-ink-muted);">The faded bars are the real visits the decision never looked at.</span>`;
+      $('[data-out]').innerHTML = `Decision from the lab run: LCP <strong class="dk-ok">${LAB_LCP} s, Good</strong>. Ship it.<br><span style="color:var(--casebook-ink-muted);">The faded bars are the real visits the decision never looked at.</span>`;
       return;
     }
     const [label, colour] = rate(field);

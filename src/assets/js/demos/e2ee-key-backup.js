@@ -2,7 +2,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 export const NOTES = ['Draft contract, section 4', 'Call with the client', 'Passport numbers'];
 export const COMMON = ['123456', 'password', '123456789', 'qwerty', '12345678', '111111', 'sunshine1', 'iloveyou', 'abc123', 'letmein', 'monkey', 'dragon', 'football', 'welcome1', 'admin', 'princess', 'baseball', 'shadow', 'master', 'superman'];
 export const WEAK = 'sunshine1';
@@ -45,8 +44,8 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">Three notes are encrypted on your laptop before they are uploaded. The server stores them and can't read them. ${fixed ? 'It also stores a copy of your key, locked with a recovery code that only you have.' : 'The key is in this browser and nowhere else.'} Then the laptop is stolen, and you sign in on a new one.</p>
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
-      <button type="button" data-run style="${BTN}font-weight:600;">Sign in on a new laptop</button>
-      ${fixed ? `<button type="button" data-breach style="${BTN}" hidden>Steal the server's data</button>` : ''}
+      <button class="dk-btn" type="button" data-run>Sign in on a new laptop</button>
+      ${fixed ? `<button class="dk-btn" type="button" data-breach hidden>Steal the server's data</button>` : ''}
     </div>
     <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.5;"></div>`;
   const out = vp.querySelector('[data-out]');
@@ -58,8 +57,8 @@ function setup(vp, mode) {
       ${fixed ? `<p style="margin:0 0 6px;">Recovery code you printed: <code style="overflow-wrap:anywhere;">${state.code}</code></p>` : ''}
       <ul style="list-style:none;margin:0;padding:0;">${state.opened.map((text, i) => `<li style="padding:6px 0;border-top:1px solid var(--casebook-border);"><span style="color:${text ? OK : BAD};">${text || "Can't be decrypted"}</span><br><span style="font-size:12px;color:var(--casebook-ink-muted);">The server has</span> <code style="font-size:12px;overflow-wrap:anywhere;">${hex(state.server.notes[i].data).slice(0, 24)}…</code></li>`).join('')}</ul>
       <p style="margin:8px 0 0;">${fixed
-        ? `<strong style="color:${OK};">${n} of ${NOTES.length} notes are back.</strong> The code unlocked the key, and the key opened the notes.`
-        : `<strong style="color:${BAD};">${n} of ${NOTES.length} notes can be read.</strong> They are all still on the server. The key went with the laptop, and support can't help, because nobody else ever had it.`}</p>`;
+        ? `<strong class="dk-ok">${n} of ${NOTES.length} notes are back.</strong> The code unlocked the key, and the key opened the notes.`
+        : `<strong class="dk-bad">${n} of ${NOTES.length} notes can be read.</strong> They are all still on the server. The key went with the laptop, and support can't help, because nobody else ever had it.`}</p>`;
     if (breach) breach.hidden = false;
   });
   breach?.addEventListener('click', async () => {
@@ -68,7 +67,7 @@ function setup(vp, mode) {
     out.innerHTML = `
       <p style="margin:0;">The thief has the three encrypted notes and the locked key, and tries ${COMMON.length} common passwords on it.</p>
       <p style="margin:8px 0 0;"><strong style="color:${strong ? BAD : OK};">Locked with the recovery code: ${COMMON.length} guesses, ${strong ? 'opened' : 'none worked'}.</strong> The code is 128 random bits, so a longer list won't help.</p>
-      <p style="margin:8px 0 0;"><strong style="color:${BAD};">Locked with the password "${WEAK}" instead: opened on guess ${weak}.</strong> Guessing happens on the thief's computer, where no server can count the attempts.</p>`;
+      <p style="margin:8px 0 0;"><strong class="dk-bad">Locked with the password "${WEAK}" instead: opened on guess ${weak}.</strong> Guessing happens on the thief's computer, where no server can count the attempts.</p>`;
   });
 }
 

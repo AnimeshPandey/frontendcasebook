@@ -1,6 +1,5 @@
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const DEFAULTS = { range: '30d', region: 'All' };
 
 // React calls a state initializer during the first render, at that line.
@@ -31,7 +30,7 @@ export function initDemo(root) {
   const host = root.querySelector('[data-runner]');
   host.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
-      <button type="button" data-run style="${BTN}font-weight:600;">Load as a new visitor, then a returning one</button>
+      <button class="dk-btn" type="button" data-run>Load as a new visitor, then a returning one</button>
     </div>
     <div data-out style="margin-top:10px;font-size:12.5px;color:var(--casebook-ink);"></div>`;
   const out = host.querySelector('[data-out]');

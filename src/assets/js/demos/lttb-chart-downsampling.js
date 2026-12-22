@@ -2,7 +2,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const N = 1_000_000;
 const TARGET = 2000;
 const SPIKES = 20;
@@ -77,7 +76,7 @@ function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">A dashboard asks for ${N.toLocaleString('en')} latency readings and draws them in a chart about ${TARGET.toLocaleString('en')} pixels wide, so it keeps ${TARGET.toLocaleString('en')} points. Twenty of the readings are real spikes, the reason anyone opens this chart. ${fixed ? 'The chart keeps points with Largest-Triangle-Three-Buckets (LTTB): in each bucket of about 500 readings, the one that changes the line\'s shape most.' : 'The chart keeps every 500th reading.'}</p>
-    <button type="button" data-run style="${BTN}font-weight:600;margin-top:8px;">Load ${N.toLocaleString('en')} points and draw</button>
+    <button class="dk-btn dk-mt-8" type="button" data-run>Load ${N.toLocaleString('en')} points and draw</button>
     <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {
     const { v, spikes } = makeSeries();
@@ -97,8 +96,8 @@ function setup(vp, mode) {
       <p style="margin:6px 0 2px;">Spikes on the chart, kept or lost:</p>
       <div aria-hidden="true" style="line-height:0;">${marks}</div>
       <p style="margin:6px 0 0;">${fixed
-        ? `<strong style="color:${OK};">${n} of ${SPIKES} spikes drawn</strong>, and ${Math.round(s.range * 100)}% of the data's range shows.`
-        : `<strong style="color:${BAD};">${n} of ${SPIKES} spikes drawn.</strong> The chart shows ${Math.round(s.range * 100)}% of the data's range and looks calm through the incident.`} Picking the points took ${Math.max(1, Math.round(ms))} ms.</p>`;
+        ? `<strong class="dk-ok">${n} of ${SPIKES} spikes drawn</strong>, and ${Math.round(s.range * 100)}% of the data's range shows.`
+        : `<strong class="dk-bad">${n} of ${SPIKES} spikes drawn.</strong> The chart shows ${Math.round(s.range * 100)}% of the data's range and looks calm through the incident.`} Picking the points took ${Math.max(1, Math.round(ms))} ms.</p>`;
   });
 }
 

@@ -1,8 +1,5 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const ROWS = 80;
 const ROW_H = 44;
 const TARGET = 47;
@@ -13,10 +10,10 @@ function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">A small app in a box: ${ROWS} orders and a detail page. The list fetches its rows again on Back, which takes ${FETCH_MS} ms. ${fixed ? 'The router saves the scroll position in the history entry and restores it after the rows have rendered.' : 'The scroll position is restored as soon as the route changes, while the list is still a loading skeleton.'}</p>
-    <button type="button" data-run style="${BTN}font-weight:600;margin-top:8px;">Scroll to order ${1000 + TARGET}, open it, press Back</button>
+    <button class="dk-btn dk-mt-8" type="button" data-run>Scroll to order ${1000 + TARGET}, open it, press Back</button>
     <div style="margin-top:8px;border:1px solid var(--casebook-border);border-radius:8px;overflow:hidden;">
       <div style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px solid var(--casebook-border);font-size:13px;">
-        <button type="button" data-back aria-disabled="true" style="${BTN}">← Back</button>
+        <button class="dk-btn" type="button" data-back aria-disabled="true">← Back</button>
         <code data-path style="overflow-wrap:anywhere;">/orders</code>
       </div>
       <div data-scroller tabindex="0" role="region" aria-label="Orders app" style="height:240px;overflow:auto;overscroll-behavior:contain;"></div>
@@ -67,8 +64,8 @@ function setup(vp, mode) {
     const now = Math.round(scroller.scrollTop);
     const row = Math.floor(now / ROW_H) + 1001;
     $('[data-out]').innerHTML = Math.abs(now - saved) <= 1
-      ? `<strong style="color:${OK};">Back at ${now.toLocaleString('en')} px, the same place.</strong> The list was ${saved.toLocaleString('en')} px down when the order opened, and the top visible row is order #${row} again.`
-      : `<strong style="color:${BAD};">Back at ${now.toLocaleString('en')} px: the top of the list.</strong> The position saved was ${saved.toLocaleString('en')} px, but it was applied while the list was a loading skeleton with ${early.room} px of room to scroll, so the browser clamped it to ${early.top} px. When the rows arrived, nothing moved it back.`;
+      ? `<strong class="dk-ok">Back at ${now.toLocaleString('en')} px, the same place.</strong> The list was ${saved.toLocaleString('en')} px down when the order opened, and the top visible row is order #${row} again.`
+      : `<strong class="dk-bad">Back at ${now.toLocaleString('en')} px: the top of the list.</strong> The position saved was ${saved.toLocaleString('en')} px, but it was applied while the list was a loading skeleton with ${early.room} px of room to scroll, so the browser clamped it to ${early.top} px. When the rows arrived, nothing moved it back.`;
   }
 
   scroller.addEventListener('click', (e) => {

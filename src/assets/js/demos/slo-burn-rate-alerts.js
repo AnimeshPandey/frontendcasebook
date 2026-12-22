@@ -1,8 +1,5 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const DAY = 1440;
 const MINUTES = 28 * DAY;
 const PER_MIN = 100;
@@ -75,7 +72,7 @@ function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">SLO: 99% of page views over 28 days have an INP of 200 ms or less, so 1% may be slow. The site gets ${PER_MIN} views a minute, 0.4% of them slow on a good day. ${fixed ? 'Alerts fire when the error budget burns fast over a long window and a short one together: 14.4× over 1 hour and 5 minutes pages, 6× over 6 hours and 30 minutes pages, 1× over 3 days and 6 hours files a ticket.' : 'An alert pages whenever more than 1% of the last 5 minutes of views were slow.'}</p>
-    <button type="button" data-run style="${BTN}font-weight:600;margin-top:8px;">Replay three 28-day months</button>
+    <button class="dk-btn dk-mt-8" type="button" data-run>Replay three 28-day months</button>
     <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {
     const rows = SCENARIOS.map((s) => {
@@ -94,8 +91,8 @@ function setup(vp, mode) {
     };
     const table = rows.map((row, i) => `<tr><th scope="row" style="text-align:left;font-weight:400;padding:3px 10px 3px 0;vertical-align:top;">${row.s.name}</th><td style="padding:3px 0;font-variant-numeric:tabular-nums;">${cell(row, i)}</td></tr>`).join('');
     vp.querySelector('[data-out]').innerHTML = `${fixed
-      ? `<strong style="color:${OK};">0 pages in the healthy month.</strong> The release pages within the hour, and the slow drift, which never crosses a paging threshold, files a ticket.`
-      : `<strong style="color:${BAD};">${healthy} pages in a month where nothing was wrong.</strong> Five minutes is 500 views, so a handful of slow ones by chance crosses 1%. On-call learns to ignore it.`}
+      ? `<strong class="dk-ok">0 pages in the healthy month.</strong> The release pages within the hour, and the slow drift, which never crosses a paging threshold, files a ticket.`
+      : `<strong class="dk-bad">${healthy} pages in a month where nothing was wrong.</strong> Five minutes is 500 views, so a handful of slow ones by chance crosses 1%. On-call learns to ignore it.`}
       <table style="margin-top:8px;font-size:13px;border-collapse:collapse;"><caption style="text-align:left;padding-bottom:4px;">Alerts in each month; the change lands on day 10 at 14:00</caption><tbody>${table}</tbody></table>`;
   });
 }

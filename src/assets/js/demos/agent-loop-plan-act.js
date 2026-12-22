@@ -1,8 +1,6 @@
 import { wireToggleDemo, PRM } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const MAX_STEPS = 10;
 const STEPS = [
   ['Plan', 'Run the checkout tests to see the failure.', 500],
@@ -25,8 +23,8 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">You ask a coding agent: "Why is the checkout test failing?"</p>
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
-      <button type="button" data-play style="${BTN}font-weight:600;">Run the agent</button>
-      ${fixed ? `<button type="button" data-stop disabled style="${BTN}">Stop</button>` : ''}
+      <button class="dk-btn" type="button" data-play>Run the agent</button>
+      ${fixed ? `<button class="dk-btn" type="button" data-stop disabled>Stop</button>` : ''}
     </div>
     <div data-status style="margin-top:8px;font-size:13px;min-height:20px;"></div>
     <ol data-steps style="margin:4px 0 0;padding-inline-start:22px;font-size:12.5px;line-height:1.6;"></ol>
@@ -64,13 +62,13 @@ function setup(vp, mode) {
     if (stop) stop.disabled = true;
     if (ctrl.signal.aborted) {
       $('[data-status]').textContent = `Stopped at ${secs()} s.`;
-      $('[data-out]').innerHTML = `<strong style="color:${OK};">Stopped after ${done} steps.</strong> Nothing else ran${STEPS.slice(0, done).some(([k, t]) => k === 'Act' && t.startsWith('edit')) ? ', and the one edit it made is listed above' : ', and no files were changed'}.`;
+      $('[data-out]').innerHTML = `<strong class="dk-ok">Stopped after ${done} steps.</strong> Nothing else ran${STEPS.slice(0, done).some(([k, t]) => k === 'Act' && t.startsWith('edit')) ? ', and the one edit it made is listed above' : ', and no files were changed'}.`;
       return;
     }
     $('[data-status]').textContent = `Done in ${secs()} s.`;
     $('[data-out]').innerHTML = fixed
-      ? `${ANSWER}<br><strong style="color:${OK};">The first step showed at ${firstSeen} s.</strong> You saw all ${done} steps as they ran, including the file edit, and could have stopped at any point.`
-      : `${ANSWER}<br><strong style="color:${BAD};">You watched a spinner for ${secs()} s.</strong> The agent ran ${done} steps you never saw, including editing src/cart/total.js, and there was no way to stop it.`;
+      ? `${ANSWER}<br><strong class="dk-ok">The first step showed at ${firstSeen} s.</strong> You saw all ${done} steps as they ran, including the file edit, and could have stopped at any point.`
+      : `${ANSWER}<br><strong class="dk-bad">You watched a spinner for ${secs()} s.</strong> The agent ran ${done} steps you never saw, including editing src/cart/total.js, and there was no way to stop it.`;
   });
 }
 

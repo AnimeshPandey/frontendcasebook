@@ -6,7 +6,6 @@ const PRESETS = [
   ['Details with ontoggle', `<details open ontoggle="${REPORT}"><summary>Mallory</summary></details>`],
   ['Plain name', 'Mallory Ng'],
 ];
-const BTN = 'padding:5px 10px;border-radius:6px;font:inherit;font-size:12.5px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 
 const page = (name, sink) => `<!doctype html><meta charset="utf-8">
 <style>body{margin:0;padding:10px;font:14px/1.4 system-ui,sans-serif;color:#1f1d1a;background:#fff}a{color:#1f5f9f}</style>
@@ -25,8 +24,8 @@ export function initDemo(root) {
       <label for="cbk-xss-name" style="display:block;margin-bottom:4px;">Display name</label>
       <input id="cbk-xss-name" spellcheck="false" style="width:100%;box-sizing:border-box;padding:7px 9px;border-radius:6px;border:1px solid var(--casebook-border);background:var(--casebook-bg);color:var(--casebook-ink);font-family:var(--casebook-mono,monospace);font-size:12.5px;">
       <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;">
-        ${PRESETS.map(([label], i) => `<button type="button" data-preset="${i}" style="${BTN}">${label}</button>`).join('')}
-        <button type="button" data-render style="${BTN}font-weight:600;">Render</button>
+        ${PRESETS.map(([label], i) => `<button class="dk-btn" type="button" data-preset="${i}">${label}</button>`).join('')}
+        <button class="dk-btn" type="button" data-render>Render</button>
       </div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">
         ${['innerHTML', 'textContent'].map((sink) => `

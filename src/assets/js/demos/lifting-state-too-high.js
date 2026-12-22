@@ -2,7 +2,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const ROWS = 500;
 const NAMES = ['Ana', 'Ben', 'Chen', 'Dana', 'Eli', 'Fatima', 'Goran', 'Hana'];
 const rel = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
@@ -15,7 +14,7 @@ function setup(vp, mode) {
     <label style="display:block;font-size:13px;color:var(--casebook-ink);">Add a comment
       <textarea data-draft rows="2" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:8px;border:1px solid var(--casebook-border);border-radius:6px;font:inherit;background:var(--casebook-bg);color:var(--casebook-ink);"></textarea>
     </label>
-    <button type="button" data-post style="${BTN}font-weight:600;margin-top:6px;">Post</button>
+    <button class="dk-btn dk-mt-6" type="button" data-post>Post</button>
     <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;color:var(--casebook-ink);">Type a few letters.</div>
     <p data-side style="margin:8px 0 0;font-size:12px;color:var(--casebook-ink-muted);"></p>
     <div data-list role="region" tabindex="0" aria-label="Comments" style="margin-top:6px;max-height:160px;overflow:auto;border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;"></div>`;

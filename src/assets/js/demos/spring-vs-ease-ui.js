@@ -6,7 +6,6 @@ const HITCH = 0.45;
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
 const LABELS = ['Day', 'Week', 'Month'];
-const BTN = 'padding:8px 14px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 
 let teardown = null;
 
@@ -24,7 +23,7 @@ function setup(vp, mode) {
       <div data-pill aria-hidden="true" style="position:absolute;top:4px;bottom:4px;left:4px;border-radius:9px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18);transform:translateX(0px);will-change:transform;${spring ? '' : 'transition:transform 500ms ease;'}"></div>
       ${LABELS.map((l, i) => `<button type="button" data-go="${i}" aria-pressed="${i === 0}" style="position:relative;padding:12px 0;border:0;background:none;font:inherit;color:#1f1d1a;cursor:pointer;">${l}</button>`).join('')}
     </div>
-    <button type="button" data-auto style="${BTN}margin-top:12px;">Change its mind mid-move</button>
+    <button class="dk-btn dk-mt-12" type="button" data-auto>Change its mind mid-move</button>
     <p style="margin:8px 0 0;font-family:var(--casebook-mono,monospace);font-size:12px;color:var(--casebook-ink-muted);">${spring ? `spring: stiffness ${STIFFNESS}, damping ${DAMPING}, current speed kept on every change` : 'transition: transform 500ms ease'}</p>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px;font-size:12.5px;">
       <div style="padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="color:var(--casebook-ink-muted);">Changes while moving</div><div data-moving style="font-size:20px;font-weight:700;color:var(--casebook-ink);">0</div></div>

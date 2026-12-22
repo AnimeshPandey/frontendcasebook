@@ -2,7 +2,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const STEP = 450;
 
 const BROKEN = [
@@ -24,7 +23,7 @@ function setup(vp, mode) {
   const steps = fixed ? FIXED : BROKEN;
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">A tab opened before a deploy, then used after it. ${fixed ? 'Old assets are kept for an hour and the tab polls for new versions.' : 'Each deploy replaces every file on the CDN.'}</p>
-    <button type="button" data-run style="${BTN}font-weight:600;margin-top:8px;">Deploy, then keep using the tab</button>
+    <button class="dk-btn dk-mt-8" type="button" data-run>Deploy, then keep using the tab</button>
     <ol data-log role="list" style="list-style:none;padding:0;margin:8px 0 0;display:grid;gap:4px;font-size:12.5px;line-height:1.5;"></ol>
     <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;"></div>`;
   const $ = (s) => vp.querySelector(s);
@@ -41,8 +40,8 @@ function setup(vp, mode) {
         $('[data-log]').append(li);
         if (i === steps.length - 1) {
           $('[data-out]').innerHTML = fixed
-            ? `<strong style="color:${OK};">No failed loads.</strong> The tab finished its work on v1 and moved to v2 on a navigation, so nothing typed into a form was lost.`
-            : `<strong style="color:${BAD};">Settings failed to load.</strong> Every tab opened before 10:20 breaks the same way on its next lazy route.`;
+            ? `<strong class="dk-ok">No failed loads.</strong> The tab finished its work on v1 and moved to v2 on a navigation, so nothing typed into a form was lost.`
+            : `<strong class="dk-bad">Settings failed to load.</strong> Every tab opened before 10:20 breaks the same way on its next lazy route.`;
         }
       }, i * STEP);
     });

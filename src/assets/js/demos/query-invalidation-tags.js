@@ -1,8 +1,6 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 
 function seedDb() {
   const rows = [
@@ -79,18 +77,18 @@ function setup(vp, mode) {
   const strategy = mode === 'fixed' ? 'tags' : 'none';
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">A task tracker with 12 screens mounted, each reading from one shared query cache. The script makes 20 edits on the server: renames, ticks, moves, adds and deletes. ${strategy === 'tags' ? 'Each query lists the tags its data contains; each edit names the tags it changes; the cache refetches only queries whose tags overlap.' : 'Edits succeed on the server, and nothing tells the cache.'}</p>
-    <button type="button" data-run style="${BTN}font-weight:600;margin-top:8px;">Run 20 edits</button>
+    <button class="dk-btn dk-mt-8" type="button" data-run>Run 20 edits</button>
     <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {
     const r = runCache(strategy);
     const all = { none: runCache('none'), everything: runCache('everything'), tags: runCache('tags') };
-    const cards = SCREENS.map((q, i) => `<li style="padding:6px 8px;border-radius:6px;border:1px solid ${r.stale[i] ? BAD : 'var(--casebook-border)'};font-size:12px;"><strong>${q.name}</strong><br>${r.stale[i] ? `<span style="color:${BAD};">✗ stale</span>` : `<span style="color:${OK};">✓ current</span>`}, ${r.perScreen[i]} refetch${r.perScreen[i] === 1 ? '' : 'es'}</li>`).join('');
+    const cards = SCREENS.map((q, i) => `<li style="padding:6px 8px;border-radius:6px;border:1px solid ${r.stale[i] ? BAD : 'var(--casebook-border)'};font-size:12px;"><strong>${q.name}</strong><br>${r.stale[i] ? `<span class="dk-bad">✗ stale</span>` : `<span class="dk-ok">✓ current</span>`}, ${r.perScreen[i]} refetch${r.perScreen[i] === 1 ? '' : 'es'}</li>`).join('');
     const rows = [['Refetch nothing', all.none], ['Refetch everything', all.everything], ['Refetch by tag', all.tags]]
       .map(([k, v]) => `<tr><th scope="row" style="text-align:left;font-weight:400;padding:2px 12px 2px 0;">${k}</th><td style="text-align:right;padding-right:12px;font-variant-numeric:tabular-nums;">${v.refetches}</td><td style="text-align:right;font-variant-numeric:tabular-nums;">${v.staleReads}</td></tr>`).join('');
     const staleNow = r.stale.filter(Boolean).length;
     vp.querySelector('[data-out]').innerHTML = `${strategy === 'tags'
-      ? `<strong style="color:${OK};">0 of 12 screens stale after ${r.refetches} refetches.</strong> Refetching every screen after every edit would also leave none stale, at ${all.everything.refetches} refetches.`
-      : `<strong style="color:${BAD};">${staleNow} of 12 screens show old data.</strong> Over the run, screens showed data the server had already changed ${r.staleReads} times.`}
+      ? `<strong class="dk-ok">0 of 12 screens stale after ${r.refetches} refetches.</strong> Refetching every screen after every edit would also leave none stale, at ${all.everything.refetches} refetches.`
+      : `<strong class="dk-bad">${staleNow} of 12 screens show old data.</strong> Over the run, screens showed data the server had already changed ${r.staleReads} times.`}
       <ul role="list" style="list-style:none;padding:0;margin:8px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(8rem,1fr));gap:6px;">${cards}</ul>
       <table style="margin-top:10px;font-size:13px;border-collapse:collapse;"><caption style="text-align:left;padding-bottom:4px;">All three strategies on the same 20 edits</caption><thead><tr><th scope="col" style="text-align:left;font-weight:600;padding-right:12px;">Strategy</th><th scope="col" style="text-align:right;font-weight:600;padding-right:12px;">Refetches</th><th scope="col" style="text-align:right;font-weight:600;">Stale reads</th></tr></thead><tbody>${rows}</tbody></table>`;
   });

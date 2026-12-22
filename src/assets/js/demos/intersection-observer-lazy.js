@@ -2,7 +2,6 @@ import { wireToggleDemo, PRM } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const CARDS = 30;
 const LOAD_MS = 250;
 const TILE = 'padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;';
@@ -19,7 +18,7 @@ function setup(vp, mode) {
 
   vp.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;gap:8px;">
-      <button type="button" data-auto style="${BTN}font-weight:600;">Scroll to the end for me</button>
+      <button class="dk-btn" type="button" data-auto>Scroll to the end for me</button>
     </div>
     <div data-scroller tabindex="0" aria-label="Product sections" style="margin-top:10px;height:240px;overflow:auto;border:1px solid var(--casebook-border);border-radius:10px;padding:8px;background:var(--casebook-bg);">
       ${Array.from({ length: CARDS }, (_, i) => `<div data-card="${i + 1}" style="height:72px;margin-bottom:8px;padding:8px 10px;box-sizing:border-box;border:1px solid var(--casebook-border);border-radius:8px;font-size:13px;color:var(--casebook-ink-muted);">Section ${i + 1}</div>`).join('')}

@@ -28,8 +28,8 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <p style="margin:0 0 8px;font-size:13px;color:var(--casebook-ink);"><strong>Your task:</strong> delete the empty copy, "${TARGET}".</p>
     <div style="display:flex;flex-wrap:wrap;gap:8px;">
-      <button type="button" data-slip style="${BTN}">Simulate a slip: Delete on the row above</button>
-      <button type="button" data-reset style="${BTN}">Reset</button>
+      <button class="dk-btn" type="button" data-slip>Simulate a slip: Delete on the row above</button>
+      <button class="dk-btn" type="button" data-reset>Reset</button>
     </div>
     <div data-app style="position:relative;margin-top:10px;min-height:290px;border:1px solid var(--casebook-border);border-radius:10px;overflow:hidden;background:var(--casebook-bg);">
       <div style="padding:8px 12px;border-bottom:1px solid var(--casebook-border);font-size:13px;font-weight:700;color:var(--casebook-ink);">Projects</div>
@@ -85,12 +85,12 @@ function setup(vp, mode) {
       ? `<div role="alertdialog" aria-modal="true" aria-labelledby="ld-t" aria-describedby="ld-d" style="width:min(340px,100%);padding:14px;border-radius:10px;background:var(--casebook-bg);color:var(--casebook-ink);box-shadow:0 10px 30px rgba(0,0,0,.25);">
           <h3 id="ld-t" style="margin:0 0 6px;font-size:15px;">Delete "${p.name}"?</h3>
           <p id="ld-d" style="margin:0 0 12px;font-size:13px;line-height:1.45;">${p.tasks ? `This deletes <strong>${p.tasks} tasks and ${p.files} files</strong> that ${p.people} people are working on.` : 'It has no tasks or files.'} You can restore it from Recently deleted for 30 days.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;"><button type="button" data-no style="${BTN}">Keep project</button><button type="button" data-yes style="${RED}">Delete project</button></div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;"><button class="dk-btn" type="button" data-no>Keep project</button><button type="button" data-yes style="${RED}">Delete project</button></div>
         </div>`
       : `<div role="alertdialog" aria-modal="true" aria-labelledby="ld-t" aria-describedby="ld-d" style="width:min(340px,100%);padding:14px;border-radius:10px;background:var(--casebook-bg);color:var(--casebook-ink);box-shadow:0 10px 30px rgba(0,0,0,.25);">
           <h3 id="ld-t" style="margin:0 0 6px;font-size:15px;">Are you sure?</h3>
           <p id="ld-d" style="margin:0 0 12px;font-size:13px;line-height:1.45;">Are you sure you want to delete this item? This action cannot be undone.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;"><button type="button" data-no style="${BTN}">Cancel</button><button type="button" data-yes style="${BTN}background:#2b2623;color:#fff;border-color:#2b2623;">OK</button></div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;"><button class="dk-btn" type="button" data-no>Cancel</button><button type="button" data-yes style="${BTN}background:#2b2623;color:#fff;border-color:#2b2623;">OK</button></div>
         </div>`;
     const yes = overlay.querySelector('[data-yes]');
     const no = overlay.querySelector('[data-no]');

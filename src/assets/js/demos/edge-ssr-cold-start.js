@@ -1,8 +1,5 @@
 import { wireToggleDemo, PRM } from './_demo-utils.js';
 
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const SCALE = 2;
 const QUERIES = ['product', 'price', 'stock'];
 
@@ -23,7 +20,7 @@ function setup(vp, mode) {
   const plan = steps(p);
   const ttfb = plan.reduce((a, s) => a + s[2], 0);
   vp.innerHTML = `
-    <button type="button" data-load style="${BTN}font-weight:600;">Load the product page</button>
+    <button class="dk-btn" type="button" data-load>Load the product page</button>
     <div data-track style="position:relative;height:96px;margin:10px 8px 0;">
       <div style="position:absolute;left:0;right:0;top:41px;height:2px;background:var(--casebook-border);"></div>
       ${p.x.map((x, i) => `<span aria-hidden="true" style="position:absolute;left:${x}%;top:35px;width:14px;height:14px;margin-left:${i === 0 ? 0 : i === 2 ? -14 : -7}px;border-radius:50%;background:var(--casebook-ink);"></span><span style="position:absolute;${i === 2 ? 'right:0;text-align:end;' : `left:${x}%;`}${i === 1 ? 'top:0;transform:translateX(-50%);text-align:center;' : 'top:56px;'}font-size:11.5px;line-height:1.3;width:104px;">${p.names[i].replace(', ', ',<br>')}</span>`).join('')}
@@ -54,8 +51,8 @@ function setup(vp, mode) {
     }
     dot.style.opacity = '0';
     $('[data-out]').innerHTML = mode === 'fixed'
-      ? `<strong style="color:${OK};">First byte after ${ttfb} ms.</strong> One long trip to Virginia, then three ${p.query * 2} ms queries right next to the database.`
-      : `<strong style="color:${BAD};">First byte after ${ttfb} ms.</strong> The function was ${p.hop} ms from you, but each of the three queries crossed the Pacific and back, one after another.`;
+      ? `<strong class="dk-ok">First byte after ${ttfb} ms.</strong> One long trip to Virginia, then three ${p.query * 2} ms queries right next to the database.`
+      : `<strong class="dk-bad">First byte after ${ttfb} ms.</strong> The function was ${p.hop} ms from you, but each of the three queries crossed the Pacific and back, one after another.`;
   });
 }
 

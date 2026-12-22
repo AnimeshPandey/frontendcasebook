@@ -18,7 +18,7 @@ function setup(vp, mode) {
   let taps = 0;
   let scanned = 0;
   vp.innerHTML = `
-    <div style="display:flex;gap:6px;flex-wrap:wrap;">${TASKS.map(([l], i) => `<button type="button" data-task="${i}" style="${BTN}font-weight:600;">${l}</button>`).join('')}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">${TASKS.map(([l], i) => `<button class="dk-btn" type="button" data-task="${i}">${l}</button>`).join('')}</div>
     <div data-phone style="margin:8px auto 0;max-width:280px;height:340px;display:flex;flex-direction:column;border:2px solid var(--casebook-border);border-radius:18px;overflow:hidden;position:relative;"></div>
     <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
   const $ = (s) => vp.querySelector(s);

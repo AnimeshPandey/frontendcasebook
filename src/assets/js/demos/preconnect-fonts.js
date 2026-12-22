@@ -4,7 +4,6 @@ const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
 const CONNECT = '#8A7F72';
 const DOWNLOAD = '#B8562F';
-const BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const TILE = 'padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;';
 const BLOCK = 3000;
 
@@ -50,7 +49,7 @@ function setup(vp, mode) {
 
   vp.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:13px;color:var(--casebook-ink);">
-      <button type="button" data-replay style="${BTN}font-weight:600;">Replay the page load</button>
+      <button class="dk-btn" type="button" data-replay>Replay the page load</button>
       <label style="display:flex;gap:6px;align-items:center;max-width:100%;">Network <select data-net style="font:inherit;font-size:16px;padding:2px 4px;min-width:0;"><option value="50">Fast, 50 ms round trip</option><option value="150" selected>Mobile, 150 ms</option><option value="300">Slow, 300 ms</option></select></label>
       ${fixed ? '<label style="display:flex;gap:6px;align-items:center;"><input type="checkbox" data-self> Self-host the font and CSS</label>' : ''}
     </div>

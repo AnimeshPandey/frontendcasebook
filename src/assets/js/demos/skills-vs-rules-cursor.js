@@ -2,7 +2,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const CORE = [['project-basics', 250], ['commit-messages', 300]];
 const SKILLS = [
   ['react-components', 900, 'react component props hooks tsx'],
@@ -32,7 +31,7 @@ function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">${fixed ? 'Two short rules always apply. Twelve skills each have a one-line description, and only the ones that match the task are loaded.' : 'The team has 14 rule files, all set to always apply.'} Pick a task to see what goes into the agent's context.</p>
-    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">${TASKS.map((t, i) => `<button type="button" data-task="${i}" style="${BTN}">${t}</button>`).join('')}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">${TASKS.map((t, i) => `<button class="dk-btn" type="button" data-task="${i}">${t}</button>`).join('')}</div>
     <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
   const $ = (s) => vp.querySelector(s);
 
@@ -44,7 +43,7 @@ function setup(vp, mode) {
     // ponytail: the fixed setup merged the clashing rules when they became skills
     const clashes = fixed ? [] : CONFLICTS.filter(([a, c]) => names.includes(a) && names.includes(c));
     $('[data-out]').innerHTML = `<strong>Task:</strong> ${task}<br><strong>Loaded (${loaded.length}):</strong> ${names.join(', ')}<br>
-      <strong style="color:${tokens > 3000 ? BAD : OK};">About ${tokens.toLocaleString('en-GB')} tokens of instructions</strong> on every request for this task.${clashes.length ? `<br><strong style="color:${BAD};">${clashes.length} pairs of rules that contradict each other:</strong> ${clashes.map((c) => c[2]).join('; ')}.` : ''}`;
+      <strong style="color:${tokens > 3000 ? BAD : OK};">About ${tokens.toLocaleString('en-GB')} tokens of instructions</strong> on every request for this task.${clashes.length ? `<br><strong class="dk-bad">${clashes.length} pairs of rules that contradict each other:</strong> ${clashes.map((c) => c[2]).join('; ')}.` : ''}`;
   }));
 }
 

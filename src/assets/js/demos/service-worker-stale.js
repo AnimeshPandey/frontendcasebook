@@ -2,7 +2,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 
 const files = (v) => ({ html: `index.html (v${v})`, app: `app.v${v}.js`, chunk: `settings-chunk.v${v}.js` });
 
@@ -14,8 +13,8 @@ function setup(vp, mode) {
 
   vp.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-      <button type="button" data-deploy style="${BTN}font-weight:600;">Deploy a new version</button>
-      <button type="button" data-open style="${BTN}">Open the app</button>
+      <button class="dk-btn" type="button" data-deploy>Deploy a new version</button>
+      <button class="dk-btn" type="button" data-open>Open the app</button>
       <label style="display:flex;gap:6px;align-items:center;font-size:13px;color:var(--casebook-ink);min-height:40px;"><input type="checkbox" data-offline style="width:18px;height:18px;"> Offline</label>
     </div>
     <p data-server style="margin:8px 0 0;font-size:12.5px;color:var(--casebook-ink-muted);"></p>
@@ -58,13 +57,13 @@ function setup(vp, mode) {
   $('[data-open]').addEventListener('click', () => {
     $('[data-log]').innerHTML = '';
     const page = mode === 'broken' ? cacheFirst('/', files(server.v).html) : networkFirst('/', files(server.v).html);
-    if (!page) { $('[data-screen]').innerHTML = `<strong style="color:${BAD};">This site can't be reached.</strong>`; return; }
+    if (!page) { $('[data-screen]').innerHTML = `<strong class="dk-bad">This site can't be reached.</strong>`; return; }
     const v = Number(page.match(/v(\d+)/)[1]);
     const want = files(v);
     const app = cacheFirst(want.app, want.app);
     const chunk = app && cacheFirst(want.chunk, want.chunk);
     if (!app || !chunk) {
-      $('[data-screen]').innerHTML = `<strong style="color:${BAD};">Blank screen.</strong> Loading chunk ${want.chunk} failed.`;
+      $('[data-screen]').innerHTML = `<strong class="dk-bad">Blank screen.</strong> Loading chunk ${want.chunk} failed.`;
       return;
     }
     const fresh = v === server.v;

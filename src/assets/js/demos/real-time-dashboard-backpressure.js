@@ -1,8 +1,5 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const SYMBOLS = ['ACME', 'BOLT', 'CRUX', 'DYNA', 'ECHO', 'FLUX', 'GRID', 'HALO'];
 const RATE = 250;
 const RENDER_MS = 5;
@@ -12,7 +9,7 @@ const block = (ms) => { const end = performance.now() + ms; while (performance.n
 function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
-    <button type="button" data-start style="${BTN}font-weight:600;">Open the live prices feed</button>
+    <button class="dk-btn" type="button" data-start>Open the live prices feed</button>
     <table style="border-collapse:collapse;width:100%;margin-top:8px;font-size:12.5px;font-variant-numeric:tabular-nums;">
       <tbody data-rows>${SYMBOLS.map((s) => `<tr><th scope="row" style="text-align:start;padding:2px 6px;font-weight:500;">${s}</th><td data-p="${s}" style="text-align:end;padding:2px 6px;">-</td></tr>`).join('')}</tbody>
     </table>
@@ -80,8 +77,8 @@ function setup(vp, mode) {
 
     function finish() {
       $('[data-out]').innerHTML = fixed
-        ? `<strong style="color:${OK};">${produced} messages, ${rendered} renders.</strong> Each frame merged everything that arrived into the latest price per symbol and drew once. Prices were never more than ${Math.round(worstLag)} ms old.`
-        : `<strong style="color:${BAD};">${produced} messages arrived, ${rendered} were drawn, ${inbox.length} still waiting.</strong> One render per message couldn't keep up with ${RATE} a second, so the table fell ${Math.round(worstLag / 100) / 10} s behind the market and kept falling.`;
+        ? `<strong class="dk-ok">${produced} messages, ${rendered} renders.</strong> Each frame merged everything that arrived into the latest price per symbol and drew once. Prices were never more than ${Math.round(worstLag)} ms old.`
+        : `<strong class="dk-bad">${produced} messages arrived, ${rendered} were drawn, ${inbox.length} still waiting.</strong> One render per message couldn't keep up with ${RATE} a second, so the table fell ${Math.round(worstLag / 100) / 10} s behind the market and kept falling.`;
     }
   });
 }

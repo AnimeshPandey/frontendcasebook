@@ -2,7 +2,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 // print: the browser fingerprint. days: account age. cards: cards tried today. proves: can confirm with the bank.
 export const ORDERS = [
   { who: 'Nadia, customer for 3 years', print: 'a81f', days: 1100, cards: 1, newAddress: false, amount: 60, proves: true },
@@ -44,7 +43,7 @@ function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">Eight orders arrive: five from real customers and three from thieves. ${fixed ? 'The shop looks at what it knows from the order itself, and asks the bank to confirm when something is unusual.' : 'The shop reads dozens of browser properties, turns them into an id, and blocks any id it has seen on another account.'}</p>
-    <button type="button" data-run style="${BTN}font-weight:600;margin-top:8px;">Take the orders</button>
+    <button class="dk-btn dk-mt-8" type="button" data-run>Take the orders</button>
     <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.5;"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {
     const results = fixed ? bySignals(ORDERS) : byFingerprint(ORDERS);

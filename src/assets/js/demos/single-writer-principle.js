@@ -23,7 +23,7 @@ function setup(vp, mode) {
 
   vp.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;gap:8px;">
-      <button type="button" data-run style="${BTN}font-weight:600;">Load the page and click quickly</button>
+      <button class="dk-btn" type="button" data-run>Load the page and click quickly</button>
     </div>
     <div style="margin-top:10px;padding:10px;border:1px solid var(--casebook-border);border-radius:10px;background:var(--casebook-bg);">
       <div role="group" aria-label="Date range" style="display:flex;flex-wrap:wrap;gap:4px;">

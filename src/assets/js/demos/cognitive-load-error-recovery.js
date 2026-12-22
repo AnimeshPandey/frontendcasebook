@@ -5,7 +5,6 @@ const FIELDS = [
   { id: 'f-email', type: 'email', label: 'Email', val: 'priya.example.com', short: 'Invalid email.', fix: 'Enter an email address like name@example.com.' },
   { id: 'f-confirm', type: 'email', label: 'Confirm email', val: 'priya@example.com', short: 'Emails do not match.', fix: 'Type the same email address as above.' },
 ];
-const BTN = 'min-height:40px;padding:8px 18px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;';
 
 function problems(vp) {
   const v = (id) => vp.querySelector('#' + id).value.trim();
@@ -25,7 +24,7 @@ function setup(vp, mode) {
       <input id="${f.id}" type="${f.type}" value="${f.val}" autocomplete="off" style="width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid var(--casebook-border);border-radius:6px;background:var(--casebook-surface);color:var(--casebook-ink);font:inherit;font-size:13px;">
       <p id="${f.id}-err" style="font-size:12px;color:var(--casebook-critical);margin:3px 0 0;"></p>
     </div>`).join('')}
-    <button type="submit" style="${BTN}">Submit</button>
+    <button class="dk-btn dk-btn--primary" type="submit">Submit</button>
     <p data-out role="status" style="margin:10px 0 0;font-size:13px;"></p>
   </form>`;
 

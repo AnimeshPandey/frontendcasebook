@@ -21,8 +21,8 @@ function setup(vp, mode) {
   vp.style.position = 'relative';
   vp.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;gap:8px;">
-      <button type="button" data-try style="${BTN}font-weight:600;">Duplicate with mouse, then keyboard</button>
-      <button type="button" data-clear style="${BTN}">Clear log</button>
+      <button class="dk-btn" type="button" data-try>Duplicate with mouse, then keyboard</button>
+      <button class="dk-btn" type="button" data-clear>Clear log</button>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px;">
       ${FILES.map(([name, bg], i) => `

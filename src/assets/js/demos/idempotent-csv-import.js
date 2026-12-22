@@ -2,7 +2,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const ROWS = 1000;
 const BATCH = 100;
 const DROP_AT = 6;
@@ -81,7 +80,7 @@ function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">A file of ${n(ROWS)} contacts, ${ROWS / 50} of them with a broken email address, goes up in batches of ${BATCH}. The train enters a tunnel after batch ${DROP_AT}: the server saved it, but its answer never arrived. ${fixed ? 'The page checked the file before sending anything, and each batch carries a key made from the file and the batch number.' : 'The page shows an error, so the person imports the file again.'}</p>
-    <button type="button" data-run style="${BTN}font-weight:600;margin-top:8px;">Import, lose the connection, import again</button>
+    <button class="dk-btn dk-mt-8" type="button" data-run>Import, lose the connection, import again</button>
     <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {
     const r = importTwice(fixed);
@@ -96,8 +95,8 @@ function setup(vp, mode) {
         ${fixed ? '' : li('Saved with a broken email', n(r.badSaved), BAD)}
       </ul>
       <p style="margin:8px 0 0;">${fixed
-        ? `<strong style="color:${OK};">Every good row is there once.</strong> On the second try the server recognised the first ${DROP_AT} keys, such as <code>${r.key}:0</code>, and answered without saving again. The bad rows start at line ${r.bad[0].line}, and the person can download them, fix them and import only those.`
-        : `<strong style="color:${BAD};">${n(r.twice)} contacts are in there twice.</strong> Nobody did anything odd: the page said it failed, so they tried again.`}</p>`;
+        ? `<strong class="dk-ok">Every good row is there once.</strong> On the second try the server recognised the first ${DROP_AT} keys, such as <code>${r.key}:0</code>, and answered without saving again. The bad rows start at line ${r.bad[0].line}, and the person can download them, fix them and import only those.`
+        : `<strong class="dk-bad">${n(r.twice)} contacts are in there twice.</strong> Nobody did anything odd: the page said it failed, so they tried again.`}</p>`;
   });
 }
 

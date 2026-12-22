@@ -2,7 +2,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const TILE = 'padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;';
 const TERMS = [
   'Your plan renews every month on the day you signed up.',
@@ -29,7 +28,7 @@ function setup(vp, mode) {
 
   vp.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-      <button type="button" data-check style="${BTN}font-weight:600;">Try to stop on every line</button>
+      <button class="dk-btn" type="button" data-check>Try to stop on every line</button>
     </div>
     <p style="margin:8px 0 0;font-size:12px;color:var(--casebook-ink-muted);overflow-wrap:anywhere;"><code>scroll-snap-type: y ${fixed ? 'proximity' : 'mandatory'}</code>, <code>scroll-snap-align: start</code> on ${fixed ? 'each section' : 'each heading'}</p>
     <div data-box tabindex="0" role="region" aria-label="Plan details" style="position:relative;height:240px;margin-top:8px;overflow-y:auto;scroll-behavior:auto;overscroll-behavior:contain;scroll-snap-type:y ${fixed ? 'proximity' : 'mandatory'};border:1px solid var(--casebook-border);border-radius:10px;background:var(--casebook-bg);font-size:12.5px;line-height:1.5;color:var(--casebook-ink);">

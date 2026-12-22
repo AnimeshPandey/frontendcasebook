@@ -2,7 +2,6 @@ import { wireToggleDemo, PRM } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const BUSY = 600;
 const DIST = 180;
 const DUR = 1200;
@@ -21,7 +20,7 @@ function setup(vp, mode) {
     <p style="margin:8px 0 0;font-size:13px;">JavaScript for these on every page: <strong style="color:${fixed ? OK : BAD};">${fixed ? '0 KB' : '27.4 KB gzipped (gsap 3.15 core), plus ScrollTrigger'}</strong></p>
     <div style="margin-top:10px;padding:10px;border:1px solid var(--casebook-border);border-radius:8px;">
       <div style="position:relative;height:36px;"><div data-ball style="position:absolute;left:0;top:4px;width:28px;height:28px;border-radius:50%;background:currentColor;"></div></div>
-      <button type="button" data-run style="${BTN}font-weight:600;margin-top:6px;">Slide it while the page is busy</button>
+      <button class="dk-btn dk-mt-6" type="button" data-run>Slide it while the page is busy</button>
     </div>
     <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
   const $ = (s) => vp.querySelector(s);
@@ -46,7 +45,7 @@ function setup(vp, mode) {
         setTimeout(() => {
           busy();
           const pos = x();
-          out.innerHTML = `CSS transition: <strong style="color:${OK};">the slide kept moving</strong> while the main thread was blocked, and had reached ${Math.round(pos)} px when it came back. Transforms run on the compositor.`;
+          out.innerHTML = `CSS transition: <strong class="dk-ok">the slide kept moving</strong> while the main thread was blocked, and had reached ${Math.round(pos)} px when it came back. Transforms run on the compositor.`;
         }, 200);
       }));
       return;
@@ -61,7 +60,7 @@ function setup(vp, mode) {
       frames += 1;
       if (busyFrom && now - busyFrom < BUSY) during += 1;
       if (t < 1) requestAnimationFrame(tick);
-      else out.innerHTML = `requestAnimationFrame tween, the way JS animation libraries run: <strong style="color:${BAD};">${during} ${during === 1 ? 'frame' : 'frames'}</strong> drawn during the 600 ms block, so the slide froze and then jumped. ${frames} frames in total.`;
+      else out.innerHTML = `requestAnimationFrame tween, the way JS animation libraries run: <strong class="dk-bad">${during} ${during === 1 ? 'frame' : 'frames'}</strong> drawn during the 600 ms block, so the slide froze and then jumped. ${frames} frames in total.`;
     };
     requestAnimationFrame(tick);
     setTimeout(() => { busyFrom = performance.now(); busy(); }, 200);
