@@ -166,6 +166,42 @@ test('one request per pause, and a stale answer never renders', async () =&gt; {
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A search box has a 300 ms debounce, yet a slow response for an earlier query sometimes overwrites the results for the newer one. Which fix stops that?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Raise the debounce to 600 ms so fewer requests are in flight at once</button>
+    <button class="case-check__opt" data-correct>Abort the previous request with AbortController before starting the next</button>
+    <button class="case-check__opt">Switch to throttle so requests fire on a steady, predictable clock</button>
+  </div>
+  <p class="case-check__why">Rate limiting only cuts volume; the case says neither debounce nor throttle fixes response ordering. Aborting the previous request means its response never reaches the code that renders results.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">You need to update a position readout while the user drags an item, and to search once the user finishes typing. Which pairing fits?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Debounce the drag and throttle the search</button>
+    <button class="case-check__opt">Debounce both, since each only needs the final value</button>
+    <button class="case-check__opt" data-correct>Throttle the drag and debounce the search</button>
+    <button class="case-check__opt">Throttle both, since each needs regular updates</button>
+  </div>
+  <p class="case-check__why">The concept chapter: debounce fits search because you want the request for the settled query, and throttle fits continuous signals like drag coordinates, where you want regular updates during the motion.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">After adding <code>AbortController</code> to cancel stale searches, the UI shows "Search failed" every time the user keeps typing. What is the cause?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>An aborted fetch rejects with an AbortError, which the error handler catches</button>
+    <button class="case-check__opt">The server returns an error status for each request the client aborted</button>
+    <button class="case-check__opt">Calling abort() also cancels the next request, which then times out</button>
+  </div>
+  <p class="case-check__why">The story chapter: a cancelled fetch rejects with an AbortError, and the team's generic error handler showed "Search failed" for every cancelled request until they filtered that case out.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

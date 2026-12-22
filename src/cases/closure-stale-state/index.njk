@@ -290,6 +290,41 @@ function ChatRoom({ roomId, theme }) {
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A click handler is wrapped in <code>useCallback</code> with an empty dependency array and calls <code>setCount(count + 1)</code>. Five clicks show 1. Which fix works?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Wrap the call in <code>flushSync</code> so React stops batching the clicks together</button>
+    <button class="case-check__opt" data-correct>Change it to <code>setCount(prev =&gt; prev + 1)</code>, which never reads the old count</button>
+    <button class="case-check__opt">Move <code>setCount(count + 1)</code> into a setTimeout so it runs after the render</button>
+  </div>
+  <p class="case-check__why">The handler was created in the first render, when count was 0, so every click adds 1 to that 0. The demo chapter says batching is not the cause; the updater form never reads count, so nothing goes stale.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">An async click handler awaits a save, then needs to read the current <code>count</code>, which may have changed during the save. Which pattern does the case pick?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A functional update, since <code>prev</code> always holds the latest count</button>
+    <button class="case-check__opt">Reading <code>count</code> after the await, since React has re-rendered by then</button>
+    <button class="case-check__opt" data-correct>A ref updated after each render, read through <code>countRef.current</code></button>
+  </div>
+  <p class="case-check__why">The story chapter's rule of thumb: to read state inside an async or long-lived callback, use a ref. Its .current is updated after each render, so the closure always sees the latest count.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Why is <code>useEffectEvent</code> the wrong tool for an ordinary button click handler that needs the latest state?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>It can only be called from inside an Effect or another Effect Event</button>
+    <button class="case-check__opt">It returns a function with a stable identity, which makes the click stale</button>
+    <button class="case-check__opt">It reads props and state from the render that first created it</button>
+  </div>
+  <p class="case-check__why">The story chapter: you can only call it from inside an Effect or another Effect Event, so it suits timers and subscriptions, not a click handler. The fe-depth chapter adds that it always sees the latest values and does not have a stable identity.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

@@ -256,6 +256,42 @@ function Modal({ children }) {
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A modal with <code>position: fixed; z-index: 9999</code> sits inside a sidebar that has <code>transform: translateX(0)</code>, and it still shows behind the page content. Which change fixes it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Raise the modal's z-index to the largest number the browser can store</button>
+    <button class="case-check__opt" data-correct>Render the modal in a portal at <code>document.body</code>, outside the sidebar</button>
+    <button class="case-check__opt">Give the modal <code>position: absolute</code> so z-index applies to it</button>
+  </div>
+  <p class="case-check__why">The transform makes the sidebar a stacking context, and no z-index value can escape it. The story chapters fix it by rendering the modal as a direct child of body (a portal) or in the top layer with dialog or popover.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Which of these declarations on a container creates a new stacking context, even with no <code>z-index</code> set?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>position: relative</code> with <code>z-index: auto</code></button>
+    <button class="case-check__opt"><code>opacity: 1</code> on a wrapper that has finished fading in</button>
+    <button class="case-check__opt" data-correct><code>will-change: transform</code> added for animation performance</button>
+    <button class="case-check__opt"><code>display: block</code> on the parent of a positioned child</button>
+  </div>
+  <p class="case-check__why">The concept chapter: will-change: transform, used to pre-promote elements for animation, also creates a stacking context. Relative position only does so with a z-index other than auto, and opacity only when it is below 1.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A menu inside a wrapper that fades in from opacity 0 sits behind its neighbour for the length of the fade, then pops to the front. Why?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The wrapper is a stacking context only while its opacity is below 1</button>
+    <button class="case-check__opt">The animation library raises the neighbour's z-index during the fade</button>
+    <button class="case-check__opt">The browser skips z-index sorting on layers that are still animating</button>
+  </div>
+  <p class="case-check__why">The story chapter: while a wrapper's opacity is below 1 it is a stacking context, and at exactly 1 it is not. No animation library changes this, because they all set the same CSS.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

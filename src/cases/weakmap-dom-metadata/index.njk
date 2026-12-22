@@ -130,6 +130,41 @@ grid.addEventListener('pointerover', (e) =&gt; {
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A grid stores each row's tooltip in a <code>Map</code> keyed by the row element. Rows are replaced on every re-render and no entry is ever deleted. What happens to the removed rows?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">They are garbage collected once they leave the page, since the DOM no longer holds them</button>
+    <button class="case-check__opt" data-correct>They stay in memory with their tooltips, because the Map holds its keys strongly</button>
+    <button class="case-check__opt">Only the tooltips stay in memory; the row elements are freed when they are removed</button>
+  </div>
+  <p class="case-check__why">The concept chapter: a Map holds its keys strongly, so every element used as a key stays in memory along with its value, even after it is removed from the page.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A row element is a key in a <code>WeakMap</code> and has been removed from the page, but a listener on <code>window</code> still closes over that row. What happens to the row and its tooltip?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The WeakMap frees the row, so the listener's reference to it becomes undefined</button>
+    <button class="case-check__opt">The row stays alive but its tooltip is collected, since WeakMap values are weak</button>
+    <button class="case-check__opt" data-correct>Both stay in memory, because the listener still refers to the row</button>
+  </div>
+  <p class="case-check__why">The concept chapter says a key and its value can be collected only as long as nothing else refers to it, and the story adds that a WeakMap only helps if it is the last thing holding the element.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A team wants a debug panel that lists every element that currently has metadata attached, with a count. Which store fits?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>A Map, deleting each entry yourself when its element is removed</button>
+    <button class="case-check__opt">A WeakMap, iterated with for...of to list the entries still alive</button>
+    <button class="case-check__opt">A WeakMap, with a FinalizationRegistry keeping a running count</button>
+  </div>
+  <p class="case-check__why">A WeakMap has no size and no iteration, so walking every entry needs a Map and explicit cleanup; and the case warns against building features on FinalizationRegistry timing, which is the engine's call.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

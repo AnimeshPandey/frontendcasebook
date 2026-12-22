@@ -156,6 +156,41 @@ async function save(draft) {
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Inside a <code>.then</code>, the code calls <code>res.json().then(...)</code> without returning it. If <code>res.json()</code> fails, what does the next <code>.catch</code> in the chain see?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The parse error, because <code>.catch</code> handles every error started in the chain</button>
+    <button class="case-check__opt" data-correct>Nothing, because the chain does not wait for a promise that was not returned</button>
+    <button class="case-check__opt">The parse error, but only after the remaining <code>.then</code> steps have run</button>
+  </div>
+  <p class="case-check__why">The concept chapter: a step only passes on what it returns. If it starts a promise and does not return it, the chain does not wait, and that promise's error has nowhere to go.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A save calls <code>fetch('/api/drafts', ...)</code> and the server answers with a 502 error page. What does the promise from <code>fetch</code> do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It rejects with an HTTP error, so the <code>.catch</code> runs</button>
+    <button class="case-check__opt">It rejects only if the body cannot be parsed as JSON</button>
+    <button class="case-check__opt" data-correct>It resolves with the response, so you must check <code>res.ok</code></button>
+  </div>
+  <p class="case-check__why">The concept chapter: <code>fetch</code> resolves for any HTTP response, including 404 and 502, and only rejects when the request itself fails, such as on a network error. Check <code>res.ok</code>.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">An async function has <code>try { return fetchThing(); } catch (e) { showError(e); }</code> and <code>fetchThing()</code> rejects. What happens to the <code>catch</code>?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>It never runs, because the function leaves the <code>try</code> before the promise settles</button>
+    <button class="case-check__opt">It runs, because an async function waits for a promise returned inside <code>try</code></button>
+    <button class="case-check__opt">It never runs, because a promise returned from <code>try</code> is marked as handled</button>
+  </div>
+  <p class="case-check__why">The concept chapter: <code>return fetchThing()</code> inside a <code>try</code> leaves the <code>try</code> before the promise settles, so its <code>catch</code> never sees the rejection. Write <code>return await</code> there.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

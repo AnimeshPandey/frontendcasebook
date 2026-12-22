@@ -131,6 +131,41 @@ order.discountPercent ?? 0;</code></pre>
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">The backend may rename the required field <code>customer.name</code>. Which approach makes a rename get noticed instead of rendering a blank greeting?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Parse the response after <code>fetch</code> and throw if <code>customer.name</code> is missing</button>
+    <button class="case-check__opt">Read it with <code>order?.customer?.name</code> so the page can never crash</button>
+    <button class="case-check__opt">Read it with <code>order.customer.name || 'Customer'</code> so it is never blank</button>
+  </div>
+  <p class="case-check__why">The story chapter: <code>parseOrder()</code> runs right after the fetch and throws a clear error such as "customer.name is missing". Optional chaining on a field that should never be missing turns the bug into a blank space.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">An item has <code>stock: 0</code> and the card renders <code>{item.stock || 'Unknown'} in stock</code>. What shows, and what fixes it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">"0 in stock", because <code>||</code> only replaces null and undefined</button>
+    <button class="case-check__opt">"Unknown in stock"; use <code>?.</code>, which skips falsy values</button>
+    <button class="case-check__opt" data-correct>"Unknown in stock"; use <code>??</code>, which only replaces null or undefined</button>
+  </div>
+  <p class="case-check__why">The concept chapter: <code>||</code> uses the fallback for any falsy value, including <code>0</code>, while <code>??</code> uses it only for null or undefined.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A React error boundary wraps the order card. The parse function runs inside a <code>fetch</code> callback and throws on a renamed field. Where should that error surface?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">In the error boundary, since it catches every error the card's code throws</button>
+    <button class="case-check__opt" data-correct>In the data layer's error state, since the boundary only catches render errors</button>
+    <button class="case-check__opt">Nowhere on screen; log it and leave the field blank so the card still shows</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: an error boundary catches errors thrown during render, not errors from a parse inside a <code>fetch</code> callback, so surface those through the data layer's error state and report both.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

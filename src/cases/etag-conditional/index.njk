@@ -92,7 +92,7 @@ relatedCases: []
   <h2>Weak vs. strong validators, and the frontend's job on a 304</h2>
   <div class="tone-junior">
     <p>
-      ETags come in two flavors: a plain <code>"abc123"</code> is a strong validator (byte-for-byte identical), and a <code>W/"abc123"</code> with a <code>W/</code> prefix is a weak validator (semantically equivalent, but not guaranteed byte-identical, fine for "should I re-render this" but not for things like resuming a partial download). Most application APIs that hash a JSON payload for freshness checks use weak ETags, since exact byte identity usually isn't the property that matters.
+      ETags come in two flavors: a plain <code>"abc123"</code> is a strong validator (byte-for-byte identical), and a <code>W/"abc123"</code> with a <code>W/</code> prefix is a weak validator (semantically equivalent, but not guaranteed byte-identical, fine for "should I re-render this" but not for things like resuming a partial download). Many application APIs mark these ETags weak (<code>W/</code>), because compression or re-serialising the JSON can change the bytes without changing the meaning.
     </p>
   </div>
   <div class="tone-mid">
@@ -129,6 +129,41 @@ export async function getFresh(url) {
       In a browser you may not need this map at all. With <code>Cache-Control: no-cache</code> and an <code>ETag</code> on the response, the browser's own cache revalidates and hands <code>fetch()</code> a 200 with the cached body. The Fetch spec turns that cache off (mode "no-store") as soon as you set <code>If-None-Match</code> yourself, which is when a 304 reaches your code. A hand-rolled store is worth it only for that case or for non-browser clients.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A client sends <code>If-None-Match</code> with the ETag from its last response, and the data has not changed. What does the server reply?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">200 OK with the same body, so the client can compare it itself</button>
+    <button class="case-check__opt" data-correct>304 Not Modified with no body, and the client keeps its copy</button>
+    <button class="case-check__opt">204 No Content, telling the client there is nothing new to show</button>
+  </div>
+  <p class="case-check__why">The concept chapter: if the data hasn't changed, the server replies 304 Not Modified with no body at all, just headers, and the client keeps using what it already has.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A server can't afford to hash every response body to build an ETag. Which validator suits it, and what does it give up?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Last-Modified with If-Modified-Since, giving up precision below a second</button>
+    <button class="case-check__opt">A weak ETag, which skips hashing because it is only a timestamp</button>
+    <button class="case-check__opt">Cache-Control: no-cache alone, which revalidates with no validator</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: Last-Modified and If-Modified-Since use second-level timestamp precision instead of a content hash, which is cheaper when hashing the full body isn't worth it.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">In a browser, a response carries an <code>ETag</code> and <code>Cache-Control: no-cache</code>. Your <code>fetch()</code> code never sets <code>If-None-Match</code>. When the data is unchanged, what reaches your code?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A 304 with no body, so your code must branch before calling .json()</button>
+    <button class="case-check__opt">An error, because no-cache stops the browser from storing the response</button>
+    <button class="case-check__opt" data-correct>A 200 with the cached body, after the browser revalidates for you</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: the browser's own cache revalidates and hands fetch() a 200 with the cached body; a 304 reaches your code only once you set If-None-Match yourself, which turns that cache off.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

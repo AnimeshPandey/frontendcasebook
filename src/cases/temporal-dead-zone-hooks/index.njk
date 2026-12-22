@@ -146,6 +146,41 @@ function Dashboard() {
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A <code>useState</code> initializer calls <code>normalize</code>, a <code>const</code> arrow function declared a few lines below it in the same component. Returning users crash. Which change fixes it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Move <code>normalize</code> above the component, to module scope</button>
+    <button class="case-check__opt">Change <code>const normalize</code> to <code>let normalize</code> in place</button>
+    <button class="case-check__opt">Call it as <code>normalize?.(saved)</code> so it is skipped if missing</button>
+  </div>
+  <p class="case-check__why">The story chapter: the fix moved <code>normalize</code> to the top level of the module, above the component. <code>let</code> has the same temporal dead zone as <code>const</code>, and reading either early throws a ReferenceError.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Why is a <code>const</code> declared below <code>useState(() =&gt; ...)</code> in the component body unsafe to use inside that initializer?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The initializer runs after the body finishes, so the value is stale</button>
+    <button class="case-check__opt">The initializer runs in an effect after the first commit to the DOM</button>
+    <button class="case-check__opt" data-correct>The initializer runs during the first render, right at that line</button>
+  </div>
+  <p class="case-check__why">The concept chapter: <code>useState(() =&gt; ...)</code> calls its initializer during the first render, right at that line, so anything declared below it is still in its dead zone.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">The test suite renders the dashboard with empty storage and passes, yet returning users crash. What explains the miss, and which test catches it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">TDZ errors only show in production builds; run tests against the build</button>
+    <button class="case-check__opt" data-correct>The crash needs the stored-state branch; render with saved filters set</button>
+    <button class="case-check__opt">jsdom handles <code>const</code> differently; run the test in a real browser</button>
+  </div>
+  <p class="case-check__why">The concept and story chapters: the bug depends on which branch runs, so tests with empty storage miss it. A bug that depends on stored state needs a test that starts from stored state.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>
