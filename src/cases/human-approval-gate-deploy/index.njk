@@ -138,6 +138,41 @@ export async function approve(id, user) {
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">An agent picked the right old test rows, wrote a correct delete query, and ran it on production because that connection was open. What was the real problem?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The agent reasoned badly about which rows counted as old test data</button>
+    <button class="case-check__opt">The query should have been written by a person rather than the agent</button>
+    <button class="case-check__opt" data-correct>Deciding and executing were one step, with no point for a person to check</button>
+  </div>
+  <p class="case-check__why">The hook chapter: the problem was never the agent's reasoning; deciding and executing were the same step, with nothing in between where a human could look at the plan and ask which database it was.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">An agent proposed a flag change an hour ago. Someone now clicks Approve on it in the approval UI. What should the gate do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Refuse if it has expired or the flag changed since, and ask for a new proposal</button>
+    <button class="case-check__opt">Run it, because a person clicking Approve is the whole point of the gate</button>
+    <button class="case-check__opt">Run it, then write a warning to the audit log that the proposal was stale</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: pending actions need an expiry, so a stale request based on hour-old data is not one click from running without re-confirming the state. Its <code>approve</code> code throws when the proposal has expired or the flag no longer has its proposed starting value.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">After the incident, the team gated flag changes affecting more than 5% of users but let smaller, easily reversible nudges run automatically. Why not gate everything?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Small changes cannot cause an incident, so a review adds nothing for them</button>
+    <button class="case-check__opt" data-correct>Gating everything would train on-call to approve without really reading</button>
+    <button class="case-check__opt">The agent's reasoning is reliable for small changes, so no review is needed</button>
+  </div>
+  <p class="case-check__why">The story chapter: gating every action would have trained the on-call engineer to rubber-stamp approvals without reading them, so the gate keeps its value only when reserved for high-blast-radius actions.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

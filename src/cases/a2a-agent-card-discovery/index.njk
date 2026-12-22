@@ -74,7 +74,7 @@ await canRoute('refunds.example.com', 'refund-processing', ['oauth2SecuritySchem
   </div>
   <div class="tone-staff">
     <p>
-      They changed the UI alongside the routing logic (instead of a bare "Submitted," the dashboard now shows why a task went where it went: "Routed to Refunds Agent: skill <code>refund-processing</code> matched, auth: bearer token accepted." That mattered as much as the discovery step: discovery without visibility just moves the guessing from the orchestrator's code into a debugging session six weeks later, when someone's trying to figure out why a different task went to the wrong place.
+      They changed the UI alongside the routing logic (instead of a bare "Submitted," the dashboard now shows why a task went where it went): "Routed to Refunds Agent: skill <code>refund-processing</code> matched, auth: bearer token accepted." That mattered as much as the discovery step: discovery without visibility just moves the guessing from the orchestrator's code into a debugging session six weeks later, when someone's trying to figure out why a different task went to the wrong place.
     </p>
   </div>
 </section>
@@ -107,7 +107,7 @@ await canRoute('refunds.example.com', 'refund-processing', ['oauth2SecuritySchem
   <h2>Cache the card, but don't trust it forever</h2>
   <div class="tone-junior">
     <p>
-      Fetching every agent's card on every single task would be slow, so orchestrators usually cache the result after the first fetch. That's fine, but it means the cache can go stale: an agent's actual capabilities can change after you've cached an old version of its card, so a orchestrator that never re-checks can end up making the exact same wrong-guess mistake, just against cached data instead of a name string.
+      Fetching every agent's card on every single task would be slow, so orchestrators usually cache the result after the first fetch. That's fine, but it means the cache can go stale: an agent's actual capabilities can change after you've cached an old version of its card, so an orchestrator that never re-checks can end up making the exact same wrong-guess mistake, just against cached data instead of a name string.
     </p>
   </div>
   <div class="tone-mid">
@@ -126,6 +126,41 @@ await canRoute('refunds.example.com', 'refund-processing', ['oauth2SecuritySchem
       Two limits. A public card may leave out skills on purpose: an agent can serve an authenticated extended card with more skills to clients that sign in, so "skill not on the public card" doesn't always mean "can't do it". And discovery costs a request per agent plus a cache to keep fresh. With one or two agents set directly in config (A2A calls this direct configuration), checking each card once at startup is enough; per-task discovery would be overkill.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">An orchestrator sends every request mentioning "refund" to the agent named Billing Agent, and refunds keep failing silently. What should it do before routing?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Add more keywords so refund requests match agent names more precisely</button>
+    <button class="case-check__opt">Send the task anyway and retry another agent if an error comes back</button>
+    <button class="case-check__opt" data-correct>Fetch the agent's Agent Card and check its declared skills fit the task</button>
+  </div>
+  <p class="case-check__why">The hook and concept chapters: an agent's name isn't its interface; before routing, the orchestrator fetches the Agent Card and reads the specific skills it declares.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Where does a public A2A agent usually serve its Agent Card, and what should a router match a task against?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct><code>/.well-known/agent-card.json</code>, matching a skill id in <code>skills</code></button>
+    <button class="case-check__opt"><code>/.well-known/agent-card.json</code>, matching its <code>capabilities</code></button>
+    <button class="case-check__opt"><code>/.well-known/security.txt</code>, matching its listed auth schemes</button>
+  </div>
+  <p class="case-check__why">The concept chapter: a GET to <code>/.well-known/agent-card.json</code> returns a <code>skills</code> array where each skill has its own id, and a task should only go to an agent whose skills match; <code>capabilities</code> decide how you talk to an agent, not whether to pick it.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">An orchestrator fetches an agent's public Agent Card fresh and finds no refund skill. Why might the agent still be able to process refunds?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Skills that need credentials are listed under <code>securitySchemes</code></button>
+    <button class="case-check__opt" data-correct>It can serve an authenticated extended card with more skills</button>
+    <button class="case-check__opt">Its <code>capabilities</code> object can declare refunds as a feature</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: a public card may leave out skills on purpose, because an agent can serve an authenticated extended card with more skills to clients that sign in.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

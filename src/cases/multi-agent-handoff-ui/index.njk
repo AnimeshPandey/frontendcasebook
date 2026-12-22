@@ -68,7 +68,7 @@ relatedCases: []
 <section class="case-chapter" data-chapter="ui-strip">
   <h2>Pattern at a glance</h2>
   <div class="case-ui-strip">
-    <p class="case-ui-strip__label">Handoffs that pass only the last message, with every agent called "Assistant" (broken) vs. a structured summary at each handoff, labelled agents and visible dividers (fixed)</p>
+    <p class="case-ui-strip__label">Handoffs that start each agent on a fresh thread, with every agent called "Assistant" (broken) vs. a structured summary at each handoff, labelled agents and visible dividers (fixed)</p>
   </div>
 </section>
 
@@ -127,6 +127,41 @@ const missing = agent.needs.filter((k) =&gt; !handoff[k]);</code></pre>
       When not to: if one agent with a few tools can do the job, keep one agent; every handoff is a place context can drop. Anthropic's guide to agents advises "the simplest solution possible". When you do split, the summary is shared state between agents, the subject of chapter 91 of the book: give it named fields, not positions.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A customer gives their order number to a Triage agent, then Billing and Refunds each ask for it again. Which fix does the case make?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Give every agent the same name so it feels like one assistant</button>
+    <button class="case-check__opt">Have each agent confirm the details again before it starts</button>
+    <button class="case-check__opt" data-correct>Pass a short structured summary of the details at each handoff</button>
+  </div>
+  <p class="case-check__why">The story chapter: each handoff now passes a short structured summary (order number, email and issue), so the next agent starts with what the customer already said.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">In the OpenAI Agents SDK, what does the receiving agent of a handoff see by default, according to the case?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The entire previous conversation history</button>
+    <button class="case-check__opt">Only the last message the customer sent</button>
+    <button class="case-check__opt">Nothing, until you add an <code>input_filter</code></button>
+  </div>
+  <p class="case-check__why">The concept chapter: by default the SDK's receiving agent gets to see the entire previous conversation history, and an input_filter changes that, for example by trimming history and dropping what the customer said first.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">One agent with a few tools could handle a whole support flow. What does the case advise?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Split it into specialists, since smaller agents are more accurate</button>
+    <button class="case-check__opt" data-correct>Keep one agent, since every handoff is a place context can drop</button>
+    <button class="case-check__opt">Split it, and pass full history so no context can ever drop</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: if one agent with a few tools can do the job, keep one agent, because every handoff is a place context can drop; it quotes Anthropic's advice to use the simplest solution possible.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

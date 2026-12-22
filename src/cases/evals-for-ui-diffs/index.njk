@@ -114,7 +114,7 @@ relatedCases: []
 import golden from './golden.json'; // [{ diff, file, expect: { touchesFile, mustNotRemove } }]
 import { suggest } from '../src/bot.js';
 
-test('golden set pass rate stays at or above the last release', async () =&gt; {
+test('golden set pass rate stays at or above 90%', async () =&gt; {
   let passed = 0;
   for (const c of golden) {
     const s = await suggest(c.diff);
@@ -129,6 +129,41 @@ test('golden set pass rate stays at or above the last release', async () =&gt; {
       A golden set is overkill for output a normal unit test can pin down, such as a formatter that always returns the same string. Build one when the output varies from run to run and "correct" needs a rubric.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A team changes the prompt of a bot that suggests UI fixes on pull requests. How does a golden set tell them if the change made it better or worse?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It collects user complaints for a few weeks after the change ships</button>
+    <button class="case-check__opt" data-correct>It runs the same fixed inputs through the new version and scores them</button>
+    <button class="case-check__opt">It has an engineer eyeball a few fresh suggestions by hand</button>
+  </div>
+  <p class="case-check__why">The concept chapter: every time the prompt or model changes, you run the whole fixed set through the new version and score it the same way, automatically, instead of eyeballing a few examples.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A golden set of 8 obvious, easy cases shows a 100% pass rate after a prompt change. Why can the new prompt still be worse?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>None of the cases exercise the behavior that regressed</button>
+    <button class="case-check__opt">A 100% pass rate means the set is overfitted to the old prompt</button>
+    <button class="case-check__opt">Deterministic checks always pass on small golden sets</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: 8 easy cases will pass on almost any prompt change, including a worse one, because none of them exercise the part of the behavior that regressed. The set needs ambiguous and edge cases.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Your eval scores suggestions with an LLM judge. After the judge model is upgraded, the pass rate jumps. What should you do before trusting it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Accept it, since a stronger judge gives a more accurate score</button>
+    <button class="case-check__opt">Add more golden cases so the jump averages out over a bigger set</button>
+    <button class="case-check__opt" data-correct>Pin the judge model and spot-check its scores against human labels</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: a judge whose model was upgraded can show a false improved or regressed signal, so pin the judge model version and spot-check its scores against human labels on a subset.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}
