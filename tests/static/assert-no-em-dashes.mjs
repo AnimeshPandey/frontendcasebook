@@ -12,7 +12,7 @@ const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true })
 
 // library-entries.json is left out: its em dashes are in external article titles.
 const files = [
-  ...live.flatMap((s) => ['index.njk', 'casey.json'].map((f) => path.join(SRC, 'cases', s, f))),
+  ...live.flatMap((s) => ['index.njk', 'case.md', 'casey.json'].map((f) => path.join(SRC, 'cases', s, f)).filter((f) => fs.existsSync(f))),
   ...['companion-lines', 'guide-lines', 'casey-hub', 'changelog', 'casey-library', 'site', 'mvp-references']
     .map((f) => path.join(SRC, '_data', `${f}.json`)),
   ...fs.readdirSync(SRC).filter((f) => f.endsWith('.njk')).map((f) => path.join(SRC, f)),

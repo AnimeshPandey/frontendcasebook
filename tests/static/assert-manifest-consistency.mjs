@@ -39,8 +39,7 @@ for (const c of liveFromManifest) {
 
 const caseDir = path.join(ROOT, 'src/cases');
 for (const c of liveFromManifest) {
-  const idx = path.join(caseDir, c.slug, 'index.njk');
-  if (!fs.existsSync(idx)) errors.push(`live case missing source: ${c.slug}/index.njk`);
+  if (!require('../../lib/case-source.js').caseFile(c.slug)) errors.push(`live case missing source: ${c.slug}/index.njk or case.md`);
   const casey = path.join(caseDir, c.slug, 'casey.json');
   if (!fs.existsSync(casey)) errors.push(`live case missing casey.json: ${c.slug}`);
 }

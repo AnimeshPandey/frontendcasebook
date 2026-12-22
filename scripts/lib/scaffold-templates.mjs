@@ -4,7 +4,6 @@
  * CLI itself) so every function here is unit-testable in isolation.
  */
 
-const CHAPTERS = ['hook', 'concept', 'story', 'ui-strip', 'demo', 'fe-depth', 'references', 'takeaway', 'next'];
 const DEMO_TYPES = ['toggle', 'animation', 'code-only'];
 const STORY_TYPES = ['generic', 'war-story'];
 const TIERS = ['free', 'pro'];
@@ -72,7 +71,6 @@ export function buildManifestEntry({ slug, title, track, tier, wave, readMin, pr
     defaultTone: 'junior',
     flagship: Boolean(flagship),
     priority: 'medium',
-    chapters: CHAPTERS,
     artPanels: 8,
     status: 'idea',
     outcomes: [],
@@ -80,116 +78,38 @@ export function buildManifestEntry({ slug, title, track, tier, wave, readMin, pr
   };
 }
 
-function toneBlock(chapter, tone, slug) {
-  return `  <div class="tone-${tone}">
-    <p>TODO(${slug}): ${chapter}/${tone} copy.</p>
-  </div>`;
+const tones = (id, slug) => ['junior', 'mid', 'staff']
+  .map((t) => `{% tone "${t}" %}\nTODO(${slug}): ${id}/${t} copy.\n{% endtone %}`).join('\n\n');
+
+function demoBlock({ slug, demoType }) {
+  const args = { title: `TODO(${slug}): demo aria-label`, type: demoType, noscript: `<strong>Demo requires JavaScript.</strong> TODO(${slug}): noscript summary.` };
+  if (demoType === 'toggle') Object.assign(args, { broken: 'TODO: broken-state label', fixed: 'TODO: fixed-state label', label: 'Showing: TODO fixed-state label' });
+  const body = demoType === 'toggle' ? '' : '<div class="case-demo__viewport" id="demo-viewport"></div>';
+  return `${tones('demo', slug)}\n\n{% demo ${JSON.stringify(args)} %}${body}{% enddemo %}`;
 }
 
-/**
- * Generates the front-matter + body skeleton for a case's index.njk.
- * Layout, URL, share image and the manifest's facts come from src/cases/cases.11tydata.js.
- */
-export function buildIndexNjk(entry) {
-  const { slug, demoType } = entry;
-  const frontMatter = `---
+const BODIES = {
+  'ui-strip': ({ slug }) => `{% strip "TODO(${slug}): annotated before/after label" %}{% endstrip %}`,
+  demo: demoBlock,
+  // Takeaways stay bare text in the tone div, as on every live case.
+  takeaway: ({ slug }) => `{% takeaways %}\n<li>\n${['junior', 'mid', 'staff'].map((t) => `<div class="tone-${t}">TODO(${slug}): takeaway/${t}.</div>`).join('\n')}\n</li>\n{% endtakeaways %}`,
+};
+
+/** A new case.md: the required blocks of the case blueprint, in order, as shortcodes with TODO copy. */
+export function buildCaseMd(entry, blueprint) {
+  const { slug } = entry;
+  const chapters = blueprint.blocks.filter((b) => b.required && !b.by).map((b) => {
+    const title = b.title || `TODO(${slug}): ${b.id} headline`;
+    const body = (BODIES[b.id] || (() => tones(b.id, slug)))(entry);
+    return `{% chapter "${b.id}", "${title}" %}\n\n${body}\n\n{% endchapter %}`;
+  });
+  return `---
 description: "TODO(${slug}): one-sentence description for SEO/social."
 slug: ${slug}
 relatedCases: []
----`;
-
-  const demoButtons =
-    demoType === 'toggle'
-      ? `        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            TODO: broken-state label
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            TODO: fixed-state label
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: TODO fixed-state label</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>`
-      : `        <div class="case-demo__viewport" id="demo-viewport"></div>`;
-
-  const body = `
-{# ── Chapter: Hook ── #}
-<section class="case-chapter" data-chapter="hook">
-  <h2>TODO(${slug}): hook headline</h2>
-${['junior', 'mid', 'staff'].map((t) => toneBlock('hook', t, slug)).join('\n')}
-</section>
-
-{# ── Chapter: Concept ── #}
-<section class="case-chapter" data-chapter="concept">
-  <h2>TODO(${slug}): concept headline</h2>
-${['junior', 'mid', 'staff'].map((t) => toneBlock('concept', t, slug)).join('\n')}
-</section>
-
-{# ── Chapter: Story ── #}
-<section class="case-chapter" data-chapter="story-1">
-  <h2>TODO(${slug}): story headline</h2>
-${['junior', 'mid', 'staff'].map((t) => toneBlock('story', t, slug)).join('\n')}
-</section>
-
-{# ── Chapter: UI strip ── #}
-<section class="case-chapter" data-chapter="ui-strip">
-  <h2>Pattern at a glance</h2>
-  <div class="case-ui-strip">
-    <p class="case-ui-strip__label">TODO(${slug}): annotated before/after label</p>
-  </div>
-</section>
-
-<section class="case-chapter" data-chapter="demo">
-  <h2>TODO(${slug}): demo headline</h2>
-${['junior', 'mid', 'staff'].map((t) => toneBlock('demo', t, slug)).join('\n')}
-
-  <section class="case-demo"
-           aria-label="TODO(${slug}): demo aria-label"
-           data-required="true"
-           data-demo-type="${demoType}"
-           data-demo-slug="${slug}">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">⚡ Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> TODO(${slug}): noscript summary.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-${demoButtons}
-      </div>
-    </div>
-  </section>
-</section>
-
-{# ── Chapter: FE Depth ── #}
-<section class="case-chapter" data-chapter="fe-depth">
-  <h2>TODO(${slug}): fe-depth headline</h2>
-${['junior', 'mid', 'staff'].map((t) => toneBlock('fe-depth', t, slug)).join('\n')}
-</section>
-
-{# ── Chapter: Takeaway ── #}
-<section class="case-chapter" data-chapter="takeaway">
-  <h2>Remember</h2>
-  <div class="case-takeaway">
-    <h3>Key takeaways</h3>
-    <ul>
-      <li>
-        <div class="tone-junior">TODO(${slug}): takeaway 1, junior.</div>
-        <div class="tone-mid">TODO(${slug}): takeaway 1, mid.</div>
-        <div class="tone-staff">TODO(${slug}): takeaway 1, staff.</div>
-      </li>
-    </ul>
-  </div>
-</section>
+---
+${chapters.join('\n\n')}
 `;
-
-  return `${frontMatter}\n${body}`;
 }
 
 /**

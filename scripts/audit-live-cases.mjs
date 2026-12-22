@@ -6,6 +6,9 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { createRequire } from 'module';
+
+const { caseHtml } = createRequire(import.meta.url)('../lib/case-source.js');
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..');
@@ -17,20 +20,17 @@ const demosDir = path.join(ROOT, 'src/assets/js/demos');
 
 const live = manifest.cases.filter((c) => c.status === 'live');
 
-function countTone(file, tone) {
-  if (!fs.existsSync(file)) return 0;
-  const s = fs.readFileSync(file, 'utf8');
+function countTone(s, tone) {
   return (s.match(new RegExp(`class="tone-${tone}"`, 'g')) || []).length;
 }
 
-function hasChapter(file, ch) {
-  if (!fs.existsSync(file)) return false;
-  return fs.readFileSync(file, 'utf8').includes(`data-chapter="${ch}"`);
+function hasChapter(s, ch) {
+  return s.includes(`data-chapter="${ch}"`);
 }
 
 const rows = live.map((c) => {
   const slug = c.slug;
-  const njk = path.join(casesDir, slug, 'index.njk');
+  const njk = caseHtml(slug) || '';
   const caseyPath = path.join(casesDir, slug, 'casey.json');
   const demoPath = path.join(demosDir, `${slug}.js`);
   const j = countTone(njk, 'junior');

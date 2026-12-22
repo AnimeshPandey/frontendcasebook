@@ -13,7 +13,7 @@ const count = (files, re) => files.reduce((n, f) => n + (read(f).match(re) || []
 
 export function measure() {
   const cases = fs.readdirSync(path.join(ROOT, 'src/cases'), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => `src/cases/${e.name}`);
-  const pages = cases.map((c) => `${c}/index.njk`).filter((f) => fs.existsSync(path.join(ROOT, f)));
+  const pages = cases.map((c) => [`${c}/index.njk`, `${c}/case.md`].find((f) => fs.existsSync(path.join(ROOT, f)))).filter(Boolean);
   const demos = list('src/assets/js/demos', (f) => f.endsWith('.js'));
   const css = [...list('src/assets/css', (f) => f.endsWith('.css')), 'public/assets/theme.css'];
   const front = (f) => read(f).split(/^---$/m)[1] || '';

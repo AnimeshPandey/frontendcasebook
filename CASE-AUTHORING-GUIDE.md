@@ -279,8 +279,9 @@ go live, tracked as its own follow-up, not blocking idea-status content.
 
 ## Learning path / chapter order
 
-The manifest's `chapters` array is the contract Eleventy renders in order
-(a case's real chapter list, from `raf-throttle-scroll`'s manifest entry):
+The case blueprint in `src/_data/blueprints.json` holds the order. `npm run new -- case <slug>`
+writes a new case as `case.md` in that order, and `tests/static/assert-blueprints.mjs` fails
+when any case page leaves it:
 
 ```
 hook → concept → story → ui-strip → demo → fe-depth → references → takeaway → next
