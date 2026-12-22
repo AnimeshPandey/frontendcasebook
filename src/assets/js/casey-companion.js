@@ -93,6 +93,7 @@
       caseyIntensity: 'full',
       caseProgress: {},
       confettiSeenSlugs: [],
+      reviewQueue: [],
     };
   }
 
@@ -416,7 +417,7 @@
    * 1-day catch window so a missed visit doesn't silently skip the slot).
    * `now` is injectable for tests; defaults to Date.now().
    */
-  function dueForReview(caseProgress, now) {
+  function dueForReview(caseProgress, now, queued) {
     now = now || Date.now();
     var due = [];
     Object.keys(caseProgress || {}).forEach(function (slug) {
@@ -428,7 +429,18 @@
       });
       if (isDue) due.push(slug);
     });
+    (queued || loadState().reviewQueue || []).forEach(function (slug) {
+      if (due.indexOf(slug) === -1) due.push(slug);
+    });
     return due;
+  }
+
+  // reviewQueue holds cases a quiz miss pointed to (written by quiz/page.mjs): due until remembered.
+  function clearReview(slug) {
+    var state = loadState();
+    if (!Array.isArray(state.reviewQueue) || state.reviewQueue.indexOf(slug) === -1) return;
+    state.reviewQueue = state.reviewQueue.filter(function (s) { return s !== slug; });
+    saveState(state);
   }
 
   /** First due-for-review slug with a known title, or null. Used to pick a single hub nudge. */
@@ -2095,5 +2107,6 @@
     readTier: readTier,
     dueForReview: dueForReview,
     pickReviewDueSlug: pickReviewDueSlug,
+    clearReview: clearReview,
   };
 }());

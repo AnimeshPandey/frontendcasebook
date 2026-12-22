@@ -37,7 +37,7 @@ export function newSeed(random = Math.random) {
 
 export function readParams(search) {
   const p = new URLSearchParams(search);
-  const list = (k) => (p.get(k) || '').split(',').map((s) => s.trim()).filter(Boolean);
+  const list = (k) => (p.get(k) || '').split(/[.,]/).map((s) => s.trim()).filter(Boolean);
   const n = Number(p.get('n'));
   return {
     tracks: list('t').filter((s) => /^[a-z0-9-]{1,60}$/.test(s)),
@@ -111,7 +111,8 @@ export function score(questions, picks, topicLabel = (t) => t) {
   });
   const all = [...topics.values()];
   const weak = all.filter((t) => t.missed.length && t.right / t.total < 0.7)
-    .sort((a, b) => a.right / a.total - b.right / b.total || b.missed.length - a.missed.length || a.label.localeCompare(b.label));
+    .sort((a, b) => b.missed.length - a.missed.length || a.right / a.total - b.right / b.total || a.label.localeCompare(b.label))
+    .slice(0, 5);
   return { right, total: questions.length, topics: all, weak, missed };
 }
 

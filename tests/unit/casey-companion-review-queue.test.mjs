@@ -38,6 +38,25 @@ function due(companion, progress, now) {
 }
 
 describe('dueForReview', () => {
+  it('adds cases a quiz miss queued, once each, after the ones due by time', () => {
+    const companion = makeCompanion();
+    const now = Date.now();
+    const progress = { 'case-a': { completedAt: new Date(now - 7.5 * DAY).toISOString() } };
+    assert.deepEqual(Array.from(companion.dueForReview(progress, now, ['case-b', 'case-a'])), ['case-a', 'case-b']);
+  });
+
+  it('reads the queue from the stored progress when none is passed', () => {
+    const win = {};
+    const blob = JSON.stringify({ v: 1, reviewQueue: ['case-q'] });
+    const ctx = vm.createContext({
+      window: win,
+      document: { getElementById: () => null, addEventListener: () => {} },
+      localStorage: { getItem: (k) => (k === 'casebook-companion-v1' ? blob : null), setItem: () => {}, removeItem: () => {} },
+    });
+    vm.runInContext(SRC, ctx);
+    assert.deepEqual(Array.from(win.CaseyCompanion.dueForReview({}, Date.now())), ['case-q']);
+  });
+
   it('is not due before the 7-day mark', () => {
     const companion = makeCompanion();
     const now = Date.now();
