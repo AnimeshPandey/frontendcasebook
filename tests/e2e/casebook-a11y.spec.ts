@@ -33,6 +33,7 @@ const DEFAULT_PAGES = [
   '/resize-observer-loop/',
   '/focus-visible-not-outline-none/',
   '/mcp-host-client-server/',
+  '/styleguide/',
 ];
 const PAGES = process.env.PAGES ? process.env.PAGES.split(",") : DEFAULT_PAGES;
 
