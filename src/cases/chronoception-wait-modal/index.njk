@@ -14,7 +14,7 @@ relatedCases: []
   </div>
   <div class="tone-mid">
     <p>
-      A typical export took about 40 seconds. Many people reloaded the page after 20 or so, which cancelled the export, and then started it again.
+      A typical export took about 40 seconds. Many people reloaded the page after 20 or so. The server still finished the export, but the reloaded page had no way to find the job, so they started it again.
     </p>
   </div>
   <div class="tone-staff">
@@ -127,9 +127,45 @@ for (const job of await get('/api/exports?state=running')) watch(job.id);</code>
       For jobs that take minutes, notify people when the job is done, with an in-app message or the Notifications API, so they can leave the tab and come back.
     </p>
     <p>
-      When not to: block when the next step really needs the result and the wait is short, such as saving a payment form, or when other edits would conflict with the work in progress. Then block only the part that depends on it, and say what is happening. Chapter 110 of the book goes further on runs that outlive the page.
+      When not to: block when the next step really needs the result and the wait is short, such as saving a payment form, or when other edits would conflict with the work in progress. Then block only the part that depends on it, and say what is happening. <a href="{{ '/book/110-background-agents-and-durable-runs/' | url }}">Chapter 110 of the book, Background Agents and Durable Runs</a>, goes further on runs that outlive the page.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A video export takes about 40 seconds behind a blocking full-screen spinner, and people reload thinking it froze. What fix does the case describe?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Make the spinner bigger and add a Please wait message</button>
+    <button class="case-check__opt" data-correct>Run it in the background with a status showing step and time left</button>
+    <button class="case-check__opt">Keep the overlay but speed up the spinner so it looks busy</button>
+  </div>
+  <p class="case-check__why">The story chapter: the overlay is gone, the export runs while the rest of the app keeps working, and a small status names the current step with a bar and an estimate of the time left.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Using the NN/g guidance the case quotes, which job suits a looping spinner with no estimate?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>A save that usually finishes in about 5 seconds</button>
+    <button class="case-check__opt">A video export that usually takes about 40 seconds</button>
+    <button class="case-check__opt">A click response that finishes in under 0.1 seconds</button>
+    <button class="case-check__opt">A report that takes several minutes to build</button>
+  </div>
+  <p class="case-check__why">The concept chapter: NN/g reserves a looping spinner for actions that take between 2 and 10 seconds; under 0.1 seconds feels instant, and longer work needs progress with an estimate or a background job.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">When does the case say blocking the interface during a wait is still the right call?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Whenever the job runs on the server rather than in the browser</button>
+    <button class="case-check__opt">When the wait is long, so people can't start other work meanwhile</button>
+    <button class="case-check__opt" data-correct>When the next step needs the result and the wait is short, like saving a payment form</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: block when the next step really needs the result and the wait is short, such as saving a payment form, or when other edits would conflict, and then block only the part that depends on it.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

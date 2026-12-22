@@ -114,8 +114,8 @@ async function onExport() {
     const { cardLast4, expiredOn } = await res.json();
     const box = document.getElementById('export-error');
     box.setAttribute('role', 'alert');
-    box.innerHTML = `Export needs an active plan. Your card ending ${cardLast4}
-      expired on ${expiredOn}. &lt;a href="/billing"&gt;Update card&lt;/a&gt;`;
+    const link = Object.assign(document.createElement('a'), { href: '/billing', textContent: 'Update card' });
+    box.replaceChildren(`Export needs an active plan. Your card ending ${cardLast4} expired on ${expiredOn}. `, link);   // text, never markup
   }
 }</code></pre>
     <p>
@@ -130,6 +130,41 @@ async function onExport() {
       When not to: a site-wide banner is still right for news that touches every page and has no single action to sit beside, such as planned downtime. Keep it in the app's own notice style, one at a time, and let people dismiss it.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A billing warning in a bright, colourful banner at the top of the app is being ignored, and exports keep failing. Which fix does the case recommend?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Make the banner brighter and add an icon so it stands out more</button>
+    <button class="case-check__opt">Repeat the same banner on every page so nobody can miss it</button>
+    <button class="case-check__opt" data-correct>Show a specific message next to the Export button when it fails</button>
+  </div>
+  <p class="case-check__why">The story chapter: the team removed the banner and now shows the billing message right under the Export button when an export fails, because people skip anything that looks like an ad.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A billing message appears under the Export button only after an export fails. Which use of the alert role matches the case?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Give that message <code>role="alert"</code>, since it appears after the action fails</button>
+    <button class="case-check__opt">Give the site-wide banner <code>role="alert"</code> so it is announced on every page load</button>
+    <button class="case-check__opt">Skip ARIA, since screen readers read out any new text added to the page</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: use role="alert" for a message that appears because an action failed; a banner that sits on every page shouldn't be an alert, because the role is for dynamically displayed content, not content on page load.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">When does the case say a site-wide banner is still the right place for a message?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">For a billing problem that blocks one feature, such as exports</button>
+    <button class="case-check__opt" data-correct>For news like planned downtime with no single action to sit beside</button>
+    <button class="case-check__opt">Whenever a message is urgent enough that it must look unlike the app</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: a site-wide banner is still right for news that touches every page and has no single action to sit beside, such as planned downtime, kept in the app's own notice style and dismissible.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

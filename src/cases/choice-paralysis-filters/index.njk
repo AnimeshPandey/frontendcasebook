@@ -110,13 +110,14 @@ relatedCases: []
       The count for an option ignores that filter's own choice and applies every other one:
     </p>
     <pre class="case-code"><code>function facetCounts(rows, picked, field, options) {
-  const others = Object.entries(picked).filter(([k]) =&gt; k !== field);
-  const base = rows.filter((r) =&gt; others.every(([k, v]) =&gt; r[k] === v));
+  // picked: { status: ['Refunded'], month: ['March', 'April'] }
+  const others = Object.entries(picked).filter(([k, vs]) =&gt; k !== field &amp;&amp; vs.length);
+  const base = rows.filter((r) =&gt; others.every(([k, vs]) =&gt; vs.includes(r[k])));
   return new Map(options.map((v) =&gt; [v, base.filter((r) =&gt; r[field] === v).length]));
 }
 
 // disable an option that would empty the list, unless it is the one chosen
-const disabled = counts.get(value) === 0 &amp;&amp; picked[field] !== value;
+const disabled = counts.get(value) === 0 &amp;&amp; !picked[field]?.includes(value);
 
 // a saved view is a link: /orders?status=Refunded&amp;amount=over-100
 const view = new URLSearchParams({ status: 'Refunded', amount: 'over-100' });</code></pre>
@@ -131,6 +132,41 @@ const view = new URLSearchParams({ status: 'Refunded', amount: 'over-100' });</c
       Not every list needs this. A list of 30 orders needs a search box, not facets. And when counts are too expensive, keep the escape route Baymard asks for: a zero-results message that names a filter to remove.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">People on an orders dashboard with 12 visible filters rarely use them. What did the case's fix do with the filters?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Kept the four most used filters visible and put the rest behind More filters</button>
+    <button class="case-check__opt">Hid all twelve filters behind one Filters button to clear the screen</button>
+    <button class="case-check__opt">Kept all twelve visible but sorted them alphabetically for scanning</button>
+  </div>
+  <p class="case-check__why">The story chapter: the team kept the four most used filters visible and moved the other eight into a More filters section; the fe-depth chapter adds that hiding everything makes filtering slow in a different way.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A user has picked Status: Refunded and Month: March. How should the count shown next to each month option be computed?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Count rows matching every chosen filter, the March choice included</button>
+    <button class="case-check__opt">Count each month across all orders, ignoring the other chosen filters</button>
+    <button class="case-check__opt" data-correct>Apply every other chosen filter, ignore the month choice, then count each month</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: the count for an option ignores that filter's own choice and applies every other one, so a count that forgets the other filters fails the test.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">How does the case treat the idea that more choice makes people choose less?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">As settled science, so every filter UI should show as few options as it can</button>
+    <button class="case-check__opt" data-correct>As mixed evidence, resting the fix on less reading and no dead ends instead</button>
+    <button class="case-check__opt">As true for shopping only, so dashboards gain little from fewer filters</button>
+  </div>
+  <p class="case-check__why">The concept chapter: a 2010 meta-analysis of 50 experiments found a mean effect of virtually zero with large variance, so the case for fewer visible filters rests on less to read and no dead ends.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

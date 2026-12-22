@@ -10,7 +10,7 @@ relatedCases:
 <section class="case-chapter" data-chapter="hook">
   <h2>You optimized the wrong element</h2>
   <div class="tone-junior">
-    <p>Your team spends two sprints optimizing the hero image: WebP, lazy loading, CDN, srcset. Lighthouse LCP score barely moves. You dig into the filmstrip and finally notice: the browser flagged the <em>headline text</em> as the Largest Contentful Paint element, not the image. All that image work had zero effect on LCP.</p>
+    <p>Your team spends two sprints optimizing the hero image: WebP, compression, CDN, srcset. Lighthouse LCP score barely moves. You dig into the filmstrip and finally notice: the browser flagged the <em>headline text</em> as the Largest Contentful Paint element, not the image. All that image work had zero effect on LCP.</p>
   </div>
   <div class="tone-mid">
     <p>LCP is whichever element has the largest visible area when it first renders. Usually that's an image, but not always: in the 2025 Web Almanac it was text on 23.7% of mobile pages and 14.4% of desktop ones. Only the visible part of an element counts, so a cropped or offscreen image shrinks. And an image that covers the whole screen doesn't count at all, because the browser treats it as background.</p>
@@ -172,6 +172,41 @@ relatedCases:
   <div class="tone-staff">
     <p><code>font-display: swap</code> removes invisible text but brings a flash when the custom font swaps in, and the swap can shift the layout. In Chrome the fallback's paint is what LCP records, so <code>swap</code> is usually the right choice. <code>font-display: optional</code> is stricter: if the font isn't ready within about 100ms, the page keeps the fallback and never swaps. Choose <code>optional</code> when a steady layout matters more than showing your brand font on the first visit. Then look at the parts: for an image LCP, work on the largest of the four. For a text LCP, everything after the first byte is render delay, so list what holds up rendering (fonts, stylesheets, scripts) and remove it one item at a time.</p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A team spent two sprints compressing and resizing the hero image, and LCP barely moved. What should they have done first?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Converted the hero to AVIF, which is smaller than WebP</button>
+    <button class="case-check__opt">Added <code>loading="lazy"</code> so the hero stops competing</button>
+    <button class="case-check__opt" data-correct>Checked which element is the LCP in the Performance panel</button>
+  </div>
+  <p class="case-check__why">The hook says identifying the LCP element should be the first step, not an assumption: the Performance panel's LCP card and a PerformanceObserver both name the element.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A hero image covers the whole first screen, and a large <code>&lt;h1&gt;</code> headline sits over it. Which does Chrome report as the LCP element?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The <code>&lt;h1&gt;</code>, because a full-screen image is treated as background</button>
+    <button class="case-check__opt">The image, because it has the largest visible area</button>
+    <button class="case-check__opt">The image, because images always outrank text for LCP</button>
+  </div>
+  <p class="case-check__why">The hook chapter: an image that covers the whole screen doesn't count at all, because the browser treats it as background, so the headline wins.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Text is the LCP element and its font arrived late. Where does that wait show up in the four-part LCP breakdown from the web-vitals library?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">In resource load duration, as the font download</button>
+    <button class="case-check__opt" data-correct>In element render delay, with both load parts at zero</button>
+    <button class="case-check__opt">In time to first byte, since the font blocks the response</button>
+  </div>
+  <p class="case-check__why">The concept chapter: text has no file of its own in the breakdown, so the two middle parts show as zero even when the text waited for a font, and the whole wait lands in element render delay.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

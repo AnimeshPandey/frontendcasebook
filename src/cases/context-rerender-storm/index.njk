@@ -86,7 +86,7 @@ function ThemeProvider({ children }) {
   </div>
   <div class="tone-staff">
     <p>
-      The team also found, while doing this, a provider that memoized its context value correctly but recreated the setter functions inside it on every render (<code>value=&#123;&#123; theme, setTheme: (t) =&gt; setThemeState(t) &#125;&#125;</code> instead of a stable, top-level <code>setTheme</code>), which defeated the <code>useMemo</code> entirely since the object's contents, and therefore whether the memo's dependency array should be considered "changed," included a function recreated fresh every render. The general lesson: memoizing the context value object is necessary but not sufficient, everything inside that object needs a stable identity too, or the memoization is cosmetic.
+      The team also found, while doing this, a provider that wrapped its setter in the component body, <code>const setTheme = (t) =&gt; setThemeState(t)</code>, and listed it in the memo's dependencies: <code>useMemo(() =&gt; (&#123; theme, setTheme &#125;), [theme, setTheme])</code>. The wrapper is a new function on every render, so a dependency changed every render and the memo rebuilt the object every time. Passing <code>setThemeState</code> itself, which React keeps stable, fixed it. The general lesson: memoizing the context value object is necessary but not sufficient; everything the memo depends on needs a stable identity too, or the memoization is cosmetic.
     </p>
   </div>
 </section>
@@ -108,7 +108,7 @@ function ThemeProvider({ children }) {
     <p>The fixed version isn't just "add more contexts," notice the <code>useMemo</code> on each provider's value, that's the half of the fix that's easy to add a context split without and still not fix anything.</p>
   </div>
   <div class="tone-staff">
-    <p>Notice the comment on the setter functions: a memoized value object with an unstable function inside it still breaks the optimization, memoization has to go all the way down, past the outermost object.</p>
+    <p>Notice the comment on the setter functions: a memoized value that depends on a function created fresh each render is rebuilt every render, so memoization has to go all the way down, past the outermost object.</p>
   </div>
 
   {% demo {"title":"One Context holding user, theme, and notifications together re-renders every consumer on any change (broken) vs. splitting into focused, memoized contexts so each consumer only re-renders for what it reads (fixed)","type":"code-only","noscript":"<strong>Demo requires JavaScript.</strong> This demo compares one shared Context re-rendering every consumer on any value change against split, individually memoized contexts that scope re-renders to only interested consumers; it requires JavaScript to run in your browser."} %}
@@ -166,9 +166,46 @@ function ThemeToggle() {
   </div>
   <div class="tone-staff">
     <p>
-      Splitting contexts and memoizing values solves re-renders caused by <em>unrelated</em> data sharing one context, it does not solve a consumer that reads a large, single, frequently-changing value (a big <code>notifications</code> array) and only cares about a derived slice of it (the count). For that, memoize the derived value at the point of use (<code>useMemo(() =&gt; notifications.length, [notifications])</code> still re-renders when the array reference changes, so this specific case usually wants the count tracked as its own piece of state, or a selector-based state library that can subscribe to a computed slice without subscribing to the whole array's identity.
+      Splitting contexts and memoizing values solves re-renders caused by <em>unrelated</em> data sharing one context, it does not solve a consumer that reads a large, single, frequently-changing value (a big <code>notifications</code> array) and only cares about a derived slice of it (the count). For that, memoizing the derived value at the point of use doesn't help (<code>useMemo(() =&gt; notifications.length, [notifications])</code> still re-renders when the array reference changes), so this specific case usually wants the count tracked as its own piece of state, or a selector-based state library that can subscribe to a computed slice without subscribing to the whole array's identity.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A header reads only <code>theme</code> from one <code>AppContext</code> that also holds a fast-changing notifications array. Which fix stops it re-rendering on every notification?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Wrap the header in <code>React.memo</code> so it skips the extra renders</button>
+    <button class="case-check__opt">Destructure only <code>theme</code> from <code>useContext</code> so only that field subscribes</button>
+    <button class="case-check__opt" data-correct>Give user, theme and notifications each their own context</button>
+  </div>
+  <p class="case-check__why">The concept chapter: stop putting unrelated data in one context. With its own ThemeContext, the header only re-renders when theme changes, since a useContext subscription covers the whole context value, not one field.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A provider passes <code>value={{ "{{" }} theme, setTheme }}</code> inline. Its parent re-renders, but <code>theme</code> has not changed. What happens to the consumers?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">They skip rendering, because React compares the value's fields deeply</button>
+    <button class="case-check__opt" data-correct>They re-render, because the value is a new object reference each render</button>
+    <button class="case-check__opt">They skip rendering, because the theme value they read is unchanged</button>
+    <button class="case-check__opt">They re-render only if they are not wrapped in <code>React.memo</code></button>
+  </div>
+  <p class="case-check__why">The concept chapter: an inline value object is a brand-new reference on every render of the provider, and React compares context values by reference, not by deep equality, so every consumer re-renders. Wrapping the value in useMemo fixes it.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A badge shows only the notification count, read from its own memoized NotificationsContext. What stops it re-rendering on every new notification?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Track the count as its own state, or use a selector-based library</button>
+    <button class="case-check__opt">Wrap the count in <code>useMemo</code> with the notifications array as dependency</button>
+    <button class="case-check__opt">Wrap the badge in <code>React.memo</code> so context changes are skipped</button>
+    <button class="case-check__opt">Nothing more, since splitting the context already scopes it to the count</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: memoizing the count still re-renders when the array reference changes, so this case usually wants the count tracked as its own state, or a selector-based library that subscribes to a computed slice.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}
@@ -180,7 +217,7 @@ function ThemeToggle() {
       <li>
         <div class="tone-junior">Every component reading a Context re-renders whenever that context's value changes, even if the component only cares about one field inside it that didn't change.</div>
         <div class="tone-mid">Split unrelated data into separate contexts by what changes together, and wrap each provider's value in useMemo so an unrelated render doesn't create a new object reference.</div>
-        <div class="tone-staff">Memoization has to be structural all the way down, an inline setter wrapper or an unstable nested value inside a memoized object defeats the optimization, and splitting contexts doesn't help a consumer that only needs a derived slice of one large, frequently-changing value.</div>
+        <div class="tone-staff">Memoization has to be structural all the way down, a setter wrapper the memo depends on, or an unstable nested value, defeats the optimization, and splitting contexts doesn't help a consumer that only needs a derived slice of one large, frequently-changing value.</div>
       </li>
     </ul>
   </div>

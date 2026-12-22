@@ -1,5 +1,5 @@
 ---
-description: "A shop preconnected to its font host without crossorigin, so the hint only saved a DNS lookup, and the font file was still found late, inside the CSS. The headline stayed invisible for nearly two seconds on mobile. preconnect warms a connection; preload fetches the file. Fonts need crossorigin on both."
+description: "A shop preconnected to its font host without crossorigin, so the connection it warmed was not one the font request could use, and the font file was still found late, inside the CSS. The headline stayed invisible for nearly two seconds on mobile. preconnect warms a connection; preload fetches the file. Fonts need crossorigin on both."
 slug: preconnect-fonts
 relatedCases: []
 ---
@@ -120,6 +120,41 @@ relatedCases: []
 &lt;/style&gt;</code></pre>
     <p>A font used only below the fold is not worth a preload: it takes bandwidth from what the first screen needs, and it can load when the page asks for it.</p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A headline font is only found once the browser reads the CSS, so the headline stays blank. Which change makes the font file start downloading from the HTML head?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A <code>preconnect</code> to the font host, so its files come early</button>
+    <button class="case-check__opt" data-correct>A <code>preload</code> of the font file with <code>as="font"</code> and <code>crossorigin</code></button>
+    <button class="case-check__opt">Adding <code>font-display: swap</code> to the <code>@font-face</code> rule</button>
+  </div>
+  <p class="case-check__why">The concept chapter: preconnect only warms a connection, while preload tells the browser to download a specific file now. The team preloaded the headline's font file with crossorigin.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Why does a <code>preload</code> for a font need the <code>crossorigin</code> attribute, according to the case?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The font host refuses requests that carry no credentials</button>
+    <button class="case-check__opt">It is only needed when the font is on another origin</button>
+    <button class="case-check__opt" data-correct>Fonts are fetched in anonymous CORS mode, so the hint must match</button>
+  </div>
+  <p class="case-check__why">The concept chapter: fonts are fetched in anonymous CORS mode, and MDN says a font preload needs crossorigin even on the same origin so it matches the real request.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A page hard-codes a <code>preload</code> for a font file on a third-party font host. What can quietly break it later?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The host's font CSS changes its file URLs, so the preload misses</button>
+    <button class="case-check__opt">Browsers drop preloads for cross-origin fonts after the first visit</button>
+    <button class="case-check__opt">Preloads only apply to fonts served from the page's own origin</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: third-party font CSS can change its file URLs, which silently breaks a hard-coded preload. Self-hosting or inlining the @font-face rules avoids the guess.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}
