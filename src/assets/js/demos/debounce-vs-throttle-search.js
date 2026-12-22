@@ -84,7 +84,7 @@ function setup(vp, mode) {
     const thr = throttleTimes(keyTimes);
     const span = Math.max(...deb, ...thr, keyTimes.at(-1)) - t0 + 120;
     timeline.innerHTML = `<p style="margin:0 0 4px;font-size:11.5px;color:var(--casebook-ink-faint);">Last burst: when each strategy fires (dots) for the same keystrokes</p>` +
-      lane('Every keystroke', keyTimes, t0, span, '#B2555D', mode === 'broken') +
+      lane('Every keystroke', keyTimes, t0, span, 'var(--broken)', mode === 'broken') +
       lane(`Throttle ${WAIT}ms`, thr, t0, span, 'var(--casebook-ink-faint)', false) +
       lane(`Debounce ${WAIT}ms`, deb, t0, span, 'var(--casebook-accent)', mode === 'fixed');
   };

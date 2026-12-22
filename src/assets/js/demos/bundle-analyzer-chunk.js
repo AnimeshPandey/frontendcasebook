@@ -78,7 +78,7 @@ function renderTreemap(vp) {
     $('[data-total]').innerHTML = `main.js: <strong>${kb(m.total)}</strong>${n === 1 ? ', as it was before the merge' : `, ${kb(m.total - 210)} more than before`}`;
     $('[data-map]').innerHTML = m.boxes.map((b) => {
       const hot = b.col === 0;
-      return `<div style="position:absolute;box-sizing:border-box;left:${pc(b.x)};top:${pc(b.y)};width:${pc(b.w)};height:${pc(b.h)};padding:3px 5px;overflow:hidden;font-size:12px;line-height:1.25;border:1px solid var(--casebook-bg);${hot ? 'background:#A34851;color:#fff;font-weight:700;' : 'background:var(--casebook-border);color:var(--casebook-ink);'}">${b.w > 0.18 ? b.name : ''}</div>`;
+      return `<div style="position:absolute;box-sizing:border-box;left:${pc(b.x)};top:${pc(b.y)};width:${pc(b.w)};height:${pc(b.h)};padding:3px 5px;overflow:hidden;font-size:12px;line-height:1.25;border:1px solid var(--casebook-bg);${hot ? 'background:var(--casebook-critical);color:var(--casebook-bg);font-weight:700;' : 'background:var(--casebook-border);color:var(--casebook-ink);'}">${b.w > 0.18 ? b.name : ''}</div>`;
     }).join('');
     $('[data-list]').innerHTML = [...m.boxes].sort((a, b) => b.kb - a.kb).map((b) => `<li style="display:flex;justify-content:space-between;gap:8px;${b.col === 0 ? 'font-weight:700;' : ''}"><span>${b.name}</span><span>${kb(b.kb)}</span></li>`).join('');
     $('[data-checks]').innerHTML = [

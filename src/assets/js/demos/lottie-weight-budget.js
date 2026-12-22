@@ -4,7 +4,7 @@ const LOTTIE_KB = 76.8;
 const JSON_KB = 38;
 const KBPS = 1000;
 const CHECK_CSS = `.check path{stroke-dasharray:48;stroke-dashoffset:48;animation:draw .5s ease-out forwards}@keyframes draw{to{stroke-dashoffset:0}}@media (prefers-reduced-motion:reduce){.check path{animation:none;stroke-dashoffset:0}}`;
-const CHECK_SVG = `<svg class="check" viewBox="0 0 52 52" width="52" height="52" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="none" stroke="#2F8A4A" stroke-width="3"/><path d="M15 27l7 7 15-15" fill="none" stroke="#2F8A4A" stroke-width="4" stroke-linecap="round"/></svg>`;
+const CHECK_SVG = `<svg class="check" viewBox="0 0 52 52" width="52" height="52" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="none" stroke="var(--casebook-ok)" stroke-width="3"/><path d="M15 27l7 7 15-15" fill="none" stroke="var(--casebook-ok)" stroke-width="4" stroke-linecap="round"/></svg>`;
 const CSS_BYTES = new Blob([CHECK_CSS + CHECK_SVG]).size;
 
 function setup(vp, mode) {

@@ -2,8 +2,8 @@ import { wireToggleDemo, PRM } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const CONNECT = '#8A7F72';
-const DOWNLOAD = '#B8562F';
+const CONNECT = 'var(--casebook-border-2)';
+const DOWNLOAD = 'var(--casebook-accent)';
 const TILE = 'padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;';
 const BLOCK = 3000;
 

@@ -43,7 +43,7 @@ function setup(vp, mode) {
     for (let k = 0; k < 5; k++) { const t0 = performance.now(); parsed = JSON.parse(body); times.push(performance.now() - t0); }
     times.sort((a, b) => a - b);
     const members = parsed.data.team.members;
-    $('[data-avatars]').innerHTML = members.slice(0, 60).map((m, i) => `<span title="${m.name}" style="display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:${COLOURS[i % 5]};color:#fff;font-size:11px;font-weight:700;">${m.name.split(' ').map((w) => w[0]).join('').slice(0, 2)}</span>`).join('') + '<span style="align-self:center;font-size:12px;color:var(--casebook-ink-muted);">+140</span>';
+    $('[data-avatars]').innerHTML = members.slice(0, 60).map((m, i) => `<span title="${m.name}" style="display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:${COLOURS[i % 5]};color:var(--white);font-size:11px;font-weight:700;">${m.name.split(' ').map((w) => w[0]).join('').slice(0, 2)}</span>`).join('') + '<span style="align-self:center;font-size:12px;color:var(--casebook-ink-muted);">+140</span>';
     const fields = leaves(members[0]);
     $('[data-out]').innerHTML = `Response: <strong style="color:${bytes > 100000 ? BAD : OK};">${(bytes / 1024).toFixed(0)} KB</strong> · parse <strong>${times[2].toFixed(2)} ms</strong> on this device (median of 5)<br>Fields requested per person: <strong style="color:${fields > 3 ? BAD : OK};">${fields}</strong> · fields the avatar row reads: <strong>3</strong>`;
   });

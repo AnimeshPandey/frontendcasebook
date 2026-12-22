@@ -4,7 +4,7 @@ let teardown = null;
 
 const BTN = 'padding:8px 14px;border-radius:8px;font-size:13px;cursor:pointer;font-family:inherit;';
 const GHOST = BTN + 'background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
-const DANGER = BTN + 'background:#B2555D;color:#fff;border:1px solid #B2555D;';
+const DANGER = BTN + 'background:var(--casebook-critical);color:var(--on-state);border:1px solid var(--casebook-critical);';
 const BOX = 'background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:12px;padding:20px;width:min(92vw,380px);box-shadow:0 12px 40px rgba(28,23,20,.25);';
 
 function panel() {

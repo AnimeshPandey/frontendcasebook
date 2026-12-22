@@ -63,7 +63,7 @@ function setupBroken(vp) {
       const banner = vp.querySelector('#cbk-ffl-banner');
       if (banner && !PRM) {
         banner.animate(
-          [{ backgroundColor: 'color-mix(in srgb, #c0392b 35%, var(--casebook-surface-2))' }, { backgroundColor: 'color-mix(in srgb, var(--casebook-accent) 18%, var(--casebook-surface-2))' }],
+          [{ backgroundColor: 'color-mix(in srgb, var(--casebook-critical) 35%, var(--casebook-surface-2))' }, { backgroundColor: 'color-mix(in srgb, var(--casebook-accent) 18%, var(--casebook-surface-2))' }],
           { duration: 900, easing: 'ease-out' }
         );
       }

@@ -14,7 +14,7 @@ function setup(vp, eager) {
           <span id="cbk-lcp-hero-time" style="font-weight:600;color:var(--casebook-ink);"></span>
         </div>
         <div style="position:relative;height:16px;background:var(--casebook-surface-2);border-radius:4px;overflow:hidden;">
-          <div id="cbk-lcp-hero-bar" style="height:100%;width:0%;background:${eager ? 'var(--casebook-accent)' : '#B2555D'};"></div>
+          <div id="cbk-lcp-hero-bar" style="height:100%;width:0%;background:${eager ? 'var(--casebook-accent)' : 'var(--broken)'};"></div>
         </div>
       </div>
       <div style="margin-bottom:12px;">

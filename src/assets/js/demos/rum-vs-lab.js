@@ -3,7 +3,7 @@ import { wireToggleDemo } from './_demo-utils.js';
 const OK = 'var(--casebook-ok)';
 const WARN = 'var(--casebook-warn)';
 const BAD = 'var(--casebook-critical)';
-const LAB = '#2F6FDE';
+const LAB = 'var(--casebook-accent)';
 const LAB_LCP = 1.9;
 const GROUPS = [['Desktop', 1.7], ['Mid-range phone', 2.6], ['Low-end phone', 3.8]];
 const MAX = 8;

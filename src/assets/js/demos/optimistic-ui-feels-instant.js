@@ -75,7 +75,7 @@ function setup(vp, mode) {
   const paint = () => stars.forEach((b, i) => {
     const waiting = mode === 'broken' && pending[i] > 0;
     b.textContent = waiting ? '…' : shown[i] ? '★' : '☆';
-    b.style.color = shown[i] ? '#B7791F' : 'var(--casebook-ink-muted)';
+    b.style.color = shown[i] ? 'var(--casebook-warn)' : 'var(--casebook-ink-muted)';
     b.style.opacity = mode === 'fixed' && pending[i] > 0 ? '0.75' : '1';
     b.setAttribute('aria-pressed', String(shown[i]));
     b.setAttribute('aria-busy', String(waiting));

@@ -4,13 +4,13 @@ function renderBroken(vp) {
   vp.innerHTML = `
     <div style="padding:14px 16px;">
       <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✗ CI log. This is the entire failure record.</p>
-      <div style="background:#1b1b1b;border-radius:6px;padding:12px 14px;font-family:ui-monospace,monospace;font-size:12px;line-height:1.6;color:#e5e5e5;">
-        <div style="color:#f28b82;">1) checkout.spec.ts:47:9 › completes checkout with saved card</div>
-        <div style="color:#9aa0a6;margin-top:6px;">Error: Timed out 5000ms waiting for expect(locator).toBeVisible()</div>
-        <div style="color:#9aa0a6;">Locator: getByRole('heading', { name: 'Order confirmed' })</div>
-        <div style="color:#9aa0a6;">Expected: visible, Received: &lt;element(s) not found&gt;</div>
-        <div style="color:#9aa0a6;margin-top:6px;">at checkout.spec.ts:47:26</div>
-        <div style="color:#9aa0a6;">1 failed, 23 passed (1.4m)</div>
+      <div style="background:var(--casebook-surface-2);border-radius:6px;padding:12px 14px;font-family:ui-monospace,monospace;font-size:12px;line-height:1.6;color:var(--casebook-ink);">
+        <div style="color:var(--casebook-critical);">1) checkout.spec.ts:47:9 › completes checkout with saved card</div>
+        <div style="color:var(--casebook-ink-faint);margin-top:6px;">Error: Timed out 5000ms waiting for expect(locator).toBeVisible()</div>
+        <div style="color:var(--casebook-ink-faint);">Locator: getByRole('heading', { name: 'Order confirmed' })</div>
+        <div style="color:var(--casebook-ink-faint);">Expected: visible, Received: &lt;element(s) not found&gt;</div>
+        <div style="color:var(--casebook-ink-faint);margin-top:6px;">at checkout.spec.ts:47:26</div>
+        <div style="color:var(--casebook-ink-faint);">1 failed, 23 passed (1.4m)</div>
       </div>
       <p style="font-size:12px;color:var(--casebook-ink-muted);margin:12px 0 0;">Was it a crash? A redirect? An overlay? Slow render? Nothing here tells you, and it passes every time you re-run it locally.</p>
     </div>`;
@@ -35,7 +35,7 @@ function renderFixed(vp) {
     dom: `
       <p style="margin:0 0 8px;color:var(--casebook-ink);font-weight:600;">Snapshot at click attempt, action #14</p>
       <div style="border:1px dashed var(--casebook-accent);border-radius:6px;padding:10px;position:relative;background:var(--casebook-bg);">
-        <div style="background:#F4E3B2;color:#6B4E1A;font-size:11px;padding:6px 10px;border-radius:4px;margin-bottom:8px;">🍪 We use cookies, <u>Accept</u></div>
+        <div style="background:var(--casebook-surface-2);color:var(--casebook-warn);font-size:11px;padding:6px 10px;border-radius:4px;margin-bottom:8px;">🍪 We use cookies, <u>Accept</u></div>
         <div style="opacity:.35;pointer-events:none;">
           <div style="font-size:12px;color:var(--casebook-ink-muted);">Order summary, $84.20</div>
           <button style="margin-top:8px;padding:6px 12px;font-size:11px;border-radius:5px;border:none;background:var(--casebook-accent);color:var(--casebook-accent-contrast);">Place order</button>

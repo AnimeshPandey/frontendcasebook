@@ -78,7 +78,7 @@ function setup(vp, mode) {
   const toast = () => {
     stats.toasts++;
     const box = $('[data-toasts]');
-    box.insertAdjacentHTML('afterbegin', `<div style="padding:7px 10px;border-radius:6px;background:#3a1f1a;color:#fff;font-size:12.5px;">Something went wrong. Please try again.</div>`);
+    box.insertAdjacentHTML('afterbegin', `<div style="padding:7px 10px;border-radius:6px;background:var(--casebook-critical);color:var(--on-state);font-size:12.5px;">Something went wrong. Please try again.</div>`);
     while (box.children.length > 3) box.lastElementChild.remove();
   };
 

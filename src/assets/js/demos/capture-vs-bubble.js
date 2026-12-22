@@ -39,7 +39,7 @@ function template() {
 
 function flash(el) {
   if (!el) return;
-  el.style.backgroundColor = 'var(--casebook-accent-soft, #f2ede4)';
+  el.style.backgroundColor = 'var(--casebook-accent-soft, var(--casebook-surface-2))';
   setTimeout(() => { el.style.backgroundColor = ''; }, 220);
 }
 

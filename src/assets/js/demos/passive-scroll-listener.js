@@ -21,11 +21,11 @@ function setup(vp, mode) {
     <div style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-bottom:8px;${MONO}color:var(--casebook-ink-muted);">
       <span>feed.addEventListener('wheel', track, { passive: ${passive} })</span>
     </div>
-    <div data-feed tabindex="0" aria-label="Story feed" style="height:280px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--casebook-border);border-radius:10px;background:#fff;color:#1f1d1a;font:13.5px/1.4 system-ui,sans-serif;">
+    <div data-feed tabindex="0" aria-label="Story feed" style="height:280px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--casebook-border);border-radius:10px;background:var(--casebook-surface);color:var(--casebook-ink);font:13.5px/1.4 system-ui,sans-serif;">
       ${Array.from({ length: 36 }, (_, i) => `
-        <div style="display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid #eee;">
+        <div style="display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--casebook-border);">
           <div aria-hidden="true" style="flex:0 0 48px;height:36px;border-radius:6px;background:hsl(${(i * 47) % 360} 35% 78%);"></div>
-          <div><div style="font-weight:600;">${STORIES[i % STORIES.length]}</div><div style="font-size:12px;color:#6b6b6b;">Story ${i + 1} · ${2 + (i % 7)} min read</div></div>
+          <div><div style="font-weight:600;">${STORIES[i % STORIES.length]}</div><div style="font-size:12px;color:var(--casebook-ink-muted);">Story ${i + 1} · ${2 + (i % 7)} min read</div></div>
         </div>`).join('')}
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px;">

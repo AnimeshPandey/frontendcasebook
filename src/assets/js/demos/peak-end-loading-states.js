@@ -2,7 +2,7 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const ACCENT = '#B8562F';
+const ACCENT = 'var(--casebook-accent)';
 const BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const STEPS = [['Fetching 3 data sources', 0, 900], ['Joining 1.2 million rows', 900, 4600], ['Drawing charts', 4600, 5600]];
 const TOTAL = 5600;

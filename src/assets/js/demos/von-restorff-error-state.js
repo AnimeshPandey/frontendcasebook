@@ -1,7 +1,7 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
-const RED = '#C42B1C';
+const RED = 'var(--casebook-critical)';
 const RED_TEXT = 'var(--casebook-critical)';
 const TILE = 'padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;';
 const FIELDS = [
@@ -44,14 +44,14 @@ function setup(vp, mode) {
     }
     return `<div data-field="${id}" style="padding:6px 0;">
       <label for="vr-${id}" style="font-weight:600;">${label}${optional ? '' : ` <span data-red style="color:${RED_TEXT};">*</span>`}</label>
-      <input id="vr-${id}" value="${val}" style="${input}border:1px solid ${RED}66;">
+      <input id="vr-${id}" value="${val}" style="${input}border:1px solid color-mix(in srgb,${RED} 40%,transparent);">
       <p ${err ? 'data-err' : 'data-red'} style="margin:3px 0 0;font-size:11.5px;color:${RED_TEXT};">${err ? msg : optional ? 'Optional' : 'Required'}</p>
     </div>`;
   };
 
   const render = () => {
     vp.querySelector('[data-form]').innerHTML = `
-      ${!fixed ? `<p data-red style="margin:0 0 8px;padding:6px 10px;border-radius:6px;background:${RED};color:#fff;font-size:12.5px;font-weight:700;">Free delivery ends tonight. Order in the next 3 hours.</p>` : ''}
+      ${!fixed ? `<p data-red style="margin:0 0 8px;padding:6px 10px;border-radius:6px;background:${RED};color:var(--on-state);font-size:12.5px;font-weight:700;">Free delivery ends tonight. Order in the next 3 hours.</p>` : ''}
       ${fixed && bad ? `<div data-summary tabindex="-1" role="alert" style="margin:0 0 8px;padding:8px 10px;border:3px solid ${RED};border-radius:6px;">
         <p style="margin:0 0 4px;font-weight:700;">There is a problem</p>
         <a href="#vr-${bad}" data-red data-jump style="color:${RED_TEXT};font-weight:700;">${FIELDS.find((f) => f[0] === bad)[3][1]}</a></div>` : ''}

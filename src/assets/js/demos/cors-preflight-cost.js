@@ -8,8 +8,8 @@ const MAX_AGE_FIXED = 7200;
 const PATHS = ['/me', '/projects', '/alerts', '/usage', '/billing', '/team'];
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const PRE = '#C98A1B';
-const REQ = '#2F6FA8';
+const PRE = 'var(--broken)';
+const REQ = 'var(--fixed)';
 const MONO = 'font-family:var(--casebook-mono,monospace);font-size:12px;';
 
 let teardown = null;

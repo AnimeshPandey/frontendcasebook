@@ -56,11 +56,11 @@ function renderMeter(vp, capped) {
         if (!downgraded && cost >= WARN) {
           downgraded = true;
           badgeEl.textContent = 'cheaper-fallback';
-          barEl.style.background = '#A8721F';
+          barEl.style.background = 'var(--casebook-warn)';
         }
 
         if (cost >= CAP) {
-          barEl.style.background = '#B2555D';
+          barEl.style.background = 'var(--casebook-critical)';
           statusEl.textContent = `Session budget reached at retry ${turn}: further tool calls blocked. Start a new session to continue.`;
           clearInterval(timer);
           btn.disabled = false;

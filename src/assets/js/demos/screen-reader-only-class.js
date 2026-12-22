@@ -15,18 +15,18 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <style>
       .cbk-sro .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
-      .cbk-sro.is-fixed .skip.sr-only:focus { position:static; width:auto; height:auto; margin:0 0 8px; overflow:visible; clip-path:none; white-space:normal; display:inline-block; padding:6px 10px; border-radius:6px; background:#1f1d1a; color:#fff; }
-      .cbk-sro { position:relative; padding:12px; border:1px solid var(--casebook-border); border-radius:10px; background:#fff; color:#1f1d1a; font:13.5px/1.4 system-ui,sans-serif; }
+      .cbk-sro.is-fixed .skip.sr-only:focus { position:static; width:auto; height:auto; margin:0 0 8px; overflow:visible; clip-path:none; white-space:normal; display:inline-block; padding:6px 10px; border-radius:6px; background:var(--casebook-accent); color:var(--casebook-accent-contrast); }
+      .cbk-sro { position:relative; padding:12px; border:1px solid var(--casebook-border); border-radius:10px; background:var(--casebook-surface); color:var(--casebook-ink); font:13.5px/1.4 system-ui,sans-serif; }
       .cbk-sro *:focus { outline:none; }
       .cbk-sro .sw { display:flex; align-items:center; gap:10px; padding:7px 0; cursor:pointer; }
-      .cbk-sro .track { flex:none; position:relative; width:34px; height:20px; border-radius:10px; background:#c9c4ba; transition:background .15s; }
-      .cbk-sro .track::after { content:''; position:absolute; top:2px; left:2px; width:16px; height:16px; border-radius:50%; background:#fff; transition:transform .15s; }
-      .cbk-sro input:checked + .track { background:#2F8A4A; }
+      .cbk-sro .track { flex:none; position:relative; width:34px; height:20px; border-radius:10px; background:var(--casebook-border-2); transition:background .15s; }
+      .cbk-sro .track::after { content:''; position:absolute; top:2px; left:2px; width:16px; height:16px; border-radius:50%; background:var(--casebook-surface); transition:transform .15s; }
+      .cbk-sro input:checked + .track { background:var(--casebook-ok); }
       .cbk-sro input:checked + .track::after { transform:translateX(14px); }
-      .cbk-sro .upload { display:inline-block; margin-top:6px; padding:6px 12px; border:1px solid #c9c4ba; border-radius:6px; cursor:pointer; }
-      .cbk-sro .save { margin-top:12px; padding:7px 14px; border:0; border-radius:6px; background:#1f5f9f; color:#fff; font:inherit; font-weight:600; cursor:pointer; }
-      .cbk-sro .save:focus-visible, .cbk-sro.is-fixed .skip:focus-visible { outline:3px solid #B8562F; outline-offset:2px; }
-      .cbk-sro.is-fixed input:focus-visible + .track, .cbk-sro.is-fixed input:focus-visible + .upload { outline:3px solid #B8562F; outline-offset:2px; }
+      .cbk-sro .upload { display:inline-block; margin-top:6px; padding:6px 12px; border:1px solid var(--casebook-border-2); border-radius:6px; cursor:pointer; }
+      .cbk-sro .save { margin-top:12px; padding:7px 14px; border:0; border-radius:6px; background:var(--casebook-accent); color:var(--casebook-accent-contrast); font:inherit; font-weight:600; cursor:pointer; }
+      .cbk-sro .save:focus-visible, .cbk-sro.is-fixed .skip:focus-visible { outline:3px solid var(--casebook-accent); outline-offset:2px; }
+      .cbk-sro.is-fixed input:focus-visible + .track, .cbk-sro.is-fixed input:focus-visible + .upload { outline:3px solid var(--casebook-accent); outline-offset:2px; }
     </style>
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;">
       <button class="dk-btn" type="button" data-start>Start here</button>

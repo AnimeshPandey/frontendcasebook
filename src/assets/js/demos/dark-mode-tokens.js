@@ -26,11 +26,11 @@ function renderBroken(vp) {
       // someone adds a component and doesn't know/remember it needs its own dark rule.
       const forgotten = i >= 2 && (i - 2) % 3 === 0;
       if (forgotten) missingCards.add(i);
-      const bg = dark && !forgotten ? '#1e1e1e' : '#ffffff';
+      const bg = dark && !forgotten ? '#1e1e1e' : 'var(--white)';
       const border = dark && !forgotten ? '#3a3a3a' : '#e2e2e2';
-      const ink = dark && !forgotten ? '#ececec' : '#111111';
+      const ink = dark && !forgotten ? '#ececec' : 'var(--black)';
       html += `<div style="background:${bg};border:1px solid ${border};color:${ink};border-radius:8px;padding:10px 12px;font-size:12px;margin-bottom:6px;">
-        Card ${i + 1}${forgotten ? ' <span style="color:#B2555D;font-weight:600;">. Override missing, still light!</span>' : ''}
+        Card ${i + 1}${forgotten ? ' <span style="color:var(--mock-red-700);font-weight:600;">. Override missing, still light!</span>' : ''}
       </div>`;
     }
     cardsEl.innerHTML = html;
@@ -49,13 +49,13 @@ function renderFixed(vp) {
   let cardCount = 2;
 
   vp.innerHTML = `
-    <div style="padding:14px 16px;--dmt-surface:#ffffff;--dmt-border:#e2e2e2;--dmt-ink:#111111;">
+    <div style="padding:14px 16px;--dmt-surface:var(--white);--dmt-border:#e2e2e2;--dmt-ink:var(--black);">
       <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✓ Every card references the same tokens, redefined once at the root.</p>
       <div style="display:flex;gap:8px;margin-bottom:10px;">
         <button type="button" id="dmt-fixed-theme" style="padding:6px 12px;border-radius:6px;border:1px solid var(--casebook-border);background:var(--casebook-surface-2);color:var(--casebook-ink);font-size:11px;cursor:pointer;">🌙 Toggle dark mode</button>
         <button type="button" id="dmt-fixed-add" style="padding:6px 12px;border-radius:6px;border:1px solid var(--casebook-border);background:var(--casebook-surface-2);color:var(--casebook-ink);font-size:11px;cursor:pointer;">+ Add card</button>
       </div>
-      <div id="dmt-fixed-root" style="--dmt-surface:#ffffff;--dmt-border:#e2e2e2;--dmt-ink:#111111;">
+      <div id="dmt-fixed-root" style="--dmt-surface:var(--white);--dmt-border:#e2e2e2;--dmt-ink:var(--black);">
         <div id="dmt-fixed-cards"></div>
       </div>
       <p id="dmt-fixed-status" style="font-size:11px;color:var(--casebook-ink-faint);margin:8px 0 0;">1 token block, redefined once. New cards theme automatically.</p>
@@ -71,9 +71,9 @@ function renderFixed(vp) {
       rootEl.style.setProperty('--dmt-border', '#3a3a3a');
       rootEl.style.setProperty('--dmt-ink', '#ececec');
     } else {
-      rootEl.style.setProperty('--dmt-surface', '#ffffff');
+      rootEl.style.setProperty('--dmt-surface', 'var(--white)');
       rootEl.style.setProperty('--dmt-border', '#e2e2e2');
-      rootEl.style.setProperty('--dmt-ink', '#111111');
+      rootEl.style.setProperty('--dmt-ink', 'var(--black)');
     }
   }
 

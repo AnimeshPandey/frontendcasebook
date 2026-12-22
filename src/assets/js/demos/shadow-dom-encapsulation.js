@@ -6,15 +6,15 @@ const ACCENTS = ['#2F6FDE', '#0F7B6C', '#8A4FBF'];
 
 const HOST_CSS = `
 .sdh{font-family:Georgia,'Times New Roman',serif;line-height:1.7;color:var(--casebook-ink);}
-.sdh button{background:#C2185B;color:#fff;text-transform:uppercase;letter-spacing:.14em;border:0;border-radius:0;padding:2px 4px;font-size:11px;}
+.sdh button{background:#C2185B;color:var(--white);text-transform:uppercase;letter-spacing:.14em;border:0;border-radius:0;padding:2px 4px;font-size:11px;}
 .sdh .fw-title{font-size:17px;}`;
 
 const WIDGET_CSS = `
-.fw{width:min(260px,100%);border:1px solid #d0d4da;border-radius:10px;background:#fff;color:#1d1d1f;font:13px/1.4 system-ui,sans-serif;overflow:hidden;}
-.fw-title{margin:0;padding:8px 12px;background:var(--fw-accent,#2F6FDE);color:#fff;font:600 14px/1.3 system-ui,sans-serif;}
+.fw{width:min(260px,100%);border:1px solid var(--casebook-border);border-radius:10px;background:var(--casebook-surface);color:var(--casebook-ink);font:13px/1.4 system-ui,sans-serif;overflow:hidden;}
+.fw-title{margin:0;padding:8px 12px;background:var(--fw-accent,#2F6FDE);color:var(--white);font:600 14px/1.3 system-ui,sans-serif;}
 .fw-body{padding:10px 12px;}
-.fw-body textarea{display:block;box-sizing:border-box;width:100%;font:inherit;font-size:16px;border:1px solid #c4c8ce;border-radius:6px;padding:6px;}
-.fw-send{margin-top:8px;padding:8px 14px;border:0;border-radius:8px;background:var(--fw-accent,#2F6FDE);color:#fff;font:600 13px system-ui,sans-serif;cursor:pointer;}`;
+.fw-body textarea{display:block;box-sizing:border-box;width:100%;font:inherit;font-size:16px;border:1px solid var(--casebook-border-2);border-radius:6px;padding:6px;}
+.fw-send{margin-top:8px;padding:8px 14px;border:0;border-radius:8px;background:var(--fw-accent,#2F6FDE);color:var(--white);font:600 13px system-ui,sans-serif;cursor:pointer;}`;
 
 const WIDGET = `<div class="fw"><h3 class="fw-title">Send feedback</h3><div class="fw-body"><textarea rows="2" aria-label="Your feedback">Love the new checkout</textarea><button type="button" class="fw-send" part="send">Send</button></div></div>`;
 

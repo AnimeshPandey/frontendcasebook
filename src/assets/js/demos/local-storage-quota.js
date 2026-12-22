@@ -71,7 +71,7 @@ function setup(vp, mode) {
   function renderBar() {
     const pct = Math.min(100, Math.round((sizeOf(entries) / SIMULATED_QUOTA) * 100));
     bar.style.width = pct + '%';
-    bar.style.background = pct >= 100 ? '#c0392b' : 'var(--casebook-accent)';
+    bar.style.background = pct >= 100 ? 'var(--casebook-critical)' : 'var(--casebook-accent)';
   }
 
   function addBroken() {

@@ -93,9 +93,9 @@ function setup(vp, mode) {
   window.__cbkMrsPayloadRan = () => {
     ran = true;
     banner.textContent = '✗ Payload executed: the img onload handler ran real JavaScript inside this page.';
-    banner.style.background = '#c0392b';
-    banner.style.color = '#fff';
-    banner.style.borderColor = '#c0392b';
+    banner.style.background = 'var(--casebook-critical)';
+    banner.style.color = 'var(--on-state)';
+    banner.style.borderColor = 'var(--casebook-critical)';
   };
 
   const rawHtml = markdownLiteToHtml(MODEL_REPLY);

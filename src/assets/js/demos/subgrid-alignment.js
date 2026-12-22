@@ -33,7 +33,7 @@ function setup(vp, mode) {
       .cbk-sg [data-part="list"] { list-style: none; margin: 0; padding: 0; }
       .cbk-sg [data-part="list"] li { margin: 0; padding: 0; }
       .cbk-sg [data-part="list"] li::before { content: "✓ "; color: ${OK}; }
-      .cbk-sg [data-part="cta"] { justify-self: start; align-self: start; padding: 6px 12px; border-radius: 6px; border: 1px solid #B8562F; background: #B8562F; color: #fff; font: inherit; font-size: 13px; cursor: pointer; }
+      .cbk-sg [data-part="cta"] { justify-self: start; align-self: start; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--casebook-accent); background: var(--casebook-accent); color: var(--casebook-accent-contrast); font: inherit; font-size: 13px; cursor: pointer; }
     </style>
     <label style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--casebook-ink);">Container width <input data-w type="range" min="260" max="${max}" value="${max}" style="flex:1;min-width:120px;"> <output data-wout style="min-width:4.5em;">${max}px</output></label>
     <div class="cbk-sg ${mode}" data-box style="width:${max}px;max-width:100%;margin-top:10px;">

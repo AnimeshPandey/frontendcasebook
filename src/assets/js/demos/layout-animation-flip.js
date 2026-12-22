@@ -32,7 +32,7 @@ function renderList(vp, order, useFlip) {
         el.textContent = 'Item ' + n;
         el.style.cssText =
           'position:absolute;left:0;width:100%;height:28px;line-height:28px;padding-left:10px;' +
-          'border-radius:5px;color:#fff;font-size:12px;box-sizing:border-box;' +
+          'border-radius:5px;color:var(--white);font-size:12px;box-sizing:border-box;' +
           'background:' + COLORS[n % COLORS.length] + ';';
         list.appendChild(el);
       }

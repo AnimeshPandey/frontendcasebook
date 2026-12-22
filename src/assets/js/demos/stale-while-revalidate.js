@@ -65,7 +65,7 @@ function setup(vp, mode) {
     main.setAttribute('aria-busy', 'true');
   };
   const render = (data, fresh = []) => {
-    list.innerHTML = data.projects.map((p) => `<li style="padding:5px 0;">${p}${fresh.includes(p) ? ' <span style="font-size:11px;font-weight:700;color:#fff;background:' + OK + ';border-radius:4px;padding:1px 5px;">New</span>' : ''}</li>`).join('');
+    list.innerHTML = data.projects.map((p) => `<li style="padding:5px 0;">${p}${fresh.includes(p) ? ' <span style="font-size:11px;font-weight:700;color:var(--casebook-bg);background:' + OK + ';border-radius:4px;padding:1px 5px;">New</span>' : ''}</li>`).join('');
     main.removeAttribute('aria-busy');
     main.innerHTML = `<span style="color:var(--casebook-ink);">${data.projects.length} projects, ${data.unread} unread updates.</span>`;
   };

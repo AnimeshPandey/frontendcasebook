@@ -11,7 +11,7 @@ const page = headline => `<!doctype html><html lang="en"><title>Mini page</title
 export function initDemo(root) {
   function setup(vp, late) {
     vp.innerHTML = `<div style="padding:14px 16px;">
-<iframe title="A small page with a picture and a headline" tabindex="-1" style="display:block;width:100%;height:230px;border:1px solid var(--casebook-border);border-radius:6px;background:#fff;"></iframe>
+<iframe title="A small page with a picture and a headline" tabindex="-1" style="display:block;width:100%;height:230px;border:1px solid var(--casebook-border);border-radius:6px;background:var(--white);"></iframe>
 <p data-pick aria-live="polite" style="font-size:14px;margin:12px 0 4px;color:var(--casebook-ink);">Loading…</p>
 <p data-list style="font-size:12px;margin:0 0 12px;color:var(--casebook-ink-muted);"></p>
 <button type="button" data-again style="padding:5px 14px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;font-size:13px;cursor:pointer;min-height:44px;color:var(--casebook-ink);">Load it again</button>

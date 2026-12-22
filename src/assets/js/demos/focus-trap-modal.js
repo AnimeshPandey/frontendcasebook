@@ -29,7 +29,7 @@ function shell() {
           <input id="cbk-ftm-checkbox" type="checkbox"> I understand this can't be undone
         </label>
         <button id="cbk-ftm-cancel" type="button" style="padding:6px 12px;background:var(--casebook-surface-2);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;min-height:34px;">Cancel</button>
-        <button id="cbk-ftm-delete" type="button" style="padding:6px 12px;background:#c0392b;color:#fff;border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:34px;margin-left:8px;">Delete</button>
+        <button id="cbk-ftm-delete" type="button" style="padding:6px 12px;background:var(--casebook-critical);color:var(--casebook-bg);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:34px;margin-left:8px;">Delete</button>
       </div>
 
       <a id="cbk-ftm-page-link" href="#" style="display:inline-block;margin-top:12px;font-size:12px;color:var(--casebook-ink-faint);">Page link (still live behind the dialog. The next stop in tab order once the dialog's fields run out)</a>

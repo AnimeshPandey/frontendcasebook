@@ -9,7 +9,7 @@ let teardown = null;
 const column = (parent) => `
   <div style="flex:1 1 220px;min-width:0;">
     <p style="margin:0 0 6px;${MONO}color:var(--casebook-ink-muted);">parent: display: ${parent}</p>
-    <div style="padding:10px;border:1px dashed var(--casebook-border);border-radius:8px;background:#fff;color:#1f1d1a;font:13px/1.4 system-ui,sans-serif;">
+    <div style="padding:10px;border:1px dashed var(--casebook-border);border-radius:8px;background:var(--casebook-surface);color:var(--casebook-ink);font:13px/1.4 system-ui,sans-serif;">
       <div class="stack ${parent}" data-stack>
         <p class="intro" data-intro>Two plans, billed monthly.</p>
         <section class="card" data-card><h3 data-h>Starter</h3><p>For one person.</p></section>
@@ -28,7 +28,7 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <style>
       .cbk-mc .stack.flex { display:flex; flex-direction:column; }
-      .cbk-mc .card { background:#eef3f8; border-radius:8px; }
+      .cbk-mc .card { background:var(--casebook-surface-2); border-radius:8px; }
       .cbk-mc .card p { margin:0; }
       ${fixed ? `
       .cbk-mc .intro { margin:0; }

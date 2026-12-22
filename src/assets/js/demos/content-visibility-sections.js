@@ -58,7 +58,7 @@ function setup(vp, useContain) {
       jumps++;
       jumpsEl.textContent = `Layout jumps detected: ${jumps}`;
       jumpsEl.style.color = 'var(--casebook-critical)';
-      scroller.style.boxShadow = 'inset 0 0 0 2px #B2555D';
+      scroller.style.boxShadow = 'inset 0 0 0 2px var(--casebook-critical)';
       setTimeout(() => { scroller.style.boxShadow = 'none'; }, 180);
     }
   }

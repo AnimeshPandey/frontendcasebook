@@ -21,7 +21,7 @@ function tileHTML(app, state) {
   // state: 'old' (shim/pre-cutover, fine) | 'broken' | 'migrated' | 'native'
   const styles = {
     old:      { bg: 'var(--casebook-surface-2)', border: 'var(--casebook-border)', icon: '○', label: 'shim active: size="small" accepted' },
-    broken:   { bg: 'color-mix(in srgb, red 12%, var(--casebook-surface-2))', border: '#c0392b', icon: '✗', label: 'TypeError: unsupported size="small"' },
+    broken:   { bg: 'color-mix(in srgb, red 12%, var(--casebook-surface-2))', border: 'var(--casebook-critical)', icon: '✗', label: 'TypeError: unsupported size="small"' },
     migrated: { bg: 'color-mix(in srgb, var(--casebook-accent) 12%, var(--casebook-surface-2))', border: 'var(--casebook-accent)', icon: '✓', label: 'migrated: size="sm" natively' },
     native:   { bg: 'color-mix(in srgb, var(--casebook-accent) 12%, var(--casebook-surface-2))', border: 'var(--casebook-accent)', icon: '✓', label: 'already v3-ready: size="sm"' },
   }[state];

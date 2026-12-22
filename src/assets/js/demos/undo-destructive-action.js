@@ -10,7 +10,7 @@ const FILES = [
 ];
 const BTN = 'padding:5px 10px;border-radius:6px;font-size:12.5px;cursor:pointer;font-family:inherit;';
 const GHOST = BTN + 'background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
-const DANGER = BTN + 'background:#B2555D;color:#fff;border:1px solid #B2555D;';
+const DANGER = BTN + 'background:var(--casebook-critical);color:var(--on-state);border:1px solid var(--casebook-critical);';
 
 let teardown = null;
 

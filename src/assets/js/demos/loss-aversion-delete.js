@@ -4,7 +4,7 @@ const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
 const BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 // ponytail: fixed dark red so white text holds 4.5:1 in dark themes too
-const RED = `${BTN}background:#B3261E;color:#fff;border-color:#B3261E;`;
+const RED = `${BTN}background:var(--check-wrong);color:var(--white);border-color:var(--check-wrong);`;
 const PROJECTS = [
   { name: 'Q4 launch', tasks: 48, files: 12, people: 6 },
   { name: 'Q4 launch (copy)', tasks: 0, files: 0, people: 1 },
@@ -90,7 +90,7 @@ function setup(vp, mode) {
       : `<div role="alertdialog" aria-modal="true" aria-labelledby="ld-t" aria-describedby="ld-d" style="width:min(340px,100%);padding:14px;border-radius:10px;background:var(--casebook-bg);color:var(--casebook-ink);box-shadow:0 10px 30px rgba(0,0,0,.25);">
           <h3 id="ld-t" style="margin:0 0 6px;font-size:15px;">Are you sure?</h3>
           <p id="ld-d" style="margin:0 0 12px;font-size:13px;line-height:1.45;">Are you sure you want to delete this item? This action cannot be undone.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;"><button class="dk-btn" type="button" data-no>Cancel</button><button type="button" data-yes style="${BTN}background:#2b2623;color:#fff;border-color:#2b2623;">OK</button></div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;"><button class="dk-btn" type="button" data-no>Cancel</button><button type="button" data-yes style="${BTN}background:var(--casebook-accent);color:var(--casebook-accent-contrast);border-color:var(--casebook-accent);">OK</button></div>
         </div>`;
     const yes = overlay.querySelector('[data-yes]');
     const no = overlay.querySelector('[data-no]');

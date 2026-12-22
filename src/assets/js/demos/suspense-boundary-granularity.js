@@ -12,7 +12,7 @@ const W = {
   c2: { ms: 1400, html: '<div style="font-size:11.5px;color:var(--casebook-ink-muted);">Top products</div>' },
   act: { ms: 2400, html: '<div style="font-size:11.5px;color:var(--casebook-ink-muted);">Recent activity</div><div style="line-height:1.7;font-size:12px;">Priya refunded #4821<br>Kai shipped 14 orders<br>Ana updated the Q4 prices<br>Sam added 2 products</div>' },
 };
-const BARS = (n) => `<div aria-hidden="true" style="display:flex;align-items:flex-end;gap:4px;height:84px;margin-top:8px;">${Array.from({ length: n }, (_, i) => `<span style="flex:1;height:${30 + ((i * 37) % 60)}%;background:#B8562F;border-radius:2px;"></span>`).join('')}</div>`;
+const BARS = (n) => `<div aria-hidden="true" style="display:flex;align-items:flex-end;gap:4px;height:84px;margin-top:8px;">${Array.from({ length: n }, (_, i) => `<span style="flex:1;height:${30 + ((i * 37) % 60)}%;background:var(--casebook-accent);border-radius:2px;"></span>`).join('')}</div>`;
 W.c1.html += BARS(8);
 W.c2.html += BARS(5);
 const GROUPS = { broken: [['k1'], ['k2'], ['k3'], ['c1'], ['c2'], ['act']], fixed: [['k1', 'k2', 'k3'], ['c1', 'c2'], ['act']] };

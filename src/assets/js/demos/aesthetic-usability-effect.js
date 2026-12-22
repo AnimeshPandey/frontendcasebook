@@ -21,17 +21,17 @@ function saveSettings() {
 
 function roughShell() {
   return `
-    <div style="background:#f0f0f0;color:#1f1d1a;padding:10px;font-family:Arial,sans-serif;">
+    <div style="background:var(--casebook-surface-2);color:var(--casebook-ink);padding:10px;font-family:Arial,sans-serif;">
       <label for="cbk-aue-name" style="display:block;font-size:12px;margin-bottom:2px;">Display name</label>
-      <input id="cbk-aue-name" type="text" value="Priya Shah" style="width:100%;padding:3px;border:1px solid #999;margin-bottom:8px;font-size:13px;box-sizing:border-box;">
+      <input id="cbk-aue-name" type="text" value="Priya Shah" style="width:100%;padding:3px;border:1px solid var(--casebook-border-2);margin-bottom:8px;font-size:13px;box-sizing:border-box;">
       <label for="cbk-aue-notif" style="display:block;font-size:12px;margin-bottom:2px;">Email notifications</label>
-      <select id="cbk-aue-notif" style="width:100%;padding:3px;border:1px solid #999;margin-bottom:10px;font-size:13px;box-sizing:border-box;">
+      <select id="cbk-aue-notif" style="width:100%;padding:3px;border:1px solid var(--casebook-border-2);margin-bottom:10px;font-size:13px;box-sizing:border-box;">
         <option>All activity</option>
         <option selected>Mentions only</option>
         <option>None</option>
       </select>
-      <button id="cbk-aue-save" type="button" style="padding:4px 10px;background:#ddd;color:#1f1d1a;border:1px solid #999;font-size:12px;cursor:pointer;">Save changes</button>
-      <span id="cbk-aue-status" style="font-size:11px;margin-left:8px;color:#333;"></span>
+      <button id="cbk-aue-save" type="button" style="padding:4px 10px;background:var(--casebook-surface);color:var(--casebook-ink);border:1px solid var(--casebook-border-2);font-size:12px;cursor:pointer;">Save changes</button>
+      <span id="cbk-aue-status" style="font-size:11px;margin-left:8px;color:var(--casebook-ink);"></span>
     </div>
   `;
 }

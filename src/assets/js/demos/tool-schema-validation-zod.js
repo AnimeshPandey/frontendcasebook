@@ -46,10 +46,10 @@ const PRESETS = {
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const when = (date, time) => `${new Date(`${date}T00:00:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })} at ${time}`;
 
-const card = (args) => `<div style="padding:10px 12px;border-radius:8px;background:#fff;border:1px solid #ddd8ce;color:#1f1d1a;font:13px/1.45 system-ui,sans-serif;">
+const card = (args) => `<div style="padding:10px 12px;border-radius:8px;background:var(--casebook-surface);border:1px solid var(--casebook-border);color:var(--casebook-ink);font:13px/1.45 system-ui,sans-serif;">
   <div style="font-weight:700;">Confirm booking for ${esc(args.name)}</div>
   <div>Table for ${esc(args.guests)}, ${esc(when(args.date, args.time))}</div>
-  <div style="margin-top:4px;color:#4a463f;">Tonight's covers after this: ${esc(TONIGHT.reduce((n, g) => n + g, 0) + args.guests)}</div>
+  <div style="margin-top:4px;color:var(--casebook-ink-muted);">Tonight's covers after this: ${esc(TONIGHT.reduce((n, g) => n + g, 0) + args.guests)}</div>
 </div>`;
 
 const problems = (args, body) => [
@@ -71,7 +71,7 @@ function trust(args) {
 function parse(args) {
   const r = safeParse(args);
   if (!r.success) {
-    return `<div style="padding:10px 12px;border-radius:8px;background:#fff;border:1px solid #ddd8ce;color:#1f1d1a;font:13px/1.45 system-ui,sans-serif;">Nothing booked. The user sees nothing broken.</div>
+    return `<div style="padding:10px 12px;border-radius:8px;background:var(--casebook-surface);border:1px solid var(--casebook-border);color:var(--casebook-ink);font:13px/1.45 system-ui,sans-serif;">Nothing booked. The user sees nothing broken.</div>
       <p style="margin:8px 0 2px;font-size:12px;color:var(--casebook-ink-muted);">Tool result sent back to the model (isError: true)</p>
       <pre style="margin:0;padding:6px 8px;border-radius:6px;background:var(--casebook-bg);${MONO}white-space:pre-wrap;overflow-wrap:anywhere;">${r.issues.map((i) => `✖ ${esc(i)}`).join('\n')}</pre>
       <p style="margin:8px 0 0;font-size:12.5px;color:${OK};">Rejected before the UI or the API saw it. The model can retry.</p>`;

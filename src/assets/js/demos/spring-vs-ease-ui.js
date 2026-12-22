@@ -19,9 +19,9 @@ function setup(vp, mode) {
   const spring = mode === 'fixed';
 
   vp.innerHTML = `
-    <div data-seg role="group" aria-label="Date range" style="position:relative;display:grid;grid-template-columns:repeat(3,1fr);padding:4px;border-radius:12px;background:#ece8df;max-width:460px;font:600 14px/1 system-ui,sans-serif;">
-      <div data-pill aria-hidden="true" style="position:absolute;top:4px;bottom:4px;left:4px;border-radius:9px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18);transform:translateX(0px);will-change:transform;${spring ? '' : 'transition:transform 500ms ease;'}"></div>
-      ${LABELS.map((l, i) => `<button type="button" data-go="${i}" aria-pressed="${i === 0}" style="position:relative;padding:12px 0;border:0;background:none;font:inherit;color:#1f1d1a;cursor:pointer;">${l}</button>`).join('')}
+    <div data-seg role="group" aria-label="Date range" style="position:relative;display:grid;grid-template-columns:repeat(3,1fr);padding:4px;border-radius:12px;background:var(--casebook-surface-2);max-width:460px;font:600 14px/1 system-ui,sans-serif;">
+      <div data-pill aria-hidden="true" style="position:absolute;top:4px;bottom:4px;left:4px;border-radius:9px;background:var(--casebook-surface);box-shadow:0 1px 3px rgba(0,0,0,.18);transform:translateX(0px);will-change:transform;${spring ? '' : 'transition:transform 500ms ease;'}"></div>
+      ${LABELS.map((l, i) => `<button type="button" data-go="${i}" aria-pressed="${i === 0}" style="position:relative;padding:12px 0;border:0;background:none;font:inherit;color:var(--casebook-ink);cursor:pointer;">${l}</button>`).join('')}
     </div>
     <button class="dk-btn dk-mt-12" type="button" data-auto>Change its mind mid-move</button>
     <p style="margin:8px 0 0;font-family:var(--casebook-mono,monospace);font-size:12px;color:var(--casebook-ink-muted);">${spring ? `spring: stiffness ${STIFFNESS}, damping ${DAMPING}, current speed kept on every change` : 'transition: transform 500ms ease'}</p>

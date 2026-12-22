@@ -12,15 +12,15 @@ function controlsHtml() {
 }
 
 function badge(label, active, color) {
-  return `<span style="display:inline-block;padding:3px 8px;border-radius:10px;font-size:11px;margin:0 4px 4px 0;background:${active ? color : 'var(--casebook-surface-2)'};color:${active ? '#fff' : 'var(--casebook-ink-faint)'};">${label}: ${active}</span>`;
+  return `<span style="display:inline-block;padding:3px 8px;border-radius:10px;font-size:11px;margin:0 4px 4px 0;background:${active ? color : 'var(--casebook-surface-2)'};color:${active ? 'var(--on-state)' : 'var(--casebook-ink-faint)'};">${label}: ${active}</span>`;
 }
 
 function panelHtml(kind) {
   return {
     idle: '<div style="padding:8px;background:var(--casebook-surface-2);border-radius:6px;font-size:12px;color:var(--casebook-ink-faint);">Idle. Form not yet submitted.</div>',
     submitting: '<div style="padding:8px;background:var(--casebook-surface-2);border-radius:6px;font-size:12px;">Submitting…</div>',
-    error: '<div style="padding:8px;background:#B2555D;color:#fff;border-radius:6px;font-size:12px;">✕ Server error. Try again</div>',
-    success: '<div style="padding:8px;background:#3F7A5C;color:#fff;border-radius:6px;font-size:12px;">✓ Submitted successfully</div>',
+    error: '<div style="padding:8px;background:var(--casebook-critical);color:var(--on-state);border-radius:6px;font-size:12px;">✕ Server error. Try again</div>',
+    success: '<div style="padding:8px;background:var(--casebook-ok);color:var(--on-state);border-radius:6px;font-size:12px;">✓ Submitted successfully</div>',
   }[kind];
 }
 
@@ -40,9 +40,9 @@ function setupBroken(vp) {
 
   function render() {
     badges.innerHTML =
-      badge('isSubmitting', flags.isSubmitting, '#5B7FA6') +
-      badge('hasError', flags.hasError, '#B2555D') +
-      badge('isComplete', flags.isComplete, '#3F7A5C');
+      badge('isSubmitting', flags.isSubmitting, 'var(--casebook-accent)') +
+      badge('hasError', flags.hasError, 'var(--casebook-critical)') +
+      badge('isComplete', flags.isComplete, 'var(--casebook-ok)');
 
     let html = '';
     if (flags.isSubmitting) html += panelHtml('submitting');

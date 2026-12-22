@@ -11,7 +11,7 @@ const SCENARIOS = {
   noAddress: { label: 'No address yet', make: () => ({ ...base(), shipping: null }) },
 };
 
-const card = (rows) => `<div style="padding:12px 14px;border:1px solid #ddd8ce;border-radius:10px;background:#fff;color:#1f1d1a;font:13.5px/1.5 system-ui,sans-serif;">${rows}</div>`;
+const card = (rows) => `<div style="padding:12px 14px;border:1px solid var(--casebook-border);border-radius:10px;background:var(--casebook-surface);color:var(--casebook-ink);font:13.5px/1.5 system-ui,sans-serif;">${rows}</div>`;
 
 const renderBroken = (o) => card(`
   <p style="margin:0 0 6px;font-weight:700;">Hi ${o?.customer?.name || ''},</p>
@@ -33,7 +33,7 @@ const renderFixed = (o) => card(`
   <p style="margin:0 0 6px;font-weight:700;">Hi ${o.name},</p>
   <p style="margin:0;">${o.item}: ${o.stock === 0 ? 'Out of stock' : `${o.stock} in stock`}</p>
   ${o.discountPct > 0 ? `<p style="margin:0;">${o.discountPct}% off today</p>` : ''}
-  <p style="margin:0;">${o.city === null ? 'No shipping address yet. <a href="#" style="color:#1f5f9f;">Add one</a>' : `Ships to ${o.city}.`}</p>`);
+  <p style="margin:0;">${o.city === null ? 'No shipping address yet. <a href="#" style="color:var(--casebook-accent);">Add one</a>' : `Ships to ${o.city}.`}</p>`);
 
 const problems = (text, raw) => [
   /Hi ,/.test(text) && 'The greeting has no name',
@@ -56,7 +56,7 @@ function setup(vp, mode, key = 'normal', reported = []) {
   else {
     try { html = renderFixed(parseOrder(raw)); } catch (err) {
       reported = [...reported, err.message];
-      html = card('<p style="margin:0 0 4px;font-weight:700;">We couldn\'t load this order.</p><p style="margin:0;color:#555;">Try again in a moment. We\'ve been told about the problem.</p>');
+      html = card('<p style="margin:0 0 4px;font-weight:700;">We couldn\'t load this order.</p><p style="margin:0;color:var(--casebook-ink-muted);">Try again in a moment. We\'ve been told about the problem.</p>');
     }
   }
 

@@ -15,17 +15,17 @@ function stepRow(label, ms, color, done) {
 export function initDemo(root) {
   function setup(vp, isStatic) {
     const STEPS_DYNAMIC = [
-      { label: 'DNS lookup',     ms: 80,   color: '#5b8dd9' },
-      { label: 'TCP handshake',  ms: 120,  color: '#5b8dd9' },
-      { label: 'API fetch',      ms: 820,  color: '#e07b39' },
-      { label: 'DB query',       ms: 380,  color: '#e07b39' },
-      { label: 'HTML render',    ms: 160,  color: '#59b37a' },
+      { label: 'DNS lookup',     ms: 80,   color: 'var(--casebook-accent)' },
+      { label: 'TCP handshake',  ms: 120,  color: 'var(--casebook-accent)' },
+      { label: 'API fetch',      ms: 820,  color: 'var(--casebook-warn)' },
+      { label: 'DB query',       ms: 380,  color: 'var(--casebook-warn)' },
+      { label: 'HTML render',    ms: 160,  color: 'var(--casebook-ok)' },
     ];
     const STEPS_STATIC = [
-      { label: 'CDN cache hit',  ms: 18,  color: '#59b37a' },
-      { label: 'HTML served',    ms: 45,  color: '#59b37a' },
-      { label: 'API fetch',      ms: 0,   color: '#aaa', skipped: true },
-      { label: 'DB query',       ms: 0,   color: '#aaa', skipped: true },
+      { label: 'CDN cache hit',  ms: 18,  color: 'var(--casebook-ok)' },
+      { label: 'HTML served',    ms: 45,  color: 'var(--casebook-ok)' },
+      { label: 'API fetch',      ms: 0,   color: 'var(--casebook-ink-faint)', skipped: true },
+      { label: 'DB query',       ms: 0,   color: 'var(--casebook-ink-faint)', skipped: true },
     ];
 
     const steps = isStatic ? STEPS_STATIC : STEPS_DYNAMIC;
