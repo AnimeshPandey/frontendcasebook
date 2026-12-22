@@ -16,7 +16,7 @@ function setup(vp, mode) {
   const later = (fn, ms) => { const id = setTimeout(() => { timers.delete(id); fn(); }, ms); timers.add(id); };
 
   vp.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+    <div class="dk-flex dk-wrap dk-gap-8">
       <button class="dk-btn" type="button" data-reload>Reload the page</button>
     </div>
     <div style="position:relative;margin-top:10px;padding:12px 12px 64px;border:1px solid var(--casebook-border);border-radius:10px;background:var(--casebook-bg);">

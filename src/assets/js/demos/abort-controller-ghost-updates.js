@@ -7,8 +7,8 @@ const USERS = [
 ];
 
 function profileCard(user, reqId) {
-  return `<div style="padding:12px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:8px;">
-  <div style="display:flex;gap:10px;align-items:center;">
+  return `<div class="dk-p-12 dk-bg-surface-2 dk-border dk-r-8">
+  <div class="dk-flex dk-gap-10 dk-items-center">
     <div style="width:36px;height:36px;border-radius:50%;background:var(--casebook-accent);color:var(--casebook-accent-contrast);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;">${user.avatar}</div>
     <div>
       <p style="margin:0;font-size:13px;font-weight:600;">${user.name}</p>
@@ -25,7 +25,7 @@ export function initDemo(root) {
     let controller = null;
     let log = [];
 
-    vp.innerHTML = `<div style="padding:14px 16px;">
+    vp.innerHTML = `<div class="dk-p-14-16">
 <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">
   ${useAbort ? '✓ AbortController, only latest request updates UI' : '✗ No cancel, any request can overwrite the UI'}
 </p>

@@ -59,7 +59,7 @@ export function initDemo(root) {
       </label>
       <button class="dk-btn" type="button" data-run>Run both versions</button>
     </div>
-    <div data-out aria-live="polite" style="margin-top:10px;font-size:13px;color:var(--casebook-ink);"></div>`;
+    <div class="dk-mt-10 dk-fs-13 dk-ink" data-out aria-live="polite"></div>`;
 
   const out = host.querySelector('[data-out]');
   const btn = host.querySelector('[data-run]');
@@ -76,8 +76,8 @@ export function initDemo(root) {
     const row = (name, b, f) => `<tr><th scope="row" style="${CELL}text-align:left;font-weight:500;color:var(--casebook-ink-muted);">${name}</th><td style="${CELL}">${b}</td><td style="${CELL}">${f}</td></tr>`;
     out.innerHTML = `
       <p style="margin:0 0 6px;">${label}:</p>
-      <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
-        <thead><tr><td></td><th scope="col" style="text-align:left;padding:4px 8px;">Broken</th><th scope="col" style="text-align:left;padding:4px 8px;">Fixed</th></tr></thead>
+      <table class="dk-w-full dk-collapse dk-fs-12-5">
+        <thead><tr><td></td><th class="dk-text-left dk-p-4-8" scope="col">Broken</th><th class="dk-text-left dk-p-4-8" scope="col">Fixed</th></tr></thead>
         <tbody>
           ${row('Status shown', `<strong>${broken.status}</strong>`, `<strong>${fixed.status}</strong>`)}
           ${row('Drafts in cache', broken.cache.size, fixed.cache.size)}

@@ -65,10 +65,10 @@ function lint(configs, file) {
 
 function setup(vp, mode) {
   vp.innerHTML = `
-    <pre style="margin:0;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;overflow:auto;"><code>// eslint.config.js
+    <pre class="dk-m-0 dk-p-8-10 dk-border dk-r-8 dk-fs-12 dk-overflow-auto"><code>// eslint.config.js
 ${SOURCE[mode]}</code></pre>
     <button class="dk-btn dk-mt-8" type="button" data-run>Run eslint .</button>
-    <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.5;color:var(--casebook-ink);overflow-x:auto;"></div>`;
+    <div class="dk-mt-8 dk-fs-13 dk-lh-15 dk-ink dk-overflow-x-auto" data-out role="status"></div>`;
 
   vp.querySelector('[data-run]').addEventListener('click', () => {
     let errors = 0;
@@ -88,7 +88,7 @@ ${SOURCE[mode]}</code></pre>
       warnings += w;
       return [file, 'Linted', `<span style="color:${e ? BAD : w ? WARN : OK};">${n(e, 'error')}, ${n(w, 'warning')}</span>`];
     });
-    vp.querySelector('[data-out]').innerHTML = `<table style="border-collapse:collapse;width:100%;font-size:12.5px;"><thead><tr><th scope="col" style="${TH}">File</th><th scope="col" style="${TH}">ESLint</th><th scope="col" style="${TH}">Problems</th></tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td style="${TD}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>
+    vp.querySelector('[data-out]').innerHTML = `<table class="dk-collapse dk-w-full dk-fs-12-5"><thead><tr><th scope="col" style="${TH}">File</th><th scope="col" style="${TH}">ESLint</th><th scope="col" style="${TH}">Problems</th></tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td style="${TD}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>
       <p style="margin:6px 0 0;">Total: <strong>${n(errors, 'error')}, ${n(warnings, 'warning')}</strong>${missed ? ` · <strong class="dk-bad">${missed} real problems in a file nobody linted</strong>` : ''}</p>`;
   });
 }

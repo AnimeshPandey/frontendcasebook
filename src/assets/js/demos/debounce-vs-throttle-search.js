@@ -50,7 +50,7 @@ function setup(vp, mode) {
   const later = (fn, ms) => { const id = setTimeout(() => { timers.delete(id); fn(); }, ms); timers.add(id); return id; };
 
   vp.innerHTML = `
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+    <div class="dk-flex dk-gap-8 dk-wrap dk-mb-10">
       <input id="cbk-dvt-q" type="search" autocomplete="off" aria-label="Search articles" placeholder="Search articles"
         style="flex:1 1 200px;padding:9px 12px;border:1px solid var(--casebook-border);border-radius:8px;font-size:14px;background:var(--casebook-bg);color:var(--casebook-ink);">
       <button type="button" id="cbk-dvt-auto" class="case-demo__btn">Type it for me</button>

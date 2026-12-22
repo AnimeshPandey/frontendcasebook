@@ -13,9 +13,9 @@ async function setup(vp, mode) {
     <label style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--casebook-ink);min-height:40px;">
       <input type="checkbox" data-hacked style="width:20px;height:20px;"> The CDN has been compromised
     </label>
-    <pre style="margin:6px 0 0;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;overflow:auto;"><code>&lt;script src="${URL_}"${mode === 'fixed' ? `\n  integrity="${pinned.slice(0, 22)}…"\n  crossorigin="anonymous"` : ''}&gt;&lt;/script&gt;</code></pre>
+    <pre class="dk-m-t6 dk-p-8-10 dk-border dk-r-8 dk-fs-12 dk-overflow-auto"><code>&lt;script src="${URL_}"${mode === 'fixed' ? `\n  integrity="${pinned.slice(0, 22)}…"\n  crossorigin="anonymous"` : ''}&gt;&lt;/script&gt;</code></pre>
     <button class="dk-btn dk-mt-8" type="button" data-load>Load checkout</button>
-    <div data-checkout style="margin-top:10px;"></div>
+    <div class="dk-mt-10" data-checkout></div>
     <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;color:var(--casebook-ink);word-break:break-word;"></div>`;
 
   const $ = (s) => vp.querySelector(s);

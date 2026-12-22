@@ -37,7 +37,7 @@ function setup(vp, mode) {
     <p style="margin:0;font-size:13px;">A docs assistant answers questions about your design system. Its index holds the current v2 docs and the old v1 pages.</p>
     <button class="dk-btn dk-mt-8" type="button" data-ask>Ask: "${QUESTION}"</button>
     <ol data-chunks style="margin:8px 0 0;padding-inline-start:20px;font-size:12px;line-height:1.5;"></ol>
-    <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);overflow-wrap:anywhere;"></div>`;
+    <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink dk-break" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
 
   $('[data-ask]').addEventListener('click', () => {

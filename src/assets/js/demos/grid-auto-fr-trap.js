@@ -23,16 +23,16 @@ function setup(vp, mode) {
     <p style="margin:12px 0 4px;${MONO}color:var(--casebook-ink-muted);">grid-template-columns: ${cols}</p>
     <div data-frame role="region" tabindex="0" aria-label="Request grid" style="max-width:100%;overflow-x:auto;border:1px dashed var(--casebook-border);border-radius:8px;background:var(--casebook-surface);">
       <div data-a style="display:grid;grid-template-columns:${cols};gap:10px;padding:10px;color:var(--casebook-ink);font:13px/1.4 system-ui,sans-serif;">
-        <div style="padding:8px;border-radius:6px;background:var(--casebook-surface-2);"><strong>Request</strong><div style="${MONO}margin-top:4px;${fixed ? 'overflow-wrap:anywhere;' : ''}">${URL}</div></div>
-        <div style="padding:8px;border-radius:6px;background:var(--casebook-surface-2);"><strong>Status</strong><div style="margin-top:4px;">200 OK in 182 ms</div></div>
+        <div class="dk-p-8 dk-r-6 dk-bg-surface-2"><strong>Request</strong><div style="${MONO}margin-top:4px;${fixed ? 'overflow-wrap:anywhere;' : ''}">${URL}</div></div>
+        <div class="dk-p-8 dk-r-6 dk-bg-surface-2"><strong>Status</strong><div class="dk-mt-4">200 OK in 182 ms</div></div>
       </div>
     </div>
     <p data-aout style="margin:6px 0 0;font-size:12.5px;"></p>
     <p style="margin:14px 0 4px;${MONO}color:var(--casebook-ink-muted);">grid-template-columns: ${cards}</p>
     <div data-frame role="region" tabindex="0" aria-label="Plans grid" style="max-width:100%;overflow-x:auto;border:1px dashed var(--casebook-border);border-radius:8px;background:var(--casebook-surface);">
       <div data-b style="display:grid;grid-template-columns:${cards};gap:10px;padding:10px;color:var(--casebook-ink);font:13px/1.4 system-ui,sans-serif;">
-        <div style="padding:10px;border-radius:6px;background:var(--casebook-surface-2);"><strong>Starter</strong><div>$9 a month</div></div>
-        <div style="padding:10px;border-radius:6px;background:var(--casebook-surface-2);"><strong>Team</strong><div>$29 a month</div></div>
+        <div class="dk-p-10 dk-r-6 dk-bg-surface-2"><strong>Starter</strong><div>$9 a month</div></div>
+        <div class="dk-p-10 dk-r-6 dk-bg-surface-2"><strong>Team</strong><div>$29 a month</div></div>
       </div>
     </div>
     <p data-bout style="margin:6px 0 0;font-size:12.5px;"></p>`;

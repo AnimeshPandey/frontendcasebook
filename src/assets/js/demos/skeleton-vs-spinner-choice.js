@@ -6,8 +6,8 @@ const CARD = 'height:46px;box-sizing:border-box;padding:6px 10px;border:1px soli
 const PRM = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 let timer = 0;
 
-const list = (items) => `<ul role="list" style="list-style:none;margin:0;padding:0;display:grid;gap:8px;">${items}</ul>`;
-const card = (i) => `<li style="${CARD}background:var(--casebook-surface);"><strong style="font-size:13px;">Rain jacket ${i + 1}</strong><span style="display:block;font-size:12px;color:var(--casebook-ink-muted);">$${48 + i * 6}.00</span></li>`;
+const list = (items) => `<ul class="dk-list-none dk-m-0 dk-p-0 dk-grid dk-gap-8" role="list">${items}</ul>`;
+const card = (i) => `<li style="${CARD}background:var(--casebook-surface);"><strong class="dk-fs-13">Rain jacket ${i + 1}</strong><span class="dk-block dk-fs-12 dk-muted">$${48 + i * 6}.00</span></li>`;
 const ghost = () => `<li style="${CARD}background:var(--casebook-surface-2);"></li>`;
 const spinner = () => `<div style="height:46px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;color:var(--casebook-ink-muted);"><span aria-hidden="true" style="width:22px;height:22px;box-sizing:border-box;border:3px solid var(--casebook-border);border-top-color:var(--casebook-accent);border-radius:50%;${PRM ? '' : 'animation:cbk-spin .8s linear infinite;'}"></span>Searching…</div><style>@keyframes cbk-spin{to{transform:rotate(360deg)}}</style>`;
 
@@ -16,12 +16,12 @@ function setup(vp, mode) {
   const skeleton = mode === 'fixed';
   vp.innerHTML = `<div style="padding:12px 14px;">
     <fieldset style="border:0;padding:0;margin:0 0 8px;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;">
-      <legend style="font-size:12px;color:var(--casebook-ink-muted);padding:0;margin-bottom:4px;">The search will return</legend>
+      <legend class="dk-fs-12 dk-muted dk-p-0 dk-mb-4">The search will return</legend>
       <label><input type="radio" name="cbk-svs-n" value="${COUNT}" checked> ${COUNT} results</label>
       <label><input type="radio" name="cbk-svs-n" value="0"> No results</label>
     </fieldset>
     <button class="dk-btn" type="button" data-go>Search</button>
-    <div data-box aria-busy="false" style="margin-top:10px;"></div>
+    <div class="dk-mt-10" data-box aria-busy="false"></div>
     <p data-below style="margin:10px 0 0;padding-top:8px;border-top:1px dashed var(--casebook-border);font-size:12px;color:var(--casebook-ink-muted);">The next section starts here</p>
     <p data-out role="status" style="margin:8px 0 0;font-size:13px;"></p>
   </div>`;

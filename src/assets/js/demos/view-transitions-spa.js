@@ -14,10 +14,10 @@ function setup(vp, mode) {
   let title = PAGES['/'][0];
   vp.innerHTML = `
     <style>::view-transition-old(vt-main),::view-transition-new(vt-main){animation-duration:.25s}</style>
-    <pre style="margin:0 0 8px;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;overflow:auto;"><code>${fixed ? '/* every page */\n@view-transition { navigation: auto; }' : '// app.js, on every page\nimport { router } from \'./router.js\';\nrouter.on(\'click\', fadeOut, swapHTML, fadeIn);'}</code></pre>
-    <nav aria-label="Docs" style="display:flex;gap:6px;flex-wrap:wrap;">${Object.keys(PAGES).map((p) => `<a href="#${p}" data-go="${p}" style="${BTN}display:inline-flex;align-items:center;text-decoration:none;">${PAGES[p][0]}</a>`).join('')}</nav>
+    <pre class="dk-m-b8 dk-p-8-10 dk-border dk-r-8 dk-fs-12 dk-overflow-auto"><code>${fixed ? '/* every page */\n@view-transition { navigation: auto; }' : '// app.js, on every page\nimport { router } from \'./router.js\';\nrouter.on(\'click\', fadeOut, swapHTML, fadeIn);'}</code></pre>
+    <nav class="dk-flex dk-gap-6 dk-wrap" aria-label="Docs">${Object.keys(PAGES).map((p) => `<a href="#${p}" data-go="${p}" style="${BTN}display:inline-flex;align-items:center;text-decoration:none;">${PAGES[p][0]}</a>`).join('')}</nav>
     <main data-main style="margin-top:8px;padding:12px;border:1px solid var(--casebook-border);border-radius:8px;min-height:80px;view-transition-name:vt-main;"></main>
-    <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
+    <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
   const main = $('[data-main]');
   const out = $('[data-out]');

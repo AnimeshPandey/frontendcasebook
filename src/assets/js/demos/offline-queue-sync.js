@@ -14,17 +14,17 @@ function setup(vp, mode) {
   let flakyLost = new Set();
 
   vp.innerHTML = `
-    <div role="radiogroup" aria-label="Network" style="display:flex;flex-wrap:wrap;gap:10px;font-size:13px;color:var(--casebook-ink);">
+    <div class="dk-flex dk-wrap dk-gap-10 dk-fs-13 dk-ink" role="radiogroup" aria-label="Network">
       ${[['online', 'Online'], ['offline', 'Basement (offline)'], ['flaky', 'Flaky reconnect']].map(([v, l], i) => `<label style="display:flex;gap:6px;align-items:center;min-height:40px;"><input type="radio" name="oqs-net" value="${v}" ${i ? '' : 'checked'} style="width:18px;height:18px;"> ${l}</label>`).join('')}
     </div>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;">
+    <div class="dk-flex dk-wrap dk-gap-8 dk-mt-6">
       <button class="dk-btn" type="button" data-save>Save a note</button>
       <button class="dk-btn" type="button" data-reopen>Close and reopen the tab</button>
     </div>
     <p data-queue style="margin:8px 0 0;font-size:12.5px;color:var(--casebook-ink-muted);"></p>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:6px;font-size:12.5px;color:var(--casebook-ink);">
-      <div style="padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;"><strong>Server has</strong><ol data-server style="margin:4px 0 0;padding-left:18px;line-height:1.6;"></ol></div>
-      <div style="padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;"><strong>Log</strong><ol data-log style="margin:4px 0 0;padding-left:18px;line-height:1.6;"></ol></div>
+      <div class="dk-p-8-10 dk-border dk-r-8"><strong>Server has</strong><ol data-server style="margin:4px 0 0;padding-left:18px;line-height:1.6;"></ol></div>
+      <div class="dk-p-8-10 dk-border dk-r-8"><strong>Log</strong><ol data-log style="margin:4px 0 0;padding-left:18px;line-height:1.6;"></ol></div>
     </div>
     <p data-out role="status" style="margin:8px 0 0;font-size:13px;color:var(--casebook-ink);"></p>`;
 

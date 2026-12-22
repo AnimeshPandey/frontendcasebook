@@ -28,8 +28,8 @@ function shell(bodyHTML) {
         Build ID: ${BUILD_ID}, dist/app.${BUILD_ID}.js (unchanged across deploys)
       </div>
       ${bodyHTML}
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;">
-        <span style="font-size:11.5px;color:var(--casebook-ink-faint);">Deployed to:</span>
+      <div class="dk-flex dk-gap-8 dk-items-center dk-wrap dk-mt-12">
+        <span class="dk-fs-11-5 dk-faint">Deployed to:</span>
         <button type="button" data-env="staging" class="cbk-evb-env" style="padding:5px 10px;border-radius:5px;border:1px solid var(--casebook-border);background:var(--casebook-surface-2);color:var(--casebook-ink);font-size:11.5px;cursor:pointer;">Staging</button>
         <button type="button" data-env="production" class="cbk-evb-env" style="padding:5px 10px;border-radius:5px;border:1px solid var(--casebook-border);background:var(--casebook-surface-2);color:var(--casebook-ink);font-size:11.5px;cursor:pointer;">Production</button>
       </div>
@@ -45,7 +45,7 @@ function setupBroken(vp) {
     const mismatch = currentEnv === 'production';
     vp.innerHTML = shell(`
       <div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;padding:10px;margin-bottom:6px;">
-        const API_URL = "${bakedUrl}"; <span style="color:var(--casebook-ink-faint);">// baked in at build time</span>
+        const API_URL = "${bakedUrl}"; <span class="dk-faint">// baked in at build time</span>
       </div>
       <p style="font-size:11.5px;margin:0;color:${mismatch ? 'var(--casebook-critical)' : 'var(--casebook-ink-faint)'};font-weight:${mismatch ? '600' : '400'};">
         ${mismatch

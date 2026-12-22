@@ -10,10 +10,10 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 function shell(bannerText, bannerGood, endpointDesc) {
   return `
-    <div style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">
+    <div class="dk-fs-11 dk-faint dk-m-b10">
       ${bannerGood ? '✓' : '✗'} ${bannerText}
     </div>
-    <div style="border:1px solid var(--casebook-border);border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:12px;background:var(--casebook-surface-2);">
+    <div class="dk-border dk-r-8 dk-p-10-12 dk-mb-10 dk-fs-12 dk-bg-surface-2">
       <strong>Endpoint:</strong> ${endpointDesc}
     </div>
     <button id="cbk-csrf-attack" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:10px;">Simulate cross-site attack</button>

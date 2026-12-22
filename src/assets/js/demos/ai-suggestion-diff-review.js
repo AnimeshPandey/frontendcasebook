@@ -15,7 +15,7 @@ function renderBroken(vp) {
     <pre style="font-size:12px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;padding:10px;margin:0 0 12px;overflow-x:auto;"><code>function formatPrice(cents) {
   return \`$\${(cents / 100).toFixed(2)}\`;
 }</code></pre>
-    <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;">
+    <div class="dk-flex dk-gap-8 dk-items-center dk-mb-10">
       <button id="cbk-diff-run" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;">Render price while still loading</button>
     </div>
     <div id="cbk-diff-result" style="font-size:13px;padding:8px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;min-height:20px;">Price: <span id="cbk-diff-price">—</span></div>
@@ -48,7 +48,7 @@ function renderFixed(vp) {
         Suggestion proposes a diff: nothing merges until you decide.
       </p>
       ${renderDiff()}
-      <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;">
+      <div class="dk-flex dk-gap-8 dk-items-center dk-mb-10">
         <button id="cbk-diff-reject" style="padding:7px 14px;background:var(--casebook-surface);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;" ${decided ? 'disabled' : ''}>Reject (keep the guard)</button>
         <button id="cbk-diff-accept" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;" ${decided ? 'disabled' : ''}>Accept</button>
       </div>

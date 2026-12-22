@@ -19,7 +19,7 @@ function setup(vp, mode) {
   const fixed = mode === 'fixed';
 
   vp.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+    <div class="dk-flex dk-wrap dk-gap-8">
       <button class="dk-btn" type="button" data-check>Scroll, open, close</button>
     </div>
     <div data-frame style="position:relative;contain:layout paint;overflow-anchor:none;height:300px;margin-top:10px;border:1px solid var(--casebook-border);border-radius:10px;background:var(--casebook-bg);">
@@ -29,15 +29,15 @@ function setup(vp, mode) {
             <strong style="font-size:14px;color:var(--casebook-ink);">Northwind</strong>
             <button class="dk-btn" type="button" data-open aria-expanded="false" aria-controls="rnd-drawer">☰ Menu</button>
           </div>
-          <ul style="list-style:none;margin:0;padding:0;font-size:13px;">
-            ${PRODUCTS.map((p, i) => `<li style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--casebook-border);"><button type="button" style="${LINK}flex:1;">${p}</button><span style="color:var(--casebook-ink-muted);padding-right:2px;">$${(24 + i * 7) % 90 + 20}</span></li>`).join('')}
+          <ul class="dk-list-none dk-m-0 dk-p-0 dk-fs-13">
+            ${PRODUCTS.map((p, i) => `<li class="dk-flex dk-between dk-items-center dk-border-b"><button type="button" style="${LINK}flex:1;">${p}</button><span style="color:var(--casebook-ink-muted);padding-right:2px;">$${(24 + i * 7) % 90 + 20}</span></li>`).join('')}
           </ul>
         </div>
       </div>
       <div data-backdrop hidden style="position:absolute;inset:0;background:rgba(0,0,0,.35);"></div>
       <div id="rnd-drawer" data-drawer role="dialog" aria-modal="true" aria-label="Menu" hidden style="position:absolute;top:0;bottom:0;left:0;width:min(230px,78%);flex-direction:column;background:var(--casebook-bg);border-right:1px solid var(--casebook-border);">
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid var(--casebook-border);">
-          <strong style="font-size:13px;color:var(--casebook-ink);">Menu</strong>
+        <div class="dk-flex dk-between dk-items-center dk-p-8-10 dk-border-b">
+          <strong class="dk-fs-13 dk-ink">Menu</strong>
           <button class="dk-btn" type="button" data-close>Close</button>
         </div>
         <ul style="list-style:none;margin:0;padding:0 6px;overflow:auto;flex:1;${fixed ? 'overscroll-behavior:contain;' : ''}">
@@ -46,9 +46,9 @@ function setup(vp, mode) {
       </div>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-top:8px;font-size:12px;">
-      <div style="${TILE}"><div style="color:var(--casebook-ink-muted);">Scroll position after closing</div><div data-pos style="font-size:16px;font-weight:700;">-</div></div>
-      <div style="${TILE}"><div style="color:var(--casebook-ink-muted);">Focus after closing</div><div data-focus style="font-size:16px;font-weight:700;">-</div></div>
-      <div style="${TILE}"><div style="color:var(--casebook-ink-muted);">Buttons behind reachable by Tab</div><div data-tab style="font-size:16px;font-weight:700;">-</div></div>
+      <div style="${TILE}"><div class="dk-muted">Scroll position after closing</div><div class="dk-fs-16 dk-fw-700" data-pos>-</div></div>
+      <div style="${TILE}"><div class="dk-muted">Focus after closing</div><div class="dk-fs-16 dk-fw-700" data-focus>-</div></div>
+      <div style="${TILE}"><div class="dk-muted">Buttons behind reachable by Tab</div><div class="dk-fs-16 dk-fw-700" data-tab>-</div></div>
     </div>
     <p data-status role="status" style="margin:8px 0 0;font-size:12.5px;color:var(--casebook-ink-muted);">Scroll the shop, then open and close the menu.</p>`;
 

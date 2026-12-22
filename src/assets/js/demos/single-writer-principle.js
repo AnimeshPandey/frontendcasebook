@@ -22,21 +22,21 @@ function setup(vp, mode) {
   const fixed = mode === 'fixed';
 
   vp.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+    <div class="dk-flex dk-wrap dk-gap-8">
       <button class="dk-btn" type="button" data-run>Load the page and click quickly</button>
     </div>
-    <div style="margin-top:10px;padding:10px;border:1px solid var(--casebook-border);border-radius:10px;background:var(--casebook-bg);">
+    <div class="dk-mt-10 dk-p-10 dk-border dk-r-10 dk-bg">
       <div role="group" aria-label="Date range" style="display:flex;flex-wrap:wrap;gap:4px;">
         ${Object.entries(RANGES).map(([k, v]) => `<button type="button" data-r="${k}" aria-pressed="false" style="${BTN}padding:4px 8px;font-size:12.5px;">${v.replace('Last ', '')}</button>`).join('')}
       </div>
-      <div style="margin-top:8px;font-size:12px;color:var(--casebook-ink-muted);">Revenue, <code data-qs>?range=7d</code></div>
+      <div class="dk-mt-8 dk-fs-12 dk-muted">Revenue, <code data-qs>?range=7d</code></div>
       <div data-show style="font-size:20px;font-weight:700;color:var(--casebook-ink);">Last 7 days</div>
     </div>
     <ol data-log style="margin:8px 0 0;padding-left:20px;font-size:12.5px;line-height:1.5;color:var(--casebook-ink);min-height:40px;"></ol>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-top:8px;font-size:12px;">
-      <div style="${TILE}"><div style="color:var(--casebook-ink-muted);">Ended on</div><div data-end style="font-size:16px;font-weight:700;">-</div></div>
-      <div style="${TILE}"><div style="color:var(--casebook-ink-muted);">Showed a range you didn't pick</div><div data-wrong style="font-size:16px;font-weight:700;">-</div></div>
-      <div style="${TILE}"><div style="color:var(--casebook-ink-muted);">Data fetches</div><div data-fetch style="font-size:16px;font-weight:700;">-</div></div>
+      <div style="${TILE}"><div class="dk-muted">Ended on</div><div class="dk-fs-16 dk-fw-700" data-end>-</div></div>
+      <div style="${TILE}"><div class="dk-muted">Showed a range you didn't pick</div><div class="dk-fs-16 dk-fw-700" data-wrong>-</div></div>
+      <div style="${TILE}"><div class="dk-muted">Data fetches</div><div class="dk-fs-16 dk-fw-700" data-fetch>-</div></div>
     </div>`;
 
   const $ = (s) => vp.querySelector(s);
@@ -65,7 +65,7 @@ function setup(vp, mode) {
 
   const log = (writer, label, value, ignored) => {
     const s = ((performance.now() - t0) / 1000).toFixed(2);
-    $('[data-log]').insertAdjacentHTML('beforeend', `<li><span style="color:var(--casebook-ink-muted);">${s} s</span> <strong style="color:${WRITER[writer]};">${label}</strong> ${ignored ? `asked for ${RANGES[value].replace('Last ', '')}: ignored, you already picked` : `→ ${RANGES[value].replace('Last ', '')}`}</li>`);
+    $('[data-log]').insertAdjacentHTML('beforeend', `<li><span class="dk-muted">${s} s</span> <strong style="color:${WRITER[writer]};">${label}</strong> ${ignored ? `asked for ${RANGES[value].replace('Last ', '')}: ignored, you already picked` : `→ ${RANGES[value].replace('Last ', '')}`}</li>`);
   };
 
   const write = (writer, label, value) => {

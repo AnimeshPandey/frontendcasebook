@@ -32,15 +32,15 @@ function setup(vp, mode) {
     <label style="display:block;font-size:13px;color:var(--casebook-ink);">Review text (HTML allowed)
       <textarea data-input rows="3" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:8px;border:1px solid var(--casebook-border);border-radius:6px;font:12px/1.5 ui-monospace,monospace;background:var(--casebook-bg);color:var(--casebook-ink);"></textarea>
     </label>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+    <div class="dk-flex dk-wrap dk-gap-8 dk-mt-8">
       <button class="dk-btn" type="button" data-post>Post review</button>
       <button class="dk-btn" type="button" data-chat>Open chat</button>
     </div>
     <div data-reviews aria-label="Posted reviews" style="margin-top:10px;padding:8px 10px;min-height:24px;border:1px solid var(--casebook-border);border-radius:8px;font-size:13px;color:var(--casebook-ink);"></div>
-    <pre style="margin:10px 0 0;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;overflow:auto;"><code>${mode === 'broken'
+    <pre class="dk-m-t10 dk-p-8-10 dk-border dk-r-8 dk-fs-12 dk-overflow-auto"><code>${mode === 'broken'
       ? 'const cfg = window.cbDemoConfig || { cdn: \'https://cdn.shop.example\' };\nloadScript(cfg.cdn + \'/chat.js\');'
       : 'import { CONFIG } from \'./config.js\';\nloadScript(CONFIG.cdn + \'/chat.js\');'}</code></pre>
-    <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;color:var(--casebook-ink);">Post the review, then open chat.</div>`;
+    <div class="dk-mt-8 dk-fs-13 dk-lh-16 dk-ink" data-out role="status">Post the review, then open chat.</div>`;
 
   const $ = (s) => vp.querySelector(s);
   $('[data-input]').value = PAYLOAD;

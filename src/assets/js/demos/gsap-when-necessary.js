@@ -13,16 +13,16 @@ const ROWS = {
 function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
-    <table style="width:100%;border-collapse:collapse;font-size:13px;">
+    <table class="dk-w-full dk-collapse dk-fs-13">
       <thead><tr><th scope="col" style="text-align:left;padding:4px 0;border-bottom:1px solid var(--casebook-border);">Animation</th><th scope="col" style="text-align:left;padding:4px 0;border-bottom:1px solid var(--casebook-border);">Built with</th></tr></thead>
       <tbody>${ROWS[mode].map(([a, b]) => `<tr><td style="padding:4px 8px 4px 0;border-bottom:1px solid var(--casebook-border);">${a}</td><td style="padding:4px 0;border-bottom:1px solid var(--casebook-border);"><code>${b}</code></td></tr>`).join('')}</tbody>
     </table>
     <p style="margin:8px 0 0;font-size:13px;">JavaScript for these on every page: <strong style="color:${fixed ? OK : BAD};">${fixed ? '0 KB' : '27.4 KB gzipped (gsap 3.15 core), plus ScrollTrigger'}</strong></p>
-    <div style="margin-top:10px;padding:10px;border:1px solid var(--casebook-border);border-radius:8px;">
+    <div class="dk-mt-10 dk-p-10 dk-border dk-r-8">
       <div style="position:relative;height:36px;"><div data-ball style="position:absolute;left:0;top:4px;width:28px;height:28px;border-radius:50%;background:currentColor;"></div></div>
       <button class="dk-btn dk-mt-6" type="button" data-run>Slide it while the page is busy</button>
     </div>
-    <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
+    <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
   const ball = $('[data-ball]');
   const out = $('[data-out]');

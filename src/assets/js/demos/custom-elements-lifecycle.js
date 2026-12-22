@@ -14,7 +14,7 @@ class Ticker extends HTMLElement {
   start() {
     if (!this.firstChild) {
       this.style.cssText = 'display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;font-size:13px;color:var(--casebook-ink);';
-      this.innerHTML = `<strong>${this.getAttribute('symbol')}</strong><span data-p>100.00</span><span data-rate style="color:var(--casebook-ink-muted);">0 ticks/s</span>`;
+      this.innerHTML = `<strong>${this.getAttribute('symbol')}</strong><span data-p>100.00</span><span class="dk-muted" data-rate>0 ticks/s</span>`;
     }
     const id = setInterval(() => this.tick(), 1000);
     timers.set(id, this);
@@ -57,16 +57,16 @@ function setup(vp, mode) {
   const tag = mode === 'broken' ? 'cb-ticker-leaky' : 'cb-ticker-clean';
 
   vp.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+    <div class="dk-flex dk-wrap dk-gap-8">
       <button class="dk-btn" type="button" data-move>Move to bottom</button>
       <button class="dk-btn" type="button" data-remove>Remove top ticker</button>
       <button class="dk-btn" type="button" data-reset>Reset</button>
     </div>
-    <div data-list style="display:grid;gap:6px;margin-top:10px;"></div>
+    <div class="dk-grid dk-gap-6 dk-mt-10" data-list></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-top:10px;font-size:12px;">
-      <div style="${TILE}"><div style="color:var(--casebook-ink-muted);">Timers running</div><div data-timers style="font-size:16px;font-weight:700;">-</div></div>
-      <div style="${TILE}"><div style="color:var(--casebook-ink-muted);">Requests sent</div><div data-req style="font-size:16px;font-weight:700;">-</div></div>
-      <div style="${TILE}"><div style="color:var(--casebook-ink-muted);">From removed tickers</div><div data-orphan style="font-size:16px;font-weight:700;">-</div></div>
+      <div style="${TILE}"><div class="dk-muted">Timers running</div><div class="dk-fs-16 dk-fw-700" data-timers>-</div></div>
+      <div style="${TILE}"><div class="dk-muted">Requests sent</div><div class="dk-fs-16 dk-fw-700" data-req>-</div></div>
+      <div style="${TILE}"><div class="dk-muted">From removed tickers</div><div class="dk-fs-16 dk-fw-700" data-orphan>-</div></div>
     </div>
     <p data-status role="status" style="margin:8px 0 0;font-size:12.5px;color:var(--casebook-ink-muted);">Each ticker should tick once a second.</p>`;
 

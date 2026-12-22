@@ -10,7 +10,7 @@ function renderBroken(vp) {
     <p style="font-size:12px;color:var(--casebook-ink-faint);margin:0 0 10px;">
       The agent decides and executes in the same step.
     </p>
-    <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;">
+    <div class="dk-flex dk-gap-8 dk-items-center dk-mb-10">
       <button id="cbk-appr-propose" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;">Agent proposes an action</button>
     </div>
     <div id="cbk-appr-log" style="font-size:12px;font-family:var(--casebook-mono, monospace);padding:8px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;min-height:70px;white-space:pre-line;">Click to have the agent propose an action.</div>
@@ -32,7 +32,7 @@ function renderFixed(vp) {
       <p style="font-size:12px;color:var(--casebook-ink-faint);margin:0 0 10px;">
         The proposal sits in a pending-approval state until a human decides.
       </p>
-      <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap;">
+      <div class="dk-flex dk-gap-8 dk-items-center dk-mb-10 dk-wrap">
         <button id="cbk-appr-propose2" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;" ${state !== 'idle' ? 'disabled' : ''}>Agent proposes an action</button>
         <button id="cbk-appr-approve" style="padding:7px 14px;background:var(--casebook-surface);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;" ${state !== 'pending' ? 'disabled' : ''}>Approve</button>
         <button id="cbk-appr-reject" style="padding:7px 14px;background:var(--casebook-surface);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;" ${state !== 'pending' ? 'disabled' : ''}>Reject</button>

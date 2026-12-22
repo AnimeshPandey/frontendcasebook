@@ -12,7 +12,7 @@ function setup(vp, mode) {
   const kb = fixed ? CSS_BYTES / 1024 : LOTTIE_KB + JSON_KB;
   vp.innerHTML = `
     <style>${CHECK_CSS.replaceAll('.check', '[data-stage] .check')}</style>
-    <table style="width:100%;border-collapse:collapse;font-size:13px;">
+    <table class="dk-w-full dk-collapse dk-fs-13">
       ${(fixed
         ? [['Inline SVG and CSS for the check', `${CSS_BYTES} bytes`]]
         : [['lottie-web 5.13 (gzipped)', `${LOTTIE_KB} KB`], ['Animation JSON (sample)', `${JSON_KB} KB`]]
@@ -20,7 +20,7 @@ function setup(vp, mode) {
     </table>
     <button class="dk-btn dk-mt-10" type="button" data-pay>Pay £42.00</button>
     <div data-stage style="margin-top:10px;min-height:72px;display:flex;align-items:center;gap:10px;font-size:13px;"></div>
-    <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
+    <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
   const stage = $('[data-stage]');
   const out = $('[data-out]');

@@ -21,8 +21,8 @@ function listHtml(items) {
 
 function setupBroken(vp) {
   vp.innerHTML = `
-    <div style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✗ Fail on any axe violation. No baseline</div>
-    <div style="border:1px solid var(--casebook-border);border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:12px;background:var(--casebook-surface-2);">
+    <div class="dk-fs-11 dk-faint dk-m-b10">✗ Fail on any axe violation. No baseline</div>
+    <div class="dk-border dk-r-8 dk-p-10-12 dk-mb-10 dk-fs-12 dk-bg-surface-2">
       <strong>This PR changed:</strong> checkout button onClick handler (no markup changes)
     </div>
     <button id="cbk-axe-run" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:10px;">Run axe in CI</button>
@@ -47,8 +47,8 @@ function setupBroken(vp) {
 
 function setupFixed(vp) {
   vp.innerHTML = `
-    <div style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✓ Baseline diff. Fail only on new violations</div>
-    <div style="border:1px solid var(--casebook-border);border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:12px;background:var(--casebook-surface-2);">
+    <div class="dk-fs-11 dk-faint dk-m-b10">✓ Baseline diff. Fail only on new violations</div>
+    <div class="dk-border dk-r-8 dk-p-10-12 dk-mb-10 dk-fs-12 dk-bg-surface-2">
       <strong>.axe-baseline.json:</strong><br>${listHtml(KNOWN)}
     </div>
     <button id="cbk-axe-run" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:10px;">Run axe in CI</button>

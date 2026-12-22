@@ -6,9 +6,9 @@ function renderBroken(vp) {
   const missingCards = new Set(); // indices where the override was "forgotten"
 
   vp.innerHTML = `
-    <div style="padding:14px 16px;">
+    <div class="dk-p-14-16">
       <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✗ Hardcoded colors + one dark-mode override rule per component.</p>
-      <div style="display:flex;gap:8px;margin-bottom:10px;">
+      <div class="dk-flex dk-gap-8 dk-mb-10">
         <button type="button" id="dmt-broken-theme" style="padding:6px 12px;border-radius:6px;border:1px solid var(--casebook-border);background:var(--casebook-surface-2);color:var(--casebook-ink);font-size:11px;cursor:pointer;">🌙 Toggle dark mode</button>
         <button type="button" id="dmt-broken-add" style="padding:6px 12px;border-radius:6px;border:1px solid var(--casebook-border);background:var(--casebook-surface-2);color:var(--casebook-ink);font-size:11px;cursor:pointer;">+ Add card</button>
       </div>
@@ -51,7 +51,7 @@ function renderFixed(vp) {
   vp.innerHTML = `
     <div style="padding:14px 16px;--dmt-surface:var(--white);--dmt-border:#e2e2e2;--dmt-ink:var(--black);">
       <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✓ Every card references the same tokens, redefined once at the root.</p>
-      <div style="display:flex;gap:8px;margin-bottom:10px;">
+      <div class="dk-flex dk-gap-8 dk-mb-10">
         <button type="button" id="dmt-fixed-theme" style="padding:6px 12px;border-radius:6px;border:1px solid var(--casebook-border);background:var(--casebook-surface-2);color:var(--casebook-ink);font-size:11px;cursor:pointer;">🌙 Toggle dark mode</button>
         <button type="button" id="dmt-fixed-add" style="padding:6px 12px;border-radius:6px;border:1px solid var(--casebook-border);background:var(--casebook-surface-2);color:var(--casebook-ink);font-size:11px;cursor:pointer;">+ Add card</button>
       </div>

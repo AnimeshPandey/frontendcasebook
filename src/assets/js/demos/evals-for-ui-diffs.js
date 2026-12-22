@@ -26,10 +26,10 @@ function renderBroken(vp) {
     const delay = PRM ? 0 : 500;
     vp.innerHTML = `
       <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✗ No eval gate. Nothing checks the change before it's live.</p>
-      <div style="padding:10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;margin-bottom:10px;">
+      <div class="dk-p-10 dk-bg-surface-2 dk-border dk-r-6 dk-mb-10">
         <p style="font-size:12px;margin:0;">Prompt change: <em>"make suggestions more concise"</em></p>
       </div>
-      <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+      <div class="dk-flex dk-gap-8 dk-mb-10 dk-wrap">
         <button id="eud-broken-ship" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;" ${shipped ? 'disabled' : ''}>${shipped ? '✓ Shipped' : 'Ship prompt change'}</button>
         <button id="eud-broken-later" style="padding:7px 14px;background:var(--casebook-surface);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;" ${!shipped ? 'disabled' : ''}>Simulate: 2 weeks later</button>
       </div>
@@ -66,7 +66,7 @@ function renderFixed(vp) {
     const rows = GOLDEN_SET.map((c) => {
       const regressed = c.oldPass && !c.newPass;
       return `<tr>
-        <td style="padding:4px 8px;font-size:12px;">${c.label}</td>
+        <td class="dk-p-4-8 dk-fs-12">${c.label}</td>
         <td style="padding:4px 8px;font-size:12px;text-align:center;">${c.oldPass ? '✓' : '✗'}</td>
         <td style="padding:4px 8px;font-size:12px;text-align:center;${regressed ? 'color:var(--casebook-critical);font-weight:600;' : ''}">${c.newPass ? '✓' : '✗'}${regressed ? ' ⚠︎' : ''}</td>
       </tr>`;
@@ -75,10 +75,10 @@ function renderFixed(vp) {
     return `
       <table style="width:100%;border-collapse:collapse;margin:10px 0;">
         <thead>
-          <tr style="border-bottom:1px solid var(--casebook-border);">
-            <th style="text-align:left;padding:4px 8px;font-size:11px;color:var(--casebook-ink-faint);">Golden-set case</th>
-            <th style="padding:4px 8px;font-size:11px;color:var(--casebook-ink-faint);">Old prompt</th>
-            <th style="padding:4px 8px;font-size:11px;color:var(--casebook-ink-faint);">New prompt</th>
+          <tr class="dk-border-b">
+            <th class="dk-text-left dk-p-4-8 dk-fs-11 dk-faint">Golden-set case</th>
+            <th class="dk-p-4-8 dk-fs-11 dk-faint">Old prompt</th>
+            <th class="dk-p-4-8 dk-fs-11 dk-faint">New prompt</th>
           </tr>
         </thead>
         <tbody>${rows}</tbody>
@@ -92,7 +92,7 @@ function renderFixed(vp) {
   function render() {
     vp.innerHTML = `
       <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✓ Golden-set gate. The same change is scored before it ships.</p>
-      <div style="padding:10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;margin-bottom:10px;">
+      <div class="dk-p-10 dk-bg-surface-2 dk-border dk-r-6 dk-mb-10">
         <p style="font-size:12px;margin:0;">Prompt change: <em>"make suggestions more concise"</em></p>
       </div>
       <button id="eud-fixed-run" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;">${ran ? 'Re-run golden-set eval' : 'Run golden-set eval'}</button>

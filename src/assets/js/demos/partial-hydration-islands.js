@@ -21,7 +21,7 @@ function setup(vp, mode) {
           ? `<div data-part data-news style="border:1px dashed var(--casebook-border);border-radius:6px;padding:6px;margin-bottom:4px;">Newsletter <input aria-label="Email" placeholder="you@example.com" style="font:inherit;font-size:12px;padding:4px;border:1px solid var(--casebook-border);border-radius:4px;"></div>`
           : `<div data-part style="border:1px dashed var(--casebook-border);border-radius:6px;padding:6px;margin-bottom:4px;">${name}</div>`).join('')}
     </div>
-    <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
+    <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
   const parts = [...vp.querySelectorAll('[data-part]')];
   let yearly = false;

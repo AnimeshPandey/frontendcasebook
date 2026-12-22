@@ -27,7 +27,7 @@ function setup(vp, mode) {
       <div style="align-self:flex-end;max-width:85%;padding:8px 12px;border-radius:12px;background:var(--casebook-bg);border:1px solid var(--casebook-border);font-size:13.5px;color:var(--casebook-ink);">${QUESTION}</div>
       <div data-thread style="display:flex;flex-direction:column;gap:8px;font-size:13.5px;color:var(--casebook-ink);"></div>
     </div>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;">
+    <div class="dk-flex dk-wrap dk-gap-8 dk-items-center dk-mt-10">
       <button class="dk-btn" type="button" data-ask>Ask about a refund</button>
       <p data-live role="status" style="margin:0;font-size:12.5px;color:var(--casebook-ink-muted);"></p>
     </div>
@@ -69,7 +69,7 @@ function setup(vp, mode) {
   const step = (summary) => {
     const d = document.createElement('details');
     d.style.cssText = 'border:1px solid var(--casebook-border);border-radius:8px;background:var(--casebook-bg);padding:6px 10px;';
-    d.innerHTML = `<summary style="cursor:pointer;"><span data-dot aria-hidden="true">●</span> <span data-sum>${esc(summary)}</span> <span data-st data-no-mark style="font-size:12px;font-weight:600;"></span></summary><div data-body style="${MONO}white-space:pre-wrap;color:var(--casebook-ink-muted);margin-top:6px;"></div>`;
+    d.innerHTML = `<summary class="dk-pointer"><span data-dot aria-hidden="true">●</span> <span data-sum>${esc(summary)}</span> <span class="dk-fs-12 dk-fw-600" data-st data-no-mark></span></summary><div data-body style="${MONO}white-space:pre-wrap;color:var(--casebook-ink-muted);margin-top:6px;"></div>`;
     thread.append(d);
     const set = (status, color, body) => {
       d.querySelector('[data-st]').textContent = status;
@@ -100,7 +100,7 @@ function setup(vp, mode) {
           refund.el.open = true;
           const actions = document.createElement('div');
           actions.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;';
-          actions.innerHTML = `<span style="font-size:13px;">This can't be undone from here.</span><button class="dk-btn" type="button" data-approve>Approve refund</button><button class="dk-btn" type="button" data-deny>Deny</button>`;
+          actions.innerHTML = `<span class="dk-fs-13">This can't be undone from here.</span><button class="dk-btn" type="button" data-approve>Approve refund</button><button class="dk-btn" type="button" data-deny>Deny</button>`;
           refund.el.append(actions);
           announce('Approval needed: refund $64.00 to Visa ending 4242.');
           const finish = (approved) => {

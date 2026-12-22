@@ -14,7 +14,7 @@ const JUMP_TOLERANCE_PX = 20;
 function buildSections() {
   return SECTION_TITLES.map((title, i) => `
     <section data-idx="${i}" style="content-visibility:auto;padding:14px 16px;border-bottom:1px solid var(--casebook-border);box-sizing:border-box;">
-      <h4 style="margin:0 0 8px;font-size:13px;color:var(--casebook-ink);">${i + 1}. ${title}</h4>
+      <h4 class="dk-m-b8 dk-fs-13 dk-ink">${i + 1}. ${title}</h4>
       <p style="margin:0 0 8px;font-size:12px;line-height:1.5;color:var(--casebook-ink-muted);">${FILLER}</p>
       <p style="margin:0;font-size:12px;line-height:1.5;color:var(--casebook-ink-muted);">${FILLER}</p>
     </section>`).join('');
@@ -22,15 +22,15 @@ function buildSections() {
 
 function setup(vp, useContain) {
   vp.innerHTML = `
-    <div style="padding:14px 16px;">
+    <div class="dk-p-14-16">
       <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">
         ${useContain
           ? '✓ content-visibility: auto + contain-intrinsic-size. Reserved space, no jump'
           : '✗ content-visibility: auto alone, off-screen sections collapse to near-zero height'}
       </p>
-      <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap;">
+      <div class="dk-flex dk-gap-10 dk-items-center dk-mb-10 dk-wrap">
         <button id="cbk-cv-scroll" style="padding:6px 12px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:11px;cursor:pointer;min-height:32px;">▶ Auto-scroll</button>
-        <span id="cbk-cv-jumps" style="font-size:11px;color:var(--casebook-ink-faint);">Layout jumps detected: 0</span>
+        <span class="dk-fs-11 dk-faint" id="cbk-cv-jumps">Layout jumps detected: 0</span>
       </div>
       <div id="cbk-cv-scroller" style="height:12.5rem;overflow-y:auto;border:1px solid var(--casebook-border);border-radius:6px;background:var(--casebook-surface-2);" tabindex="0" aria-label="Scrollable 8-section mini page, content-visibility: auto applied to each section">${buildSections()}</div>
     </div>`;

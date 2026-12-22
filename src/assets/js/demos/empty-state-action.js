@@ -30,7 +30,7 @@ function setup(vp, mode, scenarioKey = 'fresh') {
   let recovered = false;
 
   vp.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:6px;" role="group" aria-label="Scenario">
+    <div class="dk-flex dk-wrap dk-gap-6" role="group" aria-label="Scenario">
       ${Object.entries(SCENARIOS).map(([k, v]) => `<button class="dk-btn" type="button" data-scenario="${k}" aria-pressed="${k === scenarioKey}">${v.label}</button>`).join('')}
     </div>
     <div style="margin-top:10px;border:1px solid var(--casebook-border);border-radius:10px;background:var(--casebook-surface);color:var(--casebook-ink);font:13px/1.45 system-ui,sans-serif;overflow:hidden;">
@@ -44,8 +44,8 @@ function setup(vp, mode, scenarioKey = 'fresh') {
     </div>
     ${fixed ? '<div data-live role="status" class="visually-hidden" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;"></div>' : ''}
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:10px;font-size:12.5px;">
-      <div style="padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="color:var(--casebook-ink-muted);">Screen reader hears</div><div data-heard style="color:var(--casebook-ink);margin-top:2px;"></div></div>
-      <div style="padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="color:var(--casebook-ink-muted);">Steps back to a useful list</div><div data-steps style="color:var(--casebook-ink);margin-top:2px;">Not there yet</div></div>
+      <div class="dk-p-8-10 dk-border dk-r-8"><div class="dk-muted">Screen reader hears</div><div data-heard style="color:var(--casebook-ink);margin-top:2px;"></div></div>
+      <div class="dk-p-8-10 dk-border dk-r-8"><div class="dk-muted">Steps back to a useful list</div><div data-steps style="color:var(--casebook-ink);margin-top:2px;">Not there yet</div></div>
     </div>`;
 
   const q = vp.querySelector('[data-q]');
@@ -74,7 +74,7 @@ function setup(vp, mode, scenarioKey = 'fresh') {
   const render = (initial = false) => {
     const list = visible();
     if (list.length) {
-      body.innerHTML = `<ul tabindex="-1" aria-label="Projects" style="margin:0;padding:0;list-style:none;outline-offset:2px;">${list.map((p) => `<li style="display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--casebook-border);"><span>${p.name}</span><span style="color:var(--casebook-ink-muted);">${p.owner === 'me' ? 'You' : p.owner} · ${p.status}</span></li>`).join('')}</ul>`;
+      body.innerHTML = `<ul tabindex="-1" aria-label="Projects" style="margin:0;padding:0;list-style:none;outline-offset:2px;">${list.map((p) => `<li style="display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--casebook-border);"><span>${p.name}</span><span class="dk-muted">${p.owner === 'me' ? 'You' : p.owner} · ${p.status}</span></li>`).join('')}</ul>`;
       if (!initial && !recovered) {
         recovered = true;
         stepsOut.innerHTML = `<span style="color:${OK};font-weight:600;">Done in ${steps} step${steps === 1 ? '' : 's'}</span>`;

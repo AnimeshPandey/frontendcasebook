@@ -49,7 +49,7 @@ function setup(vp, mode) {
     <p style="margin:0;font-size:13px;">A product page: a closed menu with ${MENU} promo pictures, a hero image, four scripts, and ${GRID} product photos further down. The link carries 5 Mbps with an ${RTT} ms round trip. ${fixed ? 'The hero now says it matters.' : `Over HTTP/2 every request goes out at once, and until the layout is known, the hero is one image among ${MENU + GRID + 1}.`}</p>
     <pre style="margin:8px 0 0;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;">${fixed ? '&lt;img src="hero.avif" fetchpriority="high"&gt;' : '&lt;img src="hero.avif"&gt;'}</pre>
     <button class="dk-btn dk-mt-8" type="button" data-run>Load the page</button>
-    <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;"></div>`;
+    <div class="dk-mt-8 dk-fs-13 dk-lh-16" data-out role="status"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {
     const r = load({ hinted: fixed });
     const old = load({ h1: true });

@@ -2,15 +2,15 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 function renderBroken(vp) {
   vp.innerHTML = `
-    <div style="padding:14px 16px;">
+    <div class="dk-p-14-16">
       <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✗ CI log. This is the entire failure record.</p>
       <div style="background:var(--casebook-surface-2);border-radius:6px;padding:12px 14px;font-family:ui-monospace,monospace;font-size:12px;line-height:1.6;color:var(--casebook-ink);">
         <div style="color:var(--casebook-critical);">1) checkout.spec.ts:47:9 › completes checkout with saved card</div>
-        <div style="color:var(--casebook-ink-faint);margin-top:6px;">Error: Timed out 5000ms waiting for expect(locator).toBeVisible()</div>
-        <div style="color:var(--casebook-ink-faint);">Locator: getByRole('heading', { name: 'Order confirmed' })</div>
-        <div style="color:var(--casebook-ink-faint);">Expected: visible, Received: &lt;element(s) not found&gt;</div>
-        <div style="color:var(--casebook-ink-faint);margin-top:6px;">at checkout.spec.ts:47:26</div>
-        <div style="color:var(--casebook-ink-faint);">1 failed, 23 passed (1.4m)</div>
+        <div class="dk-faint dk-mt-6">Error: Timed out 5000ms waiting for expect(locator).toBeVisible()</div>
+        <div class="dk-faint">Locator: getByRole('heading', { name: 'Order confirmed' })</div>
+        <div class="dk-faint">Expected: visible, Received: &lt;element(s) not found&gt;</div>
+        <div class="dk-faint dk-mt-6">at checkout.spec.ts:47:26</div>
+        <div class="dk-faint">1 failed, 23 passed (1.4m)</div>
       </div>
       <p style="font-size:12px;color:var(--casebook-ink-muted);margin:12px 0 0;">Was it a crash? A redirect? An overlay? Slow render? Nothing here tells you, and it passes every time you re-run it locally.</p>
     </div>`;
@@ -18,9 +18,9 @@ function renderBroken(vp) {
 
 function renderFixed(vp) {
   vp.innerHTML = `
-    <div style="padding:14px 16px;">
+    <div class="dk-p-14-16">
       <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✓ Trace viewer. Same failure, full timeline.</p>
-      <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
+      <div class="dk-flex dk-gap-6 dk-mb-10 dk-wrap">
         <button type="button" class="pw-tab" data-tab="dom" style="padding:5px 11px;border-radius:6px;border:1px solid var(--casebook-border);background:var(--casebook-surface-2);color:var(--casebook-ink);font-size:11px;cursor:pointer;">DOM snapshot</button>
         <button type="button" class="pw-tab" data-tab="net" style="padding:5px 11px;border-radius:6px;border:1px solid var(--casebook-border);background:transparent;color:var(--casebook-ink-muted);font-size:11px;cursor:pointer;">Network</button>
         <button type="button" class="pw-tab" data-tab="console" style="padding:5px 11px;border-radius:6px;border:1px solid var(--casebook-border);background:transparent;color:var(--casebook-ink-muted);font-size:11px;cursor:pointer;">Console</button>
@@ -37,7 +37,7 @@ function renderFixed(vp) {
       <div style="border:1px dashed var(--casebook-accent);border-radius:6px;padding:10px;position:relative;background:var(--casebook-bg);">
         <div style="background:var(--casebook-surface-2);color:var(--casebook-warn);font-size:11px;padding:6px 10px;border-radius:4px;margin-bottom:8px;">🍪 We use cookies, <u>Accept</u></div>
         <div style="pointer-events:none;">
-          <div style="font-size:12px;color:var(--casebook-ink-muted);">Order summary, $84.20</div>
+          <div class="dk-fs-12 dk-muted">Order summary, $84.20</div>
           <button style="margin-top:8px;padding:6px 12px;font-size:11px;border-radius:5px;border:1px dashed var(--casebook-border-2);background:var(--casebook-surface-2);color:var(--casebook-ink-muted);">Place order</button>
         </div>
         <div style="position:absolute;top:4px;right:6px;font-size:11px;color:var(--casebook-critical);">↖ click landed here, not on the button</div>

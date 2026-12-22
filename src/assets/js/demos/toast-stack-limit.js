@@ -38,10 +38,10 @@ function setup(vp, mode) {
     </div>
     <div data-live aria-live="polite" style="${SR}"></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;margin-top:8px;font-size:12px;">
-      <div style="padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="color:var(--casebook-ink-muted);">Most toasts on screen at once</div><div data-peak style="font-size:18px;font-weight:700;">0</div></div>
-      <div style="padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="color:var(--casebook-ink-muted);">Save button covered</div><div data-covered style="font-size:18px;font-weight:700;">-</div></div>
-      <div style="padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="color:var(--casebook-ink-muted);">Live region updates (screen reader)</div><div data-said style="font-size:18px;font-weight:700;">0</div></div>
-      <div style="padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="color:var(--casebook-ink-muted);">Failure still visible 6 s later</div><div data-err style="font-size:18px;font-weight:700;">-</div></div>
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Most toasts on screen at once</div><div class="dk-fs-18 dk-fw-700" data-peak>0</div></div>
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Save button covered</div><div class="dk-fs-18 dk-fw-700" data-covered>-</div></div>
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Live region updates (screen reader)</div><div class="dk-fs-18 dk-fw-700" data-said>0</div></div>
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Failure still visible 6 s later</div><div class="dk-fs-18 dk-fw-700" data-err>-</div></div>
     </div>`;
 
   const $ = (s) => vp.querySelector(s);

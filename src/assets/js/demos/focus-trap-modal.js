@@ -13,7 +13,7 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 function shell() {
   return `
-    <div style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">
+    <div class="dk-fs-11 dk-faint dk-m-b10">
       Tab through the dialog with your keyboard. Try Tab from the Delete button, or Shift+Tab from the Name field.
     </div>
     <div style="position:relative;border:1px solid var(--casebook-border);border-radius:8px;padding:14px;background:var(--casebook-surface-2);min-height:170px;">

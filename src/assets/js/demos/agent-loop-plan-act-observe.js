@@ -52,7 +52,7 @@ function wait(ms) {
 
 function renderBroken(vp) {
   vp.innerHTML = `
-    <div style="padding:14px 16px;">
+    <div class="dk-p-14-16">
       <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 8px;">✗ One model call, one execution, no check. The loop never closes.</p>
       ${stageHtml({
         top: { label: 'MODEL CALL', pos: 'top' },
@@ -87,7 +87,7 @@ function renderBroken(vp) {
 
 function renderFixed(vp) {
   vp.innerHTML = `
-    <div style="padding:14px 16px;">
+    <div class="dk-p-14-16">
       <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 8px;">✓ Plan → act → observe, replanning on the real result until it's actually verified.</p>
       ${stageHtml({
         top: { label: 'PLAN', pos: 'top' },

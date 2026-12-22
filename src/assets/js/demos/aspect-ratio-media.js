@@ -21,9 +21,9 @@ function setup(vp, mode) {
   const shell = 'display:block;width:100%;background:var(--casebook-surface-2);border-radius:6px;';
 
   vp.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px;">
+    <div class="dk-flex dk-wrap dk-gap-10 dk-items-center dk-mb-8">
       <button class="dk-btn" type="button" data-load>Load the page</button>
-      <span data-moved style="font-size:13px;color:var(--casebook-ink);"></span>
+      <span class="dk-fs-13 dk-ink" data-moved></span>
       <span data-score style="${MONO}color:var(--casebook-ink-muted);"></span>
     </div>
     <div data-scroller style="height:620px;overflow:auto;border:1px solid var(--casebook-border);border-radius:10px;background:var(--casebook-surface);color:var(--casebook-ink);">

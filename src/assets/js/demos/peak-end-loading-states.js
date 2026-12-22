@@ -23,11 +23,11 @@ function setup(vp, mode) {
     <button class="dk-btn" type="button" data-run>Generate the quarterly report</button>
     <div data-panel style="margin-top:10px;min-height:190px;padding:12px;border:1px solid var(--casebook-border);border-radius:10px;background:var(--casebook-bg);font-size:13px;color:var(--casebook-ink);"></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;margin-top:8px;font-size:12px;">
-      <div style="padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="color:var(--casebook-ink-muted);">Total wait</div><div data-total style="font-size:18px;font-weight:700;">-</div></div>
-      <div style="padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="color:var(--casebook-ink-muted);">Longest time with nothing moving</div><div data-stall style="font-size:18px;font-weight:700;">-</div></div>
-      <div style="padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="color:var(--casebook-ink-muted);">How it ended</div><div data-end style="font-size:14px;font-weight:700;">-</div></div>
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Total wait</div><div class="dk-fs-18 dk-fw-700" data-total>-</div></div>
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Longest time with nothing moving</div><div class="dk-fs-18 dk-fw-700" data-stall>-</div></div>
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">How it ended</div><div data-end style="font-size:14px;font-weight:700;">-</div></div>
     </div>
-    <div data-rate style="margin-top:10px;font-size:13px;color:var(--casebook-ink);"></div>`;
+    <div class="dk-mt-10 dk-fs-13 dk-ink" data-rate></div>`;
 
   const $ = (s) => vp.querySelector(s);
   const panel = $('[data-panel]');
@@ -36,11 +36,11 @@ function setup(vp, mode) {
     const label = { broken: 'Stalled bar', fixed: 'Step by step' };
     const done = Object.keys(ratings);
     $('[data-rate]').innerHTML = `
-      <div role="group" aria-label="How did that wait feel?" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+      <div class="dk-flex dk-wrap dk-gap-6 dk-items-center" role="group" aria-label="How did that wait feel?">
         <span>How did that wait feel?</span>
         ${['Short', 'About right', 'Long'].map((r) => `<button type="button" data-r="${r}" aria-pressed="${ratings[mode] === r}" style="${BTN}padding:4px 10px;font-size:12.5px;${ratings[mode] === r ? 'font-weight:700;' : ''}">${r}</button>`).join('')}
       </div>
-      ${done.length ? `<p style="margin:6px 0 0;color:var(--casebook-ink-muted);">Your ratings: ${done.map((k) => `${label[k]}: <strong style="color:var(--casebook-ink);">${ratings[k]}</strong>`).join(', ')}. Both took ${(TOTAL / 1000).toFixed(1)} s.</p>` : ''}`;
+      ${done.length ? `<p style="margin:6px 0 0;color:var(--casebook-ink-muted);">Your ratings: ${done.map((k) => `${label[k]}: <strong class="dk-ink">${ratings[k]}</strong>`).join(', ')}. Both took ${(TOTAL / 1000).toFixed(1)} s.</p>` : ''}`;
   };
 
   const run = () => {
@@ -58,9 +58,9 @@ function setup(vp, mode) {
     };
 
     if (fixed) {
-      panel.innerHTML = `<div style="font-weight:700;margin-bottom:6px;">Building your report</div><div data-bar>${bar(0)}</div><ol data-steps style="margin:10px 0 0;padding-left:20px;line-height:1.6;"></ol>`;
+      panel.innerHTML = `<div class="dk-fw-700 dk-mb-6">Building your report</div><div data-bar>${bar(0)}</div><ol data-steps style="margin:10px 0 0;padding-left:20px;line-height:1.6;"></ol>`;
     } else {
-      panel.innerHTML = `<div style="font-weight:700;margin-bottom:6px;">Loading…</div><div data-bar>${bar(0)}</div><p data-pct style="margin:6px 0 0;color:var(--casebook-ink-muted);">0%</p>`;
+      panel.innerHTML = `<div class="dk-fw-700 dk-mb-6">Loading…</div><div data-bar>${bar(0)}</div><p data-pct style="margin:6px 0 0;color:var(--casebook-ink-muted);">0%</p>`;
     }
 
     const tick = () => {
@@ -72,10 +72,10 @@ function setup(vp, mode) {
         panel.querySelector('[data-fill]').style.width = `${pct}%`;
         const items = STEPS.map(([name, a, z]) => {
           if (t >= z) return `<li class="dk-ok">✓ ${name}</li>`;
-          if (t < a) return `<li style="color:var(--casebook-ink-muted);">${name}</li>`;
+          if (t < a) return `<li class="dk-muted">${name}</li>`;
           if (name.startsWith('Joining')) {
             const rows = Math.round(((t - a) / (z - a)) * ROWS / 10000) * 10000;
-            return `<li><strong>${name}</strong><br><span style="font-size:12px;color:var(--casebook-ink-muted);">${rows.toLocaleString()} of ${ROWS.toLocaleString()}. This is the longest step, about 4 seconds.</span></li>`;
+            return `<li><strong>${name}</strong><br><span class="dk-fs-12 dk-muted">${rows.toLocaleString()} of ${ROWS.toLocaleString()}. This is the longest step, about 4 seconds.</span></li>`;
           }
           return `<li><strong>${name}…</strong></li>`;
         });

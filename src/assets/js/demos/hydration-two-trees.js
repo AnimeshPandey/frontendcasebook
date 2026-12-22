@@ -11,10 +11,10 @@ export function initDemo(root) {
 <input type="text" autocomplete="off" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:8px 10px;min-height:44px;font-size:16px;border:1px solid var(--casebook-border);border-radius:6px;background:var(--casebook-surface);color:var(--casebook-ink);"></label></div>`;
 
     const btn = 'padding:5px 14px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;font-size:13px;cursor:pointer;min-height:44px;color:var(--casebook-ink);';
-    vp.innerHTML = `<div style="padding:14px 16px;">
+    vp.innerHTML = `<div class="dk-p-14-16">
 <p style="font-size:12px;color:var(--casebook-ink-faint);margin:0 0 10px;">This HTML came from a server whose clock is on ${serverZone === 'UTC' ? 'UTC' : 'New York time'}. React hasn't loaded yet. Type something in the box, then load it.</p>
 <div data-host></div>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+<div class="dk-flex dk-gap-8 dk-wrap dk-mt-12">
   <button type="button" data-hydrate style="${btn}font-weight:600;">Load React</button>
   <button type="button" data-reset style="${btn}">Start again</button>
 </div>

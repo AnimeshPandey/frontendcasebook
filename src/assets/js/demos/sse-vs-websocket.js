@@ -20,7 +20,7 @@ function setup(vp, mode) {
   let run = 0;
 
   vp.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+    <div class="dk-flex dk-wrap dk-gap-8">
       <button class="dk-btn" type="button" data-run>Stream a deploy with a network drop</button>
       <button class="dk-btn" type="button" data-drop disabled>Drop the connection now</button>
     </div>
@@ -28,9 +28,9 @@ function setup(vp, mode) {
     <p data-conn role="status" style="margin:8px 0 0;font-size:13px;font-weight:600;color:var(--casebook-ink);">Not connected</p>
     <ol data-log aria-label="Deploy log" style="margin:8px 0 0;padding:8px 10px 8px 34px;min-height:200px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12.5px;line-height:1.45;color:var(--casebook-ink);"></ol>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;margin-top:8px;font-size:12px;">
-      <div style="padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="color:var(--casebook-ink-muted);">Log lines shown</div><div data-got style="font-size:18px;font-weight:700;">-</div></div>
-      <div style="padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="color:var(--casebook-ink-muted);">Lost during the drop</div><div data-missed style="font-size:18px;font-weight:700;">-</div></div>
-      <div style="padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="color:var(--casebook-ink-muted);">Reconnect logic you maintain</div><div style="font-size:14px;font-weight:700;color:${sse ? OK : BAD};">${sse ? 'Built in; server keeps a short buffer' : 'Retry loop, resume protocol'}</div></div>
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Log lines shown</div><div class="dk-fs-18 dk-fw-700" data-got>-</div></div>
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Lost during the drop</div><div class="dk-fs-18 dk-fw-700" data-missed>-</div></div>
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Reconnect logic you maintain</div><div style="font-size:14px;font-weight:700;color:${sse ? OK : BAD};">${sse ? 'Built in; server keeps a short buffer' : 'Retry loop, resume protocol'}</div></div>
     </div>`;
 
   const $ = (s) => vp.querySelector(s);

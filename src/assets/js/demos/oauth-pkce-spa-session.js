@@ -35,14 +35,14 @@ function setup(vp, mode) {
     <p style="margin:0;font-size:13px;">${fixed ? 'Authorization code flow with PKCE. Tokens live in memory, one tab refreshes at a time, and the result is broadcast to the others.' : 'Each tab reads the refresh token from <code>localStorage</code> and refreshes on its own.'} The server rotates refresh tokens and revokes the whole family if an old one comes back.</p>
     <button class="dk-btn dk-mt-8" type="button" data-expire>Access token expires in all three tabs</button>
     <div data-tabs style="display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px;margin-top:8px;"></div>
-    <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
+    <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
   const server = authServer();
   const storage = { rt: 'rt-1' };
   const tabs = [1, 2, 3].map((n) => ({ n, rt: 'rt-1', state: 'Signed in', ch: fixed ? new BroadcastChannel(`cb-auth-${id}`) : null }));
   const lock = navigator.locks ? (fn) => navigator.locks.request(`cb-refresh-${id}`, fn) : mutex();
   const draw = () => {
-    $('[data-tabs]').innerHTML = tabs.map((t) => `<div style="border:1px solid var(--casebook-border);border-radius:8px;padding:6px 8px;font-size:12.5px;"><strong>Tab ${t.n}</strong><br><span style="color:${t.state === 'Signed out' ? BAD : OK};">${t.state}</span><br><code style="font-size:11px;">${t.rt}</code></div>`).join('');
+    $('[data-tabs]').innerHTML = tabs.map((t) => `<div class="dk-border dk-r-8 dk-p-6-8 dk-fs-12-5"><strong>Tab ${t.n}</strong><br><span style="color:${t.state === 'Signed out' ? BAD : OK};">${t.state}</span><br><code class="dk-fs-11">${t.rt}</code></div>`).join('');
   };
   draw();
   for (const t of tabs) if (t.ch) t.ch.onmessage = (e) => { t.rt = e.data.refresh; t.state = 'Signed in, token shared'; draw(); };

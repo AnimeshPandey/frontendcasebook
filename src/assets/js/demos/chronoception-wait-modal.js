@@ -16,12 +16,12 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <style>@keyframes cbk-spin{to{transform:rotate(360deg)}}</style>
     <div data-app style="position:relative;min-height:230px;padding:10px;border:1px solid var(--casebook-border);border-radius:8px;font-size:13px;overflow:hidden;">
-      <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;"><strong>Launch video</strong><button class="dk-btn" type="button" data-export>Export video</button></div>
-      <ul style="list-style:none;margin:8px 0 0;padding:0;">${NOTES.map((n, i) => `<li style="padding:4px 0;border-top:1px solid var(--casebook-border);"><label style="display:flex;gap:8px;align-items:center;min-height:44px;"><input type="checkbox" data-note="${i}"> ${n}</label></li>`).join('')}</ul>
+      <div class="dk-flex dk-between dk-gap-8 dk-items-center"><strong>Launch video</strong><button class="dk-btn" type="button" data-export>Export video</button></div>
+      <ul class="dk-list-none dk-m-t8 dk-p-0">${NOTES.map((n, i) => `<li style="padding:4px 0;border-top:1px solid var(--casebook-border);"><label style="display:flex;gap:8px;align-items:center;min-height:44px;"><input type="checkbox" data-note="${i}"> ${n}</label></li>`).join('')}</ul>
       <div data-layer></div>
     </div>
-    <div data-timer aria-hidden="true" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>
-    <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
+    <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-timer aria-hidden="true"></div>
+    <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
   const out = $('[data-out]');
   const timer = $('[data-timer]');
@@ -59,7 +59,7 @@ function setup(vp, mode) {
     doneWhile = 0;
     layer.innerHTML = fixed
       ? `<div style="position:absolute;right:8px;bottom:8px;left:8px;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;background:var(--casebook-bg);">
-          <div data-step style="font-size:12px;"></div>
+          <div class="dk-fs-12" data-step></div>
           <div aria-hidden="true" style="height:6px;margin-top:4px;border-radius:3px;background:var(--casebook-border);overflow:hidden;"><div data-fill style="height:100%;width:0;background:${OK};"></div></div>
         </div>`
       : `<div data-modal role="dialog" aria-modal="true" aria-label="Exporting" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:color-mix(in oklab,var(--casebook-ink) 85%,transparent);color:var(--casebook-bg);">

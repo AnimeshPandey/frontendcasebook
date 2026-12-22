@@ -67,12 +67,12 @@ async function idbGetAll() {
 
 function shell(mode) {
   return `
-    <div style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">
+    <div class="dk-fs-11 dk-faint dk-m-b10">
       ${mode === 'broken'
     ? '✗ State lives only in a JS variable: nothing survives a reload.'
     : '✓ Every load also writes into a real IndexedDB object store. Reload reads that back first.'}
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+    <div class="dk-flex dk-gap-8 dk-wrap dk-items-center dk-mb-10">
       <button id="cbk-idb-load" type="button" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">Load projects</button>
       <button id="cbk-idb-reload" type="button" style="padding:7px 14px;background:var(--casebook-surface-2);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">Simulate reload</button>
       <label style="display:flex;align-items:center;gap:6px;font-size:12px;">
@@ -88,11 +88,11 @@ function renderList(vp, items) {
   const list = vp.querySelector('#cbk-idb-list');
   if (!list) return;
   if (!items.length) {
-    list.innerHTML = '<li style="color:var(--casebook-ink-faint);">(no projects loaded)</li>';
+    list.innerHTML = '<li class="dk-faint">(no projects loaded)</li>';
     return;
   }
   list.innerHTML = items
-    .map((p) => `<li style="padding:4px 0;border-bottom:1px solid var(--casebook-border);">${p.name}, <span style="color:var(--casebook-ink-faint);">${p.status}</span></li>`)
+    .map((p) => `<li style="padding:4px 0;border-bottom:1px solid var(--casebook-border);">${p.name}, <span class="dk-faint">${p.status}</span></li>`)
     .join('');
 }
 

@@ -77,7 +77,7 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">A dashboard asks for ${N.toLocaleString('en')} latency readings and draws them in a chart about ${TARGET.toLocaleString('en')} pixels wide, so it keeps ${TARGET.toLocaleString('en')} points. Twenty of the readings are real spikes, the reason anyone opens this chart. ${fixed ? 'The chart keeps points with Largest-Triangle-Three-Buckets (LTTB): in each bucket of about 500 readings, the one that changes the line\'s shape most.' : 'The chart keeps every 500th reading.'}</p>
     <button class="dk-btn dk-mt-8" type="button" data-run>Load ${N.toLocaleString('en')} points and draw</button>
-    <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;"></div>`;
+    <div class="dk-mt-8 dk-fs-13 dk-lh-16" data-out role="status"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {
     const { v, spikes } = makeSeries();
     const t0 = performance.now();

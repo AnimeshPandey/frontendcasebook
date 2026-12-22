@@ -42,7 +42,7 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">1,000 A/A tests: both arms show the same page, so any "winner" is a false positive. Each test collects ${PER_LOOK.toLocaleString('en')} visitors per arm a day for ${LOOKS} days. ${peek ? 'The team checks every day and stops at the first significant result.' : 'The team looks once, on day 10.'}</p>
     <button class="dk-btn dk-mt-8" type="button" data-run>Run 1,000 A/A tests</button>
-    <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;"></div>`;
+    <div class="dk-mt-8 dk-fs-13 dk-lh-16" data-out role="status"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {
     const { wins, stops } = run(peek);
     const pct = ((wins / TESTS) * 100).toFixed(1);

@@ -5,17 +5,17 @@ const SENTENCE = 'Ship notes: fixed the export bug';
 export function initDemo(root) {
   const host = root.querySelector('[data-runner]');
   host.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+    <div class="dk-flex dk-wrap dk-gap-8 dk-mt-12">
       <button class="dk-btn" type="button" data-run>Run each call and show this</button>
       <button class="dk-btn" type="button" data-type>Type a draft into both editors</button>
     </div>
-    <div data-table style="margin-top:10px;"></div>
+    <div class="dk-mt-10" data-table></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px;">
       ${['broken', 'fixed'].map((k) => `
-        <form data-ed="${k}" style="margin:0;padding:10px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12.5px;color:var(--casebook-ink);">
-          <div style="font-weight:700;margin-bottom:6px;">${k === 'broken' ? 'Listener: <code>this.schedule</code>' : 'Listener: arrow class field'}</div>
+        <form class="dk-m-0 dk-p-10 dk-border dk-r-8 dk-fs-12-5 dk-ink" data-ed="${k}">
+          <div class="dk-fw-700 dk-mb-6">${k === 'broken' ? 'Listener: <code>this.schedule</code>' : 'Listener: arrow class field'}</div>
           <label style="display:block;color:var(--casebook-ink-muted);">Draft<textarea rows="2" style="display:block;box-sizing:border-box;width:100%;margin-top:4px;font:inherit;font-size:16px;padding:6px;border:1px solid var(--casebook-border);border-radius:6px;background:var(--casebook-bg);color:var(--casebook-ink);"></textarea></label>
-          <div data-out style="margin-top:6px;line-height:1.6;"></div>
+          <div class="dk-mt-6 dk-lh-16" data-out></div>
         </form>`).join('')}
     </div>
     <p data-status role="status" style="margin:8px 0 0;font-size:12.5px;color:var(--casebook-ink-muted);"></p>`;
@@ -60,9 +60,9 @@ export function initDemo(root) {
     for (const [call, rule, good, run] of CALLS) {
       seen = 'not set';
       await run();
-      rows.push(`<tr style="border-top:1px solid var(--casebook-border);"><td style="padding:5px 6px;vertical-align:top;"><code style="font-size:11.5px;overflow-wrap:anywhere;">${call.replace(/</g, '&lt;')}</code></td><td style="padding:5px 6px;vertical-align:top;color:var(--casebook-ink-muted);">${rule}</td><td style="padding:5px 6px;vertical-align:top;font-weight:700;color:${good ? OK : BAD};">${label(seen)}</td></tr>`);
+      rows.push(`<tr class="dk-border-t"><td style="padding:5px 6px;vertical-align:top;"><code class="dk-fs-11-5 dk-break">${call.replace(/</g, '&lt;')}</code></td><td style="padding:5px 6px;vertical-align:top;color:var(--casebook-ink-muted);">${rule}</td><td style="padding:5px 6px;vertical-align:top;font-weight:700;color:${good ? OK : BAD};">${label(seen)}</td></tr>`);
     }
-    $('[data-table]').innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:12.5px;color:var(--casebook-ink);"><thead><tr><th scope="col" style="text-align:left;padding:4px 6px;">Call</th><th scope="col" style="text-align:left;padding:4px 6px;">Rule</th><th scope="col" style="text-align:left;padding:4px 6px;"><code>this</code> was</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+    $('[data-table]').innerHTML = `<table class="dk-w-full dk-collapse dk-fs-12-5 dk-ink"><thead><tr><th class="dk-text-left dk-p-4-6" scope="col">Call</th><th class="dk-text-left dk-p-4-6" scope="col">Rule</th><th class="dk-text-left dk-p-4-6" scope="col"><code>this</code> was</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
     $('[data-status]').textContent = 'Each row ran in your browser. Green rows reach the instance or the object you asked for.';
   });
 

@@ -21,8 +21,8 @@ function setup(vp, mode) {
   const fixed = mode === 'fixed';
 
   vp.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-      <button type="button" data-send style="${BTN}position:relative;overflow:hidden;min-width:9.5em;"><span data-bar aria-hidden="true" style="position:absolute;inset:0 auto 0 0;width:0;background:rgba(184,86,47,.18);"></span><span data-label style="position:relative;">Send next prompt</span></button>
+    <div class="dk-flex dk-wrap dk-gap-8 dk-items-center">
+      <button type="button" data-send style="${BTN}position:relative;overflow:hidden;min-width:9.5em;"><span data-bar aria-hidden="true" style="position:absolute;inset:0 auto 0 0;width:0;background:rgba(184,86,47,.18);"></span><span class="dk-relative" data-label>Send next prompt</span></button>
       <button class="dk-btn" type="button" data-burst>Send all 6 quickly</button>
     </div>
     <p style="margin:8px 0 0;font-size:12px;color:var(--casebook-ink-muted);">Simulated API: ${LIMIT} requests per ${WINDOW / 1000} seconds, then 429 with Retry-After.</p>
@@ -31,10 +31,10 @@ function setup(vp, mode) {
       <div>
         <div data-toasts aria-live="polite" style="display:grid;gap:6px;min-height:${fixed ? 0 : 60}px;"></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;font-size:12px;">
-          <div style="padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="color:var(--casebook-ink-muted);">Requests sent</div><div data-req style="font-size:18px;font-weight:700;">0</div></div>
-          <div style="padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="color:var(--casebook-ink-muted);">429 responses</div><div data-429 style="font-size:18px;font-weight:700;">0</div></div>
-          <div style="padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="color:var(--casebook-ink-muted);">Error toasts shown</div><div data-toastn style="font-size:18px;font-weight:700;">0</div></div>
-          <div style="padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="color:var(--casebook-ink-muted);">Answered</div><div data-done style="font-size:18px;font-weight:700;">0 of 0</div></div>
+          <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Requests sent</div><div class="dk-fs-18 dk-fw-700" data-req>0</div></div>
+          <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">429 responses</div><div class="dk-fs-18 dk-fw-700" data-429>0</div></div>
+          <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Error toasts shown</div><div class="dk-fs-18 dk-fw-700" data-toastn>0</div></div>
+          <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Answered</div><div class="dk-fs-18 dk-fw-700" data-done>0 of 0</div></div>
         </div>
       </div>
     </div>

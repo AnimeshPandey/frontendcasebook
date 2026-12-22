@@ -69,9 +69,9 @@ function symbolicate(map, col) {
 function setup(vp, mode) {
   const publicMap = mode === 'broken';
   vp.innerHTML = `
-    <pre style="margin:0;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;overflow:auto;"><code>// vite.config.js
+    <pre class="dk-m-0 dk-p-8-10 dk-border dk-r-8 dk-fs-12 dk-overflow-auto"><code>// vite.config.js
 build: { sourcemap: ${publicMap ? 'true' : "'hidden'"} }${publicMap ? '' : '\n// CI uploads dist/**/*.map to the error tracker, then deletes them'}</code></pre>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+    <div class="dk-flex dk-wrap dk-gap-8 dk-mt-8">
       <button class="dk-btn" type="button" data-error>Trigger the checkout error</button>
       <button class="dk-btn" type="button" data-snoop>Open DevTools as a stranger</button>
     </div>
@@ -83,7 +83,7 @@ build: { sourcemap: ${publicMap ? 'true' : "'hidden'"} }${publicMap ? '' : '\n//
   });
   $('[data-snoop]').addEventListener('click', () => {
     $('[data-out]').innerHTML = publicMap
-      ? `<code>main.3f9c1b.js</code> ends with <code>//# sourceMappingURL=main.3f9c1b.js.map</code>. GET it: <strong class="dk-bad">200</strong>. Its <code>sourcesContent</code> holds your source, comments included:<pre style="margin:6px 0 0;padding:6px 8px;border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;overflow:auto;">${ORIGINAL.join('\n')}</pre>`
+      ? `<code>main.3f9c1b.js</code> ends with <code>//# sourceMappingURL=main.3f9c1b.js.map</code>. GET it: <strong class="dk-bad">200</strong>. Its <code>sourcesContent</code> holds your source, comments included:<pre class="dk-m-t6 dk-p-6-8 dk-border dk-r-6 dk-fs-12 dk-overflow-auto">${ORIGINAL.join('\n')}</pre>`
       : `<code>main.3f9c1b.js</code> has no <code>sourceMappingURL</code> comment. GET <code>main.3f9c1b.js.map</code>: <strong class="dk-ok">404</strong>. A stranger sees only <code>${MINIFIED}</code>`;
   });
 }

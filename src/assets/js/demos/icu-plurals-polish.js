@@ -19,18 +19,18 @@ function setup(vp, mode) {
     <p style="margin:0;font-size:13px;">The Polish build of a file-sharing app shows how many files are in a folder. ${fixed ? 'The message has one form per Polish plural category, and <code>Intl.PluralRules</code> picks the category.' : 'The code was written for English: one form for 1, another for everything else.'}</p>
     <pre style="margin:8px 0 0;padding:8px;border-radius:6px;background:var(--casebook-bg);border:1px solid var(--casebook-border);font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;"><code>${code}</code></pre>
     <button class="dk-btn dk-mt-8" type="button" data-run>Show 16 folder counts</button>
-    <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;"></div>`;
+    <div class="dk-mt-8 dk-fs-13 dk-lh-16" data-out role="status"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {
     const items = COUNTS.map((n) => {
       const shown = fixed ? right(n) : english(n);
       const bad = shown !== right(n);
-      return `<li style="padding:4px 8px;border-radius:6px;border:1px solid ${bad ? BAD : 'var(--casebook-border)'};">${shown}${bad ? ` <span class="dk-bad">✗ should be ${right(n)}</span>` : ''} <span style="font-size:12px;">(${pl.select(n)})</span></li>`;
+      return `<li style="padding:4px 8px;border-radius:6px;border:1px solid ${bad ? BAD : 'var(--casebook-border)'};">${shown}${bad ? ` <span class="dk-bad">✗ should be ${right(n)}</span>` : ''} <span class="dk-fs-12">(${pl.select(n)})</span></li>`;
     }).join('');
     const wrong = fixed ? 0 : wrongUpTo100();
     vp.querySelector('[data-out]').innerHTML = `${fixed
       ? `<strong class="dk-ok">Every count reads correctly.</strong> 22 takes <em>few</em>, 12 and 112 take <em>many</em>, and 1,5 takes <em>other</em>.`
       : `<strong class="dk-bad">${wrong} of the 101 counts from 0 to 100 use the wrong word</strong>, plus every fraction. 2, 3, 4, 22, 23, 24 and so on need <em>pliki</em>.`}
-      <ul role="list" style="list-style:none;padding:0;margin:8px 0 0;display:flex;flex-wrap:wrap;gap:6px;">${items}</ul>`;
+      <ul class="dk-list-none dk-p-0 dk-m-t8 dk-flex dk-wrap dk-gap-6" role="list">${items}</ul>`;
   });
 }
 

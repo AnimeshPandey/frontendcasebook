@@ -17,7 +17,7 @@ export function initDemo(root) {
 [data-rm-moving] [data-ring]{animation:cbk-rm-spin .8s linear infinite!important}
 [data-rm-moving] [data-badge]{animation:cbk-rm-bounce .5s ease-in-out infinite alternate!important}
 </style>
-<div style="padding:14px 16px;">
+<div class="dk-p-14-16">
   <label style="display:flex;align-items:center;gap:10px;min-height:44px;font-size:13px;cursor:pointer;color:var(--casebook-ink);">
     <input type="checkbox" data-reduce ${reduce ? 'checked' : ''} style="width:20px;height:20px;flex:none;"> Reduce Motion is on
   </label>

@@ -17,16 +17,16 @@ function setup(vp, mode) {
   teardown = () => { ac.abort(); timers.forEach(clearTimeout); observers.forEach((o) => o.disconnect()); cancelAnimationFrame(raf); };
 
   vp.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+    <div class="dk-flex dk-wrap dk-gap-8">
       <button class="dk-btn" type="button" data-auto>Scroll to the end for me</button>
     </div>
     <div data-scroller tabindex="0" aria-label="Product sections" style="margin-top:10px;height:240px;overflow:auto;border:1px solid var(--casebook-border);border-radius:10px;padding:8px;background:var(--casebook-bg);">
       ${Array.from({ length: CARDS }, (_, i) => `<div data-card="${i + 1}" style="height:72px;margin-bottom:8px;padding:8px 10px;box-sizing:border-box;border:1px solid var(--casebook-border);border-radius:8px;font-size:13px;color:var(--casebook-ink-muted);">Section ${i + 1}</div>`).join('')}
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;margin-top:8px;font-size:12px;">
-      <div style="${TILE}"><div style="color:var(--casebook-ink-muted);">Checks run</div><div data-checks style="font-size:16px;font-weight:700;">0</div></div>
-      <div style="${TILE}"><div style="color:var(--casebook-ink-muted);">Sections loaded</div><div data-loaded style="font-size:16px;font-weight:700;">0</div></div>
-      <div style="${TILE}"><div style="color:var(--casebook-ink-muted);">Seen while blank</div><div data-blank style="font-size:16px;font-weight:700;">0</div></div>
+      <div style="${TILE}"><div class="dk-muted">Checks run</div><div class="dk-fs-16 dk-fw-700" data-checks>0</div></div>
+      <div style="${TILE}"><div class="dk-muted">Sections loaded</div><div class="dk-fs-16 dk-fw-700" data-loaded>0</div></div>
+      <div style="${TILE}"><div class="dk-muted">Seen while blank</div><div class="dk-fs-16 dk-fw-700" data-blank>0</div></div>
     </div>`;
 
   const $ = (s) => vp.querySelector(s);
@@ -50,7 +50,7 @@ function setup(vp, mode) {
     card.textContent = `Section ${card.dataset.card}: loading…`;
     const id = setTimeout(() => {
       timers.delete(id);
-      card.innerHTML = `<strong style="color:var(--casebook-ink);">Section ${card.dataset.card}</strong><br>Reviews, 4.${card.dataset.card % 10} out of 5`;
+      card.innerHTML = `<strong class="dk-ink">Section ${card.dataset.card}</strong><br>Reviews, 4.${card.dataset.card % 10} out of 5`;
       card.dataset.ready = '1';
     }, LOAD_MS);
     timers.add(id);

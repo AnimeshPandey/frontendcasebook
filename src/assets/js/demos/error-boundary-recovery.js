@@ -12,7 +12,7 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 function widgetPanel(lastMount) {
   return `
-    <div style="border:1px solid var(--casebook-border);border-radius:8px;padding:12px;background:var(--casebook-surface-2);">
+    <div class="dk-border dk-r-8 dk-p-12 dk-bg-surface-2">
       <p style="font-size:12px;color:var(--casebook-ink-muted);margin:0 0 4px;">Live order feed</p>
       <p style="font-size:16px;font-weight:600;margin:0;">Last price: $128.40</p>
       <p style="font-size:11px;color:var(--casebook-ink-faint);margin:6px 0 0;">Mounted at ${lastMount}</p>
@@ -41,7 +41,7 @@ function renderBroken(vp) {
     vp.innerHTML = `
       <p style="font-size:12px;color:var(--casebook-ink-faint);margin:0 0 10px;">No reset path. Once caught, this stays caught.</p>
       ${crashed ? fallbackPanel({ withRetry: true, retryHandlerId: 'ebr-broken-retry' }) : widgetPanel(new Date().toLocaleTimeString())}
-      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+      <div class="dk-flex dk-gap-8 dk-mt-12 dk-wrap">
         <button id="ebr-broken-crash" style="padding:6px 12px;background:var(--casebook-surface);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;">Push malformed update</button>
         <button id="ebr-broken-fix" style="padding:6px 12px;background:var(--casebook-surface);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;">Push valid update</button>
       </div>
@@ -76,7 +76,7 @@ function renderFixed(vp) {
     vp.innerHTML = `
       <p style="font-size:12px;color:var(--casebook-ink-faint);margin:0 0 10px;">Reset on retry, Try again attempts a genuine fresh mount.</p>
       ${crashed ? fallbackPanel({ withRetry: true, retryHandlerId: 'ebr-fixed-retry' }) : widgetPanel(new Date().toLocaleTimeString())}
-      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+      <div class="dk-flex dk-gap-8 dk-mt-12 dk-wrap">
         <button id="ebr-fixed-crash" style="padding:6px 12px;background:var(--casebook-surface);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;">Push malformed update</button>
         <button id="ebr-fixed-fix" style="padding:6px 12px;background:var(--casebook-surface);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;">Push valid update</button>
       </div>

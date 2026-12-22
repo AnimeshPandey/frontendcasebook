@@ -20,7 +20,7 @@ function setup(vp, mode) {
       <div style="position:sticky;top:0;height:6px;background:var(--casebook-border);z-index:1;"><div class="bar" data-bar style="height:100%;background:${OK};transform-origin:0 50%;transform:scaleX(0);"></div></div>
       ${Array.from({ length: 10 }, (_, i) => `<div class="card" data-card style="margin:10px;padding:12px;border:1px solid var(--casebook-border);border-radius:8px;font-size:13px;">Section ${i + 1}. A paragraph of the article.</div>`).join('')}
     </div>
-    <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
+    <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
   const scroller = $('[data-scroll]');
   const out = $('[data-out]');

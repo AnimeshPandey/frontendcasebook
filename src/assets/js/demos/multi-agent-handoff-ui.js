@@ -38,7 +38,7 @@ function setup(vp, mode) {
     <p style="margin:0;font-size:13px;">A support chat runs on three agents: Triage, Billing and Refunds. Each one hands the customer to the next.</p>
     <button class="dk-btn dk-mt-8" type="button" data-play>Play the conversation</button>
     <ol data-chat style="list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px;font-size:12.5px;line-height:1.5;"></ol>
-    <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
+    <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
 
   $('[data-play]').addEventListener('click', async (e) => {
@@ -56,7 +56,7 @@ function setup(vp, mode) {
       } else {
         const you = line.who === 'You';
         li.style.cssText = `justify-self:${you ? 'end' : 'start'};max-width:85%;padding:4px 8px;border-radius:8px;border:1px solid var(--casebook-border);${you ? 'background:var(--casebook-border);' : ''}`;
-        li.innerHTML = `<strong style="font-size:11px;display:block;">${line.who}</strong>${line.text}`;
+        li.innerHTML = `<strong class="dk-fs-11 dk-block">${line.who}</strong>${line.text}`;
       }
       $('[data-chat]').append(li);
     }

@@ -19,13 +19,13 @@ function rowHTML(s, applied, reviewing, i) {
   } else {
     // broken mode drops the score, like the integration it models
     statusHTML = '<span style="color:var(--casebook-ok);">✓ Applied</span>';
-    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:6px;margin-bottom:6px;font-size:12px;">
+    return `<div class="dk-flex dk-between dk-items-center dk-p-8-10 dk-border dk-r-6 dk-mb-6 dk-fs-12">
     <span>${s.label}</span>
     ${statusHTML}
   </div>`;
   }
-  return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:6px;margin-bottom:6px;font-size:12px;">
-    <span>${s.label} <span style="color:var(--casebook-ink-faint);">(confidence ${pct}%)</span></span>
+  return `<div class="dk-flex dk-between dk-items-center dk-p-8-10 dk-border dk-r-6 dk-mb-6 dk-fs-12">
+    <span>${s.label} <span class="dk-faint">(confidence ${pct}%)</span></span>
     ${statusHTML}
   </div>`;
 }

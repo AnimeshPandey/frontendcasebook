@@ -13,7 +13,7 @@ export function initDemo(root) {
       if (logEl) logEl.innerHTML = log.slice(0, 5).join('<br>');
     }
 
-    vp.innerHTML = `<div style="padding:14px 16px;">
+    vp.innerHTML = `<div class="dk-p-14-16">
 <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 12px;">
   ${useRef ? '✓ Updater function: always starts from the latest count' : '✗ Handler created once: it only ever sees 0'}
 </p>
@@ -27,7 +27,7 @@ export function initDemo(root) {
     <button id="cbk-reset" style="padding:5px 12px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;color:var(--casebook-ink-muted);">Reset</button>
   </div>
 </div>
-<div id="cbk-log" style="font-size:11px;color:var(--casebook-ink-faint);"></div>
+<div class="dk-fs-11 dk-faint" id="cbk-log"></div>
 </div>`;
 
     // Wire buttons after initial render

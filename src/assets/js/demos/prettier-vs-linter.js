@@ -28,17 +28,17 @@ function setup(vp, mode) {
   let code = [...START];
   let last = null;
   vp.innerHTML = `
-    <pre style="margin:0;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;overflow:auto;"><code>// eslint.config.js
+    <pre class="dk-m-0 dk-p-8-10 dk-border dk-r-8 dk-fs-12 dk-overflow-auto"><code>// eslint.config.js
 ${mode === 'fixed' ? 'export default [js.configs.recommended, eslintConfigPrettier];' : `export default [js.configs.recommended, { rules: {
   quotes: ['error', 'single'], semi: ['error', 'never'],
 } }];`}</code></pre>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+    <div class="dk-flex dk-wrap dk-gap-8 dk-mt-8">
       <button class="dk-btn" type="button" data-save>Save (Prettier formats)</button>
       <button class="dk-btn" type="button" data-fix>eslint --fix</button>
       <button class="dk-btn" type="button" data-ci>Run CI</button>
     </div>
     <pre data-code tabindex="0" aria-label="cart.js" style="white-space:pre;margin:8px 0 0;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;line-height:1.5;overflow:auto;"></pre>
-    <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
+    <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
 
   const $ = (s) => vp.querySelector(s);
   const show = (prev) => {

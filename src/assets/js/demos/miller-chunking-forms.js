@@ -17,7 +17,7 @@ export function initDemo(root) {
 
   function renderBroken(vp) {
     const all = STEPS.flatMap((s) => s.fields);
-    vp.innerHTML = `<div style="padding:14px 16px;"><p style="${NOTE}">One page: all ${all.length} fields at once</p>${all.map((l) => field(l)).join('')}</div>`;
+    vp.innerHTML = `<div class="dk-p-14-16"><p style="${NOTE}">One page: all ${all.length} fields at once</p>${all.map((l) => field(l)).join('')}</div>`;
   }
 
   function renderFixed(vp) {
@@ -25,13 +25,13 @@ export function initDemo(root) {
     function draw(moved) {
       const { legend, fields } = STEPS[at];
       const last = at === STEPS.length - 1;
-      vp.innerHTML = `<form novalidate style="padding:14px 16px;">
+      vp.innerHTML = `<form class="dk-p-14-16" novalidate>
 <fieldset style="border:0;padding:0;margin:0;min-width:0;">
   <legend tabindex="-1" style="padding:0;margin-bottom:12px;font-size:14px;font-weight:700;color:var(--casebook-ink);">Step ${at + 1} of ${STEPS.length}: ${legend}</legend>
   ${fields.map((l) => field(l, answers[l])).join('')}
 </fieldset>
 <p role="alert" style="margin:0 0 10px;min-height:1.4em;font-size:12px;color:var(--casebook-ink);"></p>
-<div style="display:flex;gap:8px;">
+<div class="dk-flex dk-gap-8">
   ${at ? `<button type="button" data-back style="${BTN}background:var(--casebook-surface-2);border:1px solid var(--casebook-border);color:var(--casebook-ink);">Back</button>` : ''}
   <button type="submit" style="${BTN}background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;">${last ? 'Finish' : 'Continue'}</button>
 </div></form>`;

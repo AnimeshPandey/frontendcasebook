@@ -31,17 +31,17 @@ function setup(vp, mode) {
   const max = 700;
 
   vp.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+    <div class="dk-flex dk-wrap dk-gap-8">
       <button class="dk-btn" type="button" data-run>Visit five pages</button>
     </div>
-    <div style="margin-top:10px;font-size:12px;color:var(--casebook-ink-muted);">First paint per page view, and KB of HTML and CSS downloaded. Red means slower than the other approach.</div>
-    <div data-rows style="display:grid;gap:6px;margin-top:6px;font-size:12.5px;color:var(--casebook-ink);"></div>
-    <div data-total style="margin-top:10px;font-size:12.5px;color:var(--casebook-ink);"></div>
+    <div class="dk-mt-10 dk-fs-12 dk-muted">First paint per page view, and KB of HTML and CSS downloaded. Red means slower than the other approach.</div>
+    <div class="dk-grid dk-gap-6 dk-mt-6 dk-fs-12-5 dk-ink" data-rows></div>
+    <div class="dk-mt-10 dk-fs-12-5 dk-ink" data-total></div>
     <div data-preview style="margin-top:10px;padding:10px;border:1px solid var(--casebook-border);border-radius:10px;background:var(--casebook-bg);font-size:12.5px;color:var(--casebook-ink);min-height:84px;"></div>`;
 
   const $ = (s) => vp.querySelector(s);
   const tabs = (styled) => styled
-    ? `<div style="display:flex;gap:4px;"><span style="padding:4px 10px;border-radius:6px 6px 0 0;background:var(--casebook-ink);color:var(--casebook-bg);">npm</span><span style="padding:4px 10px;border:1px solid var(--casebook-border);border-radius:6px 6px 0 0;">pnpm</span></div><pre style="margin:0;padding:8px;border:1px solid var(--casebook-border);font-size:12px;">npm install casebook</pre>`
+    ? `<div style="display:flex;gap:4px;"><span style="padding:4px 10px;border-radius:6px 6px 0 0;background:var(--casebook-ink);color:var(--casebook-bg);">npm</span><span style="padding:4px 10px;border:1px solid var(--casebook-border);border-radius:6px 6px 0 0;">pnpm</span></div><pre class="dk-m-0 dk-p-8 dk-border dk-fs-12">npm install casebook</pre>`
     : '<div>npm</div><div>pnpm</div><div>npm install casebook</div><div>pnpm add casebook</div>';
 
   const row = (v) => `<div style="display:grid;grid-template-columns:52px 1fr 62px;gap:8px;align-items:center;">
@@ -49,10 +49,10 @@ function setup(vp, mode) {
       <span style="position:relative;height:14px;border-radius:4px;background:var(--casebook-border);overflow:hidden;">
         <span style="position:absolute;inset:0 auto 0 0;width:${(v.paint / max) * 100}%;background:${v.paint > other[v.n - 1].paint ? BAD : OK};${PRM ? '' : 'transition:width .4s;'}"></span>
       </span>
-      <span style="font-variant-numeric:tabular-nums;">${Math.round(v.paint)} ms<br><span style="color:var(--casebook-ink-muted);">${v.kb} KB</span></span>
+      <span class="dk-tabular">${Math.round(v.paint)} ms<br><span class="dk-muted">${v.kb} KB</span></span>
     </div>`;
 
-  $('[data-preview]').innerHTML = '<span style="color:var(--casebook-ink-muted);">The code tabs from page 1 appear here.</span>';
+  $('[data-preview]').innerHTML = '<span class="dk-muted">The code tabs from page 1 appear here.</span>';
   $('[data-run]').addEventListener('click', () => {
     timers.forEach(clearTimeout);
     $('[data-rows]').innerHTML = '';

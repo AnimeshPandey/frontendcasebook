@@ -26,12 +26,12 @@ const leaves = (o) => Object.values(o).reduce((n, v) => n + (v && typeof v === '
 function setup(vp, mode) {
   const fragment = mode === 'broken' ? 'members { ...UserDetails }' : 'members { ...AvatarUser }';
   vp.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+    <div class="dk-flex dk-wrap dk-gap-8">
       <button class="dk-btn" type="button" data-run>Fetch 200 people</button>
     </div>
-    <pre style="margin:10px 0 0;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;overflow:auto;"><code>query Team { team(id: "design") { ${fragment} } }</code></pre>
+    <pre class="dk-m-t10 dk-p-8-10 dk-border dk-r-8 dk-fs-12 dk-overflow-auto"><code>query Team { team(id: "design") { ${fragment} } }</code></pre>
     <div data-avatars role="group" aria-label="Team members" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:10px;min-height:28px;"></div>
-    <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
+    <div class="dk-mt-8 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
 
   const $ = (s) => vp.querySelector(s);
   $('[data-run]').addEventListener('click', () => {

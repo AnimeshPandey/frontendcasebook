@@ -5,12 +5,12 @@ const BAD = 'var(--casebook-critical)';
 const TILE = 'padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;';
 const THROTTLE = 300;
 const W = {
-  k1: { ms: 300, html: '<div style="font-size:11.5px;color:var(--casebook-ink-muted);">Revenue</div><div style="font-size:18px;font-weight:700;">$84.2k</div>' },
-  k2: { ms: 1100, html: '<div style="font-size:11.5px;color:var(--casebook-ink-muted);">Orders</div><div style="font-size:18px;font-weight:700;">1,906</div>' },
-  k3: { ms: 650, html: '<div style="font-size:11.5px;color:var(--casebook-ink-muted);">Refunds</div><div style="font-size:18px;font-weight:700;">1.2%</div>' },
-  c1: { ms: 1800, html: '<div style="font-size:11.5px;color:var(--casebook-ink-muted);">Sales by week</div>' },
-  c2: { ms: 1400, html: '<div style="font-size:11.5px;color:var(--casebook-ink-muted);">Top products</div>' },
-  act: { ms: 2400, html: '<div style="font-size:11.5px;color:var(--casebook-ink-muted);">Recent activity</div><div style="line-height:1.7;font-size:12px;">Priya refunded #4821<br>Kai shipped 14 orders<br>Ana updated the Q4 prices<br>Sam added 2 products</div>' },
+  k1: { ms: 300, html: '<div class="dk-fs-11-5 dk-muted">Revenue</div><div class="dk-fs-18 dk-fw-700">$84.2k</div>' },
+  k2: { ms: 1100, html: '<div class="dk-fs-11-5 dk-muted">Orders</div><div class="dk-fs-18 dk-fw-700">1,906</div>' },
+  k3: { ms: 650, html: '<div class="dk-fs-11-5 dk-muted">Refunds</div><div class="dk-fs-18 dk-fw-700">1.2%</div>' },
+  c1: { ms: 1800, html: '<div class="dk-fs-11-5 dk-muted">Sales by week</div>' },
+  c2: { ms: 1400, html: '<div class="dk-fs-11-5 dk-muted">Top products</div>' },
+  act: { ms: 2400, html: '<div class="dk-fs-11-5 dk-muted">Recent activity</div><div style="line-height:1.7;font-size:12px;">Priya refunded #4821<br>Kai shipped 14 orders<br>Ana updated the Q4 prices<br>Sam added 2 products</div>' },
 };
 const BARS = (n) => `<div aria-hidden="true" style="display:flex;align-items:flex-end;gap:4px;height:84px;margin-top:8px;">${Array.from({ length: n }, (_, i) => `<span style="flex:1;height:${30 + ((i * 37) % 60)}%;background:var(--casebook-accent);border-radius:2px;"></span>`).join('')}</div>`;
 W.c1.html += BARS(8);
@@ -26,22 +26,22 @@ function setup(vp, mode) {
   teardown = () => { ac.abort(); timers.forEach(clearTimeout); };
   const later = (fn, ms) => { const id = setTimeout(() => { timers.delete(id); fn(); }, ms); timers.add(id); };
   const fixed = mode === 'fixed';
-  const box = (id) => `<div data-w="${id}" style="box-sizing:border-box;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;background:var(--casebook-bg);overflow:hidden;"></div>`;
+  const box = (id) => `<div class="dk-border-box dk-p-8-10 dk-border dk-r-8 dk-bg dk-overflow-hidden" data-w="${id}"></div>`;
 
   vp.innerHTML = `
     <button class="dk-btn" type="button" data-load>Open the dashboard</button>
     <p style="margin:8px 0 0;font-size:12px;color:var(--casebook-ink-muted);">${fixed ? 'Three boundaries: the numbers, the charts, the activity list. Fallbacks are the size of what replaces them.' : 'One &lt;Suspense&gt; per widget, each with a small spinner.'}</p>
-    <div data-dash style="margin-top:8px;padding:10px;border:1px solid var(--casebook-border);border-radius:10px;font-size:13px;color:var(--casebook-ink);">
-      <div style="font-weight:700;margin-bottom:8px;">Store overview</div>
+    <div class="dk-mt-8 dk-p-10 dk-border dk-r-10 dk-fs-13 dk-ink" data-dash>
+      <div class="dk-fw-700 dk-mb-8">Store overview</div>
       <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;">${box('k1')}${box('k2')}${box('k3')}</div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px;">${box('c1')}${box('c2')}</div>
-      <div style="margin-top:8px;">${box('act')}</div>
+      <div class="dk-mt-8">${box('act')}</div>
       <p style="margin:8px 0 0;font-size:12px;color:var(--casebook-ink-muted);">Last updated just now</p>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-top:8px;font-size:12px;">
-      <div style="${TILE}"><div style="color:var(--casebook-ink-muted);">Separate pop-ins</div><div data-pops style="font-size:18px;font-weight:700;">-</div></div>
-      <div style="${TILE}"><div style="color:var(--casebook-ink-muted);">Content pushed around</div><div data-shift style="font-size:18px;font-weight:700;">-</div></div>
-      <div style="${TILE}"><div style="color:var(--casebook-ink-muted);">Numbers readable at</div><div data-first style="font-size:18px;font-weight:700;">-</div></div>
+      <div style="${TILE}"><div class="dk-muted">Separate pop-ins</div><div class="dk-fs-18 dk-fw-700" data-pops>-</div></div>
+      <div style="${TILE}"><div class="dk-muted">Content pushed around</div><div class="dk-fs-18 dk-fw-700" data-shift>-</div></div>
+      <div style="${TILE}"><div class="dk-muted">Numbers readable at</div><div class="dk-fs-18 dk-fw-700" data-first>-</div></div>
     </div>
     <p data-status role="status" style="margin:8px 0 0;font-size:12.5px;color:var(--casebook-ink-muted);"></p>`;
 
@@ -51,7 +51,7 @@ function setup(vp, mode) {
   if (fixed) Object.keys(W).forEach((id) => { el(id).innerHTML = W[id].html; skH[id] = el(id).clientHeight - 16; });
   const fallback = (id) => (fixed
     ? `<div aria-hidden="true" style="height:${skH[id]}px;border-radius:4px;background:var(--casebook-border);opacity:.5;"></div>`
-    : '<div style="font-size:12px;color:var(--casebook-ink-muted);">Loading…</div>');
+    : '<div class="dk-fs-12 dk-muted">Loading…</div>');
 
   const load = () => {
     timers.forEach(clearTimeout);

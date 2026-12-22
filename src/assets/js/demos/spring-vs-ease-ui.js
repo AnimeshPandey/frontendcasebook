@@ -26,8 +26,8 @@ function setup(vp, mode) {
     <button class="dk-btn dk-mt-12" type="button" data-auto>Change its mind mid-move</button>
     <p style="margin:8px 0 0;font-family:var(--casebook-mono,monospace);font-size:12px;color:var(--casebook-ink-muted);">${spring ? `spring: stiffness ${STIFFNESS}, damping ${DAMPING}, current speed kept on every change` : 'transition: transform 500ms ease'}</p>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px;font-size:12.5px;">
-      <div style="padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="color:var(--casebook-ink-muted);">Changes while moving</div><div data-moving style="font-size:20px;font-weight:700;color:var(--casebook-ink);">0</div></div>
-      <div style="padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="color:var(--casebook-ink-muted);">Sudden slowdowns mid-move</div><div data-hitches style="font-size:20px;font-weight:700;color:${OK};">0</div></div>
+      <div class="dk-p-8-10 dk-border dk-r-8"><div class="dk-muted">Changes while moving</div><div data-moving style="font-size:20px;font-weight:700;color:var(--casebook-ink);">0</div></div>
+      <div class="dk-p-8-10 dk-border dk-r-8"><div class="dk-muted">Sudden slowdowns mid-move</div><div data-hitches style="font-size:20px;font-weight:700;color:${OK};">0</div></div>
     </div>
     <p data-note role="status" style="margin:8px 0 0;font-size:13px;color:var(--casebook-ink);">${PRM ? 'Reduced motion is on, so the indicator jumps without animating in both modes.' : 'Click Week, then Month before the indicator gets there. Or use the button.'}</p>`;
 

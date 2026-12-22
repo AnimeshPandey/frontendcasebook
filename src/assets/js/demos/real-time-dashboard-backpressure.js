@@ -10,11 +10,11 @@ function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
     <button class="dk-btn" type="button" data-start>Open the live prices feed</button>
-    <table style="border-collapse:collapse;width:100%;margin-top:8px;font-size:12.5px;font-variant-numeric:tabular-nums;">
+    <table class="dk-collapse dk-w-full dk-mt-8 dk-fs-12-5 dk-tabular">
       <tbody data-rows>${SYMBOLS.map((s) => `<tr><th scope="row" style="text-align:start;padding:2px 6px;font-weight:500;">${s}</th><td data-p="${s}" style="text-align:end;padding:2px 6px;">-</td></tr>`).join('')}</tbody>
     </table>
-    <div aria-hidden="true" data-meter style="margin-top:6px;font-size:12.5px;"></div>
-    <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
+    <div class="dk-mt-6 dk-fs-12-5" aria-hidden="true" data-meter></div>
+    <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
   const cells = Object.fromEntries(SYMBOLS.map((s) => [s, vp.querySelector(`[data-p="${s}"]`)]));
   const prices = Object.fromEntries(SYMBOLS.map((s, i) => [s, 100 + i * 7]));

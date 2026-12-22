@@ -10,16 +10,16 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
 const SUITE_HEADER = `
-  <div style="border:1px solid var(--casebook-border);border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:12px;background:var(--casebook-surface-2);">
+  <div class="dk-border dk-r-8 dk-p-10-12 dk-mb-10 dk-fs-12 dk-bg-surface-2">
     <strong>Test suite:</strong> 4/4 passing &nbsp;·&nbsp; <strong>Line coverage:</strong> 100% &nbsp;·&nbsp; <strong>Branch coverage:</strong> 100%
-    <div style="color:var(--casebook-ink-faint);margin-top:4px;">(identical in both modes below. That's the whole point)</div>
+    <div class="dk-faint dk-mt-4">(identical in both modes below. That's the whole point)</div>
   </div>
 `;
 
 function setupBroken(vp) {
   vp.innerHTML = `
     ${SUITE_HEADER}
-    <div style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✗ Retry sends the same request again, no idempotency key</div>
+    <div class="dk-fs-11 dk-faint dk-m-b10">✗ Retry sends the same request again, no idempotency key</div>
     <button id="cbk-cov-run" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:10px;">Simulate lost response</button>
     <button id="cbk-cov-reset" style="padding:7px 14px;background:var(--casebook-surface-2);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:10px;margin-left:8px;">Reset</button>
     <div id="cbk-cov-log" style="font-size:11.5px;font-family:var(--casebook-mono, monospace);color:var(--casebook-ink-faint);padding:8px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;min-height:140px;white-space:pre-line;">Click "Simulate lost response" to run the scenario.</div>
@@ -48,7 +48,7 @@ function setupBroken(vp) {
 function setupFixed(vp) {
   vp.innerHTML = `
     ${SUITE_HEADER}
-    <div style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✓ Retry sends the same idempotency key as the original attempt</div>
+    <div class="dk-fs-11 dk-faint dk-m-b10">✓ Retry sends the same idempotency key as the original attempt</div>
     <button id="cbk-cov-run" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:10px;">Simulate lost response</button>
     <button id="cbk-cov-reset" style="padding:7px 14px;background:var(--casebook-surface-2);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:10px;margin-left:8px;">Reset</button>
     <div id="cbk-cov-log" style="font-size:11.5px;font-family:var(--casebook-mono, monospace);color:var(--casebook-ink-faint);padding:8px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;min-height:140px;white-space:pre-line;">Click "Simulate lost response" to run the scenario.</div>

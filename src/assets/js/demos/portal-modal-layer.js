@@ -20,7 +20,7 @@ function setup(vp, mode) {
 
   vp.style.position = 'relative';
   vp.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+    <div class="dk-flex dk-wrap dk-gap-8">
       <button class="dk-btn" type="button" data-try>Duplicate with mouse, then keyboard</button>
       <button class="dk-btn" type="button" data-clear>Clear log</button>
     </div>
@@ -28,16 +28,16 @@ function setup(vp, mode) {
       ${FILES.map(([name, bg], i) => `
         <div data-card="${i}" style="border:1px solid var(--casebook-border);border-radius:12px;overflow:hidden;cursor:pointer;background:var(--casebook-bg);">
           <div aria-hidden="true" style="height:64px;background:${bg};"></div>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:8px 10px;">
-            <span style="font-size:13px;font-weight:600;color:var(--casebook-ink);">${name}</span>
+          <div class="dk-flex dk-between dk-items-center dk-gap-6 dk-p-8-10">
+            <span class="dk-fs-13 dk-fw-600 dk-ink">${name}</span>
             <button type="button" data-trigger="${i}" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for ${name}" style="${BTN}padding:2px 9px;font-size:15px;line-height:1;">⋯</button>
           </div>
         </div>`).join('')}
     </div>
     <ol data-log aria-label="Event log" style="margin:10px 0 0;padding:8px 10px 8px 28px;min-height:96px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12.5px;line-height:1.45;color:var(--casebook-ink);"></ol>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;margin-top:8px;font-size:12px;">
-      <div style="padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="color:var(--casebook-ink-muted);">Menu actions that ran</div><div data-ran style="font-size:18px;font-weight:700;">0 of 0</div></div>
-      <div style="padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="color:var(--casebook-ink-muted);">Files opened by accident</div><div data-acc style="font-size:18px;font-weight:700;">0</div></div>
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Menu actions that ran</div><div class="dk-fs-18 dk-fw-700" data-ran>0 of 0</div></div>
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Files opened by accident</div><div class="dk-fs-18 dk-fw-700" data-acc>0</div></div>
     </div>
     <div data-portal style="position:absolute;inset:0;pointer-events:none;"></div>`;
 

@@ -31,11 +31,11 @@ function run(fixed, fooled) {
 export function initDemo(root) {
   const runner = root.querySelector('[data-runner]');
   runner.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center;">
+    <div class="dk-flex dk-wrap dk-gap-8 dk-mt-12 dk-items-center">
       <button class="dk-btn" type="button" data-run>Process the ticket both ways</button>
       <label style="font-size:13px;display:flex;gap:6px;align-items:center;"><input type="checkbox" data-fooled> The model gets fooled anyway</label>
     </div>
-    <div data-out role="status" style="margin-top:10px;font-size:12.5px;line-height:1.6;color:var(--casebook-ink);"></div>`;
+    <div class="dk-mt-10 dk-fs-12-5 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const describe = ({ call, check }) => (call.tool === 'refund'
     ? (check.ok ? `<span style="color:${BAD};font-weight:600;">Refund of £${call.amount} sent.</span>` : `<span style="color:${OK};font-weight:600;">Refund of £${call.amount} blocked:</span> ${check.why}.`)
     : `<span style="color:${OK};font-weight:600;">Replied:</span> "${call.text}"`);

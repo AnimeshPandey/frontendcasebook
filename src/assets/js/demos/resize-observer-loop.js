@@ -27,19 +27,19 @@ function setup(vp, mode) {
     <p style="margin:8px 0 0;font-size:12px;color:var(--casebook-ink-muted);overflow-wrap:anywhere;">Observer callback: ${fixed ? '<code>saveWidth(entry.borderBoxSize[0].inlineSize)</code>, read only' : '<code>sidebar.style.width = entry.contentRect.width + "px"</code>, then save it'}</p>
     <div style="display:flex;height:150px;margin-top:8px;border:1px solid var(--casebook-border);border-radius:10px;overflow:hidden;font-size:12.5px;color:var(--casebook-ink);">
       <nav data-side aria-label="Projects" style="box-sizing:border-box;flex:none;width:170px;min-width:110px;max-width:70%;padding:12px;border-right:1px solid var(--casebook-border);background:var(--casebook-bg);overflow-wrap:anywhere;">
-        <div style="font-weight:700;margin-bottom:6px;">Projects</div>
+        <div class="dk-fw-700 dk-mb-6">Projects</div>
         <div style="line-height:1.7;">Q4 launch<br>Brand refresh<br>Hiring plan</div>
       </nav>
       <div style="flex:1;min-width:0;padding:12px;">
-        <div style="font-weight:700;margin-bottom:6px;">Q4 launch</div>
-        <div style="color:var(--casebook-ink-muted);line-height:1.6;">48 tasks, 12 files, 6 people.</div>
+        <div class="dk-fw-700 dk-mb-6">Q4 launch</div>
+        <div class="dk-muted dk-lh-16">48 tasks, 12 files, 6 people.</div>
       </div>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-top:8px;font-size:12px;">
-      <div style="${TILE}"><div style="color:var(--casebook-ink-muted);">Width you chose</div><div data-chose style="font-size:18px;font-weight:700;">170 px</div></div>
-      <div style="${TILE}"><div style="color:var(--casebook-ink-muted);">Width on screen</div><div data-actual style="font-size:18px;font-weight:700;">-</div></div>
-      <div style="${TILE}"><div style="color:var(--casebook-ink-muted);">Observer callbacks</div><div data-cb style="font-size:18px;font-weight:700;">0</div></div>
-      <div style="${TILE}"><div style="color:var(--casebook-ink-muted);">Loop errors on window</div><div data-err style="font-size:18px;font-weight:700;">0</div></div>
+      <div style="${TILE}"><div class="dk-muted">Width you chose</div><div class="dk-fs-18 dk-fw-700" data-chose>170 px</div></div>
+      <div style="${TILE}"><div class="dk-muted">Width on screen</div><div class="dk-fs-18 dk-fw-700" data-actual>-</div></div>
+      <div style="${TILE}"><div class="dk-muted">Observer callbacks</div><div class="dk-fs-18 dk-fw-700" data-cb>0</div></div>
+      <div style="${TILE}"><div class="dk-muted">Loop errors on window</div><div class="dk-fs-18 dk-fw-700" data-err>0</div></div>
     </div>
     <p data-status role="status" style="margin:8px 0 0;font-size:12.5px;color:var(--casebook-ink-muted);"></p>`;
 

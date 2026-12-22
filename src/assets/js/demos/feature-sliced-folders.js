@@ -9,7 +9,7 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
 function tree(html) {
-  return `<pre style="font-size:11.5px;font-family:var(--casebook-mono, monospace);color:var(--casebook-ink-faint);padding:10px 12px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;margin:0;overflow-x:auto;line-height:1.6;">${html}</pre>`;
+  return `<pre class="dk-fs-11-5 dk-mono dk-faint dk-p-10-12 dk-bg-surface-2 dk-border dk-r-6 dk-m-0 dk-overflow-x-auto dk-lh-16">${html}</pre>`;
 }
 
 function setupBroken(vp) {

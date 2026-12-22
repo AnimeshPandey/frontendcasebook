@@ -49,11 +49,11 @@ function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">One site, six kinds of response, and four security headers that all of them should carry. ${fixed ? 'The headers are written once, in one file, and a build step turns that file into the nginx and CDN settings.' : 'Someone added the headers to nginx, someone else set one in the CDN, and the checkout page has a line of its own.'}</p>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+    <div class="dk-flex dk-wrap dk-gap-8 dk-mt-8">
       <button class="dk-btn" type="button" data-run>Check every response</button>
       ${fixed ? `<button class="dk-btn" type="button" data-typo>Make a typo in the file</button>` : ''}
     </div>
-    <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.5;"></div>`;
+    <div class="dk-mt-8 dk-fs-13 dk-lh-15" data-out role="status"></div>`;
   const out = vp.querySelector('[data-out]');
   vp.querySelector('[data-run]').addEventListener('click', () => {
     const serve = fixed ? compiled(POLICY) : byHand;
@@ -61,7 +61,7 @@ function setup(vp, mode) {
     const total = rows.length * NAMES.length;
     const gaps = rows.reduce((n, r) => n + r.gaps.length, 0);
     out.innerHTML = `
-      <ul style="list-style:none;margin:0;padding:0;">${rows.map((r) => `<li style="padding:6px 0;border-top:1px solid var(--casebook-border);">${r.name} <span style="font-size:12px;color:var(--casebook-ink-muted);">(${r.status}, ${r.from === 'cdn' ? 'from the CDN' : 'from nginx'})</span><br><span style="color:${r.gaps.length ? BAD : OK};overflow-wrap:anywhere;">${r.gaps.length ? `Missing ${r.gaps.length === NAMES.length ? 'all four' : r.gaps.join(', ')}` : 'All four'}</span></li>`).join('')}</ul>
+      <ul class="dk-list-none dk-m-0 dk-p-0">${rows.map((r) => `<li style="padding:6px 0;border-top:1px solid var(--casebook-border);">${r.name} <span class="dk-fs-12 dk-muted">(${r.status}, ${r.from === 'cdn' ? 'from the CDN' : 'from nginx'})</span><br><span style="color:${r.gaps.length ? BAD : OK};overflow-wrap:anywhere;">${r.gaps.length ? `Missing ${r.gaps.length === NAMES.length ? 'all four' : r.gaps.join(', ')}` : 'All four'}</span></li>`).join('')}</ul>
       <p style="margin:8px 0 0;">${gaps
         ? `<strong class="dk-bad">${gaps} of ${total} headers are missing.</strong> Every setting looks right where it is written. The checkout page's own line switched off the ones it should have inherited, and nginx leaves error pages out unless the line ends in <code>always</code>.`
         : `<strong class="dk-ok">${total} of ${total} headers are there.</strong> The checkout page still has its own policy, added on top of the shared one.`}</p>`;

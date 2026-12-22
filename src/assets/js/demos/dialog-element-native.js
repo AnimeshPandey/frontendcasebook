@@ -11,7 +11,7 @@ function panel() {
   return `
     <div style="background:var(--casebook-surface-2);border-radius:10px;padding:16px;">
       <p style="margin:0 0 10px;font-weight:600;color:var(--casebook-ink);">Project: checkout-redesign</p>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+      <div class="dk-flex dk-wrap dk-gap-8">
         <button type="button" style="${GHOST}">Rename</button>
         <button type="button" style="${GHOST}">Share link</button>
         <button type="button" id="cbk-den-open" data-own-look style="${DANGER}">Delete project</button>

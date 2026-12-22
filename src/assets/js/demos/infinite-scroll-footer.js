@@ -11,17 +11,17 @@ function setup(vp, mode) {
   let loaded = PAGE;
   let tries = 0;
   vp.innerHTML = `
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <div class="dk-flex dk-gap-8 dk-wrap">
       <button class="dk-btn" type="button" data-footer>Scroll to the footer</button>
       <button class="dk-btn" type="button" data-open>Open the last item, then Back</button>
     </div>
-    <div style="margin-top:6px;font-size:12px;">URL: <code data-url></code></div>
+    <div class="dk-mt-6 dk-fs-12">URL: <code data-url></code></div>
     <div data-scroll tabindex="0" aria-label="Search results, scrollable" style="margin-top:6px;height:260px;overflow:auto;overflow-anchor:none;border:1px solid var(--casebook-border);border-radius:8px;">
-      <ol data-list style="list-style:none;margin:0;padding:0;"></ol>
-      <div data-more style="padding:8px;"></div>
-      <footer data-foot style="padding:10px;border-top:1px solid var(--casebook-border);font-size:12px;">Footer: <a href="#returns" onclick="return false">Returns</a> · <a href="#contact" onclick="return false">Contact</a> · <a href="#careers" onclick="return false">Careers</a></footer>
+      <ol class="dk-list-none dk-m-0 dk-p-0" data-list></ol>
+      <div class="dk-p-8" data-more></div>
+      <footer class="dk-p-10 dk-border-t dk-fs-12" data-foot>Footer: <a href="#returns" onclick="return false">Returns</a> · <a href="#contact" onclick="return false">Contact</a> · <a href="#careers" onclick="return false">Careers</a></footer>
     </div>
-    <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
+    <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
   const scroller = $('[data-scroll]');
   const out = $('[data-out]');
@@ -30,7 +30,7 @@ function setup(vp, mode) {
   const draw = () => {
     const list = $('[data-list]');
     for (let i = list.children.length; i < loaded; i++) {
-      list.insertAdjacentHTML('beforeend', `<li data-n="${i + 1}" style="padding:8px 10px;border-bottom:1px solid var(--casebook-border);font-size:13px;">${i + 1}. ${ITEMS[i % ITEMS.length]}</li>`);
+      list.insertAdjacentHTML('beforeend', `<li class="dk-p-8-10 dk-border-b dk-fs-13" data-n="${i + 1}">${i + 1}. ${ITEMS[i % ITEMS.length]}</li>`);
     }
     while (list.children.length > loaded) list.lastChild.remove();
     $('[data-url]').textContent = fixed ? `/search?q=home&page=${page()}` : '/search?q=home';

@@ -51,13 +51,13 @@ export function initDemo(root) {
   host.innerHTML = `
     <div style="margin-top:14px;">
       <button type="button" data-run style="padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);">Run both tests</button>
-      <div role="region" tabindex="0" aria-label="Test verdicts" style="overflow-x:auto;margin-top:10px;">
+      <div class="dk-overflow-x-auto dk-mt-10" role="region" tabindex="0" aria-label="Test verdicts">
         <table style="width:100%;min-width:520px;border-collapse:collapse;font-size:12.5px;color:var(--casebook-ink);">
           <caption style="text-align:left;font-size:12.5px;color:var(--casebook-ink-muted);padding-bottom:6px;">Verdicts of each test against four versions of the Delete button</caption>
-          <thead><tr style="text-align:left;border-bottom:1px solid var(--casebook-border);">
+          <thead><tr class="dk-text-left dk-border-b">
             <th scope="col" style="padding:6px 8px 6px 0;">Version</th>
-            <th scope="col" style="padding:6px 8px;">For users</th>
-            <th scope="col" style="padding:6px 8px;"><code>querySelector('.btn-danger')</code></th>
+            <th class="dk-p-6-8" scope="col">For users</th>
+            <th class="dk-p-6-8" scope="col"><code>querySelector('.btn-danger')</code></th>
             <th scope="col" style="padding:6px 0 6px 8px;"><code>getByRole('button', { name: /delete/i })</code></th>
           </tr></thead>
           <tbody data-rows></tbody>
@@ -85,7 +85,7 @@ export function initDemo(root) {
       if (sel.pass !== v.works) selectorWrong++;
       if (role.pass !== v.works) roleWrong++;
       const escaped = v.markup.replace(/</g, '&lt;').replace(/<svg.*<\/svg>|&lt;svg.*&lt;\/svg>/, '&lt;svg aria-hidden…/>');
-      return `<tr style="border-bottom:1px solid var(--casebook-border);">
+      return `<tr class="dk-border-b">
         <td style="padding:8px 8px 8px 0;vertical-align:top;"><div>${v.label}</div><div style="${MONO}color:var(--casebook-ink-muted);margin-top:2px;">${escaped}</div></td>
         <td style="padding:8px;vertical-align:top;color:${v.works ? OK : BAD};">${v.note}</td>
         ${cell(sel, v.works)}${cell(role, v.works)}

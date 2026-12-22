@@ -17,7 +17,7 @@ function problems(vp) {
 
 function setup(vp, mode) {
   const inline = mode === 'fixed';
-  vp.innerHTML = `<form novalidate style="padding:14px 16px;">
+  vp.innerHTML = `<form class="dk-p-14-16" novalidate>
     <div data-summary role="alert" style="display:none;padding:8px 12px;border:1px solid var(--casebook-critical);border-radius:6px;font-size:12px;margin-bottom:12px;"></div>
     ${FIELDS.map((f) => `<div style="margin-bottom:12px;">
       <label for="${f.id}" style="display:block;font-size:12px;font-weight:600;color:var(--casebook-ink-muted);margin-bottom:3px;">${f.label}</label>

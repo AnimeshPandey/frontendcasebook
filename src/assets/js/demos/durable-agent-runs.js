@@ -48,7 +48,7 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">A sales agent writes to two leads in ${STEPS.length} steps. The server restarts for a deploy just after Ben's email goes out, before the run can save that it did. ${fixed ? 'A journal records each finished step, and every email and CRM entry carries a key, so the service ignores a repeat.' : 'The run then starts again from the top.'}</p>
     <button class="dk-btn dk-mt-8" type="button" data-run>Run it through a restart</button>
-    <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;"></div>`;
+    <div class="dk-mt-8 dk-fs-13 dk-lh-16" data-out role="status"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {
     const r = runAgent(fixed, { step: CRASH_AFTER, saved: false });
     const all = everyCrash(fixed);
@@ -58,7 +58,7 @@ function setup(vp, mode) {
       return ['once', OK];
     };
     vp.querySelector('[data-out]').innerHTML = `
-      <ol style="margin:0;padding-left:1.5rem;display:grid;gap:2px;">${STEPS.map((s, i) => { const [t, c] = label(s, i); return `<li><span style="display:flex;justify-content:space-between;gap:8px;"><span>${s.name}</span><span style="color:${c};">${t}</span></span></li>`; }).join('')}</ol>
+      <ol style="margin:0;padding-left:1.5rem;display:grid;gap:2px;">${STEPS.map((s, i) => { const [t, c] = label(s, i); return `<li><span class="dk-flex dk-between dk-gap-8"><span>${s.name}</span><span style="color:${c};">${t}</span></span></li>`; }).join('')}</ol>
       <p style="margin:8px 0 0;">${fixed
         ? `<strong class="dk-ok">Each lead got one email.</strong> The run picked up at the step that was cut off.`
         : `<strong class="dk-bad">Ana and Ben both got the same email twice.</strong> Ana's entry is in the CRM twice as well.`}</p>

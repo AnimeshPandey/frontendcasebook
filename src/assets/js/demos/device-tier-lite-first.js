@@ -60,11 +60,11 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">A product page with a 3D viewer: ${(FULL.kb / 1000).toFixed(1)} MB, half of it JavaScript. ${VISITS.toLocaleString('en')} people open it on laptops, mid-range phones and phones with 1 GB of memory. ${fixed ? `Everyone gets the ${LITE.kb} KB page with photos first. If that page ran and downloaded quickly, the 3D viewer loads after it.` : 'Everyone gets all of it.'}</p>
     <button class="dk-btn dk-mt-8" type="button" data-run>Serve ${VISITS.toLocaleString('en')} visits</button>
-    <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;"></div>`;
+    <div class="dk-mt-8 dk-fs-13 dk-lh-16" data-out role="status"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {
     const r = serve(fixed ? 'lite' : 'full');
     const c = fixed ? OK : BAD;
-    const cell = (k, v, color) => `<div><dt style="font-size:12px;color:var(--casebook-ink-muted);">${k}</dt><dd style="margin:0;font-size:18px;font-weight:700;${color ? `color:${color};` : ''}">${v}</dd></div>`;
+    const cell = (k, v, color) => `<div><dt class="dk-fs-12 dk-muted">${k}</dt><dd style="margin:0;font-size:18px;font-weight:700;${color ? `color:${color};` : ''}">${v}</dd></div>`;
     let device = '';
     if (fixed) {
       const ms = timeThisDevice();

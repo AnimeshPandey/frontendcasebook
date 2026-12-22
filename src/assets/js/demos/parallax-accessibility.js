@@ -20,9 +20,9 @@ function setup(vp, mode) {
         ${LAYERS.map(([n, , bg, top]) => `<div data-layer="${n}" aria-hidden="true" style="position:absolute;left:-10%;right:-10%;top:${top}px;height:${n === 'sky' ? 260 : 220}px;background:${bg};${n === 'sky' ? '' : 'border-radius:50% 50% 0 0;'}"></div>`).join('')}
         <h3 style="position:absolute;left:12px;bottom:12px;margin:0;font-size:18px;color:var(--white);text-shadow:0 1px 3px var(--black);">Walks in the Dales</h3>
       </div>
-      <div style="padding:10px;font-size:13px;line-height:1.6;">${'Routes, maps and where to stay. '.repeat(30)}</div>
+      <div class="dk-p-10 dk-fs-13 dk-lh-16">${'Routes, maps and where to stay. '.repeat(30)}</div>
     </div>
-    <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
+    <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
   const scroller = $('[data-scroll]');
   const out = $('[data-out]');

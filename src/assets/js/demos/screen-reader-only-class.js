@@ -28,15 +28,15 @@ function setup(vp, mode) {
       .cbk-sro .save:focus-visible, .cbk-sro.is-fixed .skip:focus-visible { outline:3px solid var(--casebook-accent); outline-offset:2px; }
       .cbk-sro.is-fixed input:focus-visible + .track, .cbk-sro.is-fixed input:focus-visible + .upload { outline:3px solid var(--casebook-accent); outline-offset:2px; }
     </style>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;">
+    <div class="dk-flex dk-wrap dk-gap-8 dk-items-center dk-mb-8">
       <button class="dk-btn" type="button" data-start>Start here</button>
-      <span style="font-size:12.5px;color:var(--casebook-ink-muted);">then press Tab through the form</span>
+      <span class="dk-fs-12-5 dk-muted">then press Tab through the form</span>
     </div>
     <form class="cbk-sro ${fixed ? 'is-fixed' : ''}" data-form>
       <a href="#cbk-sro-save" class="skip sr-only" data-name="Skip to Save link">Skip to Save</a>
       <p style="margin:0 0 4px;font-weight:700;">Notifications</p>
       ${SWITCHES.map((s, i) => `<label class="sw"><input type="checkbox" class="sr-only" data-name="${s} switch" ${i === 0 ? 'checked' : ''}><span class="track" aria-hidden="true"></span>${s}</label>`).join('')}
-      <div style="margin-top:6px;">Profile photo</div>
+      <div class="dk-mt-6">Profile photo</div>
       <input type="file" id="cbk-sro-file" class="sr-only" accept="image/*" data-name="Choose a photo file input"><label for="cbk-sro-file" class="upload">Choose a photo</label>
       <div><button type="button" class="save" id="cbk-sro-save" data-name="Save button">Save</button></div>
     </form>

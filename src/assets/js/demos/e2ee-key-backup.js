@@ -43,19 +43,19 @@ function setup(vp, mode) {
   let state = null;
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">Three notes are encrypted on your laptop before they are uploaded. The server stores them and can't read them. ${fixed ? 'It also stores a copy of your key, locked with a recovery code that only you have.' : 'The key is in this browser and nowhere else.'} Then the laptop is stolen, and you sign in on a new one.</p>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+    <div class="dk-flex dk-wrap dk-gap-8 dk-mt-8">
       <button class="dk-btn" type="button" data-run>Sign in on a new laptop</button>
       ${fixed ? `<button class="dk-btn" type="button" data-breach hidden>Steal the server's data</button>` : ''}
     </div>
-    <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.5;"></div>`;
+    <div class="dk-mt-8 dk-fs-13 dk-lh-15" data-out role="status"></div>`;
   const out = vp.querySelector('[data-out]');
   const breach = vp.querySelector('[data-breach]');
   vp.querySelector('[data-run]').addEventListener('click', async () => {
     state = await newLaptop(fixed);
     const n = state.opened.filter(Boolean).length;
     out.innerHTML = `
-      ${fixed ? `<p style="margin:0 0 6px;">Recovery code you printed: <code style="overflow-wrap:anywhere;">${state.code}</code></p>` : ''}
-      <ul style="list-style:none;margin:0;padding:0;">${state.opened.map((text, i) => `<li style="padding:6px 0;border-top:1px solid var(--casebook-border);"><span style="color:${text ? OK : BAD};">${text || "Can't be decrypted"}</span><br><span style="font-size:12px;color:var(--casebook-ink-muted);">The server has</span> <code style="font-size:12px;overflow-wrap:anywhere;">${hex(state.server.notes[i].data).slice(0, 24)}…</code></li>`).join('')}</ul>
+      ${fixed ? `<p style="margin:0 0 6px;">Recovery code you printed: <code class="dk-break">${state.code}</code></p>` : ''}
+      <ul class="dk-list-none dk-m-0 dk-p-0">${state.opened.map((text, i) => `<li style="padding:6px 0;border-top:1px solid var(--casebook-border);"><span style="color:${text ? OK : BAD};">${text || "Can't be decrypted"}</span><br><span class="dk-fs-12 dk-muted">The server has</span> <code class="dk-fs-12 dk-break">${hex(state.server.notes[i].data).slice(0, 24)}…</code></li>`).join('')}</ul>
       <p style="margin:8px 0 0;">${fixed
         ? `<strong class="dk-ok">${n} of ${NOTES.length} notes are back.</strong> The code unlocked the key, and the key opened the notes.`
         : `<strong class="dk-bad">${n} of ${NOTES.length} notes can be read.</strong> They are all still on the server. The key went with the laptop, and support can't help, because nobody else ever had it.`}</p>`;

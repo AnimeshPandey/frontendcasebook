@@ -44,7 +44,7 @@ function setup(vp, mode) {
     <label style="${CHECK}"><input type="checkbox" data-session ${on} style="width:20px;height:20px;"> <code>'@shop/session': { singleton: true }</code></label>
     <button type="button" data-load style="${BTN}font-weight:600;margin-top:4px;">Load the cart remote</button>
     <div data-header style="margin-top:10px;padding:10px 12px;border:1px solid var(--casebook-border);border-radius:8px;font-size:14px;font-weight:600;color:var(--casebook-ink);">Cart header goes here</div>
-    <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
+    <div class="dk-mt-8 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
 
   const $ = (s) => vp.querySelector(s);
   $('[data-load]').addEventListener('click', () => {

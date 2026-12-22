@@ -32,15 +32,15 @@ function render(viewport, minWidthZero) {
       <div style="display: flex; gap: 10px; ${minWidthZero ? '' : 'width: max-content;'}">
         <div style="${cardStyle(minWidthZero)}">
           <strong style="${labelStyle(minWidthZero)}">Card 1</strong>
-          <span style="color:var(--casebook-ink-faint);">Short label</span>
+          <span class="dk-faint">Short label</span>
         </div>
         <div style="${cardStyle(minWidthZero)}">
           <strong style="${labelStyle(minWidthZero)}">${LONG_FILENAME}</strong>
-          <span style="color:var(--casebook-ink-faint);">Long, unbreakable content</span>
+          <span class="dk-faint">Long, unbreakable content</span>
         </div>
         <div style="${cardStyle(minWidthZero)}">
           <strong style="${labelStyle(minWidthZero)}">Card 3</strong>
-          <span style="color:var(--casebook-ink-faint);">Short label</span>
+          <span class="dk-faint">Short label</span>
         </div>
       </div>
     </div>

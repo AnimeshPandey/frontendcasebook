@@ -30,7 +30,7 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <blockquote style="margin:0;padding:6px 10px;border-inline-start:3px solid var(--casebook-border);font-size:13px;">${EMAIL}</blockquote>
     <button class="dk-btn dk-mt-8" type="button" data-fill>Fill the return form from the email</button>
-    <form data-form novalidate style="display:grid;gap:6px;margin-top:8px;font-size:13px;">
+    <form class="dk-grid dk-gap-6 dk-mt-8 dk-fs-13" data-form novalidate>
       <label>Name <input name="name" style="width:100%;font:inherit;padding:4px;"></label>
       <label>Order number <input name="order" style="width:100%;font:inherit;padding:4px;"></label>
       <label>Reason <select name="reason" style="width:100%;font:inherit;padding:4px;"><option value="">Choose…</option>${REASONS.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>
@@ -38,7 +38,7 @@ function setup(vp, mode) {
       <label>Refund to <select name="refund" style="width:100%;font:inherit;padding:4px;"><option value="">Choose…</option><option value="card">Original card</option><option value="credit">Store credit</option></select></label>
       ${fixed ? `<button class="dk-btn" type="submit">Submit return</button>` : ''}
     </form>
-    <div data-out role="status" style="margin-top:6px;overflow-wrap:anywhere;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
+    <div class="dk-mt-6 dk-break dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
   const form = $('[data-form]');
   const sent = () => Object.fromEntries(new FormData(form));

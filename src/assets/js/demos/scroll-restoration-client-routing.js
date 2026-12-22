@@ -11,14 +11,14 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">A small app in a box: ${ROWS} orders and a detail page. The list fetches its rows again on Back, which takes ${FETCH_MS} ms. ${fixed ? 'The router saves the scroll position in the history entry and restores it after the rows have rendered.' : 'The scroll position is restored as soon as the route changes, while the list is still a loading skeleton.'}</p>
     <button class="dk-btn dk-mt-8" type="button" data-run>Scroll to order ${1000 + TARGET}, open it, press Back</button>
-    <div style="margin-top:8px;border:1px solid var(--casebook-border);border-radius:8px;overflow:hidden;">
-      <div style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px solid var(--casebook-border);font-size:13px;">
+    <div class="dk-mt-8 dk-border dk-r-8 dk-overflow-hidden">
+      <div class="dk-flex dk-items-center dk-gap-8 dk-p-6-8 dk-border-b dk-fs-13">
         <button class="dk-btn" type="button" data-back aria-disabled="true">← Back</button>
-        <code data-path style="overflow-wrap:anywhere;">/orders</code>
+        <code class="dk-break" data-path>/orders</code>
       </div>
       <div data-scroller tabindex="0" role="region" aria-label="Orders app" style="height:240px;overflow:auto;overscroll-behavior:contain;"></div>
     </div>
-    <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;"></div>`;
+    <div class="dk-mt-8 dk-fs-13 dk-lh-16" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
   const scroller = $('[data-scroller]');
   const back = $('[data-back]');
@@ -48,7 +48,7 @@ function setup(vp, mode) {
     stack[stack.length - 1].scrollTop = Math.round(scroller.scrollTop);
     stack.push({ path: `/orders/${1000 + n}` });
     $('[data-path]').textContent = stack[stack.length - 1].path;
-    scroller.innerHTML = `<div style="padding:12px;font-size:13px;"><h3 style="margin:0 0 6px;font-size:15px;">Order #${1000 + n}</h3><p style="margin:0;">Shipped, 2 items. Press Back to return to the list.</p></div>`;
+    scroller.innerHTML = `<div class="dk-p-12 dk-fs-13"><h3 style="margin:0 0 6px;font-size:15px;">Order #${1000 + n}</h3><p style="margin:0;">Shipped, 2 items. Press Back to return to the list.</p></div>`;
     scroller.scrollTop = 0;
     back.setAttribute('aria-disabled', 'false');
   }

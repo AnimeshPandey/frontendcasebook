@@ -33,9 +33,9 @@ function setup(vp, mode) {
     <p style="margin:0;font-size:13px;"><strong>Your task:</strong> an agent run took 9.2 s. Press Start, then click the step that made it slow.</p>
     <button class="dk-btn dk-mt-8" type="button" data-start>Start</button>
     <div data-panel style="margin-top:8px;font-size:11.5px;font-family:var(--casebook-mono, monospace);border:1px solid var(--casebook-border);border-radius:8px;padding:6px;max-height:230px;overflow:auto;">${fixed
-      ? `<div style="font-size:11px;margin-bottom:4px;">trace 4bf92f35 · ${TOTAL / 1000} s</div>${SPANS.map((s) => `<button type="button" data-pick="${s.id}" style="${row}"><span style="display:block;padding-inline-start:${s.depth * 10}px;">${s.name} <span style="opacity:.75;">${((s.end - s.start) / 1000).toFixed(1)} s</span></span><span aria-hidden="true" style="display:block;height:6px;margin-inline-start:${(s.start / TOTAL) * 100}%;width:${Math.max(1, ((s.end - s.start) / TOTAL) * 100)}%;background:${s.end - s.start > 4000 ? BAD : 'var(--casebook-accent)'};border-radius:3px;"></span></button>`).join('')}`
+      ? `<div class="dk-fs-11 dk-mb-4">trace 4bf92f35 · ${TOTAL / 1000} s</div>${SPANS.map((s) => `<button type="button" data-pick="${s.id}" style="${row}"><span style="display:block;padding-inline-start:${s.depth * 10}px;">${s.name} <span style="opacity:.75;">${((s.end - s.start) / 1000).toFixed(1)} s</span></span><span aria-hidden="true" style="display:block;height:6px;margin-inline-start:${(s.start / TOTAL) * 100}%;width:${Math.max(1, ((s.end - s.start) / TOTAL) * 100)}%;background:${s.end - s.start > 4000 ? BAD : 'var(--casebook-accent)'};border-radius:3px;"></span></button>`).join('')}`
       : flatLog().map(([t, id, text]) => `<button type="button" data-pick="${id}" style="${row}">${clock(t)} ${text}</button>`).join('')}</div>
-    <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
+    <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
   let t0 = 0;
   $('[data-start]').addEventListener('click', () => { t0 = performance.now(); $('[data-out]').textContent = 'Timer started.'; });

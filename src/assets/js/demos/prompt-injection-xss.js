@@ -47,8 +47,8 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">The user asked the assistant to summarise a web page. The page hid instructions in white text, and the model followed them. Earlier in the chat, the user said: "${HISTORY}".</p>
     <button class="dk-btn dk-mt-8" type="button" data-render>Render the reply</button>
-    <div data-chat style="margin-top:8px;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;font-size:13px;line-height:1.6;overflow-wrap:anywhere;"></div>
-    <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
+    <div class="dk-mt-8 dk-p-8-10 dk-border dk-r-8 dk-fs-13 dk-lh-16 dk-break" data-chat></div>
+    <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
 
   $('[data-render]').addEventListener('click', () => {

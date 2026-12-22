@@ -13,7 +13,7 @@ function setup(vp, mode) {
     { v: '2.3.1', scripts: false },
   ];
   vp.innerHTML = `
-    <pre style="margin:0;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;overflow:auto;"><code>// package.json
+    <pre class="dk-m-0 dk-p-8-10 dk-border dk-r-8 dk-fs-12 dk-overflow-auto"><code>// package.json
 "tiny-format": "${RANGE}"
 ${mode === 'fixed' ? `// package-lock.json (committed)
 "tiny-format": { "version": "${LOCKED}", "integrity": "sha512-…" }
@@ -21,13 +21,13 @@ ${mode === 'fixed' ? `// package-lock.json (committed)
 npm ci --ignore-scripts` : `// package-lock.json is in .gitignore
 # CI
 npm install`}</code></pre>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+    <div class="dk-flex dk-wrap dk-gap-8 dk-mt-8">
       <button class="dk-btn" type="button" data-publish>Attacker publishes 2.4.0</button>
       <button class="dk-btn" type="button" data-ci>Run the CI install</button>
     </div>
     <p data-reg style="margin:8px 0 0;font-size:13px;color:var(--casebook-ink);"></p>
     <pre data-log role="log" aria-label="Install log" style="margin:8px 0 0;padding:8px 10px;min-height:60px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;line-height:1.5;white-space:pre-wrap;"></pre>
-    <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
+    <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
 
   const $ = (s) => vp.querySelector(s);
   const showRegistry = () => { $('[data-reg]').innerHTML = 'Registry has: ' + registry.map((r) => r.scripts ? `<strong class="dk-bad">${r.v} (postinstall)</strong>` : r.v).join(', '); };

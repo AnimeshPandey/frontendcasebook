@@ -81,7 +81,7 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">A file of ${n(ROWS)} contacts, ${ROWS / 50} of them with a broken email address, goes up in batches of ${BATCH}. The train enters a tunnel after batch ${DROP_AT}: the server saved it, but its answer never arrived. ${fixed ? 'The page checked the file before sending anything, and each batch carries a key made from the file and the batch number.' : 'The page shows an error, so the person imports the file again.'}</p>
     <button class="dk-btn dk-mt-8" type="button" data-run>Import, lose the connection, import again</button>
-    <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;"></div>`;
+    <div class="dk-mt-8 dk-fs-13 dk-lh-16" data-out role="status"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {
     const r = importTwice(fixed);
     const li = (k, v, c) => `<li style="display:flex;justify-content:space-between;gap:12px;"><span>${k}</span><strong style="${c ? `color:${c};` : ''}">${v}</strong></li>`;

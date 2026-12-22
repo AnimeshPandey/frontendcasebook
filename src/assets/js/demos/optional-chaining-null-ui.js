@@ -61,14 +61,14 @@ function setup(vp, mode, key = 'normal', reported = []) {
   }
 
   vp.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:6px;" role="group" aria-label="API response">
+    <div class="dk-flex dk-wrap dk-gap-6" role="group" aria-label="API response">
       ${Object.entries(SCENARIOS).map(([k, v]) => `<button class="dk-btn" type="button" data-scenario="${k}" aria-pressed="${k === key}">${v.label}</button>`).join('')}
     </div>
     <pre style="margin:10px 0;padding:8px 10px;border-radius:6px;background:var(--casebook-bg);border:1px solid var(--casebook-border);${MONO}color:var(--casebook-ink);white-space:pre-wrap;overflow-wrap:anywhere;">${JSON.stringify(raw)}</pre>
     <div data-card>${html}</div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:10px;font-size:12.5px;">
-      <div style="padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="color:var(--casebook-ink-muted);">Wrong on screen</div><div data-problems style="margin-top:2px;"></div></div>
-      <div style="padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="color:var(--casebook-ink-muted);">Errors reported to monitoring so far</div><div data-reported style="margin-top:2px;color:var(--casebook-ink);"></div></div>
+      <div class="dk-p-8-10 dk-border dk-r-8"><div class="dk-muted">Wrong on screen</div><div data-problems style="margin-top:2px;"></div></div>
+      <div class="dk-p-8-10 dk-border dk-r-8"><div class="dk-muted">Errors reported to monitoring so far</div><div data-reported style="margin-top:2px;color:var(--casebook-ink);"></div></div>
     </div>`;
 
   const found = problems(vp.querySelector('[data-card]').textContent.replace(/\s+/g, ' '), raw);

@@ -10,19 +10,19 @@ function setup(vp, mode) {
   let exports = 0;
   let firstFail = 0;
   vp.innerHTML = `
-    <div style="border:1px solid var(--casebook-border);border-radius:8px;overflow:hidden;font-size:13px;">
-      <div style="display:flex;justify-content:space-between;padding:8px 10px;border-bottom:1px solid var(--casebook-border);"><strong>Reports</strong><span>Account</span></div>
+    <div class="dk-border dk-r-8 dk-overflow-hidden dk-fs-13">
+      <div class="dk-flex dk-between dk-p-8-10 dk-border-b"><strong>Reports</strong><span>Account</span></div>
       ${fixed ? '' : `<div style="margin:8px;padding:10px 12px;border-radius:10px;background:linear-gradient(90deg,color-mix(in oklab,var(--casebook-critical) 55%,var(--casebook-bg)),color-mix(in oklab,var(--casebook-warn) 75%,var(--casebook-bg)));color:var(--casebook-ink);display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;">
         <span><strong>🎉 Heads up!</strong> Your card expires soon. Update now to keep exporting!</span>
         <button type="button" data-update style="${BTN}min-height:36px;background:var(--casebook-bg);color:var(--casebook-ink);border-color:var(--casebook-bg);">Update</button>
       </div>`}
-      <div style="padding:10px;">
-        <table style="width:100%;border-collapse:collapse;">${ROWS.map(([k, v]) => `<tr><th scope="row" style="text-align:left;font-weight:400;padding:4px 0;border-bottom:1px solid var(--casebook-border);">${k}</th><td style="text-align:right;padding:4px 0;border-bottom:1px solid var(--casebook-border);">${v}</td></tr>`).join('')}</table>
+      <div class="dk-p-10">
+        <table class="dk-w-full dk-collapse">${ROWS.map(([k, v]) => `<tr><th scope="row" style="text-align:left;font-weight:400;padding:4px 0;border-bottom:1px solid var(--casebook-border);">${k}</th><td style="text-align:right;padding:4px 0;border-bottom:1px solid var(--casebook-border);">${v}</td></tr>`).join('')}</table>
         <button class="dk-btn dk-mt-10" type="button" data-export>Export CSV</button>
-        <div data-msg style="margin-top:6px;"></div>
+        <div class="dk-mt-6" data-msg></div>
       </div>
     </div>
-    <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
+    <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
   const out = $('[data-out]');
 

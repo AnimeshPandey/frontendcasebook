@@ -22,12 +22,12 @@ export function initDemo(root) {
     let added = 0;
     const rows = new Map();
 
-    vp.innerHTML = `<div style="padding:14px 16px;">
+    vp.innerHTML = `<div class="dk-p-14-16">
 <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">
   ${stableKey ? '✓ key={todo.id}: text moves with its item' : '✗ key={index}: text stays at position 0'}
 </p>
 <button type="button" id="cbk-prepend" style="padding:6px 16px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;min-height:44px;color:var(--casebook-ink-muted);">Prepend item</button>
-<ul id="cbk-list" style="list-style:none;margin:10px 0 0;padding:0;"></ul>
+<ul class="dk-list-none dk-m-t10 dk-p-0" id="cbk-list"></ul>
 </div>`;
     const list = vp.querySelector('#cbk-list');
 

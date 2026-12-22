@@ -20,9 +20,9 @@ function setup(vp, mode) {
       .cbk-skl__skip { position:absolute; left:8px; top:-48px; z-index:5; padding:8px 12px; border-radius:6px; background:var(--casebook-ink); color:var(--casebook-bg) !important; font-weight:600; text-decoration:none; }
       .cbk-skl__skip:focus { top:8px; }
     </style>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;">
+    <div class="dk-flex dk-wrap dk-gap-8 dk-items-center dk-mb-8">
       <button class="dk-btn" type="button" data-start>Start here</button>
-      <span style="font-size:12.5px;color:var(--casebook-ink-muted);">then press Tab</span>
+      <span class="dk-fs-12-5 dk-muted">then press Tab</span>
     </div>
     <div class="cbk-skl" data-scroller tabindex="-1" style="position:relative;height:300px;overflow:auto;border:1px solid var(--casebook-border);border-radius:10px;background:var(--casebook-surface);color:var(--casebook-ink);font:13.5px/1.45 system-ui,sans-serif;">
       <a href="#cbk-skl-main" class="cbk-skl__skip" data-skip data-name="Skip to main content" ${fixed ? '' : 'style="display:none"'}>Skip to main content</a>

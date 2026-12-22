@@ -16,13 +16,13 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;"><strong>Your task:</strong> your team of ${SEATS} needs single sign-on. Pick the plan that costs least per year. Press "Start" first.</p>
     <button class="dk-btn dk-mt-8" type="button" data-start>Start</button>
-    <div data-plans style="margin-top:8px;font-size:12px;overflow-x:auto;">${fixed
-      ? `<table style="border-collapse:collapse;width:100%;">
+    <div class="dk-mt-8 dk-fs-12 dk-overflow-x-auto" data-plans>${fixed
+      ? `<table class="dk-collapse dk-w-full">
           <thead><tr><th scope="col" style="text-align:start;padding:4px;">For ${SEATS} users</th>${PLANS.map((p) => `<th scope="col" style="padding:4px 2px;text-align:center;">${p.name}<br><span style="font-weight:400;">$${p.yearly(SEATS).toLocaleString('en-US')}<br>a year</span></th>`).join('')}</tr></thead>
           <tbody>${ROWS.map(([label, f]) => `<tr><th scope="row" style="text-align:start;padding:4px 2px;border-top:1px solid var(--casebook-border);font-weight:500;">${label}</th>${PLANS.map((p) => `<td style="text-align:center;padding:4px 2px;border-top:1px solid var(--casebook-border);">${cell(f(p))}</td>`).join('')}</tr>`).join('')}
           <tr><td></td>${PLANS.map((p) => `<td style="text-align:center;padding:4px 2px;"><button type="button" data-pick="${p.id}" aria-label="Choose ${p.name}" style="${BTN}min-height:36px;padding:6px 4px;">Choose</button></td>`).join('')}</tr></tbody></table>`
-      : `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;">${PLANS.map((p) => `<div style="border:1px solid var(--casebook-border);border-radius:8px;padding:8px;${p.id === 'business' ? 'border-width:2px;' : ''}"><strong>${p.name}</strong>${p.id === 'business' ? ' <span style="font-size:11px;">Most powerful</span>' : ''}<div>${p.label}</div><ul style="margin:6px 0;padding-inline-start:18px;">${p.perks.map((x) => `<li>${x}</li>`).join('')}</ul><button type="button" data-pick="${p.id}" style="${BTN}min-height:36px;">Choose ${p.name}</button></div>`).join('')}</div>`}</div>
-    <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
+      : `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;">${PLANS.map((p) => `<div style="border:1px solid var(--casebook-border);border-radius:8px;padding:8px;${p.id === 'business' ? 'border-width:2px;' : ''}"><strong>${p.name}</strong>${p.id === 'business' ? ' <span class="dk-fs-11">Most powerful</span>' : ''}<div>${p.label}</div><ul style="margin:6px 0;padding-inline-start:18px;">${p.perks.map((x) => `<li>${x}</li>`).join('')}</ul><button type="button" data-pick="${p.id}" style="${BTN}min-height:36px;">Choose ${p.name}</button></div>`).join('')}</div>`}</div>
+    <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
   let t0 = 0;
   $('[data-start]').addEventListener('click', () => { t0 = performance.now(); $('[data-out]').textContent = 'Timer started. Choose a plan.'; });

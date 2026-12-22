@@ -30,10 +30,10 @@ function status(kind, fixed) {
 function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <svg class="dk-absolute" width="0" height="0" aria-hidden="true" focusable="false">
       <filter id="cbk-ccna-deutan"><feColorMatrix type="matrix" values="${DEUTAN}"/></filter>
     </svg>
-    <div role="group" aria-label="View as" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center;">
+    <div class="dk-flex dk-wrap dk-gap-6 dk-mb-10 dk-items-center" role="group" aria-label="View as">
       <span style="font-size:12px;color:var(--casebook-ink-muted);margin-right:4px;">View as</span>
       ${[['normal', 'Typical vision'], ['deutan', 'Red-green color blindness'], ['gray', 'Grayscale']].map(([k, l]) =>
         `<button type="button" class="case-demo__btn" data-view="${k}" aria-pressed="${view === k}">${l}</button>`).join('')}
@@ -53,7 +53,7 @@ function setup(vp, mode) {
     </div>
     <p style="margin:10px 0 0;font-size:12px;font-family:var(--casebook-mono,monospace);color:var(--casebook-ink-muted);">
       vs white: failed ${ratio(COLORS.failed, '#FFFFFF')}:1 · passed ${ratio(COLORS.passed, '#FFFFFF')}:1 · flaky ${ratio(COLORS.flaky, '#FFFFFF')}:1<br>
-      failed vs passed: <strong style="color:var(--casebook-ink);">${ratio(COLORS.failed, COLORS.passed)}:1</strong>
+      failed vs passed: <strong class="dk-ink">${ratio(COLORS.failed, COLORS.passed)}:1</strong>
     </p>`;
 
   vp.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => {

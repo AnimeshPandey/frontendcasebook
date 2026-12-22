@@ -84,7 +84,7 @@ function setupFixed(vp) {
           <button id="cbk-dsv-codemod" type="button" ${done ? 'disabled' : ''} style="padding:7px 14px;background:${done ? 'var(--casebook-border)' : 'var(--casebook-accent)'};color:${done ? 'var(--casebook-ink)' : 'var(--casebook-accent-contrast)'};border:none;border-radius:6px;font-size:12px;cursor:${done ? 'default' : 'pointer'};min-height:36px;">
             ${done ? 'All apps migrated' : 'Run codemod on next app'}
           </button>
-          <span style="font-size:11.5px;color:var(--casebook-ink-faint);">
+          <span class="dk-fs-11-5 dk-faint">
             Migrated: ${migratedCount}/${total} apps. Shim usage: ${total - migratedCount}
           </span>
         </div>

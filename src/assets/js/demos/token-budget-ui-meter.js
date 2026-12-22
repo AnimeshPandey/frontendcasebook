@@ -14,7 +14,7 @@ function setup(vp, mode) {
     <button class="dk-btn dk-mt-8" type="button" data-play>Play a long session</button>
     <div data-meter style="margin-top:8px;min-height:44px;font-size:13px;"></div>
     <ol data-msgs tabindex="0" aria-label="Messages" style="margin:4px 0 0;padding-inline-start:20px;font-size:12.5px;line-height:1.6;max-height:150px;overflow:auto;"></ol>
-    <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
+    <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
 
   $('[data-play]').addEventListener('click', (e) => {
@@ -30,7 +30,7 @@ function setup(vp, mode) {
       if (!fixed) {
         const hot = pct > 0.5;
         if (hot) warnings += 1;
-        $('[data-meter]').innerHTML = `<div style="display:flex;justify-content:space-between;"><span style="color:${hot ? BAD : 'inherit'};font-weight:${hot ? 700 : 400};">${hot ? '⚠︎ ' : ''}${used().toLocaleString('en-GB')} / ${WINDOW.toLocaleString('en-GB')} tokens (${Math.round(pct * 100)}%)</span></div><div style="height:8px;background:var(--casebook-border);border-radius:4px;"><div style="height:100%;width:${Math.min(100, pct * 100)}%;background:${hot ? BAD : 'var(--casebook-ink)'};border-radius:4px;"></div></div>`;
+        $('[data-meter]').innerHTML = `<div class="dk-flex dk-between"><span style="color:${hot ? BAD : 'inherit'};font-weight:${hot ? 700 : 400};">${hot ? '⚠︎ ' : ''}${used().toLocaleString('en-GB')} / ${WINDOW.toLocaleString('en-GB')} tokens (${Math.round(pct * 100)}%)</span></div><div style="height:8px;background:var(--casebook-border);border-radius:4px;"><div style="height:100%;width:${Math.min(100, pct * 100)}%;background:${hot ? BAD : 'var(--casebook-ink)'};border-radius:4px;"></div></div>`;
       } else if (pct > 0.7) {
         const left = Math.max(0, Math.floor((WINDOW * 0.95 - used()) / 6000));
         $('[data-meter]').innerHTML = `<span>Room for about ${left} more long messages. Older messages will be summarised when space runs out; your pinned note stays.</span>`;

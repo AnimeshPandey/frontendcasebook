@@ -73,7 +73,7 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">SLO: 99% of page views over 28 days have an INP of 200 ms or less, so 1% may be slow. The site gets ${PER_MIN} views a minute, 0.4% of them slow on a good day. ${fixed ? 'Alerts fire when the error budget burns fast over a long window and a short one together: 14.4× over 1 hour and 5 minutes pages, 6× over 6 hours and 30 minutes pages, 1× over 3 days and 6 hours files a ticket.' : 'An alert pages whenever more than 1% of the last 5 minutes of views were slow.'}</p>
     <button class="dk-btn dk-mt-8" type="button" data-run>Replay three 28-day months</button>
-    <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;"></div>`;
+    <div class="dk-mt-8 dk-fs-13 dk-lh-16" data-out role="status"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {
     const rows = SCENARIOS.map((s) => {
       const bad = traffic(s.rate);
@@ -93,7 +93,7 @@ function setup(vp, mode) {
     vp.querySelector('[data-out]').innerHTML = `${fixed
       ? `<strong class="dk-ok">0 pages in the healthy month.</strong> The release pages within the hour, and the slow drift, which never crosses a paging threshold, files a ticket.`
       : `<strong class="dk-bad">${healthy} pages in a month where nothing was wrong.</strong> Five minutes is 500 views, so a handful of slow ones by chance crosses 1%. On-call learns to ignore it.`}
-      <table style="margin-top:8px;font-size:13px;border-collapse:collapse;"><caption style="text-align:left;padding-bottom:4px;">Alerts in each month; the change lands on day 10 at 14:00</caption><tbody>${table}</tbody></table>`;
+      <table class="dk-mt-8 dk-fs-13 dk-collapse"><caption style="text-align:left;padding-bottom:4px;">Alerts in each month; the change lands on day 10 at 14:00</caption><tbody>${table}</tbody></table>`;
   });
 }
 

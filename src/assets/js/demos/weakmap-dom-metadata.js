@@ -6,14 +6,14 @@ const BAD = 'var(--casebook-critical)';
 export function initDemo(root) {
   const host = root.querySelector('[data-runner]');
   host.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+    <div class="dk-flex dk-wrap dk-gap-8 dk-mt-12">
       <button class="dk-btn" type="button" data-render>Re-render both lists 10 times</button>
       <button class="dk-btn" type="button" data-gc>Make garbage to invite a GC</button>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px;">
       ${['map', 'weak'].map((k) => `
-        <div data-side="${k}" style="padding:10px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12.5px;color:var(--casebook-ink);">
-          <div style="font-weight:700;margin-bottom:6px;"><code>${k === 'map' ? 'new Map()' : 'new WeakMap()'}</code></div>
+        <div class="dk-p-10 dk-border dk-r-8 dk-fs-12-5 dk-ink" data-side="${k}">
+          <div class="dk-fw-700 dk-mb-6"><code>${k === 'map' ? 'new Map()' : 'new WeakMap()'}</code></div>
           <div data-out></div>
           <div data-rows hidden></div>
         </div>`).join('')}
@@ -45,7 +45,7 @@ export function initDemo(root) {
     made[k] += ROWS;
   };
 
-  const line = (label, value, ok) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid var(--casebook-border);"><span style="color:var(--casebook-ink-muted);">${label}</span><strong style="text-align:right;color:${ok === undefined ? 'var(--casebook-ink)' : ok ? OK : BAD};">${value}</strong></div>`;
+  const line = (label, value, ok) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid var(--casebook-border);"><span class="dk-muted">${label}</span><strong style="text-align:right;color:${ok === undefined ? 'var(--casebook-ink)' : ok ? OK : BAD};">${value}</strong></div>`;
 
   function show() {
     let detached = 0;

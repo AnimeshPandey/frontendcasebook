@@ -14,12 +14,12 @@ function setup(vp, mode) {
   let count = 24;
   let started = 0;
   vp.innerHTML = `
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;">
+    <div class="dk-flex dk-gap-8 dk-wrap dk-items-center dk-fs-13">
       <label style="display:flex;gap:6px;align-items:center;">Items <input type="range" data-n min="5" max="40" value="${count}" style="width:120px;"> <span data-nv>${count}</span></label>
       <button class="dk-btn" type="button" data-play>Open notifications</button>
     </div>
     <ul data-list style="list-style:none;margin:8px 0 0;padding:0;height:230px;overflow:auto;border:1px solid var(--casebook-border);border-radius:8px;"></ul>
-    <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
+    <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
   const list = $('[data-list]');
   const out = $('[data-out]');
@@ -37,7 +37,7 @@ function setup(vp, mode) {
   });
 
   $('[data-play]').addEventListener('click', () => {
-    list.innerHTML = Array.from({ length: count }, (_, i) => `<li data-i="${i}" tabindex="0" style="padding:8px 10px;border-bottom:1px solid var(--casebook-border);font-size:13px;cursor:pointer;">${WHO[i % WHO.length]} commented on your plan</li>`).join('');
+    list.innerHTML = Array.from({ length: count }, (_, i) => `<li class="dk-p-8-10 dk-border-b dk-fs-13 dk-pointer" data-i="${i}" tabindex="0">${WHO[i % WHO.length]} commented on your plan</li>`).join('');
     started = performance.now();
     let last = 0;
     [...list.children].forEach((li, i) => {

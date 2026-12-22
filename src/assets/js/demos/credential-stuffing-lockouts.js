@@ -59,13 +59,13 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">Someone bought ${PAIRS.toLocaleString('en-US')} email and password pairs stolen from other sites. Their script tries each pair here once, from ${ADDRESSES.toLocaleString('en-US')} home internet addresses. ${PEOPLE.toLocaleString('en-US')} real people sign in on the same day. ${fixed ? 'The app refuses passwords that are in public breach lists, and emails a code when a correct password comes from a new device.' : `The app locks an account after ${LIMIT} wrong passwords, and blocks an address after ${LIMIT} in an hour.`}</p>
     <button class="dk-btn dk-mt-8" type="button" data-run>Run the day</button>
-    <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.5;"></div>`;
+    <div class="dk-mt-8 dk-fs-13 dk-lh-15" data-out role="status"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', async () => {
     const d = day(fixed);
     const q = await rangeQuery('password123');
     const row = (label, value, color = 'inherit') => `<div style="display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-top:1px solid var(--casebook-border);"><dt>${label}</dt><dd style="margin:0;font-weight:700;color:${color};">${value.toLocaleString('en-US')}</dd></div>`;
     vp.querySelector('[data-out]').innerHTML = `
-      <dl style="margin:0;">
+      <dl class="dk-m-0">
         ${row('Stolen pairs that work here', d.matched)}
         ${fixed ? row('Refused, password is in a breach list', d.refused, OK) + row('Asked for an emailed code', d.stepUps) : row('Accounts locked against the script', d.locksOnAttacker, BAD) + row('Addresses blocked', d.blockedAddresses, BAD)}
         ${row('Accounts taken over', d.taken, fixed ? OK : BAD)}

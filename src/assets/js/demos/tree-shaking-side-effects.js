@@ -24,7 +24,7 @@ function render(vp, sideEffectsFalse) {
     <p style="font-size:12px;color:var(--casebook-ink-faint);margin:0 0 10px;">
       import { debounce } from 'utils-lib': ${sideEffectsFalse ? 'package.json has "sideEffects": false' : 'package.json has no sideEffects field'}
     </p>
-    <div style="font-size:12px;font-family:var(--casebook-mono, monospace);padding:10px 12px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;">
+    <div class="dk-fs-12 dk-mono dk-p-10-12 dk-bg-surface-2 dk-border dk-r-6">
       ${rows}
       <div style="border-top:1px solid var(--casebook-border);margin-top:8px;padding-top:8px;display:flex;justify-content:space-between;font-weight:600;color:var(--casebook-ink);">
         <span>Bundled</span>
