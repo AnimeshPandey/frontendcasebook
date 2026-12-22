@@ -52,7 +52,7 @@ relatedCases:
 
   <div class="tone-staff">
     <p><code>hydrateRoot</code> takes an <code>onRecoverableError</code> callback. React calls it each time it had to rebuild a tree, in production too, so it's the place to send mismatches to your error tracker. For differences you intend, <code>suppressHydrationWarning</code> goes on the element itself and works one level deep. It also changes meaning between versions: in our test, React 18 updated the suppressed text to the browser's value and React 19 left the server's text on the page.</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test.use({ timezoneId: 'Asia/Kolkata' });                 // the server renders in UTC
+    <pre class="case-code"><code>test.use({ timezoneId: 'Asia/Kolkata' });                 // the server renders in UTC
 
 test('the page hydrates without a mismatch', async ({ page }) =&gt; {
   const errors = [];
@@ -71,20 +71,20 @@ test('the page hydrates without a mismatch', async ({ page }) =&gt; {
 
   <div class="tone-junior">
     <p><strong>The Date trap</strong></p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✗ new Date() on server at 10:00:00 !== new Date() on client at 10:00:01
+    <pre class="case-code"><code>// ✗ new Date() on server at 10:00:00 !== new Date() on client at 10:00:01
 function LastUpdated() {
   return &lt;span&gt;Updated: {new Date().toLocaleTimeString()}&lt;/span&gt;;
 }</code></pre>
 
     <p><strong>The window trap</strong></p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✗ window is undefined on server, so this crashes or renders differently
+    <pre class="case-code"><code>// ✗ window is undefined on server, so this crashes or renders differently
 function ThemeProvider() {
   const theme = window.localStorage.getItem('theme') || 'light';
   return &lt;div data-theme={theme}&gt;{children}&lt;/div&gt;;
 }</code></pre>
 
     <p><strong>The random ID trap</strong></p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✗ Different UUID on server vs client → id mismatch
+    <pre class="case-code"><code>// ✗ Different UUID on server vs client → id mismatch
 function FormField({ label }) {
   const id = Math.random().toString(36).slice(2);
   return (
@@ -116,7 +116,7 @@ function FormField({ label }) {
 
   <div class="tone-junior">
     <p><strong>Fix 1: useEffect for client-only values</strong></p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✓ Server renders null; client renders the time after mount
+    <pre class="case-code"><code>// ✓ Server renders null; client renders the time after mount
 function LastUpdated() {
   const [time, setTime] = useState(null);
   useEffect(() => {
@@ -127,7 +127,7 @@ function LastUpdated() {
 }</code></pre>
 
     <p><strong>Fix 2: stable IDs with React 18's useId</strong></p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✓ useId generates the same stable ID on server and client
+    <pre class="case-code"><code>// ✓ useId generates the same stable ID on server and client
 import { useId } from 'react';
 function FormField({ label }) {
   const id = useId();
@@ -140,7 +140,7 @@ function FormField({ label }) {
 }</code></pre>
 
     <p><strong>Fix 3: suppress intentional mismatches</strong></p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✓ Tell React this text may differ, on purpose.
+    <pre class="case-code"><code>// ✓ Tell React this text may differ, on purpose.
 // React 19 keeps the server's text, so follow up with an effect
 // if you want the visitor's own format
 &lt;time dateTime={date.toISOString()} suppressHydrationWarning&gt;
@@ -164,28 +164,28 @@ function FormField({ label }) {
 
   <div class="case-ui-strip">
     <p class="case-ui-strip__label">What happens during SSR + hydration:</p>
-    <div style="display:flex;flex-direction:column;gap:12px;margin-top:8px;">
-      <div style="display:flex;align-items:flex-start;gap:12px;">
-        <span style="font-family:var(--mono,monospace);font-size:11px;min-width:60px;color:var(--casebook-ink-faint);padding-top:2px;">SERVER</span>
-        <div style="flex:1;background:var(--casebook-surface-2);border-radius:6px;padding:10px 12px;font-size:0.8125rem;">
+    <div class="m-htt-steps">
+      <div class="m-htt-step">
+        <span class="m-htt-when">SERVER</span>
+        <div class="m-htt-body">
           React renders component tree → HTML string → sent to browser
         </div>
       </div>
-      <div style="display:flex;align-items:flex-start;gap:12px;">
-        <span style="font-family:var(--mono,monospace);font-size:11px;min-width:60px;color:var(--casebook-ink-faint);padding-top:2px;">BROWSER</span>
-        <div style="flex:1;background:var(--casebook-surface-2);border-radius:6px;padding:10px 12px;font-size:0.8125rem;">
+      <div class="m-htt-step">
+        <span class="m-htt-when">BROWSER</span>
+        <div class="m-htt-body">
           Receives HTML → displays immediately (FCP) → downloads JS bundle
         </div>
       </div>
-      <div style="display:flex;align-items:flex-start;gap:12px;">
-        <span style="font-family:var(--mono,monospace);font-size:11px;min-width:60px;color:var(--casebook-ok);padding-top:2px;">HYDRATE</span>
-        <div style="flex:1;background:#e8f5e9;border-radius:6px;padding:10px 12px;font-size:0.8125rem;color:#1b5e20;">
+      <div class="m-htt-step">
+        <span class="m-htt-when--ok">HYDRATE</span>
+        <div class="m-htt-body--ok">
           React runs client-side → builds VDOM → walks server HTML → attaches listeners (TREES MATCH ✓)
         </div>
       </div>
-      <div style="display:flex;align-items:flex-start;gap:12px;">
-        <span style="font-family:var(--mono,monospace);font-size:11px;min-width:60px;color:var(--casebook-critical);padding-top:2px;">MISMATCH</span>
-        <div style="flex:1;background:#ffebee;border-radius:6px;padding:10px 12px;font-size:0.8125rem;color:#b71c1c;">
+      <div class="m-htt-step">
+        <span class="m-htt-when--bad">MISMATCH</span>
+        <div class="m-htt-body--bad">
           Text differs → React rebuilds that part → typed text and focus are lost
         </div>
       </div>
@@ -207,37 +207,7 @@ function FormField({ label }) {
     <p>React itself isn't loaded here. The demo copies what React 18.3 and 19.3 did when we ran this component: they replaced the card element, and the typed text went with it. Wrap the card in <code>&lt;Suspense&gt;</code> and only the card is rebuilt, not the page around it.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="Try it: hydration mismatch vs stable"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="hydration-two-trees">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> Shows what happens to a half-filled search box when the server and the browser render different times.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Broken (time from each clock)
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Fixed (time after mount)
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Fixed (time after mount)</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"Try it: hydration mismatch vs stable","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> Shows what happens to a half-filled search box when the server and the browser render different times.","broken":"Broken (time from each clock)","fixed":"Fixed (time after mount)","label":"Showing: Fixed (time after mount)"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}

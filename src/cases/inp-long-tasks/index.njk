@@ -123,37 +123,7 @@ relatedCases: []
     <p>Both modes do the same 250 ms of work. The fixed mode shows the tick and a pending state, waits for the next paint with <code>requestAnimationFrame</code> and <code>setTimeout</code>, then works in 10 ms chunks with <code>scheduler.yield()</code> between them, or <code>setTimeout</code> where that's missing. A newer click drops the older run.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="A filter checkbox whose click handler runs 250 milliseconds of work in one task (broken) versus the same work in small chunks with yields to the browser (fixed), with a main-thread animation and live interaction timings"
-           data-required="true"
-           data-demo-type="animation"
-           data-demo-slug="inp-long-tasks">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo runs 250 milliseconds of work on the main thread, either in one task or in small chunks, and measures how long each click takes to paint.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            One long task
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Yield between chunks
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Yield between chunks</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"A filter checkbox whose click handler runs 250 milliseconds of work in one task (broken) versus the same work in small chunks with yields to the browser (fixed), with a main-thread animation and live interaction timings","type":"animation","noscript":"<strong>Demo requires JavaScript.</strong> This demo runs 250 milliseconds of work on the main thread, either in one task or in small chunks, and measures how long each click takes to paint.","broken":"One long task","fixed":"Yield between chunks","label":"Showing: Yield between chunks"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -176,7 +146,7 @@ relatedCases: []
     <p>
       In React, <code>startTransition</code> marks an update as non-urgent so React can pause rendering it when the user does something else. <code>content-visibility: auto</code> skips rendering work for content that's off screen.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const yieldToMain = () =&gt;
+    <pre class="case-code"><code>const yieldToMain = () =&gt;
   globalThis.scheduler?.yield ? scheduler.yield() : new Promise((r) =&gt; setTimeout(r, 0));
 
 let run = 0;

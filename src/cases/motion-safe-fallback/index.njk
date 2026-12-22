@@ -26,7 +26,7 @@ relatedCases:
   <h2>Two strategies: pick one and be consistent</h2>
   <div class="tone-junior">
     <p><strong>Strategy 1: no-preference guard (conservative)</strong>: animations only run when the user has not set a motion preference. Motion is off by default; the OS preference to "no preference" enables it.</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>/* ✓ Strategy 1: only animate when no preference is set */
+    <pre class="case-code"><code>/* ✓ Strategy 1: only animate when no preference is set */
 @media (prefers-reduced-motion: no-preference) {
   .hero {
     animation: slideIn 0.6s ease-out;
@@ -36,7 +36,7 @@ relatedCases:
   }
 }</code></pre>
     <p><strong>Strategy 2: reduce override (progressive)</strong>: animations are on by default; the <code>reduce</code> preference disables them. Requires a comprehensive override for every animation.</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>/* Strategy 2: animate normally, override in reduce */
+    <pre class="case-code"><code>/* Strategy 2: animate normally, override in reduce */
 .hero {
   animation: slideIn 0.6s ease-out;
 }
@@ -53,7 +53,7 @@ relatedCases:
   <div class="tone-mid">
     <p>Strategy 1 (no-preference guard) is easier to maintain: animations are inherently opt-in, so you never accidentally ship a new animation without the reduced-motion protection. Strategy 2 (reduce override) requires discipline, since every new animation needs a corresponding override in the reduce block.</p>
     <p>For large codebases, a single global override can cover most cases:</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>/* Nuclear option: disable all transitions + animations in reduce */
+    <pre class="case-code"><code>/* Nuclear option: disable all transitions + animations in reduce */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -141,20 +141,7 @@ relatedCases:
   <div class="tone-mid"><p>In the motion-safe version, the CSS media query is doing the work, with no JavaScript, no class toggling, no matchMedia listener. The browser reads the OS preference at paint time and applies the right styles. This is the correct default approach.</p></div>
   <div class="tone-staff"><p>For JavaScript-driven animations (Web Animations API, Framer Motion, GSAP), use <code>window.matchMedia('(prefers-reduced-motion: reduce)').matches</code> to read the preference and conditionally skip the animation. Add a change listener to respond to OS preference changes mid-session.</p></div>
 
-  <section class="case-demo" aria-label="Try it: motion without guard vs motion safe" data-required="true" data-demo-type="toggle" data-demo-slug="motion-safe-fallback">
-    <div class="case-demo__header"><span class="case-demo__title">Interactive demo</span></div>
-    <div class="case-demo__body">
-      <noscript><div class="case-demo__noscript"><p><strong>Demo requires JavaScript.</strong></p></div></noscript>
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">No guard: always animates</button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">Motion safe: respects OS</button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Motion safe (respects OS)</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"Try it: motion without guard vs motion safe","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong>","broken":"No guard: always animates","fixed":"Motion safe: respects OS","label":"Showing: Motion safe (respects OS)"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -162,7 +149,7 @@ relatedCases:
   <h2>Implementation depth</h2>
   <div class="tone-mid">
     <p>The <code>prefers-reduced-motion</code> media query can be read in JavaScript using <code>window.matchMedia</code>. Add a <code>change</code> listener to respond to users toggling the setting mid-session; this matters for accessibility users who may adjust OS settings while using the app. The listener fires synchronously when the OS preference changes, so you can immediately swap states.</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// JS check for motion preference, used for JS-driven animations
+    <pre class="case-code"><code>// JS check for motion preference, used for JS-driven animations
 const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 function applyMotionPreference() {

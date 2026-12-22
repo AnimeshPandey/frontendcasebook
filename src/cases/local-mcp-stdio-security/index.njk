@@ -64,7 +64,7 @@ relatedCases: []
     <p>
       The value shows up when a dependency goes bad. If the API client picks up a dependency with an arbitrary file-read flaw, an attacker reaches the one token in its environment, not every secret that happened to be in the developer's terminal that day. Scoping the environment doesn't prevent the vulnerability; it caps what the vulnerability can reach.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a spawned server sees only its allowlist', () =&gt; {
+    <pre class="case-code"><code>test('a spawned server sees only its allowlist', () =&gt; {
   process.env.AWS_SECRET_ACCESS_KEY = 'canary-123';
   const env = serverEnv({ allow: ['PATH'], extra: { FORMATTER_TOKEN: 't' } });
   expect(Object.keys(env).sort()).toEqual(['FORMATTER_TOKEN', 'PATH']);
@@ -93,24 +93,7 @@ relatedCases: []
     <p>Note the fixed version's allowlist is the same shape as the MCP TypeScript SDK's own <code>getDefaultEnvironment()</code>, which is what the SDK already does when you don't override it.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="Spawning a local MCP server with full environment inheritance vs. an explicit allowlisted environment"
-           data-required="true"
-           data-demo-type="code-only"
-           data-demo-slug="local-mcp-stdio-security">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo compares spawning a local MCP server with full environment inheritance against an explicit allowlisted environment; it requires JavaScript to run in your browser.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
+  {% demo {"title":"Spawning a local MCP server with full environment inheritance vs. an explicit allowlisted environment","type":"code-only","noscript":"<strong>Demo requires JavaScript.</strong> This demo compares spawning a local MCP server with full environment inheritance against an explicit allowlisted environment; it requires JavaScript to run in your browser."} %}
         <div class="case-demo__viewport" id="demo-viewport">
         <pre class="case-demo__code"><code>// Broken: the child process inherits the ENTIRE parent environment
 const child = spawn('node', ['format-server.js'], {
@@ -131,9 +114,7 @@ const child = spawn('node', ['format-server.js'], {
 });
 console.log(process.env.AWS_SECRET_ACCESS_KEY); // undefined inside the child, not present, not readable</code></pre>
       </div>
-      </div>
-    </div>
-  </section>
+{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}

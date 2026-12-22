@@ -1,11 +1,12 @@
 const { readFileSync } = require('node:fs');
 const path = require('node:path');
 const { cases } = require('./manifest.json');
+const { expand } = require('../../lib/components');
 
 const CLOSE = 0.14;
 
 const words = (slug) => {
-  const src = readFileSync(path.join(__dirname, '../cases', slug, 'index.njk'), 'utf8');
+  const src = expand(readFileSync(path.join(__dirname, '../cases', slug, 'index.njk'), 'utf8'), slug);
   const text = src.replace(/^---[\s\S]*?\n---/, '').replace(/\{[#%{][\s\S]*?[#%}]\}|<[^>]+>|&#?\w+;/g, ' ').toLowerCase();
   const counts = new Map();
   for (const w of text.match(/[a-z][a-z0-9-]{3,}/g) || []) counts.set(w, (counts.get(w) || 0) + 1);

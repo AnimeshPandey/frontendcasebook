@@ -90,37 +90,7 @@ relatedCases: []
     </p>
   </div>
 
-  <section class="case-demo"
-           aria-label="A latency chart drawn from 2,000 of 1,000,000 readings, picked by stride (broken) or by LTTB (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="lttb-chart-downsampling">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo draws 1,000,000 latency readings with 2,000 points, picked by keeping every 500th or by LTTB.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Every 500th point
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            LTTB
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: LTTB</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"A latency chart drawn from 2,000 of 1,000,000 readings, picked by stride (broken) or by LTTB (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo draws 1,000,000 latency readings with 2,000 points, picked by keeping every 500th or by LTTB.","broken":"Every 500th point","fixed":"LTTB","label":"Showing: LTTB"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -140,7 +110,7 @@ relatedCases: []
     <p>
       LTTB depends on the point it kept in the previous bucket, so a database cannot compute it bucket by bucket from data it has already aggregated. For that, use min/max, or M4 (first, last, min and max per pixel column), which work per bucket.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>export function lttb(data, threshold) { // data: [x, y][], sorted by x
+    <pre class="case-code"><code>export function lttb(data, threshold) { // data: [x, y][], sorted by x
   if (threshold &gt;= data.length || threshold &lt; 3) return data;
   const out = [data[0]];
   const size = (data.length - 2) / (threshold - 2);
@@ -164,7 +134,7 @@ relatedCases: []
   out.push(data[data.length - 1]);
   return out;
 }</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('one spike in a million readings survives', () =&gt; {
+    <pre class="case-code"><code>test('one spike in a million readings survives', () =&gt; {
   const series = Array.from({ length: 1_000_000 }, (_, i) =&gt; [i, 120 + (i % 7)]);
   series[123_457][1] = 1400;
   const kept = lttb(series, 2000);

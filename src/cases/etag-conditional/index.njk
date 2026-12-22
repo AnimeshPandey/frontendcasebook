@@ -84,37 +84,7 @@ relatedCases: []
     <p>The ETag increments only when the simulated data version changes, mirroring a real server that hashes the current representation rather than issuing a new ETag on every request regardless of content.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="An API poller that re-downloads the full body every time, even when nothing changed (broken) vs. one using ETag and If-None-Match to get a 304 with no body when the data is unchanged (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="etag-conditional">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo simulates repeatedly polling an API endpoint and compares always re-downloading the full body against using ETag and If-None-Match to get a 304 with no body when nothing changed; it requires JavaScript to run in your browser.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Plain polling
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            ETag + If-None-Match
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: ETag + If-None-Match</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"An API poller that re-downloads the full body every time, even when nothing changed (broken) vs. one using ETag and If-None-Match to get a 304 with no body when the data is unchanged (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo simulates repeatedly polling an API endpoint and compares always re-downloading the full body against using ETag and If-None-Match to get a 304 with no body when nothing changed; it requires JavaScript to run in your browser.","broken":"Plain polling","fixed":"ETag + If-None-Match","label":"Showing: ETag + If-None-Match"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -134,7 +104,7 @@ relatedCases: []
     <p>
       On the frontend, the easy mistake is a fetch wrapper that assumes every response has a parseable body: calling <code>.json()</code> unconditionally throws on a real <code>304</code>, which has no body by definition. The fetch layer needs to branch on <code>response.status === 304</code> before attempting to parse anything, and fall back to the last cached payload. It's also worth pairing this with <code>Cache-Control: no-cache</code> deliberately, despite the name, that directive doesn't mean "don't cache," it means "cache, but always revalidate before use," which is exactly the semantics ETag validation is built to support cheaply.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const tags = new Map();   // url -&gt; { etag, data }
+    <pre class="case-code"><code>const tags = new Map();   // url -&gt; { etag, data }
 
 export async function getFresh(url) {
   const last = tags.get(url);
@@ -146,7 +116,7 @@ export async function getFresh(url) {
   if (etag) tags.set(url, { etag, data });
   return data;
 }</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a 304 returns the cached data without parsing', async () =&gt; {
+    <pre class="case-code"><code>test('a 304 returns the cached data without parsing', async () =&gt; {
   const fetchMock = vi.fn()
     .mockResolvedValueOnce(new Response('{"n":1}', { headers: { ETag: '"v1"' } }))
     .mockResolvedValueOnce(new Response(null, { status: 304 }));

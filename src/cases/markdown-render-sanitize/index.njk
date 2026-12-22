@@ -39,7 +39,7 @@ relatedCases: []
     <p>
       <a href="https://github.com/cure53/DOMPurify" rel="noopener noreferrer">DOMPurify</a> is the standard choice: it parses the HTML, walks every node, and removes script tags, inline event handler attributes (<code>onerror</code>, <code>onclick</code>, and dozens of others), <code>javascript:</code> URLs, and other execution vectors, while keeping the formatting tags you want.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import { marked } from 'marked';
+    <pre class="case-code"><code>import { marked } from 'marked';
 import DOMPurify from 'dompurify';
 
 function renderModelMarkdown(modelText) {
@@ -96,37 +96,7 @@ function renderModelMarkdown(modelText) {
     <p>Fixed mode runs the same markdown conversion, then a sanitize pass that strips <code>&lt;script&gt;</code>/<code>&lt;style&gt;</code> tags entirely and removes every <code>on*</code> attribute and <code>javascript:</code>-scheme URL from what's left, the demo's own minimal stand-in for what a library like DOMPurify does at production scale; ship the real library, not a hand-rolled version of this, see FE depth below.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="Rendering a model reply containing a hidden script-executing payload: unsanitized HTML runs the payload (broken) vs. sanitized HTML stripping it before render (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="markdown-render-sanitize">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo renders a model markdown reply containing a hidden script-executing payload, comparing an unsanitized render (the payload runs) against a sanitized one (the payload is stripped); it requires JavaScript to run in your browser.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Unsanitized render
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Sanitized render
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Sanitized render</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"Rendering a model reply containing a hidden script-executing payload: unsanitized HTML runs the payload (broken) vs. sanitized HTML stripping it before render (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo renders a model markdown reply containing a hidden script-executing payload, comparing an unsanitized render (the payload runs) against a sanitized one (the payload is stripped); it requires JavaScript to run in your browser.","broken":"Unsanitized render","fixed":"Sanitized render","label":"Showing: Sanitized render"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}

@@ -105,37 +105,7 @@ relatedCases: []
     <p>The fixed mode does two separate things: a 300 ms trailing debounce for volume and an <code>AbortController</code> per request for ordering. Pause for half a second mid-word to see the abort count rise while the result still matches.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="A search box that sends a request on every keystroke and shows stale results (broken) versus one that debounces input and aborts outdated requests (fixed), with a timeline comparing throttle and debounce"
-           data-required="true"
-           data-demo-type="animation"
-           data-demo-slug="debounce-vs-throttle-search">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo runs a simulated search that either sends a request on every keystroke or debounces input and cancels outdated requests.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Every keystroke
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Debounce + abort
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Debounce + abort</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"A search box that sends a request on every keystroke and shows stale results (broken) versus one that debounces input and aborts outdated requests (fixed), with a timeline comparing throttle and debounce","type":"animation","noscript":"<strong>Demo requires JavaScript.</strong> This demo runs a simulated search that either sends a request on every keystroke or debounces input and cancels outdated requests.","broken":"Every keystroke","fixed":"Debounce + abort","label":"Showing: Debounce + abort"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -158,7 +128,7 @@ relatedCases: []
     <p>
       For server search, decide the empty-query behavior explicitly. Clearing the box should abort any request in flight and clear the results right away, without waiting for the debounce. Otherwise a slow response can repopulate a list the user just emptied.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>function createSearch(fetchResults, render, delay = 300) {
+    <pre class="case-code"><code>function createSearch(fetchResults, render, delay = 300) {
   let timer, controller;
   return (query) =&gt; {
     clearTimeout(timer);

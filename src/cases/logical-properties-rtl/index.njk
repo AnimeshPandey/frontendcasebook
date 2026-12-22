@@ -90,37 +90,7 @@ relatedCases: []
     </p>
   </div>
 
-  <section class="case-demo"
-           aria-label="A horizontal product carousel whose Next button breaks in right-to-left layout (broken) versus one that accounts for direction (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="logical-properties-rtl">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo scrolls a carousel in left-to-right and right-to-left directions.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            scrollLeft += 240
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Direction-aware
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Direction-aware</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"A horizontal product carousel whose Next button breaks in right-to-left layout (broken) versus one that accounts for direction (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo scrolls a carousel in left-to-right and right-to-left directions.","broken":"scrollLeft += 240","fixed":"Direction-aware","label":"Showing: Direction-aware"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -140,7 +110,7 @@ relatedCases: []
     <p>
       When you store a scroll position to restore it, store it as distance from the start (<code>Math.abs(scrollLeft)</code>) and apply it with the sign of the current direction. A position saved in one language and restored in another otherwise lands somewhere random.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>function next(row) {
+    <pre class="case-code"><code>function next(row) {
   const rowBox = row.getBoundingClientRect();
   const rtl = getComputedStyle(row).direction === 'rtl';
   const hidden = [...row.children].find((item) =&gt; {
@@ -149,7 +119,7 @@ relatedCases: []
   });
   hidden?.scrollIntoView({ inline: 'start', block: 'nearest', behavior: 'smooth' });
 }</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('Next scrolls forward in Arabic', async ({ page }) =&gt; {
+    <pre class="case-code"><code>test('Next scrolls forward in Arabic', async ({ page }) =&gt; {
   await page.goto('/ar/products/42');
   const row = page.locator('.related-row');
   await page.getByRole('button', { name: 'التالي' }).click();

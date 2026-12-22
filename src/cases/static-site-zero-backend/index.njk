@@ -42,7 +42,7 @@ relatedCases:
       <li><strong>Some pages need user data, most don't</strong> → hybrid (Next.js ISR, Astro islands)</li>
       <li><strong>Almost every page needs auth or real-time state</strong> → full server (Next.js SSR, Remix, Express)</li>
     </ul>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code># 11ty build: runs at deploy time, not per-request
+    <pre class="case-code"><code># 11ty build: runs at deploy time, not per-request
 npx @11ty/eleventy --input=src --output=dist
 
 # Output: static HTML files
@@ -104,27 +104,27 @@ netlify deploy --dir=dist --prod</code></pre>
   <h2>Pattern at a glance</h2>
   <div class="case-ui-strip">
     <p class="case-ui-strip__label">Annotated example: request path for a marketing page</p>
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
-      <div style="border: 1px solid var(--casebook-border); border-radius: 8px; padding: 16px; background: var(--casebook-bg);">
-        <p style="font-family: var(--mono, monospace); font-size: 11px; color: var(--casebook-ink-faint); margin-bottom: 12px;">✗ SERVER-RENDERED</p>
-        <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>Browser
+    <div class="case-compare">
+      <div class="case-compare__panel">
+        <p class="case-compare__label">✗ SERVER-RENDERED</p>
+        <pre class="case-code"><code>Browser
   → nginx (can misconfigure)
   → Node/Express (can crash)
   → template render
   → HTML response
 render on every request</code></pre>
-        <p style="font-size: 11px; color: var(--casebook-ink-faint); text-align: center; margin-top: 8px;">Every request pays runtime cost; server outage = site outage; content identical for every user</p>
+        <p class="case-compare__note">Every request pays runtime cost; server outage = site outage; content identical for every user</p>
       </div>
-      <div style="border: 1px solid var(--casebook-border); border-radius: 8px; padding: 16px; background: var(--casebook-bg);">
-        <p style="font-family: var(--mono, monospace); font-size: 11px; color: var(--casebook-ink-faint); margin-bottom: 12px;">✓ STATIC CDN</p>
-        <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>git push → Eleventy build
+      <div class="case-compare__panel">
+        <p class="case-compare__label">✓ STATIC CDN</p>
+        <pre class="case-code"><code>git push → Eleventy build
   → HTML files → CDN PoPs
 
 Browser
   → nearest CDN location
   → cached HTML
 no code runs per request</code></pre>
-        <p style="font-size: 11px; color: var(--casebook-ink-faint); text-align: center; margin-top: 8px;">Pre-built at deploy time; no runtime to fail; rollback republishes an earlier build</p>
+        <p class="case-compare__note">Pre-built at deploy time; no runtime to fail; rollback republishes an earlier build</p>
       </div>
     </div>
   </div>
@@ -136,20 +136,7 @@ no code runs per request</code></pre>
   <div class="tone-mid"><p>The milliseconds are set in the demo to illustrate, not measured. What is real is the shape: the server version waits on the API and the database on every request, while the static version did that work once, at build time.</p></div>
   <div class="tone-staff"><p>To check a real site, open DevTools, select the HTML document in the Network panel, and read its Timing tab and response headers. A cache status header from the CDN, such as Netlify's <code>Cache-Status</code> or Cloudflare's <code>CF-Cache-Status</code>, says whether the edge answered or went to your origin.</p></div>
 
-  <section class="case-demo" aria-label="Try it: server vs static delivery" data-required="true" data-demo-type="toggle" data-demo-slug="static-site-zero-backend">
-    <div class="case-demo__header"><span class="case-demo__title">Interactive demo</span></div>
-    <div class="case-demo__body">
-      <noscript><div class="case-demo__noscript"><p><strong>Demo requires JavaScript.</strong></p></div></noscript>
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">Server-rendered: round trip</button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">Static: CDN delivery</button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Static, CDN delivery</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"Try it: server vs static delivery","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong>","broken":"Server-rendered: round trip","fixed":"Static: CDN delivery","label":"Showing: Static, CDN delivery"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -157,7 +144,7 @@ no code runs per request</code></pre>
   <h2>Choosing and building with static site generators</h2>
   <div class="tone-junior">
     <p>The three most common SSGs for frontend developers right now: <strong>Eleventy (11ty)</strong>: zero-config, works with any template language, outputs plain HTML; best for blogs, portfolios, docs. <strong>Astro</strong>: component islands model, supports React/Vue/Svelte components that are zero-JS by default; best for content sites that need some interactivity. <strong>Hugo</strong>: a single Go binary built for fast builds on big sites, with Go templates; good for large content libraries.</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code># 11ty: simplest start
+    <pre class="case-code"><code># 11ty: simplest start
 npm init; npm i @11ty/eleventy
 echo "# Hello" &gt; src/index.md
 npx @11ty/eleventy --serve
@@ -173,7 +160,7 @@ npm create astro@latest
       <li><strong>Real-time data</strong>: static + client-side fetch on load (e.g., stock prices, live scores). The shell is static; the data is dynamic via API call in the browser.</li>
       <li><strong>Frequent content updates</strong>: Incremental Static Regeneration (ISR) in Next.js regenerates a page in the background after a set time, without a full rebuild. In Astro, mark only the routes that change per request for on-demand rendering.</li>
     </ul>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Next.js (App Router, without Cache Components): regenerate at most once a minute
+    <pre class="case-code"><code>// Next.js (App Router, without Cache Components): regenerate at most once a minute
 export const revalidate = 60;
 
 // Astro: render this one route on request, keep the rest static

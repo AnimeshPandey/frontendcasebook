@@ -87,37 +87,7 @@ relatedCases: []
     <p>A wait is counted when the listener isn't passive and the event is cancelable, which is when the browser has to hold the scroll. The 200 ms handler runs in both modes. Passive only takes it off the scroll's critical path.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="A scrolling feed with a slow touch and wheel listener that is not passive, so each scroll waits for it (broken) versus the same listener marked passive, so scrolling starts at once (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="passive-scroll-listener">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo attaches a slow touch and wheel listener to a scrolling feed, with and without passive: true, and counts how often the scroll had to wait.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            passive: false
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            passive: true
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: passive: true</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"A scrolling feed with a slow touch and wheel listener that is not passive, so each scroll waits for it (broken) versus the same listener marked passive, so scrolling starts at once (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo attaches a slow touch and wheel listener to a scrolling feed, with and without passive: true, and counts how often the scroll had to wait.","broken":"passive: false","fixed":"passive: true","label":"Showing: passive: true"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -137,7 +107,7 @@ relatedCases: []
     <p>
       Passive fixes the waiting, not the cost. A 200 ms handler still blocks the main thread, delaying the next frame and any tap in that window. Keep input handlers to a timestamp or a flag, and do the work elsewhere: an <code>IntersectionObserver</code> for visibility, or <code>requestAnimationFrame</code> to batch reads. Lighthouse's passive-listener audit flags touch and wheel listeners that never call <code>preventDefault()</code>, but only from the page's own host, so a slow third-party listener won't show up there.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// before: every swipe and wheel turn waits for recordVisible to finish
+    <pre class="case-code"><code>// before: every swipe and wheel turn waits for recordVisible to finish
 feed.addEventListener('touchstart', recordVisible);
 feed.addEventListener('wheel', recordVisible);
 

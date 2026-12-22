@@ -90,37 +90,7 @@ relatedCases: []
     </p>
   </div>
 
-  <section class="case-demo"
-           aria-label="A virtualized table where find-in-page fails and the row count is wrong (broken) versus a data search with aria-rowcount and aria-rowindex (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="data-table-virtual-scroll">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo virtualizes a 2,000-row table and shows what find-in-page and a screen reader can see.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Rows only, no ARIA
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Data search + rowcount
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Data search + rowcount</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"A virtualized table where find-in-page fails and the row count is wrong (broken) versus a data search with aria-rowcount and aria-rowindex (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo virtualizes a 2,000-row table and shows what find-in-page and a screen reader can see.","broken":"Rows only, no ARIA","fixed":"Data search + rowcount","label":"Showing: Data search + rowcount"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -140,7 +110,7 @@ relatedCases: []
     <p>
       <code>content-visibility: auto</code> keeps off-screen content findable, focusable and in the accessibility tree while skipping its rendering. Try it before virtualizing, because the DOM still grows with the data.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const v = useVirtualizer({ count: rows.length, getScrollElement: () =&gt; ref.current, estimateSize: () =&gt; 32 });
+    <pre class="case-code"><code>const v = useVirtualizer({ count: rows.length, getScrollElement: () =&gt; ref.current, estimateSize: () =&gt; 32 });
 
 &lt;div ref={ref} style=&#123;&#123; height: 480, overflow: 'auto' &#125;&#125;&gt;
   &lt;div role="table" aria-label="Customers" aria-rowcount={rows.length + 1}&gt;
@@ -161,7 +131,7 @@ const find = (q) =&gt; {
   const i = rows.findIndex((r) =&gt; r.name.toLowerCase().includes(q.toLowerCase()));
   if (i &gt;= 0) { v.scrollToIndex(i, { align: 'center' }); setFocusIndex(i); }
 };</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('search finds a row that is not rendered, and the count is the real total', async () =&gt; {
+    <pre class="case-code"><code>test('search finds a row that is not rendered, and the count is the real total', async () =&gt; {
   render(&lt;CustomerTable rows={makeCustomers(2000)} /&gt;);
   expect(screen.getByRole('table')).toHaveAttribute('aria-rowcount', '2001');
   expect(screen.queryByText('Grace Okafor')).toBeNull();

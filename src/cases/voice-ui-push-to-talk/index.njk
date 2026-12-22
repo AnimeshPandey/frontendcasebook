@@ -90,37 +90,7 @@ relatedCases: []
     </p>
   </div>
 
-  <section class="case-demo"
-           aria-label="An always-on microphone (broken) versus push-to-talk (fixed) in a simulated noisy room"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="voice-ui-push-to-talk">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo plays a scripted noisy room with an always-on microphone and with push-to-talk.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Always listening
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Push to talk
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Push to talk</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"An always-on microphone (broken) versus push-to-talk (fixed) in a simulated noisy room","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo plays a scripted noisy room with an always-on microphone and with push-to-talk.","broken":"Always listening","fixed":"Push to talk","label":"Showing: Push to talk"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -140,7 +110,7 @@ relatedCases: []
     <p>
       Always-on modes need a visible indicator and an easy mute. Browsers show their own indicator while the microphone is in use, but your app should show its own as well.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const talk = document.querySelector('#talk');
+    <pre class="case-code"><code>const talk = document.querySelector('#talk');
 let turn = null;                     // promise of { send(), cancel() } while held
 
 const start = () =&gt; { turn ??= startTurn(); talk.dataset.state = 'recording'; };
@@ -162,7 +132,7 @@ talk.addEventListener('keydown', (e) =&gt; {
   if (e.key === 'Escape') end(false);
 });
 talk.addEventListener('keyup', (e) =&gt; { if (e.key === ' ') end(true); });</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('sliding off the button cancels the turn', async ({ page }) =&gt; {
+    <pre class="case-code"><code>test('sliding off the button cancels the turn', async ({ page }) =&gt; {
   await page.goto('/assistant');
   const box = await page.getByRole('button', { name: 'Hold to talk' }).boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);

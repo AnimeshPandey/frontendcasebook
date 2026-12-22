@@ -90,37 +90,7 @@ relatedCases: []
     </p>
   </div>
 
-  <section class="case-demo"
-           aria-label="Two editors saving the same record where the second overwrites the first (broken) versus a version check that returns 409 and merges (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="optimistic-lock-version">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo has two people edit the same product and shows whether the second save overwrites the first.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Last write wins
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Version check
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Version check</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"Two editors saving the same record where the second overwrites the first (broken) versus a version check that returns 409 and merges (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo has two people edit the same product and shows whether the second save overwrites the first.","broken":"Last write wins","fixed":"Version check","label":"Showing: Version check"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -140,7 +110,7 @@ relatedCases: []
     <p>
       Avoid pessimistic locks taken from the UI. A lock held by an abandoned tab blocks everyone, while a version check costs nothing until two writes collide.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>async function save(loaded, changes) {
+    <pre class="case-code"><code>async function save(loaded, changes) {
   const res = await fetch(`/products/${loaded.id}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json', 'If-Match': loaded.etag },
@@ -152,7 +122,7 @@ relatedCases: []
   if (clash.length) return { conflict: clash, current };  // ask the user
   return save(current, changes);                          // re-apply on the new version
 }</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test("Ben's stock save keeps Ana's price", async () =&gt; {
+    <pre class="case-code"><code>test("Ben's stock save keeps Ana's price", async () =&gt; {
   const ana = await load('lamp'), ben = await load('lamp');
   await save(ana, { price: 35 });
   await save(ben, { stock: 12 });

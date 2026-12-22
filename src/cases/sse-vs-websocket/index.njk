@@ -84,37 +84,7 @@ relatedCases: []
     <p>The server and the network are simulated in this page. The fixed mode follows the spec's behaviour: wait the <code>retry</code> time, reconnect with <code>Last-Event-ID</code>, and let the server replay from its buffer.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="A deploy log streamed over a WebSocket with a hand-written reconnect that loses lines during a network drop (broken) versus EventSource reconnecting with Last-Event-ID and a server that replays the gap (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="sse-vs-websocket">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo streams a simulated deploy log through a network drop, with and without resuming from the last event id.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            WebSocket, resume from now
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            EventSource with Last-Event-ID
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: EventSource with Last-Event-ID</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"A deploy log streamed over a WebSocket with a hand-written reconnect that loses lines during a network drop (broken) versus EventSource reconnecting with Last-Event-ID and a server that replays the gap (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo streams a simulated deploy log through a network drop, with and without resuming from the last event id.","broken":"WebSocket, resume from now","fixed":"EventSource with Last-Event-ID","label":"Showing: EventSource with Last-Event-ID"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -134,7 +104,7 @@ relatedCases: []
     <p>
       Choose by direction and by what you need to resume, not by habit. If you do use a WebSocket for a feed, give every message a sequence number and have the client send the last one it saw when it reconnects. MDN also notes WebSocket has no backpressure, so a fast feed can outrun a slow client.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// server: keep a buffer per deploy and replay after Last-Event-ID
+    <pre class="case-code"><code>// server: keep a buffer per deploy and replay after Last-Event-ID
 app.get('/deploys/:id/events', (req, res) =&gt; {
   res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' });
   res.write('retry: 1500\n\n');
@@ -150,7 +120,7 @@ app.get('/deploys/:id/events', (req, res) =&gt; {
 const events = new EventSource('/deploys/381/events');
 events.onmessage = (e) =&gt; appendLine(JSON.parse(e.data));
 events.onerror = () =&gt; setStatus(events.readyState === EventSource.CONNECTING ? 'Reconnecting…' : 'Closed');</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('lines sent during a drop arrive after reconnect', async () =&gt; {
+    <pre class="case-code"><code>test('lines sent during a drop arrive after reconnect', async () =&gt; {
   const first = await readEvents('/deploys/381/events', { count: 3 });
   publish(381, ['upload', 'migrate: orders locked 41s', 'switch 10%']);
   const rest = await readEvents('/deploys/381/events', { lastEventId: first.at(-1).id, count: 3 });

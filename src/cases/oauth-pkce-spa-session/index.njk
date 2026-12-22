@@ -90,37 +90,7 @@ relatedCases: []
     </p>
   </div>
 
-  <section class="case-demo"
-           aria-label="Three tabs refreshing a rotated token at once (broken) versus one refresh shared with a Web Lock and BroadcastChannel (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="oauth-pkce-spa-session">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo refreshes an OAuth token from three tabs with and without a shared lock.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Every tab refreshes
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Lock and broadcast
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Lock and broadcast</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"Three tabs refreshing a rotated token at once (broken) versus one refresh shared with a Web Lock and BroadcastChannel (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo refreshes an OAuth token from three tabs with and without a shared lock.","broken":"Every tab refreshes","fixed":"Lock and broadcast","label":"Showing: Lock and broadcast"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -140,7 +110,7 @@ relatedCases: []
     <p>
       For high-value apps, the backend-for-frontend pattern keeps tokens on a server and gives the browser only an HttpOnly session cookie, so no script can read a token at all.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>let tokens = null; // in memory only
+    <pre class="case-code"><code>let tokens = null; // in memory only
 const channel = new BroadcastChannel('auth');
 channel.onmessage = (e) =&gt; { tokens = e.data; };
 
@@ -154,7 +124,7 @@ async function accessToken() {
     return tokens.access;
   });
 }</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('three expired tabs send one refresh', async ({ browser }) =&gt; {
+    <pre class="case-code"><code>test('three expired tabs send one refresh', async ({ browser }) =&gt; {
   const context = await browser.newContext();
   let refreshes = 0;
   await context.route('**/oauth/token', (route) =&gt; { refreshes++; route.continue(); });

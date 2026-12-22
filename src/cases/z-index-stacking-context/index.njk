@@ -81,7 +81,7 @@ relatedCases:
   <h2>The accidental stacking context</h2>
 
   <div class="tone-junior">
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>/* ✗ This creates a stacking context that traps the modal */
+    <pre class="case-code"><code>/* ✗ This creates a stacking context that traps the modal */
 .sidebar {
   transform: translateX(0); /* GPU compositing hack, creates stacking context */
 }
@@ -99,7 +99,7 @@ relatedCases:
       layering between siblings, but inadvertently creating a stacking context that
       constrains all descendants:
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>/* ✗ z-index: 0 on the container creates a stacking context */
+    <pre class="case-code"><code>/* ✗ z-index: 0 on the container creates a stacking context */
 .card-container {
   position: relative;
   z-index: 0; /* "reset", but actually creates a context */
@@ -122,7 +122,7 @@ relatedCases:
 
   <div class="tone-junior">
     <p><strong>Fix 1: render the modal outside the stacking context (portal)</strong></p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// React: render modal directly in body, outside all ancestors
+    <pre class="case-code"><code>// React: render modal directly in body, outside all ancestors
 import { createPortal } from 'react-dom';
 
 function Modal({ children }) {
@@ -132,7 +132,7 @@ function Modal({ children }) {
   );
 }</code></pre>
     <p><strong>Fix 2: let the browser do it with <code>&lt;dialog&gt;</code> or <code>popover</code></strong></p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>&lt;dialog id="confirm"&gt;Delete this file?&lt;/dialog&gt;
+    <pre class="case-code"><code>&lt;dialog id="confirm"&gt;Delete this file?&lt;/dialog&gt;
 
 &lt;script&gt;
   // showModal() puts it in the top layer, above every z-index,
@@ -162,11 +162,11 @@ function Modal({ children }) {
   <h2>Pattern at a glance</h2>
   <div class="case-ui-strip">
     <p class="case-ui-strip__label">Annotated example: modal z-index, trapped in stacking context vs portal</p>
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+    <div class="case-compare">
 
-      <div style="border: 1px solid var(--casebook-border); border-radius: 8px; padding: 16px; background: var(--casebook-bg);">
-        <p style="font-family: var(--mono, monospace); font-size: 11px; color: var(--casebook-ink-faint); margin-bottom: 12px;">✗ TRAPPED Z-INDEX</p>
-        <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:10px;border-radius:6px;font-size:0.75rem;"><code>/* parent creates stacking context */
+      <div class="case-compare__panel">
+        <p class="case-compare__label">✗ TRAPPED Z-INDEX</p>
+        <pre class="case-code case-code--compact"><code>/* parent creates stacking context */
 .sidebar {
   opacity: 0.99; /* &lt; 1 triggers new context */
   /* or: transform: translateZ(0) */
@@ -177,12 +177,12 @@ function Modal({ children }) {
   position: fixed;
   z-index: 9999; /* can't escape .sidebar */
 }</code></pre>
-        <p style="font-size: 11px; color: var(--casebook-ink-faint); text-align: center; margin-top: 8px;">New stacking context on parent traps child's z-index</p>
+        <p class="case-compare__note">New stacking context on parent traps child's z-index</p>
       </div>
 
-      <div style="border: 1px solid var(--casebook-border); border-radius: 8px; padding: 16px; background: var(--casebook-bg);">
-        <p style="font-family: var(--mono, monospace); font-size: 11px; color: var(--casebook-ink-faint); margin-bottom: 12px;">✓ PORTAL TO DOCUMENT ROOT</p>
-        <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:10px;border-radius:6px;font-size:0.75rem;"><code>// React: render outside all ancestor contexts
+      <div class="case-compare__panel">
+        <p class="case-compare__label">✓ PORTAL TO DOCUMENT ROOT</p>
+        <pre class="case-code case-code--compact"><code>// React: render outside all ancestor contexts
 import { createPortal } from 'react-dom';
 
 function Modal({ children }) {
@@ -193,7 +193,7 @@ function Modal({ children }) {
     document.body // no ancestor stacking context
   );
 }</code></pre>
-        <p style="font-size: 11px; color: var(--casebook-ink-faint); text-align: center; margin-top: 8px;">Remove stacking context trigger or portal to document root</p>
+        <p class="case-compare__note">Remove stacking context trigger or portal to document root</p>
       </div>
 
     </div>
@@ -213,37 +213,7 @@ function Modal({ children }) {
     <p>In "Broken" the menu's <code>z-index</code> goes up to 2,147,483,647, the largest number browsers store. The sidebar has a <code>transform</code> and no <code>z-index</code>, so it counts as 0, and the content has 1. That's the only comparison that matters.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="Try it: z-index stacking context"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="z-index-stacking-context">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> Shows a modal trapped behind a stacking context vs rendered as a portal outside it.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Broken (trapped z-index)
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Fixed (portal rendering)
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Fixed (portal rendering)</p>
-        <div class="case-demo__viewport" id="demo-viewport" style="position:relative;"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"Try it: z-index stacking context","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> Shows a modal trapped behind a stacking context vs rendered as a portal outside it.","broken":"Broken (trapped z-index)","fixed":"Fixed (portal rendering)","label":"Showing: Fixed (portal rendering)","viewport":"m-zisc-viewport"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -256,7 +226,7 @@ function Modal({ children }) {
 
   <div class="tone-mid">
     <p>Or let a snippet do it. Select the trapped element in the Elements panel and paste this in the Console. It lists every ancestor that may be a stacking context, and why. Don't use the Layers panel for this: it shows compositing layers, which are a different thing.</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>for (let e = $0.parentElement; e; e = e.parentElement) {
+    <pre class="case-code"><code>for (let e = $0.parentElement; e; e = e.parentElement) {
   const s = getComputedStyle(e), why = [];
   for (const p of ["transform", "translate", "scale", "rotate", "filter",
     "backdropFilter", "perspective", "clipPath", "maskImage"])

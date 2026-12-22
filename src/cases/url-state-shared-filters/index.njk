@@ -41,7 +41,7 @@ relatedCases: []
     <p>
       Write the URL in one canonical form, with only the values that differ from the defaults and lists sorted, so the same filters always make the same link. Parse it with defaults, allowed values and clamped numbers, so any link opens something sensible.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const DEFAULTS = { q: '', cat: 'all', brands: [], max: 500, rating: 0, sort: 'relevance' };
+    <pre class="case-code"><code>const DEFAULTS = { q: '', cat: 'all', brands: [], max: 500, rating: 0, sort: 'relevance' };
 const clamp = (v, min, max, fallback) =&gt; {
   const n = Number(v);
   return v &amp;&amp; Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
@@ -75,7 +75,7 @@ input.addEventListener('input', () =&gt; {
   typing = true;
 });
 input.addEventListener('blur', () =&gt; { typing = false; });</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('an old, hand-edited link still opens a search', () =&gt; {
+    <pre class="case-code"><code>test('an old, hand-edited link still opens a search', () =&gt; {
   const state = fromSearch('?cat=sneakers&amp;rating=abc&amp;brand=acme&amp;brand=acme');
   expect(state).toMatchObject({ cat: 'all', rating: 0, brands: ['acme'] });
   expect(fromSearch(toSearch(state))).toEqual(state);   // the round trip is stable
@@ -129,37 +129,7 @@ input.addEventListener('blur', () =&gt; { typing = false; });</code></pre>
     </p>
   </div>
 
-  <section class="case-demo"
-           aria-label="A search page that writes filters to the URL: a push per keystroke and an unchecked link (broken) or one entry and a parsed link (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="url-state-shared-filters">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo types a search query into a page that keeps its filters in the URL, then opens an old shared link.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Push and trust
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Replace and parse
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Replace and parse</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"A search page that writes filters to the URL: a push per keystroke and an unchecked link (broken) or one entry and a parsed link (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo types a search query into a page that keeps its filters in the URL, then opens an old shared link.","broken":"Push and trust","fixed":"Replace and parse","label":"Showing: Replace and parse"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}

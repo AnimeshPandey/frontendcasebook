@@ -90,37 +90,7 @@ relatedCases: []
     <p>Notice the per-retry cost grows in both modes (only the fixed one shows it): that's the re-sent, growing context. The fixed mode doesn't stop that growth, it just makes it visible and bounded instead of invisible and unbounded.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="Agent retry loop with no cost signal or cap (broken) vs. a live cost meter with a hard budget cap (fixed)"
-           data-required="true"
-           data-demo-type="animation"
-           data-demo-slug="cost-cap-token-budget">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo compares a runaway agent retry loop with no cost signal against the same loop with a live cost meter and hard budget cap; it requires JavaScript to run in your browser.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            No cost signal
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Live meter + hard cap
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Live meter + hard cap</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"Agent retry loop with no cost signal or cap (broken) vs. a live cost meter with a hard budget cap (fixed)","type":"animation","noscript":"<strong>Demo requires JavaScript.</strong> This demo compares a runaway agent retry loop with no cost signal against the same loop with a live cost meter and hard budget cap; it requires JavaScript to run in your browser.","broken":"No cost signal","fixed":"Live meter + hard cap","label":"Showing: Live meter + hard cap"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -135,7 +105,7 @@ relatedCases: []
     <p>
       Decide up front what "graceful" means for your product before you're debugging it live: a downgrade to a cheaper model changes response quality, a hard block ends the interaction. Both are better than a silent overrun, but which one fires at which threshold is a product decision worth writing down, not improvising during an incident.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// server: checked before every model call, not once per agent turn
+    <pre class="case-code"><code>// server: checked before every model call, not once per agent turn
 const PRICE = { inputPerM: 3, outputPerM: 15 }; // example: dollars per million tokens, use your model's
 
 async function callModel(session, request) {

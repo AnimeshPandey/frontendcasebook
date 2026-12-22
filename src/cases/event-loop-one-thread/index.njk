@@ -102,7 +102,7 @@ relatedCases:
       event loop can't move on to rendering or handling clicks, because the current task hasn't
       finished.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✗ Blocks the main thread: no rendering during loop
+    <pre class="case-code"><code>// ✗ Blocks the main thread: no rendering during loop
 function processAll(items) {
   for (const item of items) {
     heavyTransform(item); // each takes ~1ms = 10s total
@@ -130,7 +130,7 @@ function processAll(items) {
       The simplest way: wrap each chunk in a <code>setTimeout(0)</code> (or better,
       <code>scheduler.yield()</code> if available).
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✓ Yields between chunks: browser can paint + handle clicks
+    <pre class="case-code"><code>// ✓ Yields between chunks: browser can paint + handle clicks
 async function processInChunks(items, chunkSize = 100) {
   for (let i = 0; i &lt; items.length; i += chunkSize) {
     const chunk = items.slice(i, i + chunkSize);
@@ -145,7 +145,7 @@ async function processInChunks(items, chunkSize = 100) {
     <p>
       Better still, use the Scheduler API when available:
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Progressive enhancement: use scheduler.yield if available
+    <pre class="case-code"><code>// Progressive enhancement: use scheduler.yield if available
 const yieldToMain = () =>
   typeof scheduler !== 'undefined' && scheduler.yield
     ? scheduler.yield()
@@ -165,7 +165,7 @@ async function processInChunks(items) {
       For parallel CPU work, a Web Worker is the right tool. The main thread stays
       completely free; results arrive as a macrotask via <code>postMessage</code>:
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// worker.js
+    <pre class="case-code"><code>// worker.js
 self.onmessage = ({ data: items }) => {
   const results = items.map(heavyTransform);
   self.postMessage(results);
@@ -185,7 +185,7 @@ worker.onmessage = ({ data: results }) => updateUI(results);</code></pre>
 
   <div class="case-ui-strip">
     <p class="case-ui-strip__label">Order proof: run this in the browser console:</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>console.log('1: synchronous');
+    <pre class="case-code"><code>console.log('1: synchronous');
 
 setTimeout(() => console.log('2: macrotask (setTimeout 0)'), 0);
 
@@ -197,12 +197,12 @@ console.log('5: synchronous');
 
 // Output order: 1, 5, 3, 4, 2
 // Synchronous first → microtasks before macrotask</code></pre>
-    <div style="margin-top:16px; display:grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.5rem), 1fr)); gap:8px; font-family:var(--mono,monospace); font-size:11px; text-align:center;">
-      <div style="padding:8px 4px; border-radius:6px; background:var(--casebook-surface-2); color:var(--casebook-ink);">① sync<br><small style="color:var(--casebook-ink-faint)">call stack</small></div>
-      <div style="padding:8px 4px; border-radius:6px; background:var(--casebook-surface-2); color:var(--casebook-ink);">⑤ sync<br><small style="color:var(--casebook-ink-faint)">call stack</small></div>
-      <div style="padding:8px 4px; border-radius:6px; background:#c8e6c9; color:#1b5e20;">③ µtask<br><small>Promise</small></div>
-      <div style="padding:8px 4px; border-radius:6px; background:#c8e6c9; color:#1b5e20;">④ µtask<br><small>queue</small></div>
-      <div style="padding:8px 4px; border-radius:6px; background:#ffe0b2; color:#9a3412;">② macro<br><small>setTimeout</small></div>
+    <div class="m-elot-lanes">
+      <div class="m-elot-lane">① sync<br><small class="m-elot-note">call stack</small></div>
+      <div class="m-elot-lane">⑤ sync<br><small class="m-elot-note">call stack</small></div>
+      <div class="m-elot-lane--done">③ µtask<br><small>Promise</small></div>
+      <div class="m-elot-lane--done">④ µtask<br><small>queue</small></div>
+      <div class="m-elot-lane--busy">② macro<br><small>setTimeout</small></div>
     </div>
   </div>
 </section>
@@ -221,38 +221,7 @@ console.log('5: synchronous');
     <p>Record it in the Performance panel. "Blocking" is one task of about 1.5 seconds, with everything past 50ms shaded red. "Yielding" is 150 tasks of about 10ms. The extra time you see is mostly the 4ms timer delay, 150 times over.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="Try it: blocking vs yielding"
-           data-required="true"
-           data-demo-type="animation"
-           data-demo-slug="event-loop-one-thread">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> The demo shows a stopwatch running while
-          heavy work runs: blocked (the stopwatch stops) vs yielding (it keeps going).</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Blocking: freeze
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Yielding: responsive
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Yielding, responsive</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"Try it: blocking vs yielding","type":"animation","noscript":"<strong>Demo requires JavaScript.</strong> The demo shows a stopwatch running while\n          heavy work runs: blocked (the stopwatch stops) vs yielding (it keeps going).","broken":"Blocking: freeze","fixed":"Yielding: responsive","label":"Showing: Yielding, responsive"} %}{% enddemo %}
 </section>
 
 {# -- Chapter: FE Depth -- #}
@@ -266,7 +235,7 @@ console.log('5: synchronous');
 
   <div class="tone-mid">
     <p>Observe long tasks in production with the Long Tasks API:</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const observer = new PerformanceObserver((list) => {
+    <pre class="case-code"><code>const observer = new PerformanceObserver((list) => {
   for (const entry of list.getEntries()) {
     if (entry.duration > 50) {
       console.warn('Long task:', entry.duration.toFixed(1) + 'ms');

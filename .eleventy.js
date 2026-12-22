@@ -4,6 +4,7 @@ const { addHeadingIds, toc, readingMinutes } = require('./lib/article-headings')
 const { demoFirst } = require('./lib/demo-first');
 const { stripBalancedToneBlocks, caseMarkdown } = require('./lib/case-markdown');
 const tokens = require('./lib/tokens');
+const components = require('./lib/components');
 const { chaptersForCase } = require('./lib/fdm-links');
 const path = require('path');
 const nunjucks = require('nunjucks');
@@ -186,7 +187,7 @@ liveCases.forEach((c) => {
   const filePath = path.join(__dirname, 'src/cases', c.slug, 'index.njk');
   let raw;
   try {
-    raw = fs.readFileSync(filePath, 'utf8');
+    raw = components.expand(fs.readFileSync(filePath, 'utf8'), c.slug);
   } catch (e) {
     return; // no source file — leave the hand-typed readMin as a fallback
   }
@@ -294,6 +295,7 @@ const tracksProgressTotals = tracksProgress.reduce(
 module.exports = function (eleventyConfig) {
   eleventyConfig.on('eleventy.before', () => tokens.write());
   eleventyConfig.addWatchTarget('./tokens/');
+  components.register(eleventyConfig);
   const nunjucksEnvironment = nunjucks.configure(
     [
       path.join(__dirname, 'src/_includes'),
@@ -397,7 +399,7 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addFilter('readingMinutes', readingMinutes);
   eleventyConfig.addFilter('isoDate', (d) => new Date(d).toISOString());
   eleventyConfig.addFilter('caseMarkdown', (c) =>
-    caseMarkdown(fs.readFileSync(path.join(__dirname, 'src/cases', c.slug, 'index.njk'), 'utf8'), c.defaultTone || 'junior')
+    caseMarkdown(components.expand(fs.readFileSync(path.join(__dirname, 'src/cases', c.slug, 'index.njk'), 'utf8'), c.slug), c.defaultTone || 'junior')
   );
   eleventyConfig.addFilter('markdownSource', (inputPath) =>
     fs.readFileSync(inputPath, 'utf8').replace(/^---[\s\S]*?---\s*/, '')
@@ -456,7 +458,7 @@ module.exports = function (eleventyConfig) {
   /* Zero-pad a number for the case-file "No." stamp (e.g. 7 -> "007") */
   eleventyConfig.addFilter('pad3', (n) => String(n).padStart(3, '0'));
   eleventyConfig.addFilter('caseDemo', (slug) => {
-    const src = fs.readFileSync(path.join(__dirname, 'src/cases', slug, 'index.njk'), 'utf8');
+    const src = components.expand(fs.readFileSync(path.join(__dirname, 'src/cases', slug, 'index.njk'), 'utf8'), slug);
     const m = src.match(/<section class="case-demo"[\s\S]*?<\/section>/);
     if (!m) throw new Error(`caseDemo: no demo in ${slug}`);
     return m[0].replace(/ id="demo-viewport"/, '');
@@ -465,7 +467,7 @@ module.exports = function (eleventyConfig) {
     .replace('class="case-demo"', 'class="case-demo" data-start="broken"')
     .replace('class="case-demo__state-label"', 'class="case-demo__state-label visually-hidden"'));
   eleventyConfig.addFilter('firstBench', (cases) => (cases.find((c) =>
-    /<section class="case-demo"[\s\S]*?data-demo-state="broken"[\s\S]*?<\/section>/.test(fs.readFileSync(path.join(__dirname, 'src/cases', c.slug, 'index.njk'), 'utf8'))) || {}).slug || '');
+    /<section class="case-demo"[\s\S]*?data-demo-state="broken"[\s\S]*?<\/section>/.test(components.expand(fs.readFileSync(path.join(__dirname, 'src/cases', c.slug, 'index.njk'), 'utf8'), c.slug))) || {}).slug || '');
 
   const fdmMd = require('markdown-it')({ html: true });
   const fdmData = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, 'src/_data/fdm', f), 'utf8'));

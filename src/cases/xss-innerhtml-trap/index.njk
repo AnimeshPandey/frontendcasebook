@@ -73,7 +73,7 @@ relatedCases: []
     <p>
       The session cookie was <code>HttpOnly</code>, so the script couldn't read it. It didn't need to: running on the dashboard's own origin, it could call the dashboard's API as the agent, cookie attached, and change a customer's email address. Afterwards the team turned on Trusted Types in report-only mode, found the remaining <code>innerHTML</code> sinks from the reports, moved each one to <code>textContent</code> or a sanitizing policy, and then enforced it.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a display name is shown as text, never run', async ({ page }) =&gt; {
+    <pre class="case-code"><code>test('a display name is shown as text, never run', async ({ page }) =&gt; {
   const name = '&lt;img src=x onerror="window.pwned=1"&gt;';
   await page.route('**/api/tickets/42', (route) =&gt;
     route.fulfill({ json: { customer: { displayName: name }, body: '&lt;p&gt;Hi&lt;/p&gt;' } }));
@@ -106,24 +106,7 @@ relatedCases: []
     <p>Each box is a sandboxed iframe with no access to this page or its cookies. Code that runs inside reports back with <code>postMessage</code>, which is how the result line knows.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="Code comparison: writing a display name with innerHTML versus textContent, with a runner that renders a chosen name both ways inside sandboxed frames and reports whether any code ran"
-           data-required="true"
-           data-demo-type="code-only"
-           data-demo-slug="xss-innerhtml-trap">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo renders a display name with innerHTML and with textContent inside sandboxed frames and reports whether any injected code ran.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
+  {% demo {"title":"Code comparison: writing a display name with innerHTML versus textContent, with a runner that renders a chosen name both ways inside sandboxed frames and reports whether any code ran","type":"code-only","noscript":"<strong>Demo requires JavaScript.</strong> This demo renders a display name with innerHTML and with textContent inside sandboxed frames and reports whether any injected code ran."} %}
         <div class="case-demo__viewport" id="demo-viewport">
         <pre class="case-demo__code"><code>// Broken: the browser parses the user's text as HTML
 preview.innerHTML = `&lt;b&gt;${name}&lt;/b&gt; wrote: ${comment}`;
@@ -137,9 +120,7 @@ preview.replaceChildren(who, ' wrote: ', comment);
 preview.innerHTML = DOMPurify.sanitize(ticketBodyHtml);</code></pre>
         <div data-runner></div>
       </div>
-      </div>
-    </div>
-  </section>
+{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}

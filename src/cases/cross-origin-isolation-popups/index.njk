@@ -90,37 +90,7 @@ relatedCases: []
     </p>
   </div>
 
-  <section class="case-demo"
-           aria-label="What a photo editor's embeds and popups do under COOP and COEP, sitewide (broken) or on one prepared route (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="cross-origin-isolation-popups">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo applies the cross-origin isolation headers to a page with six embeds and two popup flows, before and after fixing them.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Headers sitewide
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Editor route, embeds fixed
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Editor route, embeds fixed</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"What a photo editor's embeds and popups do under COOP and COEP, sitewide (broken) or on one prepared route (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo applies the cross-origin isolation headers to a page with six embeds and two popup flows, before and after fixing them.","broken":"Headers sitewide","fixed":"Editor route, embeds fixed","label":"Showing: Editor route, embeds fixed"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -140,7 +110,7 @@ relatedCases: []
     <p>
       <code>Document-Isolation-Policy</code> is Chrome's newer header. It isolates a single document without touching its popups or its iframes' headers. It is not available in every browser, so treat it as an extra and keep a single-threaded path for the rest.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code># week 1: report only, nothing breaks
+    <pre class="case-code"><code># week 1: report only, nothing breaks
 location /editor {
   add_header Cross-Origin-Opener-Policy-Report-Only "same-origin" always;
   add_header Cross-Origin-Embedder-Policy-Report-Only "require-corp" always;
@@ -150,7 +120,7 @@ location /editor {
   add_header Cross-Origin-Opener-Policy "same-origin" always;
   add_header Cross-Origin-Embedder-Policy "require-corp" always;
 }</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('the editor is isolated and the home page is not', async ({ page }) =&gt; {
+    <pre class="case-code"><code>test('the editor is isolated and the home page is not', async ({ page }) =&gt; {
   await page.goto('/editor');
   expect(await page.evaluate(() =&gt; crossOriginIsolated)).toBe(true);
   await page.goto('/');

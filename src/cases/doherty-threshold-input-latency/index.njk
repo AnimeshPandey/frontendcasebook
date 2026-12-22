@@ -26,7 +26,7 @@ relatedCases:
   <h2>The three tools for staying below 400ms</h2>
   <div class="tone-junior">
     <p><strong>1. Tune your debounce.</strong> A debounce waits for a pause in typing, and the user waits for the debounce <em>plus</em> the request. Pick the total you want, measure your real response time, and give the debounce what's left:</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Aim: debounce + server RTT < 400ms
+    <pre class="case-code"><code>// Aim: debounce + server RTT < 400ms
 // If server RTT is ~100ms, debounce to 200ms = 300ms total ✓
 // If server RTT is ~200ms, debounce to 150ms = 350ms total ✓
 // Old default of 500ms + 200ms RTT = 700ms total ✗
@@ -38,7 +38,7 @@ const debouncedSearch = useMemo(
   </div>
   <div class="tone-mid">
     <p><strong>2. Optimistic updates.</strong> For mutations (save, toggle, delete), apply the state change immediately and roll back on failure. The user sees the result before the server responds:</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Optimistic toggle: state change is immediate
+    <pre class="case-code"><code>// Optimistic toggle: state change is immediate
 async function toggleFavorite(itemId) {
   // Apply immediately (optimistic)
   setItems(items => items.map(i =>
@@ -59,7 +59,7 @@ async function toggleFavorite(itemId) {
   </div>
   <div class="tone-staff">
     <p><strong>3. Show something within 100ms.</strong> Even when the answer takes longer (large queries, heavy computation), you can say "searching…", disable the button or change the input's border straight away. Google's RAIL model asks for a visible response within 100ms, which leaves about 50ms for your own event handling. It tells people the app heard them.</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Show immediate feedback; actual response can take longer
+    <pre class="case-code"><code>// Show immediate feedback; actual response can take longer
 function SearchInput({ onSearch }) {
   const [isSearching, setIsSearching] = useState(false);
 
@@ -157,20 +157,7 @@ function SearchInput() {
   <div class="tone-mid"><p>Neither input talks to a server, so the only difference is the waiting. The slow one is a 700ms debounce with no feedback. The fast one is a 200ms debounce with a "Searching…" label in between.</p></div>
   <div class="tone-staff"><p>Watch the "Searching…" label in the fast input: it appears with your first keystroke, long before the result. That quick reply covers the remaining wait. Remove it and 200ms starts to feel like a gap again.</p></div>
 
-  <section class="case-demo" aria-label="Try it: slow vs fast input response" data-required="true" data-demo-type="toggle" data-demo-slug="doherty-threshold-input-latency">
-    <div class="case-demo__header"><span class="case-demo__title">Interactive demo</span></div>
-    <div class="case-demo__body">
-      <noscript><div class="case-demo__noscript"><p><strong>Demo requires JavaScript.</strong></p></div></noscript>
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">Slow: 700ms delay</button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">Fast: instant feedback</button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Fast, instant feedback</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"Try it: slow vs fast input response","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong>","broken":"Slow: 700ms delay","fixed":"Fast: instant feedback","label":"Showing: Fast, instant feedback"} %}{% enddemo %}
 </section>
 
 {# -- Chapter: FE Depth -- #}
@@ -178,7 +165,7 @@ function SearchInput() {
   <h2>Implementation depth</h2>
   <div class="tone-mid">
     <p>Building a local search index at idle time with <code>requestIdleCallback</code> keeps it away from the first render and from user input. Cap its size and measure it on a slow phone: a few hundred short entries is a sensible start. <code>lunr.js</code> (small, no dependencies) and <code>Pagefind</code> (WASM, built when the site is generated) are two good fits for documentation sites.</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Build local index at idle, does not block interaction
+    <pre class="case-code"><code>// Build local index at idle, does not block interaction
 let localIndex = null;
 
 requestIdleCallback(() =&gt; {
@@ -206,7 +193,7 @@ function searchLocal(query) {
       <li><strong>Stale results from out-of-order API responses.</strong> If the 200ms debounce fires twice in quick succession, two API requests are in flight. The second request may resolve before the first. Use a request ID or abort controller to ensure only the most recent result is shown.</li>
       <li><strong><code>requestIdleCallback</code> fallback.</strong> Safari still keeps <code>requestIdleCallback</code> behind a flag, so iPhones need a fallback: <code>const schedule = typeof requestIdleCallback !== 'undefined' ? requestIdleCallback : (fn) => setTimeout(fn, 200)</code>.</li>
     </ul>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('typing shows feedback within 100 ms and results within 400 ms', async ({ page }) =&gt; {
+    <pre class="case-code"><code>test('typing shows feedback within 100 ms and results within 400 ms', async ({ page }) =&gt; {
   await page.goto('/docs');
   const box = page.getByRole('searchbox', { name: 'Search docs' });
   const t0 = Date.now();

@@ -87,37 +87,7 @@ relatedCases: []
     <p>The "files touched" count at the bottom is the concrete, measurable difference this case is about: same visual feature, a different number of components whose contracts had to change to deliver it.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="Shipping a new deeply-nested feature through a prop-drilled component tree, touching every intermediate component's signature (broken) vs. through a composed tree where intermediate components only render children (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="lifted-state-prop-drill">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo ships a new deep feature down a five-level component tree and highlights which components had to change, comparing prop drilling (every intermediate component's signature changes) against composition (only the owner and the consumer change); it requires JavaScript to run in your browser.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Prop drilling
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Composition
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Composition</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"Shipping a new deeply-nested feature through a prop-drilled component tree, touching every intermediate component's signature (broken) vs. through a composed tree where intermediate components only render children (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo ships a new deep feature down a five-level component tree and highlights which components had to change, comparing prop drilling (every intermediate component's signature changes) against composition (only the owner and the consumer change); it requires JavaScript to run in your browser.","broken":"Prop drilling","fixed":"Composition","label":"Showing: Composition"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -137,7 +107,7 @@ relatedCases: []
     <p>
       Context has its own cost worth knowing before reaching for it reflexively: every consumer of a context re-renders when its value changes, so a context value that changes often and is read by many components can cause broad re-render fan-out unless the value is split into narrower providers or memoized carefully. Composition doesn't have this failure mode. The data never flows through a shared subscription; it's just JSX passed as a prop, so intermediate components that don't consume it don't re-render because of it. That's a real advantage composition has over Context for the specific "one path, one destination" shape, worth stating explicitly rather than treating Context as the universal upgrade from prop drilling.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>function Dashboard() {
+    <pre class="case-code"><code>function Dashboard() {
   const user = useCurrentUser();
   const { count } = useNotifications();
   return (

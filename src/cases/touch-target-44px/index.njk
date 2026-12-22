@@ -96,37 +96,7 @@ relatedCases: []
     </p>
   </div>
 
-  <section class="case-demo"
-           aria-label="Small icon buttons with tiny hit areas (broken) versus the same icons with 44 pixel hit areas (fixed), tested with simulated taps"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="touch-target-44px">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo simulates taps on a table row with small edit and delete buttons, with and without larger hit areas.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            16 px hit areas
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            44 px hit areas
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: 44 px hit areas</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"Small icon buttons with tiny hit areas (broken) versus the same icons with 44 pixel hit areas (fixed), tested with simulated taps","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo simulates taps on a table row with small edit and delete buttons, with and without larger hit areas.","broken":"16 px hit areas","fixed":"44 px hit areas","label":"Showing: 44 px hit areas"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -146,7 +116,7 @@ relatedCases: []
     <p>
       Test with the browser's own hit testing, as the demo does: <code>document.elementFromPoint</code> at offsets around each target tells you which element wins. An automated check that only reads <code>getBoundingClientRect</code> sizes misses overlaps and stacking order.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>.icon-btn { position: relative; inline-size: 16px; block-size: 16px; }
+    <pre class="case-code"><code>.icon-btn { position: relative; inline-size: 16px; block-size: 16px; }
 .icon-btn::before {
   content: '';
   position: absolute;
@@ -157,7 +127,7 @@ relatedCases: []
 }
 .row-actions { display: flex; gap: 28px; } /* 16 + 28 = 44: the squares touch, never overlap */
 @media (pointer: coarse) { .invoice-row { min-block-size: 44px; } }</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('every point of the Edit hit area resolves to Edit', async ({ page }) =&gt; {
+    <pre class="case-code"><code>test('every point of the Edit hit area resolves to Edit', async ({ page }) =&gt; {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/invoices');
   const edit = page.getByRole('button', { name: 'Edit invoice 1042' });

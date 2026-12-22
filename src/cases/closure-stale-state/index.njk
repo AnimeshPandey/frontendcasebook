@@ -38,7 +38,7 @@ relatedCases:
       A closure is a function that remembers the variables from where it was created.
       Think of it as a function carrying a backpack of variables.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>function makeGreeter(name) {
+    <pre class="case-code"><code>function makeGreeter(name) {
   return function greet() {
     console.log('Hello, ' + name); // captured 'name'
   };
@@ -59,7 +59,7 @@ greetAlice(); // "Hello, Alice", always, even if nothing called 'Alice' exists a
       If that handler is called in a future render (e.g., from a setTimeout, setInterval, or
       an unremoved event listener), it reads the past render's values.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>function Counter() {
+    <pre class="case-code"><code>function Counter() {
   const [count, setCount] = useState(0);
 
   useEffect(() => {
@@ -91,7 +91,7 @@ greetAlice(); // "Hello, Alice", always, even if nothing called 'Alice' exists a
 
   <div class="tone-junior">
     <p><strong>Trap 1: a handler created once</strong></p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>function Counter() {
+    <pre class="case-code"><code>function Counter() {
   const [count, setCount] = useState(0);
   const add = useCallback(() => {
     setCount(count + 1); // ✗ Always 0 + 1, so always 1
@@ -106,14 +106,14 @@ greetAlice(); // "Hello, Alice", always, even if nothing called 'Alice' exists a
     <p>A <code>setInterval</code> started in an Effect with empty deps goes stale in the same way. The glance further down shows that version.</p>
 
     <p><strong>Trap 2: async handler reading stale state</strong></p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✗ Clicks during the fetch read the count from when the handler was created
+    <pre class="case-code"><code>// ✗ Clicks during the fetch read the count from when the handler was created
 async function handleClick() {
   await fetch('/api/save');
   console.log(count); // stale, not the count at save time
 }</code></pre>
 
     <p><strong>Trap 3: addEventListener without cleanup</strong></p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✗ Each render adds a new listener; old ones hold old closures
+    <pre class="case-code"><code>// ✗ Each render adds a new listener; old ones hold old closures
 useEffect(() => {
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') submit(formData); // stale formData
@@ -146,13 +146,13 @@ useEffect(() => {
 
   <div class="tone-junior">
     <p><strong>Fix 1: functional state update (breaks the closure dependency)</strong></p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✓ The updater function receives the latest state as an argument
+    <pre class="case-code"><code>// ✓ The updater function receives the latest state as an argument
 const add = useCallback(() => {
   setCount(prev => prev + 1);
 }, []); // safe: it never reads count</code></pre>
 
     <p><strong>Fix 2: useRef for latest value access</strong></p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✓ Ref is mutable: closures always see the latest .current
+    <pre class="case-code"><code>// ✓ Ref is mutable: closures always see the latest .current
 const countRef = useRef(count);
 useEffect(() => { countRef.current = count; });
 
@@ -162,7 +162,7 @@ async function handleClick() {
 }</code></pre>
 
     <p><strong>Fix 3: proper cleanup with correct deps</strong></p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✓ Add dep + cleanup: handler recreated when formData changes
+    <pre class="case-code"><code>// ✓ Add dep + cleanup: handler recreated when formData changes
 useEffect(() => {
   const handler = (e) => {
     if (e.key === 'Enter') submit(formData); // fresh formData
@@ -194,22 +194,22 @@ useEffect(() => {
   <h2>Pattern at a glance</h2>
   <div class="case-ui-strip">
     <p class="case-ui-strip__label">Annotated example: setInterval in useEffect, stale closure vs correct deps</p>
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+    <div class="case-compare">
 
-      <div style="border: 1px solid var(--casebook-border); border-radius: 8px; padding: 16px; background: var(--casebook-bg);">
-        <p style="font-family: var(--mono, monospace); font-size: 11px; color: var(--casebook-ink-faint); margin-bottom: 12px;">✗ STALE CLOSURE</p>
-        <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:10px;border-radius:6px;font-size:0.75rem;"><code>useEffect(() =&gt; {
+      <div class="case-compare__panel">
+        <p class="case-compare__label">✗ STALE CLOSURE</p>
+        <pre class="case-code case-code--compact"><code>useEffect(() =&gt; {
   const id = setInterval(() =&gt; {
     console.log(count); // always 0
   }, 1000);
   return () =&gt; clearInterval(id);
 }, []); // empty deps, count frozen at 0</code></pre>
-        <p style="font-size: 11px; color: var(--casebook-ink-faint); text-align: center; margin-top: 8px;">Empty dep array: count is always 0 in the closure</p>
+        <p class="case-compare__note">Empty dep array: count is always 0 in the closure</p>
       </div>
 
-      <div style="border: 1px solid var(--casebook-border); border-radius: 8px; padding: 16px; background: var(--casebook-bg);">
-        <p style="font-family: var(--mono, monospace); font-size: 11px; color: var(--casebook-ink-faint); margin-bottom: 12px;">✓ FUNCTIONAL UPDATE</p>
-        <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:10px;border-radius:6px;font-size:0.75rem;"><code>useEffect(() =&gt; {
+      <div class="case-compare__panel">
+        <p class="case-compare__label">✓ FUNCTIONAL UPDATE</p>
+        <pre class="case-code case-code--compact"><code>useEffect(() =&gt; {
   const id = setInterval(() =&gt; {
     setCount(prev =&gt; {
       console.log(prev); // always latest
@@ -218,7 +218,7 @@ useEffect(() => {
   }, 1000);
   return () =&gt; clearInterval(id);
 }, []); // safe, no dep on count</code></pre>
-        <p style="font-size: 11px; color: var(--casebook-ink-faint); text-align: center; margin-top: 8px;">Functional update: React passes the latest value in as prev</p>
+        <p class="case-compare__note">Functional update: React passes the latest value in as prev</p>
       </div>
 
     </div>
@@ -238,37 +238,7 @@ useEffect(() => {
     <p>Batching isn't the cause here. React finishes updating the page after each click before it handles the next one, so an ordinary handler, recreated on every render, would count correctly. Batching matters when <em>one</em> handler calls <code>setCount(count + 1)</code> several times: each call reads the same <code>count</code>, and the updater form fixes that too.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="Try it: stale vs fresh counter"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="closure-stale-state">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> Shows a click counter with stale closure (broken) vs functional update (fixed).</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Broken (stale closure)
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Fixed (functional update)
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Fixed, functional update</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"Try it: stale vs fresh counter","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> Shows a click counter with stale closure (broken) vs functional update (fixed).","broken":"Broken (stale closure)","fixed":"Fixed (functional update)","label":"Showing: Fixed, functional update"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -294,7 +264,7 @@ useEffect(() => {
 
   <div class="tone-staff">
     <p><code>useEffectEvent</code>, stable since React 19.2, settles the old tension between complete dependency lists and Effects that re-run too often. The function it returns always sees the latest values. It does <strong>not</strong> have a stable identity, and that's deliberate: the linter keeps it out of dependency arrays, and you shouldn't pass it to other components.</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// React 19.2 and later
+    <pre class="case-code"><code>// React 19.2 and later
 import { useEffectEvent } from 'react';
 
 function ChatRoom({ roomId, theme }) {
@@ -308,7 +278,7 @@ function ChatRoom({ roomId, theme }) {
     return () => connection.disconnect();
   }, [roomId]); // theme NOT in deps, but always reads latest
 }</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('five clicks count to five', async () =&gt; {
+    <pre class="case-code"><code>test('five clicks count to five', async () =&gt; {
   render(&lt;Counter /&gt;);
   const button = screen.getByRole('button');
   for (let i = 0; i &lt; 5; i++) await userEvent.click(button);

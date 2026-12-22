@@ -90,37 +90,7 @@ relatedCases: []
     </p>
   </div>
 
-  <section class="case-demo"
-           aria-label="Eight orders, five honest and three fraudulent, checked by browser fingerprint (broken) or by order details and bank confirmation (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="fraud-without-fingerprinting">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo checks eight orders with a browser fingerprint, and then with details of the order and a confirmation from the bank.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Browser fingerprint
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            The order, then the bank
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: The order, then the bank</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"Eight orders, five honest and three fraudulent, checked by browser fingerprint (broken) or by order details and bank confirmation (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo checks eight orders with a browser fingerprint, and then with details of the order and a confirmation from the bank.","broken":"Browser fingerprint","fixed":"The order, then the bank","label":"Showing: The order, then the bank"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -140,7 +110,7 @@ relatedCases: []
     <p>
       Private State Tokens let a site that already trusts a browser vouch for it, without saying who the person is. Treat a token as a reason to ask less, and never as the only check. Whether fraud prevention needs consent where you sell is a question for your lawyers.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>function risk(order, account) {
+    <pre class="case-code"><code>function risk(order, account) {
   let score = 0;
   if (account.ageDays &lt; 1) score += 2;
   if (order.total &gt; 200) score += 1;
@@ -154,7 +124,7 @@ const intent = await stripe.paymentIntents.create({
   currency: 'usd',
   payment_method_options: { card: { request_three_d_secure: risk(order, account) &gt;= 3 ? 'any' : 'automatic' } },
 });</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('two pupils on identical school laptops are scored the same as anyone else', () =&gt; {
+    <pre class="case-code"><code>test('two pupils on identical school laptops are scored the same as anyone else', () =&gt; {
   const account = { ageDays: 400, lastShipTo: 'home', cardsTriedToday: 0 };
   expect(risk({ total: 18, shipTo: 'home' }, account)).toBe(0);
   expect(risk({ total: 220, shipTo: 'sister' }, { ...account, ageDays: 0 })).toBe(4); // asks the bank, doesn't block

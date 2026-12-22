@@ -90,37 +90,7 @@ relatedCases: []
     </p>
   </div>
 
-  <section class="case-demo"
-           aria-label="A dashboard rendering every message (broken) versus merging messages per frame (fixed)"
-           data-required="true"
-           data-demo-type="animation"
-           data-demo-slug="real-time-dashboard-backpressure">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo feeds 250 price updates a second into a table with and without per-frame merging.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Render every message
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Merge per frame
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Merge per frame</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"A dashboard rendering every message (broken) versus merging messages per frame (fixed)","type":"animation","noscript":"<strong>Demo requires JavaScript.</strong> This demo feeds 250 price updates a second into a table with and without per-frame merging.","broken":"Render every message","fixed":"Merge per frame","label":"Showing: Merge per frame"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -140,7 +110,7 @@ relatedCases: []
     <p>
       For very high rates, parse messages in a Web Worker and post only the merged snapshot to the main thread each frame, so parsing never competes with input.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const latest = new Map();          // symbol -&gt; newest tick
+    <pre class="case-code"><code>const latest = new Map();          // symbol -&gt; newest tick
 let scheduled = false;
 
 socket.onmessage = (e) =&gt; {
@@ -154,7 +124,7 @@ function draw() {
   for (const [symbol, tick] of latest) renderRow(symbol, tick.price, Date.now() - tick.sentAt);
   latest.clear();
 }</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('250 messages in one frame draw each symbol once, with its newest price', () =&gt; {
+    <pre class="case-code"><code>test('250 messages in one frame draw each symbol once, with its newest price', () =&gt; {
   for (let i = 0; i &lt; 250; i++) socket.emit({ symbol: ['AAPL', 'MSFT'][i % 2], price: 100 + i, sentAt: Date.now() });
   runAnimationFrame();
   expect(renderRow).toHaveBeenCalledTimes(2);

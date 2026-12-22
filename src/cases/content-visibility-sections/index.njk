@@ -61,7 +61,7 @@ relatedCases: []
     <p>
       The fix added <code>contain-intrinsic-size: auto 220px</code> (roughly the median entry height, measured from real data) to the same rule. First render stayed just as fast, since skipping is still happening, but the placeholder height meant the total page height was correct from the start, and each entry's <code>auto</code>-remembered size self-corrected after its first real render, so the initial 220px guess only mattered once per entry.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>.changelog-entry {
+    <pre class="case-code"><code>.changelog-entry {
   content-visibility: auto;              /* skip layout and paint while off-screen */
   contain-intrinsic-size: auto 220px;    /* 220px until rendered once, then the remembered height */
 }</code></pre>
@@ -88,37 +88,7 @@ relatedCases: []
     <p>Open DevTools' Rendering panel and enable "Layout Shift Regions" while scrolling the broken mode: you'll see the highlight boxes fire on every section boundary, exactly the CLS-contributing behavior this fixes.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="content-visibility: auto without contain-intrinsic-size causing scroll jumps (broken) vs. with contain-intrinsic-size reserving space (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="content-visibility-sections">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo compares content-visibility: auto alone against content-visibility: auto paired with contain-intrinsic-size, using real CSS in your browser; it requires JavaScript to run.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            content-visibility alone
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            + contain-intrinsic-size
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: + contain-intrinsic-size</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"content-visibility: auto without contain-intrinsic-size causing scroll jumps (broken) vs. with contain-intrinsic-size reserving space (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo compares content-visibility: auto alone against content-visibility: auto paired with contain-intrinsic-size, using real CSS in your browser; it requires JavaScript to run.","broken":"content-visibility alone","fixed":"+ contain-intrinsic-size","label":"Showing: + contain-intrinsic-size"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}

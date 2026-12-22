@@ -90,37 +90,7 @@ relatedCases: []
     </p>
   </div>
 
-  <section class="case-demo"
-           aria-label="Public source maps that let anyone read the original source (broken) versus hidden maps uploaded only to the error tracker (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="source-maps-production">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo decodes a source map to symbolicate an error and shows what a stranger can see with public or hidden maps.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Public source maps
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Hidden maps, uploaded
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Hidden maps, uploaded</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"Public source maps that let anyone read the original source (broken) versus hidden maps uploaded only to the error tracker (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo decodes a source map to symbolicate an error and shows what a stranger can see with public or hidden maps.","broken":"Public source maps","fixed":"Hidden maps, uploaded","label":"Showing: Hidden maps, uploaded"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -135,9 +105,9 @@ relatedCases: []
     <p>
       Tag each upload with the same release name the app reports at runtime. A map from another build gives line numbers that look plausible and are wrong, which is worse than having none.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// vite.config.ts: maps are written, but the bundles don't point at them
+    <pre class="case-code"><code>// vite.config.ts: maps are written, but the bundles don't point at them
 export default defineConfig({ build: { sourcemap: 'hidden' } });</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code># CI, after the build: maps go to the tracker, never to the CDN
+    <pre class="case-code"><code># CI, after the build: maps go to the tracker, never to the CDN
 npx @sentry/cli sourcemaps inject dist/assets
 npx @sentry/cli sourcemaps upload --release "$GIT_SHA" dist/assets
 find dist -name '*.map' -delete</code></pre>

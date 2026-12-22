@@ -90,37 +90,7 @@ relatedCases: []
     </p>
   </div>
 
-  <section class="case-demo"
-           aria-label="An OAuth sign-in where a leaked code can be redeemed by an attacker (broken) versus PKCE, where redeeming needs the verifier (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="oauth-pkce-spa">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo runs an OAuth sign-in with and without PKCE and lets an attacker try to redeem the code.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Code only
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Code + PKCE verifier
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Code + PKCE verifier</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"An OAuth sign-in where a leaked code can be redeemed by an attacker (broken) versus PKCE, where redeeming needs the verifier (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo runs an OAuth sign-in with and without PKCE and lets an attacker try to redeem the code.","broken":"Code only","fixed":"Code + PKCE verifier","label":"Showing: Code + PKCE verifier"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -140,7 +110,7 @@ relatedCases: []
     <p>
       Many teams keep tokens out of the browser with a backend-for-frontend: a small server does the OAuth exchange and gives the browser an HttpOnly session cookie. The browser-based apps guidance describes that pattern and its trade-offs.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const b64url = (bytes) =&gt;
+    <pre class="case-code"><code>const b64url = (bytes) =&gt;
   btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
 export async function signIn() {
@@ -170,7 +140,7 @@ export async function handleCallback() {
   if (!res.ok) throw new Error('Token exchange failed');
   return res.json();
 }</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import { createHash } from 'node:crypto';
+    <pre class="case-code"><code>import { createHash } from 'node:crypto';
 
 test('the token request proves it holds the verifier', async ({ page }) =&gt; {
   let challenge;

@@ -80,7 +80,7 @@ relatedCases: []
     <p>
       The fix treated every <code>localStorage</code> write in the app as fallible by construction: a small wrapper function that tries <code>setItem</code>, and on any thrown error, whether from quota, private-browsing restrictions, or storage being disabled by policy, falls back to an in-memory <code>Map</code> for that session instead of propagating. The recently-viewed feature itself got a bound: cap at 50 entries, evict the oldest on overflow, so it would no longer be the thing eventually tripping the quota for long-lived users even once the crash-on-write bug was fixed.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const memory = new Map();
+    <pre class="case-code"><code>const memory = new Map();
 
 export function save(key, value) {
   const json = JSON.stringify(value);
@@ -134,37 +134,7 @@ export function addRecent(item) {
     <p>Entries under the simulated quota are written to real <code>localStorage</code> (a namespaced demo key, cleared on reset) so the surrounding read/write plumbing is genuine; only the quota threshold itself is scaled down to make the failure reachable in a few clicks instead of megabytes.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="Repeatedly adding draft entries to localStorage until a simulated quota is exceeded, comparing an unhandled setItem throw that silently kills autosave (broken) against a caught error that evicts the oldest entry and keeps saving (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="local-storage-quota">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo repeatedly writes draft entries toward a small simulated storage quota, comparing an unhandled setItem throw that silently kills autosave against a caught error that evicts the oldest entry and keeps saving; it requires JavaScript to run in your browser.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Unhandled quota error
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Caught + evicted
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Caught + evicted</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"Repeatedly adding draft entries to localStorage until a simulated quota is exceeded, comparing an unhandled setItem throw that silently kills autosave (broken) against a caught error that evicts the oldest entry and keeps saving (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo repeatedly writes draft entries toward a small simulated storage quota, comparing an unhandled setItem throw that silently kills autosave against a caught error that evicts the oldest entry and keeps saving; it requires JavaScript to run in your browser.","broken":"Unhandled quota error","fixed":"Caught + evicted","label":"Showing: Caught + evicted"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}

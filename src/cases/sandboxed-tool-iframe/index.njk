@@ -90,37 +90,7 @@ relatedCases: []
     </p>
   </div>
 
-  <section class="case-demo"
-           aria-label="A tool widget in an iframe without a sandbox reading the page's token (broken) versus a sandboxed iframe (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="sandboxed-tool-iframe">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo renders a tool's HTML widget in an iframe with and without the sandbox attribute.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            srcdoc, no sandbox
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            sandbox="allow-scripts"
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: sandbox="allow-scripts"</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"A tool widget in an iframe without a sandbox reading the page's token (broken) versus a sandboxed iframe (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo renders a tool's HTML widget in an iframe with and without the sandbox attribute.","broken":"srcdoc, no sandbox","fixed":"sandbox=\"allow-scripts\"","label":"Showing: sandbox=\"allow-scripts\""} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -140,7 +110,7 @@ relatedCases: []
     <p>
       A sandbox protects the app from the widget. The user still needs protecting too: show which tool a widget came from, and confirm any action it asks the app to take.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>function renderWidget(html, onRequest) {
+    <pre class="case-code"><code>function renderWidget(html, onRequest) {
   const frame = document.createElement('iframe');
   frame.setAttribute('sandbox', 'allow-scripts');   // never add allow-same-origin here
   frame.srcdoc = html;
@@ -150,7 +120,7 @@ relatedCases: []
   });
   return frame;
 }</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a widget script cannot read the app session token', async ({ page }) =&gt; {
+    <pre class="case-code"><code>test('a widget script cannot read the app session token', async ({ page }) =&gt; {
   await page.goto('/chat');
   await page.evaluate(() =&gt; sessionStorage.setItem('token', 'secret'));
   await page.evaluate(() =&gt; renderTool('&lt;script&gt;try{parent.postMessage(sessionStorage.token,"*")}catch(e){parent.postMessage(e.name,"*")}&lt;/script&gt;'));

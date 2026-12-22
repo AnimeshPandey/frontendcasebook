@@ -27,7 +27,7 @@ relatedCases:
   <h2>Three patterns that keep secrets on the server</h2>
   <div class="tone-junior">
     <p><strong>Pattern 1: API proxy (simplest)</strong>: your frontend calls your own backend; your backend calls the third-party API with the key.</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✗ Frontend calls third-party directly with key
+    <pre class="case-code"><code>// ✗ Frontend calls third-party directly with key
 fetch(`https://api.weather.com?key=${process.env.REACT_APP_KEY}`)
 
 // ✓ Frontend calls your proxy; key lives on server
@@ -128,20 +128,7 @@ const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!
   <div class="tone-mid"><p>Open DevTools Network → compare the request URLs. Broken: the key is a query parameter visible in the URL (and in server logs). Fixed: request goes to /api/proxy, key is on the server.</p></div>
   <div class="tone-staff"><p>Run strings on the minified bundle (cat bundle.js | grep -o 'KEY[^&]*'). Even in production builds with dead-code elimination, environment-variable substitution bakes the key into the output at build time.</p></div>
 
-  <section class="case-demo" aria-label="Try it: exposed vs proxied secret" data-required="true" data-demo-type="toggle" data-demo-slug="secrets-in-client-bundle">
-    <div class="case-demo__header"><span class="case-demo__title">Interactive demo</span></div>
-    <div class="case-demo__body">
-      <noscript><div class="case-demo__noscript"><p><strong>Demo requires JavaScript.</strong></p></div></noscript>
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">Broken: key in bundle</button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">Fixed: proxy pattern</button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Fixed, proxy pattern</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"Try it: exposed vs proxied secret","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong>","broken":"Broken: key in bundle","fixed":"Fixed: proxy pattern","label":"Showing: Fixed, proxy pattern"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -149,7 +136,7 @@ const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!
   <h2>Implementation depth</h2>
   <div class="tone-mid">
     <p>Bundle analysis is the most direct way to verify secrets are not in your client code. <code>source-map-explorer</code> and <code>@next/bundle-analyzer</code> both produce treemap views of your bundle contents. To check specifically for secrets, run <code>strings</code> on the production bundle output or search the built JS files for known key prefixes:</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code># Build and inspect: check that no secret key patterns appear
+    <pre class="case-code"><code># Build and inspect: check that no secret key patterns appear
 npm run build
 
 # Search the built client JS for Stripe secret key prefix

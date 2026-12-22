@@ -84,37 +84,7 @@ relatedCases: []
     <p>The timings are a simple model: a connection costs about three round trips and each download one more. Real pages add server time, bandwidth and priorities, so measure your own.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="A request waterfall where a preconnect without crossorigin is wasted and the font is found late inside the CSS (broken) versus a font preload with crossorigin or a self-hosted font (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="preconnect-fonts">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo replays a page load with a font preconnect and with a font preload, and shows when the headline appears.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            preconnect, no crossorigin
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            preload with crossorigin
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: preload with crossorigin</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"A request waterfall where a preconnect without crossorigin is wasted and the font is found late inside the CSS (broken) versus a font preload with crossorigin or a self-hosted font (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo replays a page load with a font preconnect and with a font preload, and shows when the headline appears.","broken":"preconnect, no crossorigin","fixed":"preload with crossorigin","label":"Showing: preload with crossorigin"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -134,7 +104,7 @@ relatedCases: []
     <p>
       Third-party font CSS can change its file URLs, which silently breaks a hard-coded preload. Self-hosting, or inlining the <code>@font-face</code> rules in the HTML, makes the font discoverable without a guess. Pick a <code>font-display</code> value on purpose: <code>optional</code> for body text if layout shift matters most, <code>swap</code> where the brand font must win.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>&lt;!-- before: warms a non-CORS connection, and the font is still found late --&gt;
+    <pre class="case-code"><code>&lt;!-- before: warms a non-CORS connection, and the font is still found late --&gt;
 &lt;link rel="preconnect" href="https://fonts.example-cdn.com"&gt;
 
 &lt;!-- after: the one file the headline needs, fetched early in CORS mode --&gt;

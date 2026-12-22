@@ -34,7 +34,7 @@ relatedCases:
   </div>
   <div class="tone-mid">
     <p>The debugger snippet, paste in DevTools console:</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Find all elements wider than the viewport
+    <pre class="case-code"><code>// Find all elements wider than the viewport
 document.querySelectorAll('*').forEach(el => {
   const extra = el.getBoundingClientRect().right - document.documentElement.clientWidth;
   if (extra > 0) {
@@ -45,7 +45,7 @@ document.querySelectorAll('*').forEach(el => {
   </div>
   <div class="tone-staff">
     <p>The CSS audit approach, add to DevTools styles:</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>/* Temporary audit: outline every element */
+    <pre class="case-code"><code>/* Temporary audit: outline every element */
 * { outline: 1px solid red; }
 
 /* Or: find elements with max-width issues */
@@ -57,7 +57,7 @@ document.querySelectorAll('*').forEach(el => {
 <section class="case-chapter" data-chapter="story-1">
   <h2>The fix hierarchy</h2>
   <div class="tone-junior">
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>/* ✗ Hides the symptom, and whatever sticks out */
+    <pre class="case-code"><code>/* ✗ Hides the symptom, and whatever sticks out */
 html, body { overflow-x: hidden; }
 
 /* ✓ Fix the element instead */
@@ -73,7 +73,7 @@ img, video, canvas { max-width: 100%; }</code></pre>
   </div>
   <div class="tone-mid">
     <p>The real culprit is often a flex or grid child that refuses to shrink. Add <code>min-width: 0</code> to flex children; by default they have <code>min-width: auto</code> which prevents shrinking below content size.</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>/* ✗ flex child refuses to shrink, overflows container */
+    <pre class="case-code"><code>/* ✗ flex child refuses to shrink, overflows container */
 .flex-container { display: flex; }
 .flex-child { } /* min-width: auto by default */
 
@@ -146,20 +146,7 @@ img, video, svg { max-width: 100%; }</code></pre>
   <div class="tone-mid"><p>The two numbers under the demo are <code>scrollWidth</code> (how wide the content is) and <code>clientWidth</code> (how much room there is). When the first is bigger, something sticks out.</p></div>
   <div class="tone-staff"><p>That comparison is the whole test. Run <code>document.documentElement.scrollWidth &gt; document.documentElement.clientWidth</code> on every page in your browser tests and this bug can't come back unnoticed.</p></div>
 
-  <section class="case-demo" aria-label="Try it: horizontal overflow" data-required="true" data-demo-type="toggle" data-demo-slug="horizontal-scroll-one-pixel">
-    <div class="case-demo__header"><span class="case-demo__title">Interactive demo</span></div>
-    <div class="case-demo__body">
-      <noscript><div class="case-demo__noscript"><p><strong>Demo requires JavaScript.</strong></p></div></noscript>
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">Broken (overflow)</button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">Fixed (contained)</button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Fixed, contained</p>
-        <div class="case-demo__viewport" id="demo-viewport" style="overflow-x:auto;"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"Try it: horizontal overflow","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong>","broken":"Broken (overflow)","fixed":"Fixed (contained)","label":"Showing: Fixed, contained","viewport":"m-hsop-viewport"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -167,7 +154,7 @@ img, video, svg { max-width: 100%; }</code></pre>
   <h2>Implementation depth</h2>
   <div class="tone-mid">
     <p><strong><code>100vw</code> against <code>100%</code>.</strong> By the CSS spec, viewport units are sized as if scrollbars didn't exist. (The exception is a page that always shows one, through <code>overflow: scroll</code> on the root.) <code>100%</code> is the width of the parent, which leaves the scrollbar out. In a test with classic scrollbars, a 1000px window left 985px for the page, and a <code>100vw</code> block made it scroll by 15px. With overlay scrollbars the same page didn't scroll at all.</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Browser console: find the overflowing element in any page
+    <pre class="case-code"><code>// Browser console: find the overflowing element in any page
 const room = document.documentElement.clientWidth; // innerWidth would include the scrollbar
 document.querySelectorAll('*').forEach(el =&gt; {
   const rect = el.getBoundingClientRect();

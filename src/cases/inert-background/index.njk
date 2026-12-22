@@ -96,37 +96,7 @@ relatedCases: []
     </p>
   </div>
 
-  <section class="case-demo"
-           aria-label="A side panel over a page that uses aria-hidden (broken) or inert (fixed) on the background"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="inert-background">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo opens a side panel and shows whether the page behind it can still receive focus.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            aria-hidden
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            inert
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: inert</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"A side panel over a page that uses aria-hidden (broken) or inert (fixed) on the background","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo opens a side panel and shows whether the page behind it can still receive focus.","broken":"aria-hidden","fixed":"inert","label":"Showing: inert"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -146,7 +116,7 @@ relatedCases: []
     <p>
       Never put <code>inert</code> on an ancestor of the open panel: the panel becomes inert with it. Structure the DOM so overlays are siblings of the content, then set inert on the siblings. In older code, watch for a leftover <code>aria-hidden</code> on the same nodes.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>&lt;body&gt;
+    <pre class="case-code"><code>&lt;body&gt;
   &lt;header&gt;…&lt;/header&gt;
   &lt;main&gt;…&lt;/main&gt;
   &lt;aside id="filters" hidden aria-label="Filters"&gt;…&lt;/aside&gt;   &lt;!-- a sibling, not inside main --&gt;
@@ -164,7 +134,7 @@ function closeFilters() {
   filters.hidden = true;
   opener?.focus();
 }</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('the page behind the open panel takes no focus', async ({ page }) =&gt; {
+    <pre class="case-code"><code>test('the page behind the open panel takes no focus', async ({ page }) =&gt; {
   await page.goto('/shop');
   await page.getByRole('button', { name: 'Filters' }).click();
   for (let i = 0; i &lt; 10; i++) {

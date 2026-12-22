@@ -42,7 +42,7 @@ relatedCases:
     <p><strong>Over 3s without known progress</strong>: stay indeterminate but add text ("This may take a minute"). Honesty about unknowns beats fabricated precision.</p>
   </div>
   <div class="tone-mid">
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✗ Fake progress: setTimeout driving a CSS animation
+    <pre class="case-code"><code>// ✗ Fake progress: setTimeout driving a CSS animation
 const [progress, setProgress] = useState(0);
 useEffect(() =&gt; {
   const timer = setInterval(() =&gt; {
@@ -103,25 +103,25 @@ xhr.upload.addEventListener('progress', (e) =&gt; {
   <div class="case-ui-strip">
     <p class="case-ui-strip__label">Annotated example: payment processing screen</p>
 
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
-      <div style="border: 1px solid var(--casebook-border); border-radius: 8px; padding: 16px; background: var(--casebook-bg);">
-        <p style="font-family: var(--mono, monospace); font-size: 11px; color: var(--casebook-ink-faint); margin-bottom: 12px;">✗ FAKE DETERMINISTIC</p>
-        <p style="font-size: 12px; color: var(--casebook-ink-muted); margin: 0 0 8px;">Processing payment…</p>
-        <div style="height: 6px; background: var(--casebook-border); border-radius: 3px; margin-bottom: 6px; overflow: hidden;">
-          <div style="height: 100%; width: 90%; background: var(--casebook-accent); border-radius: 3px;"></div>
+    <div class="case-compare">
+      <div class="case-compare__panel">
+        <p class="case-compare__label">✗ FAKE DETERMINISTIC</p>
+        <p class="m-flp-title">Processing payment…</p>
+        <div class="m-flp-track">
+          <div class="m-flp-fill"></div>
         </div>
-        <p style="font-size: 11px; color: var(--casebook-ink-faint); text-align: right; margin: 0 0 8px;">90% (frozen here for 20s)</p>
-        <p style="font-size: 11px; color: var(--casebook-ink-faint); margin: 0;">User expects "10% left = seconds". Violation → abandonment.</p>
+        <p class="m-flp-pct">90% (frozen here for 20s)</p>
+        <p class="m-flp-note">User expects "10% left = seconds". Violation → abandonment.</p>
       </div>
 
-      <div style="border: 1px solid var(--casebook-border); border-radius: 8px; padding: 16px; background: var(--casebook-bg);">
-        <p style="font-family: var(--mono, monospace); font-size: 11px; color: var(--casebook-ink-faint); margin-bottom: 12px;">✓ HONEST INDETERMINATE</p>
-        <p style="font-size: 12px; color: var(--casebook-ink-muted); margin: 0 0 8px;">Processing payment…</p>
-        <div style="height: 6px; background: var(--casebook-border); border-radius: 3px; margin-bottom: 6px; overflow: hidden;">
-          <div style="height: 100%; width: 40%; background: var(--casebook-border); border-radius: 3px; background: linear-gradient(90deg, var(--casebook-bg) 0%, var(--casebook-accent) 50%, var(--casebook-bg) 100%); background-size: 200% 100%;"></div>
+      <div class="case-compare__panel">
+        <p class="case-compare__label">✓ HONEST INDETERMINATE</p>
+        <p class="m-flp-title">Processing payment…</p>
+        <div class="m-flp-track">
+          <div class="m-flp-shimmer"></div>
         </div>
-        <p style="font-size: 11px; color: var(--casebook-ink-faint); text-align: right; margin: 0 0 8px;">Duration unknown: no promise made</p>
-        <p style="font-size: 11px; color: var(--casebook-ink-faint); margin: 0;">User knows: working. No false expectation to violate.</p>
+        <p class="m-flp-pct">Duration unknown: no promise made</p>
+        <p class="m-flp-note">User knows: working. No false expectation to violate.</p>
       </div>
     </div>
   </div>
@@ -134,20 +134,14 @@ xhr.upload.addEventListener('progress', (e) =&gt; {
   <div class="tone-mid"><p>Both bars use the exact formulas from the 2007 study and its 5.5-second length. Make your guess first, then compare it with what the people in the study said about nine bars.</p></div>
   <div class="tone-staff"><p>Look at the group that felt faster too. Bars that speed up near the end won, which is a good reason to put the slow, unpredictable stage of a job first. It isn't a reason to invent numbers: the study's bars always knew when the work would end.</p></div>
 
-  <section class="case-demo" aria-label="Guess which of two equally long progress bars felt faster, then see the study's result, or see a loader with no number" data-required="true" data-demo-type="animation" data-demo-slug="fake-loading-progress">
-    <div class="case-demo__header"><span class="case-demo__title">Interactive demo</span></div>
-    <div class="case-demo__body">
-      <noscript><div class="case-demo__noscript"><p><strong>Demo requires JavaScript.</strong></p></div></noscript>
-      <div class="case-demo__interactive" hidden>
+  {% demo {"title":"Guess which of two equally long progress bars felt faster, then see the study's result, or see a loader with no number","type":"animation","noscript":"<strong>Demo requires JavaScript.</strong>"} %}
         <div class="case-demo__controls" role="group" aria-label="Demo controls">
           <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="true">Compare two bars</button>
           <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="false">Honest: no number</button>
         </div>
         <p class="case-demo__state-label" aria-live="polite">Showing: Compare two bars</p>
         <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -155,7 +149,7 @@ xhr.upload.addEventListener('progress', (e) =&gt; {
   <h2>Implementing honest progress</h2>
   <div class="tone-junior">
     <p>For file uploads, real progress events are built into the browser. Bind to <code>XMLHttpRequest.upload.onprogress</code>: it fires with actual bytes sent vs total bytes. The pattern: bind to a real event, not a timer.</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const xhr = new XMLHttpRequest();
+    <pre class="case-code"><code>const xhr = new XMLHttpRequest();
 xhr.upload.onprogress = (e) =&gt; {
   if (e.lengthComputable) {
     const pct = Math.round((e.loaded / e.total) * 100);
@@ -169,7 +163,7 @@ xhr.send(formData);</code></pre>
   </div>
   <div class="tone-mid">
     <p>Two patterns for response-side progress (when the server's processing after the upload matters too):</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// fetch + ReadableStream: response body progress
+    <pre class="case-code"><code>// fetch + ReadableStream: response body progress
 const res = await fetch('/process', { method: 'POST', body: file });
 const reader = res.body.getReader();
 let received = 0;

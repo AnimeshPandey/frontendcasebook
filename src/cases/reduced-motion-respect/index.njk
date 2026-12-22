@@ -30,7 +30,7 @@ relatedCases:
       <li><strong>Disable motion entirely</strong>: remove animations, use instant transitions</li>
       <li><strong>Reduce motion</strong>: keep functional animations (state changes, loading indicators) but remove decorative spinning, parallax, and large-scale movement</li>
     </ol>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>/* Option 1: disable all animation */
+    <pre class="case-code"><code>/* Option 1: disable all animation */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
@@ -48,7 +48,7 @@ relatedCases:
   </div>
   <div class="tone-mid">
     <p>The <code>prefers-reduced-motion: no-preference</code> media query matches people who haven't asked for less motion. Put optional animation inside it, and everything outside stays still:</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>/* Animation off by default; opt-in with no-preference */
+    <pre class="case-code"><code>/* Animation off by default; opt-in with no-preference */
 .card { transition: none; }
 @media (prefers-reduced-motion: no-preference) {
   .card { transition: transform 0.2s ease; }
@@ -82,7 +82,7 @@ relatedCases:
   </div>
   <div class="tone-mid">
     <p>Two changes were made. First, the CSS <code>@keyframes</code> animation on the logo was moved inside a <code>no-preference</code> guard. Second, the JavaScript scroll handler was gated: it reads <code>window.matchMedia('(prefers-reduced-motion: no-preference)').matches</code> before applying any transform. The fallback for reduced-motion users is a subtle opacity fade on scroll instead, which communicates the same layered depth without vestibular risk.</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>/* Before: always animates */
+    <pre class="case-code"><code>/* Before: always animates */
 .hero-logo { animation: bounce-in 0.6s ease; }
 
 /* After: opt-in for non-reduced users */
@@ -105,10 +105,10 @@ relatedCases:
   <h2>Pattern at a glance</h2>
   <div class="case-ui-strip">
     <p class="case-ui-strip__label">Annotated example: CSS animation with and without prefers-reduced-motion guard</p>
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
-      <div style="border: 1px solid var(--casebook-border); border-radius: 8px; padding: 16px; background: var(--casebook-bg);">
-        <p style="font-family: var(--mono, monospace); font-size: 11px; color: var(--casebook-ink-faint); margin-bottom: 12px;">✗ ALWAYS ANIMATES</p>
-        <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>@keyframes slide-in {
+    <div class="case-compare">
+      <div class="case-compare__panel">
+        <p class="case-compare__label">✗ ALWAYS ANIMATES</p>
+        <pre class="case-code"><code>@keyframes slide-in {
   from {
     transform: translateY(-40px);
     opacity: 0;
@@ -122,11 +122,11 @@ relatedCases:
 .hero {
   animation: slide-in 0.8s ease;
 }</code></pre>
-        <p style="font-size: 11px; color: var(--casebook-ink-faint); text-align: center; margin-top: 8px;">Runs for every user; motion-sensitive users harmed</p>
+        <p class="case-compare__note">Runs for every user; motion-sensitive users harmed</p>
       </div>
-      <div style="border: 1px solid var(--casebook-border); border-radius: 8px; padding: 16px; background: var(--casebook-bg);">
-        <p style="font-family: var(--mono, monospace); font-size: 11px; color: var(--casebook-ink-faint); margin-bottom: 12px;">✓ MOTION OPT-IN</p>
-        <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>/* Static by default */
+      <div class="case-compare__panel">
+        <p class="case-compare__label">✓ MOTION OPT-IN</p>
+        <pre class="case-code"><code>/* Static by default */
 .hero { opacity: 1; }
 
 /* Motion only for users who want it */
@@ -140,7 +140,7 @@ relatedCases:
 @media (prefers-reduced-motion: reduce) {
   .hero { animation: fade-in 0.2s ease; }
 }</code></pre>
-        <p style="font-size: 11px; color: var(--casebook-ink-faint); text-align: center; margin-top: 8px;">Motion is opt-in; reduced-motion users see a safe fade</p>
+        <p class="case-compare__note">Motion is opt-in; reduced-motion users see a safe fade</p>
       </div>
     </div>
   </div>
@@ -152,20 +152,7 @@ relatedCases:
   <div class="tone-mid"><p>The switch stands in for the setting on your device. On a real page you don't need the switch: the media query reads the setting, and it updates while the page is open.</p></div>
   <div class="tone-staff"><p>Look at what replaces the spinner: a count that changes without moving. "Reduced" doesn't mean "removed". If you only delete the spinner, the upload looks stuck.</p></div>
 
-  <section class="case-demo" aria-label="Try it: reduced motion" data-required="true" data-demo-type="toggle" data-demo-slug="reduced-motion-respect">
-    <div class="case-demo__header"><span class="case-demo__title">Interactive demo</span></div>
-    <div class="case-demo__body">
-      <noscript><div class="case-demo__noscript"><p><strong>Demo requires JavaScript.</strong></p></div></noscript>
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">Broken (ignores OS setting)</button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">Fixed (honours reduce motion)</button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Fixed (honours reduce motion)</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"Try it: reduced motion","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong>","broken":"Broken (ignores OS setting)","fixed":"Fixed (honours reduce motion)","label":"Showing: Fixed (honours reduce motion)"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -173,7 +160,7 @@ relatedCases:
   <h2>Implementing prefers-reduced-motion correctly</h2>
   <div class="tone-junior">
     <p>Two approaches: pick based on context.</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>/* Approach A: reduce override (common but opt-out) */
+    <pre class="case-code"><code>/* Approach A: reduce override (common but opt-out) */
 .card { animation: pop-in 0.3s ease; }
 @media (prefers-reduced-motion: reduce) {
   .card { animation: none; }
@@ -187,7 +174,7 @@ relatedCases:
   </div>
   <div class="tone-mid">
     <p>For JavaScript-driven animations, read the preference at runtime:</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Vanilla JS: check before animating
+    <pre class="case-code"><code>// Vanilla JS: check before animating
 const prefersReduced = window.matchMedia(
   '(prefers-reduced-motion: reduce)'
 ).matches;
@@ -225,7 +212,7 @@ function useReducedMotion() {
   </div>
   <div class="tone-staff">
     <p>At design system scale, the right contract is: animated components accept a <code>motion</code> prop or read from a theme token. The token is set by a provider that reads <code>prefers-reduced-motion</code> once at app root. This prevents 40 different components each doing their own media query check.</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// DS provider pattern
+    <pre class="case-code"><code>// DS provider pattern
 const MotionContext = React.createContext({ reduced: false });
 
 function MotionProvider({ children }) {

@@ -25,7 +25,7 @@ relatedCases:
   <h2>Event bubbling and closest()</h2>
   <div class="tone-junior">
     <p>When you click a <code>&lt;button&gt;</code> inside a <code>&lt;tr&gt;</code> inside a <code>&lt;table&gt;</code>, the click event fires on the button, then bubbles up to the tr, then the table, then body, then document. Every element in the chain can listen for it.</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// ✓ One listener handles all rows (present and future)
+    <pre class="case-code"><code>// ✓ One listener handles all rows (present and future)
 table.addEventListener('click', (event) => {
   const row = event.target.closest('tr[data-id]');
   if (!row) return; // click wasn't on a row
@@ -36,7 +36,7 @@ table.addEventListener('click', (event) => {
   </div>
   <div class="tone-mid">
     <p>Three delegation patterns for different use cases:</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Pattern 1: closest() for nested elements
+    <pre class="case-code"><code>// Pattern 1: closest() for nested elements
 container.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-action]');
   if (btn) handleAction(btn.dataset.action, btn);
@@ -80,7 +80,7 @@ container.addEventListener('click', (e) => {
   </div>
   <div class="tone-mid">
     <p>The migration removed ~40 lines and simplified the render logic:</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Before: listener per row (called on every render)
+    <pre class="case-code"><code>// Before: listener per row (called on every render)
 function attachRowListeners(rows) {
   rows.forEach(row =&gt; {
     row.querySelector('.view-btn').addEventListener('click', () =&gt; {
@@ -107,10 +107,10 @@ tbody.addEventListener('click', (event) =&gt; {
   <h2>Pattern at a glance</h2>
   <div class="case-ui-strip">
     <p class="case-ui-strip__label">Annotated example: addEventListener per row vs single delegated listener</p>
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
-      <div style="border: 1px solid var(--casebook-border); border-radius: 8px; padding: 16px; background: var(--casebook-bg);">
-        <p style="font-family: var(--mono, monospace); font-size: 11px; color: var(--casebook-ink-faint); margin-bottom: 12px;">✗ ONE LISTENER PER ROW</p>
-        <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Called for every render: O(n) listeners
+    <div class="case-compare">
+      <div class="case-compare__panel">
+        <p class="case-compare__label">✗ ONE LISTENER PER ROW</p>
+        <pre class="case-code"><code>// Called for every render: O(n) listeners
 const rows = document.querySelectorAll('tr');
 rows.forEach(row =&gt; {
   row.addEventListener('click', () =&gt; {
@@ -120,11 +120,11 @@ rows.forEach(row =&gt; {
 // 1000 rows = 1000 addEventListener calls
 // Re-render after sort = another 1000 calls
 // Old rows: detached but not GC'd (leak)</code></pre>
-        <p style="font-size: 11px; color: var(--casebook-ink-faint); text-align: center; margin-top: 8px;">O(n) listeners, grows with list, leaks on re-render</p>
+        <p class="case-compare__note">O(n) listeners, grows with list, leaks on re-render</p>
       </div>
-      <div style="border: 1px solid var(--casebook-border); border-radius: 8px; padding: 16px; background: var(--casebook-bg);">
-        <p style="font-family: var(--mono, monospace); font-size: 11px; color: var(--casebook-ink-faint); margin-bottom: 12px;">✓ ONE DELEGATED LISTENER ON PARENT</p>
-        <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Set once: handles all rows, present and future
+      <div class="case-compare__panel">
+        <p class="case-compare__label">✓ ONE DELEGATED LISTENER ON PARENT</p>
+        <pre class="case-code"><code>// Set once: handles all rows, present and future
 const tbody = document.querySelector('tbody');
 tbody.addEventListener('click', (event) =&gt; {
   const row = event.target.closest('tr[data-id]');
@@ -134,7 +134,7 @@ tbody.addEventListener('click', (event) =&gt; {
 // 1000 rows = 1 addEventListener call
 // Re-render after sort = 0 additional calls
 // Old rows: GC'd immediately, no leak</code></pre>
-        <p style="font-size: 11px; color: var(--casebook-ink-faint); text-align: center; margin-top: 8px;">O(1) listeners: constant cost regardless of row count</p>
+        <p class="case-compare__note">O(1) listeners: constant cost regardless of row count</p>
       </div>
     </div>
   </div>
@@ -146,20 +146,7 @@ tbody.addEventListener('click', (event) =&gt; {
   <div class="tone-mid"><p>Open DevTools Performance → record → add rows in both modes. The broken version shows layout + listener-attach cost growing linearly. Fixed mode is constant time.</p></div>
   <div class="tone-staff"><p>Check DevTools Elements → Event Listeners panel on the table in both modes. Broken: n listeners on n rows. Fixed: 1 listener on the table element.</p></div>
 
-  <section class="case-demo" aria-label="Try it: event delegation" data-required="true" data-demo-type="toggle" data-demo-slug="event-delegation-one-listener">
-    <div class="case-demo__header"><span class="case-demo__title">Interactive demo</span></div>
-    <div class="case-demo__body">
-      <noscript><div class="case-demo__noscript"><p><strong>Demo requires JavaScript.</strong></p></div></noscript>
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">Broken: listener per row</button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">Fixed: delegated listener</button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Fixed, delegated listener</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"Try it: event delegation","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong>","broken":"Broken: listener per row","fixed":"Fixed: delegated listener","label":"Showing: Fixed, delegated listener"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -167,7 +154,7 @@ tbody.addEventListener('click', (event) =&gt; {
   <h2>Event delegation: three patterns and their limits</h2>
   <div class="tone-junior">
     <p>The core pattern: one listener, <code>closest()</code> to identify the target:</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Attach to parent: catches all child clicks via bubbling
+    <pre class="case-code"><code>// Attach to parent: catches all child clicks via bubbling
 document.querySelector('#list').addEventListener('click', (event) =&gt; {
   // closest() walks UP the DOM from event.target
   // Returns first ancestor matching selector, or null
@@ -179,7 +166,7 @@ document.querySelector('#list').addEventListener('click', (event) =&gt; {
   </div>
   <div class="tone-mid">
     <p>Three delegation patterns for different scenarios:</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Pattern 1: closest(), nested elements (most common)
+    <pre class="case-code"><code>// Pattern 1: closest(), nested elements (most common)
 container.addEventListener('click', (e) =&gt; {
   const btn = e.target.closest('[data-action]');
   if (!btn) return;
@@ -214,7 +201,7 @@ container.addEventListener('click', (e) =&gt; {
   </div>
   <div class="tone-staff">
     <p>React's synthetic event system already does delegation: all events are delegated to the root container (the React root DOM node), not attached to individual elements. This means adding native <code>addEventListener</code> per item in React fights the framework: you're paying the per-item cost while React's delegation handles the same events at root anyway.</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// In React: just use JSX event props
+    <pre class="case-code"><code>// In React: just use JSX event props
 // React delegates onClick to the root automatically
 function Row({ id, onSelect }) {
   return &lt;tr onClick={() =&gt; onSelect(id)}&gt;...&lt;/tr&gt;;

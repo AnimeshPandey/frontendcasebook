@@ -90,37 +90,7 @@ relatedCases: []
     </p>
   </div>
 
-  <section class="case-demo"
-           aria-label="A phishing campaign against a password and one-time code (broken) and against passkeys scoped to example.com (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="passkeys-phishing">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo runs a phishing campaign against a password with a one-time code and against a passkey.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Password + code
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Passkey
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Passkey</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"A phishing campaign against a password and one-time code (broken) and against passkeys scoped to example.com (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo runs a phishing campaign against a password with a one-time code and against a passkey.","broken":"Password + code","fixed":"Passkey","label":"Showing: Passkey"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -140,7 +110,7 @@ relatedCases: []
     <p>
       Synced passkeys survive a lost phone but put trust in the platform account that syncs them. Choose the relying party ID carefully: passkeys do not move to a new domain.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// sign-in: the browser only offers passkeys whose rpId matches this host
+    <pre class="case-code"><code>// sign-in: the browser only offers passkeys whose rpId matches this host
 const cred = await navigator.credentials.get({
   publicKey: { challenge: base64url.decode(opts.challenge), rpId: 'example.com', userVerification: 'preferred' },
   mediation: 'conditional',
@@ -150,7 +120,7 @@ const cred = await navigator.credentials.get({
 const client = JSON.parse(utf8(cred.response.clientDataJSON));
 if (client.origin !== 'https://example.com' &amp;&amp; !client.origin.endsWith('.example.com')) throw new Error('wrong origin');
 if (!(await challenges.consume(client.challenge))) throw new Error('unknown or reused challenge'); // single-use, 5 min</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a response from the look-alike host is refused', async () =&gt; {
+    <pre class="case-code"><code>test('a response from the look-alike host is refused', async () =&gt; {
   const res = await verify(fakeAssertion({ origin: 'https://example-login.com' }));
   expect(res.ok).toBe(false);
   expect(res.reason).toBe('wrong origin');

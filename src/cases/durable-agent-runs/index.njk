@@ -90,37 +90,7 @@ relatedCases: []
     </p>
   </div>
 
-  <section class="case-demo"
-           aria-label="An eight-step agent run that is cut off by a server restart, starting over (broken) or continuing from a journal (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="durable-agent-runs">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo restarts a server in the middle of an agent run and counts the emails and CRM entries that happen twice.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Start again from the top
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Journal and keys
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Journal and keys</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"An eight-step agent run that is cut off by a server restart, starting over (broken) or continuing from a journal (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo restarts a server in the middle of an agent run and counts the emails and CRM entries that happen twice.","broken":"Start again from the top","fixed":"Journal and keys","label":"Showing: Journal and keys"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -140,7 +110,7 @@ relatedCases: []
     <p>
       Deploys change the steps under runs that are still going. Pin each run to the version it started on, or branch on a version marker until the old runs finish, and cap how long a run may wait so that day comes.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import { WorkflowEntrypoint } from 'cloudflare:workers';
+    <pre class="case-code"><code>import { WorkflowEntrypoint } from 'cloudflare:workers';
 
 export class OutreachRun extends WorkflowEntrypoint {
   async run(event, step) {
@@ -152,7 +122,7 @@ export class OutreachRun extends WorkflowEntrypoint {
     }
   }
 }</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a restart after the send does not send twice', async () =&gt; {
+    <pre class="case-code"><code>test('a restart after the send does not send twice', async () =&gt; {
   const mail = fakeMail(); // records sends, dedupes by idempotency key
   await runWithCrash({ mail, crashAfter: 'send 1' });
   await resume({ mail });

@@ -84,37 +84,7 @@ relatedCases: []
     <p>The demo models the browser's preflight cache: one entry per URL, kept for the <code>Access-Control-Max-Age</code> in the answer. Note the fixed mode's first load: caching can't help the first request to a URL.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="A dashboard calling a cross-origin API where every request needs a preflight that is never reused (broken) versus one whose preflights are cached for two hours on stable URLs (fixed), shown as a request waterfall"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="cors-preflight-cost">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo draws the request waterfall for six cross-origin API calls with and without cached CORS preflights.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Preflight every time
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Cached preflights
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Cached preflights</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"A dashboard calling a cross-origin API where every request needs a preflight that is never reused (broken) versus one whose preflights are cached for two hours on stable URLs (fixed), shown as a request waterfall","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo draws the request waterfall for six cross-origin API calls with and without cached CORS preflights.","broken":"Preflight every time","fixed":"Cached preflights","label":"Showing: Cached preflights"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -135,10 +105,10 @@ relatedCases: []
       The only way to remove preflights entirely is to make the call same-origin: serve the API under the app's own origin through a reverse proxy or CDN route. Switching from a bearer token to cookies also makes simple <code>GET</code>s skip the preflight, but brings cross-site request forgery into scope, so it's a security decision, not a performance tweak.
     </p>
     <p>The client sends <code>Content-Type</code> only with a body, and the API answers preflights with a max age:</p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const headers = { Authorization: `Bearer ${token}` };
+    <pre class="case-code"><code>const headers = { Authorization: `Bearer ${token}` };
 if (body) headers['Content-Type'] = 'application/json';
 const res = await fetch(`${API}/orders`, { method, headers, body });</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>HTTP/1.1 204 No Content
+    <pre class="case-code"><code>HTTP/1.1 204 No Content
 Access-Control-Allow-Origin: https://app.example.com
 Access-Control-Allow-Methods: GET, POST, PATCH
 Access-Control-Allow-Headers: Authorization, Content-Type
@@ -146,7 +116,7 @@ Access-Control-Max-Age: 7200</code></pre>
     <p>
       To check, ask for a preflight yourself and look for the header, then reload the dashboard with the DevTools Network panel open: within two hours, repeat URLs should show no new <code>OPTIONS</code> rows.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>curl -si -X OPTIONS https://api.example.com/orders \
+    <pre class="case-code"><code>curl -si -X OPTIONS https://api.example.com/orders \
   -H 'Origin: https://app.example.com' \
   -H 'Access-Control-Request-Method: GET' \
   -H 'Access-Control-Request-Headers: authorization' | grep -i access-control-max-age</code></pre>

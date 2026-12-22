@@ -92,37 +92,7 @@ relatedCases: []
     </p>
   </div>
 
-  <section class="case-demo"
-           aria-label="Cross-site attack against a GET-based revoke action with no SameSite (broken) vs. a POST-based action with SameSite=Lax and a CSRF token (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="csrf-cookie-samesite">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo simulates a cross-site attack attempt against a session-revoke endpoint, comparing a GET-based endpoint with no SameSite restriction against a POST-based endpoint with SameSite=Lax and a CSRF token; it requires JavaScript to run in your browser.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            GET + no SameSite
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            POST + SameSite + token
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: POST + SameSite + token</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"Cross-site attack against a GET-based revoke action with no SameSite (broken) vs. a POST-based action with SameSite=Lax and a CSRF token (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo simulates a cross-site attack attempt against a session-revoke endpoint, comparing a GET-based endpoint with no SameSite restriction against a POST-based endpoint with SameSite=Lax and a CSRF token; it requires JavaScript to run in your browser.","broken":"GET + no SameSite","fixed":"POST + SameSite + token","label":"Showing: POST + SameSite + token"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -142,7 +112,7 @@ relatedCases: []
     <p>
       SameSite is enforced by the browser, and the server can't confirm it happened. Users on browsers that don't enforce it get no protection. A token checked on the server works whatever the browser does.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Set-Cookie: session=...; Secure; HttpOnly; SameSite=Lax; Path=/
+    <pre class="case-code"><code>// Set-Cookie: session=...; Secure; HttpOnly; SameSite=Lax; Path=/
 import { timingSafeEqual } from 'node:crypto';
 
 const tokensMatch = (a = '', b = '') =&gt;
@@ -153,7 +123,7 @@ app.post('/settings/revoke-session', requireAdmin, (req, res) =&gt; {
   revokeSession(req.body.id);
   res.sendStatus(204);
 });</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('revoke needs POST and a token', async ({ request }) =&gt; {
+    <pre class="case-code"><code>test('revoke needs POST and a token', async ({ request }) =&gt; {
   // request runs with a signed-in admin's storageState
   expect((await request.get('/settings/revoke-session?id=42')).status()).toBe(404);
   expect((await request.post('/settings/revoke-session', { form: { id: '42' } })).status()).toBe(403);

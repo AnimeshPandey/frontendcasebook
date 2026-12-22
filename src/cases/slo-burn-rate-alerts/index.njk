@@ -90,37 +90,7 @@ relatedCases: []
     </p>
   </div>
 
-  <section class="case-demo"
-           aria-label="Alerts on an INP SLO over three simulated months, from a 5-minute threshold (broken) or multi-window burn-rate rules (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="slo-burn-rate-alerts">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo replays three months of page views and counts the alerts from a 5-minute threshold and from burn-rate rules.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            5-minute threshold
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Burn-rate alerts
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Burn-rate alerts</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"Alerts on an INP SLO over three simulated months, from a 5-minute threshold (broken) or multi-window burn-rate rules (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo replays three months of page views and counts the alerts from a 5-minute threshold and from burn-rate rules.","broken":"5-minute threshold","fixed":"Burn-rate alerts","label":"Showing: Burn-rate alerts"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -140,7 +110,7 @@ relatedCases: []
     <p>
       Browser SLIs only count page views that report, and views that end quickly often never send their data, so the real slow share is usually a little worse than the measured one. Count page views, not events, or chatty pages dominate the SLI.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code># 99% of views with INP &lt;= 200 ms over 28 days; budget = 0.01
+    <pre class="case-code"><code># 99% of views with INP &lt;= 200 ms over 28 days; budget = 0.01
 - alert: InpBudgetFastBurn
   expr: |
     sum(rate(inp_slow_views_total[1h])) / sum(rate(inp_views_total[1h])) &gt; 14.4 * 0.01
@@ -159,7 +129,7 @@ relatedCases: []
     and
     sum(rate(inp_slow_views_total[6h])) / sum(rate(inp_views_total[6h])) &gt; 1 * 0.01
   labels: { severity: ticket }</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>import { SCENARIOS, traffic, naive, burnRate } from './slo-burn-rate-alerts.js';
+    <pre class="case-code"><code>import { SCENARIOS, traffic, naive, burnRate } from './slo-burn-rate-alerts.js';
 
 test('a healthy month pages 326 times on a 5-minute threshold and never on burn rate', () =&gt; {
   const healthy = traffic(SCENARIOS[0].rate);

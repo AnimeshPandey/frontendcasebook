@@ -90,37 +90,7 @@ relatedCases: []
     </p>
   </div>
 
-  <section class="case-demo"
-           aria-label="Four people with different browsers using a sign-in button in an iframe (broken) or through FedCM with a redirect (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="fedcm-sign-in-button">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo opens a page with a sign-in button in four simulated browsers and shows who can sign in and who is reported.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            An iframe with a cookie
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            FedCM, then a redirect
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: FedCM, then a redirect</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"Four people with different browsers using a sign-in button in an iframe (broken) or through FedCM with a redirect (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo opens a page with a sign-in button in four simulated browsers and shows who can sign in and who is reported.","broken":"An iframe with a cookie","fixed":"FedCM, then a redirect","label":"Showing: FedCM, then a redirect"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -140,7 +110,7 @@ relatedCases: []
     <p>
       Know a person by the issuer and subject in the token, <code>iss</code> and <code>sub</code> together. An email can be given to someone else later, so when a new sign-in matches an old account only by email, ask the person to sign in to the old account once before you link them.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>async function signIn() {
+    <pre class="case-code"><code>async function signIn() {
   const nonce = await fetch('/auth/nonce', { method: 'POST' }).then((r) =&gt; r.text());
   if ('IdentityCredential' in window) {
     try {
@@ -153,7 +123,7 @@ relatedCases: []
   saveDraft();
   location.assign(`https://id.acme.example/authorize?client_id=recipes&amp;nonce=${nonce}`);
 }</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// server: check the whole token, not just that it decodes
+    <pre class="case-code"><code>// server: check the whole token, not just that it decodes
 import { jwtVerify, createRemoteJWKSet } from 'jose';
 const keys = createRemoteJWKSet(new URL('https://id.acme.example/jwks.json'));
 

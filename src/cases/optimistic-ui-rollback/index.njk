@@ -84,37 +84,7 @@ relatedCases: []
     <p>The fixed mode follows the <code>useOptimistic</code> model: what you see is the server's state plus pending changes, and a failed change is simply dropped from the pending set.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="A checklist that keeps an optimistic tick after the server refuses it (broken) versus one that layers ticks on the real state, rolls back on failure and explains why with a retry (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="optimistic-ui-rollback">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo ticks tasks optimistically against a simulated server that refuses one, with and without rollback.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Set state, hope
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Optimistic layer, roll back
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Optimistic layer, roll back</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"A checklist that keeps an optimistic tick after the server refuses it (broken) versus one that layers ticks on the real state, rolls back on failure and explains why with a retry (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo ticks tasks optimistically against a simulated server that refuses one, with and without rollback.","broken":"Set state, hope","fixed":"Optimistic layer, roll back","label":"Showing: Optimistic layer, roll back"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -134,7 +104,7 @@ relatedCases: []
     <p>
       Decide per action whether to be optimistic: how often it fails, how bad a wrong guess is, and whether it can be undone. For racing updates to the same item, queue them or tag each request so a stale response can't overwrite a newer one.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>function Checklist({ tasks, onSaved }) {
+    <pre class="case-code"><code>function Checklist({ tasks, onSaved }) {
   const [shown, tick] = useOptimistic(tasks, (list, id) =&gt;
     list.map((t) =&gt; (t.id === id ? { ...t, done: true, pending: true } : t)));
   const [errors, setErrors] = useState({});
@@ -152,7 +122,7 @@ relatedCases: []
   const allDone = tasks.every((t) =&gt; t.done);     // Ship reads server state, not shown
   // ...render shown, errors[id] with "Try again", and &lt;button disabled={!allDone}&gt;Ship&lt;/button&gt;
 }</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a refused save unticks the task and says why', async () =&gt; {
+    <pre class="case-code"><code>test('a refused save unticks the task and says why', async () =&gt; {
   server.lock('release-notes', 'Priya');
   render(&lt;Release /&gt;);
   await user.click(screen.getByRole('checkbox', { name: 'Ship release notes' }));

@@ -90,37 +90,7 @@ relatedCases: []
     </p>
   </div>
 
-  <section class="case-demo"
-           aria-label="Three encrypted notes opened on a new laptop without the key (broken) or with a key backup and a recovery code (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="e2ee-key-backup">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo encrypts three notes, loses the laptop, and tries to open them on a new one with and without a key backup.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Key only on the laptop
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Key backup with a code
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Key backup with a code</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"Three encrypted notes opened on a new laptop without the key (broken) or with a key backup and a recovery code (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo encrypts three notes, loses the laptop, and tries to open them on a new one with and without a key backup.","broken":"Key only on the laptop","fixed":"Key backup with a code","label":"Showing: Key backup with a code"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -140,7 +110,7 @@ relatedCases: []
     <p>
       Features that read content on the server stop working: search, previews, spam checks. And a web app still downloads its code from the server it doesn't trust, so a breached server could send a script that leaks the key. Meta's Code Verify extension checks WhatsApp Web's scripts against hashes held by Cloudflare for this reason.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>async function codeKey(code) {
+    <pre class="case-code"><code>async function codeKey(code) {
   const base = await crypto.subtle.importKey('raw', code, 'HKDF', false, ['deriveKey']);
   return crypto.subtle.deriveKey(
     { name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(32), info: new TextEncoder().encode('notes-key-backup') },
@@ -159,7 +129,7 @@ export async function restore(code, wrapped) {
   return crypto.subtle.unwrapKey('raw', wrapped, await codeKey(code), 'AES-KW',
     { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); // non-extractable on the new device
 }</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('the recovery code restores the key and a wrong code does not', async () =&gt; {
+    <pre class="case-code"><code>test('the recovery code restores the key and a wrong code does not', async () =&gt; {
   let put;
   vi.stubGlobal('fetch', vi.fn(async (_, init) =&gt; { put = init; return new Response(null); }));
   const { dataKey, code } = await setUpBackup();

@@ -90,37 +90,7 @@ relatedCases: []
     </p>
   </div>
 
-  <section class="case-demo"
-           aria-label="Six library chips restyled by the app without cascade layers (broken) and with library and app layers (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="cascade-layers-important">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo applies a library stylesheet and an app stylesheet to six chips, with and without cascade layers.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            No layers
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            @layer library, app
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: @layer library, app</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"Six library chips restyled by the app without cascade layers (broken) and with library and app layers (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo applies a library stylesheet and an app stylesheet to six chips, with and without cascade layers.","broken":"No layers","fixed":"@layer library, app","label":"Showing: @layer library, app"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -140,14 +110,14 @@ relatedCases: []
     <p>
       Ask library authors to ship their CSS in a named layer. Until they do, wrapping their import in <code>layer()</code> gives you the same control.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>/* app.css, the first stylesheet the page loads */
+    <pre class="case-code"><code>/* app.css, the first stylesheet the page loads */
 @layer reset, library, components, app;
 @import url("library.css") layer(library);
 
 @layer app {
   .chip--success { background: var(--green); }
 }</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('app overrides beat the library without !important', async ({ page }) =&gt; {
+    <pre class="case-code"><code>test('app overrides beat the library without !important', async ({ page }) =&gt; {
   await page.goto('/orders');
   const chip = page.locator('.chip--success').first();
   await expect(chip).toHaveCSS('background-color', 'rgb(22, 128, 61)');

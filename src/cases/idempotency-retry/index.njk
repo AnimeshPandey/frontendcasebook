@@ -87,37 +87,7 @@ relatedCases: []
     <p>The fake server stores each key with its response and answers a repeat that arrives mid-processing with 409, as the IETF draft suggests.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="A checkout whose retries after a lost response create duplicate orders (broken) versus one that sends the same idempotency key on every attempt so the server creates one order (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="idempotency-retry">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo simulates a lost response and a retry, and counts the orders a server creates with and without an idempotency key.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Blind retry
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Idempotency-Key
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Idempotency-Key</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"A checkout whose retries after a lost response create duplicate orders (broken) versus one that sends the same idempotency key on every attempt so the server creates one order (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo simulates a lost response and a retry, and counts the orders a server creates with and without an idempotency key.","broken":"Blind retry","fixed":"Idempotency-Key","label":"Showing: Idempotency-Key"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -137,7 +107,7 @@ relatedCases: []
     <p>
       Retry only what might succeed later: network errors, timeouts, <code>409</code> and <code>5xx</code>. Never retry other <code>4xx</code> responses automatically. Back off exponentially with jitter, so thousands of clients recovering from the same outage don't arrive in waves. The AWS Builders' Library calls retries "selfish": each one spends server time to raise its own chance of success.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>async function placeOrder(cart, key = crypto.randomUUID()) {
+    <pre class="case-code"><code>async function placeOrder(cart, key = crypto.randomUUID()) {
   for (let attempt = 0; attempt &lt; 3; attempt++) {
     try {
       const res = await fetch('/api/orders', {
@@ -155,7 +125,7 @@ relatedCases: []
   }
   throw Object.assign(new Error('Still not sure'), { key }); // "Try again" reuses this key
 }</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('a lost response and a retry create one order', async () =&gt; {
+    <pre class="case-code"><code>test('a lost response and a retry create one order', async () =&gt; {
   const server = fakeOrderServer({ dropFirstResponse: true });
   await placeOrder({ items: ['pad thai'] });
   expect(server.orders).toHaveLength(1);

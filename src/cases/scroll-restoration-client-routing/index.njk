@@ -90,37 +90,7 @@ relatedCases: []
     </p>
   </div>
 
-  <section class="case-demo"
-           aria-label="An orders list in a small app: open an order and press Back, with the scroll position restored before (broken) or after (fixed) the rows render"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="scroll-restoration-client-routing">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo opens an order from a long list and goes back, restoring the scroll position before or after the list renders.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Restore on route change
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Restore after render
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Restore after render</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"An orders list in a small app: open an order and press Back, with the scroll position restored before (broken) or after (fixed) the rows render","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo opens an order from a long list and goes back, restoring the scroll position before or after the list renders.","broken":"Restore on route change","fixed":"Restore after render","label":"Showing: Restore after render"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -140,7 +110,7 @@ relatedCases: []
     <p>
       With the Navigation API, a handler can pass <code>scroll: "manual"</code> to <code>event.intercept()</code> and call <code>event.scroll()</code> once the content is in. If the list may have changed while the person was away, restore to the item they opened rather than a pixel offset, and move focus back to it.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>history.scrollRestoration = 'manual';
+    <pre class="case-code"><code>history.scrollRestoration = 'manual';
 
 function openOrder(id) {
   history.replaceState({ ...history.state, scrollY: list.scrollTop }, ''); // save on the list's entry
@@ -153,7 +123,7 @@ async function showList() {
   const y = history.state?.scrollY;
   if (y != null) requestAnimationFrame(() =&gt; { list.scrollTop = y; }); // after the rows exist
 }</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('Back lands on the order you left', async ({ page }) =&gt; {
+    <pre class="case-code"><code>test('Back lands on the order you left', async ({ page }) =&gt; {
   await page.goto('/orders');
   await page.getByRole('link', { name: 'Order 1047' }).scrollIntoViewIfNeeded();
   await page.getByRole('link', { name: 'Order 1047' }).click();

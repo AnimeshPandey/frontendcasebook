@@ -84,37 +84,7 @@ relatedCases: []
     <p>The shop is a scrolling box inside this page, so its lock imitates locking a whole page. The fixed mode also reserves the scrollbar gutter, which only shows on systems with classic scrollbars.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="A mobile menu drawer that loses the scroll position and focus when it closes (broken) versus one that keeps both and makes the page behind inert (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="responsive-nav-drawer">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo opens and closes a menu drawer over a scrolled product list, with two ways of locking the scroll.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            position: fixed lock
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            overflow lock, inert page
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: overflow lock, inert page</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"A mobile menu drawer that loses the scroll position and focus when it closes (broken) versus one that keeps both and makes the page behind inert (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo opens and closes a menu drawer over a scrolled product list, with two ways of locking the scroll.","broken":"position: fixed lock","fixed":"overflow lock, inert page","label":"Showing: overflow lock, inert page"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -134,7 +104,7 @@ relatedCases: []
     <p>
       Test on a real phone as well as an emulator: browser toolbars that show and hide, the on-screen keyboard and rubber-band scrolling all interact with scroll locks. Also check that the Menu button reports <code>aria-expanded</code> correctly, and that rotating the phone with the drawer open doesn't leave the page stuck.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const page = document.querySelector('main'); // the drawer sits outside main, or it goes inert too
+    <pre class="case-code"><code>const page = document.querySelector('main'); // the drawer sits outside main, or it goes inert too
 
 function openMenu() {
   document.documentElement.style.overflow = 'hidden';
@@ -154,7 +124,7 @@ function closeMenu() {
     <p>
       A Playwright test catches the jump back to the top:
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('closing the menu keeps your place', async ({ page }) =&gt; {
+    <pre class="case-code"><code>test('closing the menu keeps your place', async ({ page }) =&gt; {
   await page.goto('/shop');
   await page.evaluate(() =&gt; scrollTo(0, 3000));
   await page.getByRole('button', { name: 'Menu' }).click();

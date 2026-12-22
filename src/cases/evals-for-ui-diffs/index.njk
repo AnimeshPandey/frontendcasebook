@@ -90,37 +90,7 @@ relatedCases: []
     <p>Watch which specific golden-set cases flip from pass to fail in fixed mode: that's the information a "ship and watch" approach never produces, because it only ever sees aggregate complaints, never which input triggered the regression.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="Shipping a prompt change with no eval harness, regression discovered later from complaints (broken) vs. running the change against a golden set first and blocking on a regression (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="evals-for-ui-diffs">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo simulates shipping a prompt change to an AI suggestion bot with and without a golden-set eval gate; it requires JavaScript to run in your browser.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            No eval gate
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Golden-set gate
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Golden-set gate</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"Shipping a prompt change with no eval harness, regression discovered later from complaints (broken) vs. running the change against a golden set first and blocking on a regression (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo simulates shipping a prompt change to an AI suggestion bot with and without a golden-set eval gate; it requires JavaScript to run in your browser.","broken":"No eval gate","fixed":"Golden-set gate","label":"Showing: Golden-set gate"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -140,7 +110,7 @@ relatedCases: []
     <p>
       When the scoring function itself is an LLM judge rather than a deterministic check, the judge's own prompt is part of what needs versioning and stability-checking: a judge that silently changes its own scoring criteria between runs (because the underlying judge model was upgraded, say) can show a false "quality improved" or "quality regressed" signal that has nothing to do with the suggestion bot's actual output. Pin the judge model version, and periodically spot-check judge scores against human labels on a subset, the same way you'd validate any other automated grader before trusting its verdict on a merge-blocking gate.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// evals/suggestions.eval.test.js: runs in CI when the prompt or model changes
+    <pre class="case-code"><code>// evals/suggestions.eval.test.js: runs in CI when the prompt or model changes
 import golden from './golden.json'; // [{ diff, file, expect: { touchesFile, mustNotRemove } }]
 import { suggest } from '../src/bot.js';
 

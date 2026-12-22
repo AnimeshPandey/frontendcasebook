@@ -93,37 +93,7 @@ relatedCases: []
     <p>Notice the broken mode stays stale for the entire cache window, even after a real deploy: wrong content, served with a 200 from cache.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="Static asset caching comparison: short-lived same-name cache (broken) vs. content-hashed immutable cache (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="cache-control-static">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo simulates repeat page loads and a deploy in between, comparing a short-lived same-name cache against a content-hashed immutable cache; it requires JavaScript to run the simulated request log in your browser.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Short-lived cache
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Hashed + immutable
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Hashed + immutable</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"Static asset caching comparison: short-lived same-name cache (broken) vs. content-hashed immutable cache (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo simulates repeat page loads and a deploy in between, comparing a short-lived same-name cache against a content-hashed immutable cache; it requires JavaScript to run the simulated request log in your browser.","broken":"Short-lived cache","fixed":"Hashed + immutable","label":"Showing: Hashed + immutable"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -143,7 +113,7 @@ relatedCases: []
     <p>
       Service workers complicate this further, a stale-while-revalidate SW cache can re-introduce the exact staleness problem hashed filenames were supposed to solve, since the SW's own cache lifecycle is independent of HTTP <code>Cache-Control</code> headers. If a service worker is in play, its update/activate lifecycle needs the same "small mutable pointer, large immutable payload" discipline applied deliberately, it doesn't inherit HTTP caching semantics for free.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Express: hashed assets for a year, HTML revalidated every time
+    <pre class="case-code"><code>// Express: hashed assets for a year, HTML revalidated every time
 app.use('/assets', express.static('dist/assets', {
   setHeaders: (res) =&gt; res.setHeader('Cache-Control', 'public, max-age=31536000, immutable'),
 }));

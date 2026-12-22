@@ -90,37 +90,7 @@ relatedCases: []
     </p>
   </div>
 
-  <section class="case-demo"
-           aria-label="A daily 09:00 New York meeting expanded for 2026, stored as a UTC instant (broken) or as a zoned local time (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="recurring-event-dst-drift">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo expands a daily 09:00 New York meeting across 2026, stored as a UTC instant or as a zoned local time.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            UTC instant + 24 h
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            09:00 in its zone
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: 09:00 in its zone</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"A daily 09:00 New York meeting expanded for 2026, stored as a UTC instant (broken) or as a zoned local time (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo expands a daily 09:00 New York meeting across 2026, stored as a UTC instant or as a zoned local time.","broken":"UTC instant + 24 h","fixed":"09:00 in its zone","label":"Showing: 09:00 in its zone"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -140,7 +110,7 @@ relatedCases: []
     <p>
       The Temporal API's <code>ZonedDateTime</code> does this arithmetic in the zone for you, so adding one day keeps the time of day across a change.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>// Temporal is in Chrome 144 and Firefox 139; use @js-temporal/polyfill elsewhere
+    <pre class="case-code"><code>// Temporal is in Chrome 144 and Firefox 139; use @js-temporal/polyfill elsewhere
 export function occurrences(meeting, days, viewerZone) {
   const start = Temporal.PlainDate.from(meeting.from);
   const time = Temporal.PlainTime.from(meeting.time);
@@ -149,7 +119,7 @@ export function occurrences(meeting, days, viewerZone) {
       .toZonedDateTime({ timeZone: meeting.zone, plainTime: time })   // 09:00 that day in New York; a missing 02:30 becomes 03:30
       .withTimeZone(viewerZone));
 }</code></pre>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>test('the stand-up stays at 09:00 in New York across the March change', () =&gt; {
+    <pre class="case-code"><code>test('the stand-up stays at 09:00 in New York across the March change', () =&gt; {
   const days = occurrences({ time: '09:00', zone: 'America/New_York', from: '2026-03-07' }, 3, 'America/New_York');
   expect(days.map((d) =&gt; d.toPlainTime().toString())).toEqual(['09:00:00', '09:00:00', '09:00:00']);
   const [london] = occurrences({ time: '09:00', zone: 'America/New_York', from: '2026-03-09' }, 1, 'Europe/London');

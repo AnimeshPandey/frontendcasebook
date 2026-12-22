@@ -90,37 +90,7 @@ relatedCases: []
     <p>Notice the broken mode gives you zero visual signal about which applied suggestions were low-confidence guesses: that information existed and was simply discarded.</p>
   </div>
 
-  <section class="case-demo"
-           aria-label="AI suggestions applied regardless of confidence (broken) vs. gated by a confidence threshold (fixed)"
-           data-required="true"
-           data-demo-type="toggle"
-           data-demo-slug="confidence-threshold-ui">
-
-    <div class="case-demo__header">
-      <span class="case-demo__title">Interactive demo</span>
-    </div>
-
-    <div class="case-demo__body">
-      <noscript>
-        <div class="case-demo__noscript">
-          <p><strong>Demo requires JavaScript.</strong> This demo compares AI suggestions that always auto-apply against ones gated by a confidence threshold; it requires JavaScript to run in your browser.</p>
-        </div>
-      </noscript>
-
-      <div class="case-demo__interactive" hidden>
-        <div class="case-demo__controls" role="group" aria-label="Demo controls">
-          <button type="button" class="case-demo__btn" data-demo-state="broken" aria-pressed="false">
-            Always auto-apply
-          </button>
-          <button type="button" class="case-demo__btn" data-demo-state="fixed" aria-pressed="true">
-            Confidence-gated
-          </button>
-        </div>
-        <p class="case-demo__state-label" aria-live="polite">Showing: Confidence-gated</p>
-        <div class="case-demo__viewport" id="demo-viewport"></div>
-      </div>
-    </div>
-  </section>
+  {% demo {"title":"AI suggestions applied regardless of confidence (broken) vs. gated by a confidence threshold (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo compares AI suggestions that always auto-apply against ones gated by a confidence threshold; it requires JavaScript to run in your browser.","broken":"Always auto-apply","fixed":"Confidence-gated","label":"Showing: Confidence-gated"} %}{% enddemo %}
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -140,7 +110,7 @@ relatedCases: []
     <p>
       Confidence scores from different model versions or providers aren't calibrated the same way: a 0.8 from one release doesn't promise the same accuracy as a 0.8 from the next. Re-check the threshold against real review outcomes whenever the model changes. Guo et al. (2017) found modern neural networks poorly calibrated, and that temperature scaling, a single fitted setting, is surprisingly effective at correcting it on most datasets.
     </p>
-    <pre style="overflow-x:auto;background:var(--casebook-surface-2);padding:12px;border-radius:8px;font-size:0.8125rem;"><code>const THRESHOLDS = { 'billing-question': 0.6, 'refund-eligible': 0.95 };
+    <pre class="case-code"><code>const THRESHOLDS = { 'billing-question': 0.6, 'refund-eligible': 0.95 };
 
 const route = (tag, score) =&gt; (score &gt;= (THRESHOLDS[tag] ?? 0.9) ? 'apply' : 'review');
 
