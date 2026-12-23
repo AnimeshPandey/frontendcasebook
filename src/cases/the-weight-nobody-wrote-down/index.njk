@@ -1,0 +1,228 @@
+---
+description: "A team picked static pages with islands by 0.10 points on a slide. Re-running the slide for each of four proposals switched its approach 4 times in a year. An ADR that named the weight the choice rested on switched once, in August, when a fact changed."
+slug: the-weight-nobody-wrote-down
+relatedCases:
+  - slug: partial-hydration-islands
+  - slug: bundle-budget-ci-gate
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Why not the app we know</h2>
+  <div class="tone-junior">
+    <p>
+      In January a team chose how to build its new recipe pages: static HTML pages with a few small interactive parts, called islands. The rest of the product is a client-side single-page app (SPA), where the browser builds every page, and the whole team knows it well.
+    </p>
+    <p>
+      In March, Rasmus joined and asked why the recipe pages weren't part of the SPA. Nobody could say. The slide from the January meeting showed scores and a winner, so he scored it again with his own view of what mattered, and the SPA won.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In January a team chose how to render its new recipe pages with a weighted decision matrix, the one the demo replays: four options scored 1 to 5 on five criteria, each criterion with a weight, the weights adding up to 1. Static pages + islands won with 3.80, against 3.70 for SSR with hydration and 3.65 for the client-side SPA the rest of the product uses.
+    </p>
+    <p>
+      Raising the weight on team familiarity from 0.25 to 0.286, with the other weights scaled down to keep the sum at 1, hands the win to the SPA. The slide with the matrix didn't say so. In March a new engineer, Rasmus, asked for 0.30.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A team's January slide picked static pages + islands over SSR by 0.10 points, and recorded only the scores and the winner. Four people proposed new weights over the year. In the demo's model, re-running the slide for each proposal switches the approach 4 times and ends the year on SSR with hydration.
+    </p>
+    <p>
+      Only one of the four proposals, in August, came with a changed fact. Keeping January's answer every time avoids all 4 switches and misses that one.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Write down what it rests on</h2>
+  <div class="tone-junior">
+    <p>
+      An architecture decision record, or ADR, is a short text file kept in the repository, one for each decision. Michael Nygard's 2011 format has five parts: a title, the context (the facts and pressures at the time), the decision, its status, and its consequences, the bad ones included.
+    </p>
+    <p>
+      A project's ADRs together are its decision log. A year later, someone who asks why can read the answer next to the code.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Before recording a close decision, find how far each weight has to move before the winner changes. Each total is a straight line in any one weight, so that point is exact. Here it is team familiarity at 0.286, and performance at 0.263 is almost as close.
+    </p>
+    <p>
+      The ADR records that point and the fact behind the weight: familiarity counts 0.25 because the launch is 9 months away, enough time to learn islands. A later proposal then has one thing to settle, whether that fact has changed.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Nygard's post gives the reason for the record. Without the rationale, a newcomer can only accept a past decision blindly or change it blindly. The demo's two broken policies are those two choices, and each spends 5 of 12 months on an option that month's facts didn't pick.
+    </p>
+    <p>
+      An accepted ADR isn't edited. A changed decision gets a new ADR that supersedes it, and the old one stays in the log, marked superseded. Microsoft's Well-Architected guidance calls the log append-only and suggests recording how confident the team was.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The same year, with ADR-0007</h2>
+  <div class="tone-junior">
+    <p>
+      Run the same year again with one change. In January, Sunniva, the tech lead, writes the decision up as ADR-0007, a file in the repository next to the code. It lists the facts, the four options including staying with the SPA the team already has, the decision, and what it will cost: the team has to learn islands.
+    </p>
+    <p>
+      In March, Rasmus reads it, and the reason he asked for is there. With the launch 9 months away, the team has time to learn something new, so knowing the SPA counts for less.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Replay the year with the decision kept as ADR-0007 in the repository. When Rasmus asks for familiarity at 0.30, the record already says why it is 0.25, and it already counts everyone's SPA experience. No fact has changed, so islands stays and his dissent goes into the record. In May the performance lead's request gets the same answer.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Replay the year with the decision kept as ADR-0007. In August, Ifeoma, the product manager, moves the launch from 9 months away to 3. That date is in ADR-0007's context, so the team re-runs the matrix with familiarity at 0.35. In the demo that gives client-side SPA 3.83 against SSR 3.74, and ADR-0012 records the switch and supersedes ADR-0007.
+    </p>
+    <p>
+      ADR-0012 also records its own weak point: SEO at 0.13, where +0.025 hands the win to SSR. The marketing lead argues about exactly that weight in October, with no new fact, so it goes into the record as dissent.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Re-run the slide's matrix at every proposal, 4 switches in a year (broken) vs. an ADR that names the weight it rests on and is superseded only when a fact changes, 1 switch (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Replay one year</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Replay the year" in both versions. Count the switches, then read the month-by-month list to see when the team was building on the wrong option.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the broken version, change what the team does with no reasons on record. Re-running the matrix each time gives 4 switches, and keeping January's answer gives none. Both spend 5 of 12 months on an option that month's facts didn't pick.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The model's limits: January's weights count as right until a fact behind them changes, every switch costs the book's full 26 engineer-weeks however early it happens, and the scores are the book's illustrative 1 to 5. A newcomer with no new fact can still be right, and the ADR turns that into an argument about one recorded number.
+    </p>
+  </div>
+
+  {% demo {"title":"One rendering decision replayed over a year of four proposals, kept as a slide with the winner (broken) or as an ADR with its context, the weight it rests on and a superseding record (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo replays a year of four proposals to change a rendering decision, once with only the January slide and once with an architecture decision record, and counts the switches and the months spent on the wrong option.","broken":"A slide with the winner","fixed":"An ADR with its reasons","label":"Showing: An ADR with its reasons"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Keep each ADR to a page or two, written as if to a developer who joins next year, as Nygard suggests. Number the files in order, such as <code>doc/arch/adr-0007.md</code>, and never reuse a number. Thoughtworks recommends source control over a wiki, so the record stays in step with the code.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Put numbers in the context, list keeping the current system as an option, and end with a revisit trigger that names a fact. A pull request that touches the recipe pages can then link the ADR, and a reviewer can check the trigger.
+    </p>
+    <pre class="case-code"><code># ADR-0007: Static pages and islands for recipe pages
+
+Status: Accepted
+
+## Context
+Launch in 9 months. All six engineers have shipped the SPA; none has shipped islands.
+Most recipe readers will come from search, on phones.
+
+## Options
+Client-side SPA (what the app uses now) 3.65, SSR with hydration 3.70,
+static pages + islands 3.80, server components 3.50.
+Weights: performance 0.30, team familiarity 0.25 (launch 9 months away),
+SEO 0.15, interactivity 0.15, operating cost 0.15.
+
+## Decision
+We will build the recipe pages as static pages with islands.
+Low confidence: it rests on team familiarity at 0.25. At 0.286 the SPA wins.
+
+## Consequences
+The team learns islands before launch. The product has two ways to render pages.
+
+## Revisit when
+The launch date moves, or any other fact above changes.</code></pre>
+    <p>
+      When ADR-0012 replaced it in August, the only change to this file was its status line, which became "Superseded by ADR-0012".
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Not every decision needs this. In the book's model of 12 decisions from one quarter, 6 are one-way doors: two engineer-weeks or more to undo, or more than one team affected. With the book's illustrative costs, heavy review for all 12 takes 192 reviewer hours and 84 days of waiting, with 8.6 expected weeks of rework. Heavy review for the one-way doors and light review for the rest takes 102 hours and 42 days, with 9.4 weeks. Light review for everything takes 12 hours and risks 25.8 weeks.
+    </p>
+    <pre class="case-code"><code>const isOneWay = (d) =&gt; d.undoWeeks &gt;= 2 || d.teams &gt; 1;
+
+test('the rendering choice gets an ADR and a lint rule does not', () =&gt; {
+  expect(isOneWay({ name: 'rendering strategy', undoWeeks: 26, teams: 4 })).toBe(true);
+  expect(isOneWay({ name: 'import-order lint rule', undoWeeks: 0.2, teams: 1 })).toBe(false);
+});</code></pre>
+    <p>
+      The costly mistake is calling a one-way door two-way. A feature flag or an adapter layer can turn some one-way doors into two-way ones, which is often worth more than a longer review.
+    </p>
+    <p>
+      A review board is one form of heavy review. The advice process is another: anyone may make the decision after consulting the people it affects and people with expertise in the area. Andrew Harmel-Law's ADRs add an advice section with each adviser's name and date, which is where dissent is kept.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A new engineer disagrees with a decision in an ADR, and no fact in its context has changed. What does the team in the case do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Re-run the matrix with the engineer's weight and follow the new winner</button>
+    <button class="case-check__opt" data-correct>Keep the decision and add the engineer's dissent to the record</button>
+    <button class="case-check__opt">Edit the accepted ADR so it shows the weight the engineer wants</button>
+  </div>
+  <p class="case-check__why">The story chapter: when Rasmus asks for familiarity at 0.30, no fact in ADR-0007's context has changed, so islands stays and his dissent goes into the record. Re-running the slide for every proposal is what switched the approach 4 times in the demo.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Static pages + islands won the matrix 3.80 to 3.70. What should the ADR record besides the winner and its totals?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The weight it rests on and where it flips: familiarity, SPA at 0.286</button>
+    <button class="case-check__opt">Nothing more, since a lead of 0.10 points settles the decision</button>
+    <button class="case-check__opt">Each score to two decimals, so the totals can be checked later</button>
+  </div>
+  <p class="case-check__why">The concept chapter: each total is a straight line in any one weight, so the point where the winner changes is exact. Team familiarity moving from 0.25 to 0.286 hands the win to the SPA, and the ADR records that with the fact behind 0.25, the launch date.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">In August a fact in ADR-0007's context changes, and the re-run matrix picks the SPA. What happens to ADR-0007?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It is edited to say SPA, so the log shows only the current decision</button>
+    <button class="case-check__opt">It is deleted, since the decision it records no longer holds</button>
+    <button class="case-check__opt" data-correct>It stays, marked superseded by a new ADR that records the switch</button>
+  </div>
+  <p class="case-check__why">The concept chapter: an accepted ADR isn't edited. A new ADR supersedes it, and the old one stays in the log marked superseded, as in Nygard's format and Microsoft's append-only log. The story chapter's ADR-0012 does this for the switch to the SPA.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Write down why you chose, as well as what you chose.</div>
+        <div class="tone-mid">Record the weight a close decision rests on, and revisit it when a fact behind that weight changes.</div>
+        <div class="tone-staff">Re-decide when a fact changes, record dissent when none has, supersede instead of editing, and keep ADRs for one-way doors.</div>
+      </li>
+    </ul>
+  </div>
+</section>
