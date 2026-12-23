@@ -102,20 +102,19 @@ export function virtualList(box, render) {
   const focusRow = (i) => inner.querySelector(`[data-i="${i}"] button`)?.focus({ preventScroll: true });
   const draw = () => {
     queued = false;
+    const had = inner.contains(document.activeElement) ? document.activeElement.closest('[data-i]')?.dataset.i : null;
     if (!count) {
       inner.replaceChildren();
       inner.style.height = '0px';
       return;
     }
     if (!rowH) {
-      const probe = render(0);
-      inner.replaceChildren(probe);
+      const probe = inner.firstElementChild || inner.appendChild(render(0));
       rowH = probe.getBoundingClientRect().height || 56;
     }
     inner.style.height = `${count * rowH}px`;
     const first = Math.max(0, Math.floor(box.scrollTop / rowH) - 5);
     const last = Math.min(count, Math.ceil((box.scrollTop + box.clientHeight) / rowH) + 5);
-    const had = inner.contains(document.activeElement) ? document.activeElement.closest('[data-i]')?.dataset.i : null;
     const rows = [];
     for (let i = first; i < last; i++) {
       const row = render(i);
@@ -139,13 +138,17 @@ export function virtualList(box, render) {
     const step = { ArrowDown: 1, ArrowUp: -1, PageDown: 10, PageUp: -10, Home: -Infinity, End: Infinity }[e.key];
     if (!cur || step === undefined) return;
     e.preventDefault();
+    if (!rowH) draw();
     const j = Math.max(0, Math.min(count - 1, Number(cur.dataset.i) + step));
     if (j * rowH < box.scrollTop) box.scrollTop = j * rowH;
     else if ((j + 1) * rowH > box.scrollTop + box.clientHeight) box.scrollTop = (j + 1) * rowH - box.clientHeight;
     draw();
     focusRow(j);
   });
-  new ResizeObserver(() => {
+  let width = 0;
+  new ResizeObserver(([e]) => {
+    if (e.contentRect.width === width) return;
+    width = e.contentRect.width;
     rowH = 0;
     queue();
   }).observe(box);

@@ -21,6 +21,11 @@ test('mapped ids are real axe rules and Lighthouse audits', () => {
   for (const id of Object.keys(map.lighthouse)) assert.ok(audits.has(id), `Lighthouse 12 and 13 have no audit ${id}`);
 });
 
+test('HAR finding ids are ones the HAR doctor reports', async () => {
+  const { ORDER } = await import('../../src/assets/js/tools/har.mjs');
+  for (const id of Object.keys(map.har)) assert.ok(ORDER.includes(id), `no HAR finding ${id}`);
+});
+
 test('each tool names the live cases its own build uses', () => {
   for (const t of Object.values(tools)) {
     assert.ok(t.builtWith.length > 0, t.slug);

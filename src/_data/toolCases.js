@@ -10,6 +10,7 @@ const resolve = (m) => Object.fromEntries(Object.entries(m).filter(([, slug]) =>
 module.exports = {
   lighthouse: resolve({ ...map.axe, ...map.lighthouse }),
   axe: resolve(map.axe),
+  har: resolve(map.har),
   logs: {
     signatures: signatures.filter((s) => live.has(s.slug)),
     cases: resolve(Object.fromEntries(signatures.map((s) => [s.slug, s.slug]))),

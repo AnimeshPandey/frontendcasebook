@@ -1,0 +1,47 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: cases
+title: "HAR doctor"
+description: "Drop a HAR file from DevTools or Playwright. It lists caching, compression, failed chunks and other network faults, each linked to the Casebook case that explains the fix, and downloads a copy with cookies, tokens and keys removed. Read in your browser; nothing is uploaded."
+hubStyles: true
+toolStyles: true
+toolCsp: "connect-src 'self'; form-action 'none'"
+permalink: /tools/har/index.html
+---
+{% from "partials/tools.njk" import intake, privacy, builtWith %}
+<div class="casebook-hub tool" data-tool="har">
+  <header class="casebook-hub__hero">
+    <p class="tool-crumb"><a href="{{ '/tools/' | url }}">Tools</a></p>
+    <h1 class="casebook-hub__title">{{ tools.har.title }}</h1>
+    <p class="casebook-hub__subtitle">{{ tools.har.summary }}</p>
+  </header>
+  <details class="tool-how">
+    <summary>Where to get a HAR file</summary>
+    <ul>
+      <li>In Chrome or Edge DevTools, open the Network panel, load the page, then use the download arrow, <b>Export HAR</b>. Firefox and Safari have the same in their network panels.</li>
+      <li>From Playwright: <code>browser.newContext({ recordHar: { path: 'page.har' } })</code>, then close the context to write the file.</li>
+    </ul>
+    <p>A HAR holds every header and body the browser sent and got back: session cookies, tokens and keys too. Strip them below before you share the file.</p>
+  </details>
+  {{ intake('.har,.json,application/json', 'HAR file', [{ file: 'shop.har', name: 'the sample HAR', label: 'Try a sample HAR' }], 'The sample is a real Playwright 1.65 capture of a test shop built to fail: an uncached 300 KB script, a missing chunk, a key in a URL. Its cookies, token and key are made up.') }}
+  <script type="application/json" data-cases>{{ toolCases.har | dump | replace("<", "\\u003c") | safe }}</script>
+  <div class="tool-out" data-out hidden>
+    <dl class="tool-facts tool-facts--summary" data-facts></dl>
+    <section class="tool-section tool-strip" aria-labelledby="har-strip">
+      <h2 class="tool-section__title" id="har-strip">Before you share it</h2>
+      <p class="tool-note">Download a copy with these removed: cookie values, auth and token headers, keys and tokens in URLs, password and token fields in bodies, and anything shaped like a JWT.</p>
+      <label class="tool-check"><input type="checkbox" data-drop-responses checked> Also remove response bodies</label>
+      <p class="tool-note">Keep response bodies only if you need them: a secret written into a page or script in a shape these rules do not know would stay.</p>
+      <label class="tool-check"><input type="checkbox" data-drop-requests> Also remove request bodies</label>
+      <div class="tool-samples"><button type="button" class="btn btn--primary" data-strip>Download a copy without secrets</button></div>
+      <p class="tool-status" role="status" data-strip-status></p>
+    </section>
+    <section class="tool-section" aria-labelledby="har-findings">
+      <h2 class="tool-section__title" id="har-findings">What it found</h2>
+      <ol class="tool-findings" data-findings></ol>
+    </section>
+  </div>
+  {{ builtWith(tools.har, toolCases.titles) }}
+  {{ privacy() }}
+</div>
+<script type="module" src="{{ '/assets/js/tools/har-page.mjs' | url }}"></script>

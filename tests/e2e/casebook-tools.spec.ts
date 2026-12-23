@@ -139,3 +139,19 @@ test('stack trace decoder maps the real Chrome sample back to the source line', 
   await axeAllThemes(page);
   expect(urls).toEqual([]);
 });
+
+test('HAR doctor finds the sample faults and downloads a copy with the secrets gone', async ({ page }) => {
+  const urls = offSite(page);
+  await page.goto('/tools/har/');
+  await page.click('[data-sample]');
+  await expect(page.locator('[data-status]')).toHaveText('Read the HAR: 10 requests, 9 kinds of fault found.');
+  await expect(page.locator('.tool-finding', { hasText: 'JavaScript files that returned 404' }).locator('.tool-case a')).toHaveAttribute('href', '/deploy-skew-chunk-404/');
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('[data-strip]')]);
+  expect(download.suggestedFilename()).toBe('shop.redacted.har');
+  const text = readFileSync(await download.path(), 'utf8');
+  for (const s of ['demo_key_7f3a', 'demo-session-value-9b2', 'demo-refresh-value-c41', 'demo-password-not-real', 'eyJ']) expect(text).not.toContain(s);
+  expect(JSON.parse(text).log.entries).toHaveLength(10);
+  await expect(page.locator('[data-strip-status]')).toContainText('Downloaded. Removed ');
+  await axeAllThemes(page);
+  expect(urls).toEqual([]);
+});

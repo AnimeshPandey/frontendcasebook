@@ -2,6 +2,7 @@ import { explain as lighthouse } from './lighthouse.mjs';
 import { explain as axe } from './axe.mjs';
 import { readLogs } from './logs.mjs';
 import { decodeStack } from './stack.mjs';
+import { explainHar, stripHar } from './har.mjs';
 
 const json = (explain) => async (input) => {
   const text = typeof input === 'string' ? input : await input.text();
@@ -18,6 +19,11 @@ const tools = {
   lighthouse: json(lighthouse),
   axe: json(axe),
   logs: readLogs,
+  har: json(explainHar),
+  harStrip: async ({ data, options }) => {
+    const { har, counts } = await json((j) => stripHar(j, options))(data);
+    return { text: JSON.stringify(har, null, 2), counts };
+  },
   stack: async ({ trace, maps }) => decodeStack({ trace, maps: await Promise.all(maps.map(async (f) => ({ name: f.name, text: await f.text() }))) }),
 };
 
