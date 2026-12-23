@@ -244,3 +244,68 @@ test('predict the output: a wrong order is marked, the run is real, and nothing 
   await axeAllThemes(page);
   expect(urls).toEqual([]);
 });
+
+test('accessible name inspector: the sample invoices page, each problem named with its rule', async ({ page }) => {
+  const urls = offSite(page);
+  await page.goto('/tools/names/');
+  await page.click('[data-sample]');
+  await expect(page.locator('[data-status]')).toHaveText('19 elements listed. 8 problems found.');
+  const findings = page.locator('[data-findings] .tool-finding');
+  await expect(findings.locator('.tool-finding__title')).toHaveText([
+    'Controls with no name (2)', 'Images with no alt attribute (1)', 'aria-labelledby points at an id that is not there (1)',
+    'The visible label is not in the name (1)', 'Several controls share one name (2)', 'Named only by placeholder (1)',
+  ]);
+  await expect(findings.nth(0).locator('.tool-case a')).toHaveAttribute('href', '/testing-library-user-first/');
+  await expect(findings.nth(1).locator('.tool-case a')).toHaveAttribute('href', '/alt-text-decorative/');
+  await expect(findings.nth(2)).toContainText('nav is missing #nav-title.');
+  await expect(page.locator('[data-list]')).toContainText('"Search invoices" from placeholder');
+  await expect(page.locator('[data-findings] .tool-note', { hasText: /^Rule: \.$/ })).toHaveCount(0);
+  await expect(page.locator('iframe.tool-preview')).toHaveAttribute('sandbox', 'allow-scripts');
+  await axeAllThemes(page);
+  expect(urls).toEqual([]);
+});
+
+test('focus order view: the sample form in Tab order, numbered on the preview', async ({ page }) => {
+  const urls = offSite(page);
+  await page.goto('/tools/focus/');
+  await page.click('[data-sample]');
+  await expect(page.locator('[data-status]')).toHaveText('10 Tab stops. 7 problems found.');
+  const findings = page.locator('[data-findings] .tool-finding');
+  await expect(findings.locator('.tool-finding__title')).toHaveText([
+    'Positive tabindex (1)', 'Focus moves against the reading order (3)', 'Focus lands on something nobody can see (1)',
+    'Focusable inside aria-hidden (1)', 'Scroll containers reached only in some browsers (1)',
+  ]);
+  await expect(findings.nth(2).locator('.tool-case a')).toHaveAttribute('href', '/screen-reader-only-class/');
+  await expect(findings.nth(3).locator('.tool-case a')).toHaveAttribute('href', '/inert-background/');
+  await expect(page.locator('[data-order] li').first()).toContainText('1 button "Save changes"');
+  await expect(page.locator('[data-order] li').nth(6)).toContainText('ring drawn by span.track');
+  await expect(page.locator('[data-skipped]')).toContainText('button "Delete account": disabled.');
+  await expect(page.frameLocator('iframe.tool-preview').locator('[aria-hidden="true"] > span')).toHaveText(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
+  await axeAllThemes(page);
+  expect(urls).toEqual([]);
+});
+
+test('cascade calculator: the sample chip, each property decided by its step, and the browser agrees', async ({ page }) => {
+  const urls = offSite(page);
+  await page.goto('/tools/cascade/');
+  await page.click('[data-sample]');
+  await expect(page.locator('[data-target]')).toHaveValue('#paid');
+  await expect(page.locator('[data-status]')).toHaveText('10 property groups for button#paid.chip.chip--success. The browser agrees with every winner it could check.');
+  const verdict = page.locator('[data-verdict]');
+  await expect(verdict).toContainText('For !important the order is reversed: layer library comes earlier than layer app, so it wins.');
+  await expect(verdict).toContainText('Loses on layer order: styles in no layer beat every layer, layer library included.');
+  await expect(verdict).toContainText('Loses on specificity: (0, 2, 1) beats (0, 1, 0).');
+  await expect(verdict).toContainText('Loses to the style attribute');
+  await expect(verdict.locator('.tool-note', { hasText: /^Rule: \.$/ })).toHaveCount(0);
+  await expect(verdict.locator('.tool-case a').first()).toHaveAttribute('href', '/cascade-layers-important/');
+  await expect(page.locator('[data-layers] li')).toHaveText(['reset', 'library', 'app', 'Styles in no layer']);
+  await expect(page.locator('[data-selectors]')).toContainText(':where(.toolbar): (0, 0, 0), where');
+  await page.fill('[data-target]', 'p[');
+  await page.click('[data-go]');
+  await expect(page.locator('[data-status]')).toContainText('Could not pick the element: p[ is not a valid selector.');
+  await page.fill('[data-target]', '#paid');
+  await page.click('[data-go]');
+  await expect(page.locator('[data-status]')).toContainText('The browser agrees');
+  await axeAllThemes(page);
+  expect(urls).toEqual([]);
+});

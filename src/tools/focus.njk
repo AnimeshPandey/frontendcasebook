@@ -1,0 +1,64 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: cases
+title: "Focus order view"
+description: "Paste HTML and CSS and see the order the Tab key visits things, numbered on the page, with positive tabindex, focus that lands on something invisible, order that jumps against the layout, focusable elements inside aria-hidden and scroll boxes the keyboard cannot reach. Your code renders in a sandboxed frame in your browser; nothing is uploaded."
+hubStyles: true
+toolStyles: true
+toolCsp: "connect-src 'self'; form-action 'none'"
+permalink: /tools/focus/index.html
+---
+{% from "partials/tools.njk" import privacy, builtWith %}
+<div class="casebook-hub tool" data-tool="focus">
+  <header class="casebook-hub__hero">
+    <p class="tool-crumb"><a href="{{ '/tools/' | url }}">Tools</a></p>
+    <h1 class="casebook-hub__title">{{ tools.focus.title }}</h1>
+    <p class="casebook-hub__subtitle">{{ tools.focus.summary }}</p>
+  </header>
+  <details class="tool-how">
+    <summary>What it checks</summary>
+    <ul>
+      <li>The Tab order as <a href="https://html.spec.whatwg.org/multipage/interaction.html#the-tabindex-attribute">the HTML standard</a> defines it: elements with a positive tabindex first, lowest number first, then everything else in source order. Disabled, <code>inert</code>, <code>hidden</code> and <code>display: none</code> elements, and the contents of a closed <code>&lt;details&gt;</code>, are left out. A group of radio buttons is one stop: the checked one, or the first when none is checked, as in <a href="https://www.w3.org/WAI/ARIA/apg/patterns/radio/">the ARIA radio group pattern</a>.</li>
+      <li>Each stop is numbered on the preview. A dashed outline marks a stop nobody can see.</li>
+      <li>Positive tabindex, focus that lands on something invisible or off the page, focus that jumps back against the reading order, focusable elements inside <code>aria-hidden</code>, and scroll boxes that only some browsers let the keyboard reach.</li>
+    </ul>
+    <p>The order matched real Tab presses in Chromium and Firefox on the test pages. Firefox also stops on a scroll box that has focusable things inside. Safari, by default, moves Tab only between text fields and menus; links and buttons need Option-Tab, or the setting "Press Tab to highlight each item on a web page" (<a href="https://support.apple.com/guide/safari/cpsh003/mac">Apple: Safari keyboard shortcuts</a>).</p>
+    <p>Scripts in what you paste do not run, so focus moved by script, <code>autofocus</code> and focus traps are not shown. Images load only from <code>data:</code> URLs, and links do nothing.</p>
+  </details>
+  <div class="tool-intake">
+    <label class="tool-paste__label" for="focus-html">HTML</label>
+    <textarea class="tool-paste__box" id="focus-html" rows="9" spellcheck="false" autocomplete="off" autocapitalize="off" data-html></textarea>
+    <label class="tool-paste__label" for="focus-css">CSS</label>
+    <textarea class="tool-paste__box" id="focus-css" rows="9" spellcheck="false" autocomplete="off" autocapitalize="off" data-css></textarea>
+    <div class="tool-samples">
+      <button type="button" class="btn btn--primary" data-go>Show the Tab order</button>
+      <button type="button" class="btn btn--ghost" data-sample data-html-url="{{ '/tools/samples/focus/sample.html' | url }}" data-css-url="{{ '/tools/samples/focus/sample.css' | url }}">Try a sample</button>
+    </div>
+    <p class="tool-note">The sample is a settings form with a skip link, tabs laid out in reverse, two switches built on hidden checkboxes (only one shows a focus ring), a terms box that scrolls, a promotion inside <code>aria-hidden</code>, and a Save button with <code>tabindex="1"</code>.</p>
+    <p class="tool-status" role="status" data-status></p>
+  </div>
+  <script type="application/json" data-cases>{{ toolCases.focus | dump | replace("<", "\\u003c") | safe }}</script>
+  <div class="tool-out" data-out hidden>
+    <section class="tool-section" aria-labelledby="focus-findings">
+      <h2 class="tool-section__title" id="focus-findings">What to fix</h2>
+      <div data-findings></div>
+    </section>
+    <section class="tool-section" aria-labelledby="focus-preview">
+      <h2 class="tool-section__title" id="focus-preview">Preview</h2>
+      <p class="tool-note">Numbers show the Tab order. A dashed outline marks a stop nobody can see.</p>
+      <div class="tool-previews" data-preview></div>
+    </section>
+    <section class="tool-section" aria-labelledby="focus-order">
+      <h2 class="tool-section__title" id="focus-order">Tab order</h2>
+      <div data-order></div>
+      <div data-capped></div>
+    </section>
+    <section class="tool-section" aria-labelledby="focus-skipped">
+      <h2 class="tool-section__title" id="focus-skipped">Left out, and why</h2>
+      <div data-skipped></div>
+    </section>
+  </div>
+  {{ builtWith(tools.focus, toolCases.titles) }}
+  {{ privacy("Your code renders in a sandboxed frame in this browser, with no network access and no scripts of its own.") }}
+</div>
+<script type="module" src="{{ '/assets/js/tools/focus-page.mjs' | url }}"></script>

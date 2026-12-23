@@ -1,0 +1,70 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: cases
+title: "Specificity and cascade calculator"
+description: "Paste CSS and HTML, pick an element, and see every declaration competing for each of its properties, in cascade order, with the step that decides it: importance, the style attribute, cascade layers, specificity or source order. Each winner is checked against the browser's computed style. Your code renders in a sandboxed frame in your browser; nothing is uploaded."
+hubStyles: true
+toolStyles: true
+toolCsp: "connect-src 'self'; form-action 'none'"
+permalink: /tools/cascade/index.html
+---
+{% from "partials/tools.njk" import privacy, builtWith %}
+<div class="casebook-hub tool" data-tool="cascade">
+  <header class="casebook-hub__hero">
+    <p class="tool-crumb"><a href="{{ '/tools/' | url }}">Tools</a></p>
+    <h1 class="casebook-hub__title">{{ tools.cascade.title }}</h1>
+    <p class="casebook-hub__subtitle">{{ tools.cascade.summary }}</p>
+  </header>
+  <details class="tool-how">
+    <summary>What it checks</summary>
+    <ul>
+      <li>The specificity (a, b, c) of every selector, by <a href="https://www.w3.org/TR/selectors-4/#specificity-rules">Selectors 4</a>: <code>:is()</code>, <code>:not()</code> and <code>:has()</code> count their most specific argument, <code>:where()</code> counts nothing, and pseudo-elements count in c. Nested rules count <code>&amp;</code> as its parent list, as <a href="https://www.w3.org/TR/css-nesting-1/#nest-selector">CSS Nesting</a> says.</li>
+      <li>For the element you name, each property's competing declarations, sorted as <a href="https://www.w3.org/TR/css-cascade-5/#cascade-sort">CSS Cascade 5</a> sorts them: importance, then the style attribute, then <a href="https://www.w3.org/TR/css-cascade-5/#layer-ordering">cascade layers</a> (styles in no layer beat every layer; for <code>!important</code> the order reverses), then specificity, then which comes last.</li>
+      <li>A logical property such as <code>padding-inline-start</code> competes with its physical twin, by <a href="https://www.w3.org/TR/css-logical-1/#box">CSS Logical Properties</a>.</li>
+      <li>Each winner is checked against <code>getComputedStyle</code> in the frame, so you see when the browser disagrees.</li>
+    </ul>
+    <p>Only your own CSS is read: the browser's default styles and inherited values are not listed. <code>@media</code> and <code>@supports</code> are tested at the preview's size; <code>@container</code> and <code>@scope</code> are not.</p>
+    <p>Scripts in what you paste do not run. Images load only from <code>data:</code> URLs, and links do nothing.</p>
+  </details>
+  <div class="tool-intake">
+    <label class="tool-paste__label" for="cascade-css">CSS</label>
+    <textarea class="tool-paste__box" id="cascade-css" rows="9" spellcheck="false" autocomplete="off" autocapitalize="off" data-css></textarea>
+    <label class="tool-paste__label" for="cascade-html">HTML</label>
+    <textarea class="tool-paste__box" id="cascade-html" rows="6" spellcheck="false" autocomplete="off" autocapitalize="off" data-html></textarea>
+    <div class="tool-field">
+      <label for="cascade-target">Element to explain</label>
+      <input id="cascade-target" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="#paid" aria-describedby="cascade-sel" data-target>
+    </div>
+    <p class="tool-note" id="cascade-sel">A CSS selector; the first match is used. Leave it empty to see only each selector's specificity.</p>
+    <div class="tool-samples">
+      <button type="button" class="btn btn--primary" data-go>Explain the cascade</button>
+      <button type="button" class="btn btn--ghost" data-sample data-html-url="{{ '/tools/samples/cascade/sample.html' | url }}" data-css-url="{{ '/tools/samples/cascade/sample.css' | url }}">Try a sample</button>
+    </div>
+    <p class="tool-note">The sample is a status chip styled from three cascade layers, some unlayered rules, <code>!important</code> in two layers, a <code>:where()</code> selector and a style attribute, with each property decided by a different step.</p>
+    <p class="tool-status" role="status" data-status></p>
+  </div>
+  <script type="application/json" data-cases>{{ toolCases.cascade | dump | replace("<", "\\u003c") | safe }}</script>
+  <div class="tool-out" data-out hidden>
+    <section class="tool-section" aria-labelledby="cascade-verdict">
+      <h2 class="tool-section__title" id="cascade-verdict">Who wins, and why</h2>
+      <label class="tool-check"><input type="checkbox" data-all> Also show properties set only once <span class="tool-check__n" data-all-n></span></label>
+      <div data-verdict></div>
+    </section>
+    <section class="tool-section" aria-labelledby="cascade-layers">
+      <h2 class="tool-section__title" id="cascade-layers">Layer order, first to last</h2>
+      <div data-layers></div>
+    </section>
+    <section class="tool-section" aria-labelledby="cascade-selectors">
+      <h2 class="tool-section__title" id="cascade-selectors">Specificity of every selector</h2>
+      <div data-selectors></div>
+      <div data-skipped></div>
+    </section>
+    <section class="tool-section" aria-labelledby="cascade-preview">
+      <h2 class="tool-section__title" id="cascade-preview">Preview</h2>
+      <div class="tool-previews" data-preview></div>
+    </section>
+  </div>
+  {{ builtWith(tools.cascade, toolCases.titles) }}
+  {{ privacy("Your code renders in a sandboxed frame in this browser, with no network access and no scripts of its own.") }}
+</div>
+<script type="module" src="{{ '/assets/js/tools/cascade-page.mjs' | url }}"></script>
