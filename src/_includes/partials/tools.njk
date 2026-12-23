@@ -1,0 +1,38 @@
+{% macro intake(accept, what, samples, sampleNote) %}
+<div class="tool-intake">
+  <label class="tool-drop" data-drop>
+    <input class="tool-drop__input" type="file" accept="{{ accept }}" data-file>
+    <span class="tool-drop__title">Choose a {{ what }} or drop it here</span>
+    <span class="tool-drop__note">It is read on this device. Large files are fine.</span>
+  </label>
+  <details class="tool-paste">
+    <summary>Or paste it</summary>
+    <label class="tool-paste__label" for="tool-paste">Paste the {{ what }}</label>
+    <textarea class="tool-paste__box" id="tool-paste" rows="6" spellcheck="false" autocomplete="off" autocapitalize="off" data-paste></textarea>
+    <button type="button" class="btn btn--primary" data-read>Read what I pasted</button>
+  </details>
+  {% if samples %}<div class="tool-samples">{% for s in samples %}
+    <button type="button" class="btn btn--ghost" data-sample="{{ ('/tools/samples/' ~ s.file) | url }}" data-name="{{ s.name }}">{{ s.label }}</button>{% endfor %}
+  </div>{% endif %}
+  {% if sampleNote %}<p class="tool-note">{{ sampleNote }}</p>{% endif %}
+  <p class="tool-status" role="status" data-status></p>
+</div>
+{% endmacro %}
+
+{% macro privacy() %}
+<aside class="tool-aside" aria-labelledby="tool-privacy-title">
+  <h2 id="tool-privacy-title" class="tool-aside__title">Nothing leaves this page</h2>
+  <p>Your file is read in this browser and parsed in a Web Worker on this device. Nothing you drop or paste is uploaded, saved or logged, and the page has no analytics. Its Content Security Policy lets it fetch only files from this site, such as the sample.</p>
+</aside>
+{% endmacro %}
+
+{% macro builtWith(tool, titles) %}
+<aside class="tool-aside" aria-labelledby="tool-built-title">
+  <h2 id="tool-built-title" class="tool-aside__title">How this tool is built</h2>
+  <ul class="tool-built" role="list">
+    {% for b in tool.builtWith %}{% if titles[b.slug] %}
+    <li><a href="{{ ('/' ~ b.slug ~ '/') | url }}">{{ titles[b.slug] }}</a>: {{ b.how }}</li>
+    {% endif %}{% endfor %}
+  </ul>
+</aside>
+{% endmacro %}
