@@ -108,4 +108,16 @@ test.describe('forced colours', () => {
     await page.goto('/alt-text-decorative/');
     for (const w of await page.locator('.case-demo button').evaluateAll((els) => els.map((e) => parseFloat(getComputedStyle(e).borderTopWidth)))) expect(w).toBeGreaterThan(0);
   });
+
+  // Forced colours drops box-shadow, so a shadow-only ring vanishes.
+  test('Casey\'s avatar button keeps a focus outline', async ({ page }) => {
+    await page.goto('/cases/');
+    await page.keyboard.press('Shift');
+    const avatar = page.locator('[data-casey-hub-play]');
+    await avatar.focus();
+    const ring = await avatar.evaluate((e) => ({ visible: e.matches(':focus-visible'), style: getComputedStyle(e).outlineStyle, width: parseFloat(getComputedStyle(e).outlineWidth) }));
+    expect(ring.visible).toBe(true);
+    expect(ring.style).not.toBe('none');
+    expect(ring.width).toBeGreaterThan(0);
+  });
 });
