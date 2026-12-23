@@ -1,4 +1,4 @@
-import { h, intake, run, caseMap, caseLine } from './shared.mjs';
+import { h, fill, intake, run, caseMap, caseLine } from './shared.mjs';
 
 const root = document.querySelector('[data-tool="lighthouse"]');
 const out = root.querySelector('[data-out]');
@@ -39,7 +39,7 @@ function category(c) {
 
 function render(r) {
   const when = r.fetchTime ? new Date(r.fetchTime).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : '';
-  out.replaceChildren(
+  fill(out,
     h('dl', { class: 'tool-facts tool-facts--summary' },
       h('dt', {}, 'Page'), h('dd', { class: 'tool-break' }, r.url || 'not given'),
       h('dt', {}, 'Lighthouse'), h('dd', {}, r.version || 'unknown version'),
@@ -51,7 +51,7 @@ function render(r) {
     r.categories.map(category));
   out.hidden = false;
   const total = r.categories.reduce((n, c) => n + c.findings.length, 0);
-  return `Read the report for ${r.url || 'this page'}: ${total} findings in ${r.categories.length} categories.`;
+  return total ? `Read the report: ${nf.format(total)} ${total === 1 ? 'finding' : 'findings'} across ${r.categories.length} categories.` : 'Read the report: nothing failed.';
 }
 
 intake(root, async (input) => render(await run('lighthouse', input)));
