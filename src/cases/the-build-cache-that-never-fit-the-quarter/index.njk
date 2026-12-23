@@ -1,0 +1,199 @@
+---
+description: "A quarter plan ranked eight items by value per point and filled 20 points from the top, worth 129. A remote build cache and the flaky-test work, worth 149 together, never fit after the first pick. Trying every combination found them, and pricing the cache under six assumptions put its payback anywhere from week 3 to week 11, or never."
+slug: the-build-cache-that-never-fit-the-quarter
+relatedCases:
+  - slug: monorepo-turborepo-cache
+  - slug: bundle-budget-ci-gate
+  - slug: flaky-test-timers
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Room for 20 points</h2>
+  <div class="tone-junior">
+    <p>
+      Ebba's front-end group has room for 20 points of work this quarter and eight things it could do. Three are product features. Five are fixes to old code that slows everyone down, the kind of work people call technical debt.
+    </p>
+    <p>
+      The planning sheet gives each item a value, divides it by the item's size, and takes items from the top of that list while they still fit. The two fixes the engineers asked for most, a shared build cache and a fix for flaky tests, didn't make the plan.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The checkout redesign tops the list: 11 points, value 88, 8.00 a point. The remote build cache (10 points, 75) and the flaky-test work (10 points, 74) come next. After the checkout only 9 points are left, so the sheet skips both, and search autocomplete, error monitoring and the onboarding tour fill the gap. The plan uses all 20 points and is worth 129. The two debt items together also take 20 points, and are worth 149.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Ebba asked to swap in the two debt items. Branko, who owns the roadmap, asked when the $40,000 build cache would pay for itself, and nobody had an answer. The proposal was turned down. Without that number, a better rank would not have saved it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>One scale, then a packing check</h2>
+  <div class="tone-junior">
+    <p>
+      Technical debt costs time on every change that goes through the messy code. In Martin Fowler's example, a confusing module turns a four-day feature into a six-day one, and cleaning it up takes five days. If one feature goes through that module, cleaning up loses time: nine days instead of six. If three do, it saves time.
+    </p>
+    <p>
+      To compare a fix with a feature, give both the same kind of value: what each week without it costs. That's called cost of delay. Then remember that a quarter is a box of fixed size, and the items with the best value per point may not fill it best.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Weighted shortest job first divides cost of delay by duration and does the highest score first. Here points stand in for duration, so the score is value per point. That rule was made for ordering a queue: which job goes next. A quarter of exactly 20 points asks which set of jobs fits, and one big item can leave a gap that only small, low-value items fill. With 8 candidates there are just 256 combinations, so check them all. The best is the build cache plus the flaky-test work: 149, 16% more than the 129 from the top of the list.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Filling from the top goes wrong only near the edge of the capacity, which is where big items land. In this model the two methods agree at 19 points and at 21. At 21 the list takes the checkout redesign and the build cache, worth 163. At 20 they differ by 20.
+    </p>
+    <p>
+      Every value is an estimate, so a gap of 20 sits inside the error. The search earns its place by showing why the debt lost: on size alone, at 7.50 and 7.40 a point against the checkout's 8.00. That points at splitting an item or finding one more point. Dividing by duration already rewards breaking work into smaller pieces, as Black Swan Farming notes.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Price the cache, show the range</h2>
+  <div class="tone-junior">
+    <p>
+      Ebba priced the build cache in money. Every change runs the automated build and tests, called CI, and engineers wait for part of each run. The cache makes each run shorter. Minutes saved, times the share of a run people sit waiting, times the number of runs, times what an hour of their time costs, gives a saving per week.
+    </p>
+    <p>
+      Then she listed the guesses that could be wrong, and showed how the answer changes for each one.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Her figures belong to this made-up team: 60 engineers, 5 CI runs a day each, runs cut from 24 minutes to 9, engineers blocked for 40% of a run, $100 an hour. That's $15,000 a week once every team uses the cache. It costs $40,000 to build and $1,200 a week to run, and teams take 4 weeks to adopt it. In the demo's model the team is $7,300 down in week 4 and $6,500 up in week 5.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The range did more for Branko than the headline. Payback moves to week 9 if engineers wait for only 20% of a run or if adoption takes 12 weeks, and to week 11 if the cache only gets CI down to 18 minutes. If it saves just one minute, $1,000 a week of savings never covers $1,200 a week of running costs. The wait share had the least evidence behind it, so Ebba agreed to measure it before the work started and again after the ramp.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Fill 20 points from the top of the value-per-point list, worth 129 (broken) vs. check all 256 combinations, worth 149, and price the payback under each assumption (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Plan one quarter</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Plan the quarter" in both versions, and find the remote build cache in each plan.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Then press "1 point more" and "1 point fewer". At 19 and 21 points the two versions agree. At 16 and 20 they don't.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      In the fixed version, try a different guess under the plan. The payback week moves between week 3 and week 11, or never comes. The values are made-up units, so trust the ranking and the gaps more than the exact totals.
+    </p>
+  </div>
+
+  {% demo {"title":"Eight items planned into a 20-point quarter, from the top of the value-per-point list (broken) or by the best combination that fits, with the build cache's payback (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo plans eight items into a quarter by value per point from the top, then by the best combination that fits, and works out when the build cache pays for itself.","broken":"From the top of the list","fixed":"Best combination, priced","label":"Showing: Best combination, priced"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Proving it paid back</h2>
+  <div class="tone-junior">
+    <p>
+      Before the work starts, write down the number that would show it worked. For the build cache that's how long a CI run takes, for a typical run and a slow one, and how long people wait for it. Measure it again once every team has had time to adopt the cache.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Watch more than one number. DORA's guide to delivery metrics warns against one metric to rule them all, and suggests a few with some tension between them. CI time can drop while change lead time, the time from a commit to production, stays flat. Then the saving in the estimate hasn't reached delivery yet, and the next step is to find where the time went.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Some debt never pays back in hours saved and is still worth doing: a framework version that stops getting security fixes, an on-call burden, a stack people don't want to join. Price that as the expected cost of the incidents it prevents, label the return as lower risk, and don't invent a time saving to make it rank.
+    </p>
+    <pre class="case-code"><code>const weeklySaving = (b) =&gt;
+  b.engineers * b.runsPerDay * 5 * ((b.minutesBefore - b.minutesAfter) / 60) * b.waitShare * b.hourlyCost;
+
+function paybackWeek(b, horizon = 104) {
+  let net = -b.investment;
+  for (let week = 1; week &lt;= horizon; week++) {
+    net += weeklySaving(b) * Math.min(1, week / b.rampWeeks) - b.weeklyRunCost;
+    if (net &gt;= 0) return week;
+  }
+  return null; // savings never cover the running cost
+}</code></pre>
+    <pre class="case-code"><code>test('pays back in week 5, week 9 at a 20% wait, never at one minute saved', () =&gt; {
+  const cache = { engineers: 60, runsPerDay: 5, minutesBefore: 24, minutesAfter: 9, waitShare: 0.4, hourlyCost: 100, investment: 40000, weeklyRunCost: 1200, rampWeeks: 4 };
+  expect(paybackWeek(cache)).toBe(5);
+  expect(paybackWeek({ ...cache, waitShare: 0.2 })).toBe(9);
+  expect(paybackWeek({ ...cache, minutesAfter: 23 })).toBeNull();
+});</code></pre>
+    <p>
+      The model leaves things out: no discounting, adoption ramps in a straight line, and blocked time is the only cost of a slow build, with no context switching or batched changes. Each of those is one more row for the table of guesses.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A quarter has room for 20 points. Filling it from the top of the value-per-point list leaves out the build cache and the flaky-test work. Why are they left out?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Debt work always scores lower per point than features do</button>
+    <button class="case-check__opt" data-correct>After the 11-point checkout, neither 10-point item still fit</button>
+    <button class="case-check__opt">The list ranks by value alone and ignores each item's size</button>
+  </div>
+  <p class="case-check__why">The hook chapter: the checkout redesign tops the list at 8.00 a point, and after it only 9 points are left, so the sheet skips the build cache and the flaky-test work. They come next on the list, at 7.50 and 7.40 a point.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Ebba's model says the $40,000 build cache pays back in week 5. What should she show Branko along with that number?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>How the payback week moves when each guess is wrong</button>
+    <button class="case-check__opt">A more exact week, from a model with more inputs</button>
+    <button class="case-check__opt">The week-52 net position, since it's the biggest gain</button>
+  </div>
+  <p class="case-check__why">The story chapter: payback moves to week 9 if engineers wait for only 20% of a run or adoption takes 12 weeks, to week 11 if CI only gets down to 18 minutes, and never comes if the cache saves one minute.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Upgrading an old framework saves almost no build or review time, and the old version will soon stop getting security fixes. How should the upgrade go into the plan?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Leave it out until someone can show the hours it saves</button>
+    <button class="case-check__opt">Estimate a weekly time saving for it, so it can compete</button>
+    <button class="case-check__opt" data-correct>Price it as the expected cost of the incidents it prevents</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: some debt never pays back in hours saved and is still worth doing, such as a framework version that stops getting security fixes. Price it as the expected cost of the incidents it prevents, and don't invent a time saving to make it rank.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Give fixes and features the same kind of value, then check what really fits in the quarter.</div>
+        <div class="tone-mid">Rank by value per point, then try every combination that fits: here 149 beat the 129 from the top.</div>
+        <div class="tone-staff">Show payback as a range, measure the weakest guess first, and price risk-only debt as the incidents it prevents.</div>
+      </li>
+    </ul>
+  </div>
+</section>

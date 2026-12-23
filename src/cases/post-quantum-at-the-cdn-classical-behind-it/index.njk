@@ -1,0 +1,216 @@
+---
+description: "An online pharmacy switched on hybrid post-quantum key agreement at its CDN and left the hop to its own servers on X25519. Averaged over the demo's 2,000 guesses at when a quantum computer arrives, that left 61,801 private messages and 14,231 health records readable while still secret. Moving the origin hop in year 1 and encrypting messages and health records in the app brought both to 0."
+slug: post-quantum-at-the-cdn-classical-behind-it
+relatedCases:
+  - slug: preconnect-fonts
+  - slug: oauth-pkce-spa-session
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Switched on at the CDN</h2>
+  <div class="tone-junior">
+    <p>
+      An online pharmacy holds three kinds of customer data that matter: orders, private messages with a pharmacist, and health records. Imre, who leads the frontend team, read that someone could record the pharmacy's encrypted traffic today and read it years from now, once a large quantum computer exists.
+    </p>
+    <p>
+      The pharmacy's CDN had a setting for post-quantum key agreement. Imre switched it on and closed the ticket. In the demo, 61,801 private messages can still be read while they are meant to be secret.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The threat is called harvest now, decrypt later. An adversary records TLS traffic today and decrypts it once a quantum computer can break X25519, the key agreement HTTPS has long relied on.
+    </p>
+    <p>
+      The pharmacy turned on hybrid key agreement at its CDN, so the hop from the browser to the CDN was protected from that day. In the demo that halved the private messages exposed, from 123,460 if the team had waited for defaults to 61,801. Every one left crossed the next hop, from the CDN to the pharmacy's own servers, which still used X25519 alone.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Michele Mosca put the risk in one line. If the years your data must stay secret plus the years your migration takes exceed the years until a quantum computer arrives, some of today's data will be read while it still matters.
+    </p>
+    <p>
+      In the demo, session tokens are secret for a day and stay at 0 in every plan. Messages must stay secret for 10 years and health records for 30, so they set the deadline, and the deadline applies to every hop they cross. The CDN setting covered one of two.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Two connections, two key agreements</h2>
+  <div class="tone-junior">
+    <p>
+      Every HTTPS connection starts with a key agreement. The browser and the server agree on a secret key over the open network, and that key encrypts everything that follows. A large enough quantum computer could work out the key from a recording of that first exchange, and then read the rest.
+    </p>
+    <p>
+      A CDN sits between the browser and your own servers. A request it can't answer from its cache travels over two connections, and each one has its own key agreement. Switching on post-quantum key agreement at the CDN protects the first connection only.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The hybrid group X25519MLKEM768 runs X25519 and ML-KEM-768 together, and stays secure as long as either one holds. NIST published ML-KEM as FIPS 203 in August 2024, and RFC 10024 defined the TLS group in August 2026. Browsers already offer it: Firefox 132 (October 2024), Chrome 131 (November 2024), and Apple's iOS 26 and macOS Tahoe 26 (September 2025).
+    </p>
+    <p>
+      Behind the CDN, your origin's TLS library decides. OpenSSL 3.5 offers the group by default, and OpenSSL before 3.5 has no built-in ML-KEM. When the origin can't use it, the CDN falls back to classical key agreement and the page still loads. Cloudflare counted 3.7% of origins with support in October 2025, when over half of human traffic to Cloudflare already used post-quantum key agreement.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Moving the origin hop is a server change. Records sent before it moves stay exposed, and some of them must stay secret for decades. For that data, encrypt in the app before it leaves the browser, so the hops behind it carry ciphertext whatever key agreement they use.
+    </p>
+    <p>
+      That moves cryptography into your own code. The WICG draft "Modern Algorithms in the Web Cryptography API" adds ML-KEM, hybrid KEMs and ML-DSA to Web Crypto. Chrome 155 shipped ML-KEM and ML-DSA there in October 2026. As of December 2026 Firefox has the KEM methods only in preview builds and Safari has none, so elsewhere you ship an audited WebAssembly or JavaScript library and own the key management. Use a hybrid with a classical algorithm, never a scheme of your own.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Testing the origin directly</h2>
+  <div class="tone-junior">
+    <p>
+      Nkechi, from the security team, tested the pharmacy's own servers directly, with the CDN out of the way. They offered only the old key agreement. The CDN had been falling back to it on every request it passed on, and every page still loaded, so nobody had noticed.
+    </p>
+    <p>
+      The team planned two changes: upgrade the servers so the second connection is protected too, and encrypt messages and health records inside the app before they are sent.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Left alone, the origin's TLS library would have picked up the hybrid default in year 8 of this made-up plan. The team upgraded it in year 1. In the demo that leaves 3,878 messages and 1,706 health records exposed, all sent over the old hop during that first year.
+    </p>
+    <p>
+      From the start of the plan, the app also encrypts messages and health records in the browser with a hybrid scheme. With that, both counts in the demo drop to 0. Order history, secret for 3 years, is at 0 once the origin moves, because the model puts the computer at least 8 years away.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Imre kept one table next to the plan: each kind of data, how long it must stay secret, and every hop and copy it passes through. The CDN setting covered one hop out of several.
+    </p>
+    <p>
+      The model leaves out encryption at rest, backups and logs, which often hold the longest-lived copies. So the table lists them too, with the keys that protect them and who will rotate those keys.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Hybrid key agreement at the CDN with X25519 alone from the CDN to the origin until year 8 (broken) vs. the origin hop in year 1 and app-layer encryption for messages and health records (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Wait for the quantum computer</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Wait for the quantum computer" in both versions. A full bar is what waiting for defaults would expose. The red part is what each version still leaves readable while it is meant to be secret.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the first version, all 61,801 exposed messages crossed the hop from the CDN to the origin. In the second, moving that hop in year 1 still leaves 3,878 from the first year, and encrypting in the app removes them.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      It is the book's seeded model: 2,000 arrival dates at least 8 years away with a long tail, every browser connection recorded and 1 origin connection in 5. Nobody can forecast the arrival year, so the dates are an assumption. The handshake cost applies the 4% slowdown Chrome reported to 100,000 drawn round trips.
+    </p>
+  </div>
+
+  {% demo {"title":"Records an adversary can read while still secret, with hybrid key agreement at the CDN only (broken) or also on the origin hop from year 1 with app-layer encryption (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo records a pharmacy's traffic, waits for a quantum computer over 2,000 guessed arrival dates, and counts the orders, messages and health records it can still read while they are secret.","broken":"Hybrid at the CDN only","fixed":"Origin hop and app layer too","label":"Showing: Origin hop and app layer too"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Write down each kind of data you hold and how long it must stay secret. A session token matters for a day, and a health record matters for decades. Then list every place each one goes: the CDN, your own servers, backups and logs. The longest-lived data on that list sets how fast you need to move.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Test each hop from the end that starts it. From a machine that can reach your origin, run <code>openssl s_client -connect origin.example:443 -groups X25519MLKEM768</code> with OpenSSL 3.5 or later. Against an origin with the group it prints <code>Negotiated TLS1.3 group: X25519MLKEM768</code>, and against one without it the handshake fails.
+    </p>
+    <p>
+      Roll it out while watching for failed handshakes. The hybrid key share makes the browser's first message about 1.2 kB bigger, so it is often split across two packets. Cloudflare found middleboxes and load balancers that assume it fits in one, and Apple warns that some old servers fail to read the larger message.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Signatures come later. Cloudflare estimated a 15% slower handshake for 9 kB more of post-quantum certificate data. In the model, ML-DSA chains add 11.3 kB and 30.4 ms per handshake, and reusing connections cuts that to 5.4 kB and 14.8 ms.
+    </p>
+    <p>
+      A session token expires long before any arrival date, so its quantum risk is a forged signature. Re-signing a JWT with ML-DSA-44 makes it 3,671 bytes, and ML-DSA-65 makes it 4,856, past the 4,096 bytes per cookie that RFC 6265 asks browsers to support. A 43-byte opaque session ID has no signature to forge.
+    </p>
+    <pre class="case-code"><code>const overlap = (a0, a1, b0, b1) =&gt; Math.max(0, Math.min(a1, b1) - Math.max(a0, b0));
+
+// records sent on a classical hop that are still secret in year q
+function exposed(c, p, q) {
+  if (p.appLayer &amp;&amp; c.shelf &gt;= 10) return 0;
+  const from = Math.max(0, q - c.shelf);
+  const edge = overlap(from, Infinity, 0, p.edge);
+  const origin = overlap(from, Infinity, p.edge, p.origin) * ORIGIN_RECORDED;
+  return c.perYear * (edge + origin);
+}</code></pre>
+    <pre class="case-code"><code>test('the CDN alone halves the messages, and the origin hop holds the rest', () =&gt; {
+  const qs = quantumYears(mulberry32(140), 2000);
+  assert.deepEqual(PLANS.map((p) =&gt; harvest(qs, p)[2]), [123460, 61801, 3878, 0]);
+});</code></pre>
+    <p>
+      A site that holds nothing secret for more than a few days can wait for the defaults. In the model, session tokens stay at 0 in every plan, because they expire long before the earliest arrival date.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">An online pharmacy switches on post-quantum key agreement in its CDN's settings. Which connections does that protect?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Every connection, since the CDN passes the setting on</button>
+    <button class="case-check__opt" data-correct>Only the browser's connection to the CDN, nothing behind it</button>
+    <button class="case-check__opt">None, until the pharmacy's servers switch it on as well</button>
+  </div>
+  <p class="case-check__why">The concept chapter: a request the CDN can't answer from its cache travels over two connections, and each has its own key agreement. The CDN setting protects the first connection only, and the browser already offers the hybrid group.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The pharmacy's origin runs a TLS library with no ML-KEM. What happens on the hop from the CDN to the origin?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The CDN refuses to connect, and the page shows an error</button>
+    <button class="case-check__opt">The browser's hybrid key carries on, so that hop is safe too</button>
+    <button class="case-check__opt" data-correct>The CDN falls back to X25519, and every page still loads</button>
+  </div>
+  <p class="case-check__why">The concept chapter: behind the CDN the origin's TLS library decides, and when the origin can't use the hybrid group the CDN falls back to classical key agreement and the page still loads. The story chapter: nobody had noticed for that reason.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Re-signing the session JWT with ML-DSA-65 makes it 4,856 bytes. What does the case suggest instead?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>An opaque session ID, with the session data kept on the server</button>
+    <button class="case-check__opt">Splitting the token across two cookies, which browsers rejoin</button>
+    <button class="case-check__opt">Signing the token with ML-KEM, which is smaller than ML-DSA</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: a session token expires long before any arrival date, so its quantum risk is a forged signature. ML-DSA-65 pushes it past the 4,096 bytes per cookie that RFC 6265 asks browsers to support, and a 43-byte opaque session ID has no signature to forge. ML-KEM establishes keys and signs nothing.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A post-quantum setting at the CDN protects the first connection only.</div>
+        <div class="tone-mid">Count every hop your long-lived data crosses, and move the one behind the CDN too.</div>
+        <div class="tone-staff">Let the data's shelf life set the deadline, test each hop, and encrypt in the app what must outlive the migration.</div>
+      </li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,220 @@
+---
+description: "A brand studio signed every generated image with a C2PA manifest, and its CDN dropped the manifest when it resized each image for srcset. In the demo none of 10,000 images kept it, not even the 3,944 seen only on the product's pages. A CDN that signs its own resize reached 5,668, and adding a watermark that finds the manifest again reached 9,582."
+slug: signed-once-stripped-at-every-width
+relatedCases:
+  - slug: multimodal-upload-preview
+  - slug: alt-text-decorative
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The badge stayed on the page</h2>
+  <div class="tone-junior">
+    <p>
+      A brand studio product makes campaign images with a generative model, and its customers publish them. On the product's own pages, each image had a small "AI" badge.
+    </p>
+    <p>
+      Matteo runs marketing for a bike shop. He downloaded a spring campaign image and posted it on a social network. The badge didn't come with it, because it was part of the product's page and never part of the file.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the demo's model of where 10,000 generated images go, the badge reaches 3,944 of them (39%): the ones only ever seen on the product's own pages. So the team embedded C2PA content credentials in every image, a signed record inside the file that says a model made it.
+    </p>
+    <p>
+      None of the 10,000 keep it, not even those 3,944. The CDN re-encodes each image to WebP at five widths for the page's <code>srcset</code> and writes the new files without the manifest. Every copy a visitor sees, saves or shares starts from one of those files.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The signing itself worked. Every original in storage had a valid manifest, and the tests that read the originals passed. No test read the file a visitor gets, the resized copy from the CDN.
+    </p>
+    <p>
+      Customers had started asking because of Article 50 of the EU AI Act. Its transparency rules apply from 2 August 2026, and they ask providers of generative systems to mark the output in a machine-readable format, so it can be detected as generated.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A signed record inside the file</h2>
+  <div class="tone-junior">
+    <p>
+      A C2PA manifest is a set of signed statements about a file: who signed it, with what tool, and what was done to it. For a generated image it records a term from a shared vocabulary kept by the IPTC, the International Press Telecommunications Council, whose label reads "Created using Generative AI".
+    </p>
+    <p>
+      The manifest sits inside the image file, in a part that isn't needed to draw the picture. Software that writes a new file can leave it out. The sharp image library for Node, for example, drops all metadata unless it is told to keep it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A manifest is tied to the exact bytes of its file by a hash, which the C2PA specification calls a hard binding. The spec says a hard binding matches that one asset only, and no rendition made from it. So a resized copy can't keep the old manifest as it is. Whatever does the resize has to sign a new manifest that names the original as its ingredient and records the resize as an action.
+    </p>
+    <p>
+      Cloudflare Images documents both outcomes. With its Preserve Content Credentials setting on, it appends signed optimization actions to images that already have credentials. With it off, the re-encoded output has none. In the demo, a CDN that keeps the manifest and signs its resize takes the count from 0 to 5,668 of 10,000 (57%).
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      No manifest survives a screenshot, which makes a new file from pixels alone. C2PA's answer is a soft binding: an invisible watermark in the pixels, or a fingerprint computed from them, that matches a copy back to a manifest kept in a store. In the demo the watermark brings the total to 9,582 (96%), and reaches 1,324 of 1,471 screenshots (90%).
+    </p>
+    <p>
+      The spec says a soft binding must never be used as a hard binding. Treat a watermark match as a pointer: fetch the manifest it points to, then validate that manifest like any other. Real detectors can miss a watermark and can match the wrong image. The demo's watermark does neither.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Read the file a visitor gets</h2>
+  <div class="tone-junior">
+    <p>
+      Aino, a frontend developer on the team, checked an image the way a visitor gets it. She opened a campaign page, saved the 640 px WebP file the browser had picked, and read it with C2PA Tool, the Content Authenticity Initiative's command line tool. It found no manifest. The original in storage had one.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The fix came in two steps. First the team turned on the CDN's setting that keeps the credentials and signs each resize as a new action. In the demo that takes the images that keep their credentials from 0 to 5,668: all 3,944 on the product's pages, 1,408 of the 3,531 uploaded to other platforms, and 316 of the 1,054 cropped in an editor.
+    </p>
+    <p>
+      The rest lose it on the way out. In the model, 4 in 10 platform uploads and 3 in 10 editor crops keep the credentials, and no screenshot does.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Then they added an invisible watermark when each image is generated, and kept a copy of every manifest in a store the watermark can look up. In the demo that brings the count to 9,582 of 10,000.
+    </p>
+    <p>
+      They also added a test that fetches all five widths from the CDN and fails if any comes back without a manifest.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A C2PA manifest the CDN drops on resize reaches 0 of 10,000 images (broken) vs. a CDN that signs its resize, plus a watermark that finds the manifest again, reaching 9,582 (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Publish ten thousand images</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Publish 10,000 images" in both versions. Look at the first row, the images seen only on the product's pages, in the column for a manifest the CDN drops.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the fixed version, compare the two columns for screenshots. A kept manifest reaches none of them, and the watermark reaches 9 in 10.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The run is seeded and follows the book's model. Each image takes one path. Platforms keep metadata 40% of the time and editors keep credentials 30% of the time. The watermark survives a platform upload 97% of the time, a screenshot 90% and a crop 70%, and it never matches the wrong image, which a real detector can.
+    </p>
+  </div>
+
+  {% demo {"title":"10,000 generated images signed with a C2PA manifest, sent out through a CDN that drops the manifest when it resizes (broken) or keeps it and signs its resize, with and without a watermark (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo sends 10,000 signed images out through a CDN that drops their manifest, and then through one that signs its resize, and counts how many can still say a model made them.","broken":"The CDN drops the manifest","fixed":"The CDN signs its resize","label":"Showing: The CDN signs its resize"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Write the disclosure as text next to the image, such as "Created with AI", as well as any icon. A screen reader reads the text, and so does anyone who doesn't know what the icon means.
+    </p>
+    <p>
+      Then make sure the file says it too. A download or a share leaves your page behind, and only the file goes with it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A pipeline may drop metadata on purpose, to keep EXIF camera data out of published files. That can be done without dropping the credentials. With credentials preserved, Cloudflare Images' default metadata mode keeps the C2PA data and the EXIF copyright tag, and drops the other EXIF, XMP and IPTC data. Its <code>none</code> mode drops C2PA too.
+    </p>
+    <p>
+      Check your own pipeline the same way. By default sharp converts to sRGB and strips all metadata, and the list of what its <code>keepMetadata()</code> keeps names EXIF, ICC, XMP and IPTC, with no mention of C2PA. A tool that copied the manifest bytes across would still leave a manifest whose hash no longer matches the file.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Test the files a visitor gets. In a WebP file, the C2PA specification puts the manifest store in a RIFF chunk with the id <code>C2PA</code>, so a test can fetch each width from the CDN and look for that chunk.
+    </p>
+    <pre class="case-code"><code>function hasC2paChunk(bytes) {
+  const tag = (at) =&gt; String.fromCharCode(...bytes.subarray(at, at + 4));
+  if (tag(0) !== 'RIFF' || tag(8) !== 'WEBP') return false;
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  for (let at = 12; at + 8 &lt;= bytes.length; ) {
+    if (tag(at) === 'C2PA') return true;
+    const size = view.getUint32(at + 4, true);
+    at += 8 + size + (size &amp; 1); // odd-sized chunks carry one padding byte
+  }
+  return false;
+}
+
+for (const width of [320, 640, 960, 1280, 1920]) {
+  test(`the ${width}px rendition still carries its manifest`, async () =&gt; {
+    const res = await fetch(renditionUrl('campaign/spring-hero.jpg', width));
+    expect(hasC2paChunk(new Uint8Array(await res.arrayBuffer()))).toBe(true);
+  });
+}</code></pre>
+    <p>
+      A chunk that is there proves only that the CDN kept it. To check that it is valid, read one rendition per release with the Reader from the Content Authenticity Initiative's SDK, whose validation state is Invalid, Valid or Trusted. Then check that the resize is recorded as an action, with the original as its ingredient.
+    </p>
+    <p>
+      Sign with a time-stamp as well. The SDK's docs warn that a manifest without one stops being valid when the signing credential expires or is revoked.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A brand studio embedded C2PA credentials in every image it generated, yet the images visitors saw had none. What removed them?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The browser, which drops metadata when it decodes an image to draw it</button>
+    <button class="case-check__opt" data-correct>The CDN, which wrote new WebP files at five widths without them</button>
+    <button class="case-check__opt">The signature, which stops being valid once the image is published</button>
+  </div>
+  <p class="case-check__why">The hook chapter: the CDN re-encodes each image to WebP at five widths for the page's srcset and writes the new files without the manifest. In the demo, none of the 10,000 images keep it.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A resizer copies a signed image's manifest, unchanged, into the smaller file it writes. What does a validator find?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A valid manifest, since nobody touched the signature itself</button>
+    <button class="case-check__opt">No manifest at all, since resizing always deletes metadata</button>
+    <button class="case-check__opt" data-correct>A manifest whose hash no longer matches the file's bytes</button>
+  </div>
+  <p class="case-check__why">The concept chapter: a manifest is tied to the exact bytes of its file by a hash, a hard binding that matches no rendition made from it. Whatever does the resize has to sign a new manifest that names the original as its ingredient.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A screenshot of a generated image has no metadata, but a detector finds its invisible watermark. What should the site do with the match?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Fetch the manifest it points to, then validate that manifest</button>
+    <button class="case-check__opt">Label the image as generated, since the watermark proves it</button>
+    <button class="case-check__opt">Ignore it, since only an embedded manifest counts as provenance</button>
+  </div>
+  <p class="case-check__why">The concept chapter: a soft binding must never be used as a hard binding, so treat a watermark match as a pointer to a stored manifest and validate that manifest. In the demo the watermark reaches 1,324 of 1,471 screenshots.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A badge on your own page stays on your page, so the file has to carry the label too.</div>
+        <div class="tone-mid">Read the file a visitor gets, because a resize that doesn't sign again drops the credentials.</div>
+        <div class="tone-staff">Have every transform sign its own step, add a watermark for copies that lose their metadata, and validate the manifest a watermark finds.</div>
+      </li>
+    </ul>
+  </div>
+</section>

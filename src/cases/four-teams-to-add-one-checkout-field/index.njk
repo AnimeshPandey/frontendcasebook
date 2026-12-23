@@ -1,0 +1,176 @@
+---
+description: "A shop's front end had one team per layer, so one new checkout field needed four teams to approve it, and in the demo 78% of 2,000 pull requests waited on two or more teams. Owning code by product area, with a platform team for shared modules, cut that to 25%, and to 9% once shared code shipped as versioned releases."
+slug: four-teams-to-add-one-checkout-field
+relatedCases:
+  - slug: feature-sliced-folders
+  - slug: design-system-major-version
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>One field, four approvals</h2>
+  <div class="tone-junior">
+    <p>
+      Vesna added a gift-message box to the checkout page of an online shop: one text field, saved with the order. The change touched four files. GitHub asked four different teams to review it, and the pull request could not merge until all four had approved.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The shop's front end had four teams, one per layer: UI components, state and data, pages and routing, and API clients. A <code>CODEOWNERS</code> file gave each layer's folders to its team, and the branch rule required a code owner's approval. A field that runs from a component to an API call crosses all four layers, so it needed all four teams.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Each review on its own was quick. The wait came from the hand-offs: in the demo's 2,000 pull requests, each layer team has to approve about half of them, and every extra team on a pull request adds another wait. Asked who owned checkout, people named four teams, which meant nobody.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Draw team lines where code changes together</h2>
+  <div class="tone-junior">
+    <p>
+      Give each team a product area, such as checkout or search, and let it own every layer inside that area. A change to checkout then needs the checkout team and nobody else. Code that every area uses, such as the design system and the HTTP client, goes to one platform team.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In a 1968 paper, Melvin Conway wrote that a system's design copies the communication structure of the organisation that builds it. Martin Fowler adds that teams split by layer produce layered code, where every feature needs close collaboration between the layers. Team Topologies names two team types that follow from this: a stream-aligned team, aligned to one flow of work, and a platform team, which provides an internal product that speeds those teams up.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The product areas can be read from history. For each pair of modules, divide the pull requests that changed both by those that changed either, then keep merging the two most similar groups until no pair is similar enough. On the demo's history this finds the six product areas exactly and leaves the four shared modules on their own, because they change with everything and with nothing in particular. History shows where the boundaries already are, which can differ from where they should be.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>One area at a time</h2>
+  <div class="tone-junior">
+    <p>
+      Bertil, who led the front end, counted before he moved anyone: how many merged pull requests had needed two or more teams. In the demo's history the answer is 1,562 of 2,000, or 78%.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Bertil, the front-end lead, had the teams group modules by what changed together, and the groups were the six product areas. They moved one area at a time, checkout first, and changed that area's <code>CODEOWNERS</code> line in the same pull request as the team change. In the demo the new file sends the gift-message change to one team, and 25% of pull requests still need two or more.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The four shared modules went to a new platform team. It ships them as versioned releases that product teams upgrade when they are ready, so a product pull request no longer edits the design system in place. In the demo that takes the share of pull requests needing two or more teams from 25% to 9%, and the modelled lead time from 1.40 to 1.14 days.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">CODEOWNERS by layer: 78% of pull requests wait on 2 or more teams (broken) vs. by product area with a platform team: 25%, or 9% with versioned releases (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Route 2,000 pull requests</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Route the pull requests" in both versions, and look at which teams Vesna's gift-message change waits for.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Then read the totals. The demo matches every file against the <code>CODEOWNERS</code> file shown, with the last matching line winning as it does on GitHub, and prices each pull request at 1 day plus 1.5 days for each extra team. That price is an illustrative model from the book.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The demo writes the fixed file itself, from the clusters it finds in the same 2,000 pull requests with a similarity threshold of 0.08. The clusters are scored on the history they came from, so a real team would measure the rate again after each move.
+    </p>
+  </div>
+
+  {% demo {"title":"2,000 pull requests routed by a CODEOWNERS file that gives each layer to a team (broken) or each product area to a team, with a platform team for shared modules (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo routes 2,000 pull requests through two CODEOWNERS files, one by layer and one by product area, and counts how many need two or more teams.","broken":"Owners by layer","fixed":"Owners by product area","label":"Showing: Owners by product area"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Keeping ownership true</h2>
+  <div class="tone-junior">
+    <p>
+      Change <code>CODEOWNERS</code> in the same pull request that changes a team. GitHub skips a line with a syntax error, and assigns no owner when a line names a team that doesn't exist or can't write to the repository. A file that falls behind the org chart fails quietly, and nobody is asked to review.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Order matters, because GitHub uses the last line that matches a file. A catch-all belongs at the top, as the owner of anything no later line claims. Moved to the bottom, it wins for every file: in the demo's history the platform team would become the only reviewer of all 2,000 pull requests, and the cross-team share would read 0%.
+    </p>
+    <pre class="case-code"><code># Later lines win, so the catch-all goes first.
+* @acme/platform
+/src/checkout/ @acme/checkout
+/src/search/ @acme/search</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Versioned releases cost something too: release work for the platform team, and product areas running different versions of the same module. They suit shared code that rarely changes. For shared code that changes every week, a spell of collaboration between the platform team and the product team driving the change may work better, and Team Topologies describes collaboration as a mode for a defined period. Check ownership in CI as well: GitHub's API lists syntax errors in the file, and a test with a matcher like the demo's can confirm that every folder under <code>src/</code> has an owning team.
+    </p>
+    <pre class="case-code"><code>gh api repos/acme/shop/codeowners/errors --jq '.errors[].message'</code></pre>
+    <pre class="case-code"><code>test('every folder under src/ has an owning team', () =&gt; {
+  const rules = parse(readFileSync('.github/CODEOWNERS', 'utf8'));
+  const dirs = readdirSync('src', { withFileTypes: true }).filter((d) =&gt; d.isDirectory());
+  expect(dirs.filter((d) =&gt; !ownersOf(`src/${d.name}/index.ts`, rules).length)).toEqual([]);
+});</code></pre>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Adding one field to checkout touches a component, a store, a page and an API client, and each layer has its own team. What change in the case lets that field need only one team?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Asking the four layer teams to review each other's work sooner</button>
+    <button class="case-check__opt" data-correct>Giving each team one product area, across every layer inside it</button>
+    <button class="case-check__opt">Merging all four layer teams into one big front-end team</button>
+  </div>
+  <p class="case-check__why">The concept chapter: give each team a product area, such as checkout, and let it own every layer inside it, so a change to checkout needs the checkout team and nobody else. Code every area uses goes to one platform team.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A <code>CODEOWNERS</code> file lists the product-area lines first and ends with <code>* @acme/platform</code>. Who is asked to review a change to <code>src/checkout/api/order.ts</code>?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">@acme/checkout, because its line names the more specific path</button>
+    <button class="case-check__opt">Both @acme/checkout and @acme/platform, since both lines match</button>
+    <button class="case-check__opt" data-correct>Only @acme/platform, because the last matching line wins</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: GitHub uses the last line that matches a file, so a catch-all at the bottom wins for every file. In the demo's history it would make the platform team the only reviewer of all 2,000 pull requests.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Clustering the demo's history by what changes together leaves the design system, HTTP client, router and i18n on their own. Why?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>They change with every product area, and with none in particular</button>
+    <button class="case-check__opt">They change too rarely for the history to hold enough data on them</button>
+    <button class="case-check__opt">The clustering threshold is set to keep shared code out on purpose</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the clustering finds the six product areas exactly and leaves the four shared modules alone, because they change with everything and with nothing in particular. The story chapter gives them to a platform team that ships versioned releases.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Give each team a product area, so most changes need only one team.</div>
+        <div class="tone-mid">Count the pull requests that need two or more teams, and draw team lines where modules change together.</div>
+        <div class="tone-staff">Keep CODEOWNERS in step with the org chart, put the catch-all first, and ship shared code as versioned releases.</div>
+      </li>
+    </ul>
+  </div>
+</section>

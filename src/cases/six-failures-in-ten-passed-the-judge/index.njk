@@ -1,0 +1,221 @@
+---
+description: "A support team checked its LLM judge against 1,000 answers its support lead had graded, and it agreed on 848. A judge that passed every answer would have agreed on 840, and this one passed 96 of the 160 answers she had failed. Written criteria, labelled examples and one pass/fail question per call cut that to 18."
+slug: six-failures-in-ten-passed-the-judge
+relatedCases:
+  - slug: evals-for-ui-diffs
+  - slug: evals-regression-golden
+  - slug: ab-test-peeking
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>848 of 1,000 looked good</h2>
+  <div class="tone-junior">
+    <p>
+      Juhani's team runs the help chat in a meal-kit app. A second language model, called the judge, reads each answer the chat gives and marks it pass or fail, so nobody has to read them all.
+    </p>
+    <p>
+      Before trusting the judge, Ximena from support marked 1,000 answers herself. In the team's test, the judge agreed with her on 848 of them. Then someone noticed that a judge that marked every answer "pass" would have agreed on 840.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The team checked its LLM judge against 1,000 answers that Ximena, the support lead, had graded by hand. In their test it agreed with her 84.8% of the time, so they let it grade every prompt change.
+    </p>
+    <p>
+      Ximena had passed 840 of those answers. A judge that passes everything agrees 84.0% of the time, so this one added less than a point. It passed 96 of the 160 answers she had failed.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Every prompt change to the help chat went through a gate: an LLM judge graded the new answers. Its check against 1,000 answers the support lead had labelled showed 84.8% agreement.
+    </p>
+    <p>
+      In the team's test, she had failed 160 of those answers, and the judge passed 96 of them. Corrected for chance, its Cohen's kappa was 0.37. A prompt change that broke refund answers could pass that gate with most of the broken answers marked fine.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Agreement that chance gives for free</h2>
+  <div class="tone-junior">
+    <p>
+      If 84 of every 100 answers are good, a judge that never reads them and always says "pass" is right 84 times in 100. High agreement can come from the good answers alone.
+    </p>
+    <p>
+      What matters is how many of the bad answers the judge catches. Count that on its own, apart from how many good answers it lets through.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Cohen's kappa measures agreement beyond what chance gives: κ = (p<sub>o</sub> − p<sub>e</sub>) ÷ (1 − p<sub>e</sub>). Here p<sub>o</sub> is how often the judge and people agree, and p<sub>e</sub> is how often they would agree if each said "pass" at its own rate without reading.
+    </p>
+    <p>
+      In the team's test, people passed 84% of the answers and the judge passed 88%, so p<sub>e</sub> = 0.84 × 0.88 + 0.16 × 0.12 = 0.758. The judge's 0.848 becomes a kappa of 0.37. A kappa of 0 is no better than chance, and 1 is full agreement.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Kappa is still one number, and it hides which way the judge is wrong. Treat people's labels as the truth and report two rates beside it: failures the judge caught, out of all the failures people found, and passes it kept, out of all the passes.
+    </p>
+    <p>
+      In the team's test, the generic judge caught 64 of 160 failures and kept 784 of 840 passes. A release gate depends on the first rate. Of the judge's 848 agreements, 784 were passes kept, so agreement mostly measures the second.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Criteria, examples, one question per call</h2>
+  <div class="tone-junior">
+    <p>
+      Ximena wrote down what makes an answer fail, such as a wrong refund amount or a delivery date the app doesn't offer. Juhani gave the judge those rules and a few answers she had already marked, and asked it one pass-or-fail question at a time.
+    </p>
+    <p>
+      In the team's test, the new judge passed 18 of the 160 bad answers, down from 96.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The team changed the judge one step at a time and graded the same 1,000 answers after each step. In their test, written criteria raised kappa from 0.37 to 0.58. Labelled passes and failures in the prompt raised it to 0.74. One pass/fail criterion per call raised it to 0.82.
+    </p>
+    <p>
+      Agreement went from 84.8% to 95.1%. Over the same steps, the failures the judge passed fell from 96 of 160 to 18.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The labelled answers in the judge's prompt came from a separate pile, never from the 1,000 it is measured on, because a judge graded on its own examples looks better than it is. Hamel Husain's guide to LLM judges says the same: keep the examples you test the judge on out of its prompt.
+    </p>
+    <p>
+      They also re-check the judge whenever Ximena changes the criteria. Shankar and colleagues found that people refine their criteria while they grade, which they call criteria drift, so a judge written from last month's rules can fall out of step with this month's labels.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A generic judge read by agreement alone passes 96 of 160 failed answers (broken) vs. a judge with criteria, examples and one question per call, read by kappa: 18 of 160 (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Grade 1,000 answers</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Grade 1,000 answers" in both versions. Look at the answers people failed that the judge passed, and at the line about a judge that passes everything.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Compare the generic judge's agreement with the pass-everything judge's. Then read kappa and the failures caught, which show what the agreement figure leaves out.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The answers and judges come from the book chapter's seeded model, so every run gives the same counts. In that model each judge's error rates are fixed and independent of the answer. A real judge's are not: Zheng and colleagues found LLM judges favour longer answers and some answer positions over others.
+    </p>
+  </div>
+
+  {% demo {"title":"An LLM judge grading 1,000 answers that people also graded: a generic judge read by agreement (broken) vs. a judge with criteria, labelled examples and one pass/fail question per call, read by kappa and failures caught (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo grades 1,000 answers with an LLM judge and compares its grades with people's, by agreement, by Cohen's kappa and by the failures it passes.","broken":"Generic judge","fixed":"Judge with criteria","label":"Showing: Judge with criteria"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Keeping the judge honest</h2>
+  <div class="tone-junior">
+    <p>
+      Put two counts on the team's dashboard: bad answers the judge caught, out of all the bad answers people found, and good answers it passed, out of all the good ones. One agreement figure can look fine while most bad answers get through.
+    </p>
+    <p>
+      Make labelling quick, too: one answer on screen with the order it was about, Pass and Fail buttons, and a box for a short reason. Hamel Husain's guide asks the expert for a pass or fail with a written critique, and says reviewing should take the expert as little effort as possible.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Keep Ximena's labels in the repo next to the prompt, and run the judge over them in CI whenever the judge's prompt or model changes. The team fails the build below a kappa of 0.7 or below 85% of failures caught; those bars are their choice. The generic judge fails both, and the improved one passes both.
+    </p>
+    <pre class="case-code"><code>export function judgeReport(people, judge) {
+  const n = people.length;
+  let agree = 0, peoplePass = 0, judgePass = 0, caught = 0;
+  for (let i = 0; i &lt; n; i++) {
+    if (people[i] === judge[i]) agree++;
+    if (people[i]) peoplePass++;
+    if (judge[i]) judgePass++;
+    if (!people[i] &amp;&amp; !judge[i]) caught++;
+  }
+  const po = agree / n;
+  const pe = (peoplePass / n) * (judgePass / n) + (1 - peoplePass / n) * (1 - judgePass / n);
+  return { kappa: pe === 1 ? 1 : (po - pe) / (1 - pe), caught: caught / (n - peoplePass) };
+}
+
+test('the judge agrees beyond chance and catches the failures', async () =&gt; {
+  const labels = await loadLabels('evals/judge-labels.json');
+  const verdicts = await Promise.all(labels.map((l) =&gt; runJudge(l.answer)));
+  const r = judgeReport(labels.map((l) =&gt; l.pass), verdicts);
+  expect(r.kappa).toBeGreaterThanOrEqual(0.7);
+  expect(r.caught).toBeGreaterThanOrEqual(0.85);
+});</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Kappa moves with the share of failures, even when the judge stays the same. With the improved judge's rates in the demo's model, which catch 88% of failures and keep 97% of passes, kappa is 0.83 on a set where people fail 15 in 100 answers and 0.70 on one where they fail 5 in 100. Compare kappa only between runs on the same labelled set, and keep the two rates beside it.
+    </p>
+    <p>
+      A check in code is better than a judge when the rule is mechanical, such as "the answer links to the refund page". Anthropic's guide to building evaluations calls code-based grading the fastest and most reliable kind. Keep the judge for what code can't check, such as whether an answer is polite.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">People mark 84 of every 100 answers as good. An LLM judge agrees with them on 85 of every 100. What does that say about the judge?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It's a good judge, since it agrees with people far more often than not</button>
+    <button class="case-check__opt" data-correct>Very little, since a judge that passes everything would agree 84 times</button>
+    <button class="case-check__opt">It's ready to gate releases, as long as people graded those answers carefully</button>
+  </div>
+  <p class="case-check__why">The concept chapter: if 84 of every 100 answers are good, a judge that never reads them and always says "pass" is right 84 times in 100. What matters is how many of the bad answers the judge catches.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">In the demo, the generic judge agrees with people on 84.8% of answers, but its Cohen's kappa is only 0.37. Where does the gap come from?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Kappa counts only the answers people failed, and it missed most of them</button>
+    <button class="case-check__opt">Kappa weights hard answers more, and the judge got those wrong</button>
+    <button class="case-check__opt" data-correct>Kappa takes out the 75.8% the two would agree on by chance alone</button>
+  </div>
+  <p class="case-check__why">The concept chapter: kappa measures agreement beyond chance. People passed 84% and the judge 88%, so chance agreement is 0.84 × 0.88 + 0.16 × 0.12 = 0.758, and the judge's 0.848 becomes a kappa of 0.37.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A judge scored a kappa of 0.83 on labels where people failed 15 in 100 answers. On new labels where they fail 5 in 100, it scores 0.70, with the same prompt and model. What is the likely reason?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Kappa depends on how many answers fail, so compare it on the same set</button>
+    <button class="case-check__opt">The judge model drifted, so pin a snapshot and run the new set again</button>
+    <button class="case-check__opt">The new labels are noisier, so the 0.83 from the old set still holds</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: kappa moves with the share of failures even when the judge stays the same. With the improved judge's rates, it is 0.83 when people fail 15 in 100 and 0.70 when they fail 5 in 100, so compare kappa only on the same labelled set.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">When most answers are good, a judge can agree with people most of the time and still miss most of the bad ones.</div>
+        <div class="tone-mid">Check an LLM judge with kappa and with the share of failures it catches, never with raw agreement alone.</div>
+        <div class="tone-staff">Give the judge criteria, labelled examples and one pass/fail question per call, measure it on answers it never saw, and re-check it when the criteria move.</div>
+      </li>
+    </ul>
+  </div>
+</section>
