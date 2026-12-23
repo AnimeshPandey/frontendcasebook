@@ -25,7 +25,7 @@ function setup(vp, mode) {
     <div data-frame style="position:relative;contain:layout paint;overflow-anchor:none;height:300px;margin-top:10px;border:1px solid var(--casebook-border);border-radius:10px;background:var(--casebook-bg);">
       <div data-page style="height:100%;overflow:auto;${fixed ? 'scrollbar-gutter:stable;' : ''}">
         <div data-content style="padding:0 10px 10px;background:var(--casebook-bg);">
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--casebook-border);">
+          <div class="dk-flex dk-between dk-items-center dk-p-8-0 dk-border-b">
             <strong style="font-size:14px;color:var(--casebook-ink);">Northwind</strong>
             <button class="dk-btn" type="button" data-open aria-expanded="false" aria-controls="rnd-drawer">☰ Menu</button>
           </div>

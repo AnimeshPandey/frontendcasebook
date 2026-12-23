@@ -17,7 +17,7 @@ function setup(vp, mode) {
         <button type="button" data-update style="${BTN}min-height:36px;background:var(--casebook-bg);color:var(--casebook-ink);border-color:var(--casebook-bg);">Update</button>
       </div>`}
       <div class="dk-p-10">
-        <table class="dk-w-full dk-collapse">${ROWS.map(([k, v]) => `<tr><th scope="row" style="text-align:left;font-weight:400;padding:4px 0;border-bottom:1px solid var(--casebook-border);">${k}</th><td style="text-align:right;padding:4px 0;border-bottom:1px solid var(--casebook-border);">${v}</td></tr>`).join('')}</table>
+        <table class="dk-w-full dk-collapse">${ROWS.map(([k, v]) => `<tr><th class="dk-text-left dk-fw-400 dk-p-4-0 dk-border-b" scope="row">${k}</th><td style="text-align:right;padding:4px 0;border-bottom:1px solid var(--casebook-border);">${v}</td></tr>`).join('')}</table>
         <button class="dk-btn dk-mt-10" type="button" data-export>Export CSV</button>
         <div class="dk-mt-6" data-msg></div>
       </div>

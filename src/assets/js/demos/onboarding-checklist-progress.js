@@ -46,7 +46,7 @@ function setup(vp, mode) {
     $('[data-count]').textContent = `${done} of ${tasks.length} done`;
     $('[data-bar]').style.width = `${pct}%`;
     $('[data-list]').innerHTML = tasks.map((t, i) => `
-      <li style="display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-top:1px solid var(--casebook-border);font-size:13px;">
+      <li class="dk-flex dk-gap-8 dk-items-center dk-between dk-p-6-0 dk-border-t dk-fs-13">
         <span style="${t.done ? 'text-decoration:line-through;color:var(--casebook-ink-faint);' : ''}">${t.done ? '✓ ' : ''}${t.label}${fixed && !t.done ? ` <span class="dk-faint">· ${t.min} min</span>` : ''}</span>
         ${t.done ? '' : `<button class="dk-btn" type="button" data-task="${i}">Do it</button>`}
       </li>`).join('');

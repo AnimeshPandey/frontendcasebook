@@ -81,7 +81,7 @@ export function initDemo(root) {
       if (key === 'self') value.self = value;
       const json = judge(f, viaJson(value));
       const clone = judge(f, await viaChannel(value));
-      rows.push(`<tr><th scope="row" style="text-align:left;padding:5px 6px;border-bottom:1px solid var(--casebook-border);font-weight:600;">${key} <span style="font-weight:400;color:var(--casebook-ink-muted);">(${label})</span></th>${cell(json)}${cell(clone)}</tr>`);
+      rows.push(`<tr><th scope="row" style="text-align:left;padding:5px 6px;border-bottom:1px solid var(--casebook-border);font-weight:600;">${key} <span class="dk-fw-400 dk-muted">(${label})</span></th>${cell(json)}${cell(clone)}</tr>`);
     }
     host.querySelector('[data-rows]').innerHTML = rows.join('');
 

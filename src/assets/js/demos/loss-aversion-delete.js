@@ -51,7 +51,7 @@ function setup(vp, mode) {
   const meta = (p) => (p.tasks ? `${p.tasks} tasks, ${p.files} files, ${p.people} people` : 'Empty, only you');
 
   const render = () => {
-    list.innerHTML = live.map((p) => `<li style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--casebook-border);font-size:13px;color:var(--casebook-ink);"><span><strong>${p.name}</strong><br><span class="dk-fs-12 dk-muted">${meta(p)}</span></span><button type="button" data-del="${p.name}" aria-label="Delete ${p.name}" style="${BTN}padding:4px 10px;font-size:12px;">Delete</button></li>`).join('');
+    list.innerHTML = live.map((p) => `<li class="dk-flex dk-between dk-items-center dk-gap-8 dk-p-8-0 dk-border-b dk-fs-13 dk-ink"><span><strong>${p.name}</strong><br><span class="dk-fs-12 dk-muted">${meta(p)}</span></span><button type="button" data-del="${p.name}" aria-label="Delete ${p.name}" style="${BTN}padding:4px 10px;font-size:12px;">Delete</button></li>`).join('');
     $('[data-trash]').innerHTML = trash.length ? `<p style="margin:10px 0 4px;font-size:12px;font-weight:700;color:var(--casebook-ink-muted);">Recently deleted, kept for 30 days</p>` + trash.map((p) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;color:var(--casebook-ink-muted);padding:3px 0;">${p.name}<button type="button" data-restore="${p.name}" style="${BTN}padding:3px 9px;font-size:12px;">Restore</button></div>`).join('') : '';
     $('[data-lost]').textContent = lost ? `${lost}, no way back` : '0';
     $('[data-lost]').style.color = lost ? BAD : OK;

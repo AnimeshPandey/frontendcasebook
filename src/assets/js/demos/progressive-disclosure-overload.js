@@ -28,7 +28,7 @@ function setup(vp, mode) {
     if (screen === 'Account') {
       const all = fixed ? SETTINGS : [...SETTINGS.slice(0, 2), ...ADVANCED.slice(0, 7), 'Password', ...ADVANCED.slice(7), SETTINGS[3]];
       const list = all.map((s) => `<button type="button" data-go="${s}" style="${ITEM}">${s}</button>`).join('');
-      return fixed ? `${list}<details style="padding:4px 10px;font-size:13px;"><summary style="min-height:32px;cursor:pointer;">Advanced settings (${ADVANCED.length})</summary>${ADVANCED.map((s) => `<div style="padding:4px 0;">${s}</div>`).join('')}</details>` : list;
+      return fixed ? `${list}<details style="padding:4px 10px;font-size:13px;"><summary style="min-height:32px;cursor:pointer;">Advanced settings (${ADVANCED.length})</summary>${ADVANCED.map((s) => `<div class="dk-p-4-0">${s}</div>`).join('')}</details>` : list;
     }
     return `<p style="margin:0;padding:12px;font-size:13px;">${screen === 'Password' ? 'Change password: current, new, confirm.' : `${screen} screen.`}</p>`;
   };
@@ -39,7 +39,7 @@ function setup(vp, mode) {
         ${fixed ? '' : `<button type="button" data-menu aria-expanded="${menuOpen}" aria-label="Menu" style="${BTN}min-height:36px;min-width:40px;">☰</button>`}
         <strong class="dk-fs-13">${screen}</strong>
       </div>
-      <div style="flex:1;overflow:auto;">${body()}</div>
+      <div class="dk-flex-1 dk-overflow-auto">${body()}</div>
       ${fixed ? `<nav aria-label="Main" style="display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--casebook-border);">${TABS.map((t) => `<button type="button" data-go="${t}" aria-current="${screen === t ? 'page' : 'false'}" style="${ITEM}border:0;text-align:center;font-size:12px;${screen === t ? 'font-weight:700;' : ''}">${t}</button>`).join('')}</nav>` : ''}
       ${menuOpen ? `<nav aria-label="Menu" style="position:absolute;inset:44px 30% 0 0;overflow:auto;background:var(--casebook-bg);border-right:1px solid var(--casebook-border);">${MENU.map((m) => `<button type="button" data-go="${m}" style="${ITEM}">${m}</button>`).join('')}</nav>` : ''}`;
     $('[data-menu]')?.addEventListener('click', () => { tap(MENU.length); menuOpen = !menuOpen; draw(); });

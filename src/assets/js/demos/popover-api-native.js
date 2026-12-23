@@ -39,7 +39,7 @@ function setup(vp, mode) {
           </div>
         </div>`).join('')}
     </div>
-    <ol data-log aria-live="polite" style="list-style:none;margin:12px 0 0;padding:0;font-size:12.5px;color:var(--casebook-ink-muted);"></ol>`;
+    <ol class="dk-list-none dk-m-t12 dk-p-0 dk-fs-12-5 dk-muted" data-log aria-live="polite"></ol>`;
 
   const log = vp.querySelector('[data-log]');
   const menus = [...vp.querySelectorAll('[data-menu]')];

@@ -180,14 +180,14 @@ function drawMap(el, s) {
 function setup(vp, mode, ui) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
-    <p style="margin:0;font-size:13px;">A 1024 × 768 map at zoom 12 is dragged for ${fmt(PAN.frames)} frames, with flings and reversals. Each tile arrives 6 to 12 frames after its download starts. ${fixed ? 'The map asks for the tiles on screen and for one ring of tiles around them.' : 'The map asks for a tile only once it is on screen.'}</p>
-    <fieldset style="min-width:0;margin:8px 0 0;padding:0;border:0;font-size:13px;">
-      <legend style="padding:0;font-weight:700;">Downloads at a time</legend>
-      ${OPTIONS.map(([v, t]) => `<label style="display:flex;flex-wrap:nowrap;gap:8px;align-items:center;min-height:32px;"><input type="radio" name="bmt-limit" value="${v}"${v === ui.limit ? ' checked' : ''} style="flex:none;margin:0;accent-color:var(--casebook-accent);"><span style="flex:1;min-width:0;">${t}</span></label>`).join('')}
+    <p class="dk-m-0 dk-fs-13">A 1024 × 768 map at zoom 12 is dragged for ${fmt(PAN.frames)} frames, with flings and reversals. Each tile arrives 6 to 12 frames after its download starts. ${fixed ? 'The map asks for the tiles on screen and for one ring of tiles around them.' : 'The map asks for a tile only once it is on screen.'}</p>
+    <fieldset class="dk-min-w-0 dk-m-t8 dk-p-0 dk-border-0 dk-fs-13">
+      <legend class="dk-p-0 dk-fw-700">Downloads at a time</legend>
+      ${OPTIONS.map(([v, t]) => `<label style="display:flex;flex-wrap:nowrap;gap:8px;align-items:center;min-height:32px;"><input class="dk-flex-none dk-m-0 dk-accent" type="radio" name="bmt-limit" value="${v}"${v === ui.limit ? ' checked' : ''}><span class="dk-flex-1 dk-min-w-0">${t}</span></label>`).join('')}
     </fieldset>
     <button class="dk-btn dk-mt-8" type="button" data-run>Drag the map</button>
-    <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.5;"></div>
-    <div data-view hidden style="font-size:13px;"></div>`;
+    <div class="dk-mt-8 dk-fs-13 dk-lh-15" data-out role="status"></div>
+    <div class="dk-fs-13" data-view hidden></div>`;
   const out = vp.querySelector('[data-out]');
   const view = vp.querySelector('[data-view]');
 
@@ -212,11 +212,11 @@ function setup(vp, mode, ui) {
     view.innerHTML = `
       <div data-map aria-hidden="true" style="position:relative;width:100%;max-width:360px;aspect-ratio:6 / 5;overflow:hidden;margin-top:10px;border:1px solid var(--casebook-border);background:var(--casebook-bg);"></div>
       <p style="display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 0;font-size:12px;color:var(--casebook-ink-muted);"><span>Outlined box: the screen</span><span>${swatch('blank')}blank on screen</span><span>${swatch('coming')}on the way</span><span>${swatch('shown')}loaded</span></p>
-      <label style="display:block;margin-top:8px;">Frame <span data-fnum></span>
+      <label class="dk-block dk-mt-8">Frame <span data-fnum></span>
         <input type="range" data-frame min="1" max="${PAN.frames}" value="${peak + 1}" style="display:block;width:100%;height:32px;margin:4px 0 0;accent-color:var(--casebook-accent);">
       </label>
-      <p data-cap style="margin:4px 0 0;"></p>
-      <p style="margin:10px 0 4px;font-size:12px;color:var(--casebook-ink-muted);">Blank tiles on screen, 30 frames to a bar, same scale in both versions. The first bar is the first screen loading.</p>
+      <p class="dk-m-t4" data-cap></p>
+      <p class="dk-mt-10 dk-mb-4 dk-fs-12 dk-muted">Blank tiles on screen, 30 frames to a bar, same scale in both versions. The first bar is the first screen loading.</p>
       <div aria-hidden="true" style="display:flex;align-items:flex-end;gap:1px;height:48px;border-bottom:1px solid var(--casebook-border);">${bars(mine.frames).map((v) => `<span style="flex:1;min-width:0;height:${((100 * v) / top).toFixed(1)}%;background:var(--casebook-critical);"></span>`).join('')}</div>
       <div aria-hidden="true" style="position:relative;height:6px;overflow:hidden;"><span data-mark style="position:absolute;top:0;width:2px;height:6px;background:var(--casebook-ink);"></span></div>
       ${PRM ? '' : '<button class="dk-btn dk-mt-8" type="button" data-play>Play the drag</button>'}`;

@@ -24,7 +24,7 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">A tab opened before a deploy, then used after it. ${fixed ? 'Old assets are kept for an hour and the tab polls for new versions.' : 'Each deploy replaces every file on the CDN.'}</p>
     <button class="dk-btn dk-mt-8" type="button" data-run>Deploy, then keep using the tab</button>
-    <ol data-log role="list" style="list-style:none;padding:0;margin:8px 0 0;display:grid;gap:4px;font-size:12.5px;line-height:1.5;"></ol>
+    <ol class="dk-list-none dk-p-0 dk-m-t8 dk-grid dk-gap-4 dk-fs-12-5 dk-lh-15" data-log role="list"></ol>
     <div class="dk-mt-6 dk-fs-13 dk-lh-16" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
   $('[data-run]').addEventListener('click', () => {

@@ -63,11 +63,11 @@ export function legit(isolate) {
   return LEGIT.map((l) => ({ who: l.who, status: respond(l.req, isolate), reason: isolate ? allowRequest(l.req).reason : 'no policy' }));
 }
 
-const MUTED = 'font-size:12px;color:var(--casebook-ink-muted);';
-const PRE = 'margin:8px 0 0;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--casebook-mono, monospace);';
-const ROW = 'padding:6px 0;border-top:1px solid var(--casebook-border);';
+const MUTED = 'dk-fs-12 dk-muted';
+const PRE = 'dk-m-t8 dk-p-8-10 dk-border dk-r-8 dk-fs-12 dk-pre-wrap dk-break dk-mono';
+const ROW = 'dk-p-6-0 dk-border-t';
 
-const boxes = (known) => `<p style="margin:8px 0 0;display:flex;flex-wrap:wrap;gap:6px;" aria-hidden="true">${[...CODE].map((_, i) => `<span style="display:inline-block;min-width:2ch;padding:4px 8px;text-align:center;border:1px solid var(--casebook-border);border-radius:6px;font-family:var(--casebook-mono, monospace);">${known[i] ?? '?'}</span>`).join('')}</p>`;
+const boxes = (known) => `<p class="dk-m-t8 dk-flex dk-wrap dk-gap-6" aria-hidden="true">${[...CODE].map((_, i) => `<span style="display:inline-block;min-width:2ch;padding:4px 8px;text-align:center;border:1px solid var(--casebook-border);border-radius:6px;font-family:var(--casebook-mono, monospace);">${known[i] ?? '?'}</span>`).join('')}</p>`;
 
 function stepText({ tried, hit }, i) {
   if (hit === null) return `Digit ${i + 1}: 0 to 9 all fired error, so the quiz page gave up.`;
@@ -78,10 +78,10 @@ function stepText({ tried, hit }, i) {
 function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
-    <p style="margin:0;font-size:13px;">Dana is signed in to mail.example in one tab. In another she opens quiz.example, which adds script tags pointing at the mail search, one guess at a time. Her session cookie is SameSite=None, so it goes with each one. ${fixed
+    <p class="dk-m-0 dk-fs-13">Dana is signed in to mail.example in one tab. In another she opens quiz.example, which adds script tags pointing at the mail search, one guess at a time. Her session cookie is SameSite=None, so it goes with each one. ${fixed
       ? 'The mail server now checks Fetch Metadata first: a cross-site request that is not a GET navigation gets 403 before the search runs.'
       : 'The search answers 200 when a message matches and 404 when none does.'}</p>
-    <pre style="${PRE}">GET /api/search?q=from:bank+code:+7
+    <pre class="${PRE}">GET /api/search?q=from:bank+code:+7
 Sec-Fetch-Site: cross-site
 Sec-Fetch-Mode: no-cors
 Sec-Fetch-Dest: script
@@ -89,8 +89,8 @@ Cookie: session=… (SameSite=None)
 
 Answer: ${fixed ? '403, before the search runs' : '200 if a message matches, 404 if none'}</pre>
     <button class="dk-btn dk-mt-8" type="button" data-run>Run the quiz page</button>
-    <div data-out style="margin-top:8px;font-size:13px;line-height:1.5;">
-      <p role="status" data-status style="margin:0;"></p>
+    <div class="dk-mt-8 dk-fs-13 dk-lh-15" data-out>
+      <p class="dk-m-0" role="status" data-status></p>
       <div data-detail></div>
     </div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {
@@ -103,12 +103,12 @@ Answer: ${fixed ? '403, before the search runs' : '200 if a message matches, 404
       + ` ${working} of ${l.length} legitimate requests worked.`;
     vp.querySelector('[data-detail]').innerHTML = `
       ${boxes(r.known)}
-      <ul style="list-style:none;margin:8px 0 0;padding:0;">${r.steps.map((s, i) => `<li style="${ROW}">${stepText(s, i)}</li>`).join('')}</ul>
-      <p style="margin:8px 0 0;">${fixed
+      <ul class="dk-list-none dk-m-t8 dk-p-0">${r.steps.map((s, i) => `<li class="${ROW}">${stepText(s, i)}</li>`).join('')}</ul>
+      <p class="dk-m-t8">${fixed
         ? 'Every guess got the same 403, so load or error says nothing about the mailbox.'
         : 'It never read a byte of any response. The load and error events were enough.'}</p>
-      <p style="margin:12px 0 0;font-weight:700;">Legitimate requests to the same server</p>
-      <ul style="list-style:none;margin:0;padding:0;">${l.map((x) => `<li style="${ROW}">${x.who}: <strong>${x.status}</strong><br><span style="${MUTED}">${x.reason}</span></li>`).join('')}</ul>`;
+      <p class="dk-m-t12 dk-fw-700">Legitimate requests to the same server</p>
+      <ul class="dk-list-none dk-m-0 dk-p-0">${l.map((x) => `<li class="${ROW}">${x.who}: <strong>${x.status}</strong><br><span class="${MUTED}">${x.reason}</span></li>`).join('')}</ul>`;
   });
 }
 

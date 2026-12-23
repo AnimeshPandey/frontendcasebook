@@ -55,7 +55,7 @@ function setup(vp, mode) {
     const n = state.opened.filter(Boolean).length;
     out.innerHTML = `
       ${fixed ? `<p style="margin:0 0 6px;">Recovery code you printed: <code class="dk-break">${state.code}</code></p>` : ''}
-      <ul class="dk-list-none dk-m-0 dk-p-0">${state.opened.map((text, i) => `<li style="padding:6px 0;border-top:1px solid var(--casebook-border);"><span style="color:${text ? OK : BAD};">${text || "Can't be decrypted"}</span><br><span class="dk-fs-12 dk-muted">The server has</span> <code class="dk-fs-12 dk-break">${hex(state.server.notes[i].data).slice(0, 24)}…</code></li>`).join('')}</ul>
+      <ul class="dk-list-none dk-m-0 dk-p-0">${state.opened.map((text, i) => `<li class="dk-p-6-0 dk-border-t"><span style="color:${text ? OK : BAD};">${text || "Can't be decrypted"}</span><br><span class="dk-fs-12 dk-muted">The server has</span> <code class="dk-fs-12 dk-break">${hex(state.server.notes[i].data).slice(0, 24)}…</code></li>`).join('')}</ul>
       <p style="margin:8px 0 0;">${fixed
         ? `<strong class="dk-ok">${n} of ${NOTES.length} notes are back.</strong> The code unlocked the key, and the key opened the notes.`
         : `<strong class="dk-bad">${n} of ${NOTES.length} notes can be read.</strong> They are all still on the server. The key went with the laptop, and support can't help, because nobody else ever had it.`}</p>`;

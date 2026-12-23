@@ -18,7 +18,7 @@ export function initDemo(root) {
   ${useRef ? '✓ Updater function: always starts from the latest count' : '✗ Handler created once: it only ever sees 0'}
 </p>
 <div style="display:flex;align-items:center;gap:16px;margin-bottom:14px;">
-  <div style="text-align:center;">
+  <div class="dk-text-center">
     <p style="margin:0 0 4px;font-size:11px;color:var(--casebook-ink-faint);">Count</p>
     <p id="cbk-count" style="margin:0;font-size:32px;font-weight:700;color:var(--casebook-ink);">0</p>
   </div>

@@ -17,7 +17,7 @@ function setup(vp, mode) {
     <style>@keyframes cbk-spin{to{transform:rotate(360deg)}}</style>
     <div data-app style="position:relative;min-height:230px;padding:10px;border:1px solid var(--casebook-border);border-radius:8px;font-size:13px;overflow:hidden;">
       <div class="dk-flex dk-between dk-gap-8 dk-items-center"><strong>Launch video</strong><button class="dk-btn" type="button" data-export>Export video</button></div>
-      <ul class="dk-list-none dk-m-t8 dk-p-0">${NOTES.map((n, i) => `<li style="padding:4px 0;border-top:1px solid var(--casebook-border);"><label style="display:flex;gap:8px;align-items:center;min-height:44px;"><input type="checkbox" data-note="${i}"> ${n}</label></li>`).join('')}</ul>
+      <ul class="dk-list-none dk-m-t8 dk-p-0">${NOTES.map((n, i) => `<li class="dk-p-4-0 dk-border-t"><label style="display:flex;gap:8px;align-items:center;min-height:44px;"><input type="checkbox" data-note="${i}"> ${n}</label></li>`).join('')}</ul>
       <div data-layer></div>
     </div>
     <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-timer aria-hidden="true"></div>

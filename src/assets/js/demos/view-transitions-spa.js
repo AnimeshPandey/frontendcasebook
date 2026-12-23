@@ -21,7 +21,7 @@ function setup(vp, mode) {
   const $ = (s) => vp.querySelector(s);
   const main = $('[data-main]');
   const out = $('[data-out]');
-  const render = (p) => { main.innerHTML = `<h3 tabindex="-1" style="margin:0 0 4px;font-size:16px;">${PAGES[p][0]}</h3><p style="margin:0;font-size:13px;">${PAGES[p][1]}</p>`; };
+  const render = (p) => { main.innerHTML = `<h3 class="dk-m-b4 dk-fs-16" tabindex="-1">${PAGES[p][0]}</h3><p style="margin:0;font-size:13px;">${PAGES[p][1]}</p>`; };
   render('/');
 
   vp.querySelectorAll('[data-go]').forEach((a) => a.addEventListener('click', async (e) => {

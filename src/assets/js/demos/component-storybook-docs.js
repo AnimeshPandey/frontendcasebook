@@ -15,9 +15,9 @@ function setupBroken(vp) {
     <div style="border:1px solid var(--casebook-border);border-radius:8px;padding:12px 14px;background:var(--casebook-surface-2);font-size:12.5px;line-height:1.7;">
       <strong>&lt;Button&gt;</strong>
       <table class="dk-w-full dk-collapse dk-mt-8 dk-fs-12">
-        <tr class="dk-border-b"><td style="padding:4px 8px 4px 0;color:var(--casebook-ink-faint);">Prop</td><td style="padding:4px 0;color:var(--casebook-ink-faint);">Type</td></tr>
-        <tr><td style="padding:4px 8px 4px 0;"><code>size</code></td><td style="padding:4px 0;">"small" | "large"</td></tr>
-        <tr><td style="padding:4px 8px 4px 0;"><code>onClick</code></td><td style="padding:4px 0;">function</td></tr>
+        <tr class="dk-border-b"><td style="padding:4px 8px 4px 0;color:var(--casebook-ink-faint);">Prop</td><td class="dk-p-4-0 dk-faint">Type</td></tr>
+        <tr><td style="padding:4px 8px 4px 0;"><code>size</code></td><td class="dk-p-4-0">"small" | "large"</td></tr>
+        <tr><td style="padding:4px 8px 4px 0;"><code>onClick</code></td><td class="dk-p-4-0">function</td></tr>
       </table>
       <p style="margin:10px 0 0;color:var(--casebook-ink-faint);">Usage: <code>&lt;Button size="large"&gt;Continue&lt;/Button&gt;</code></p>
     </div>
@@ -31,9 +31,9 @@ function setupFixed(vp) {
     <div style="border:1px solid var(--casebook-border);border-radius:8px;padding:12px 14px;background:var(--casebook-surface-2);font-size:12.5px;line-height:1.7;">
       <strong>Button</strong> <span class="dk-faint dk-fs-11">. Live controls, from Button.tsx's real props</span>
       <table class="dk-w-full dk-collapse dk-mt-8 dk-fs-12">
-        <tr class="dk-border-b"><td style="padding:4px 8px 4px 0;color:var(--casebook-ink-faint);">Control</td><td style="padding:4px 0;color:var(--casebook-ink-faint);">Value</td></tr>
-        <tr><td style="padding:4px 8px 4px 0;"><code>variant</code></td><td style="padding:4px 0;">select: primary | secondary</td></tr>
-        <tr><td style="padding:4px 8px 4px 0;"><code>onClick</code></td><td style="padding:4px 0;">action logger</td></tr>
+        <tr class="dk-border-b"><td style="padding:4px 8px 4px 0;color:var(--casebook-ink-faint);">Control</td><td class="dk-p-4-0 dk-faint">Value</td></tr>
+        <tr><td style="padding:4px 8px 4px 0;"><code>variant</code></td><td class="dk-p-4-0">select: primary | secondary</td></tr>
+        <tr><td style="padding:4px 8px 4px 0;"><code>onClick</code></td><td class="dk-p-4-0">action logger</td></tr>
       </table>
       <p style="margin:10px 0 0;color:var(--casebook-accent-ink);">size doesn't appear. There's no prop type to generate it from anymore.</p>
     </div>

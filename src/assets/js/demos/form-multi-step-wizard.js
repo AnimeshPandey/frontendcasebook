@@ -54,7 +54,7 @@ function setup(vp, mode) {
     const body = cur.fields.length
       ? cur.fields.map(([k, label, ph]) => `<label style="display:block;margin-top:6px;font-size:12px;">${label}<input data-f="${k}" value="${esc(answers[k])}" placeholder="${ph}" style="${INPUT}"></label>`).join('')
       : `<dl style="margin:6px 0 0;font-size:13px;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;">${Object.entries(answers).map(([k, v]) => `<dt>${k}</dt><dd style="margin:0;color:${v ? 'inherit' : BAD};">${v ? esc(v) : 'missing'}</dd>`).join('')}</dl>`;
-    $('[data-app]').innerHTML = `<div role="group" aria-label="Steps" style="display:flex;gap:4px;flex-wrap:wrap;">${tabs}</div>${body}
+    $('[data-app]').innerHTML = `<div class="dk-flex dk-gap-4 dk-wrap" role="group" aria-label="Steps">${tabs}</div>${body}
       <div class="dk-flex dk-gap-6 dk-mt-10">
         ${step !== 'details' ? `<button class="dk-btn" type="button" data-prev>Previous</button>` : ''}
         <button class="dk-btn" type="button" data-next>${step === 'review' ? 'Create account' : 'Next'}</button>

@@ -103,7 +103,7 @@ export function averages(how, loads = 200) {
 
 export const sec = (ms, d = 2) => `${(ms / 1000).toFixed(d)} s`;
 
-const MUTED = 'font-size:12px;color:var(--casebook-ink-muted);';
+const MUTED = 'dk-fs-12 dk-muted';
 const GRID = 'list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(max(7.5rem,calc((100% - 18px) / 4)),1fr));gap:6px;';
 const tileStyle = (ready) => `min-width:0;overflow-wrap:anywhere;padding:6px 8px;border-radius:6px;border:1px ${ready ? 'solid var(--casebook-ink)' : 'dashed var(--casebook-border)'};`;
 
@@ -117,15 +117,15 @@ function setup(vp, mode, prm) {
   const below = DASHBOARD.filter((x) => !ABOVE_FOLD.includes(x.id));
   const preview = load(mulberry32(102), DASHBOARD, how);
   vp.innerHTML = `
-    <p style="margin:0;font-size:13px;">A marketing dashboard with 24 widgets, over a warehouse that runs 4 queries at a time. ${fixed
+    <p class="dk-m-0 dk-fs-13">A marketing dashboard with 24 widgets, over a warehouse that runs 4 queries at a time. ${fixed
       ? 'One planner merges widgets that share a dataset, grouping and filters, then sends the queries for the top of the page first.'
       : 'Each widget fetches its own data when it mounts, in the order it was added to the dashboard.'}</p>
     <button class="dk-btn dk-btn--primary dk-mt-8" type="button" data-run>Open the dashboard</button>
-    <p aria-hidden="true" data-clock style="margin:8px 0 0;${MUTED}">${preview.requests} requests will be sent.</p>
-    <p style="margin:8px 0 0;font-weight:700;">Top of the page</p>
-    <ul style="${GRID}">${ABOVE_FOLD.map((id) => `<li data-tile="${id}" style="${tileStyle(false)}"><span style="display:block;font-weight:700;">${byId[id].label}</span><span style="display:block;${MUTED}">query ${preview.position[id]} of ${preview.requests}${preview.shared[id] ? ', shared' : ''}</span><span data-t style="display:block;font-size:12px;">not loaded</span></li>`).join('')}</ul>
-    <p style="margin:8px 0 0;"><strong>Below the fold</strong>, where nobody has scrolled yet: <span data-below>0 of ${below.length} ready</span></p>
-    <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.5;"></div>`;
+    <p aria-hidden="true" data-clock class="dk-m-t8 ${MUTED}">${preview.requests} requests will be sent.</p>
+    <p class="dk-m-t8 dk-fw-700">Top of the page</p>
+    <ul style="${GRID}">${ABOVE_FOLD.map((id) => `<li data-tile="${id}" style="${tileStyle(false)}"><span class="dk-block dk-fw-700">${byId[id].label}</span><span class="dk-block ${MUTED}">query ${preview.position[id]} of ${preview.requests}${preview.shared[id] ? ', shared' : ''}</span><span class="dk-block dk-fs-12" data-t>not loaded</span></li>`).join('')}</ul>
+    <p class="dk-m-t8"><strong>Below the fold</strong>, where nobody has scrolled yet: <span data-below>0 of ${below.length} ready</span></p>
+    <div class="dk-mt-8 dk-fs-13 dk-lh-15" data-out role="status"></div>`;
 
   vp.querySelector('[data-run]').addEventListener('click', () => {
     stop();

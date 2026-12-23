@@ -14,8 +14,8 @@ function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
     <table class="dk-w-full dk-collapse dk-fs-13">
-      <thead><tr><th scope="col" style="text-align:left;padding:4px 0;border-bottom:1px solid var(--casebook-border);">Animation</th><th scope="col" style="text-align:left;padding:4px 0;border-bottom:1px solid var(--casebook-border);">Built with</th></tr></thead>
-      <tbody>${ROWS[mode].map(([a, b]) => `<tr><td style="padding:4px 8px 4px 0;border-bottom:1px solid var(--casebook-border);">${a}</td><td style="padding:4px 0;border-bottom:1px solid var(--casebook-border);"><code>${b}</code></td></tr>`).join('')}</tbody>
+      <thead><tr><th class="dk-text-left dk-p-4-0 dk-border-b" scope="col">Animation</th><th class="dk-text-left dk-p-4-0 dk-border-b" scope="col">Built with</th></tr></thead>
+      <tbody>${ROWS[mode].map(([a, b]) => `<tr><td style="padding:4px 8px 4px 0;border-bottom:1px solid var(--casebook-border);">${a}</td><td class="dk-p-4-0 dk-border-b"><code>${b}</code></td></tr>`).join('')}</tbody>
     </table>
     <p style="margin:8px 0 0;font-size:13px;">JavaScript for these on every page: <strong style="color:${fixed ? OK : BAD};">${fixed ? '0 KB' : '27.4 KB gzipped (gsap 3.15 core), plus ScrollTrigger'}</strong></p>
     <div class="dk-mt-10 dk-p-10 dk-border dk-r-8">

@@ -26,7 +26,7 @@ function setup(vp, mode) {
       <button class="dk-btn" type="button" data-run>Load the page and click quickly</button>
     </div>
     <div class="dk-mt-10 dk-p-10 dk-border dk-r-10 dk-bg">
-      <div role="group" aria-label="Date range" style="display:flex;flex-wrap:wrap;gap:4px;">
+      <div class="dk-flex dk-wrap dk-gap-4" role="group" aria-label="Date range">
         ${Object.entries(RANGES).map(([k, v]) => `<button type="button" data-r="${k}" aria-pressed="false" style="${BTN}padding:4px 8px;font-size:12.5px;">${v.replace('Last ', '')}</button>`).join('')}
       </div>
       <div class="dk-mt-8 dk-fs-12 dk-muted">Revenue, <code data-qs>?range=7d</code></div>

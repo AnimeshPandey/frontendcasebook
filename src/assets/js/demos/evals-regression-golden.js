@@ -38,7 +38,7 @@ export function initDemo(root) {
     runner.querySelector('[data-out]').innerHTML = `
       <table class="dk-collapse dk-w-full">
         <thead><tr><th class="dk-text-start" scope="col">Case</th><th scope="col">Exact v2</th><th scope="col">Check</th><th scope="col">v1</th><th scope="col">v2</th></tr></thead>
-        <tbody>${rows.map((r) => `<tr class="dk-border-t"><th scope="row" style="text-align:start;font-weight:500;">${r.id}</th><td style="text-align:center;">${mark(r.exact)}</td><td>${r.label}</td><td style="text-align:center;">${mark(r.v1)}</td><td style="text-align:center;">${mark(r.v2)}</td></tr>`).join('')}</tbody>
+        <tbody>${rows.map((r) => `<tr class="dk-border-t"><th scope="row" style="text-align:start;font-weight:500;">${r.id}</th><td class="dk-text-center">${mark(r.exact)}</td><td>${r.label}</td><td class="dk-text-center">${mark(r.v1)}</td><td class="dk-text-center">${mark(r.v2)}</td></tr>`).join('')}</tbody>
       </table>
       <p style="margin:6px 0 0;"><strong>Exact match against golden files:</strong> v2 fails ${exactFails} of ${rows.length}, mostly because attributes changed order. Too noisy to read.</p>
       <p style="margin:4px 0 0;"><strong class="dk-bad">Property checks: v2 breaks ${regressions.length}</strong> (${regressions.map((r) => `${r.id}: ${r.label}`).join('; ')}). Neither is in the showcase.</p>`;

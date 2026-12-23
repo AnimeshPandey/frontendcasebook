@@ -71,7 +71,7 @@ function fixedView(vp) {
   vp.querySelector('[data-run]').addEventListener('click', () => {
     const held = CARTS.filter((c) => problem(c));
     vp.querySelector('[data-out]').innerHTML = `
-      <ul role="list" style="list-style:none;padding:0;margin:0;display:grid;gap:4px;">${CARTS.map((c) => { const p = problem(c); return `<li style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;"><span>${c.item}, $${c.price}</span><span style="color:${p ? BAD : OK};">${p ? 'asks you' : 'bought'}</span>${p ? `<span style="grid-column:1/-1;font-size:12px;">${p}</span>` : ''}</li>`; }).join('')}</ul>
+      <ul class="dk-list-none dk-p-0 dk-m-0 dk-grid dk-gap-4" role="list">${CARTS.map((c) => { const p = problem(c); return `<li style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;"><span>${c.item}, $${c.price}</span><span style="color:${p ? BAD : OK};">${p ? 'asks you' : 'bought'}</span>${p ? `<span style="grid-column:1/-1;font-size:12px;">${p}</span>` : ''}</li>`; }).join('')}</ul>
       <p style="margin:8px 0 0;"><strong class="dk-ok">${CARTS.length - held.length} orders went through, and you were asked ${held.length} times.</strong> Each question says which limit the order breaks, so there is something to decide.</p>`;
   });
 }

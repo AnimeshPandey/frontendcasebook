@@ -130,12 +130,12 @@ function summary(person, s, fixed) {
     const tone = s.refused + s.hidden ? 'bad' : 'ok';
     const refused = s.refused ? `The server refuses ${s.refused} of them` : `The server accepts ${s.shown === 1 ? 'it' : 'every one'}`;
     const hidden = s.hidden ? `${plural(s.hidden, 'button', 'buttons')} it would allow ${s.hidden === 1 ? 'is' : 'are'} hidden` : 'nothing it would allow is hidden';
-    return `<p style="margin:0;">${status(`${head} ${refused}, and ${hidden}.`, tone)}</p>
-      <p style="margin:6px 0 0;">Decided from the role, with 0 requests. Across all four people, ${all.wrong} of ${all.buttons} buttons are wrong: ${all.refused} shown and refused, ${all.hidden} allowed and hidden.</p>`;
+    return `<p class="dk-m-0">${status(`${head} ${refused}, and ${hidden}.`, tone)}</p>
+      <p class="dk-m-t6">Decided from the role, with 0 requests. Across all four people, ${all.wrong} of ${all.buttons} buttons are wrong: ${all.refused} shown and refused, ${all.hidden} allowed and hidden.</p>`;
   }
   const each = bySeparateChecks(person, s.docs);
-  return `<p style="margin:0;">${status(`${head} The server accepts every one, and nothing it would allow is hidden.`, 'ok')}</p>
-    <p style="margin:6px 0 0;">One batched request decided all ${s.buttons} in ${s.ms} ms, at ${RTT_MS} ms a round trip. One request per button would be ${each.requests} requests, ${PARALLEL} at a time: ${requestMs(each.requests)} ms. The server read ${s.reads} stored tuples for the batch, and separate checks would read ${each.reads}. Across all four people, ${all.wrong} of ${all.buttons} buttons are wrong.</p>`;
+  return `<p class="dk-m-0">${status(`${head} The server accepts every one, and nothing it would allow is hidden.`, 'ok')}</p>
+    <p class="dk-m-t6">One batched request decided all ${s.buttons} in ${s.ms} ms, at ${RTT_MS} ms a round trip. One request per button would be ${each.requests} requests, ${PARALLEL} at a time: ${requestMs(each.requests)} ms. The server read ${s.reads} stored tuples for the batch, and separate checks would read ${each.reads}. Across all four people, ${all.wrong} of ${all.buttons} buttons are wrong.</p>`;
 }
 
 function rowHtml(r, fixed) {
@@ -143,29 +143,29 @@ function rowHtml(r, fixed) {
   const notes = [];
   if (r.refused.length) notes.push(status(`Shown, but the server refuses: ${names(r.refused)}`, 'bad'));
   if (r.hidden.length) notes.push(status(`Allowed, but hidden: ${names(r.hidden)}`, 'warn'));
-  if (fixed && !notes.length && r.shown.length) notes.push(`<span style="color:var(--casebook-ink-muted);">Matches the server</span>`);
-  return `<li style="padding:8px 0;border-top:1px solid var(--casebook-border);">
-    <strong style="overflow-wrap:anywhere;">${r.doc.title}</strong>
-    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">${buttons}</div>
-    ${notes.map((n) => `<p style="margin:4px 0 0;font-size:12px;">${n}</p>`).join('')}
+  if (fixed && !notes.length && r.shown.length) notes.push(`<span class="dk-muted">Matches the server</span>`);
+  return `<li class="dk-p-8-0 dk-border-t">
+    <strong class="dk-break">${r.doc.title}</strong>
+    <div class="dk-flex dk-wrap dk-gap-6 dk-mt-6">${buttons}</div>
+    ${notes.map((n) => `<p class="dk-m-t4 dk-fs-12">${n}</p>`).join('')}
   </li>`;
 }
 
 function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
-    <div style="font-size:13px;line-height:1.5;">
-      <p style="margin:0;">${fixed
+    <div class="dk-fs-13 dk-lh-15">
+      <p class="dk-m-0">${fixed
         ? 'When the folder opens, the app sends one batched check: every file on screen, times View, Edit, Share and Delete. The server follows groups, folders and owners, and the buttons come from its answers.'
         : 'The app reads the role in the sign-in token and looks it up in a table in the bundle: admins get every button, members View and Edit, guests View. The server still decides which files appear, and checks every button pressed.'}</p>
-      <label for="rcg-who-${mode}" style="display:block;margin-top:10px;font-weight:700;">Signed in as</label>
+      <label class="dk-block dk-mt-10 dk-fw-700" for="rcg-who-${mode}">Signed in as</label>
       <select id="rcg-who-${mode}" data-who style="width:100%;max-width:100%;box-sizing:border-box;min-height:44px;padding:6px 10px;border:1px solid var(--casebook-border);border-radius:6px;background:var(--casebook-bg);color:var(--casebook-ink);font:inherit;">
         ${PEOPLE.map((p) => `<option value="${p.id}"${p.id === 'ben' ? ' selected' : ''}>${p.name}, ${p.role}</option>`).join('')}
       </select>
       <button class="dk-btn dk-btn--primary dk-mt-8" type="button" data-run>Open the Launch folder</button>
-      <div data-out role="status" style="margin-top:10px;">Pick a person, then open the folder.</div>
-      <div data-server role="status" style="margin-top:6px;"></div>
-      <ul data-list style="list-style:none;margin:8px 0 0;padding:0;"></ul>
+      <div class="dk-mt-10" data-out role="status">Pick a person, then open the folder.</div>
+      <div class="dk-mt-6" data-server role="status"></div>
+      <ul class="dk-list-none dk-m-t8 dk-p-0" data-list></ul>
     </div>`;
   const who = vp.querySelector('[data-who]');
   const out = vp.querySelector('[data-out]');
