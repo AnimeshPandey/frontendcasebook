@@ -72,6 +72,11 @@ describe('chaptersForCase', () => {
     assert.deepEqual(got({ slug: 'event-loop-one-thread', title: 'The Event Loop Is One Thread', principle: '' }), ['02']);
     assert.deepEqual(got({ slug: 'side-effects', title: 'sideEffects: false and Tree Shaking', principle: 'Side effects' }), []);
   });
+  it('does not link tree shaking to XS-Leaks through the term "side effects"', () => {
+    const real = require(path.join(ROOT, 'src/_data/manifest.json')).cases.find((c) => c.slug === 'tree-shaking-side-effects');
+    const nums = chaptersForCase(real, require(path.join(ROOT, 'src/_data/fdm/concepts.json')), require(path.join(ROOT, 'src/_data/fdm/chapters.json'))).map((ch) => ch.num);
+    assert.ok(!nums.includes('128'), nums.join(', '));
+  });
   it('puts an explicit fdmChapter first', () => {
     assert.deepEqual(link({ slug: 'x', title: 'Debounce', principle: '', fdmChapter: '40' }), ['40', '01']);
   });
