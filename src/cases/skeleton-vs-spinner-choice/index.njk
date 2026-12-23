@@ -63,13 +63,19 @@ function UserProfile({ userId }) {
   </div>
   <div class="tone-staff">
     <p>Implementation detail that teams miss: a delay alone isn't enough. If the load finishes at 220ms, a 200ms delay still shows the indicator for 20ms. Once it's on screen, keep it up for a minimum time (300 to 500ms is common) so it doesn't flicker.</p>
-    <pre class="case-code"><code>function useDelayedLoading(isLoading, delay = 200) {
+    <pre class="case-code"><code>function useDelayedLoading(isLoading, delay = 200, minShow = 400) {
   const [showLoader, setShowLoader] = useState(false);
+  const shownAt = useRef(0);
   useEffect(() =&gt; {
-    if (!isLoading) { setShowLoader(false); return; }
-    const id = setTimeout(() =&gt; setShowLoader(true), delay);
+    if (isLoading) {
+      const id = setTimeout(() =&gt; { shownAt.current = Date.now(); setShowLoader(true); }, delay);
+      return () =&gt; clearTimeout(id);
+    }
+    const left = shownAt.current + minShow - Date.now();
+    if (left &lt;= 0) { setShowLoader(false); return; }
+    const id = setTimeout(() =&gt; setShowLoader(false), left);
     return () =&gt; clearTimeout(id);
-  }, [isLoading, delay]);
+  }, [isLoading, delay, minShow]);
   return showLoader;
 }</code></pre>
     <p>React has no delay option for <code>Suspense</code>. <code>startTransition</code> keeps content that's already on screen while new data loads, instead of swapping back to the fallback, but a boundary that shows for the first time still shows its fallback at once. React also reveals suspended content at most once every 300ms, so boundaries that finish close together appear together.</p>
@@ -97,7 +103,7 @@ function UserProfile({ userId }) {
   <h2>The rule: known shape, known count, long enough to notice</h2>
   <div class="tone-junior">
     <p>The fix was to revert the settings panel to a centered spinner: small, shape-neutral, and appropriate for a 200–400ms single-value async load. The feed skeleton stayed. The team added an explicit decision rule: skeletons are only permitted when the skeleton's shape exactly matches the content shape, the item count is known or bounded, and the expected load time exceeds 600ms. Everything else uses a spinner.</p>
-    <p>A second rule came from watching the panel on a fast connection: a skeleton that flashes for 150ms and disappears looks like a glitch. The <code>useDelayedLoading</code> hook enforced it: no indicator rendered until the request had been pending for at least 200ms.</p>
+    <p>A second rule came from watching the panel on a fast connection: a skeleton that flashes for 150ms and disappears looks like a glitch. The <code>useDelayedLoading</code> hook enforced it: no indicator rendered until the request had been pending for at least 200ms, and once shown it stayed up for at least 400ms.</p>
   </div>
   <div class="tone-mid">
     <p>The discipline required is to categorise loading states before choosing an indicator. User profile: known shape (avatar, name, bio), predictable count (1), likely over 600ms on first load, so skeleton is correct. Search results: unknown count, may be empty, shape depends on result type, so spinner is correct. Form submit: immediate feedback needed, no content shape to predict, so button loading state (spinner within the button) is correct. Applying these categories consistently prevents the settings-panel failure mode from recurring.</p>
@@ -197,6 +203,41 @@ function ActivityFeed() {
       <li><strong>Suspense has no delay</strong>: <code>startTransition</code> keeps content that's already on screen while new data loads, so a refresh doesn't flash the skeleton. A first load still shows <code>&lt;Suspense fallback={&lt;Skeleton /&gt;}&gt;</code> straight away; delay that one yourself, as <code>useDelayedLoading</code> does.</li>
     </ul>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A search page shows four skeleton cards while it waits, but some searches return no results. What loading indicator does the case recommend here?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Four skeleton cards, since a skeleton always feels faster than a spinner</button>
+    <button class="case-check__opt">One skeleton card, so the empty state replaces a smaller placeholder</button>
+    <button class="case-check__opt" data-correct>A spinner, since the result count is unknown and might be empty</button>
+  </div>
+  <p class="case-check__why">The concept chapter: use a spinner when the count of results is unknown or the content might be empty; a skeleton promises a shape, and a wrong promise makes the page change shape.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A user presses Submit on a form and waits for the server. Using the case's way of categorising loading states, which indicator fits?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A skeleton of the confirmation screen that appears after the submit</button>
+    <button class="case-check__opt" data-correct>A loading state inside the button, as there is no content shape to predict</button>
+    <button class="case-check__opt">A full-page skeleton that replaces the form until the response arrives</button>
+  </div>
+  <p class="case-check__why">The second story chapter: a form submit needs immediate feedback and has no content shape to predict, so a button loading state (a spinner within the button) is correct.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A loading indicator waits 200ms before it appears, and the request finishes at 220ms. What does the case say happens, and what does it add?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>It flashes for 20ms; once shown, keep it up for a minimum time such as 300 to 500ms</button>
+    <button class="case-check__opt">Nothing goes wrong; the 200ms delay alone stops every indicator from flashing</button>
+    <button class="case-check__opt">It never appears; drop the delay to 0ms so slower loads always get feedback</button>
+  </div>
+  <p class="case-check__why">The concept chapter: a delay alone isn't enough, since a load finishing at 220ms still shows the indicator for 20ms; once it is on screen, keep it up for a minimum time, 300 to 500ms being common.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

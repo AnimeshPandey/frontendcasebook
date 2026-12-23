@@ -39,7 +39,7 @@ relatedCases: []
   </div>
   <div class="tone-staff">
     <p>
-      The fallback size doesn't need to be exact, it needs to be close enough that the layout shift from placeholder-to-real-content stays under whatever your CLS budget tolerates. A skeleton-loader-style estimate per section type (short section vs. long section) beats one constant applied uniformly across sections of very different real heights.
+      The fallback size doesn't need to be exact, it needs to be close enough that the layout shift from placeholder-to-real-content doesn't make the scrollbar jump or shift what is on screen. Shifts in sections that are still off-screen don't count toward CLS; the jump a reader feels is the scrollbar resizing and content moving once a section renders near the viewport. A skeleton-loader-style estimate per section type (short section vs. long section) beats one constant applied uniformly across sections of very different real heights.
     </p>
   </div>
 </section>
@@ -85,7 +85,7 @@ relatedCases: []
     <p>The broken mode has no <code>contain-intrinsic-size</code>, so unrendered sections collapse and the scroll container's height snaps around as you pass them. The fixed mode reserves placeholder space, so the height stays stable.</p>
   </div>
   <div class="tone-staff">
-    <p>Open DevTools' Rendering panel and enable "Layout Shift Regions" while scrolling the broken mode: you'll see the highlight boxes fire on every section boundary, exactly the CLS-contributing behavior this fixes.</p>
+    <p>Open DevTools' Rendering panel and enable "Layout Shift Regions" while scrolling the broken mode: you'll see the highlight boxes fire on every section boundary, the shifts this fixes.</p>
   </div>
 
   {% demo {"title":"content-visibility: auto without contain-intrinsic-size causing scroll jumps (broken) vs. with contain-intrinsic-size reserving space (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo compares content-visibility: auto alone against content-visibility: auto paired with contain-intrinsic-size, using real CSS in your browser; it requires JavaScript to run.","broken":"content-visibility alone","fixed":"+ contain-intrinsic-size","label":"Showing: + contain-intrinsic-size"} %}{% enddemo %}
@@ -106,9 +106,44 @@ relatedCases: []
   </div>
   <div class="tone-staff">
     <p>
-      Watch for interaction with <code>position: sticky</code> or <code>fixed</code> elements nested inside a <code>content-visibility: auto</code> ancestor. Size containment can affect how their containing block resolves, producing sticky headers that stop sticking correctly once their ancestor starts skipping render. Test that combination explicitly rather than assuming it's unaffected.
+      Watch for interaction with <code>position: sticky</code> or <code>fixed</code> elements nested inside a <code>content-visibility: auto</code> ancestor. Its layout and paint containment make that ancestor the containing block for fixed descendants and clip them to its box, so a fixed overlay inside a section scrolls away with it or gets cut off. Test that combination explicitly rather than assuming it's unaffected.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">After adding <code>content-visibility: auto</code> to each section of a long page, the scrollbar thumb jumps as you scroll. Which change fixes it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Move <code>content-visibility: auto</code> to one wrapper around the whole page</button>
+    <button class="case-check__opt" data-correct>Add <code>contain-intrinsic-size</code> on the same element as a placeholder size</button>
+    <button class="case-check__opt">Add <code>overflow: hidden</code> to each section so content cannot spill out</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the fix is <code>contain-intrinsic-size</code> set alongside <code>content-visibility: auto</code> on the same element, giving the browser a placeholder size while a section's content is skipped.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What does the <code>auto</code> keyword add in <code>contain-intrinsic-size: auto 300px</code>?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Once a section has rendered, its real height is remembered and reused when skipped</button>
+    <button class="case-check__opt">Every section is measured on load, and 300px is used only if measuring fails</button>
+    <button class="case-check__opt">The browser compares the content height with 300px and uses the larger one</button>
+  </div>
+  <p class="case-check__why">The concept chapter: 300px is the fallback for a section never rendered yet; <code>auto</code> tells the browser to remember the real measured height on first render and reuse it the next time the section is skipped.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A page mixes short and very long sections. How does the case advise choosing the fallback size in <code>contain-intrinsic-size</code>?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Match every section's exact pixel height, since any mismatch breaks layout</button>
+    <button class="case-check__opt">Use 0px, so the browser always measures a section before showing it</button>
+    <button class="case-check__opt" data-correct>Estimate per section type from real heights, close enough to keep shifts small</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the fallback doesn't need to be exact, only close enough, and an estimate per section type beats one constant applied across sections of very different heights.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}
@@ -120,7 +155,7 @@ relatedCases: []
       <li>
         <div class="tone-junior">content-visibility: auto skips rendering off-screen sections, but without contain-intrinsic-size those sections collapse to near-zero height and cause scroll jank.</div>
         <div class="tone-mid">Pair it with contain-intrinsic-size: auto &lt;fallback&gt;. The fallback covers the first render, the auto keyword remembers the real size after that.</div>
-        <div class="tone-staff">Size the fallback from real measured data per section type, and explicitly test sticky/fixed descendants and CLS impact before shipping the change.</div>
+        <div class="tone-staff">Size the fallback from real measured data per section type, and explicitly test sticky/fixed descendants and scrollbar jumps before shipping the change.</div>
       </li>
     </ul>
   </div>

@@ -136,6 +136,42 @@ relatedCases: []
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A Pay request times out, the app retries the POST, and the customer is charged twice. Which fix makes the retry safe?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Disable the Pay button while the request is pending so nobody taps twice</button>
+    <button class="case-check__opt">Raise the client timeout so the first response always gets back in time</button>
+    <button class="case-check__opt" data-correct>Send the same idempotency key with every attempt so the server returns the first result</button>
+  </div>
+  <p class="case-check__why">The concept chapter: give each action a unique idempotency key and send it with every attempt; the server remembers keys and returns the first result for a repeat. The fe-depth chapter adds that disabling the button helps but is not a guarantee.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Where should a checkout create its idempotency key with <code>crypto.randomUUID()</code>?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>In the submit handler, once per action, reused by every retry</button>
+    <button class="case-check__opt">In the function that makes each network attempt, fresh per try</button>
+    <button class="case-check__opt">In a variable that resets each time the checkout re-renders</button>
+  </div>
+  <p class="case-check__why">The concept chapter: create the key when the user starts the action, for example in the submit handler, not inside the function that makes each network attempt; retries and resubmits reuse it, and a new key means a new order.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A repeat with the same key and payload arrives while the first attempt is still being processed. What does the IETF draft say the server should return?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A second order, since the first one has not been committed yet</button>
+    <button class="case-check__opt" data-correct>409 Conflict, since the first attempt is still in flight</button>
+    <button class="case-check__opt">422, since that key has already been seen by the server</button>
+    <button class="case-check__opt">The stored response, held until the first attempt finishes</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the draft says a repeat that arrives while the first is still running should get 409 Conflict, while a reused key with a different payload should get 422.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

@@ -112,6 +112,7 @@ relatedCases: []
     </p>
     <pre class="case-code"><code>const NEXT = { details: 'address', address: 'review' };
 const BACK = { address: 'details', review: 'address' };
+history.replaceState({ step }, '', `?step=${step}`);   // the first step gets a URL Back can return to
 
 function go(event) {
   const to = (event === 'NEXT' ? NEXT : BACK)[step];
@@ -132,6 +133,41 @@ addEventListener('popstate', () =&gt; render(new URLSearchParams(location.search
       A two-field form doesn't need a wizard or a state machine; one page is enough. Split a form into steps only when it is long enough that one page would overwhelm.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A sign-up wizard keeps its current step in a component variable. A user on the address step presses the browser's Back button. What happens?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The browser leaves the sign-up page and the typed answers are lost</button>
+    <button class="case-check__opt">The wizard returns to the details step, since it was the previous screen</button>
+    <button class="case-check__opt">The browser reloads the address step and keeps every typed answer</button>
+  </div>
+  <p class="case-check__why">The hook chapter: pressing Back on the address step took people to the pricing page and the form forgot everything they had typed, because the steps were screens inside one page with no history entries.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Which browser APIs let the fixed wizard make Back and Forward move between its steps?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>history.replaceState</code> rewrites the URL per step, and <code>hashchange</code> restores it</button>
+    <button class="case-check__opt" data-correct><code>history.pushState</code> adds a <code>?step=</code> entry, and <code>popstate</code> reads the step back</button>
+    <button class="case-check__opt"><code>sessionStorage</code> saves the step, and <code>beforeunload</code> puts the user back on it</button>
+  </div>
+  <p class="case-check__why">The concept chapter: history.pushState adds an entry such as /signup?step=address without loading a new page, and the popstate event fires on Back so the wizard reads the step from the URL.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">In the broken wizard, people jumped to Review with the tabs and submitted with the address empty. What stops that in the fixed version?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Validating every field at once on Review before the account is created</button>
+    <button class="case-check__opt">Disabling Create account until the Review step has been viewed once</button>
+    <button class="case-check__opt" data-correct>A transition table with no move from details to review, and tabs only for reached steps</button>
+  </div>
+  <p class="case-check__why">The concept and story chapters: the state machine allows Next only when the current step is valid and has no move from details straight to review, and the tabs only enable steps the person has already reached.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}
