@@ -51,17 +51,17 @@ function summary(n, stops) {
   const g = PEOPLE.indexOf('Gita');
   if (stops > 1) {
     const r = reachCost(n, NAVS[0]);
-    return `<p style="margin:0;">${status(`${plural(stops, 'tab stop', 'tab stops')} in this list, counted in the page. Getting from Task title to Save takes ${r.passKeys} presses of Tab.`, 'bad')}</p>
-      <p style="margin:6px 0 0;">Reaching one teammate takes ${r.meanKeys} presses on average and ${r.worstKeys} at worst. Gita, option ${g + 1} of ${n}, takes ${keyCosts(n, NAVS[0])[g]}. The arrow keys only scroll the box.</p>`;
+    return `<p class="dk-m-0">${status(`${plural(stops, 'tab stop', 'tab stops')} in this list, counted in the page. Getting from Task title to Save takes ${r.passKeys} presses of Tab.`, 'bad')}</p>
+      <p class="dk-m-t6">Reaching one teammate takes ${r.meanKeys} presses on average and ${r.worstKeys} at worst. Gita, option ${g + 1} of ${n}, takes ${keyCosts(n, NAVS[0])[g]}. The arrow keys only scroll the box.</p>`;
   }
   const r = reachCost(n, NAVS[3]);
   const rows = NAVS.slice(1).map((nav) => {
     const c = reachCost(n, nav);
-    return `<li style="padding:4px 0;border-top:1px solid var(--casebook-border);">${nav.how}: ${c.meanKeys} on average, ${c.worstKeys} at worst, ${keyCosts(n, nav)[g]} for Gita</li>`;
+    return `<li class="dk-p-4-0 dk-border-t">${nav.how}: ${c.meanKeys} on average, ${c.worstKeys} at worst, ${keyCosts(n, nav)[g]} for Gita</li>`;
   }).join('');
-  return `<p style="margin:0;">${status(`${plural(stops, 'tab stop', 'tab stops')} in this list, counted in the page. Getting from Task title to Save takes ${r.passKeys} presses of Tab.`, 'ok')}</p>
-    <p style="margin:6px 0 4px;">Key presses to reach one of ${n} teammates, from the control before the list. Gita is option ${g + 1}, in the middle:</p>
-    <ul style="list-style:none;margin:0;padding:0;">${rows}</ul>`;
+  return `<p class="dk-m-0">${status(`${plural(stops, 'tab stop', 'tab stops')} in this list, counted in the page. Getting from Task title to Save takes ${r.passKeys} presses of Tab.`, 'ok')}</p>
+    <p class="dk-mt-6 dk-mb-4">Key presses to reach one of ${n} teammates, from the control before the list. Gita is option ${g + 1}, in the middle:</p>
+    <ul class="dk-list-none dk-m-0 dk-p-0">${rows}</ul>`;
 }
 
 function setup(vp, mode) {
@@ -69,20 +69,20 @@ function setup(vp, mode) {
   const tabs = tabIndexes(PEOPLE.length, 0, roving);
   vp.innerHTML = `
     <style>.rts-opt{padding:6px 10px;border-top:1px solid var(--casebook-border);cursor:pointer;overflow-wrap:anywhere;}.rts-opt:first-child{border-top:0;}.rts-opt:focus-visible{outline:3px solid var(--casebook-accent);outline-offset:-3px;}.rts-opt[aria-selected="true"]{font-weight:700;background:var(--casebook-surface-2);}</style>
-    <div data-form style="font-size:13px;line-height:1.5;">
-      <p style="margin:0;">${roving
+    <div class="dk-fs-13 dk-lh-15" data-form>
+      <p class="dk-m-0">${roving
         ? 'One teammate at a time has tabindex="0". Arrow keys, Home, End, Page Up and Page Down move it, ten at a time for paging. Enter or Space assigns.'
         : 'Every teammate has tabindex="0", so each one is a stop for the Tab key. Enter or Space assigns.'}</p>
-      <label for="rts-title" style="display:block;margin-top:10px;font-weight:700;">Task title</label>
-      <input id="rts-title" type="text" value="Fix the sign-up form" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:6px;background:var(--casebook-bg);color:var(--casebook-ink);font:inherit;">
-      <p id="rts-label" style="margin:10px 0 4px;font-weight:700;">Assign to</p>
-      <div role="listbox" aria-labelledby="rts-label" data-list style="max-height:180px;overflow-y:auto;border:1px solid var(--casebook-border);border-radius:6px;">
+      <label class="dk-block dk-mt-10 dk-fw-700" for="rts-title">Task title</label>
+      <input class="dk-w-full dk-border-box dk-p-8-10 dk-border dk-r-6 dk-bg dk-ink dk-font-inherit" id="rts-title" type="text" value="Fix the sign-up form">
+      <p id="rts-label" class="dk-mt-10 dk-mb-4 dk-fw-700">Assign to</p>
+      <div role="listbox" aria-labelledby="rts-label" data-list class="dk-overflow-y-auto dk-border dk-r-6" style="max-height:180px;">
         ${PEOPLE.map((p, i) => `<div role="option" class="rts-opt" id="rts-${i}" tabindex="${tabs[i]}" aria-selected="false">${p}</div>`).join('')}
       </div>
       <div class="dk-mt-8">${btn('Save', 'data-save')}</div>
-      <p data-keys style="margin:8px 0 0;color:var(--casebook-ink-muted);"></p>
+      <p class="dk-m-t8 dk-muted" data-keys></p>
       <div class="dk-mt-8">${btn('Count the key presses', 'data-run', true)}</div>
-      <div data-out role="status" style="margin-top:8px;"></div>
+      <div class="dk-mt-8" data-out role="status"></div>
     </div>`;
 
   const form = vp.querySelector('[data-form]');

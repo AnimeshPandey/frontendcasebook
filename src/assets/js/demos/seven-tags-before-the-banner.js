@@ -43,14 +43,14 @@ const consentCookie = (granted) => `consent=${granted.join('.') || 'none'}`;
 function setup(vp, policy) {
   const fixed = policy === 'gated';
   vp.innerHTML = `
-    <p style="margin:0;font-size:13px;overflow-wrap:anywhere;">A shop page with ten scripts: three it needs and seven optional ones. ${fixed ? 'The optional ones wait in a loader that reads the stored choice, and no answer counts as no.' : 'All ten sit in the page head, as they did before the banner was added.'}</p>
-    <div data-banner style="margin-top:10px;padding:10px;border:1px solid var(--casebook-border);border-radius:8px;background:var(--casebook-surface-2);">
-      <p style="margin:0 0 6px;font-size:13px;overflow-wrap:anywhere;">We'd like to use cookies for analytics, personalization and ads.</p>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;">${Object.entries(ANSWERS).map(([k, a]) => btn(a.label, `data-answer="${k}"`)).join('')}</div>
+    <p class="dk-m-0 dk-fs-13 dk-break">A shop page with ten scripts: three it needs and seven optional ones. ${fixed ? 'The optional ones wait in a loader that reads the stored choice, and no answer counts as no.' : 'All ten sit in the page head, as they did before the banner was added.'}</p>
+    <div class="dk-mt-10 dk-p-10 dk-border dk-r-8 dk-bg-surface-2" data-banner>
+      <p class="dk-m-b6 dk-fs-13 dk-break">We'd like to use cookies for analytics, personalization and ads.</p>
+      <div class="dk-flex dk-wrap dk-gap-8">${Object.entries(ANSWERS).map(([k, a]) => btn(a.label, `data-answer="${k}"`)).join('')}</div>
     </div>
-    <div class="dk-mt-10" style="display:flex;flex-wrap:wrap;gap:8px;">${btn('Visit again', 'data-again disabled')}${btn('Start over', 'data-reset')}</div>
-    <div data-out role="status" class="dk-mt-10" style="font-size:13px;line-height:1.5;overflow-wrap:anywhere;"></div>
-    <p data-detail style="margin:6px 0 0;font-size:12px;line-height:1.5;color:var(--casebook-ink-muted);overflow-wrap:anywhere;"></p>`;
+    <div class="dk-mt-10 dk-flex dk-wrap dk-gap-8">${btn('Visit again', 'data-again disabled')}${btn('Start over', 'data-reset')}</div>
+    <div data-out role="status" class="dk-mt-10 dk-fs-13 dk-lh-15 dk-break"></div>
+    <p class="dk-m-t6 dk-fs-12 dk-lh-15 dk-muted dk-break" data-detail></p>`;
   const banner = vp.querySelector('[data-banner]');
   const again = vp.querySelector('[data-again]');
   let jar, stored, visits;

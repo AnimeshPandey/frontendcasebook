@@ -21,7 +21,7 @@ function card(tier) {
     <div style="flex:1;min-width:130px;border:${border};border-radius:10px;padding:14px;position:relative;background:var(--casebook-bg);">
       ${tier.popular ? '<div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--casebook-accent);color:var(--casebook-accent-contrast);font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;">MOST POPULAR</div>' : ''}
       <div class="dk-fs-12-5 dk-fw-700 dk-mb-4">${tier.name}</div>
-      <div style="font-size:22px;font-weight:700;margin-bottom:8px;">$${tier.price}<span style="font-size:11px;font-weight:400;color:var(--casebook-ink-faint);">/mo</span></div>
+      <div style="font-size:22px;font-weight:700;margin-bottom:8px;">$${tier.price}<span class="dk-fs-11 dk-fw-400 dk-faint">/mo</span></div>
       <ul style="margin:0;padding-left:16px;font-size:11.5px;color:var(--casebook-ink-faint);line-height:1.6;">
         ${tier.features.map((f) => `<li>${f}</li>`).join('')}
       </ul>

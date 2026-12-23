@@ -37,7 +37,7 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">A support chat runs on three agents: Triage, Billing and Refunds. Each one hands the customer to the next.</p>
     <button class="dk-btn dk-mt-8" type="button" data-play>Play the conversation</button>
-    <ol data-chat style="list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px;font-size:12.5px;line-height:1.5;"></ol>
+    <ol class="dk-list-none dk-m-t8 dk-p-0 dk-grid dk-gap-4 dk-fs-12-5 dk-lh-15" data-chat></ol>
     <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
 

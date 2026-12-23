@@ -17,7 +17,7 @@ export function initDemo(root) {
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:10px;">
       ${['broken', 'fixed'].map((k) => `
-        <div data-side="${k}" style="padding:10px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12.5px;color:var(--casebook-ink);min-width:0;">
+        <div class="dk-p-10 dk-border dk-r-8 dk-fs-12-5 dk-ink dk-min-w-0" data-side="${k}">
           <div class="dk-fw-700 dk-mb-6">${k === 'broken' ? 'No origin check' : 'Origin, source and shape checked'}</div>
           <ol data-log style="margin:0;padding-left:18px;line-height:1.5;"></ol>
           <div class="dk-mt-8 dk-fw-700" data-sum></div>

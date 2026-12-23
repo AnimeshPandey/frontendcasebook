@@ -13,7 +13,7 @@ function setup(vp, mode) {
     </div>
     <div class="dk-flex dk-items-center dk-gap-6 dk-mt-8" data-frame dir="ltr">
       <button class="dk-btn" type="button" data-prev aria-label="Previous"><span class="lpr-arrow" aria-hidden="true">←</span></button>
-      <div data-row role="group" tabindex="0" aria-label="Scrolling row" style="display:flex;gap:8px;overflow-x:auto;flex:1;padding:4px 0;border-radius:8px;"></div>
+      <div class="dk-flex dk-gap-8 dk-overflow-x-auto dk-flex-1 dk-p-4-0 dk-r-8" data-row role="group" tabindex="0" aria-label="Scrolling row"></div>
       <button class="dk-btn" type="button" data-next aria-label="Next"><span class="lpr-arrow" aria-hidden="true">→</span></button>
     </div>
     <p data-read style="margin:8px 0 0;font-size:12.5px;color:var(--casebook-ink);font-variant-numeric:tabular-nums;"></p>

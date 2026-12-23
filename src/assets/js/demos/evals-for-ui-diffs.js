@@ -67,7 +67,7 @@ function renderFixed(vp) {
       const regressed = c.oldPass && !c.newPass;
       return `<tr>
         <td class="dk-p-4-8 dk-fs-12">${c.label}</td>
-        <td style="padding:4px 8px;font-size:12px;text-align:center;">${c.oldPass ? '✓' : '✗'}</td>
+        <td class="dk-p-4-8 dk-fs-12 dk-text-center">${c.oldPass ? '✓' : '✗'}</td>
         <td style="padding:4px 8px;font-size:12px;text-align:center;${regressed ? 'color:var(--casebook-critical);font-weight:600;' : ''}">${c.newPass ? '✓' : '✗'}${regressed ? ' ⚠︎' : ''}</td>
       </tr>`;
     }).join('');

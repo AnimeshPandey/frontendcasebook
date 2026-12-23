@@ -133,21 +133,21 @@ function setup(vp, mode) {
   let keyboard = false;
 
   vp.innerHTML = `
-    <p style="margin:0;font-size:13px;">Eight songs, with Drift fourth. ${fixed
+    <p class="dk-m-0 dk-fs-13">Eight songs, with Drift fourth. ${fixed
       ? 'This version only previews where the song will land while you drag. The list itself changes once, on drop, and Escape leaves it as it was.'
       : 'This version rewrites the list on every row the song passes: it takes out the song at the index where the drag began, then puts the dragged song in at the new row.'}</p>
-    <div class="dk-mt-8" style="display:flex;flex-wrap:wrap;gap:8px;">
+    <div class="dk-mt-8 dk-flex dk-wrap dk-gap-8">
       ${btn('Drag Drift to the end', 'data-run', true)}
       ${btn('Drag two rows, then Escape', 'data-escape')}
       ${btn('Reset the playlist', 'data-reset')}
     </div>
-    <p id="reorder-help" style="margin:10px 0 0;font-size:12px;color:var(--casebook-ink-muted);">Drag a song by its ≡ handle, or focus it and press Space. The arrow keys move it, Space drops it and Escape cancels.${fixed ? ' The ↑ and ↓ buttons move a song one row with a single tap.' : ''} In the order line, each song is its first letter.</p>
-    <ol data-list aria-label="Playlist" style="list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px;"></ol>
-    <div data-out role="status" aria-live="polite" style="margin-top:8px;font-size:13px;line-height:1.5;"></div>`;
+    <p class="dk-m-t10 dk-fs-12 dk-muted" id="reorder-help">Drag a song by its ≡ handle, or focus it and press Space. The arrow keys move it, Space drops it and Escape cancels.${fixed ? ' The ↑ and ↓ buttons move a song one row with a single tap.' : ''} In the order line, each song is its first letter.</p>
+    <ol class="dk-list-none dk-m-t8 dk-p-0 dk-grid dk-gap-4" data-list aria-label="Playlist"></ol>
+    <div class="dk-mt-8 dk-fs-13 dk-lh-15" data-out role="status" aria-live="polite"></div>`;
 
   const list = vp.querySelector('[data-list]');
   const out = vp.querySelector('[data-out]');
-  const say = (text) => { out.innerHTML = `<p style="margin:0;">${text}</p>`; };
+  const say = (text) => { out.innerHTML = `<p class="dk-m-0">${text}</p>`; };
   const where = () => `${ctl.dragging}, position ${ctl.at + 1} of ${ctl.ids.length}.`;
 
   const paint = (focusAt = null) => {
@@ -166,9 +166,9 @@ function setup(vp, mode) {
 
   const report = (lead, steps = null, note = '') => {
     const trace = steps
-      ? `<ol style="list-style:none;margin:6px 0 0;padding:0;${MONO}">${steps.map((s) => `<li style="margin:0;">${s.label}: ${letters(s.order)}</li>`).join('')}</ol><p style="margin:6px 0 0;">${note}</p>`
+      ? `<ol style="list-style:none;margin:6px 0 0;padding:0;${MONO}">${steps.map((s) => `<li class="dk-m-0">${s.label}: ${letters(s.order)}</li>`).join('')}</ol><p class="dk-m-t6">${note}</p>`
       : '';
-    out.innerHTML = `<p style="margin:0;">${lead}</p>${trace}<p style="margin:6px 0 0;">Order now: <strong style="${MONO}">${letters(ctl.ids)}</strong>. ${verdict(audit(SONGS, ctl.ids))}</p>`;
+    out.innerHTML = `<p class="dk-m-0">${lead}</p>${trace}<p class="dk-m-t6">Order now: <strong style="${MONO}">${letters(ctl.ids)}</strong>. ${verdict(audit(SONGS, ctl.ids))}</p>`;
   };
 
   const onEsc = (e) => { if (e.key === 'Escape') end('cancel'); };

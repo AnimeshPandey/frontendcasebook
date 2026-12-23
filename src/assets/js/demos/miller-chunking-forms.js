@@ -26,7 +26,7 @@ export function initDemo(root) {
       const { legend, fields } = STEPS[at];
       const last = at === STEPS.length - 1;
       vp.innerHTML = `<form class="dk-p-14-16" novalidate>
-<fieldset style="border:0;padding:0;margin:0;min-width:0;">
+<fieldset class="dk-border-0 dk-p-0 dk-m-0 dk-min-w-0">
   <legend tabindex="-1" style="padding:0;margin-bottom:12px;font-size:14px;font-weight:700;color:var(--casebook-ink);">Step ${at + 1} of ${STEPS.length}: ${legend}</legend>
   ${fields.map((l) => field(l, answers[l])).join('')}
 </fieldset>

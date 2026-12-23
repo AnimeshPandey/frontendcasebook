@@ -190,12 +190,12 @@ export function randomEdits(tidy, edits = 1000, seed = 58) {
   return { edits, broken, looksSame, htmlDiffers, runs: runCount(note), refRuns: runCount(ref), empty: emptyRuns(note), chars: toHTML(note).length, refChars: toHTML(ref).length };
 }
 
-const MUTED = 'font-size:12px;color:var(--casebook-ink-muted);';
-const BOX = 'margin:4px 0 0;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;overflow-wrap:anywhere;';
-const CODE = `${BOX}font-size:12px;white-space:pre-wrap;font-family:var(--casebook-mono, monospace);`;
+const MUTED = 'dk-fs-12 dk-muted';
+const BOX = 'dk-m-t4 dk-p-8-10 dk-border dk-r-8 dk-break';
+const CODE = `${BOX} dk-fs-12 dk-pre-wrap dk-mono`;
 const n = (x) => x.toLocaleString('en-US');
 
-const rendered = (html) => html.replace(/<h1>(.*?)<\/h1>/g, '<p style="margin:0 0 4px;font-weight:700;">$1</p>').replace(/<p>/g, '<p style="margin:0 0 4px;">');
+const rendered = (html) => html.replace(/<h1>(.*?)<\/h1>/g, '<p class="dk-m-b4 dk-fw-700">$1</p>').replace(/<p>/g, '<p class="dk-m-b4">');
 const source = (html) => esc(html).replace(/&lt;\/(h1|p)&gt;/g, '&lt;/$1&gt;\n').trim();
 
 function sessionReport(fixed) {
@@ -205,37 +205,37 @@ function sessionReport(fixed) {
     ? status('Same as the saved copy: no "Unsaved changes", and history stores nothing.', 'ok')
     : status('Differs from the saved copy: "Unsaved changes" shows, and history stores a new version.', 'bad');
   return `
-    <ol style="margin:0;padding-left:20px;${MUTED}">${steps}</ol>
-    <p style="margin:10px 0 0;">What Hana sees${r.looksSame ? ', the same as before her edits' : ''}:</p>
-    <div style="${BOX}font-weight:400;">${rendered(r.html)}</div>
-    <p style="margin:10px 0 0;">Saved copy:</p>
-    <pre style="${CODE}">${source(r.savedHTML)}</pre>
-    <p style="margin:10px 0 0;">${fixed ? 'Now, drawn from the model:' : 'Now, the HTML as her edits left it:'}</p>
-    <pre style="${CODE}">${source(r.html)}</pre>
-    <p style="margin:8px 0 0;">${verdict}</p>
-    <p style="margin:6px 0 0;${MUTED}">${r.runs} text runs, where the saved copy has ${r.savedRuns}. ${r.problems.length ? `Rules broken: ${r.problems.join('; ')}.` : 'No rule of the model broken.'}</p>`;
+    <ol class="dk-m-0 ${MUTED}" style="padding-left:20px;">${steps}</ol>
+    <p class="dk-m-t10">What Hana sees${r.looksSame ? ', the same as before her edits' : ''}:</p>
+    <div class="${BOX} dk-fw-400">${rendered(r.html)}</div>
+    <p class="dk-m-t10">Saved copy:</p>
+    <pre class="${CODE}">${source(r.savedHTML)}</pre>
+    <p class="dk-m-t10">${fixed ? 'Now, drawn from the model:' : 'Now, the HTML as her edits left it:'}</p>
+    <pre class="${CODE}">${source(r.html)}</pre>
+    <p class="dk-m-t8">${verdict}</p>
+    <p class="dk-m-t6 ${MUTED}">${r.runs} text runs, where the saved copy has ${r.savedRuns}. ${r.problems.length ? `Rules broken: ${r.problems.join('; ')}.` : 'No rule of the model broken.'}</p>`;
 }
 
 function randomReport(fixed) {
   const r = randomEdits(fixed);
   const line = `It looks exactly like the reference in ${n(r.looksSame)} of ${n(r.edits)} states, and saves different HTML in ${n(r.htmlDiffers)} of them.`;
   return `
-    <p style="margin:0;${MUTED}">A reference copy gets the same ${n(r.edits)} random edits and is normalized after each one.</p>
-    <p style="margin:6px 0 0;">${status(line, r.htmlDiffers ? 'bad' : 'ok')}</p>
-    <p style="margin:6px 0 0;">${n(r.broken)} of ${n(r.edits)} states break a rule of the model. At the end the note has ${n(r.runs)} text runs, ${n(r.empty)} of them empty, where the reference has ${n(r.refRuns)}, and its HTML is ${n(r.chars)} characters long against ${n(r.refChars)}.</p>`;
+    <p class="dk-m-0 ${MUTED}">A reference copy gets the same ${n(r.edits)} random edits and is normalized after each one.</p>
+    <p class="dk-m-t6">${status(line, r.htmlDiffers ? 'bad' : 'ok')}</p>
+    <p class="dk-m-t6">${n(r.broken)} of ${n(r.edits)} states break a rule of the model. At the end the note has ${n(r.runs)} text runs, ${n(r.empty)} of them empty, where the reference has ${n(r.refRuns)}, and its HTML is ${n(r.chars)} characters long against ${n(r.refChars)}.</p>`;
 }
 
 function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
-    <p style="margin:0;font-size:13px;">Hana opens saved release notes with "editor" in bold. ${fixed
+    <p class="dk-m-0 dk-fs-13">Hana opens saved release notes with "editor" in bold. ${fixed
       ? 'This app keeps a document model and normalizes it after every edit, dropping empty runs and merging neighbours with the same marks. It saves HTML drawn from the model.'
       : "This app saves the editor's HTML and compares it with the saved copy. Nothing ever tidies it, so every piece an edit cuts stays, empty ones too."}</p>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;" class="dk-mt-8">
+    <div class="dk-mt-8 dk-flex dk-wrap dk-gap-8">
       ${btn("Replay Hana's four edits", 'data-run', true)}
       ${btn('Run 1,000 random edits', 'data-random')}
     </div>
-    <div data-out role="status" style="margin-top:10px;font-size:13px;line-height:1.5;"></div>`;
+    <div class="dk-mt-10 dk-fs-13 dk-lh-15" data-out role="status"></div>`;
   const out = vp.querySelector('[data-out]');
   vp.querySelector('[data-run]').addEventListener('click', () => { out.innerHTML = sessionReport(fixed); });
   vp.querySelector('[data-random]').addEventListener('click', () => { out.innerHTML = randomReport(fixed); });

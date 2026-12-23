@@ -61,7 +61,7 @@ function setup(vp, mode) {
     const total = rows.length * NAMES.length;
     const gaps = rows.reduce((n, r) => n + r.gaps.length, 0);
     out.innerHTML = `
-      <ul class="dk-list-none dk-m-0 dk-p-0">${rows.map((r) => `<li style="padding:6px 0;border-top:1px solid var(--casebook-border);">${r.name} <span class="dk-fs-12 dk-muted">(${r.status}, ${r.from === 'cdn' ? 'from the CDN' : 'from nginx'})</span><br><span style="color:${r.gaps.length ? BAD : OK};overflow-wrap:anywhere;">${r.gaps.length ? `Missing ${r.gaps.length === NAMES.length ? 'all four' : r.gaps.join(', ')}` : 'All four'}</span></li>`).join('')}</ul>
+      <ul class="dk-list-none dk-m-0 dk-p-0">${rows.map((r) => `<li class="dk-p-6-0 dk-border-t">${r.name} <span class="dk-fs-12 dk-muted">(${r.status}, ${r.from === 'cdn' ? 'from the CDN' : 'from nginx'})</span><br><span style="color:${r.gaps.length ? BAD : OK};overflow-wrap:anywhere;">${r.gaps.length ? `Missing ${r.gaps.length === NAMES.length ? 'all four' : r.gaps.join(', ')}` : 'All four'}</span></li>`).join('')}</ul>
       <p style="margin:8px 0 0;">${gaps
         ? `<strong class="dk-bad">${gaps} of ${total} headers are missing.</strong> Every setting looks right where it is written. The checkout page's own line switched off the ones it should have inherited, and nginx leaves error pages out unless the line ends in <code>always</code>.`
         : `<strong class="dk-ok">${total} of ${total} headers are there.</strong> The checkout page still has its own policy, added on top of the shared one.`}</p>`;

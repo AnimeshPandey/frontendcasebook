@@ -92,7 +92,7 @@ function setup(vp, mode) {
     const s = session(fixed ? createRga : () => createIndexDoc());
     const row = (who, t) => `<li style="display:grid;grid-template-columns:3rem minmax(0,1fr);gap:8px;"><span>${who}</span><span><code class="dk-break">${esc(t)}</code> ${t === WANT ? `<span class="dk-ok">✓</span>` : `<span class="dk-bad">✗</span>`}</span></li>`;
     const agree = s.outcomes.get(WANT) || 0;
-    vp.querySelector('[data-out]').innerHTML = `<ul role="list" style="list-style:none;padding:0;margin:0;display:grid;gap:4px;">${row('Ana', s.ana)}${row('Ben', s.ben)}${row('Cleo', s.cleo)}</ul>
+    vp.querySelector('[data-out]').innerHTML = `<ul class="dk-list-none dk-p-0 dk-m-0 dk-grid dk-gap-4" role="list">${row('Ana', s.ana)}${row('Ben', s.ben)}${row('Cleo', s.cleo)}</ul>
       <p style="margin:8px 0 0;">${fixed
         ? `<strong class="dk-ok">All three copies read <q>${WANT}</q></strong> Over ${ORDERS.toLocaleString('en')} random delivery orders, Cleo's copy came out ${s.outcomes.size === 1 ? 'one way' : `${s.outcomes.size} ways`}, every time with both edits.`
         : `<strong class="dk-bad">The copies disagree.</strong> Over ${ORDERS.toLocaleString('en')} random delivery orders, Cleo's copy came out ${s.outcomes.size} different ways, and only ${agree} of the ${ORDERS.toLocaleString('en')} orders gave what Ana and Ben both meant. Index 4 meant a different letter once the other person's edit had landed.`}</p>`;

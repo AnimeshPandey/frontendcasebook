@@ -16,7 +16,7 @@ function setup(vp, mode) {
       ${(fixed
         ? [['Inline SVG and CSS for the check', `${CSS_BYTES} bytes`]]
         : [['lottie-web 5.13 (gzipped)', `${LOTTIE_KB} KB`], ['Animation JSON (sample)', `${JSON_KB} KB`]]
-      ).map(([a, b]) => `<tr><th scope="row" style="text-align:left;font-weight:400;padding:4px 0;border-bottom:1px solid var(--casebook-border);">${a}</th><td style="text-align:right;padding:4px 0;border-bottom:1px solid var(--casebook-border);">${b}</td></tr>`).join('')}
+      ).map(([a, b]) => `<tr><th class="dk-text-left dk-fw-400 dk-p-4-0 dk-border-b" scope="row">${a}</th><td style="text-align:right;padding:4px 0;border-bottom:1px solid var(--casebook-border);">${b}</td></tr>`).join('')}
     </table>
     <button class="dk-btn dk-mt-10" type="button" data-pay>Pay £42.00</button>
     <div data-stage style="margin-top:10px;min-height:72px;display:flex;align-items:center;gap:10px;font-size:13px;"></div>

@@ -30,7 +30,7 @@ function mount(vp, broken) {
     <label style="display:block;font-size:12px;margin-bottom:8px;">Search
       <input type="search" data-q style="display:block;width:100%;max-width:280px;margin-top:4px;padding:6px 8px;border:1px solid var(--casebook-border);border-radius:6px;background:var(--casebook-surface);color:inherit;font:inherit;min-height:36px;">
     </label>
-    <ul data-rows style="list-style:none;margin:0 0 8px;padding:0;display:grid;gap:4px;"></ul>
+    <ul class="dk-list-none dk-m-b8 dk-p-0 dk-grid dk-gap-4" data-rows></ul>
     <p data-total style="font-size:13px;font-weight:600;margin:0 0 4px;"></p>
     <p data-status role="status" style="font-size:12px;color:var(--casebook-ink-faint);margin:0;"></p>`;
 
@@ -47,7 +47,7 @@ function mount(vp, broken) {
     const stale = rows.filter((r) => !state.items.some((i) => i.id === r.id));
     rowsEl.innerHTML = rows.map((r) => `
       <li class="dk-flex dk-items-center dk-gap-8 dk-p-4-8 dk-border dk-r-6">
-        <span style="flex:1;min-width:0;overflow-wrap:anywhere;">${esc(r.name)}</span>
+        <span class="dk-flex-1 dk-min-w-0 dk-break">${esc(r.name)}</span>
         <span class="dk-mono">${money(r.amount)}</span>
         <button type="button" data-del="${r.id}" aria-label="Delete ${esc(r.name)}" style="min-height:32px;min-width:32px;border:1px solid var(--casebook-border);border-radius:6px;background:var(--casebook-surface-2);color:inherit;cursor:pointer;">✕</button>
       </li>`).join('') || '<li class="dk-fs-12 dk-faint">No rows</li>';

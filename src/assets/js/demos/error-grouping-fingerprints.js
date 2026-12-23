@@ -72,7 +72,7 @@ function setup(vp, mode) {
       ? `<strong class="dk-ok">${groups.length} issues, biggest first.</strong> The order bug alone is ${groups[0][1]} of the 1,000 errors, so it gets fixed first.`
       : `<strong class="dk-bad">${groups.length.toLocaleString('en')} issues.</strong> Almost every error is its own issue, each seen once or twice, so nobody can tell that one bug caused 6 in 10 of them.`}
       <p style="margin:8px 0 4px;">Top five issues:</p>
-      <ol style="list-style:none;padding:0;margin:0;display:grid;gap:4px;font-size:12px;">${top}</ol>
+      <ol class="dk-list-none dk-p-0 dk-m-0 dk-grid dk-gap-4 dk-fs-12">${top}</ol>
       <table class="dk-mt-10 dk-fs-13 dk-collapse"><caption style="text-align:left;padding-bottom:4px;">Issues per grouping key</caption><tbody>${rows}</tbody></table>`;
   });
 }

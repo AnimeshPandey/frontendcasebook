@@ -100,7 +100,7 @@ export function initDemo(root) {
       vp.querySelectorAll('[data-bar]').forEach((b) => { b.style.opacity = +b.dataset.bar === i ? 1 : +b.dataset.bar < i ? 0.45 : 0.12; });
       $('[data-used]').textContent = `${num(f.used)} of ${num(WINDOW)}${f.used > WINDOW ? `, ${num(f.used - WINDOW)} over` : ''}`;
       vp.querySelectorAll('[data-seg]').forEach((s) => { s.style.width = `${f.parts[s.dataset.seg] / SCALE * 100}%`; });
-      $('[data-parts]').innerHTML = Object.entries(f.parts).filter(([, n]) => n).map(([k, n]) => `<li class="dk-flex dk-items-center dk-gap-8"><span aria-hidden="true" style="width:11px;height:11px;border-radius:2px;background:${KINDS[k][1]};"></span><span style="flex:1;">${KINDS[k][0]}</span><span class="dk-tabular">${num(n)}</span></li>`).join('');
+      $('[data-parts]').innerHTML = Object.entries(f.parts).filter(([, n]) => n).map(([k, n]) => `<li class="dk-flex dk-items-center dk-gap-8"><span aria-hidden="true" style="width:11px;height:11px;border-radius:2px;background:${KINDS[k][1]};"></span><span class="dk-flex-1">${KINDS[k][0]}</span><span class="dk-tabular">${num(n)}</span></li>`).join('');
       $('[data-sent]').textContent = f.calls ? `Sent to the model so far: ${num(f.sent)} tokens in ${f.calls} call${f.calls === 1 ? '' : 's'}.` : 'Nothing sent to the model yet.';
       $('[data-end]').innerHTML = f.last ? END[run](f) : '';
       slider.setAttribute('aria-valuetext', `Step ${i + 1} of ${steps.length}. ${f.who}. ${f.say}`);

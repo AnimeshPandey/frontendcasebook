@@ -23,7 +23,7 @@ export function initDemo(root) {
   </label>
   <div data-stage style="display:flex;gap:10px;align-items:center;min-height:92px;margin:8px 0;padding:12px 10px;box-sizing:border-box;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;font-size:13px;color:var(--casebook-ink);">
     <div data-ring aria-hidden="true" style="flex:none;width:28px;height:28px;box-sizing:border-box;border-radius:50%;border:4px solid var(--casebook-border);border-top-color:var(--casebook-accent);"></div>
-    <div style="flex:1;min-width:0;">Uploading photos<div data-count style="min-height:20px;font-variant-numeric:tabular-nums;"></div></div>
+    <div class="dk-flex-1 dk-min-w-0">Uploading photos<div data-count style="min-height:20px;font-variant-numeric:tabular-nums;"></div></div>
     <span data-badge style="flex:none;background:var(--casebook-accent);color:var(--casebook-accent-contrast);font-size:12px;font-weight:700;padding:3px 9px;border-radius:10px;">3 new</span>
   </div>
   <p data-out aria-live="polite" style="font-size:13px;line-height:1.5;margin:0;min-height:60px;color:var(--casebook-ink);"></p>

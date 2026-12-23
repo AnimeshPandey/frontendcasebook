@@ -92,7 +92,7 @@ function renderList(vp, items) {
     return;
   }
   list.innerHTML = items
-    .map((p) => `<li style="padding:4px 0;border-bottom:1px solid var(--casebook-border);">${p.name}, <span class="dk-faint">${p.status}</span></li>`)
+    .map((p) => `<li class="dk-p-4-0 dk-border-b">${p.name}, <span class="dk-faint">${p.status}</span></li>`)
     .join('');
 }
 

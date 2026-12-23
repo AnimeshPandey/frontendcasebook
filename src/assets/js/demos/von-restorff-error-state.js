@@ -37,12 +37,12 @@ function setup(vp, mode) {
     const val = err ? FIELDS.find((f) => f[0] === id)[3][0] : value;
     if (fixed) {
       return `<div data-field="${id}" style="padding:${err ? '6px 0 6px 10px' : '6px 0'};${err ? `border-left:4px solid ${RED};` : ''}">
-        <label for="vr-${id}" style="font-weight:600;">${label}${optional ? ' <span style="font-weight:400;color:var(--casebook-ink-muted);">(optional)</span>' : ''}</label>
+        <label for="vr-${id}" style="font-weight:600;">${label}${optional ? ' <span class="dk-fw-400 dk-muted">(optional)</span>' : ''}</label>
         ${err ? `<p id="vr-${id}-err" data-red style="margin:4px 0 0;color:${RED_TEXT};font-weight:700;">⚠︎ <span class="vr-sr">Error: </span>${msg}</p>` : ''}
         <input id="vr-${id}" value="${val}" ${err ? `aria-invalid="true" aria-describedby="vr-${id}-err"` : ''} style="${input}border:${err ? `2px solid ${RED}` : '1px solid var(--casebook-border)'};">
       </div>`;
     }
-    return `<div data-field="${id}" style="padding:6px 0;">
+    return `<div class="dk-p-6-0" data-field="${id}">
       <label for="vr-${id}" style="font-weight:600;">${label}${optional ? '' : ` <span data-red style="color:${RED_TEXT};">*</span>`}</label>
       <input id="vr-${id}" value="${val}" style="${input}border:1px solid color-mix(in srgb,${RED} 40%,transparent);">
       <p ${err ? 'data-err' : 'data-red'} style="margin:3px 0 0;font-size:11.5px;color:${RED_TEXT};">${err ? msg : optional ? 'Optional' : 'Required'}</p>

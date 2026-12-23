@@ -44,7 +44,7 @@ function setup(vp, mode) {
   const renderList = () => {
     list.innerHTML = items.filter((i) => !i.deletedAt && !i.gone).map((i) => `
       <li data-id="${i.id}" style="display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--casebook-border);font-size:13.5px;color:var(--casebook-ink);">
-        <span style="flex:1;">${i.name}${i.draft ? ' <span style="font-size:11px;padding:1px 6px;border-radius:99px;background:var(--casebook-surface-2);color:var(--casebook-ink-muted);">draft</span>' : ''}</span>
+        <span class="dk-flex-1">${i.name}${i.draft ? ' <span style="font-size:11px;padding:1px 6px;border-radius:99px;background:var(--casebook-surface-2);color:var(--casebook-ink-muted);">draft</span>' : ''}</span>
         ${confirming === i.id
           ? `<span class="dk-fs-12 dk-muted">Are you sure?</span>
              <button type="button" data-act="cancel" style="${GHOST}">Cancel</button>
@@ -60,7 +60,7 @@ function setup(vp, mode) {
       <details class="dk-mt-8 dk-fs-13 dk-muted">
         <summary class="dk-pointer">Recently deleted (${del.length})</summary>
         <ul class="dk-list-none dk-m-t6 dk-p-0">${del.map((i) => `
-          <li style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;">${i.name}
+          <li class="dk-flex dk-between dk-items-center dk-p-4-0">${i.name}
             <button type="button" data-act="restore" data-id="${i.id}" style="${GHOST}">Restore</button></li>`).join('')}</ul>
       </details>` : '';
   };
@@ -84,7 +84,7 @@ function setup(vp, mode) {
     toast = { ids: [item.id], left: TOAST_MS, paused: false };
     status.innerHTML = `
       <div id="cbk-uda-toast" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:var(--casebook-ink);color:var(--casebook-bg);font-size:13px;position:relative;overflow:hidden;">
-        <span style="flex:1;">Deleted "${item.name}".</span>
+        <span class="dk-flex-1">Deleted "${item.name}".</span>
         <button type="button" data-act="undo" style="${BTN}background:transparent;color:var(--casebook-bg);border:1px solid currentColor;font-weight:600;">Undo</button>
         <span id="cbk-uda-bar" style="position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--casebook-accent);"></span>
       </div>`;
