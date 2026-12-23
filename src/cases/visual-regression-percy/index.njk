@@ -128,6 +128,42 @@ test('buttons', async ({ page }) =&gt; {
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A team's visual tests take baselines on developers' laptops and new screenshots in CI. Every run flags hundreds of changed pixels in components nobody touched. What fixes it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Have each developer refresh the baselines from their laptop before merging</button>
+    <button class="case-check__opt">Raise <code>maxDiffPixels</code> until the font rendering differences pass</button>
+    <button class="case-check__opt" data-correct>Take baselines and new screenshots in one pinned Docker image in CI</button>
+    <button class="case-check__opt">Ask reviewers to look at each diff more carefully before accepting it</button>
+  </div>
+  <p class="case-check__why">The story chapter: screenshots are now taken only in CI, inside one pinned Docker image, for both baselines and new runs, and nobody updates baselines from a laptop. Rendering varies with the operating system, fonts, GPU and browser version, and a threshold is only for small, unavoidable anti-aliasing.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">All screenshots now come from one CI image, but a "Last saved" timestamp still differs on every run. Which <code>toHaveScreenshot</code> option deals with it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct><code>mask</code>, with a locator for the timestamp, so it is covered by a box</button>
+    <button class="case-check__opt"><code>animations: 'disabled'</code>, so the clock stops changing during capture</button>
+    <button class="case-check__opt">A higher <code>maxDiffPixels</code>, so the timestamp's pixels fall under it</button>
+  </div>
+  <p class="case-check__why">The story and fe-depth chapters: the timestamp, avatars and other live content are masked with a solid box, which Playwright's <code>toHaveScreenshot</code> does with its <code>mask</code> option. The case treats motion and dynamic data as separate sources of noise, and keeps <code>maxDiffPixels</code> small, for anti-aliasing only.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A team has pinned one CI image, disabled animations and masked live data. How can they check that the setup itself is now free of noise?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Make a deliberate padding change and check that its diff shows up</button>
+    <button class="case-check__opt" data-correct>Run the suite twice on an unchanged commit and expect no diff either time</button>
+    <button class="case-check__opt">Compare a CI screenshot with a fresh one taken on a developer's laptop</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: to check the setup itself, run the suite twice on an unchanged commit; both runs should pass with no diff, and if they don't, the noise is still in.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

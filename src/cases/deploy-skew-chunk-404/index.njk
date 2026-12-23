@@ -124,8 +124,8 @@ setInterval(async () =&gt; {
 router.beforeEach((to) =&gt; { if (stale) { location.assign(to.fullPath); return false; } });
 window.addEventListener('vite:preloadError', () =&gt; location.reload());   // safety net</code></pre>
     <pre class="case-code"><code>test('a tab from the last build still loads its lazy route', async ({ page }) =&gt; {
-  await page.goto(PREVIOUS_BUILD_URL);         // preview of build N-1
-  await deploy('HEAD');                         // build N goes live
+  await page.goto(PRODUCTION_URL);             // a tab on build N-1, the live build
+  await deploy('HEAD');                         // build N replaces it at the same URL
   await page.getByRole('link', { name: 'Reports' }).click();
   await expect(page.getByRole('heading', { name: 'Reports' })).toBeVisible();
 });</code></pre>
@@ -133,6 +133,43 @@ window.addEventListener('vite:preloadError', () =&gt; location.reload());   // s
       A site with no lazy chunks, where every page is a full load, is not worth a version poll; keeping old assets for an hour is enough.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">After every release, people who already had the app open get a blank page on their next lazy route, and a reload fixes it. Which deploy change stops it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Add a cache-busting query string to every chunk URL on each deploy</button>
+    <button class="case-check__opt" data-correct>Keep the previous build's files on the CDN for a while after each deploy</button>
+    <button class="case-check__opt">Serve every chunk with <code>no-cache</code> so open tabs fetch the newest one</button>
+    <button class="case-check__opt">Deploy outside working hours, when fewer people have the app open</button>
+  </div>
+  <p class="case-check__why">The concept and story chapters: open tabs keep running the old JavaScript until they reload, so they still ask for the old chunk names, and the fix was to stop deleting old assets and keep each build's files on the CDN for an hour after the next one ships.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Old assets now stay on the CDN for an hour after a deploy, but open tabs still need to reach the new build. What does the fixed app do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Reloads the tab the moment <code>version.json</code> reports a new version</button>
+    <button class="case-check__opt">Waits for a lazy import to fail, then reloads from the error handler</button>
+    <button class="case-check__opt" data-correct>Polls <code>version.json</code> and makes the next navigation a full page load</button>
+  </div>
+  <p class="case-check__why">The story chapter: the app fetches a small <code>version.json</code> every five minutes, and once the version has changed the next navigation does a full page load, so nobody loses a half-filled form; the <code>vite:preloadError</code> reload is only a safety net.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A team keeps each build's old assets on the CDN after a deploy so open tabs keep working. How should it choose how long to keep them?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Measure how long tabs stay open, and keep them longer than most sessions</button>
+    <button class="case-check__opt">Match the one-year cache lifetime the hashed assets are served with</button>
+    <button class="case-check__opt">Keep them for one version poll interval, so every tab has seen the update</button>
+    <button class="case-check__opt">Keep them until the new build's smoke tests pass, then delete them</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: keep old assets for longer than most sessions last, and measure how long tabs stay open before you pick the window, because a tab still open on the old build keeps asking for its old chunk names.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

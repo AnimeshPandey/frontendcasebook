@@ -1,5 +1,5 @@
 ---
-description: The logarithmic math behind decision time, and why trimming your navigation from 9 items to 5 is a measurable performance improvement.
+description: The logarithmic math behind decision time, and why trimming your navigation from 11 items to 4 groups is a measurable improvement.
 slug: hicks-law-navigation-count
 relatedCases:
   - slug: miller-chunking-forms
@@ -10,8 +10,8 @@ relatedCases:
 <section class="case-chapter" data-chapter="hook">
   <h2>The nav that grew too helpful</h2>
   <div class="tone-junior">
-    <p>A SaaS product's top navigation started with 4 items. Over three years, the product grew. The nav grew with it, to 5, then 7, then 9 items. Each addition made sense in isolation: "We added reporting, we need a Reports link." "We launched integrations, we need an Integrations link." Nobody ever removed anything.</p>
-    <p>Then the team watched people use it. They paused over the 9 items, read along the row, and often gave up and used search instead, even for features they needed every day. Every link was useful to somebody. Together they were hard work for everybody.</p>
+    <p>A SaaS product's top navigation started with 4 items. Over three years, the product grew. The nav grew with it, to 5, then 8, then 11 items. Each addition made sense in isolation: "We added reporting, we need a Reports link." "We launched integrations, we need an Integrations link." Nobody ever removed anything.</p>
+    <p>Then the team watched people use it. They paused over the 11 items, read along the row, and often gave up and used search instead, even for features they needed every day. Every link was useful to somebody. Together they were hard work for everybody.</p>
   </div>
   <div class="tone-mid">
     <p><strong>Hick's Law: RT = b·log₂(n + 1).</strong> The time to choose grows with the logarithm of the number of choices, so going from 4 items to 9 makes the <em>choice</em> about 1.43× slower, not 2.25×. But the law was measured on people who already knew their options. Someone reading an unfamiliar menu also has to look through it, and that part grows with every item you add.</p>
@@ -133,7 +133,7 @@ relatedCases:
 
 <section class="case-chapter" data-chapter="demo">
   <h2>Try it: find a target item faster</h2>
-  <div class="tone-junior"><p>Both versions hold the same 9 items. "Long" shows them all. "Short" shows 5 and puts the rest under "More". Find "Billing" and press it: the demo tells you how long you took.</p></div>
+  <div class="tone-junior"><p>Both versions hold the same 9 items. "Long" shows them all. "Short" shows 4 and puts the rest under "More". Find "Audience" and press it: the demo tells you how long you took.</p></div>
   <div class="tone-mid"><p>Your second try will be quicker whichever mode you pick, because now you know the menu. That's the difference between searching and deciding, and it's why a fair test needs people who haven't seen either version.</p></div>
   <div class="tone-staff"><p>Now look for "Templates" in the short version. It's under "More", and nothing on the screen tells you so. Grouping makes the common items quicker to find and the others harder.</p></div>
 
@@ -147,15 +147,15 @@ relatedCases:
     <p>Hick's law says that the more options someone has, the longer they take to choose, but the time grows slowly: doubling the options adds about the same small delay each time. Going from 11 items to 4 saves only a fraction of a second for someone who already knows the menu. The bigger saving is for newcomers, who read every item before they choose. Fewer, clearer groups give them less to read.</p>
   </div>
   <div class="tone-mid">
-    <p>For people who know the menu, the formula gives a rough number: <code>RT = b · log₂(n + 1)</code>, where <code>b</code> is a constant you measure (about 150ms is a common estimate for simple choices). With 11 items that's <code>150 · log₂(12) ≈ 537ms</code>, and with 4 it's <code>150 · log₂(5) ≈ 348ms</code>. A difference of about 0.2 seconds per choice is real but small. Newcomers lose far more time reading the menu, and the formula doesn't count that.</p>
+    <p>For people who know the menu, the formula gives a rough number: <code>RT = b · log₂(n + 1)</code>, where <code>b</code> is a constant you measure (about 150ms is a common estimate for simple choices). With 11 items that's <code>150 · log₂(12) ≈ 538ms</code>, and with 4 it's <code>150 · log₂(5) ≈ 348ms</code>. A difference of about 0.2 seconds per choice is real but small. Newcomers lose far more time reading the menu, and the formula doesn't count that.</p>
     <pre class="case-code"><code>// Decision time for someone who knows the menu (b = 150ms, an estimate)
 function hicksRT(n, b = 150) {
   return b * Math.log2(n + 1);
 }
 
-hicksRT(11); // 537ms: 11-item flat nav
+hicksRT(11); // 538ms: 11-item flat nav
 hicksRT(4);  // 348ms: 4-item grouped nav
-hicksRT(5);  // 387ms: 5-item + overflow pattern
+hicksRT(5);  // 388ms: 4 items + More, 5 choices
 
 // About 0.2s apart per choice. Reading an unfamiliar menu
 // takes longer than that, and this formula leaves it out.</code></pre>
@@ -169,6 +169,43 @@ hicksRT(5);  // 387ms: 5-item + overflow pattern
       <li><strong>Tidied or buried?</strong> After you move something to a secondary menu, watch its clicks. If they collapse and people start searching for it, you've hidden it, not organised it.</li>
     </ul>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A top nav has grown to 11 items because each feature team added a link and nobody ever removed one. What should the team do first?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Rank the items by how important each feature is to the business</button>
+    <button class="case-check__opt">Cap the bar at seven items, as Miller's 7±2 suggests for menus</button>
+    <button class="case-check__opt" data-correct>Look up last month's clicks and keep the busy items at the top level</button>
+    <button class="case-check__opt">Move all but the first item into a More menu to shorten the bar</button>
+  </div>
+  <p class="case-check__why">The concept chapter: take every item in the navigation, look up last month's clicks, keep the busy ones at the top level and treat the rest as candidates for grouping, moving or removing. The case warns against using 7±2 for menus and notes that hiding items under More cuts how often they are found.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Someone who already knows a nav menu picks an item from it. By Hick's Law, <code>RT = b·log₂(n + 1)</code>, how much slower is that choice at 9 items than at 4?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">About 2.25× slower, because there are 2.25 times as many items</button>
+    <button class="case-check__opt" data-correct>About 1.43× slower, because time grows with the logarithm of n + 1</button>
+    <button class="case-check__opt">No slower, because the logarithm is flat once n passes a few items</button>
+  </div>
+  <p class="case-check__why">The hook chapter: the time to choose grows with the logarithm of the number of choices, so going from 4 items to 9 makes the choice about 1.43× slower, not 2.25×. People new to the menu also have to look through it, and that part grows with every item.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A team moves Templates from the top bar into a More menu. How do they tell whether they tidied the nav or buried the item?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Watch its clicks: if they collapse and people search for it, it's buried</button>
+    <button class="case-check__opt">Re-run Hick's formula: a smaller top-level n proves the change helped</button>
+    <button class="case-check__opt">Ask the team that owns Templates whether they are happy with the move</button>
+    <button class="case-check__opt">Check that its clicks fell, since fewer clicks show the bar is less cluttered</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: after you move something to a secondary menu, watch its clicks; if they collapse and people start searching for it, you've hidden it, not organised it. The formula only covers people who already know the menu, and the case warns against grouping by the org chart.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

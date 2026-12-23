@@ -29,7 +29,7 @@ relatedCases: []
   <h2>Restore after the content exists</h2>
   <div class="tone-junior">
     <p>
-      A scroll position is a number of pixels from the top. The browser can only scroll as far as the page is tall, so asking for 2,000 px on a page 300 px tall gets you 0.
+      A scroll position is a number of pixels from the top. The browser can only scroll as far as the page is taller than the window, so asking for 2,000 px on a page 300 px tall gets you 0.
     </p>
   </div>
   <div class="tone-mid">
@@ -131,9 +131,45 @@ async function showList() {
   await expect(page.getByRole('link', { name: 'Order 1047' })).toBeInViewport();
 });</code></pre>
     <p>
-      If the list's data comes from a route loader, so it is in the first render after navigation, the router's built-in restoration is enough and manual mode is overkill.
+      If the whole page scrolls and the list's data comes from a route loader, so it is in the first render after navigation, the router's built-in restoration is enough. It restores the window's position only, so a list that scrolls inside its own container still needs its own restore code.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">On Back, an app sets the list's saved scroll position of 2,000 px while the list is still a short loading skeleton that fits on screen. Where is the list once the rows load?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">At 2,000 px, because the browser applies the position once the rows make room</button>
+    <button class="case-check__opt" data-correct>At the top, because it was clamped to 0 and nothing set it again later</button>
+    <button class="case-check__opt">Where the user left it, because Back restores the scroll position by default</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the browser can only scroll as far as the content allows, so asking for 2,000 px on a short page gets you 0, and nothing sets the position again when the rows arrive.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A React Router app uses <code>ScrollRestoration</code> and the page itself scrolls, but the orders list fetches its rows in an effect after mount. Why does Back land at the top?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">ScrollRestoration only handles new navigations, never Back and Forward</button>
+    <button class="case-check__opt">Replacing the skeleton with the rows resets the scroll position to 0</button>
+    <button class="case-check__opt" data-correct>It restores against the first render, before the effect's rows exist</button>
+    <button class="case-check__opt">Client-side routes can't store a scroll position in the history entry</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: React Router's ScrollRestoration restores the position as soon as a navigation completes, against the height of that render; data from a route loader is in that render, but data fetched in an effect after mount is not, so the list is still short.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Rows may have been added or removed above someone's place while they were reading an order. What should Back restore them to?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The order they opened, scrolled back into view, with focus moved back to it</button>
+    <button class="case-check__opt">The saved pixel offset, since that records exactly where they had scrolled</button>
+    <button class="case-check__opt">The top of the list, so they see the rows that changed while they were away</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: if the list may have changed while the person was away, restore to the item they opened rather than a pixel offset, and move focus back to it.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

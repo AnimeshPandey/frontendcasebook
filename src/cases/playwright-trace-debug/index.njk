@@ -32,7 +32,7 @@ relatedCases: []
   <h2>Capture the whole timeline</h2>
   <div class="tone-junior">
     <p>
-      Playwright can record a "trace" for a test: a timeline of everything that happened, action by action. Turn it on with <code>trace: 'on-first-retry'</code> (or <code>'retain-on-failure'</code>) in your config, and any test that fails saves a <code>trace.zip</code> file as a CI artifact. Open it in the Trace Viewer and you get a DOM snapshot before and after every action, a screenshot filmstrip, the network requests, and the console output: all synced to a scrubbable timeline.
+      Playwright can record a "trace" for a test: a timeline of everything that happened, action by action. Turn it on with <code>trace: 'retain-on-failure'</code> in your config, and any test that fails keeps a <code>trace.zip</code> file you can upload as a CI artifact. (<code>'on-first-retry'</code> records the first retry instead, which for a flaky test is often the run that passed.) Open it in the Trace Viewer and you get a DOM snapshot before and after every action, a screenshot filmstrip, the network requests, and the console output: all synced to a scrubbable timeline.
     </p>
   </div>
   <div class="tone-mid">
@@ -55,7 +55,7 @@ relatedCases: []
       A team's checkout flow test failed intermittently in CI: maybe once a week, never locally. Each time, the fix was the same: look at the one-line error, shrug, re-run the job, watch it pass, move on. Nobody knew what was happening on the eighth run of the week that didn't happen on the other seven.
     </p>
     <p>
-      They turned on <code>trace: 'on-first-retry'</code>. The next time it failed, they downloaded the trace artifact from the CI run and opened it. The DOM snapshot at the moment of failure showed a cookie-consent banner sitting directly on top of the "Place order" button: a banner that only appeared for the small fraction of CI runs where a third-party consent script loaded slowly.
+      They turned on <code>trace: 'retain-on-failure'</code>, so the attempt that failed kept its trace even when a retry passed. The next time it failed, they downloaded the trace artifact from the CI run and opened it. The DOM snapshot at the moment of failure showed a cookie-consent banner sitting directly on top of the "Place order" button: a banner that only appeared for the small fraction of CI runs where a third-party consent script loaded slowly.
     </p>
   </div>
   <div class="tone-mid">
@@ -112,8 +112,8 @@ relatedCases: []
     </p>
     <pre class="case-code"><code>// playwright.config.ts
 export default defineConfig({
-  retries: process.env.CI ? 2 : 0,          // on-first-retry needs a retry to fire
-  use: { trace: 'on-first-retry' },
+  retries: process.env.CI ? 2 : 0,
+  use: { trace: 'retain-on-failure' },      // keeps the failed attempt, even if a retry passes
 });
 
 // checkout.spec.ts: no force; click the banner away whenever it shows up
@@ -122,7 +122,7 @@ await page.getByRole('button', { name: 'Place order' }).click();
 await expect(page.getByRole('heading', { name: 'Order confirmed' })).toBeVisible();</code></pre>
     <pre class="case-code"><code># .github/workflows/e2e.yml, after the test step
 - uses: actions/upload-artifact@v4
-  if: failure()
+  if: always()   # a retry that passes turns the job green
   with:
     name: playwright-traces
     path: test-results/**/trace.zip
@@ -133,6 +133,44 @@ npx playwright show-trace trace.zip</code></pre>
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A checkout E2E test fails in CI about once a week with only <code>Timed out 5000ms waiting for expect(locator).toBeVisible()</code> in the log, and passes on every local re-run. What should you change first?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Raise the expect timeout, since a slow CI runner just needs longer to render the heading</button>
+    <button class="case-check__opt" data-correct>Turn on Playwright tracing, so a failing test saves a trace.zip with DOM snapshots and network</button>
+    <button class="case-check__opt">Add <code>force: true</code> to the click, so a flaky actionability check stops failing the step</button>
+    <button class="case-check__opt">Re-run it locally until it fails, so you can debug the failure on your own machine</button>
+  </div>
+  <p class="case-check__why">The concept chapter: with <code>trace: 'retain-on-failure'</code>, a failing test keeps a trace.zip with a DOM snapshot before and after every action, screenshots, network requests and console output. The hook explains why the rest is guesswork: a bare log tells you where the test gave up, not what the page showed.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A team adds <code>use: { trace: 'on-first-retry' }</code> to the Playwright config and leaves retries at the default. Tests still fail in CI, but no trace.zip ever shows up. Why?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>This mode records only when a test is retried, and retries default to 0, so it never fires</button>
+    <button class="case-check__opt">This mode deletes the trace of a failing test and keeps traces only for the passing ones</button>
+    <button class="case-check__opt">This mode records only the first test in each file, so later failing tests get no trace</button>
+    <button class="case-check__opt">Traces record only on a developer's machine, so CI needs <code>trace: 'on'</code> to save any</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: <code>on-first-retry</code> needs at least one retry configured (<code>retries: 1</code> or more) to ever fire, and a common gotcha is seeing no traces because retries are still at the default of 0. <code>retain-on-failure</code> has no such dependency.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A trace shows a late cookie banner covering Place order when a click with <code>{ force: true }</code> fired: the click step passed and a later heading check failed. Which fix stops the flake?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Wait for the Place order button to be in the DOM, then click it with <code>force</code> as before</button>
+    <button class="case-check__opt">Raise retries, so a second attempt passes and the job stays green on the slow runs</button>
+    <button class="case-check__opt" data-correct>Remove <code>force</code> so the click waits for a clear button, and dismiss the banner when it shows</button>
+    <button class="case-check__opt">Keep <code>force</code> but find the button by test ID, so the banner can't take the click</button>
+  </div>
+  <p class="case-check__why">The story chapter: <code>force</code> skips Playwright's check that nothing covers the target, so the click landed on the banner. The fix removed <code>force: true</code> so Playwright's own check would wait for a clear button, and dismissed the banner whenever it appeared, instead of trusting the page once the button existed in the DOM.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>
@@ -141,7 +179,7 @@ npx playwright show-trace trace.zip</code></pre>
     <ul>
       <li>
         <div class="tone-junior">A bare CI error log tells you where the test gave up, not what the page looked like: turn on Playwright's trace so the next flaky failure comes with a real timeline instead of a guess.</div>
-        <div class="tone-mid">Use <code>trace: 'on-first-retry'</code> (needs retries enabled) or <code>'retain-on-failure'</code> so failed tests save a full DOM/network/console timeline as a CI artifact, at effectively no cost to passing runs.</div>
+        <div class="tone-mid">Use <code>trace: 'retain-on-failure'</code> so the attempt that failed saves a full DOM/network/console timeline as a CI artifact, even when a retry passes. <code>'on-first-retry'</code> records the retry instead.</div>
         <div class="tone-staff">The DOM snapshots are what close the debugging gap a video can't: they let you find the overlay, timing or race behind the failure. Budget for trace storage and upload them as linked CI artifacts, or the capability is invisible when it matters most.</div>
       </li>
     </ul>

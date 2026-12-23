@@ -123,7 +123,7 @@ fc.assert(fc.property(
   </div>
   <div class="tone-mid">
     <p>
-      Keep generators close to real data. <code>fc.string()</code> already includes unusual characters, and you can mix in known troublemakers such as empty strings, emoji and very long values.
+      Keep generators close to real data. <code>fc.string()</code> gives only printable ASCII by default, so it never makes an emoji or a line break. Pass <code>{ unit: 'grapheme' }</code> for emoji and non-Latin text, and mix in known troublemakers such as empty strings, line breaks, quotes and very long values.
     </p>
   </div>
   <div class="tone-staff">
@@ -131,6 +131,44 @@ fc.assert(fc.property(
       Property tests run more cases, so they take longer. Run a few hundred cases on every commit and a larger number nightly, and log the seed of any failure so it can be replayed.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A CSV export passes example tests such as <code>["lamp", "desk"]</code>, then breaks for a customer whose company name contains a comma. What would have caught it without anyone thinking of that case?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Line coverage at 100 percent, so every line of the export code runs in a test</button>
+    <button class="case-check__opt">A snapshot of the exported file, so any change to its output gets flagged in review</button>
+    <button class="case-check__opt" data-correct>A property test that writes random rows, reads them back and expects the same rows</button>
+    <button class="case-check__opt">An end-to-end test that clicks Export and checks that the file downloads without error</button>
+  </div>
+  <p class="case-check__why">The concept chapter: a property-based test states a rule that should hold for every input, here that writing a row and reading it back gives the same row, and checks it against hundreds of random inputs. The hook: example tests only check the cases someone thinks of.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A property test for a CSV writer that joins fields with commas fails on the random row <code>["", "a,"]</code>. What does a library such as fast-check do before it reports the failure?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Shrinks it, trying smaller rows until it finds the simplest one that still fails</button>
+    <button class="case-check__opt">Reports that row exactly as generated, since a changed input could hide the bug</button>
+    <button class="case-check__opt">Reruns that same row a few more times to confirm the failure isn't flaky</button>
+    <button class="case-check__opt">Finishes every remaining run and reports how many of the rows failed in total</button>
+  </div>
+  <p class="case-check__why">The concept chapter: when a random input breaks the rule, the library shrinks it, trying smaller versions until it finds the simplest one that still fails, so you debug a short example. In the demo, the split version fails on its fifth row and shrinks to <code>[","]</code>.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A team is adding property-based tests. For which of these functions does a property test add the least over a few plain example tests?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A query string encoder and decoder written by hand for the app's filters</button>
+    <button class="case-check__opt">A sort that orders a table's rows by price and must keep every row</button>
+    <button class="case-check__opt">A date serializer whose output the app later reads back in</button>
+    <button class="case-check__opt" data-correct>A function that maps one of three plan tiers to a display label</button>
+  </div>
+  <p class="case-check__why">The concept chapter: a function with three possible inputs is not worth a property test, so list the three as examples. Round trips such as query strings and dates, and invariants such as sorting keeping the same items, are the good properties.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}
