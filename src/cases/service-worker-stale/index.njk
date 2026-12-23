@@ -19,7 +19,7 @@ relatedCases: []
   </div>
   <div class="tone-staff">
     <p>
-      The worker answered navigations cache-first, so it returned the old HTML. That HTML referenced <code>app.3f2a.js</code> and its lazy chunks. The deploy had replaced them with new hashes and deleted the old files, so any chunk not already cached 404ed.
+      The worker answered navigations cache-first, so it returned the old HTML. That HTML referenced <code>app.3f2a9c1b.js</code> and its lazy chunks. The deploy had replaced them with new hashes and deleted the old files, so any chunk not already cached 404ed.
     </p>
   </div>
 </section>
@@ -34,7 +34,7 @@ relatedCases: []
   </div>
   <div class="tone-mid">
     <p>
-      Hashed files like <code>app.3f2a.js</code> never change, so cache-first is safe for them. The HTML is what points at the current hashes, so it should be network-first, falling back to the cached copy only when offline.
+      Hashed files like <code>app.3f2a9c1b.js</code> never change, so cache-first is safe for them. The HTML is what points at the current hashes, so it should be network-first, falling back to the cached copy only when offline.
     </p>
   </div>
   <div class="tone-staff">
@@ -148,6 +148,41 @@ self.addEventListener('message', (event) =&gt; {
 });</code></pre>
     <p>A site with no offline need is not worth a service worker: the HTTP cache already keeps hashed files, and there is no second cache to go stale.</p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A service worker serves the page and its scripts cache-first. After a deploy, users keep seeing the old version for days. Which change fixes it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Keep pages cache-first and ask users to reload to pick up updates</button>
+    <button class="case-check__opt" data-correct>Serve pages network-first and use the cache only when offline</button>
+    <button class="case-check__opt">Stop caching scripts, since the stale scripts are the old version</button>
+  </div>
+  <p class="case-check__why">The story and takeaway: fetch pages from the network first and cache the result, returning the last cached page only when offline.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Why is cache-first safe for <code>app.3f2a9c1b.js</code> but not for the HTML page that loads it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Script files are smaller, so a stale cached copy costs less</button>
+    <button class="case-check__opt">The browser revalidates hashed files with the server on every request</button>
+    <button class="case-check__opt" data-correct>A hashed file never changes, and the HTML is what points at the current hashes</button>
+  </div>
+  <p class="case-check__why">The concept chapter: hashed files like app.3f2a9c1b.js never change, so cache-first is safe for them; the HTML points at the current hashes, so it should be network-first.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A new service worker has installed and is waiting. The user reloads the only open tab of the app. Which worker controls the reloaded page?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The old one, because the old page is still alive while the new one loads</button>
+    <button class="case-check__opt">The new one, because a reload closes the old page before the new one loads</button>
+    <button class="case-check__opt">The new one, because installing a worker replaces the old one at once</button>
+  </div>
+  <p class="case-check__why">The concept chapter: a new worker waits until every tab controlled by the old one is closed, and a reload doesn't end the wait because the old page is still alive while the new one loads.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

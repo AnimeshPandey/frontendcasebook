@@ -59,7 +59,7 @@ relatedCases: []
   </div>
   <div class="tone-staff">
     <p>
-      They kept pagination for the export view, where people used Ctrl+F to find order numbers, and set <code>aria-rowcount</code> and <code>aria-rowindex</code> on the virtualized table so screen readers announce "row 1,204 of 3,000" instead of "row 12 of 30".
+      They kept pagination for the export view, where people used Ctrl+F to find order numbers, and set <code>aria-rowcount</code> and <code>aria-rowindex</code> on the virtualized table so screen readers announce "row 1,204 of 3,001" (the header is row 1) instead of "row 12 of 30".
     </p>
   </div>
 </section>
@@ -138,6 +138,41 @@ function rowEl(order, rowIndex) {
 }</code></pre>
     <p>A list of a few hundred short rows is not worth virtualizing: render it, and keep find-in-page and plain keyboard order for free.</p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">An admin table renders all 3,000 orders, and typing in its filter box feels sticky. Which fix removes the slow work?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Debounce the filter input so the table rebuilds less often</button>
+    <button class="case-check__opt">Hide rows that are off screen with CSS so they stay in the page</button>
+    <button class="case-check__opt" data-correct>Render only the rows that fit on screen, with spacers for the scrollbar</button>
+  </div>
+  <p class="case-check__why">The concept chapter: virtualization renders just the rows that fit, plus a few extra, and spacer elements keep the scrollbar the right size; fe-depth adds that debounce only delays the slow render.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">After the orders table is virtualized, what does the work done on each keystroke in the filter depend on?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The number of rows that fit on the screen</button>
+    <button class="case-check__opt">The number of rows that match the filter text</button>
+    <button class="case-check__opt">The total number of rows in the data set</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the work per keystroke drops from every matching row to the rows on screen, so a virtualized table stays small however many rows the data has.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Which situation is a reason to paginate a long table rather than virtualize it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The data grows from 3,000 rows to 30,000 rows</button>
+    <button class="case-check__opt" data-correct>People use Ctrl+F to find order numbers in it</button>
+    <button class="case-check__opt">Rows vary in height because long names wrap</button>
+  </div>
+  <p class="case-check__why">The concept and story chapters: virtualization breaks Ctrl+F because rows outside the window don't exist, so the team kept pagination for the export view where people used Ctrl+F to find order numbers.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}
