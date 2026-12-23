@@ -1,0 +1,220 @@
+---
+description: "A dashboard wrote each widget's accent color on :root, so dragging the color picker for one tile of 118 elements restyled all 5,030 elements on the page, 10.06 ms in the demo's model. Writing it on the widget cut that to 0.24 ms, and contain: strict kept a spacing change from laying out the whole page."
+slug: recolor-one-widget-restyle-the-whole-page
+relatedCases:
+  - slug: dark-mode-tokens
+  - slug: content-visibility-sections
+  - slug: css-transition-gpu
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>One tile, every element</h2>
+  <div class="tone-junior">
+    <p>
+      Tamsin is setting up a sales dashboard with 12 widgets, and drags a color picker to give one small tile, Refund rate, an orange accent.
+    </p>
+    <p>
+      Only that tile should change. In the demo's model, each time the color moves the browser works out the style of every element on the page again: all 5,030 of them, for a tile made of 118.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The app's token build puts every widget's accent on <code>:root</code>, as <code>--refund-rate-accent</code> and so on, and the picker writes there on each <code>input</code> event. A color input fires <code>input</code> every time the value changes, so one drag sends many writes.
+    </p>
+    <p>
+      Custom properties inherit, so a change on <code>:root</code> can restyle every element below it. In the demo's model one write restyled all 5,030 elements, 10.06 ms. Only 118 of them are inside the tile.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The density switch costs more. Setting the tile to compact changes its <code>--gap</code> token, the tile gets shorter, and the widgets after it move up. Spacing changes geometry, so layout runs as well as style.
+    </p>
+    <p>
+      The model treats any layout change that is not contained as laying out the whole page. Averaged over the 12 widgets, a spacing change cost 20.96 ms, against 10.06 ms for a color written on <code>:root</code>.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Write it where the change reaches</h2>
+  <div class="tone-junior">
+    <p>
+      A custom property set on an element passes down to everything inside it. Set on <code>:root</code>, the top of the page, it passes to every element on the page.
+    </p>
+    <p>
+      So set a value on the lowest element that holds everything using it. One widget's color goes on that widget's outer element. Its children still read it there, and nothing outside the widget gets the change.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Give every widget the same token name, <code>--accent</code>, and set it on the widget's root with <code>widget.style.setProperty('--accent', value)</code>. The widget's CSS reads <code>var(--accent)</code>.
+    </p>
+    <p>
+      In the demo's model, recoloring Refund rate this way restyles its 118 elements in 0.24 ms, against 5,030 elements and 10.06 ms on <code>:root</code>. Averaged over all 12 widgets it restyles 419 elements in 0.84 ms. A theme for the whole page still belongs on <code>:root</code>, because every element needs it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Color and spacing tokens cost different things. A color restyles and repaints, and every box stays where it was. A spacing token changes sizes, so layout runs too, and a widget whose height comes from its content pushes on the widgets around it.
+    </p>
+    <p>
+      A widget sized by its grid row, with <code>contain: strict</code>, keeps that layout inside itself. In the model a spacing change then cost 2.52 ms on average, against 20.96 ms, and 0.71 ms for Refund rate.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Tokens on the widget</h2>
+  <div class="tone-junior">
+    <p>
+      Oskar, who builds the dashboard, took the widget accents off <code>:root</code>. The picker now writes <code>--accent</code> on the widget's outer element, and every widget's styles read that one name. Recoloring a tile now restyles the tile.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Spacing took a second change. Each widget now takes its height from its row in the grid, and has <code>contain: strict</code>. In the demo's model, making Refund rate compact went from 20.36 ms to 0.71 ms.
+    </p>
+    <p>
+      The Recent orders table then needed its own scroll. Paint containment clips anything that overflows the box, so rows past the widget's height were cut off until Oskar gave the table's body <code>overflow: auto</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A reviewer suggested registering <code>--accent</code> with <code>@property</code> and <code>inherits: false</code>, which makes a change much cheaper. Oskar tried it, and every chart inside the widget lost its accent. A property that doesn't inherit stays on the element it is set on, and the children get its initial value. Oskar kept the inherited token.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">One widget's token written on :root restyles all 5,030 elements (broken) vs. written on the widget's root, with contain: strict for spacing, restyles and lays out only that widget (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Recolor one tile</h2>
+  <div class="tone-junior">
+    <p>
+      Leave the widget on Refund rate and press "Recolor the widget" in both versions. The first bar shows which widgets the browser restyled.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Then press "Make it compact". In the broken version the second bar fills, because the tile's new height moves the rest of the page. Pick a larger widget, such as Recent orders, and compare the times.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The model is the book's: 0.001 ms for each style write, 0.002 ms for each element restyled and 0.004 ms for each element laid out, with a fifth of each widget's elements reading the accent. The fixed version also prices an inline color on each of those elements: 24 writes and 0.07 ms for Refund rate, cheaper still, with the value copied into 24 places.
+    </p>
+  </div>
+
+  {% demo {"title":"A dashboard of 12 widgets and 5,030 elements, with each widget's accent token on :root and widgets sized by their content (broken) or the token on the widget's own root and contain: strict (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo recolors one widget on a dashboard of 5,030 elements and counts the elements restyled and laid out, with the token on :root and then on the widget.","broken":"Token on :root","fixed":"Token on the widget","label":"Showing: Token on the widget"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Where each token belongs</h2>
+  <div class="tone-junior">
+    <p>
+      Ask who a value is for. A brand color or a dark theme is for the whole page, so it goes on <code>:root</code>. One widget's color, or one panel's spacing, goes on that widget or panel.
+    </p>
+    <p>
+      The elements that use the value cost the same either way. Setting it higher only adds elements for the browser to restyle.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Writing the color inline on each element that uses it looks cheaper still: 24 writes and 0.07 ms for Refund rate in the model. The value then lives in 24 places, and a stylesheet can override an inline style only with <code>!important</code>.
+    </p>
+    <p>
+      Inline writes also scale badly for a whole theme. In the book's first comparison, a theme of three tokens for 500 components took 3 style writes and 1 layout as variables on the root. Written inline on each component, with script reading layout between the writes, it took 1,500 writes and 500 layouts.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Since Chrome 84, an element with no <code>var()</code> reference copies its parent's style when an inherited variable changes, instead of running the cascade again. That makes a <code>:root</code> write cheaper than the model charges. The copy still happens for each element below the write, so where you write still decides how many.
+    </p>
+    <p>
+      To check a real page, record a trace in the DevTools Performance panel while you change the token, and select the Recalculate Style event: it shows how many elements the change affected. Containment doesn't stop a token inheriting into the widget, because style containment only scopes counters and quotes.
+    </p>
+    <pre class="case-code"><code>.dashboard { display: grid; grid-auto-rows: 240px; }
+.widget {
+  --accent: var(--brand);
+  display: flex;
+  flex-direction: column;
+  contain: strict; /* size comes from the grid row */
+}
+.widget__title { color: var(--accent); }
+.widget__body { flex: 1; min-height: 0; overflow: auto; }
+
+function setAccent(widget, color) {
+  widget.style.setProperty('--accent', color);
+}
+picker.addEventListener('input', (e) =&gt; setAccent(widget, e.target.value));</code></pre>
+    <pre class="case-code"><code>test('recoloring a widget writes on the widget, not on the page', () =&gt; {
+  const widget = document.createElement('section');
+  setAccent(widget, '#e66b00');
+  expect(widget.style.getPropertyValue('--accent')).toBe('#e66b00');
+  expect(document.documentElement.style.getPropertyValue('--accent')).toBe('');
+});</code></pre>
+    <p>
+      A page of a few hundred elements, or a token that changes once at load, gains little from this. Scope matters when the change repeats, as it does while someone drags a picker.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Tamsin's widget accent is a custom property set on <code>:root</code>. Why can changing it restyle every element on the page?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The browser repaints the whole screen when any color on it changes</button>
+    <button class="case-check__opt" data-correct>Custom properties inherit, so it passes to every element below :root</button>
+    <button class="case-check__opt">Every element reads the accent, since all widgets share one stylesheet</button>
+  </div>
+  <p class="case-check__why">The hook and concept chapters: a custom property set on an element passes down to everything inside it, and set on <code>:root</code> it passes to every element on the page. In the demo's model one write there restyled all 5,030 elements, where only 118 were inside the tile.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Making one widget compact changes its <code>--gap</code> token, and the model lays out all 5,030 elements. Why the whole page?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Every element that is restyled is laid out too, whatever changed</button>
+    <button class="case-check__opt">A token set on any element is global, so the whole page reads it</button>
+    <button class="case-check__opt" data-correct>The widget's height changed, which moves the widgets around it</button>
+  </div>
+  <p class="case-check__why">The hook and concept chapters: spacing changes geometry, so layout runs as well as style, and a widget whose height comes from its content pushes on the widgets around it. A color restyles and repaints, and every box stays where it was.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Oskar adds <code>contain: strict</code> to every widget so that spacing changes stay inside them. What does each widget need now?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>A size set from outside, since its content no longer sizes it</button>
+    <button class="case-check__opt">Its own copy of each token, since containment blocks inheritance</button>
+    <button class="case-check__opt">A will-change hint, since containment works only on its own layer</button>
+  </div>
+  <p class="case-check__why">The concept and story chapters: each widget takes its height from its grid row, and a table that overflows needs its own scroll because paint containment clips it. The fe-depth chapter adds that tokens still inherit into a contained widget, since style containment only scopes counters and quotes.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Set a value on the smallest part of the page that uses it.</div>
+        <div class="tone-mid">One widget's token goes on the widget: in the demo, 419 elements restyle on average instead of 5,030.</div>
+        <div class="tone-staff">Colors restyle and spacing also lays out, so give widgets whose spacing changes at runtime a set size and contain: strict.</div>
+      </li>
+    </ul>
+  </div>
+</section>
