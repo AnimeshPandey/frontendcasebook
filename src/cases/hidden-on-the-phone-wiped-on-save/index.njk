@@ -1,0 +1,202 @@
+---
+description: "A CRM's phone app hid three fields whose widget types were newer than the app, then saved the whole deal and left them empty. In the demo's 180-day replay that wiped 1,367 values. Showing unknown fields read-only in a fallback, and saving only the fields that changed, wiped none."
+slug: hidden-on-the-phone-wiped-on-save
+relatedCases:
+  - slug: optimistic-lock-version
+  - slug: deploy-skew-chunk-404
+  - slug: structured-output-form-fill
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Three fields nobody touched</h2>
+  <div class="tone-junior">
+    <p>
+      Pavel opened a deal on a phone, changed the next step to "Call on Friday" and pressed Save. The app said the deal was saved.
+    </p>
+    <p>
+      Three other fields on that deal were now empty: two locations and the customer's signature. Pavel had never seen those fields, because the app never showed them.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The CRM lets admins add custom fields without a release. The server describes each screen as metadata: a list of fields, each with a widget type. Odile, an admin, added two fields of the geo type and one of the signature type, which the server shipped in releases 5 and 7.
+    </p>
+    <p>
+      Pavel's phone runs release 4. It left out the fields it could not draw, and its Save sent the whole record back without them.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      No request failed. The save was a PUT, and a PUT asks the server to replace the stored record with what the request carries. The three fields were missing from it, so the server cleared them and answered with success.
+    </p>
+    <p>
+      The only trace is a value that was there before the save and is empty after it, on a screen the user never saw.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Draw it simpler, send only what changed</h2>
+  <div class="tone-junior">
+    <p>
+      An app like this does not know its screens in advance. It draws whatever description the server sends, and an admin can change that description on any day. A phone app knows only the widget types that existed when it was built, and people update their apps late.
+    </p>
+    <p>
+      So the app needs a plan for a field it cannot draw. The safe plan has two parts. Show the field in a simpler widget the app does know, read-only. When saving, send only what the person changed.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      An app can fail the screen, skip the field or fall back. In the demo's 180-day replay of the book's model, 389 of 2,000 deal screens had at least one field the app could not draw. Failing those screens blocks the people on them. Skipping hid 2,610 fields in all, and saving the whole record afterwards wiped 1,367 values, because a PUT replaces the stored record with what it carries.
+    </p>
+    <p>
+      Falling back showed all 2,610, read-only. The app sends the widget types it can draw, and each type in the metadata names a fallback: a rating can show as a number, a signature as text. The save is a PATCH, which changes only the fields it names.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      This is version skew, like a deploy that leaves old tabs open, except that an admin ships the new version and no build or test runs on it.
+    </p>
+    <p>
+      The fix has two halves, and each covers a gap in the other. Sending only changed fields stops the wipe, but on its own it still hides 2,610 fields. A fallback shows the field, but it is lossy: a signature drawn as text cannot go back as a signature. So a fallback field stays read-only, and it is left out of every save.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>What the phone can draw</h2>
+  <div class="tone-junior">
+    <p>
+      The team that builds the app changed it in two places. When it asks for a screen, it now lists the widget types it can draw. When it saves, it sends only the fields the person changed.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      On Pavel's phone the signature now shows as plain text, greyed out, with "Update the app to edit it" beneath. Changing the next step and pressing Save sends one field, with PATCH, and the signature stays. In the demo the same save sends 5 fields with PUT before the change, and 1 after.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The team also added a check at publish time. Before an admin publishes a field, the admin screen shows it as the oldest supported app release will draw it: its own widget, a read-only fallback, or nothing. A field with no fallback that release knows gets a warning there, before any user meets it.
+    </p>
+    <p>
+      The server keeps sending fallbacks to each release until that release is retired, so retiring old releases is part of the cost.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Hide fields the app cannot draw, then save the whole record (broken) vs. show them read-only in a fallback widget and save only the fields that changed (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Save one deal, then replay 180 days</h2>
+  <div class="tone-junior">
+    <p>
+      Change Next step and press "Save the deal" in both versions. Then look at the deal on the server, below the request.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Save the deal in both versions, then press "Replay 180 days". It runs the book's model: 120 custom fields added over 180 days, and 2,000 deal screens opened from web tabs and from phones up to 60 days behind. Count the fields each version hid and the values each one wiped.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The replay uses the same layout and save functions as the single deal. It keeps the book's simplifications: each screen saves once, a field holds a value on every record or on none, and each widget type has one fallback. Read its totals as a model's.
+    </p>
+  </div>
+
+  {% demo {"title":"One deal saved from a phone app four releases behind, then 2,000 screens over 180 days, with unknown fields hidden and the whole record saved (broken) or shown read-only in a fallback with only changed fields saved (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo saves a deal from an old phone app and shows which values the server keeps, then replays 2,000 screens over 180 days.","broken":"Hide, save everything","fixed":"Fall back, save changes","label":"Showing: Fall back, save changes"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Tell people what they cannot do yet. A greyed-out field that says "Update the app to edit it" tells the truth. A missing field hides the problem, and the person finds out only when a colleague asks where the signature went.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Test metadata against the oldest app release you still support. Keep a fixture with one field of every widget type, lay it out with that release's widget list, and fail the test if a field with a known fallback comes out missing. Check the save in the same test: after one change, the request body holds one field.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Build the save body from a diff against the values the screen loaded, and skip every field the screen did not draw as editable.
+    </p>
+    <pre class="case-code"><code>const KNOWN = ['text', 'number', 'date', 'picklist', 'lookup', 'currency', 'rich-text', 'rating'];
+const layout = await fetch('/api/layouts/deal?widgets=' + KNOWN.join(',')).then((r) =&gt; r.json());
+
+function saveBody(fields, loaded, current) {
+  const body = {};
+  for (const f of fields) {
+    if (f.readOnly) continue; // a fallback is lossy, so never write it back
+    if (current[f.id] !== loaded[f.id]) body[f.id] = current[f.id];
+  }
+  return body; // PATCH, Content-Type: application/merge-patch+json
+}</code></pre>
+    <p>
+      Watch for null. In JSON Merge Patch a null removes the field, so a patch made by serialising the whole form, with the fields it could not draw set to null, wipes them just as the PUT did. When a type has no fallback the release knows, list the field as needing a newer app and keep it out of the save.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">An old phone app opens a deal with a field whose widget type it does not know. What does the fixed app in the case do with that field?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Leaves it off the screen, so the person only sees fields that work</button>
+    <button class="case-check__opt" data-correct>Shows it read-only in a simpler widget, with a hint to update</button>
+    <button class="case-check__opt">Refuses to open the deal until the person updates the app</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the fixed app shows the field in a simpler widget it knows, read-only. The fe-depth chapter adds the hint, a greyed-out field that says "Update the app to edit it". Leaving the field off is what led to the wipe in the hook, and refusing the screen blocks the person.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Pavel's app hid three fields it could not draw. Pavel changed one other field, and the app saved with PUT. Why did the three hidden fields end up empty?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The server empties any field the app never loaded on that screen</button>
+    <button class="case-check__opt">PUT merges the body, so the app must have sent the three as empty</button>
+    <button class="case-check__opt" data-correct>PUT replaces the record, and the three fields were not in the body</button>
+  </div>
+  <p class="case-check__why">The hook and concept chapters: a PUT asks the server to replace the stored record with what the request carries, so fields the app left out of the body were cleared. A PATCH changes only the fields it names, which is why the fixed save sent one field and wiped nothing.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A team sends saves as JSON Merge Patch, made by serialising the whole form, with the fields it could not draw set to null. What happens to those fields?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>They are removed, just as the whole-record PUT removed them</button>
+    <button class="case-check__opt">They stay as they were, since a patch only touches changes</button>
+    <button class="case-check__opt">The server rejects the save, since null is not a field value</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: in JSON Merge Patch a null removes the field, so a whole-form patch with nulls wipes the same values a PUT would. Build the body from a diff against the values the screen loaded, and leave out every field it did not draw as editable.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">If an app cannot draw a field, it should show it simpler and never erase it.</div>
+        <div class="tone-mid">Fall back to a widget the app knows, read-only, and save only the fields that changed.</div>
+        <div class="tone-staff">Negotiate widget types, keep fallback values out of every save, and test metadata against the oldest app you still support.</div>
+      </li>
+    </ul>
+  </div>
+</section>

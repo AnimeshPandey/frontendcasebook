@@ -1,0 +1,198 @@
+---
+description: "A bakery's orders page moved behind a backend-for-frontend, and the browser sent one request. Behind it the BFF looked up each order's café on its own: 51 backend calls for 50 orders from 7 cafés. A loader that batches the ids made it 2 calls in the demo."
+slug: one-request-fifty-one-backend-calls
+relatedCases:
+  - slug: graphql-overfetch
+  - slug: async-await-sequential-trap
+  - slug: edge-ssr-cold-start
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>One request in the Network panel</h2>
+  <div class="tone-junior">
+    <p>
+      Halvard's team sells bread from a bakery to cafés. He built a small server for their ordering app, called a backend-for-frontend, or BFF. The browser asks it once, and it collects everything the screen needs from the services behind it.
+    </p>
+    <p>
+      The demo below works out what that saved. One order's screen used to cost the browser 7 requests over 3 round trips, because each answer held the ids for the next question. With the BFF it took 1 request.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      He built the Recent orders page the same way: one request for the last 50 orders, each row with the name of the café that placed it. The Network panel showed 1 request. The café accounts service, which Dagny runs, logged 51 calls each time the page opened. The demo below counts the same 51.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Only 7 cafés placed those 50 orders. The demo shows the service asked for the station kiosk 8 times in one page view, and for every other café 7 times. None of it reached the browser, because the calls ran between the BFF and the services, all started at once with <code>Promise.all</code>.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>One call for the list, one more for each row</h2>
+  <div class="tone-junior">
+    <p>
+      Fetch a list with one call, then make one more call for each item, and a list of N items costs N + 1 calls. This is called the N+1 problem. A BFF moves calls from the browser to the server. Calls made one row at a time are still made there, out of the browser's sight.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A batched loader fixes it. Each row asks the loader for its café and gets a promise back. The loader holds the ids until the code running now has finished, then sends them in one call and gives each row its own answer. DataLoader, the library the GraphQL docs name for this, also remembers each id for the rest of the request, so the batch asks for each café once: 2 backend calls for the page, however many rows it has.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      DataLoader collects the loads made in one tick of the event loop. That works here because <code>Promise.all</code> starts all 50 rows before any of them waits, and a GraphQL server resolves the items of a list concurrently in the same way. A row that first awaits a network call, such as a permission check, asks for its café in a later tick and gets a batch of its own.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>orderCard asks a loader</h2>
+  <div class="tone-junior">
+    <p>
+      Halvard kept the page and the BFF's endpoint as they were. Each row is built by <code>orderCard</code>, a function he first wrote for the single-order screen, and it looked up its own café. He changed it to ask a loader instead. In the demo, the page then costs 2 backend calls: one for the orders and one for the cafés.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the demo, 50 orders go from 51 backend calls to 2, and the second call asks for 7 cafés, each once. With 200 orders on the page it is 201 calls against 2. The browser sends the same single request in both versions, so nothing in the Network panel changes.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      He creates the loader inside each request to the BFF, so a café loaded for one user can never answer another user's request. Dagny asked for one more change. When a café's account is closed, the batch function returns an error in that café's place, so only that café's rows lose their name. In the demo, a batch function that throws instead takes the café off all 50 rows.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">One café lookup per order, 51 backend calls for 50 orders (broken) vs. a loader that batches the ids, 2 calls in all (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Open the orders page</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Open the orders page" in both versions and count the backend calls. Then pick 10 or 200 orders and press it again.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Look at "Lookups per café". The broken version asks for the station kiosk 8 times in one page view. The fixed version sends one call with each of the 7 cafés in it once.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Tick "The hospital café's account was closed". Both versions lose that café on 7 of the 50 rows. The fixed version also reruns the page with a batch function that throws on the closed café. That run loses the café on all 50 rows, because a failed batch rejects every id in it.
+    </p>
+  </div>
+
+  {% demo {"title":"An orders page of 50 rows served by a BFF that looks up each order's café on its own (broken) or through a loader that batches the ids (fixed), with the backend calls counted","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo counts the backend calls a BFF makes for one orders page, first looking up each café one order at a time, then through a batched loader.","broken":"A lookup per order","fixed":"A batched loader","label":"Showing: A batched loader"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>What the browser can't count</h2>
+  <div class="tone-junior">
+    <p>
+      The Network panel shows the request to the BFF and nothing behind it. To see those calls, look at the BFF's logs or traces. A count of backend calls for each request is enough, and it is worth a look each time a page shows a list.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      DataLoader's docs set two rules for the batch function: it returns one value for each id, and in the same order as the ids. For an id it can't find, the docs show it returning an Error in that place, so only that row fails. If the function throws, every load in the batch fails with it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      In a handler that holds the whole list, collecting the ids by hand and making one call does the same job with less code. A loader earns its place when the lookups sit in separate functions that never see each other's ids, like <code>orderCard</code> here or the field resolvers of a GraphQL server. GraphQL adds a risk of its own: a client can nest fields until a query is expensive even when every level is batched. The GraphQL docs advise a depth limit and, for your own apps, trusted documents, a list of the only queries the server will run.
+    </p>
+    <pre class="case-code"><code>import DataLoader from 'dataloader';
+
+export async function recentOrders(req, api) {
+  // one loader per request, so cached cafés never cross users
+  const cafes = new DataLoader(async (ids) =&gt; {
+    const found = await api.getCafes(ids);
+    return ids.map((id) =&gt; found.find((c) =&gt; c.id === id) ?? new Error(`No café ${id}`));
+  });
+  const orders = await api.listOrders({ limit: 50 });
+  return Promise.all(orders.map((order) =&gt; orderCard(order, (id) =&gt; cafes.load(id))));
+}
+
+async function orderCard(order, cafeOf) {
+  try {
+    const cafe = await cafeOf(order.cafeId);
+    return { id: order.id, total: order.total, cafe: cafe.name };
+  } catch {
+    return { id: order.id, total: order.total, cafe: null };
+  }
+}</code></pre>
+    <pre class="case-code"><code>test('the orders page makes 2 backend calls for 50 rows', async () =&gt; {
+  const api = fakeApi({ orders: 50, cafes: 7 });
+  await recentOrders({}, api);
+  expect(api.calls.map((c) =&gt; c.path)).toEqual(['/orders?limit=50', '/cafes?ids=0,1,2,3,4,5,6']);
+});</code></pre>
+    <p>
+      A screen that shows one order, or a list whose rows need nothing from another service, has no N+1 to fix. Count the calls before you add a loader.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A BFF builds a page of 50 orders. It fetches the list, then looks up each order's café on its own. How many backend calls does one page view make?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">1, because the browser sent only one request to the BFF</button>
+    <button class="case-check__opt" data-correct>51, one for the list and one for each of the 50 orders</button>
+    <button class="case-check__opt">8, one for the list and one for each of the 7 cafés</button>
+  </div>
+  <p class="case-check__why">The concept chapter: a list fetched with one call, then one more call per item, costs N + 1 calls. The hook chapter adds that the Network panel showed 1 request while the café service logged 51 for each page view.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Fifty rows each ask a batched loader for their café. What does the loader do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Sends each id the moment a row asks, over one shared connection</button>
+    <button class="case-check__opt">Waits a fixed second so other users' requests can join the batch</button>
+    <button class="case-check__opt" data-correct>Holds the ids until the running code finishes, then makes one call</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the loader holds the ids until the code running now has finished, then sends them in one call. DataLoader also remembers each id for the request, and the story chapter creates a new loader for each request, so one user's cafés never answer another's.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">One café's account is closed. How should the loader's batch function handle that café's id?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Return an Error in that id's place, so only its rows lose the café</button>
+    <button class="case-check__opt">Throw, so the BFF retries the whole batch until the café is found</button>
+    <button class="case-check__opt">Leave that id out, so the array is shorter and the rest still match</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: the batch function returns one value for each id, in the same order, with an Error for an id it can't find. If the function throws, every load in the batch fails, which the demo shows as all 50 rows losing their café.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">One request from the browser can still mean many calls behind it, so count those too.</div>
+        <div class="tone-mid">Send each row's lookup through a loader, and a list page costs 2 calls instead of one per row.</div>
+        <div class="tone-staff">Make a loader per request, return an Error for each missing id, and limit how deep a query can go.</div>
+      </li>
+    </ul>
+  </div>
+</section>
