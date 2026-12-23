@@ -1,0 +1,233 @@
+---
+description: "A chat app's desktop preload passed any channel name to ipcRenderer.invoke, so a script injected through a link preview could call all 12 IPC handlers and reached 200 of 200 payload goals in the demo. One function per channel the UI needs stopped 74 of them, and checks on arguments and sender in the handlers stopped the other 126."
+slug: one-chat-message-twelve-ipc-handlers
+relatedCases:
+  - slug: xss-innerhtml-trap
+  - slug: postmessage-origin-check
+  - slug: csp-inline-script
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>A link preview with desktop powers</h2>
+  <div class="tone-junior">
+    <p>
+      Joon's team builds a chat app. Its desktop version is the same web app inside a window, plus a hidden part that runs on the laptop itself and can save downloads, show notifications and open links in the browser.
+    </p>
+    <p>
+      A bug in link previews let one message run its own script in the app. In a browser tab, a script like that reaches only the page. In the desktop app, it asked the hidden part for a private key from Joon's laptop, and got it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The app's main process, the Node.js side with access to the computer, has 12 IPC handlers. The web UI needs 8 of them. The preload script gave the page one function, <code>desktop.invoke(channel, ...args)</code>, which passes any channel name to <code>ipcRenderer.invoke</code>.
+    </p>
+    <p>
+      Context isolation was on, so the page had no Node.js of its own. The injected script called <code>read-file</code>, <code>spawn-helper</code> and <code>auth-token</code> anyway, channels the UI never uses. In the demo, 200 of 200 payloads reached their goal.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The security review had checked the settings everyone knows: <code>nodeIntegration</code> off, <code>contextIsolation</code> on, <code>sandbox</code> on. The preload passed too, because it was short. One line of it was <code>invoke: (channel, ...args) =&gt; ipcRenderer.invoke(channel, ...args)</code>.
+    </p>
+    <p>
+      Electron's context isolation guide warns about exactly this: exposing <code>ipcRenderer.send</code> without filtering its arguments lets any website send any IPC message it likes. The app's own calls went through the same function, so every test passed and nothing in the logs looked unusual.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Name each job the page may ask for</h2>
+  <div class="tone-junior">
+    <p>
+      The page and the hidden part talk by sending named messages, such as "save-download" or "read-file". Any message the page can send, a script injected into the page can send too.
+    </p>
+    <p>
+      So give the page one small function for each job the UI really does, and nothing else. Then let the hidden part check every request before it acts, the way a server checks every request from a browser.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The first layer is the preload. It exposes one function per channel the UI needs, through <code>contextBridge</code>: <code>openExternal</code>, <code>saveDownload</code>, <code>fetchProxy</code> and five harmless ones. That leaves 8 channels, 3 of them dangerous. In the demo this alone stopped 74 of 200 payloads, the ones after <code>read-file</code> or <code>auth-token</code>.
+    </p>
+    <p>
+      The other 126 used the three dangerous functions the UI needs: <code>openExternal</code> with a <code>file:</code> link that opens a program, <code>saveDownload</code> with <code>../.bashrc</code>, and <code>fetchProxy</code> with an address on the office network. So the second layer is the handlers. They allow only <code>https:</code> links, file names that resolve inside Downloads, and hosts on a list.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The sender check is a third layer, with a different job. Electron's security checklist says to validate the sender of every IPC message, because iframes and child windows can send them in some setups. The handler compares <code>event.senderFrame.origin</code> with the app's origin.
+    </p>
+    <p>
+      That check does nothing against a script injected into the app's own page, which has the app's origin. In the demo it passed all 200 payloads there. It matters when the window ends up on someone else's page: that page gets the same preload functions, and argument checks pass any call that looks like one of the app's own.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Pilar narrows the bridge</h2>
+  <div class="tone-junior">
+    <p>
+      Pilar, who looks after the desktop app, replaced the one function that could send anything with eight small ones, one for each job the UI does. Then she added a check to the three that can touch files, programs or the network.
+    </p>
+    <p>
+      In the demo, the same 200 payloads now reach nothing, and the app's own 8 calls, such as opening a help link or saving a PDF, still work.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Pilar searched the UI's code for every <code>desktop.invoke</code> call and found 8 channels. The other four, <code>read-file</code>, <code>spawn-helper</code>, <code>auth-token</code> and <code>open-devtools</code>, are gone from the chat window's preload.
+    </p>
+    <p>
+      In the demo, the narrow preload on its own still lets 126 of 200 payloads through, all of them on <code>openExternal</code>, <code>saveDownload</code> or <code>fetchProxy</code>. With the checks in those three handlers, 0 get through, and 8 of 8 of the app's own calls still work.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Pilar's first <code>fetchProxy</code> check was <code>url.startsWith('https://files.chat.example')</code>. That also lets <code>https://files.chat.example.attacker.example</code> through. Electron's checklist gives the same warning about navigation checks and recommends parsing the URL, so the handler now compares <code>new URL(url).hostname</code> with a list.
+    </p>
+    <p>
+      Her first <code>saveDownload</code> check looked for <code>..</code> in the name. An absolute path such as <code>/Users/joon/.bashrc</code> has none. The handler now resolves the name against the Downloads folder and checks that the result is still inside it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Preload passes any channel to ipcRenderer.invoke, so an injected script reaches 200 of 200 goals (broken) vs. one function per channel the UI needs, with handlers that check arguments and sender: 0 of 200 (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Run the payloads</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Run 200 injected payloads" in both versions. Each line is one goal the script had, the exact call it made, and what happened.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the fixed version, read the small line under the results. 74 payloads stop at the preload, and 126 get all the way to a real handler and stop at its checks. Without those checks, the 126 would have got through.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Change "Where the script runs" to "A page the window was sent to". In the fixed version the sender check now does the work, and it also refuses the 8 calls copied from the app's own code, which the argument checks would let through.
+    </p>
+  </div>
+
+  {% demo {"title":"Two hundred payloads from a script injected into a chat message, against a preload that passes any channel to ipcRenderer (broken) or one checked function per channel the UI needs (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo runs 200 payloads from an injected script against a desktop chat app's preload, first one that passes any channel to the main process, then one that exposes only checked functions.","broken":"Preload exposes ipcRenderer","fixed":"One checked function per channel","label":"Showing: One checked function per channel"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Keeping the bridge narrow</h2>
+  <div class="tone-junior">
+    <p>
+      Name each function after its job, such as <code>saveDownload(name, data)</code>. A reviewer can read a list of jobs and ask what each one is for. A function that sends any message to any channel can't be reviewed, because it can do anything.
+    </p>
+    <p>
+      Fix the injection as well. The link preview should put text into the page as text. A Content Security Policy, item 7 on Electron's security checklist, can also stop an injected script from running at all.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Check arguments in the main process, where the page can't change the code. Parse URLs with <code>new URL()</code> and compare the protocol and host exactly. Resolve file names against the folder and check the result is still inside it. Searching the string for <code>https:</code> or <code>..</code> misses cases.
+    </p>
+    <pre class="case-code"><code>// preload.js
+contextBridge.exposeInMainWorld('desktop', {
+  openExternal: (url) =&gt; ipcRenderer.invoke('open-external', url),
+  saveDownload: (name, data) =&gt; ipcRenderer.invoke('save-download', name, data),
+  fetchProxy: (url) =&gt; ipcRenderer.invoke('fetch-proxy', url),
+  // five more, one per channel the UI uses
+});
+
+// main.js
+const fromApp = (e) =&gt; e.senderFrame?.origin === 'https://app.chat.example';
+
+ipcMain.handle('open-external', (e, url) =&gt; {
+  if (!fromApp(e) || new URL(url).protocol !== 'https:') throw new Error('refused');
+  return shell.openExternal(url);
+});
+
+ipcMain.handle('save-download', (e, name, data) =&gt; {
+  const dir = app.getPath('downloads');
+  const file = path.resolve(dir, name);
+  if (!fromApp(e) || !file.startsWith(dir + path.sep)) throw new Error('refused');
+  return fs.promises.writeFile(file, data);
+});</code></pre>
+    <pre class="case-code"><code>test('the chat preload exposes the 8 jobs the UI uses, and nothing else', () =&gt; {
+  const exposed = {};
+  loadPreload({ exposeInMainWorld: (key, api) =&gt; (exposed[key] = api) });
+  expect(Object.keys(exposed.desktop).sort()).toEqual([
+    'fetchProxy', 'getVersion', 'openExternal', 'saveDownload',
+    'setBadge', 'showNotification', 'storeGet', 'storeSet',
+  ]);
+});</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Compare <code>senderFrame.origin</code>, never the frame's URL. Electron's checklist notes that <code>about:blank</code>, <code>blob:</code> and sandboxed documents have URLs that don't say who controls them, and that the frame may be <code>null</code> once it has gone. Also keep the window on the app: a <code>will-navigate</code> handler that calls <code>event.preventDefault()</code> for any other origin, and <code>setWindowOpenHandler</code> for new windows.
+    </p>
+    <p>
+      Events leak too. Passing the page's callback straight to <code>ipcRenderer.on</code> hands the page the event object, and its <code>sender</code> property reaches <code>ipcRenderer</code> itself. Wrap it: <code>(event, value) =&gt; callback(value)</code>.
+    </p>
+    <p>
+      Every new native feature now needs a channel, a handler and a review, which slows the teams who want one. Strict checks will also refuse some real input, such as a link to an internal tool on <code>http:</code>, so the rules need an owner. VS Code went further: starting in early 2020, it moved Node.js out of its renderers so that they could run in Chromium's sandbox, as its 2022 post on the migration describes.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Context isolation is on, and the preload gives the page one function that passes any channel name to ipcRenderer.invoke. A script injected into a message runs. What can it call?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Only the channels that the UI's own code already calls</button>
+    <button class="case-check__opt" data-correct>Every handler in the main process, through that one function</button>
+    <button class="case-check__opt">Nothing, since context isolation keeps Electron from the page</button>
+  </div>
+  <p class="case-check__why">The hook chapter: with context isolation on, the injected script still called read-file, spawn-helper and auth-token through desktop.invoke, channels the UI never uses, and reached 200 of 200 goals in the demo.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The preload now exposes one function per channel the UI needs, and 126 of 200 payloads still reach their goal in the demo. Why?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Three of the exposed handlers trust whatever arguments they get</button>
+    <button class="case-check__opt">The page can still call ipcRenderer directly, around the preload</button>
+    <button class="case-check__opt">The preload runs with Node.js, and the page shares its scope</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the 126 used openExternal with a file: link, saveDownload with ../.bashrc and fetchProxy with an office-network address, so the handlers now allow only https: links, names inside Downloads and listed hosts.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Every handler compares event.senderFrame.origin with the app's origin. Which attack does that check stop on its own?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A script injected into a chat message in the app's own page</button>
+    <button class="case-check__opt">A saveDownload call whose file name is ../.bashrc</button>
+    <button class="case-check__opt" data-correct>A page the window was sent to, replaying the app's own calls</button>
+  </div>
+  <p class="case-check__why">The concept chapter: an injected script in the app's page has the app's origin, so the sender check passed all 200 payloads there. It matters when the window ends up on another page, which gets the same preload functions and makes calls the argument checks would pass.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Whatever your page can ask the desktop app to do, a script injected into the page can ask too.</div>
+        <div class="tone-mid">Expose one function per job the UI needs, and check every argument in the main process.</div>
+        <div class="tone-staff">Context isolation keeps Node.js out of the page; a narrow preload, argument checks and a sender check keep the main process out of reach.</div>
+      </li>
+    </ul>
+  </div>
+</section>
