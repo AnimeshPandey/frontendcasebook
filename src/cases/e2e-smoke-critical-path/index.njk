@@ -12,12 +12,12 @@ relatedCases: []
       Team A has no end-to-end tests at all, just unit tests that mock the network layer. A config change silently breaks the connection between checkout and the payment provider. Every unit test still passes, because none of them ever talk to a real payment provider, that's exactly what they mock. The bug ships, and the first anyone hears about it is a spike in "why can't I check out" support tickets.
     </p>
     <p>
-      Team B, a different company, has the opposite setup: 40 end-to-end tests covering nearly every button and edge case. Their suite takes 45 minutes and fails intermittently often enough that engineers have a habit, see a red X, click re-run, don't read why. The exact same kind of checkout-breaking regression shows up in their suite too, fails once, gets auto-retried, passes the second time because the flake and the real failure look identical from the outside, and merges straight to production.
+      Team B, a different company, has the opposite setup: 40 end-to-end tests covering nearly every button and edge case. Their suite takes 45 minutes and fails intermittently often enough that engineers have a habit, see a red X, click re-run, don't read why. The exact same kind of checkout-breaking regression shows up in their suite too, fails, gets auto-retried and fails again, and an engineer used to red builds merges over it, because the real failure looks identical to the routine flakes from the outside, and merges straight to production.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      Neither team's mistake was "not testing enough" in the raw-count sense, Team B had thirty-nine more tests than Team A. The mistake was the same in both directions: neither team had a test they trusted to mean something when it turned red. Team A never had a test capable of catching the failure in the first place. Team B had one, buried in enough noise that a real signal was indistinguishable from routine flake.
+      Neither team's mistake was "not testing enough" in the raw-count sense, Team B had forty more tests than Team A. The mistake was the same in both directions: neither team had a test they trusted to mean something when it turned red. Team A never had a test capable of catching the failure in the first place. Team B had one, buried in enough noise that a real signal was indistinguishable from routine flake.
     </p>
   </div>
   <div class="tone-staff">
@@ -42,7 +42,7 @@ relatedCases: []
   </div>
   <div class="tone-staff">
     <p>
-      The concrete filter worth applying per candidate test: does it fail closed (would a human notice within minutes, would it be worth paging someone over)? Does it require multiple real systems to be wired together correctly to verify at all, i.e., is a mock at any boundary hiding exactly the kind of bug this test exists to catch? If both are true, it earns an E2E smoke. If either is false, edge cases, cosmetic states, alternate flows, a faster and more deterministic test layer can verify it just as well, and testing it end-to-end only adds runtime and flake surface without adding real confidence.
+      The concrete filter worth applying per candidate test: is its failure severe and obvious (would a human notice within minutes, would it be worth paging someone over)? Does it require multiple real systems to be wired together correctly to verify at all, i.e., is a mock at any boundary hiding exactly the kind of bug this test exists to catch? If both are true, it earns an E2E smoke. If either is false, edge cases, cosmetic states, alternate flows, a faster and more deterministic test layer can verify it just as well, and testing it end-to-end only adds runtime and flake surface without adding real confidence.
     </p>
   </div>
 </section>
@@ -71,7 +71,7 @@ relatedCases: []
 <section class="case-chapter" data-chapter="ui-strip">
   <h2>Pattern at a glance</h2>
   <div class="case-ui-strip">
-    <p class="case-ui-strip__label">A blanket 40-test E2E suite buries a real checkout regression in routine flake and it gets retried into green (broken) vs. one reliable E2E smoke on the checkout path fails deterministically and blocks the merge (fixed)</p>
+    <p class="case-ui-strip__label">A blanket 40-test E2E suite buries a real checkout regression in routine flake, so it gets merged over when the retry fails too (broken) vs. one reliable E2E smoke on the checkout path fails deterministically and blocks the merge (fixed)</p>
   </div>
 </section>
 
@@ -81,7 +81,7 @@ relatedCases: []
     <p>Click "Run CI" in each mode and see whether the checkout bug makes it to production.</p>
   </div>
   <div class="tone-mid">
-    <p>The blanket suite's real failure looks identical to its routine flake and gets auto-retried into a passing build. The one-smoke suite fails the same regression once, deterministically, and blocks the merge.</p>
+    <p>The blanket suite's real failure looks identical to its routine flake: the retry fails too, and the build is merged over like every other red build. The one-smoke suite fails the same regression once, deterministically, and blocks the merge.</p>
   </div>
   <div class="tone-staff">
     <p>Same underlying bug in both runs: the only variable is how many E2E tests are competing for a human's attention when one of them turns red.</p>
@@ -130,6 +130,42 @@ test('a guest can buy one item with a test card', async ({ page }) =&gt; {
       A product with no third-party hop on its main path, say an internal tool on one API, is not worth a full-stack smoke run on every pull request; a contract test at the API boundary is enough.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A config change breaks the live connection between checkout and the payment provider. Which test setup catches it and keeps it out of production?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">More unit tests on the checkout code, each mocking the payment call</button>
+    <button class="case-check__opt">A broad E2E suite covering nearly every button and edge case</button>
+    <button class="case-check__opt" data-correct>One reliable E2E smoke test of guest checkout on a staging-like stack</button>
+    <button class="case-check__opt">Integration tests that mock the payment provider at its API boundary</button>
+  </div>
+  <p class="case-check__why">The concept chapter: end-to-end tests are the only layer that verifies the whole real stack connects, third-party services included, so keep a small number, one per critical path. The hook shows unit tests that mock the provider missing it, and a 40-test suite burying it in flake.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A teammate wants to add an end-to-end test for checkout with a specific discount-code edge case. Where does that test belong?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">In the checkout smoke test, as one more assertion since it already runs</button>
+    <button class="case-check__opt" data-correct>In an integration test that mocks the payment call</button>
+    <button class="case-check__opt">In its own E2E test, since a discount changes what the customer pays</button>
+  </div>
+  <p class="case-check__why">The concept chapter: a critical path is the smallest sequence of real user actions whose silent failure stops the product's core value; guest checkout end to end earns an E2E test, but a discount-code edge case belongs in an integration test that mocks the payment call. The fe-depth chapter warns against bolting extra assertions onto the smoke.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A team's rule is that a red checkout smoke test means stop and investigate, never re-run. Why would the same rule fail across a 40-test E2E suite?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Normal browser flake across forty tests would block the team on false alarms constantly</button>
+    <button class="case-check__opt">Retries are how you tell a flake from a real bug, so banning them loses that signal</button>
+    <button class="case-check__opt">Forty tests cover each other's gaps, so a real bug always shows up in a second test</button>
+  </div>
+  <p class="case-check__why">The story chapter: the no-retry rule is only sustainable because exactly one test carries that weight. Applied to forty E2E tests with normal browser-automation flake rates, the team would be blocked constantly on false alarms, which is how Team B's reflexive re-running started.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

@@ -56,9 +56,10 @@ function setupFixed(vp) {
     push('→ lands in CartTotalStore.compute(), the one write path.');
     push('compute() reads coupon, shipping, and tax as arguments: ');
     push('no other file can set the total directly, only this function.');
-    push('Read compute(): shipping recalculation ran after coupon');
-    push('recalculation using a stale coupon value. One function,');
-    push('one place to look, bug found by reading, not instrumenting.');
+    push('Read compute(): it used a coupon figure cached before the');
+    push('coupon changed, so a stale coupon calculation overwrote the');
+    push('fresh shipping one. One function, one place to look, bug');
+    push('found by reading, not instrumenting.');
     push('RESULT: found it by following one variable to its source.');
   });
 }

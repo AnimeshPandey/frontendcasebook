@@ -100,6 +100,8 @@ it('fires search after debounce', async () =&gt; {
 });
 
 // Deterministic: the test owns the clock
+afterEach(() =&gt; vi.useRealTimers());   // runs even when an assertion fails
+
 it('fires search after debounce', () =&gt; {
   vi.useFakeTimers();
   fireEvent.change(input, { target: { value: 'react' } });
@@ -107,8 +109,6 @@ it('fires search after debounce', () =&gt; {
   expect(searchApi).not.toHaveBeenCalled(); // true immediately, no call yet
   vi.advanceTimersByTime(300);              // exactly the debounce window
   expect(searchApi).toHaveBeenCalledTimes(1);
-
-  vi.useRealTimers();
 });</code></pre>
       </div>
 {% enddemo %}
@@ -119,7 +119,7 @@ it('fires search after debounce', () =&gt; {
   <h2>What fake timers don't fix, and cleaning up after them</h2>
   <div class="tone-junior">
     <p>
-      Always call <code>vi.useRealTimers()</code> (or Jest's equivalent) after a test that used fake timers, usually in an <code>afterEach</code>. Forgetting this leaks the fake clock into the next test file's timers, which can cause a completely different, much more confusing kind of flakiness.
+      Always call <code>vi.useRealTimers()</code> (or Jest's equivalent) after a test that used fake timers, usually in an <code>afterEach</code>. Forgetting this leaks the fake clock into later tests in the same file (Vitest and Jest give each file its own environment), which can cause a completely different, much more confusing kind of flakiness.
     </p>
   </div>
   <div class="tone-mid">
@@ -130,9 +130,46 @@ it('fires search after debounce', () =&gt; {
   </div>
   <div class="tone-staff">
     <p>
-      Testing Library's <code>waitFor</code> polls with real microtask/macrotask ticks under the hood; mixing it with fake timers requires either <code>vi.advanceTimersByTimeAsync</code> or wrapping assertions carefully, because <code>waitFor</code>'s own internal polling can itself stall waiting on a timer that will now never fire on its own. Check your fake-timer library's docs for the specific async-flush helper it ships for exactly this interaction.
+      Testing Library's <code>waitFor</code> polls with real microtask/macrotask ticks under the hood; under Vitest, mixing it with fake timers requires either <code>vi.advanceTimersByTimeAsync</code> or wrapping assertions carefully (with Jest's fake timers, Testing Library detects them and advances them inside <code>waitFor</code>), because <code>waitFor</code>'s own internal polling can itself stall waiting on a timer that will now never fire on its own. Check your fake-timer library's docs for the specific async-flush helper it ships for exactly this interaction.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A component shows a toast from a 2-second <code>setTimeout</code> after save. Its test waits 2 real seconds, then asserts, and fails about once in 40 CI runs. Which fix makes it pass every time?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Raise the real wait to 3 seconds, so CI jitter fits inside the padding</button>
+    <button class="case-check__opt">Retry the test automatically whenever it fails on a CI runner</button>
+    <button class="case-check__opt" data-correct>Fake the timers and advance the clock 2000ms before asserting</button>
+    <button class="case-check__opt">Run the file on its own, so other jobs don't slow the runner down</button>
+  </div>
+  <p class="case-check__why">The concept chapter: instead of pausing for real seconds, a fake-timer library swaps out <code>setTimeout</code>, and advancing time by 2000ms runs every timer due in that window immediately. The hook explains that the real wait is racing a real clock against however busy the CI runner is.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A test calls <code>vi.useFakeTimers()</code> with no options, and the component under test animates with <code>requestAnimationFrame</code>. In current Vitest, what happens to those frames?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>They wait on the fake clock too, so they run only when the test advances it</button>
+    <button class="case-check__opt">They keep running on real time, since fake timers patch only <code>setTimeout</code> and <code>setInterval</code></button>
+    <button class="case-check__opt">They run straight away, since faked frames fire as soon as they are requested</button>
+    <button class="case-check__opt">They throw an error, since rAF can't be faked and has to be mocked by hand</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: current Vitest fakes every timer API it can except <code>nextTick</code> and <code>queueMicrotask</code>, <code>requestAnimationFrame</code> included, so a component that animates with rAF waits on the fake clock. Advance it, or keep rAF real with the <code>toFake</code> option.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A Vitest test turns on fake timers and then awaits Testing Library's <code>waitFor</code>, which never resolves. What is going on?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Fake timers also freeze promises, so the async work inside <code>waitFor</code> can never settle</button>
+    <button class="case-check__opt" data-correct>The polling inside <code>waitFor</code> waits on timers that now fire only when the test advances the clock</button>
+    <button class="case-check__opt"><code>waitFor</code> needs a real network response, and fake timers block real network I/O</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: the internal polling of <code>waitFor</code> can stall waiting on a timer that will now never fire on its own, so mixing it with fake timers needs <code>vi.advanceTimersByTimeAsync</code> or careful wrapping. Real network I/O is never faked.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

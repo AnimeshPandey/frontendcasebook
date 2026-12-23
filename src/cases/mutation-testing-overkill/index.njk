@@ -42,7 +42,7 @@ relatedCases: []
   </div>
   <div class="tone-staff">
     <p>
-      Not every survivor is a real gap. Equivalent mutants, such as dead branches or boundaries on values real input never reaches, can't be killed by any test. Chasing a 100% mutation score is the same overkill in a narrower form.
+      Not every survivor is a real gap. Equivalent mutants behave like the original for every input, so no test can kill them. Mutants on dead branches or on boundaries real input never reaches can be killed, but the tests rarely pay for themselves. Chasing a 100% mutation score is the same overkill in a narrower form.
     </p>
   </div>
 </section>
@@ -117,9 +117,44 @@ relatedCases: []
   "thresholds": { "high": 80, "low": 60, "break": 70 }
 }</code></pre>
     <p>
-      Check the setup once on a branch where the payment retry test is deleted: the mutant that drops the idempotency key should show as survived, and the run should fail on the break threshold.
+      Check the setup once on a branch where the payment retry test is deleted: the mutant that drops the idempotency key should show as survived (or as no coverage, if no other test runs that code), and the run should fail if the scoped score falls under the break threshold.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Mutation testing across a whole repository reports over two hundred survivors, nearly all in presentational components, and the team stops reading it. Which change keeps it useful?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Mutate only the folders where a silent bug is costly, such as payments and auth</button>
+    <button class="case-check__opt">Keep mutating everything, and fix survivors until the score reaches 100%</button>
+    <button class="case-check__opt">Keep mutating everything, but run it nightly instead of on each pull request</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: point mutation testing at the folders that matter, such as payments, auth and anything that handles money or stored data, not the whole repository; mutating presentational components mostly adds survivors nobody acts on. The concept chapter calls chasing a 100% score the same overkill in a narrower form.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A StrykerJS setup scoped to <code>src/payments/</code> has incremental mode on. A pull request edits one function there. What does the next mutation run do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Reruns every mutant in the scoped folders, since one edit can affect any test</button>
+    <button class="case-check__opt">Reruns every mutant, each against only the tests that cover its code</button>
+    <button class="case-check__opt" data-correct>Reruns only the mutants whose code or tests changed since the last report</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: StrykerJS's incremental mode compares code and tests with the last report and reruns only the mutants that could have changed. The concept chapter adds that running only the tests that cover the mutated code still makes every mutant another run.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A lead wants StrykerJS to fail the build below a 90% mutation score in every folder, presentational components included. What does that bar cost outside payments and auth?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Extra mutants, since a stricter threshold makes Stryker generate more per file</button>
+    <button class="case-check__opt" data-correct>Chasing equivalent mutants in low-risk code that no test can ever kill</button>
+    <button class="case-check__opt">Nothing new, since StrykerJS already fails any build below 80% by default</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: a strict break threshold suits the money and auth modules, but the same bar everywhere means chasing equivalent mutants that no test can kill. StrykerJS colours a score green from 80% and fails the build only if you set its break threshold, which is off by default.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

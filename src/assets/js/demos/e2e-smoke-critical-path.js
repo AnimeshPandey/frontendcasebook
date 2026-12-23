@@ -4,9 +4,9 @@
  * demoType "toggle": "Run CI" simulates a test run against the same
  * injected checkout regression in two different suites. "broken" mode
  * runs a blanket 40-test E2E suite where several tests are flaky by
- * design (retry-until-green), so the one test that actually caught the
- * real regression looks identical to routine flake and gets auto-retried
- * into a passing build. "fixed" mode runs a single deterministic E2E
+ * design, so the one test that actually caught the real regression
+ * looks identical to routine flake and gets merged over after its retry
+ * fails. "fixed" mode runs a single deterministic E2E
  * smoke on the checkout path — no retry policy — so the same regression
  * fails once, visibly, and blocks the merge.
  */
@@ -65,19 +65,18 @@ function setupBroken(vp) {
     await simulateAsync(500);
     const states = BLANKET_TESTS.map((t) => t === 'E2E: checkout happy path' ? 'fail' : (Math.random() < 0.25 ? 'flaky' : 'pass'));
     list.innerHTML = BLANKET_TESTS.map((t, i) => row(t, states[i] === 'flaky' ? 'fail' : states[i])).join('');
-    push('[ci] 3 tests failed on first run: auto-retrying failed tests (standard policy for this suite)...');
+    const failed = states.filter((s) => s !== 'pass').length;
+    push(`[ci] ${failed} ${failed === 1 ? 'test' : 'tests'} failed on first run: auto-retrying failed tests (standard policy for this suite)...`);
     await simulateAsync(500);
     // On retry: the real checkout bug fails again (deterministic), flaky ones pass.
     list.innerHTML = BLANKET_TESTS.map((t, i) => {
       if (t === 'E2E: checkout happy path') return row(t, 'fail');
       return row(t, 'pass');
     }).join('');
-    push('[ci] retry: 2 of 3 previously-failed tests passed (flake), 1 still failing: "checkout happy path"');
+    push(`[ci] retry: ${failed - 1} of ${failed} previously-failed tests passed (flake), 1 still failing: "checkout happy path"`);
     await simulateAsync(400);
-    push('[ci] retrying "checkout happy path" one more time (same retry policy applies to every test)...');
-    await simulateAsync(500);
-    push('[ci] ✓ "checkout happy path" passed on retry 2: merge unblocked');
-    push('RESULT: ✗ the real payment-provider regression looked identical to routine flake and got retried into a green build.');
+    push('[review] this suite is red most days; "checkout happy path" marked as flaky, merged with an override');
+    push('RESULT: ✗ the real payment-provider regression looked identical to routine flake and was merged over.');
   });
 }
 

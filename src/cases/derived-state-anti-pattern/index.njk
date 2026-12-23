@@ -128,6 +128,43 @@ const total = filteredItems.reduce((sum, t) =&gt; sum + t.amount, 0);</code></pr
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A component keeps <code>filteredItems</code> in its own <code>useState</code> and updates it in an effect when the items or search text change. Deleted rows sometimes stay visible. What is the fix?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Add every value the effect reads to its dependency array</button>
+    <button class="case-check__opt">Debounce the effect so it runs after updates have settled</button>
+    <button class="case-check__opt" data-correct>Compute <code>filteredItems</code> from items and search text during render</button>
+  </div>
+  <p class="case-check__why">The hook and concept chapters: the bug isn't really in the effect but in <code>filteredItems</code> existing as its own state at all; calculate it from <code>items</code> and <code>searchText</code> every render and there's nothing to keep in sync.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Filtering inline during render gets slow on a big list, so you wrap the filter in <code>useMemo</code>. What does that change?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>It skips redoing the work when its dependencies haven't changed</button>
+    <button class="case-check__opt">It keeps the last result, even after its dependencies change</button>
+    <button class="case-check__opt">It makes the value correct where the inline version could drift</button>
+    <button class="case-check__opt">It turns the value back into state that has to be kept in sync</button>
+  </div>
+  <p class="case-check__why">The concept chapter: <code>useMemo</code> is for performance, not correctness; the memoized version still recomputes whenever its dependencies change and just skips redoing the work when they haven't.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Which of these values should be stored in its own state instead of being computed during render?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The total of the transactions currently shown in the list</button>
+    <button class="case-check__opt" data-correct>The last search result, kept after the list has been cleared</button>
+    <button class="case-check__opt">The rows that match whatever is typed in the search box</button>
+    <button class="case-check__opt">Whether the filtered list has no rows in it right now</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: a value that must remember something its current inputs no longer contain, like the last search result before the list was cleared, is real independent state. Anything that is always whatever you'd get from recomputing right now is derived.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

@@ -39,7 +39,7 @@ relatedCases: []
   </div>
   <div class="tone-staff">
     <p>
-      Module Federation's <code>shared</code> config decides this. With <code>singleton: true</code> the host and remotes load one copy, and if their versions differ the higher one is used. Without it, each side loads its own copy when versions differ.
+      Module Federation's <code>shared</code> config decides this. With <code>singleton: true</code> the host and remotes load one copy, and if their versions differ the higher one is used. Without it, they still share one copy when it satisfies every side's <code>requiredVersion</code>, and a side loads its own copy only when no shared version fits its range.
     </p>
   </div>
 </section>
@@ -133,6 +133,41 @@ new ModuleFederationPlugin({
       A part that is built and released together with the host is not worth Module Federation: an npm package or a monorepo import is enough, and the bundler dedupes React for you.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A host shell loads a federated cart remote that bundles its own copy of React instead of sharing the host's. The cart crashes with "Invalid hook call". What does the case say is the cause?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The cart breaks the rules of hooks, calling a hook inside a condition or loop</button>
+    <button class="case-check__opt" data-correct>The cart's hooks call a second React copy that doesn't know anything is rendering</button>
+    <button class="case-check__opt">The cart's React is newer than the host's, and newer hooks reject an older renderer</button>
+  </div>
+  <p class="case-check__why">The concept chapter: React tracks which component is rendering inside the React package itself, so hooks called through a second copy find nothing rendering and throw "Invalid hook call". Sharing React as a singleton leaves one copy.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">With React shared, the cart stops crashing but shows "Hi, sign in" to a signed-in user. It still bundles its own <code>@shop/session</code>. Why?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Its <code>SessionContext</code> is a different object from the host's, so it reads the default</button>
+    <button class="case-check__opt">The session cookie isn't sent to the cart's server, so the cart can't see the user</button>
+    <button class="case-check__opt">It rendered before the host's provider had a value, so it caught an empty session</button>
+  </div>
+  <p class="case-check__why">The concept chapter: context is matched by object identity, so a component reading <code>SessionContext</code> from another copy of <code>@shop/session</code> is asking for a different object and gets the default value.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">The host and the cart are deployed separately by two teams. Which way of giving the cart the user's name keeps their releases least tied together?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Read <code>SessionContext</code>, with <code>@shop/session</code> shared as a singleton so the object matches</button>
+    <button class="case-check__opt">Subscribe to a shared session store that both apps import at runtime</button>
+    <button class="case-check__opt" data-correct>Pass <code>userName</code> as a plain prop from the host to the cart header</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: pass plain data across the boundary, such as props, events and URLs, because context and stores shared between separately deployed apps tie their releases together. The story's cart now gets the user's name as a prop.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}
