@@ -80,6 +80,7 @@ function timeline({ timeline: t, untimed }) {
     }))));
   els.timeline.style.setProperty('--bars', Math.max(1, t.bins.length));
   els.timeline.parentElement.hidden = !t.bins.length;
+  els.when.parentElement.hidden = !t.bins.length;
   fill(els.axis, t.bins.length ? `${when(t.start)} to ${when(t.start + t.step * t.bins.length)} UTC. Each bar is ${span(t.step)}; the tallest holds ${nf.format(max)} entries.${untimed ? ` ${nf.format(untimed)} entries have no time and are left off.` : ''}` : '');
   fill(els.when, h('option', { value: -1 }, 'All times'), t.bins.map((b, i) => {
     const total = Object.values(b).reduce((a, c) => a + c, 0);
@@ -104,7 +105,9 @@ function render(r, name) {
   out.hidden = false;
   apply();
   const errors = (r.levels.error || 0) + (r.levels.fatal || 0);
-  return `Read ${name}: ${nf.format(r.entries)} entries in ${nf.format(r.groups.length)} groups${errors ? `, ${nf.format(errors)} of them errors` : ''}.`;
+  const n = (x, one, many) => `${nf.format(x)} ${x === 1 ? one : many}`;
+  const err = !errors ? '' : errors === r.entries ? (errors === 1 ? ', an error' : ', all of them errors') : `, ${nf.format(errors)} of them ${errors === 1 ? 'an error' : 'errors'}`;
+  return `Read ${name}: ${n(r.entries, 'entry', 'entries')} in ${n(r.groups.length, 'group', 'groups')}${err}.`;
 }
 
 let timer = 0;
