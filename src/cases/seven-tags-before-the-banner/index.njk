@@ -1,0 +1,213 @@
+---
+description: "A shop's consent banner asked about cookies that seven optional scripts in the page head had already set: 8 before the first click, and all seven ran again on the next visit after \"Reject all\". A loader that reads the stored choice, and counts no answer as no, ran none of them until the visitor said yes."
+slug: seven-tags-before-the-banner
+relatedCases:
+  - slug: defer-third-party
+  - slug: csrf-cookie-samesite
+  - slug: local-storage-quota
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Eight cookies before the first click</h2>
+  <div class="tone-junior">
+    <p>
+      You open a shop's home page and a banner slides up: "We'd like to use cookies for analytics and ads." It has two buttons, "Accept all" and "Reject all".
+    </p>
+    <p>
+      Before you press either one, open your browser's developer tools and look at the cookies. The analytics and ad cookies are already there. The banner is asking about something that has already happened.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The page loads all ten of its scripts in the head, as it did before the banner existed. Three are needed: the cart, the consent manager and error monitoring. Seven are optional: analytics, session replay, A/B testing, recommendations and three ad tags. In the demo all seven run, and set 8 cookies, while the banner waits. Pressing "Reject all" takes back nothing that already ran.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Some visitors never answer at all. They scroll past the banner and keep reading. The EDPB's consent guidelines say scrolling through a page never counts as the clear affirmative action consent needs, and Recital 32 of the GDPR says silence or inactivity should not count as consent. On this page those visitors get every tag, the same as someone who pressed "Accept all".
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Nothing optional before a yes</h2>
+  <div class="tone-junior">
+    <p>
+      Split the page's scripts into two groups. The ones the page needs to work, like the cart, load at once. Each optional one waits until the visitor has said yes to its category, such as analytics or marketing.
+    </p>
+    <p>
+      Until then, and for anyone who never answers, the page behaves as if the answer was no.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The EU rule behind the banner is Article 5(3) of the ePrivacy Directive. Storing information on a visitor's device, or reading information already stored there, needs their consent, unless it is only for sending a communication or strictly necessary for a service they explicitly asked for. The EDPB's consent guidelines add that consent must be obtained before the processing that needs it starts. A banner shown on top of tags that already ran collects its answer too late.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The loader needs one record of the answer, and it reads that record on every page load before anything optional starts. Keep it in a first-party cookie written when the visitor answers. A returning visitor who said no then stays at no without being asked again, and one who said yes gets the granted tags at once. Scripts in the page head never consult that record, which is why a page that loads every tag there runs them again on every visit, whatever the visitor said.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>One loader, one stored choice</h2>
+  <div class="tone-junior">
+    <p>
+      Marta builds the front end for a small shop that sells garden tools. She moved the seven optional scripts out of the page head and into a list inside one loader, each with its category: analytics, personalization or marketing. Only the cart, the consent manager and error monitoring stayed in the head.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      She tested both pages in the demo below. On the old one, "Reject all" left 8 cookies from 7 refused scripts. On the new one it left none of those, and "Analytics only" loaded the 2 analytics scripts after the click, which set 3 cookies between them.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Sam, who runs the shop's ads, asked whether holding back only the three ad tags would be enough. With the demo's script list it isn't: analytics, session replay, A/B testing and recommendations still run before the answer, 4 scripts setting 5 cookies. Those set identifiers too, so every optional category went behind the loader.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">All ten scripts run from the page head while the banner waits (broken) vs. a loader that runs optional scripts only for categories in the stored choice (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Answer the banner</h2>
+  <div class="tone-junior">
+    <p>
+      The page has loaded and the banner is waiting. Read what has already run, then press "Reject all" in both versions.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Then try "Analytics only" and press "Visit again". The fixed page reads your stored answer, skips the banner and loads the two analytics scripts at once.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Watch the second visit after "Reject all". In the broken version every refused script runs again, because scripts in the head never look at the stored choice. The scripts and cookies are simulated, and nothing leaves the page.
+    </p>
+  </div>
+
+  {% demo {"title":"Ten scripts and a consent banner: every script in the page head (broken) or optional scripts loaded only for the categories in the stored choice (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo simulates ten scripts and a consent banner, and shows which scripts run and which cookies they set before and after you answer.","broken":"Every script in the head","fixed":"Loader reads the stored choice","label":"Showing: Loader reads the stored choice"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Taking consent back has to be as easy as giving it: Article 7(3) of the GDPR says so. Put a "Cookie settings" link in the footer that opens the same choices again. A script that has already run can't be unloaded, so when a category is withdrawn, delete the cookies it set and reload the page.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Embeds from other sites, such as a video player or a map, run in their own frames on their own origin, so they can't read the consent cookie on your page. Sending the choice into each frame with <code>postMessage</code> only works for vendors that listen for it. Show a still image with a "Load video" button until the visitor allows that category, then insert the real iframe.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Where the choice is stored matters in Safari. WebKit deletes cookies created in JavaScript, and all other script-writeable storage including <code>localStorage</code>, after 7 days without a click, tap or key press on the site. Have your server set the consent cookie in its response when the visitor answers, for example <code>Set-Cookie: consent=analytics; Max-Age=15552000; Path=/; Secure; SameSite=Lax</code>, with the lifetime counted from that answer. Leave off <code>HttpOnly</code> so the loader can read it, or render the choice into the HTML.
+    </p>
+    <pre class="case-code"><code>const OPTIONAL = [
+  { src: '/js/analytics.js', category: 'analytics' },
+  { src: '/js/replay.js', category: 'analytics' },
+  { src: '/js/ab-test.js', category: 'personalization' },
+  { src: '/js/ad-pixel.js', category: 'marketing' },
+];
+const loaded = new Set();
+
+function storedChoice() {
+  const m = document.cookie.match(/(?:^|; )consent=([^;]*)/);
+  return m ? m[1].split('.') : []; // no answer yet counts as no
+}
+
+export function applyConsent(granted = storedChoice()) {
+  for (const tag of OPTIONAL) {
+    if (!granted.includes(tag.category) || loaded.has(tag.src)) continue;
+    loaded.add(tag.src);
+    const s = document.createElement('script');
+    s.src = tag.src;
+    document.head.append(s);
+  }
+}
+
+export async function answer(granted) {
+  await fetch('/consent', { method: 'POST', body: JSON.stringify({ granted }) });
+  applyConsent(granted);
+}
+
+applyConsent();</code></pre>
+    <pre class="case-code"><code>test('no answer loads no optional script, and analytics loads its two scripts once', () =&gt; {
+  const optional = () =&gt; document.querySelectorAll('script[src^="/js/"]').length;
+  applyConsent([]);
+  expect(optional()).toBe(0);
+  applyConsent(['analytics']);
+  applyConsent(['analytics']);
+  expect(optional()).toBe(2);
+});</code></pre>
+    <p>
+      The team asks again after 180 days. The EDPB's consent guidelines set no fixed lifetime for consent and recommend refreshing it at appropriate intervals. A tag that sets no cookie can still fall under the rule: the EDPB's Guidelines 2/2023 put tracking pixels, and scripts that make the browser send identifiers, within Article 5(3). Which of your scripts count as strictly necessary is a question for your lawyers. Expect the analytics dashboards to drop on the day the loader ships, since they now count only visitors who said yes.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A visitor opens the shop and scrolls past the banner without pressing anything. What should happen to the optional scripts?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">They run, since carrying on with the page counts as a yes</button>
+    <button class="case-check__opt" data-correct>They wait, since no answer counts the same as a no</button>
+    <button class="case-check__opt">Only analytics runs, since analytics isn't tracking</button>
+  </div>
+  <p class="case-check__why">The hook chapter: the EDPB's consent guidelines say scrolling never counts as the clear affirmative action consent needs, and Recital 32 of the GDPR says silence or inactivity should not count as consent. The concept chapter's loader treats no answer as no.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A visitor pressed "Reject all" last week and comes back today. On the fixed page, what keeps the analytics script from running?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The loader reads the stored choice before loading anything optional</button>
+    <button class="case-check__opt">The banner shows again, and nothing loads until it is answered</button>
+    <button class="case-check__opt">The analytics script reads the consent cookie and stops itself</button>
+  </div>
+  <p class="case-check__why">The concept chapter: one loader reads the stored answer on every page load, before anything optional starts. In the demo, "Visit again" after "Reject all" shows no banner and runs 0 optional scripts on the fixed page, while the broken page runs all 7 again.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A site keeps the visitor's consent choice in localStorage. A Safari visitor comes back after 10 days away from the site. What do they find?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The choice still applies, since localStorage has no expiry</button>
+    <button class="case-check__opt">The choice is gone in every browser, as storage clears on close</button>
+    <button class="case-check__opt" data-correct>Safari has deleted the choice, so the banner asks again</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: WebKit deletes cookies created in JavaScript and all other script-writeable storage, localStorage included, after 7 days without a click, tap or key press on the site. A consent cookie that your server sets in its response is not script-written, so that rule doesn't delete it.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A banner can't take back a script that has already run.</div>
+        <div class="tone-mid">Load nothing optional until the stored choice says yes, and count no answer as no.</div>
+        <div class="tone-staff">Gate every optional script and embed on one server-set consent cookie, and make withdrawing as easy as agreeing.</div>
+      </li>
+    </ul>
+  </div>
+</section>
