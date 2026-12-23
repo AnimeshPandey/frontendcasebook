@@ -1,5 +1,10 @@
 import { test, expect } from '@playwright/test';
 import { resetCasebookStorage } from './helpers';
+import manifest from '../../src/_data/manifest.json' assert { type: 'json' };
+
+// The case furthest from going live, so the hourly publish can't flip it mid-run.
+const planned = manifest.cases.filter((c) => c.status !== 'live')
+  .sort((x, y) => String(y.scheduledPublishAt ?? '9999').localeCompare(String(x.scheduledPublishAt ?? '9999')))[0];
 
 test.describe('Casebook search', () => {
   test.beforeEach(async ({ page }) => {
@@ -21,12 +26,13 @@ test.describe('Casebook search', () => {
     expect(resultCount).toBeGreaterThan(0);
   });
 
-  test('idea-status cases render as non-clickable "planned" results, not dead links', async ({ page }) => {
+  test('cases with no page yet render as non-clickable "planned" results, not dead links', async ({ page }) => {
+    test.skip(!planned, 'every case is live');
     await page.goto('/search/');
-    await page.fill('#casebook-search-input', 'Polish Needs Three Plural Forms');
-    const planned = page.locator('.casebook-search__result--planned');
-    await expect(planned).toHaveCount(1);
-    await expect(planned.locator('a')).toHaveCount(0);
+    await page.fill('#casebook-search-input', planned.title);
+    const result = page.locator('.casebook-search__result--planned', { hasText: planned.title });
+    await expect(result).toHaveCount(1);
+    await expect(result.locator('a')).toHaveCount(0);
   });
 
   test('live cases render as real links that resolve', async ({ page }) => {
