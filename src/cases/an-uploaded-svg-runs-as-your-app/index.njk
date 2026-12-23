@@ -1,0 +1,227 @@
+---
+description: "A project tool served attachments from its own origin with the type the uploader sent, so an SVG invoice opened full size ran its script as the app. In the demo, 3 of 3 files from a guest ran as the app. One origin per file on a sandbox domain, with nosniff, Content-Disposition and CSP sandbox, left one old export link whose script ran and reached nothing."
+slug: an-uploaded-svg-runs-as-your-app
+relatedCases:
+  - slug: csrf-cookie-samesite
+  - slug: sandboxed-tool-iframe
+  - slug: xss-innerhtml-trap
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The invoice that opened as the app</h2>
+  <div class="tone-junior">
+    <p>
+      Kofi's team plans its work in a project tool where anyone on a task can attach files. A guest on one task attached invoice.svg. In the task it showed as a small picture of an invoice.
+    </p>
+    <p>
+      Kofi clicked it to see it full size. It opened in a new tab at app.example.com and still looked like an invoice. A script hidden in the file had already used his signed-in session to make the guest an admin.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A guest attached <code>invoice.svg</code> to a shared task. The tool stored the <code>Content-Type</code> the upload request carried, <code>image/svg+xml</code>, and served the file back from <code>app.example.com/files/</code> with it.
+    </p>
+    <p>
+      In the task the file sat in an <code>&lt;img&gt;</code> tag, where the major browsers turn its script off. Kofi opened it full size. An SVG opened on its own is a document, so its script ran with the app's origin: Kofi's cookies, the app's API and its storage. It invited the guest as an admin.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The security review had looked at the thumbnails, and they were safe: the major browsers turn off script in an SVG shown with an <code>&lt;img&gt;</code> tag. Opened directly, the same file is a document, and it ran on <code>app.example.com</code> with the viewer's session.
+    </p>
+    <p>
+      The same guest also attached <code>logo.png</code> with <code>text/html</code> as the type in the upload request, and the tool served that type back. OWASP's File Upload Cheat Sheet calls an upload's <code>Content-Type</code> trivial to spoof.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A file gets the powers of where it is served</h2>
+  <div class="tone-junior">
+    <p>
+      A browser gives a page the powers of the address it came from. A file from app.example.com counts as part of the app, signed in as you.
+    </p>
+    <p>
+      So serve uploads from a different address, one the app gives no trust to, and tell the browser not to run anything inside them.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Move uploads to a separate domain and send four headers with every file. <code>Content-Type</code> comes from an allowlist of extensions, never from the upload. <code>X-Content-Type-Options: nosniff</code> tells the browser to use that type as sent and not guess from the bytes. <code>Content-Disposition: attachment</code> makes anything you don't preview a download. <code>Content-Security-Policy: sandbox</code> gives a file that is shown an opaque origin and runs none of its scripts.
+    </p>
+    <p>
+      Each header protects only the routes that send it. A thumbnail service or an old export that forgets them serves the file as it came in.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A subdomain is the same site. <code>files.example.com</code> and <code>app.example.com</code> share the site <code>example.com</code>, so a script on the files host can send requests that carry the app's <code>SameSite=Lax</code> cookies, and can set cookies for <code>example.com</code>. GitHub gave this cookie tossing from Pages sites as a reason to move Pages to <code>github.io</code> in 2013.
+    </p>
+    <p>
+      A separate domain with one shared origin still lets one file read another: Michal Zalewski noted in 2012 that an attacker who knows a private document's URL and can host a file in the same origin can steal it. One origin per file, on a domain on the Public Suffix List, makes each file its own site.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Moving the files out</h2>
+  <div class="tone-junior">
+    <p>
+      Ilse, an engineer on Kofi's team, moved every attachment to its own address on usercontent.example, a domain the app uses for nothing else. Each file now comes with headers that tell the browser what it is and not to run its scripts.
+    </p>
+    <p>
+      In the demo, Kofi opens the same seven files again. None of the guest's three can touch his account, and all four of the team's files still show a preview.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Ilse gave each file a random subdomain, such as <code>k3x9.usercontent.example</code>, a type from its extension, <code>nosniff</code>, CSP <code>sandbox</code>, and <code>inline</code> only for the types the tool previews. In the demo, <code>logo.png</code> now arrives as <code>image/png</code> and shows as a broken image, and <code>q3-report.html</code> opens as a page with its script switched off.
+    </p>
+    <p>
+      One old export route moved with the files and still sent <code>invoice.svg</code> with only its uploaded type. In the demo its script ran, in its own origin, and reached nothing of the app's.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Ilse's first try had been <code>files.example.com</code>. Pick that host in the demo's fixed version: the export link's script sends <code>POST /api/invite</code> with Kofi's session cookie, because a subdomain is the same site, and reads <code>id-scan.jpg</code>, a private scan on another task, which shares its origin.
+    </p>
+    <p>
+      On one shared origin on <code>usercontent.example</code>, the forgery stops and the read stays. On <code>app.example.com</code> with the same headers, the export link runs as the app, and <code>mockup.html</code> becomes a download, because the team won't show HTML inline on the app's own origin.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Uploads served from the app's origin with the uploader's Content-Type run as the app (broken) vs. one origin per file on a sandbox domain, with nosniff, Content-Disposition and CSP sandbox (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Open the attachments</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Open every attachment" in both versions, and look at what the three files from the guest can do to Kofi's account.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Under each file are the host it came from and the headers it was sent with. In the fixed version, follow <code>invoice.svg</code>: it comes through the old export link, which forgot the headers.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      In the fixed version, change "Where files are served from". The headers stay the same, and only the origin the export link's script runs in decides what it can reach.
+    </p>
+  </div>
+
+  {% demo {"title":"Seven attachments opened by a signed-in teammate, served from the app's origin with the uploaded Content-Type (broken) or from one origin per file on a sandbox domain with nosniff, Content-Disposition and CSP sandbox (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo simulates a teammate opening seven attachments, three of them harmful, served from the app's own origin and then from a sandbox domain with safe headers.","broken":"Served from the app","fixed":"Sandbox domain and headers","label":"Showing: Sandbox domain and headers"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Routes, previews and private files</h2>
+  <div class="tone-junior">
+    <p>
+      Keep the thumbnails. The major browsers turn off script in an SVG shown with an <code>&lt;img&gt;</code> tag, so the small pictures in a task were never the problem.
+    </p>
+    <p>
+      The danger is a link that opens the file on its own, or an <code>&lt;iframe&gt;</code>, <code>&lt;object&gt;</code> or <code>&lt;embed&gt;</code> that loads it as a document. Point every one of those at the sandbox domain.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Checks on the way in help, and they miss things. Comparing a file's first bytes with its extension catches HTML named <code>logo.png</code>. A polyglot is a real image that also holds markup, so it passes. OWASP says signature checks should not be used on their own, and that rewriting an image does not guarantee all malicious content is removed.
+    </p>
+    <p>
+      <code>nosniff</code> matters on the app's own origin too. Without it, an attacker who can inject one script tag can point it at a text file they uploaded, and <code>script-src 'self'</code> lets it run. With it, the browser refuses a script whose type is not JavaScript.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Find the routes that forget the headers: thumbnails, exports, a CDN rule, an error page. Request each one in a test with an SVG that holds a script, and fail the build on any response without CSP <code>sandbox</code>. The per-file origin limits the damage from the route you miss.
+    </p>
+    <p>
+      Private files on a sandbox domain can't use the app's cookies, since copying them there would defeat the purpose, so each needs a token in its URL. Google's 2012 post warns that such URLs leak more easily than cookies, above all through the <code>Referer</code> header, so keep them short-lived. Google's 2023 post has the app fetch the content itself and pass it with <code>postMessage</code> to a shim on a random subdomain of a domain on the Public Suffix List, so no capability URL is needed.
+    </p>
+    <pre class="case-code"><code>const TYPES = { png: 'image/png', jpg: 'image/jpeg', svg: 'image/svg+xml', html: 'text/html; charset=utf-8' };
+const PREVIEW = ['image/png', 'image/jpeg', 'image/svg+xml', 'text/html'];
+
+function fileHeaders(name) {
+  const type = TYPES[name.split('.').pop().toLowerCase()] || 'application/octet-stream';
+  const how = PREVIEW.includes(type.split(';')[0]) ? 'inline' : 'attachment';
+  const ascii = name.replace(/[^\x20-\x7e]|["\\]/g, '_');
+  const utf8 = encodeURIComponent(name).replace(/[!'()*]/g, (c) =&gt; '%' + c.charCodeAt(0).toString(16).toUpperCase());
+  return {
+    'Content-Type': type, // from the extension, never from the upload
+    'Content-Disposition': `${how}; filename="${ascii}"; filename*=UTF-8''${utf8}`,
+    'X-Content-Type-Options': 'nosniff',
+    'Content-Security-Policy': 'sandbox',
+  };
+}</code></pre>
+    <pre class="case-code"><code>test('every file route answers an SVG with CSP sandbox', async () =&gt; {
+  for (const path of ['/f/k3x9', '/thumb/k3x9', '/export/k3x9']) {
+    const res = await request(files).get(path);
+    expect(res.headers['content-security-policy']).toMatch(/\bsandbox\b/);
+  }
+});</code></pre>
+    <p>
+      A tool that only shows photos and never previews HTML or SVG may not need the separate domain. Google's 2023 post says inactive files can stay on the main domain when sent as an <code>attachment</code> with <code>nosniff</code>, CSP <code>sandbox</code>, <code>default-src 'none'</code> and <code>Cross-Origin-Resource-Policy: same-site</code>.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A guest uploads invoice.svg with a hidden script, and the project tool serves it from app.example.com. When Kofi opens it full size, whose powers does the script get?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The guest's, since the guest is the one who uploaded the file</button>
+    <button class="case-check__opt" data-correct>Kofi's, since it runs as the app's own origin, signed in as him</button>
+    <button class="case-check__opt">None, since a file named .svg is always treated as a picture</button>
+  </div>
+  <p class="case-check__why">The hook chapter: the file opened at app.example.com, and its script used Kofi's signed-in session to make the guest an admin. The concept chapter adds that a browser gives a page the powers of the address it came from.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A team serves uploads with a type from the extension, nosniff, Content-Disposition and CSP sandbox. Why does the case still move them off app.example.com?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>A route that forgets the headers would serve the file as the app</button>
+    <button class="case-check__opt">Browsers ignore CSP sandbox on an SVG that is opened directly</button>
+    <button class="case-check__opt">Content-Disposition only works for files on another domain</button>
+  </div>
+  <p class="case-check__why">The concept chapter: each header protects only the routes that send it, and an old export that forgets them serves the file as it came in. The story chapter adds that on app.example.com with the same headers, the demo's export link runs as the app.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Uploads move to files.example.com, and an old export link lets an uploaded file's script run there. What can that script still do to the app?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Nothing, since files.example.com is a different origin from the app</button>
+    <button class="case-check__opt">Read the app's host-only session cookie through document.cookie</button>
+    <button class="case-check__opt" data-correct>Send requests to the app that carry its SameSite=Lax session cookie</button>
+  </div>
+  <p class="case-check__why">The concept chapter: files.example.com and app.example.com share the site example.com, so a script there can send requests that carry the app's SameSite=Lax cookies. The story chapter shows the demo's export link doing it with POST /api/invite.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A file runs with the powers of the address it is served from, so serve uploads from an address that has none.</div>
+        <div class="tone-mid">Serve uploads from a separate domain, with the type from the extension, nosniff, Content-Disposition and CSP sandbox on every route.</div>
+        <div class="tone-staff">Give each file its own origin on a domain on the Public Suffix List, because some route will forget the headers.</div>
+      </li>
+    </ul>
+  </div>
+</section>
