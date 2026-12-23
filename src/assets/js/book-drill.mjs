@@ -50,7 +50,7 @@ function start() {
     next();
   }
 
-  function next() {
+  function next(moveFocus) {
     stopAll();
     card = queue.shift();
     root.replaceChildren();
@@ -83,7 +83,7 @@ function start() {
     root.append(box);
     countdown(clock);
     q.tabIndex = -1;
-    q.focus({ preventScroll: true });
+    if (moveFocus) q.focus({ preventScroll: true });
   }
 
   function countdown(clock) {
@@ -146,7 +146,7 @@ function start() {
     save(st);
     tally[r] += 1;
     if (r === 0) queue.splice(Math.min(3, queue.length), 0, card);
-    next();
+    next(true);
   }
 
   fetch('/fdm/cards.json').then((r) => r.json()).then((d) => {

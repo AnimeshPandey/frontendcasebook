@@ -62,6 +62,7 @@ test('drill: hint, answer, rating, and the rating lands in the flashcards schedu
   await page.goto('/book/drill/');
   const q = page.locator('.book-card__q');
   const first = await q.textContent();
+  await expect(q).not.toBeFocused();
   await expect(page.locator('[role=timer]')).toHaveText(/Think time left: 1:00|0:5\d/);
   await page.getByRole('button', { name: 'Hint' }).click();
   await expect(page.locator('.book-drill__hint')).toContainText('Chapter 01,');
@@ -70,6 +71,7 @@ test('drill: hint, answer, rating, and the rating lands in the flashcards schedu
   await expect(page.getByRole('button', { name: 'Nailed it' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(q).not.toHaveText(first || '');
+  await expect(q).toBeFocused();
   const store = await page.evaluate(() => JSON.parse(localStorage.getItem('casebook-book-v1')).cards);
   expect(Object.values(store)).toEqual([[1, expect.any(Number)]]);
   await page.goto('/book/cards/');
