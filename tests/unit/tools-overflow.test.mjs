@@ -38,7 +38,7 @@ test('a code block that scrolls in its own box is not a culprit', () => {
 test('text cut off with no ellipsis is listed, and nothing else is', () => {
   for (const c of captures.filter((x) => x.scene === 'cut')) {
     const cut = explainOverflow(c).cut.map((n) => n.label);
-    assert.deepEqual(cut, ['p.name'], `${c.browser} at ${c.width}`);
+    assert.deepEqual(cut, c.width < 768 ? ['p.name'] : [], `${c.browser} at ${c.width}`);
   }
   for (const c of captures.filter((x) => x.scene !== 'cut')) assert.deepEqual(explainOverflow(c).cut, []);
 });

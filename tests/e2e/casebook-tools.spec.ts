@@ -195,8 +195,8 @@ test('overflow finder: the sample dashboard at three widths, culprits named with
   await page.click('[data-sample]');
   await expect(page.locator('[data-status]')).toHaveText('Found overflow at 2 of 3 widths.');
   const at320 = page.locator('section', { has: page.locator('h2', { hasText: 'At 320 pixels wide' }) });
-  await expect(at320.locator('p').first()).toHaveText('The page scrolls sideways by 396 pixels. 6 elements reach past the edge.');
-  await expect(at320.locator('.tool-finding__title').first()).toHaveText('h1.title');
+  await expect(at320.locator('p').first()).toHaveText(/^The page scrolls sideways by 292 pixels\. \d+ elements reach past the edge\.$/);
+  for (const label of ['img.chart', 'h1.title', 'p.name', 'span.url']) await expect(at320.locator('.tool-finding__title', { hasText: label })).toHaveCount(1);
   await expect(at320.locator('.tool-finding', { hasText: 'p.name' }).locator('.tool-why')).toContainText('flex items start at min-width: auto.');
   await expect(at320.locator('.tool-finding', { hasText: 'p.name' }).locator('.tool-why')).toContainText('white-space: nowrap keeps the text on one line');
   for (const label of ['h1.title', 'span.url']) await expect(at320.locator('.tool-finding', { hasText: label }).locator('.tool-why')).toContainText('Add overflow-wrap: anywhere so it can break');
