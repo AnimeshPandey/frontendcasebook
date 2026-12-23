@@ -1,0 +1,40 @@
+name: Case links and support claims
+
+on:
+  schedule:
+    - cron: '30 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency: case-sources
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check reference links and support claims
+        run: node scripts/check-case-sources.mjs --out=report.md | tee counts.json
+      - name: Open, update or close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Case links and support claims"
+          day="$(date -u +%Y-%m-%d)"
+          open="$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')"
+          if [ "$(jq .findings counts.json)" = "0" ]; then
+            [ -n "$open" ] && gh issue close "$open" --comment "Nothing left to fix on $day."
+            exit 0
+          fi
+          if [ -n "$open" ]; then
+            gh issue edit "$open" --title "$title ($day)" --body-file report.md
+          else
+            gh issue create --title "$title ($day)" --body-file report.md
+          fi
