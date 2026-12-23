@@ -1,9 +1,9 @@
-import { h, intake, run, caseMap, caseLine } from './shared.mjs';
+import { h, fill, intake, run, caseMap, caseLine } from './shared.mjs';
 
 const root = document.querySelector('[data-tool="axe"]');
 const out = root.querySelector('[data-out]');
 const cases = caseMap(root);
-const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const plural = (n, one, many) => `${new Intl.NumberFormat('en-GB').format(n)} ${n === 1 ? one : many}`;
 
 function nodes(list, multiPage) {
   return h('ol', { class: 'tool-nodes', role: 'list' }, list.map((n) => h('li', { class: 'tool-node' },
@@ -39,7 +39,7 @@ function section(id, title, note, list, multiPage) {
 
 function render(r) {
   const multiPage = r.pages.length > 1;
-  out.replaceChildren(
+  fill(out,
     h('dl', { class: 'tool-facts tool-facts--summary' },
       h('dt', {}, r.pages.length > 1 ? 'Pages' : 'Page'), h('dd', { class: 'tool-break' }, r.pages.length > 1 ? `${r.pages.length} pages` : r.pages[0] || 'not given'),
       r.engine && [h('dt', {}, 'Engine'), h('dd', {}, r.engine)]),
@@ -47,7 +47,9 @@ function render(r) {
     section('axe-review', 'Needs review', 'axe could not decide these. Check each one by hand.', r.review, multiPage));
   out.hidden = false;
   const count = r.violations.reduce((n, x) => n + x.count, 0);
-  return `Read the results: ${plural(r.violations.length, 'rule', 'rules')} failed on ${plural(count, 'element', 'elements')}${multiPage ? ` across ${r.pages.length} pages` : ''}.`;
+  const where = multiPage ? ` across ${plural(r.pages.length, 'page', 'pages')}` : '';
+  if (!r.violations.length) return `Read the results: no rule failed${where}.${r.review.length ? ` ${plural(r.review.length, 'rule needs', 'rules need')} review.` : ''}`;
+  return `Read the results: ${plural(r.violations.length, 'rule', 'rules')} failed on ${plural(count, 'element', 'elements')}${where}.`;
 }
 
 intake(root, async (input) => render(await run('axe', input)));

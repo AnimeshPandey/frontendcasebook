@@ -1,3 +1,8 @@
+export function fill(el, ...kids) {
+  el.replaceChildren(...kids.flat(Infinity).filter((kid) => kid != null && kid !== false && kid !== '' && kid !== 0));
+  return el;
+}
+
 export function h(tag, props = {}, ...kids) {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) {
@@ -5,8 +10,7 @@ export function h(tag, props = {}, ...kids) {
     if (k === 'class') el.className = v;
     else el.setAttribute(k, v === true ? '' : v);
   }
-  for (const kid of kids.flat(Infinity)) if (kid != null && kid !== false && kid !== '' && kid !== 0) el.append(kid);
-  return el;
+  return fill(el, ...kids);
 }
 
 export function caseMap(root) {
@@ -57,6 +61,7 @@ export function intake(root, onInput) {
     try {
       say(await onInput(input, name));
     } catch (e) {
+      root.querySelector('[data-out]').hidden = true;
       say(`Could not read ${name}: ${e.message}`, true);
     }
   };
