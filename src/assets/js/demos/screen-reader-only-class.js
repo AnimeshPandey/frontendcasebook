@@ -40,7 +40,7 @@ function setup(vp, mode) {
       <input type="file" id="cbk-sro-file" class="sr-only" accept="image/*" data-name="Choose a photo file input"><label for="cbk-sro-file" class="upload">Choose a photo</label>
       <div><button type="button" class="save" id="cbk-sro-save" data-name="Save button">Save</button></div>
     </form>
-    <ol data-log style="margin:10px 0 0;padding-left:20px;font-size:12.5px;color:var(--casebook-ink);"></ol>
+    <ol class="dk-m-t10 dk-pl-20 dk-fs-12-5 dk-ink" data-log></ol>
     <p data-summary role="status" style="margin:6px 0 0;font-size:13px;color:var(--casebook-ink);">Press "Start here", then Tab.</p>`;
 
   const form = vp.querySelector('[data-form]');

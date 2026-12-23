@@ -1,0 +1,181 @@
+---
+description: "A whiteboard checked its shapes in the order it drew them and took the first whose upright box held the click, so clicking a note selected the frame behind it. In the demo that loop picked the wrong thing on 4 of 6 test clicks and at 20% of the board. Checking from the top down, in each shape's own space, matched the canvas everywhere."
+slug: clicked-the-note-got-the-frame
+relatedCases:
+  - slug: z-index-stacking-context
+  - slug: touch-target-44px
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The whole frame moved</h2>
+  <div class="tone-junior">
+    <p>
+      Teodor was planning a sprint on a whiteboard app and clicked the sticky note "Fix login" to move it. The app selected the big frame behind the note, so the drag moved the frame and every note on it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The board was drawn on a canvas. To find what was clicked, the app went through its list of shapes in the order it drew them and took the first one whose upright box held the click. The frame is drawn first so that the notes sit on top of it, and its box holds every note inside it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The app took the first shape, in drawing order, whose upright box held the click. That picked the frame under every note. It also picked a tilted note for clicks on the empty space beside it, and for clicks on the top edge of the note "Bugs" just below it, because the upright box around a tilted shape is much larger than the shape.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Ask the shapes, from the top</h2>
+  <div class="tone-junior">
+    <p>
+      With HTML, the browser works out which element is under the pointer. A canvas is just a bitmap: it keeps no record of the shapes drawn on it. So the app keeps its own list of shapes and decides what was clicked. Each new shape is painted over the ones before it, so the shape you see at a point is the last one drawn there.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Two rules fix it. Walk the list from the last shape drawn to the first, and stop at the first shape that really contains the point. For a tilted shape, map the point into the shape's own space with the inverse of its transform, then compare it with the shape's width and height. In that space the tilted note is a plain rectangle again.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A shape's world transform is its parent's world transform times its own local one, in the same six numbers, a to f, that <code>setTransform</code> and <code>DOMMatrix</code> use. Cache each shape's world matrix and its inverse, and refresh a shape and everything inside it when it moves. Upright boxes keep one job: a spatial index uses them to find the few shapes worth testing exactly.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Two changes to one loop</h2>
+  <div class="tone-junior">
+    <p>
+      Anouk, who looked after the board, changed how the app decides what was clicked. It now starts at the shape drawn last, which is the one on top. And it asks whether the click is inside the shape itself, instead of inside a rough box drawn around it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the demo's copy of the board, the old loop selected the wrong thing on 4 of 6 test clicks. Run at every one of the board's 55,040 points, it disagreed with what the canvas showed at 11,265 of them, 20%. The new loop agreed at all of them.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The team's tests had clicked the centre of each note, on a board where nothing overlapped and nothing was tilted, and the old loop passed them. Anouk added clicks on an overlap, on the empty corner of a tilted note's box and on bare frame: the places where drawing order and upright boxes give the wrong answer.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">First shape in drawing order whose upright box holds the click (broken) vs. last-drawn shape that holds the click in its own space (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Click the board</h2>
+  <div class="tone-junior">
+    <p>
+      Click "Fix login" where it covers "Ship it", in both versions, and see what gets selected. "Try six clicks" runs the same six clicks in each version.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Then click the empty corner just left of the tilted "Ideas" note, and the top edge of "Bugs" under it. In the drawing-order version, the dashed line is the upright box the loop tested.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The share at the end comes from running both loops at every point of the 320 by 172 board. By keyboard, Tab to the board, move the crosshair with the arrow keys and press Enter to click.
+    </p>
+  </div>
+
+  {% demo {"title":"A whiteboard with a frame, three notes and one tilted note, where a click is checked in drawing order against upright boxes (broken) or from the top down against each shape (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo draws a small whiteboard on a canvas and shows which shape two different hit tests select for the same click.","broken":"In drawing order, by box","fixed":"From the top, by shape","label":"Showing: From the top, by shape"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Outline the shape under the pointer as it moves, using the same function the click uses. A wrong pick then shows up as soon as someone moves the mouse over an overlap, before anything is dragged. Test boards need overlaps and a tilted shape, because a board with neither hides both mistakes.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Checking every shape from the top is right, and slow on a big board. In the book's model of 100,000 rectangles, the scan from the top checked 73,354 shapes per click on average, and every shape when the click missed. A grid of 100 by 100 cells, with each shape listed in every cell its upright box touches, checked 9.14 per click and gave the same answer in 500 of 500 test clicks. The boxes pick the candidates, newest first, and the exact test decides.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Lines and arrows have almost no area, so give them a tolerance. <code>isPointInStroke</code> tests against the context's current <code>lineWidth</code>, so set it a few pixels wider than the drawn line before you ask. A shape scaled to zero has no inverse: <code>DOMMatrix</code>'s <code>inverse()</code> then returns a matrix of <code>NaN</code>, no comparison passes, and the shape can never be hit. Skip such shapes on purpose instead of by accident.
+    </p>
+    <pre class="case-code"><code>function hitTest(shapes, x, y) {
+  for (let i = shapes.length - 1; i &gt;= 0; i--) {
+    const s = shapes[i];
+    const p = s.inverse.transformPoint(new DOMPoint(x, y)); // inverse cached when s moves
+    if (p.x &gt;= 0 &amp;&amp; p.x &lt;= s.width &amp;&amp; p.y &gt;= 0 &amp;&amp; p.y &lt;= s.height) return s;
+  }
+  return null;
+}</code></pre>
+    <pre class="case-code"><code>test('a click picks the shape on top, and a tilted note only inside itself', () =&gt; {
+  expect(hitTest(board, 85, 76).name).toBe('Fix login'); // drawn over Ship it and the frame
+  expect(hitTest(board, 226, 50)).toBeNull(); // in the box around Ideas, outside the note
+});</code></pre>
+    <p>
+      A uniform grid suits shapes of similar size spread evenly. A huge frame is listed in many cells, and a crowded cell slides back towards a full scan. A quadtree adapts to clustered boards, at the cost of a tree to keep up to date.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A whiteboard draws a frame first and then notes on top of it. Clicking a note selects the frame. What causes it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The canvas reports the frame, since it was the first thing drawn there</button>
+    <button class="case-check__opt" data-correct>The app checks its shapes in drawing order, and the frame comes first</button>
+    <button class="case-check__opt">The note's box is too small, so the click falls through to the frame</button>
+  </div>
+  <p class="case-check__why">The hook chapter: the app went through its shapes in the order it drew them and took the first whose upright box held the click, and the frame, drawn first, holds every note. The concept chapter adds that a canvas keeps no record of its shapes, so the app decides.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A note is tilted by 35 degrees, and clicks on the empty space beside it select it. What fixes this?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Shrink the note's upright box a little, so it hugs the tilted corners</button>
+    <button class="case-check__opt">Round the click to whole pixels before checking it against the box</button>
+    <button class="case-check__opt" data-correct>Map the click into the note's own space, then compare width and height</button>
+  </div>
+  <p class="case-check__why">The concept chapter: map the point into the shape's own space with the inverse of its transform and compare it with the shape's width and height. In that space the tilted note is a plain rectangle again, while any upright box around it still has empty corners.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">On a board of 100,000 rectangles, a scan from the top checks 73,354 shapes per click. A grid of 100 by 100 cells is added. What changes?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>About 9 shapes are checked per click, and the answers stay the same</button>
+    <button class="case-check__opt">Clicks get faster, but near cell edges another shape may be picked</button>
+    <button class="case-check__opt">The cell becomes the answer, so the exact test in shape space can go</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: in the book's model the grid checked 9.14 shapes per click and gave the same answer as the full scan in 500 of 500 test clicks. Each shape is listed in every cell its box touches, the boxes only pick candidates, and the exact test still decides.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">The shape on top is the one drawn last, so check it first.</div>
+        <div class="tone-mid">Check shapes from the top down, and test the click in each shape's own space.</div>
+        <div class="tone-staff">Let boxes find the candidates, let the inverse transform decide, and test clicks on overlaps and tilted corners.</div>
+      </li>
+    </ul>
+  </div>
+</section>

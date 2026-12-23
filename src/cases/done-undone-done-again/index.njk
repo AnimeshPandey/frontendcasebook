@@ -1,0 +1,210 @@
+---
+description: "An issue tracker showed each edit at once and synced in the background. When a teammate's change to the same issue arrived before the server had confirmed Linnea's, the client replaced the row and her Done turned back into In progress, in 311 of 2,006 renders of the demo's run. Replaying her unconfirmed edits on top of the server's rows hid her edit in none."
+slug: done-undone-done-again
+relatedCases:
+  - slug: optimistic-ui-feels-instant
+  - slug: optimistic-ui-rollback
+  - slug: optimistic-lock-version
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Done, then In progress</h2>
+  <div class="tone-junior">
+    <p>
+      Linnea marks an issue Done in her team's tracker, and the word Done appears at once. A moment later the issue says In progress again. A moment after that it says Done.
+    </p>
+    <p>
+      She didn't touch it in between. Her teammate Emeka had added a label to the same issue from his laptop.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The tracker keeps a copy of the workspace on each device, shows every edit straight away and syncs with the server in the background. Emeka's label reached the server first, and the server sent the changed row to Linnea's client, which put it in place of its own copy. That copy didn't have Done yet, because the server hadn't processed her edit.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Nothing was lost. Her edit went out as an operation, "set the status to Done", and the server applied it on top of Emeka's label a moment later. The fault is in what the screen showed while the edit was pending. In the demo's simulation of 10 busy issues over 2,000 ticks, Linnea's own edit vanished from the screen in 311 of 2,006 renders.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>The server's rows, your edits on top</h2>
+  <div class="tone-junior">
+    <p>
+      Keep two things apart: the rows as the server last sent them, and a list of your edits the server hasn't confirmed yet. The screen shows the server's rows with your list replayed on top.
+    </p>
+    <p>
+      When new rows arrive, update the server's copy and replay the list again. Your edit stays on screen, and so does everyone else's.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      This is rebasing, the model Replicache and Zero use. A mutator runs on the client at once, and the server later runs its own mutator of the same name, whose result wins. Each mutation gets a sequential id for that client. In Replicache every pull response says the last mutation id the server processed for this client. The client drops its pending mutations at or below that id and replays the rest on the new rows.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Replicache rebases out of view. It rewinds to the last state it got from the server, applies the patch, replays the pending mutations and only then reveals the result, in one step. A mutation can do something different when it runs again: the docs' example is a calendar invite that finds its room booked on rebase. So write mutators that read the state they run on, because they will run more than once.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Replay on every update</h2>
+  <div class="tone-junior">
+    <p>
+      The team that builds the tracker now keeps the server's rows in one place and Linnea's unconfirmed edits in a list. Every update from the server rebuilds the screen from both, and an edit leaves the list once the server confirms it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The demo renders the screen once a tick. Linnea marks the issue Done at tick 0, Emeka's label arrives at tick 2 and the server confirms her edit at tick 5. The old client showed In progress at ticks 2, 3 and 4. The rebased one showed Done in all 9 renders, with Emeka's label from tick 2.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They added a check that runs after every simulated update: the screen must equal the server's rows plus the pending edits. Over the demo's 2,000 ticks the old client failed it in 313 renders and the rebased one in none. The check says nothing about how the client gets there, so it keeps working when the sync code changes.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Each server update replaces the row while your edit is pending (broken) vs. the server's rows with your unconfirmed edits replayed on top (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Mark it Done</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Play Linnea's edit" in both versions, and read what the screen says at ticks 2, 3 and 4.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Then press "Run 2,000 ticks". Linnea edits 10 busy issues while other people edit them too, and the server confirms each of her edits 5 ticks after she makes it. Count the renders where her own edit vanished.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A render counts as vanished when a row with a pending edit shows exactly the server's copy, and the server's copy plus the pending edits would look different. Neither version overwrites an edit on the server, because both send operations. Only the screen differs.
+    </p>
+  </div>
+
+  {% demo {"title":"Linnea marks an issue Done while Emeka's label arrives from the server: the row replaced on each update (broken) or her pending edits replayed on the server's rows (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo plays one edit while another person's change arrives, first with rows replaced on each update, then with pending edits replayed on top of the server's rows.","broken":"Replace the row","fixed":"Replay pending edits","label":"Showing: Replay pending edits"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Send what the person did, such as "mark Done" or "estimate +1". A client that sends the new value of a field, as it sees it, can erase a change it never saw. In the book chapter's model, the one the demo runs, sending new values overwrote someone else's edit 18 times in 2,000 ticks and lost 21 estimate points.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The server stores the last mutation id it processed for each client, and Replicache's push reference says to update it in the same transaction as the mutation's changes. It ignores any mutation at or below that id, so a retried push applies once. A mutation that can never apply still moves the id forward, as if it had been applied, or the client keeps retrying it. The client then drops it and the edit leaves the screen, so say why next to the issue.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Skipping server updates for a row with a pending edit stops the flicker too, at a price: other people's changes to that row stay hidden. The book's value-sending client works that way. Played through the demo's story, it keeps Done but hides Emeka's label at ticks 2, 3 and 4. Figma's multiplayer post describes the same flicker and discards only the incoming changes that conflict with an unacknowledged property change, which suits properties where the last write wins. For an estimate of 3 with your +1 pending and Emeka's +2 arriving, discarding shows 4. Replaying shows 6, which is where the server ends when it applies your +1 as an operation.
+    </p>
+    <pre class="case-code"><code>const confirmed = new Map();
+let pending = [];
+let nextId = 1;
+
+const mutators = {
+  setStatus: (rows, { id, status }) =&gt; rows.has(id) &amp;&amp; rows.set(id, { ...rows.get(id), status }),
+  bump: (rows, { id, by }) =&gt; rows.has(id) &amp;&amp; rows.set(id, { ...rows.get(id), est: rows.get(id).est + by }),
+};
+
+export function view() {
+  const rows = structuredClone(confirmed);
+  for (const m of pending) mutators[m.name](rows, m.args);
+  return rows;
+}
+
+export function mutate(name, args) {
+  pending.push({ id: nextId++, name, args });
+  draw(view());
+  push(pending);
+}
+
+export function onPull({ rows, lastMutationID }) {
+  for (const [id, row] of rows) confirmed.set(id, row);
+  pending = pending.filter((m) =&gt; m.id &gt; lastMutationID);
+  draw(view());
+}</code></pre>
+    <pre class="case-code"><code>test('a teammate change that arrives first keeps Done on screen', () =&gt; {
+  onPull({ rows: [['ISS-7', { status: 'In progress', labels: [], est: 3 }]], lastMutationID: 0 });
+  mutate('setStatus', { id: 'ISS-7', status: 'Done' });
+  onPull({ rows: [['ISS-7', { status: 'In progress', labels: ['safari'], est: 3 }]], lastMutationID: 0 });
+  expect(view().get('ISS-7')).toMatchObject({ status: 'Done', labels: ['safari'] });
+  onPull({ rows: [['ISS-7', { status: 'Done', labels: ['safari'], est: 3 }]], lastMutationID: 1 });
+  expect(view().get('ISS-7').status).toBe('Done');
+});</code></pre>
+    <p>
+      An app where nobody else edits the same records gets no updates to rebase on. Plain optimistic updates with a rollback cover it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Linnea marks an issue Done. A moment later it says In progress, and then Done again. What happened?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The server refused her edit at first, then accepted it on a retry</button>
+    <button class="case-check__opt" data-correct>A teammate's change arrived first and replaced the row before hers was confirmed</button>
+    <button class="case-check__opt">Her browser lost the edit, and the tracker sent it again from its cache</button>
+  </div>
+  <p class="case-check__why">The hook chapter: Emeka's label reached the server first, and Linnea's client put the server's row in place of its own copy. That copy didn't have Done yet, because the server hadn't processed her edit. Nothing was refused or lost.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A client has pending mutations 40 to 44. A pull response arrives with new rows and a last mutation id of 41. What does the client do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Sends 40 and 41 again, in case the server missed them</button>
+    <button class="case-check__opt">Keeps all five and replays them, since they are still on screen</button>
+    <button class="case-check__opt" data-correct>Drops 40 and 41, then replays 42 to 44 on the new rows</button>
+  </div>
+  <p class="case-check__why">The concept chapter: every pull response says the last mutation id the server processed for this client. The client drops its pending mutations at or below that id and replays the rest on the new rows.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">To stop the flicker, a team ignores server updates for any row with a pending edit. What does that cost?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Other people's changes to that row stay hidden until the edit is confirmed</button>
+    <button class="case-check__opt">The pending edit is lost on the server, since the update was ignored</button>
+    <button class="case-check__opt">Nothing, since the server sends the row again once it confirms the edit</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: skipping server updates for a row with a pending edit stops the flicker, and other people's changes to that row stay hidden. Played through the demo's story, Done stays but Emeka's label is hidden at ticks 2, 3 and 4. Replaying the pending edits shows both.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Show the server's rows with your unconfirmed edits on top, every time new rows arrive.</div>
+        <div class="tone-mid">Send edits as operations, drop the ones the server's last mutation id covers, and replay the rest on each update.</div>
+        <div class="tone-staff">Rebase out of view, write mutators that can run again on different state, and test that the screen equals the server's rows plus pending edits after every update.</div>
+      </li>
+    </ul>
+  </div>
+</section>

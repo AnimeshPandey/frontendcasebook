@@ -1,0 +1,201 @@
+---
+description: "A support form embedded in an iframe got one height for every site, measured on the vendor's own 480 px test page. In the demo that cut off the Send button on 6 of 12 sites at load and on all 12 once error messages showed. A ResizeObserver in the frame that posts its height to the loader cut off none."
+slug: the-send-button-below-the-frame
+relatedCases:
+  - slug: postmessage-origin-check
+  - slug: shadow-dom-encapsulation
+  - slug: resize-observer-loop
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Pressed Send, lost Send</h2>
+  <div class="tone-junior">
+    <p>
+      Signe looks after a town council's bin-day page. Its side column holds a support form made by another company, so residents can ask questions. One morning a resident wrote in: they pressed Send, red text appeared under the boxes, and after that there was no Send button anywhere.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A council's bin-day page shows a support form from another company in a 320 px side column. The form runs in an iframe, and the host page decides how tall that frame is. The form company's loader script gave every frame 520 px, the height of the form on its own 480 px test page. In a narrower column every line wraps sooner, and three error messages push the Send button further down.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The form company had moved its form into an iframe after host stylesheets kept restyling it. A frame shares no styles or scripts with the page around it, and the isolation covers size as well: the page inside can't make its frame taller. In the book's model of 1,000 host pages, a frame with one fixed height cut the widget off on 335 of them.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>The frame says how tall it is</h2>
+  <div class="tone-junior">
+    <p>
+      An iframe is a box that shows another web page inside this one. It is 150 px tall unless the host page sets a height, and it never grows to fit what is inside it: anything below its edge shows only if someone scrolls inside the box. The page inside knows how tall the form is, so it measures the form and tells the host page, and a small script there sets the frame to that height.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Inside the frame, a <code>ResizeObserver</code> watches the form's wrapper and reports its border-box height every time it changes: at load, when error messages appear, when a reply arrives. The frame sends that height to the host with <code>postMessage</code>, naming the host page's origin as the target. The loader script on the host page checks the message and sets the frame's height. In the book's model of 1,000 host pages, that took the 335 cut-off widgets to 0.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Treat the message as a small protocol: a protocol name, a version, a type and the height. The loader acts only when <code>event.origin</code> is the widget's exact origin, <code>event.source</code> is that frame's window, the protocol and major version are ones it knows, and the height is a whole number in a range it allows. Anything else is dropped. MDN's advice for every message listener is the same order: check the sender, then the shape of the message.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>One number for twelve sites</h2>
+  <div class="tone-junior">
+    <p>
+      Thandi, who builds the form, loaded it on twelve customer sites, the same twelve the demo below uses. With one height for every frame, the Send button was cut off on 6 sites when the form loaded. After an empty Send it was cut off on all 12, and completely out of sight on 8.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Thandi added a <code>ResizeObserver</code> inside the frame and a message listener to the loader. In the demo the frames now run from 482 to 596 px at load and from 548 to 734 px with the error messages showing, and no Send button is cut off. The old 520 px stays as the frame's starting height, until the first message arrives.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Some customers had copied the loader into their own code, where it would never update. So the frame keeps sending version 1 messages, and new fields arrive in 1.x releases that those copies ignore. Anything the old copies couldn't read would be version 2, sent only to loaders that ask for it in the frame's URL.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">One fixed frame height for every host page (broken) vs. the frame posts its own height and the loader checks it and sets it (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Load it on twelve sites</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Load the widget on 12 sites" in both versions. Then press "Show the error messages", and count the Send buttons that are cut off.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Under the result is a real frame holding the same form, as wide as the demo box. Its numbers change between a phone and a wide screen, because one fixed height fits one width.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The twelve sites are a simple model: text wraps at an average character width for each text style. The frame on this page is real. Its <code>ResizeObserver</code> and <code>postMessage</code> run in your browser, and the loader checks each message before it acts.
+    </p>
+  </div>
+
+  {% demo {"title":"A support form embedded on 12 sites in an iframe with one fixed height (broken) or with a height the frame reports (fixed), plus one real frame on this page","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo embeds a support form in an iframe on 12 modelled sites and in one real frame, with one fixed height and with a height the frame reports, and counts the Send buttons that are cut off.","broken":"One fixed height","fixed":"The frame reports its height","label":"Showing: The frame reports its height"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Test an embedded widget the way host pages will show it: in a narrow column, on a phone, and with its error messages showing. A wide, empty test page is the one place where a fixed height looks right.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Report the height of a wrapper that is as tall as its content, and keep viewport units off it. Inside an iframe, 1vh is 1% of the frame's height, so a body with <code>min-height: 100vh</code> reports at least the frame's current height. The frame can then grow, and it never shrinks back.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A frame that grows moves any host content below it, and those moves count toward Cumulative Layout Shift unless they happen within 500 ms of a tap, click or keypress. Growth right after someone presses Send is excluded; growth when a reply arrives later is not. Chrome also throttles rendering in cross-origin frames that are off screen, which pauses their <code>ResizeObserver</code>, so a widget far down the page reports its height as it scrolls into view. A starting height close to the usual one keeps both shifts small.
+    </p>
+    <pre class="case-code"><code>// In the frame, served from https://widget.helpdesk.example
+const host = new URLSearchParams(location.search).get('host');
+new ResizeObserver(([entry]) =&gt; {
+  const height = Math.ceil(entry.borderBoxSize[0].blockSize);
+  parent.postMessage({ protocol: 'helpdesk-widget', version: '1.0', type: 'resize', height }, host);
+}).observe(document.querySelector('main'));
+
+// The loader, on the host page
+const WIDGET = 'https://widget.helpdesk.example';
+const frame = document.createElement('iframe');
+frame.title = 'Support form';
+frame.src = `${WIDGET}/form?host=${encodeURIComponent(location.origin)}`;
+frame.style.height = '520px';
+document.querySelector('#support').append(frame);
+
+function heightFrom(event, frame) {
+  if (event.origin !== WIDGET || event.source !== frame.contentWindow) return null;
+  const m = event.data;
+  if (m?.protocol !== 'helpdesk-widget' || String(m.version).split('.')[0] !== '1' || m.type !== 'resize') return null;
+  return Number.isInteger(m.height) &amp;&amp; m.height &gt; 0 &amp;&amp; m.height &lt;= 2000 ? m.height : null;
+}
+window.addEventListener('message', (event) =&gt; {
+  const height = heightFrom(event, frame);
+  if (height !== null) frame.style.height = `${height}px`;
+});</code></pre>
+    <pre class="case-code"><code>test('a height from any other window is ignored', () =&gt; {
+  const frame = { contentWindow: {} };
+  const data = { protocol: 'helpdesk-widget', version: '1.2', type: 'resize', height: 698 };
+  expect(heightFrom({ origin: WIDGET, source: frame.contentWindow, data }, frame)).toBe(698);
+  expect(heightFrom({ origin: WIDGET, source: {}, data }, frame)).toBe(null); // another frame, same origin
+});</code></pre>
+    <p>
+      A widget whose size never changes, such as a fixed ad slot or a video player, needs none of this: give the frame that size, or an aspect ratio, and skip the messages.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A support form sits in an iframe on a host page. Error messages make the form taller. What does the frame do on its own?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>It keeps the height the host page gave it, so the bottom of the form goes out of view</button>
+    <button class="case-check__opt">It grows to fit the taller form, the same way a div grows to fit its content</button>
+    <button class="case-check__opt">It shrinks the text inside the form, so that all of it still fits in the frame</button>
+  </div>
+  <p class="case-check__why">The concept chapter: an iframe is 150 px tall unless the host page sets a height, and it never grows to fit what is inside it, so anything below its edge shows only if someone scrolls inside the frame.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The frame posts its height to the loader script on the host page. What should the loader check before it sets the frame's height?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">That the message's type is "resize", since only the widget sends that type</button>
+    <button class="case-check__opt" data-correct>That the origin is the widget's exact origin and the source is that frame's window</button>
+    <button class="case-check__opt">That the origin ends with the widget's domain, so its subdomains work as well</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the loader acts only when <code>event.origin</code> is the widget's exact origin and <code>event.source</code> is that frame's window, and then checks the protocol, the major version and the height.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A widget's body has <code>min-height: 100vh</code>, and the frame reports the body's height to the loader. What goes wrong?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It reports 0, because viewport units don't apply inside an iframe</button>
+    <button class="case-check__opt">It reports the host window's height, since vh is measured on the top window</button>
+    <button class="case-check__opt" data-correct>The frame can grow but never shrink, since 100vh inside it is the frame's height</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: inside an iframe, 1vh is 1% of the frame's height, so a body with <code>min-height: 100vh</code> reports at least the frame's current height. Report a wrapper as tall as its content instead.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">An iframe stays the size the host page gives it, so let the page inside say how tall it is.</div>
+        <div class="tone-mid">Watch the form with a ResizeObserver, post its height, and let the loader check the message before it sets the frame.</div>
+        <div class="tone-staff">Measure a wrapper as tall as its content, check origin, source and version, and expect late reports from frames off screen.</div>
+      </li>
+    </ul>
+  </div>
+</section>

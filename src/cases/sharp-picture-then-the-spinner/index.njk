@@ -1,0 +1,200 @@
+---
+description: "A video player picked each segment's quality from the speed of the last download. In the demo it froze 28 seconds in, while a 1.5 MB segment it had started on a fast link crawled in over a slow one. Picking from the seconds already buffered stalled 0 times across the book's 100 simulated networks, against 18."
+slug: sharp-picture-then-the-spinner
+relatedCases:
+  - slug: observability-rum-dashboard
+  - slug: fetch-race-abort
+  - slug: real-time-dashboard-backpressure
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Sharper, then frozen</h2>
+  <div class="tone-junior">
+    <p>
+      Yara starts a cooking lesson on a train. After four seconds the picture turns sharp. At 0:28 it freezes, and a spinner turns for 5.7 seconds. The demo below plays that same moment.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Yara's player picks the bitrate of each 4-second segment from the last segment's download speed, keeping 90% as a margin. In the demo the last download ran at 4444 kbps, so segment 8 went out at 3000 kbps with 13.4 s buffered. The link then fell to about 0.6 Mbps, the 1.5 MB segment took 19.2 s to arrive, and the buffer ran dry at 0:28.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The speed it measured was accurate. It described the last segment, and the choice it drove had to last through the next one. A player that picks a bitrate only when a segment finishes is committed for the whole download, so a large segment started just before a drop decides whether the picture freezes.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Let the buffer choose</h2>
+  <div class="tone-junior">
+    <p>
+      The buffer is the video already downloaded and waiting to play, counted in seconds. With 40 seconds buffered, a slow patch on the network has time to pass. With 4, the next slow download freezes the picture.
+    </p>
+    <p>
+      A buffer rule looks at those seconds before each piece of video. It picks a low quality while the buffer is small and climbs as it fills, so the picture gets sharp once there is time to spare.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The idea comes from the BBA paper by Huang and colleagues, measured on Netflix traffic. The book's version ignores throughput: the lowest bitrate up to a reservoir of 8 s buffered, the top one from a cushion of 54 s, and steps in a straight line between.
+    </p>
+    <p>
+      Across the book's 100 simulated networks with a 60 s buffer, it stalled 0 times against 18 for the last-download rule, at a mean of 2452 kbps against 1991.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      It needs room to steer. With a live-like 12 s buffer (reservoir 4 s, cushion 11 s) the buffer rule stalled 188 times against 93. A buffer that small passes the cushion within seconds: in the demo's 12 s run it fetched a 6000 kbps segment with 11.9 s buffered and stalled at 0:24.
+    </p>
+    <p>
+      It also switches more, 28.8 times per video against 10.4 even with 60 s. The paper's BBA-0 holds the current rate until the buffer crosses the next step up or down, and the book's simpler rule does not.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>One function changed</h2>
+  <div class="tone-junior">
+    <p>
+      Bram looks after the video player for an online cooking school. Bram changed the one function that picks the quality. Before each piece of video it now reads how many seconds are buffered and picks from that. A lesson starts at the lowest quality for a few seconds, then sharpens as the buffer grows.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      On the demo's network with a 60 s buffer, the new rule fetched the first 6 segments at 400 kbps in 2.1 s. When the link fell, 15 s after Play, 45.3 s were buffered, and the video played to the end with no stall, at a mean of 2188 kbps against 1819 for the old rule.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The switch count went up, from 8 to 27 on that network, and a picture that changes sharpness often is easy to notice. Bram's dashboard now shows stalls, stalled seconds and switches per session next to mean bitrate. The next change on Bram's list is to hold a quality until the buffer has moved well past the step.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Pick each segment's bitrate from the last download's speed (broken) vs. from the seconds already buffered (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Play the same network twice</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Play the video" in both versions. In the last-download version, watch the buffer bar just before 0:28.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Read the "Picked because" line while segment 8 downloads in each version. One trusts a speed from a moment ago, the other the seconds in hand.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Then set the buffer to 12 s ahead and play the buffer rule. It passes its cushion within seconds, fetches a 6000 kbps segment and stalls at 0:24.
+    </p>
+  </div>
+
+  {% demo {"title":"A 5-minute video played over one simulated network that drops from about 5 Mbps to 0.6 Mbps, with each segment's bitrate picked from the last download's speed (broken) or from the seconds buffered (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo plays a 5-minute video over a simulated network, picking each segment's bitrate from the last download's speed, and then from the seconds already buffered.","broken":"Last download's speed","fixed":"Seconds buffered","label":"Showing: Seconds buffered"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      The HLS standard tells players to switch between versions of a stream to suit the network, and leaves the method to the player. Libraries such as hls.js ship one, so keep it on. In hls.js, setting <code>hls.currentLevel</code> to a number switches to that level at once, aborts the download in progress and flushes the whole buffer. Setting it to <code>-1</code> hands the choice back.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Count what viewers feel. A media element fires <code>waiting</code> when playback stops for lack of data. <code>video.buffered</code> lists the time ranges already downloaded, so the seconds ahead are the end of the range holding <code>currentTime</code>, minus <code>currentTime</code>. Report stalls and stalled seconds per session next to mean bitrate.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Production players mix the signals. By default dash.js combines a throughput rule with BOLA, a buffer-based rule, and switches between them on the current buffer level. Its InsufficientBufferRule caps a choice at throughput × a safety factor × buffer ÷ segment length. That still trusts the measured speed: with the demo's 4444 kbps, 13.4 s buffered and the default factor of 0.7, it allows about 10,400 kbps. For the segment already in flight, its AbandonRequestRule watches download progress and aborts a segment that won't finish in reasonable time, then switches down.
+    </p>
+    <pre class="case-code"><code>const LADDER = [400, 800, 1500, 3000, 6000];
+
+function bufferAhead(video) {
+  const b = video.buffered;
+  for (let i = 0; i &lt; b.length; i++) {
+    if (b.start(i) &lt;= video.currentTime &amp;&amp; video.currentTime &lt;= b.end(i)) return b.end(i) - video.currentTime;
+  }
+  return 0;
+}
+
+function pickRung(bufferS, reservoir = 8, cushion = 54) {
+  if (bufferS &lt;= reservoir) return 0;
+  if (bufferS &gt;= cushion) return LADDER.length - 1;
+  return Math.floor(((bufferS - reservoir) / (cushion - reservoir)) * (LADDER.length - 1));
+}
+
+const insufficientBufferCap = (kbps, bufferS, segmentS = 4, safety = 0.7) =&gt; (safety * kbps * bufferS) / segmentS;</code></pre>
+    <pre class="case-code"><code>test('segment 8 in the demo: 13.4 s buffered after a 4444 kbps download', () =&gt; {
+  expect(LADDER[pickRung(13.4)]).toBe(400);
+  expect(insufficientBufferCap(4444.4, 13.4)).toBeGreaterThan(3000); // the cap still allows 3000
+});</code></pre>
+    <p>
+      The BBA paper found that a simple throughput estimate still helps at startup, while the buffer grows from empty and says little about the network. Startup is a trade of its own: starting low gives a fast first frame, and starting high gives a sharp first frame after a longer wait.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A player picks each segment's quality from how fast the last segment downloaded, keeping a 10% margin. Why did it still stall at 0:28 in the demo?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The margin was too thin, and keeping half the speed would stop every stall</button>
+    <button class="case-check__opt" data-correct>The speed was old news, and a big segment begun before the drop outlasted the buffer</button>
+    <button class="case-check__opt">The speed was measured wrong, and a more accurate speed test would fix it</button>
+  </div>
+  <p class="case-check__why">The hook chapter: the last download ran at 4444 kbps, so segment 8 went out at 3000 kbps with 13.4 s buffered. The link then fell to about 0.6 Mbps and the 1.5 MB segment took 19.2 s to arrive. The speed was accurate; it described the last segment. A wider margin lowers the bitrate on every segment and still bets on a speed from the past.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">With a 60 s buffer across the book's 100 simulated networks, how did the buffer rule compare with the last-download rule?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>0 stalls against 18, at a higher mean bitrate: 2452 kbps against 1991</button>
+    <button class="case-check__opt">0 stalls against 18, paid for with a lower mean bitrate than the other rule</button>
+    <button class="case-check__opt">Fewer stalls and fewer quality switches, since it ignores noisy speeds</button>
+  </div>
+  <p class="case-check__why">The concept chapter: with a 60 s buffer the buffer rule stalled 0 times against 18, at a mean of 2452 kbps against 1991. It switched quality more often, 28.8 times per video against 10.4.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A live stream keeps at most 12 s of video buffered. What happened to the buffer rule in the book's simulation?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It stalled less, since a small buffer keeps it at the lowest bitrates</button>
+    <button class="case-check__opt">It behaved the same, since it never reads the network speed at all</button>
+    <button class="case-check__opt" data-correct>It stalled 188 times against 93, since a small buffer passes the cushion fast</button>
+  </div>
+  <p class="case-check__why">The concept chapter: with a 12 s buffer (reservoir 4 s, cushion 11 s) the buffer rule stalled 188 times against 93 for the last-download rule. In the demo's 12 s run it fetched a 6000 kbps segment with 11.9 s buffered and stalled at 0:24.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Let the seconds already buffered decide how sharp the next piece of video can be.</div>
+        <div class="tone-mid">A speed sample describes the past; with a 60 s buffer, picking from the buffer took 100 networks from 18 stalls to 0.</div>
+        <div class="tone-staff">Give a buffer rule room, mix it with throughput and an abandon rule, and count stalls next to bitrate.</div>
+      </li>
+    </ul>
+  </div>
+</section>

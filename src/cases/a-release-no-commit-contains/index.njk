@@ -1,0 +1,248 @@
+---
+description: "A design system team published its component library from laptops, and in the demo three of its last four versions differed from a fresh build of their own git tag. Publishing through a trusted-publisher workflow built every version from its tagged commit, and npm recorded which commit and run built it."
+slug: a-release-no-commit-contains
+relatedCases:
+  - slug: supply-chain-dependency
+  - slug: github-actions-static-pages
+  - slug: design-system-major-version
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>A red outline in 4.2.1</h2>
+  <div class="tone-junior">
+    <p>
+      A product team updated the shared component library <code>@acme/ui</code> to 4.2.1, and every button in their app grew a red outline. Kasper, who had published 4.2.1, opened the library's repository at the tag <code>v4.2.1</code> to find the line. It wasn't there.
+    </p>
+    <p>
+      The code people installed from npm and the code in the repository had come apart, and nothing on npm showed it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The team released from their laptops: <code>npm run build</code>, then <code>npm publish</code>. npm publishes the folder you run it in, and their <code>package.json</code> lists <code>dist/</code> under <code>files</code>, so the package is whatever <code>dist/</code> holds at that moment.
+    </p>
+    <p>
+      Kasper had built <code>dist/</code> from a working tree with a debug outline, added while testing a focus ring and never committed.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The registry signature on 4.2.1 is valid, and <code>npm audit signatures</code> passes. The registry signs the name, version and <code>integrity</code> hash of the tarball it received, which lets an installer detect a mirror or proxy that changed the file.
+    </p>
+    <p>
+      Nothing in that signature says which machine built the tarball or which commit it came from. A version published with stolen credentials, from any machine, carries the same valid signature.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Let a workflow build the tag</h2>
+  <div class="tone-junior">
+    <p>
+      Take publishing off laptops. A workflow on a CI server checks out the tagged commit, builds it and publishes it, so the package holds what the tag holds.
+    </p>
+    <p>
+      npm then shows, on the version's page, which commit and which workflow file built it. That record is called provenance.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Trusted publishing sets this up. On npmjs.com you name the GitHub owner, the repository and the workflow file allowed to publish the package. When that workflow runs, GitHub gives it an OIDC token, and the npm CLI exchanges it for a short-lived publish token. The workflow stores no npm token.
+    </p>
+    <p>
+      When the repository and the package are both public, npm adds provenance on its own: a statement naming the source commit, the workflow file and the run, signed by Sigstore's public servers and logged in a public transparency log.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Provenance records where a version was built. npm's documentation says it does not guarantee the package has no malicious code; it gives you a commit and a build to audit.
+    </p>
+    <p>
+      The statement's subject is the tarball's SHA-512 digest, the same hash as the version's <code>integrity</code>, so a verifier can tie the file it installed to the run that built it. SLSA lists this case's kind of mistake among the benefits of Build L1: checked provenance catches a release built from a commit that isn't in the upstream repository. Build L2 asks for a hosted build platform that signs the provenance itself, against tampering after the build.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>One workflow, four releases</h2>
+  <div class="tone-junior">
+    <p>
+      The team wrote <code>release.yml</code>. Pushing a tag such as <code>v4.3.1</code> starts it: it checks out that commit, installs with <code>npm ci</code>, runs the tests, builds and publishes. Nobody publishes from a laptop any more.
+    </p>
+    <p>
+      An uncommitted debug line can't reach the package now, because the workflow only ever sees committed code.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      They registered the workflow as the package's trusted publisher, with the GitHub environment <code>npm</code>. npm adds a trusted publisher alongside the package's other ways to publish, so they also set publishing access to "Require two-factor authentication and disallow tokens", as npm's guide recommends.
+    </p>
+    <p>
+      In the demo, three of their last four laptop releases differ from a fresh build of their own tag: an uncommitted line, a feature branch left checked out, and a build older than the last pull. Through the workflow, all four match, and each names its commit and run.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The <code>npm</code> environment requires a reviewer and prevents self-review, so whoever pushes the tag can't approve the job. Trusted publishing moved the power to publish into the repository, and the environment guards it.
+    </p>
+    <p>
+      Disallowing tokens still lets a maintainer publish by hand with 2FA. Such a version would carry no provenance, so the team's product apps now refuse any <code>@acme/ui</code> version without provenance from <code>acme/ui</code>.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">npm publish packs a laptop's folder and records no commit (broken) vs. a trusted-publisher workflow builds the tagged commit and npm records the commit and run (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Publish four releases</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Publish the four releases" in both versions. Each result compares the published package with a fresh build of its git tag.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      From laptops, 4.2.1, 4.3.0 and 4.3.1 go wrong in three ways: an uncommitted line, the wrong branch and a stale build. The registry signature is valid on every version in both.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The build in the demo is deterministic, so a fresh build of the tag is a fair comparison. Real builds can differ byte for byte between runs, so outside the demo you check the commit the provenance names, and that its digest matches the tarball.
+    </p>
+  </div>
+
+  {% demo {"title":"Four releases of a component library published from laptops (broken) or built from their tags by a trusted-publisher workflow with provenance (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo publishes four releases of a component library from laptops, then through a trusted-publisher workflow, and compares each package with a fresh build of its git tag.","broken":"Published from laptops","fixed":"Trusted publishing workflow","label":"Showing: Trusted publishing workflow"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Where the risk moves</h2>
+  <div class="tone-junior">
+    <p>
+      If you ever publish by hand, run <code>npm pack --dry-run</code> first. It lists every file npm would put in the package, taken from the folder as it is right now.
+    </p>
+    <p>
+      To see where a version came from, open the package on npmjs.com and look for a green check mark next to the version. Click it, then "View more details", for the source commit, the build file and the workflow run.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The workflow needs <code>id-token: write</code> so GitHub will issue the OIDC token, and it has to run on a GitHub-hosted runner with npm 11.5.1 or later and Node 22.14.0 or later. The <code>repository.url</code> in <code>package.json</code> must match the GitHub repository exactly.
+    </p>
+    <pre class="case-code"><code>name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: npm
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npm publish</code></pre>
+    <p>
+      A trusted publisher created after 3 September 2026 allows only <code>npm stage publish</code> until you also allow <code>npm publish</code> for it. A new one expires if its first publish doesn't happen within 2 days.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Anyone who can push a <code>v</code> tag can now start a release, so the environment carries the weight. By default repository administrators can bypass its protection rules; turn that off, and protect who can create release tags. npm accepts a run whose OIDC token matches any one of up to 10 trusted publisher configurations on the package, so delete the ones you no longer use. npm's docs suggest stage-only trusted publishers for the strongest setup: the workflow runs <code>npm stage publish</code>, and a maintainer approves each version with 2FA.
+    </p>
+    <p>
+      On the installing side, provenance names whichever public repository the build ran in. Any maintainer can add a trusted publisher for a repository of their own, and a version built there carries valid provenance naming that repository. Pin the repository you expect:
+    </p>
+    <pre class="case-code"><code>// after: npm audit signatures --json --include-attestations &gt; audit.json
+import { readFileSync } from 'node:fs';
+
+const PINNED = { '@acme/ui': 'https://github.com/acme/ui' };
+const SLSA = 'https://slsa.dev/provenance/v1';
+
+export function builtIn(entry) {
+  const prov = entry.attestationBundles?.find((a) =&gt; a.predicateType === SLSA);
+  if (!prov) return null;
+  const statement = JSON.parse(Buffer.from(prov.bundle.dsseEnvelope.payload, 'base64').toString());
+  return statement.predicate.buildDefinition.externalParameters.workflow.repository;
+}
+
+const { verified = [] } = JSON.parse(readFileSync('audit.json', 'utf8'));
+for (const [name, repo] of Object.entries(PINNED)) {
+  const found = verified.filter((e) =&gt; e.name === name);
+  if (!found.length || found.some((e) =&gt; builtIn(e) !== repo)) {
+    throw new Error(`${name}: no provenance from ${repo}`);
+  }
+}</code></pre>
+    <p>
+      From a private repository, npm generates no provenance even through trusted publishing. There the workflow still builds every release from its tag, but the pin check has nothing to read, so a version published by hand looks like any other.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Kasper builds and runs npm publish on a laptop, with an uncommitted debug line in button.css. What ends up in the package?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The code at the latest commit, since npm reads the git repository</button>
+    <button class="case-check__opt" data-correct>The folder as it is on disk, uncommitted debug line included</button>
+    <button class="case-check__opt">Nothing, since npm refuses to publish with uncommitted changes</button>
+  </div>
+  <p class="case-check__why">The hook chapter: npm publishes the folder you run it in, so the package held the <code>dist/</code> Kasper had built from a working tree with a debug outline that was never committed. The tag <code>v4.2.1</code> in the repository had no such line.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The team adds release.yml as the trusted publisher for @acme/ui. What else do they change so only the workflow, or a maintainer with 2FA, can release a version?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Set publishing access to require 2FA and disallow tokens</button>
+    <button class="case-check__opt">Nothing, because a trusted publisher already turns tokens off</button>
+    <button class="case-check__opt">Point repository.url at GitHub, so tokens only work from CI</button>
+  </div>
+  <p class="case-check__why">The story chapter: npm adds a trusted publisher alongside the package's other ways to publish, so the team also set publishing access to "Require two-factor authentication and disallow tokens".</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Trusted publishing is set up and tokens are disallowed. Which path still lets someone publish a malicious @acme/ui version?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Replaying an OIDC token copied from an earlier workflow run</button>
+    <button class="case-check__opt">Running release.yml in a fork, where they control the code</button>
+    <button class="case-check__opt" data-correct>Pushing a v tag on a bad commit, when nobody else must approve</button>
+  </div>
+  <p class="case-check__why">The story and fe-depth chapters: trusted publishing moved the power to publish into the repository, and anyone who can push a <code>v</code> tag can start a release, so an environment with a reviewer and self-review prevented carries the weight. The concept chapter: npm accepts only the named owner, repository and workflow, through a short-lived token.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A package holds whatever was in the folder that published it, so let a workflow build the tagged commit.</div>
+        <div class="tone-mid">Publish through a trusted publisher, disallow tokens, and npm records the commit and run behind every version.</div>
+        <div class="tone-staff">Provenance says where a version was built, so guard who can start that build and pin the repository you expect.</div>
+      </li>
+    </ul>
+  </div>
+</section>

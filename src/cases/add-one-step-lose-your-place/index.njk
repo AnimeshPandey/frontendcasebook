@@ -1,0 +1,212 @@
+---
+description: "A workflow editor re-ran its auto-layout after every new step, so the step a builder had just placed kept jumping. In the demo, other steps moved in 9 of 11 additions. Placing each new step beside the one it follows moved none, and a Tidy up button lays the whole workflow out once, when asked."
+slug: add-one-step-lose-your-place
+relatedCases:
+  - slug: layout-animation-flip
+  - slug: undo-destructive-action
+  - slug: reduced-motion-respect
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The step that kept moving</h2>
+  <div class="tone-junior">
+    <p>
+      Wanjiru builds an order workflow in an automation app. It starts with a trigger, New order, and grows step by step: Check stock, Reserve items, Charge card, each box joined to the one before by a line.
+    </p>
+    <p>
+      Every time Wanjiru adds a step, the whole drawing rearranges itself. The step placed a moment ago is somewhere else, and Wanjiru has to find it again before connecting anything to it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The editor ran its auto-layout after every change. That layout puts each step in a column after the steps it follows, sorts each column by where its neighbours sit, and centres the column.
+    </p>
+    <p>
+      So one new step in a column shifts every other step in that column by half a row, and the sort can swap them too. In the demo's 11 additions, other steps moved in 9.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      By the usual measures the auto-layout did well. In the book's simulation, 50 people each add 80 nodes, and laying out after every edit ended 771 px tall with 56.2 edge crossings on average. Placing new nodes and leaving the rest ended 1,868 px tall with 62.3.
+    </p>
+    <p>
+      The same simulation counts what neither number shows: laying out after every edit moved other nodes in 62.0 of the 80 edits, 2.7 nodes an edit.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Place the new step, tidy on request</h2>
+  <div class="tone-junior">
+    <p>
+      Leave everything the person has already seen where it is. Put each new step one column to the right of the step it follows, in the first free row, and move nothing else.
+    </p>
+    <p>
+      When the drawing gets messy, a Tidy up button lays out the whole workflow once. Things move then too, but people expect it, because they pressed the button.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Placing only new nodes never moves an old one, but the drawing drifts. In the book's simulation it ended 1,868 px tall with 62.3 crossings, against 771 px and 56.2 for laying out after every edit.
+    </p>
+    <p>
+      Tidy up runs the full layout on request and gets the 771 px drawing back. At that moment it moved 79.0 of the 81 nodes, once, where laying out after every edit had moved 2.7 nodes an edit all the way through.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The layout is a small version of the one behind Graphviz's dot. Each node's column is its longest path from the trigger, so an existing node never changes column. Each column is then ordered by the median position of its neighbours, with one sweep up and down, and centred.
+    </p>
+    <p>
+      The ordering is where one new node spreads. Reordering one column changes the medians of the next, and nothing in the algorithm remembers where a node sat last time. Finding the order with the fewest crossings is NP-complete even for two columns, which is why layout engines such as dot use heuristics like this one.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Nothing moves unless you ask</h2>
+  <div class="tone-junior">
+    <p>
+      Tomasz's team changed the editor. A new step now appears one column to the right of the step it follows, in the first free row, and nothing else on the canvas moves.
+    </p>
+    <p>
+      A Tidy up button above the canvas lays out the whole workflow when someone asks, and a single Undo puts every step back where it was.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      They replayed Wanjiru's 11 additions in a test, as the demo does. The old editor moved other steps in 9 of the 11, 25 moves in all, and the step added just before moved 9 times.
+    </p>
+    <p>
+      The new editor moved nothing. It ended 7 rows tall with 2 crossings, and one Tidy up then moved 11 of the 12 steps to give 4 rows and no crossings.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The team added one number to every layout test: the nodes an edit moved that were not part of the edit. Adding a step must keep it at zero, and only Tidy up may raise it.
+    </p>
+    <p>
+      Positions are saved with the workflow, so a reload or a second tab shows the same drawing. Tidy up writes its result as one change in the history, which is why a single Undo can reverse it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Lay out the whole workflow after every new step (broken) vs. place the new step beside the one it follows and lay out only when asked (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Add eleven steps</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Add the next step" in both versions and watch for red boxes. Each red box is a step that moved although nobody touched it, and the dashed box shows where it was. Every control is a button, so Tab and Enter work as well as a mouse.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Count as you go. The auto-layout moves other steps in 9 of the 11 additions. The fixed version moves none and ends taller, and Tidy up then moves 11 of the 12 steps at once.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Rings mark edges that cross. In the fixed version, the line from step 1 to step 6 also runs straight through step 3, which a crossing count does not see; the book's model has the same blind spot. When the last step is in, the demo runs the book's 50 builders of 80 nodes in your browser and prints their averages.
+    </p>
+  </div>
+
+  {% demo {"title":"A workflow of twelve steps built one at a time, laid out again after every step (broken) or placed beside its parent with a Tidy up button (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo adds eleven steps to a workflow, once with an auto-layout after every step and once placing each new step beside the one it follows, and counts the steps that moved.","broken":"Auto-layout after every step","fixed":"Place new steps, tidy on request","label":"Showing: Place new steps, tidy on request"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Undo, motion and the keyboard</h2>
+  <div class="tone-junior">
+    <p>
+      Make Tidy up one step in the undo history, so one Undo puts every node back. Give people a way to add and connect steps without dragging, too. WCAG 2.2 asks that anything done by dragging can also be done with a single pointer without dragging, such as an Add step button after each step, and a keyboard-only alternative does not satisfy it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      When Tidy up moves 11 steps at once, animate each one from its old place to its new one, so people can follow where things went. The <code>prefers-reduced-motion</code> media feature tells you when someone has asked their device for less motion; move the nodes without the animation for them.
+    </p>
+    <p>
+      React Flow, a library for node editors, lets keyboard users Tab through nodes and edges and move a selected node with the arrow keys, and it announces the moves in a live region.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      React Flow's layouting guide compares dagre, d3-hierarchy, d3-force and elkjs. Its dagre example resets the dagre graph each time its layout function is called, so calling that function after every edit recomputes every node's position, as the broken demo does. Call it from Tidy up instead, and test the rule that adding a step moves nothing else:
+    </p>
+    <pre class="case-code"><code>function placeNew(pos, parents) {
+  const x = Math.max(...parents.map((p) =&gt; pos[p].x)) + COL_W;
+  let y = pos[parents[0]].y;
+  while (pos.some((q) =&gt; q.x === x &amp;&amp; Math.abs(q.y - y) &lt; ROW_H)) y += ROW_H;
+  return { x, y }; // every other node keeps its position
+}
+
+test('adding a step moves no other step', () =&gt; {
+  const before = editor.positions();
+  editor.add({ name: 'Charge card', after: ['reserve-items', 'score-fraud-risk'] });
+  expect(editor.positions().slice(0, before.length)).toEqual(before);
+});</code></pre>
+    <p>
+      A crossing count also misses edges drawn through other nodes. React Flow's comparison lists edge routing among elkjs's features; with simpler engines, check the drawing as well as the count.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A workflow editor lays out the whole drawing after every new step, and builders keep losing the step they just added. What does the fixed editor in the case do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Runs the layout less often, such as after every fifth step</button>
+    <button class="case-check__opt">Animates every move, so people can follow each step around</button>
+    <button class="case-check__opt" data-correct>Places only the new step, and lays out the rest when asked</button>
+  </div>
+  <p class="case-check__why">The concept chapter: put each new step one column to the right of the step it follows, in the first free row, move nothing else, and offer a Tidy up button that lays out the whole workflow once, when pressed.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">In the book's simulation of 50 people each adding 80 nodes, placing only new nodes never moved an old one. What did it cost?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>A taller, more tangled drawing: 1,868 px and 62.3 crossings</button>
+    <button class="case-check__opt">Slower edits, since each placement searched the whole graph</button>
+    <button class="case-check__opt">Nothing, since it matched auto-layout on height and crossings</button>
+  </div>
+  <p class="case-check__why">The concept chapter: placing new nodes only ended 1,868 px tall with 62.3 crossings, against 771 px and 56.2 for laying out after every edit. Tidy up gets the 771 px drawing back, moving 79.0 nodes once.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">In the case's layered layout, one new node can move nodes in columns it never touches. Why?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Columns are worked out again, so old nodes change column</button>
+    <button class="case-check__opt" data-correct>Each column is ordered by its neighbours, swept up and down</button>
+    <button class="case-check__opt">Crossings are minimised exactly, so any change reorders all</button>
+  </div>
+  <p class="case-check__why">The concept chapter: a node's column is its longest path from the trigger, so it never changes, but each column is ordered by the median position of its neighbours, with one sweep up and down. Reordering one column changes the medians of the next. The exact minimum is NP-complete, so engines use heuristics.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Put the new step beside the one it follows, and leave the rest where people last saw it.</div>
+        <div class="tone-mid">Laying out after every edit moved other nodes in 62 of 80 edits; place new nodes and offer Tidy up instead.</div>
+        <div class="tone-staff">Test that an edit moves only what it touched, and make the full layout one undoable step people ask for.</div>
+      </li>
+    </ul>
+  </div>
+</section>
