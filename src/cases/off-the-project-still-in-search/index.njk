@@ -1,0 +1,197 @@
+---
+description: "A project tool synced each person's projects to their laptop and sent a removal when someone moved off one. The rows left the table at once, but the search index kept their text until its Monday rebuild: in the demo's year, 361 of 410 moves left the old project's text on the laptop for a day or more. Deleting the search entries with the rows cut that to 12, all on laptops that were offline."
+slug: off-the-project-still-in-search
+relatedCases:
+  - slug: indexeddb-offline-cache
+  - slug: local-storage-quota
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Gone from the sidebar, found by search</h2>
+  <div class="tone-junior">
+    <p>
+      Soraya moved from the Harbor project to Lantern on a Thursday. That afternoon, Harbor was gone from the sidebar of her team's project tool, and she could no longer open it.
+    </p>
+    <p>
+      On Friday she typed "harbor" into the search box out of habit. It listed Harbor's tasks, with their titles and notes.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The tool keeps a copy of each person's projects on their laptop, so it opens at once and works offline. When someone leaves a project, the server sends a removal, and the sync engine deletes those rows from its local table. The search box reads a separate index that the app builds from that table. The app rebuilt it on Mondays, so until then the index still held Harbor's text.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The server refused nothing, because the laptop never asked it for Harbor again. The text was already on Soraya's disk, in a copy the removal never reached. In the demo's model of 200 people moving between 40 projects for a year, 361 of 410 moves left the old project's text on the laptop for a day or more: 30.3 rows a day, on each device, that its user may no longer read.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A removal has to reach every copy</h2>
+  <div class="tone-junior">
+    <p>
+      On an ordinary web page, the server decides on every request what you may see. A sync engine copies rows to your device ahead of time, so the app can show them without asking. Once rows are on the device, anyone holding the device can read them, whatever the screen shows.
+    </p>
+    <p>
+      So when someone loses access, the server sends a removal, and the app deletes every copy of those rows it made.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The read rule runs on the server and decides which rows each device receives. PowerSync's Sync Streams create one bucket for each value of a filter, such as the user's id, and stream changes to a device's set of buckets as they happen, removed buckets included. A row is deleted from the device once it has left every bucket the device syncs. Zero passes the user's context to each query and expresses read permissions as filters.
+    </p>
+    <p>
+      Either way, the engine cleans up its own tables. A search index, cached attachments and a list of recent items are copies the app made, and only the app can delete them.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Moving the read rule to the server makes the sync engine part of your authorization, so its rules need the same review and tests as an API. The book chapter's model, the one the demo runs, counts what each design leaves on a device. Syncing the whole workspace and hiding rows in the UI leaves 55,360.7 rows a day per device that its user may not read. Filtering when a client subscribes, with no removals, leaves 891.6, for up to 359 days, because rows stay until the app is reinstalled. Removals that miss the search index leave 30.3, and removals that purge every copy leave 1.9.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>One removal, every copy</h2>
+  <div class="tone-junior">
+    <p>
+      The team listed every place a task's text ends up on a laptop: the synced table, the search index, cached attachments and the list of recently opened tasks. They changed the app so that one removal deletes a task from all four. The search index no longer waits for Monday.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the demo, Harbor has 1,200 rows. With the Monday rebuild, Soraya's table held none of them from Thursday, and her search found all 1,200 from Thursday to Sunday, for 4 days after her access ended. With the purge, search found none from Thursday on. Across the demo's year for 200 people, rows on a laptop that its user may no longer read fell from 30.3 a day per device to 1.9.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The 1.9 that remains comes from laptops that were offline on the day access ended: 12 of the 410 moves in the demo's year. A removal reaches a device only when it connects, and the longest wait in the model was 23 days. In the demo, a laptop offline from Thursday to Saturday keeps Harbor until it reconnects on Sunday, even with the purge.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A removal clears the synced table while the search index keeps the text until Monday (broken) vs. one removal that deletes the rows and their search entries together (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Play Soraya's week</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Play Soraya's week" in both versions. Each line shows how many Harbor rows are in her table and how many the search box finds, from Thursday to Monday.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Then press "Run the year for 200 people". It runs the same two designs for 200 people across 40 projects, and counts the rows on each laptop that their user may no longer read.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Tick "Her laptop is offline Thursday to Saturday" and play the week again. The purge has to wait until the laptop reconnects, and waits like that make up the 1.9 the year run still shows.
+    </p>
+  </div>
+
+  {% demo {"title":"Soraya moves off the Harbor project: the search index rebuilt on Mondays (broken) or search entries deleted with the rows (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo removes a project from a laptop's local copy and counts what the search box still finds, first with a weekly index rebuild, then with the search entries deleted along with the rows.","broken":"Rebuild on Mondays","fixed":"Purge every copy","label":"Showing: Purge every copy"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Copies a removal misses</h2>
+  <div class="tone-junior">
+    <p>
+      Write down every place your app keeps data on the device, and next to each one, what deletes it. Logout needs the same list. Zero's docs say that if the app does nothing at logout, the synced data stays on the device indefinitely, and that <code>zero.delete()</code> deletes all of it from the browser's IndexedDB. The copies your app made itself still need their own delete.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Keep the search index in the same database as the rows, and let the database keep it in step. PowerSync's full-text search guide does this in SQLite: an FTS5 table next to each synced table it searches, with insert, update and delete triggers on the table that holds the synced rows. When a removal deletes a row, the delete trigger deletes its search entry, whichever code did the deleting.
+    </p>
+    <p>
+      If cached attachments live in the Cache API, outside the database, delete them in the same removal handler. On start-up, also delete any cached file whose row is gone, in case the app closed in between.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Deleting the entry can still leave its words in the file. SQLite's FTS5 docs say a delete normally adds delete keys instead of removing the old index entries, which stay in the database file until a merge, and that anyone with access to the database can use them to reconstruct the deleted rows. The FTS5 secure-delete option removes them at delete time. Against someone who reads the file itself, the docs add the core <code>PRAGMA secure_delete</code>, which overwrites deleted content with zeros.
+    </p>
+    <pre class="case-code"><code>CREATE TRIGGER IF NOT EXISTS fts_delete_trigger_tasks AFTER DELETE
+ON ps_data__tasks BEGIN
+  DELETE FROM fts_tasks WHERE rowid = OLD.rowid;
+END;
+
+INSERT INTO fts_tasks(fts_tasks, rank) VALUES('secure-delete', 1);
+PRAGMA secure_delete = 1;</code></pre>
+    <pre class="case-code"><code>async function purgeFiles(ids) {
+  const files = await caches.open('attachments');
+  await Promise.all(ids.map((id) =&gt; files.delete(`/files/${id}`)));
+}</code></pre>
+    <pre class="case-code"><code>test('a removal leaves nothing for the search box to find', () =&gt; {
+  db.exec("DELETE FROM ps_data__tasks WHERE data -&gt;&gt; '$.project' = 'harbor'");
+  const hits = db.prepare("SELECT id FROM fts_tasks WHERE fts_tasks MATCH 'harbor*'").all();
+  assert.deepEqual(hits, []);
+});</code></pre>
+    <p>
+      Once a row has been deleted with secure-delete on, FTS5 versions before 3.42.0 can no longer read or write the table. A purge also needs the device to come online. For a laptop that never does, the book chapter encrypts the local store under a key the app must renew from the server every few days, so the data turns unreadable when the lease runs out.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Soraya moves off the Harbor project, and Harbor disappears from her sidebar. A day later her search box still finds Harbor's tasks. Why?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The server lets her read Harbor until she next signs in</button>
+    <button class="case-check__opt" data-correct>Search reads a separate index on her laptop that the removal missed</button>
+    <button class="case-check__opt">Search asks the server, which keeps old answers for a week</button>
+  </div>
+  <p class="case-check__why">The hook chapter: the sync engine deleted Harbor's rows from its local table, but the search box reads a separate index that the app built from that table and rebuilt only on Mondays.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A sync engine sends a removal when a person leaves a project, and deletes the rows from its own table. What else should the app do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Delete those rows' search entries and cached files in the same step</button>
+    <button class="case-check__opt">Hide the project in the UI so its rows can no longer be opened</button>
+    <button class="case-check__opt">Nothing, since the engine's removal reaches every local copy</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the engine cleans up its own tables, while a search index, cached attachments and a list of recent items are copies the app made, which only the app can delete. The fe-depth chapter keeps the search table in step with a delete trigger.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">With every copy purged, the demo's year still leaves 1.9 rows a day per device that their user may no longer read. Where do they come from?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Index entries that FTS5 keeps in the file until the next merge</button>
+    <button class="case-check__opt">People who log out while the app keeps their synced data</button>
+    <button class="case-check__opt" data-correct>Laptops that were offline on the day their access ended</button>
+  </div>
+  <p class="case-check__why">The story chapter: the 1.9 comes from laptops that were offline on the day access ended, 12 of the 410 moves in the demo's year, because a removal reaches a device only when it connects.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">When someone loses access, delete every copy of the data on their device, the search index included.</div>
+        <div class="tone-mid">Let the server send removals, and make one removal delete the rows, their search entries and their cached files.</div>
+        <div class="tone-staff">Purge every derived copy with the row, turn on secure-delete for the index, and plan for devices a removal can't reach.</div>
+      </li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,206 @@
+---
+description: "For four hours a release sent every sign-in token the app received to another server. In the demo, revoking the sessions whose requests carried the bad build's id signed out 95 people and left 4 stolen sessions working. Revoking every session the sign-in service handed a token in those four hours missed none and signed out 125 of 400."
+slug: stolen-tokens-that-left-no-trace
+relatedCases:
+  - slug: oauth-pkce-spa-session
+  - slug: supply-chain-dependency
+  - slug: deploy-skew-chunk-404
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Fixed by six, still working next morning</h2>
+  <div class="tone-junior">
+    <p>
+      At 14:00 on a Wednesday a team released a new version of their invoicing app. A library inside it had been tampered with: every time the app got a sign-in token, the library sent a copy to a stranger's server.
+    </p>
+    <p>
+      Mirela, who was on call, had the fix out before 18:00. She signed out everyone the server had seen using the bad version. The next morning, some of the copied tokens still worked.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      From 14:00 to 18:00 a tampered library in the app sent every sign-in token to another server. The app sends its build id with every API request, so Mirela, on call, revoked every session whose requests had carried the bad build's id. In the demo that is 95 of the 99 stolen sessions.
+    </p>
+    <p>
+      The other 4 came from tabs that started the bad build, got a token, and were closed before their first API call. The bad code had already sent the token, and the API had never seen those tabs.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A tampered dependency sent every sign-in token the app received to another server from 14:00 to 18:00. The tokens were bearer tokens that last 24 hours, so a copy works for anyone who presents it. Deploying the fix ended new leaks at 18:00. Every token already sent kept working until it expired or the server revoked its session.
+    </p>
+    <p>
+      That made the real decision a scoping one: which sessions to revoke, using records the team already had, without signing out every customer.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Ask the log that saw every token</h2>
+  <div class="tone-junior">
+    <p>
+      A sign-in token works like a key card. Whoever holds a copy can open the door, and the door can't tell the copy from the real one.
+    </p>
+    <p>
+      Fixing the code stops new copies being made. It does nothing to the copies already taken. To stop those, the server has to revoke the session each token belongs to, and the person signs in again.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      After a token leak, a team usually has two records to pick sessions from. The API logs show which sessions sent the bad build's id, but only for tabs that made an API call. The sign-in service logs the time it issued each token, for every tab.
+    </p>
+    <p>
+      In this made-up app each tab asks the sign-in service for a token when it starts and again every hour. So every token the bad build saw was issued between 14:00 and 18:00, and revoking each session handed a token in that window catches all of them.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Revoking every session handed a token while the bad build ran catches every stolen token for one reason: the page fetches its token after it loads and keeps it only in memory. If the app kept tokens in <code>localStorage</code>, a tab on the bad build could read one issued yesterday, and the window would have to start one token lifetime earlier, at 14:00 on Tuesday.
+    </p>
+    <p>
+      The window ends when the last tab leaves the bad build, which can be well after the fix deploys. Here a version check reloaded every open tab onto the fix by 18:00.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The second list</h2>
+  <div class="tone-junior">
+    <p>
+      The first list of sessions to sign out came from the API, and it missed some. Zainab, who leads security, asked the sign-in service instead for every session it had handed a token between 14:00 and 18:00, while the bad version was live. They revoked those too. In the demo, no stolen token works after that.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the demo, the sign-in service's list of sessions handed a token from 14:00 to 18:00 has 125: the 99 stolen ones and 26 where nothing was stolen. Each of those 26 had a tab on the old build, opened between 07:35 and 13:48, that renewed its token during the window. The sign-in service can't tell which build asked, so they were signed out too.
+    </p>
+    <p>
+      The team took that trade on purpose: 26 people signing in again, against 4 stolen sessions left open.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The team had another reason to trust the sign-in service's log over the build ids in the API logs. The build id comes from the page, and the bad code ran in the page, so it could have sent the old build's id on every request. The sign-in service writes its own log, and nothing in the browser can change it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Revoke the sessions whose requests carried the bad build's id (broken) vs. revoke every session handed a token while the bad build was live (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Revoke and count</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Revoke and count" in both versions. Each mark is one person's session, and a red triangle is a stolen token that still works.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the first version, read the four sessions listed under the marks. Each one started the bad build and was closed before it called the API.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      It is a seeded model of one Wednesday: 400 people signed in, 55% open the app that day, a new tab about every 8 hours, and 1 tab in 20 closed before its first API call. Tokens renew hourly and last 24 hours.
+    </p>
+  </div>
+
+  {% demo {"title":"Four hundred sessions after a build that sent every token to another server, revoked by the bad build's id (broken) or by when the sign-in service issued tokens (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo revokes sessions after a token-stealing build, first by the build id on API requests and then by when each token was issued, and counts the stolen sessions that still work.","broken":"By the bad build's id","fixed":"By when tokens were issued","label":"Showing: By when tokens were issued"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Any token your page can read, every script in the page can read too, including a library you installed. OWASP advises against keeping session identifiers in <code>localStorage</code> for this reason. An <code>HttpOnly</code> cookie keeps the value out of reach of scripts, though a script in the page can still make requests as the person while it runs.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Revoking a session only helps if the API checks. A self-contained token, such as a signed JWT that the API checks only by its signature, works until it expires whatever the sign-in service says. RFC 7009 describes two ways out: the API asks the sign-in service about each token, or tokens are short-lived. In the demo the API refuses any token whose session is on the revoked list.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      When people sign in again, the response can send <code>Clear-Site-Data: "cache", "storage"</code> to remove what the old build left behind; <code>"storage"</code> also unregisters service workers. Leave out <code>"cookies"</code>: the browser clears data after it has processed the same response's <code>Set-Cookie</code>, so it would delete the new session, and it clears cookies for the whole registered domain.
+    </p>
+    <pre class="case-code"><code>// every session handed a token while the bad build could run
+const sessions = await db.query(
+  'SELECT DISTINCT session_id FROM tokens_issued WHERE issued_at &gt;= $1 AND issued_at &lt; $2',
+  [badBuildLive, lastBadTabGone],
+);
+await revokeSessions(sessions);
+
+app.use(async (req, res, next) =&gt; {
+  const claims = verifyToken(req.headers.authorization);
+  if (await isRevoked(claims.sid)) return res.status(401).end();
+  next();
+});
+
+// on the next sign-in response
+res.set('Clear-Site-Data', '"cache", "storage"');</code></pre>
+    <p>
+      If the bad build ran for days, or tokens last for weeks, revoking by when tokens were issued takes in nearly everyone. Then revoking every session is simpler and just as complete.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A tampered library copied people's sign-in tokens and sent them to another server. What stops a copied token working?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Deploying a build that no longer has the library</button>
+    <button class="case-check__opt">The person closing the tab the library ran in</button>
+    <button class="case-check__opt" data-correct>The server revoking the session the token is for</button>
+  </div>
+  <p class="case-check__why">The concept chapter: whoever holds a copy of a token can use it, and fixing the code does nothing to copies already taken. The server has to revoke the session each token belongs to.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The team revoked every session whose API requests carried the bad build's id. Which stolen sessions did that miss?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Tabs that started the bad build and closed before calling the API</button>
+    <button class="case-check__opt">Tabs open since the morning that stayed on the old build all day</button>
+    <button class="case-check__opt">Tabs that the version check reloaded onto the fix at 18:00</button>
+  </div>
+  <p class="case-check__why">The hook chapter: in the demo 4 of the 99 stolen sessions came from tabs that got a token and were closed before their first API call, so no request ever carried the bad build's id. Tabs on the old build had nothing stolen.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Revoking every session handed a token from 14:00 to 18:00 missed no stolen session. Which change to the app would break that?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Renewing tokens every 15 minutes instead of hourly</button>
+    <button class="case-check__opt" data-correct>Keeping the token in localStorage between visits</button>
+    <button class="case-check__opt">Revoking whole sessions instead of single tokens</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the window is complete only because each tab fetches its token after it loads. A tab on the bad build could read a token kept in <code>localStorage</code> from yesterday, so the window would have to start one token lifetime earlier.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A stolen token keeps working until the server revokes its session.</div>
+        <div class="tone-mid">Pick sessions by when the sign-in service issued tokens, which covers tabs that never called your API.</div>
+        <div class="tone-staff">Scope by records the server writes, start the window a token lifetime early if tokens persist, and end it when the last tab leaves the bad build.</div>
+      </li>
+    </ul>
+  </div>
+</section>
