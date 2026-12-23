@@ -309,3 +309,36 @@ test('cascade calculator: the sample chip, each property decided by its step, an
   await axeAllThemes(page);
   expect(urls).toEqual([]);
 });
+
+test('security headers check: the sample site is read in order, each fault links its case, and the builder writes a strict CSP', async ({ page }) => {
+  const urls = offSite(page);
+  await page.goto('/tools/headers/');
+  await page.locator('[data-sample]').click();
+  await expect(page.locator('[data-status]')).toHaveText('Checked 10 headers from the 200 response: 8 to fix and 6 worth checking.');
+  await expect(page.locator('[data-findings] .tool-finding__title').first()).toHaveText("'unsafe-inline' lets any inline script run");
+  await expect(page.locator('[data-findings] .tool-case a').first()).toHaveAttribute('href', '/csp-inline-script/');
+  await expect(page.locator('[data-policy]')).toContainText("script-src 'nonce-{RANDOM}' 'strict-dynamic'; object-src 'none'; base-uri 'none';");
+  await axeAllThemes(page);
+  expect(urls).toEqual([]);
+});
+
+test('bundle stats: the webpack sample names the big chunk, the duplicate package and the whole-library imports', async ({ page }) => {
+  const urls = offSite(page);
+  await page.goto('/tools/bundle/');
+  await page.getByRole('button', { name: 'Try a webpack sample' }).click();
+  await expect(page.locator('.tool-status').first()).toHaveText('Read the webpack 5.104.1 report: 3 chunks, 42 modules, 4 kinds of finding.');
+  await expect(page.locator('[data-findings] .tool-finding__title')).toHaveText(['1 chunk over 200 KB', '1 package ships more than once', 'One or two imports bring in a whole library', 'Files kept although nothing from them is used']);
+  await axeAllThemes(page);
+  expect(urls).toEqual([]);
+});
+
+test('error lookup: a pasted browser message finds the case that explains it', async ({ page }) => {
+  const urls = offSite(page);
+  await page.goto('/errors/');
+  await page.fill('[data-paste]', "Uncaught ReferenceError: Cannot access 'count' before initialization");
+  await page.locator('[data-find]').click();
+  await expect(page.locator('[data-status]')).toHaveText('1 match.');
+  await expect(page.locator('[data-results] a').first()).toHaveAttribute('href', '/temporal-dead-zone-hooks/');
+  await axeAllThemes(page, '[data-tool]');
+  expect(urls).toEqual([]);
+});

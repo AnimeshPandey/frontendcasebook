@@ -2,8 +2,10 @@ const manifest = require('./manifest.json');
 const map = require('../../lib/tool-cases.json');
 const signatures = require('../../lib/log-signatures.json');
 const symptoms = require('./symptoms.json');
+const messages = require('../../lib/error-messages.json');
 
 const live = new Map(manifest.cases.filter((c) => c.status === 'live').map((c) => [c.slug, c.title]));
+const link = (slug) => ({ title: live.get(slug), url: `/${slug}/` });
 const resolve = (m) => Object.fromEntries(Object.entries(m).filter(([, slug]) => live.has(slug)).map(([id, slug]) => [id, { title: live.get(slug), url: `/${slug}/` }]));
 
 // Lighthouse's accessibility audits are axe rules under the same ids.
@@ -21,6 +23,13 @@ module.exports = {
     signatures: signatures.filter((s) => live.has(s.slug)),
     cases: resolve(Object.fromEntries(signatures.map((s) => [s.slug, s.slug]))),
     errorsPage: signatures.filter((s) => symptoms[s.slug]).map((s) => s.slug),
+  },
+  headers: resolve(map.headers),
+  bundle: resolve(map.bundle),
+  errors: {
+    groups: messages.filter((g) => live.has(g.slug)).map((g) => ({ ...g, ...link(g.slug) })),
+    symptoms: Object.entries(symptoms).filter(([slug]) => live.has(slug)).flatMap(([slug, list]) => list.filter((s) => s.source).map((s) => ({ slug, text: s.text, source: s.source, ...link(slug) }))),
+    signatures: signatures.filter((s) => live.has(s.slug)).map((s) => ({ ...s, ...link(s.slug) })),
   },
   titles: Object.fromEntries(live),
 };

@@ -4,6 +4,7 @@ import { readLogs } from './logs.mjs';
 import { decodeStack } from './stack.mjs';
 import { explainHar, stripHar } from './har.mjs';
 import { worstCases } from './fixtures.mjs';
+import { explainBundle } from './bundle.mjs';
 
 const json = (explain) => async (input) => {
   const text = typeof input === 'string' ? input : await input.text();
@@ -22,6 +23,7 @@ const tools = {
   logs: readLogs,
   har: json(explainHar),
   fixtures: json(worstCases),
+  bundle: async (input) => explainBundle(typeof input === 'string' ? input : await input.text()),
   harStrip: async ({ data, options }) => {
     const { har, counts } = await json((j) => stripHar(j, options))(data);
     return { text: JSON.stringify(har, null, 2), counts };

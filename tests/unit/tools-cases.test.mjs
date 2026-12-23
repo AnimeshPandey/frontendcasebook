@@ -26,6 +26,13 @@ test('HAR finding ids are ones the HAR doctor reports', async () => {
   for (const id of Object.keys(map.har)) assert.ok(ORDER.includes(id), `no HAR finding ${id}`);
 });
 
+test('headers and bundle finding ids are ones those tools report', async () => {
+  const { ORDER: headers } = await import('../../src/assets/js/tools/headers.mjs');
+  const { ORDER: bundle } = await import('../../src/assets/js/tools/bundle.mjs');
+  for (const id of Object.keys(map.headers)) assert.ok(headers.includes(id), `no headers finding ${id}`);
+  for (const id of Object.keys(map.bundle)) assert.ok([...bundle, 'removed', 'largest'].includes(id), `no bundle finding ${id}`);
+});
+
 test('each tool names the live cases its own build uses', () => {
   for (const t of Object.values(tools)) {
     assert.ok(t.builtWith.length > 0, t.slug);

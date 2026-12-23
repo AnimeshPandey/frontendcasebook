@@ -1,0 +1,67 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: cases
+title: "Bundle stats explainer"
+description: "Drop a webpack stats.json, an esbuild metafile or rollup-plugin-visualizer raw data from Vite. It lists the largest modules and packages, packages that ship twice, chunks over your size limit and what tree-shaking left out, each linked to the case that explains the fix. Read in your browser; nothing is uploaded."
+hubStyles: true
+toolStyles: true
+toolCsp: "connect-src 'self'; form-action 'none'"
+permalink: /tools/bundle/index.html
+---
+{% from "partials/tools.njk" import intake, privacy, builtWith %}
+<div class="casebook-hub tool" data-tool="bundle">
+  <header class="casebook-hub__hero">
+    <p class="tool-crumb"><a href="{{ '/tools/' | url }}">Tools</a></p>
+    <h1 class="casebook-hub__title">{{ tools.bundle.title }}</h1>
+    <p class="casebook-hub__subtitle">{{ tools.bundle.summary }}</p>
+  </header>
+  <details class="tool-how">
+    <summary>Where to get a report</summary>
+    <ul>
+      <li>webpack: <code>npx webpack --json &gt; stats.json</code>. It needs the module list, which the default JSON output has.</li>
+      <li>esbuild: add <code>--metafile=meta.json</code> to the command, or <code>metafile: true</code> in the build API and write <code>result.metafile</code> to a file.</li>
+      <li>Vite or Rollup: add <code>rollup-plugin-visualizer</code> with <code>template: 'raw-data'</code>, and <code>gzipSize: true</code> for gzip sizes. Its HTML treemap cannot be read here.</li>
+    </ul>
+    <p>Each tool measures something different: webpack gives each module's source size and the emitted file size, esbuild the bytes each module takes up in the output, and the visualizer the code Rollup rendered before minification. The results say which one you are looking at.</p>
+  </details>
+  {{ intake('.json,application/json', 'bundle report', [
+    { file: 'bundle/webpack-stats.json', name: 'the webpack sample', label: 'Try a webpack sample' },
+    { file: 'bundle/esbuild-meta.json', name: 'the esbuild sample', label: 'Try an esbuild sample' },
+    { file: 'bundle/vite-visualizer.json', name: 'the Vite sample', label: 'Try a Vite sample' }
+  ], 'The samples are real reports from webpack 5.104, esbuild 0.28 and Vite 7.3 with rollup-plugin-visualizer 7.0, all built from one small made-up app: a locale package loaded whole, a chart library with no sideEffects field, and two versions of one date package.') }}
+  <script type="application/json" data-cases>{{ toolCases.bundle | dump | replace("<", "\\u003c") | safe }}</script>
+  <div class="tool-out" data-out hidden>
+    <dl class="tool-facts tool-facts--summary" data-facts></dl>
+    <div class="tool-filters">
+      <label class="tool-field">Flag chunks over this many KB
+        <input type="number" inputmode="numeric" min="1" step="1" value="200" data-kb aria-describedby="bundle-kb-note">
+      </label>
+    </div>
+    <p class="tool-note" id="bundle-kb-note"><span data-kb-note></span> 200 KB is the budget in the bundle budgets case.</p>
+    <section class="tool-section" aria-labelledby="bundle-findings">
+      <h2 class="tool-section__title" id="bundle-findings">What it found</h2>
+      <p class="tool-note" data-none hidden>Nothing to fix at this limit.</p>
+      <ol class="tool-findings" data-findings></ol>
+    </section>
+    <section class="tool-section" aria-labelledby="bundle-largest">
+      <h2 class="tool-section__title" id="bundle-largest">Largest modules</h2>
+      <div class="tool-tables" data-largest></div>
+    </section>
+    <section class="tool-section" aria-labelledby="bundle-packages">
+      <h2 class="tool-section__title" id="bundle-packages">Largest packages</h2>
+      <div class="tool-tables" data-packages></div>
+    </section>
+    <section class="tool-section" aria-labelledby="bundle-removed">
+      <h2 class="tool-section__title" id="bundle-removed">What tree-shaking left out</h2>
+      <p class="tool-note">Modules in the build's input with no code in the output, such as files a bundler could prove unused and barrel files whose re-exports compile away.</p>
+      <div class="tool-tables" data-removed></div>
+    </section>
+    <section class="tool-section" aria-labelledby="bundle-chunks">
+      <h2 class="tool-section__title" id="bundle-chunks">Chunks</h2>
+      <div class="tool-tables" data-chunks></div>
+    </section>
+  </div>
+  {{ builtWith(tools.bundle, toolCases.titles) }}
+  {{ privacy() }}
+</div>
+<script type="module" src="{{ '/assets/js/tools/bundle-page.mjs' | url }}"></script>
