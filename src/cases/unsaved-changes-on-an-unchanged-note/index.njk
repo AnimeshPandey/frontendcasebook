@@ -1,0 +1,219 @@
+---
+description: "A release-notes app saved its contenteditable HTML and compared it with the last save, so pressing Bold off and on again inside a bold word showed \"Unsaved changes\" on a note that looked the same. In the demo, 1,000 random edits left the saved HTML in 1,094 text runs where a normalized document model kept the same note in 278, and the model always saved one shape."
+slug: unsaved-changes-on-an-unchanged-note
+relatedCases:
+  - slug: undo-destructive-action
+  - slug: xss-innerhtml-trap
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Bold, then bold again</h2>
+  <div class="tone-junior">
+    <p>
+      Hana opens her team's release notes. The word "editor" is in bold. She selects its last three letters and presses Bold by mistake, so they lose their bold. She presses Bold again, and the word looks exactly as it did.
+    </p>
+    <p>
+      The app still says "Unsaved changes". If she saves, the note's history gets a new version that shows no difference at all.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Hana turns bold off and on again for the last three letters of the bold word "editor". The note looks the same, and the app says "Unsaved changes". Its editor is a <code>contenteditable</code> div, and the app saves its <code>innerHTML</code> and flags any string that differs from the last save.
+    </p>
+    <p>
+      In the demo, her two presses turn <code>&lt;b&gt;editor&lt;/b&gt;</code> into <code>&lt;b&gt;edi&lt;/b&gt;&lt;b&gt;&lt;/b&gt;&lt;b&gt;tor&lt;/b&gt;&lt;b&gt;&lt;/b&gt;</code>. Same letters, same bold, a different string.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      An app that saves a <code>contenteditable</code> div's <code>innerHTML</code> keeps every piece an edit cuts, and nothing joins them back together, so a note grows with every edit. In the demo, 1,000 random edits leave it in 1,094 text runs, 752 of them empty, where a normalized model of the same note holds 278. Its HTML is 14,545 characters long against 4,123.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Many shapes, one note</h2>
+  <div class="tone-junior">
+    <p>
+      HTML can write the same bold word in many ways: <code>&lt;b&gt;editor&lt;/b&gt;</code>, <code>&lt;strong&gt;editor&lt;/strong&gt;</code>, or <code>&lt;b&gt;edi&lt;/b&gt;&lt;b&gt;tor&lt;/b&gt;</code>. The browser draws all of them in bold, so the screen can't tell you which one you have.
+    </p>
+    <p>
+      A rich text editor keeps its own copy of the note, called a document model, and treats the HTML as a drawing of it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A document model keeps the note apart from the DOM, as a list of blocks such as paragraphs and headings. Each block is a list of text runs, and each run is some text with a sorted set of marks, such as bold or code.
+    </p>
+    <p>
+      After every edit the model is normalized: empty runs are dropped, and neighbouring runs with the same marks are merged. Each note then has exactly one shape, so two notes that look the same are equal, and comparing them is a plain equality check.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The DOM can't be the document model, because the markup an edit leaves is up to the browser. The W3C Input Events spec gives this as the first reason a web text editor needs so much JavaScript: browsers don't all handle editing operations the same way. <code>document.execCommand()</code>, the old way to apply bold, is deprecated and no longer on track to become a standard, and its unofficial draft says browsers implement it inconsistently.
+    </p>
+    <p>
+      The DOM's own <code>normalize()</code> doesn't fix it either. It merges adjacent text nodes and removes empty ones, and it leaves <code>&lt;b&gt;edi&lt;/b&gt;&lt;b&gt;tor&lt;/b&gt;</code> as two elements.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The model becomes the note</h2>
+  <div class="tone-junior">
+    <p>
+      Hana's team stopped saving the editor's HTML. The editor now keeps each note as a model, saves the model, and draws the HTML from it every time the note changes.
+    </p>
+    <p>
+      When Hana presses Bold twice now, the model ends up exactly as it was saved, so "Unsaved changes" stays hidden.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Every key press and toolbar click becomes a step: insert text, delete a range, turn a mark on or off, or split a block. The editor applies the step to the model, normalizes it, and renders.
+    </p>
+    <p>
+      The "Unsaved changes" check and the history now compare models. In the demo, Hana's four edits, Bold off and on and then italic on and off, leave the model with the same 7 text runs it was saved with. The version that saves HTML ends with 15.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      In the fixed editor, pasted HTML becomes steps too. The editor sanitizes it, then turns it into the schema's blocks and marks: <code>&lt;b&gt;</code> and <code>&lt;strong&gt;</code> both become the bold mark, unknown wrappers are unwrapped, and scripts and styles are dropped with their content.
+    </p>
+    <p>
+      An element with <code>contenteditable="true"</code> keeps all the formatting of whatever is pasted into it, so without this step every paste brings in another site's markup.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Save and compare the editor's HTML (broken) vs. keep a normalized document model and draw the HTML from it (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Press Bold twice</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Replay Hana's four edits" in both versions. Compare what she sees with the saved copy and with what the app would save now.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Press "Replay Hana's four edits" in both versions, then "Run 1,000 random edits". A reference copy gets the same random edits and is normalized after each one, so you can see how far the saved HTML drifts from a note that looks identical.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Run both buttons in each version. The broken version is the book chapter's naive model: the same steps, never normalized. A browser may tidy some of those pieces itself, but browsers don't all handle edits the same way, so an app that saves their HTML still gets more than one shape for one note.
+    </p>
+  </div>
+
+  {% demo {"title":"A note edited four times and back to how it looked, saved as the editor's HTML (broken) or as a normalized document model (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo replays four edits that leave a note looking unchanged, and compares the HTML an app would save with and without a normalized document model.","broken":"Save the HTML","fixed":"Save the model","label":"Showing: Save the model"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Save the model, for example as JSON, and draw HTML from it when you show or export the note. The same model always gives the same HTML, so comparing two saved notes works again.
+    </p>
+    <p>
+      A field that only needs plain text, such as a comment box, can skip all of this. A <code>&lt;textarea&gt;</code> or <code>contenteditable="plaintext-only"</code> keeps formatting out, and drops it from anything pasted in.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      To stop the browser writing its own markup, listen for <code>beforeinput</code>. It fires on a <code>contenteditable</code> element before the edit happens, and its <code>inputType</code> names what the user meant, such as <code>insertText</code>, <code>formatBold</code> or <code>historyUndo</code>. Call <code>preventDefault()</code>, apply your own step to the model, and render.
+    </p>
+    <p>
+      <code>getTargetRanges()</code> says which part of the DOM the edit would have changed, and you map that to positions in the model. Undo arrives with no target ranges. Changes a script makes to the DOM directly don't go into the browser's undo history, so an editor that renders from a model undoes from its own list of steps.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      An editor that cancels <code>beforeinput</code> and applies its own steps still meets edits it can't cancel. MDN warns that <code>beforeinput</code> may not fire, or may fire and be impossible to cancel, for autocomplete, spell-check corrections, password manager autofill and IME input, and that the details vary by browser and OS. Input Events Level 2 makes <code>insertCompositionText</code> uncancelable by design.
+    </p>
+    <p>
+      So handle <code>input</code> as well: read the part of the DOM that changed back into the model, normalize, and render. ProseMirror goes further and leaves most typing to the browser, because interfering with it tends to break spell-checking and, on some phones, autocapitalizing. It then re-parses the changed part of the document into a transaction.
+    </p>
+    <pre class="case-code"><code>editor.addEventListener('beforeinput', (e) =&gt; {
+  if (e.inputType === 'formatBold') {
+    e.preventDefault();
+    const { from, to } = toModel(e.getTargetRanges()[0]);
+    commit({ type: 'mark', from, to, mark: 'bold', on: !allMarked(doc, from, to, 'bold') });
+  } else if (e.inputType === 'historyUndo') {
+    e.preventDefault();
+    undo(); // the browser's undo stack never saw the model's steps
+  }
+});</code></pre>
+    <pre class="case-code"><code>test('Bold off and on again gives back the saved note', () =&gt; {
+  const saved = sampleDoc();
+  let doc = applyStep(saved, { type: 'mark', from: 26, to: 29, mark: 'bold', on: false });
+  doc = applyStep(doc, { type: 'mark', from: 26, to: 29, mark: 'bold', on: true });
+  assert.deepEqual(doc, saved);
+  assert.deepEqual(checkInvariants(doc), []);
+});</code></pre>
+    <p>
+      Normalize inside each step, and only the blocks the step changed. A tidy-up pass just before save lets broken shapes into the undo history and out to collaborators between saves.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Hana turns bold off and then on again for "tor" inside the bold word "editor", and the word looks as it did. Why does the app that saves its HTML show "Unsaved changes"?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Each press adds another layer of bold that the screen can't show</button>
+    <button class="case-check__opt" data-correct>The saved string now holds the word in more pieces than before</button>
+    <button class="case-check__opt">Any key press marks a note as edited, whether it changed or not</button>
+  </div>
+  <p class="case-check__why">The hook chapter: the app compared the editor's innerHTML with the last save, and in the demo her two presses turn &lt;b&gt;editor&lt;/b&gt; into &lt;b&gt;edi&lt;/b&gt;&lt;b&gt;&lt;/b&gt;&lt;b&gt;tor&lt;/b&gt;&lt;b&gt;&lt;/b&gt;. Same letters, same bold, a different string.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Two saved notes look identical on screen. What lets the fixed app treat them as equal?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Normalizing the model after every edit, so each note has one shape</button>
+    <button class="case-check__opt">Calling the DOM's normalize() on the editor before reading its HTML</button>
+    <button class="case-check__opt">Comparing the two notes' textContent, which ignores all the markup</button>
+  </div>
+  <p class="case-check__why">The concept chapter: after every edit the model drops empty runs and merges neighbouring runs with the same marks, so each note has exactly one shape. The DOM's normalize() only merges adjacent text nodes and leaves &lt;b&gt;edi&lt;/b&gt;&lt;b&gt;tor&lt;/b&gt; as two elements, and comparing textContent would call a bold note equal to a plain one.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">An editor cancels beforeinput and applies its own steps to a model. Which edit does it still have to read back from the DOM afterwards?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Ctrl+B, because a page can't cancel a formatting shortcut</button>
+    <button class="case-check__opt">An undo, because the browser's undo stack can't be bypassed</button>
+    <button class="case-check__opt" data-correct>Text from an IME, because insertCompositionText can't be cancelled</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: Input Events Level 2 makes insertCompositionText uncancelable, and MDN warns that IME input, autocomplete and spell-check corrections may fire a beforeinput that can't be cancelled. formatBold and historyUndo can be cancelled, so the editor handles input as well and reads those other changes back into the model.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">The HTML on screen is one of many ways to write the same note, so don't save it as the note.</div>
+        <div class="tone-mid">Keep a document model, normalize it after every edit, and save and compare the model.</div>
+        <div class="tone-staff">Turn input into steps with beforeinput, read back what it can't cancel, and keep your own undo history.</div>
+      </li>
+    </ul>
+  </div>
+</section>
