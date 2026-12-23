@@ -1,0 +1,188 @@
+---
+description: "A map asked for each tile only once it was on screen. In a simulated 1,800-frame drag, at least one tile on screen was blank on 806 frames, though the cache answered 89.5% of lookups. Asking for one ring of tiles around the view cut blank tile-frames from 3,785 to 567, for 232 more requests."
+slug: blank-map-tiles-while-panning
+relatedCases:
+  - slug: intersection-observer-lazy
+  - slug: virtualize-or-paginate
+  - slug: fetch-race-abort
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Squares that fill in late</h2>
+  <div class="tone-junior">
+    <p>
+      Nadia drags a bike-share map across her laptop screen to find a station near her office. Along the edge she drags toward, squares stay empty for a moment before the streets appear. It happens on every drag.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The map is a grid of 256-pixel squares called tiles, and it asks for each tile when the tile comes into view. In the demo's 1,800-frame drag, 806 frames had at least one blank tile on screen. Counting each tile once for every frame it is blank gives 3,785 blank tile-frames, while the cache answered 89.5% of lookups.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Each tile arrives 6 to 12 frames after it is asked for, which is 100 to 200 milliseconds at 60 frames a second. A tile requested at the moment it appears is blank for that whole wait. Leaflet 1.9.4 does the same by default: its grid layer requests only the tiles inside the view.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Ask one tile ahead</h2>
+  <div class="tone-junior">
+    <p>
+      A web map cuts the world into square pictures called tiles, 256 pixels on each side. At zoom 0 one tile shows the whole world, and each zoom level doubles the grid in both directions. The map works out which tiles the screen covers and downloads only those.
+    </p>
+    <p>
+      A tile that slides onto the screen has to download first, so it stays blank until it arrives. The fix is to also ask for the tiles just past each edge, a ring around the screen. By the time you drag them in, they are already there.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A 1024 × 768 view covers 16 tiles when its centre sits on a tile corner, and 20 once it shifts 100 × 50 pixels. That holds at every zoom from 3 up, where the world has 64 tiles or more; at zoom 12 it has 16,777,216. A tile requested when it becomes visible is blank for its whole download. A one-tile prefetch ring also asks for one more row and column on every side, so the tiles on the leading edge are requested about a tile's width before they are needed.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      One ring keeps up while the drag moves less than a tile during one download. In the demo the drag moves up to 40 pixels a frame along each axis, so during the slowest 12-frame download it can cover 480 pixels, nearly two tiles. That is why a second ring still helps: 207 blank tile-frames against 567. Prefetching only on the side the drag is heading would cost fewer requests, and the demo does not model it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>One ring, 232 more requests</h2>
+  <div class="tone-junior">
+    <p>
+      A small team builds the station map for a bike-share app. Their map asked for a tile only when it slid onto the screen. They changed one setting, so the map also asks for the ring of tiles one step past each edge.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      They replayed the same recorded drag, the demo's 1,800-frame pan. Blank tile-frames fell from 3,785 to 567, and frames with any blank tile from 806 to 173. It cost 232 more tile requests, 698 instead of 466, about half as many again.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They also tried two rings: 207 blank tile-frames, for 1,043 requests, more than twice the original 466. They kept one ring. Each extra ring adds a row and a column on every side, and every one of those tiles is a request their tile server has to answer.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Ask for a tile only once it is on screen (broken) vs. also ask for one ring of tiles around the screen (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Drag the same map twice</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Drag the map" in both versions. The small map shows the screen as an outlined box with the tiles around it. A red square is a tile on screen that has not arrived yet.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Both versions replay the same 1,800-frame drag, and only the ring changes. The slider opens on frame 465, where the map without a ring shows the most blank tiles: 13 of 20, against 5 with the ring. Each bar in the strip below it is 30 frames.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Tiles land 6 to 12 frames after their download starts. Pick "6 at a time, in the order asked" under Downloads at a time, and the ring does worse than no ring: 4,869 blank tile-frames against 4,614. The last option orders the queue and cancels tiles left behind.
+    </p>
+  </div>
+
+  {% demo {"title":"One 1,800-frame drag across a 1024 × 768 tiled map, asking only for the tiles on screen (broken) or for one ring of tiles around the screen as well (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo replays one drag across a tiled map and counts the tiles that are blank on screen, with and without a ring of tiles requested ahead of time.","broken":"Only tiles in view","fixed":"One ring around the view","label":"Showing: One ring around the view"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Check who serves your tiles before you add a ring. OpenStreetMap's public tile servers count fetching any tile a user is not looking at as bulk downloading, and their policy says they may block such traffic without notice. A ring is fine on tiles you host yourself, or from a provider that allows prefetching.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Give the cache room for the view, the ring and the tiles just left behind. With one ring and a 256-tile cache, the demo's pan made 698 requests. With a 48-tile cache the same ring made 1,608 requests and still showed 1,141 blank tile-frames, because it pushed out tiles the drag was about to come back to.
+    </p>
+    <p>
+      Leaflet's <code>keepBuffer</code> option, 2 by default, keeps that many rows and columns of tiles after they leave the view, so a drag that turns back finds them. When you check whether a ring tile is cached, use a lookup that does not count as a use, or each check keeps tiles you have left behind from being evicted.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Count how many downloads can run at once. Chrome opens at most 6 connections to one host, so tiles from one HTTP/1.1 host download 6 at a time. Under that cap the ring in request order showed 4,869 blank tile-frames, more than the 4,614 with no ring, because ring tiles asked for earlier, many already behind the drag, held the slots while visible tiles waited. A second ring in the same order made it worse still, 7,262.
+    </p>
+    <p>
+      Downloading the tiles nearest the centre first, as Leaflet sorts each new batch, cut that to 2,118. Cancelling tiles that leave the ring as well gave 2,065, from 660 downloads, the fewest of the four ring orders.
+    </p>
+    <pre class="case-code"><code>const far = (t) =&gt; Math.hypot((t.x + 0.5) * 256 - cx, (t.y + 0.5) * 256 - cy);
+
+for (const [key, job] of downloads) {
+  if (!wanted.has(key)) { job.controller.abort(); downloads.delete(key); }
+}
+for (const key of waiting.keys()) if (!wanted.has(key)) waiting.delete(key);
+
+const next = [...waiting.values()].sort((a, b) =&gt; far(a) - far(b));
+while (downloads.size &lt; 6 &amp;&amp; next.length) start(next.shift());</code></pre>
+    <p>
+      Over HTTP/2 one connection carries many requests, and RFC 9113 recommends that a server allow at least 100 at once, so the cap of 6 goes away. A slow phone link still limits how many tiles can arrive together, so keep the order either way. The demo's model gives every download 6 to 12 frames however many run together, so it leaves out shared bandwidth, and it never draws a parent tile while a child loads.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A map asks for each tile only when it slides onto the screen, and the squares at the edge you drag toward stay blank for a moment. What does the team in the case change?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Keep more tiles in the cache, so fewer of them have to download again</button>
+    <button class="case-check__opt" data-correct>Also ask for the ring of tiles just past each edge of the screen</button>
+    <button class="case-check__opt">Wait until the drag stops, then ask for every tile on screen at once</button>
+  </div>
+  <p class="case-check__why">The story chapter: the team changed one setting so the map also asks for the ring of tiles one step past each edge, and in the demo blank tile-frames fell from 3,785 to 567. The hook chapter notes the cache already answered 89.5% of lookups.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A map asks for one ring of tiles around the view but keeps only 48 tiles in its cache. In the demo's pan it makes 1,608 requests and still shows 1,141 blank tile-frames. Why?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The browser stops sending prefetch requests once the cache is full</button>
+    <button class="case-check__opt">Each ring tile downloads more slowly than a tile already on screen</button>
+    <button class="case-check__opt" data-correct>The ring pushes out tiles the drag comes back to, so they download again</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: the cache needs room for the view, the ring and the tiles just left behind. With 48 tiles the ring pushed out tiles the drag was about to come back to; with 256 tiles the same ring made 698 requests.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Tiles come from one HTTP/1.1 host, so Chrome downloads at most 6 at a time. A one-tile ring queued in request order shows more blank tiles than no ring at all. What fixes it in the demo?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Download the tiles nearest the centre first, and cancel ones left behind</button>
+    <button class="case-check__opt">Make the ring two tiles wide, so every tile is asked for even earlier</button>
+    <button class="case-check__opt">Download the ring tiles first, since they are the next ones to be seen</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: under a cap of 6, ring tiles asked for earlier held the slots while visible tiles waited, 4,869 blank tile-frames against 4,614 with no ring, and a second ring made it 7,262. Nearest the centre first cut it to 2,118, and cancelling tiles that leave the ring as well to 2,065.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Ask for the tiles just past the edge of the screen, so they are ready before anyone drags them in.</div>
+        <div class="tone-mid">One ring cut blank tile-frames from 3,785 to 567 for about half again as many requests, as long as the cache holds the view, the ring and some spare.</div>
+        <div class="tone-staff">When downloads are capped, fetch nearest the centre first and cancel tiles left behind, or the ring makes panning worse than no ring.</div>
+      </li>
+    </ul>
+  </div>
+</section>
