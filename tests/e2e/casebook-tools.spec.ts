@@ -238,6 +238,7 @@ test('predict the output: a wrong order is marked, the run is real, and nothing 
   await expect(page.locator('[data-verdict]')).toBeFocused();
   await expect(page.locator('[data-ran]')).toHaveText('Run in a Web Worker in this browser.');
   await expect(page.locator('[data-compare] .is-off')).toContainText('Out of place');
+  await expect(page.locator('[data-compare] tr').first()).toContainText('Can stay');
   await expect(page.locator('.tool-case a')).toHaveAttribute('href', '/event-loop-one-thread/');
   expect(await page.evaluate(() => localStorage.getItem('casebook-predict-v1'))).toBe('{"v":1,"done":{"event-loop-01":false}}');
   await axeAllThemes(page);

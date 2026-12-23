@@ -107,7 +107,7 @@ function mark(off, printed) {
   if (!printed) return h('span', { class: 'tool-mark tool-mark--off' }, h('span', { 'aria-hidden': 'true' }, '✗ '), 'Did not print');
   return off
     ? h('span', { class: 'tool-mark tool-mark--off' }, h('span', { 'aria-hidden': 'true' }, '✗ '), 'Out of place')
-    : h('span', { class: 'tool-mark' }, h('span', { 'aria-hidden': 'true' }, '✓ '), 'In place');
+    : h('span', { class: 'tool-mark' }, h('span', { 'aria-hidden': 'true' }, '✓ '), 'Can stay');
 }
 
 function renderResult(real, r, note) {
