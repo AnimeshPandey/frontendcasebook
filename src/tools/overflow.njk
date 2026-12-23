@@ -1,0 +1,51 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: cases
+title: "Overflow finder"
+description: "Paste HTML and CSS and see it at 320, 375 and 768 pixels wide, with every element that pushes the page sideways or cuts text off, the reason, and the fix. Your code renders in sandboxed frames in your browser; nothing is uploaded."
+hubStyles: true
+toolStyles: true
+toolCsp: "connect-src 'self'; form-action 'none'"
+permalink: /tools/overflow/index.html
+---
+{% from "partials/tools.njk" import privacy, builtWith %}
+<div class="casebook-hub tool" data-tool="overflow">
+  <header class="casebook-hub__hero">
+    <p class="tool-crumb"><a href="{{ '/tools/' | url }}">Tools</a></p>
+    <h1 class="casebook-hub__title">{{ tools.overflow.title }}</h1>
+    <p class="casebook-hub__subtitle">{{ tools.overflow.summary }}</p>
+  </header>
+  <details class="tool-how">
+    <summary>What it checks</summary>
+    <ul>
+      <li>Your code is drawn in three frames, 320, 375 and 768 pixels wide. 320 is the width WCAG's Reflow rule (1.4.10) expects a page to work at without scrolling sideways.</li>
+      <li>In each one: how far the page scrolls sideways, which elements stick out past the edge and why, and which text is cut off with no ellipsis.</li>
+      <li>Anything inside a box that scrolls or clips on its own, such as a code block with <code>overflow-x: auto</code>, is not counted.</li>
+    </ul>
+    <p>Scripts in what you paste do not run. Images load only from <code>data:</code> URLs, and links do nothing.</p>
+  </details>
+  <div class="tool-intake">
+    <label class="tool-paste__label" for="overflow-html">HTML</label>
+    <textarea class="tool-paste__box" id="overflow-html" rows="9" spellcheck="false" autocomplete="off" autocapitalize="off" data-html></textarea>
+    <label class="tool-paste__label" for="overflow-css">CSS</label>
+    <textarea class="tool-paste__box" id="overflow-css" rows="9" spellcheck="false" autocomplete="off" autocapitalize="off" data-css></textarea>
+    <div class="tool-samples">
+      <button type="button" class="btn btn--primary" data-go>Find the overflow</button>
+      <button type="button" class="btn btn--ghost" data-sample data-html-url="{{ '/tools/samples/overflow/dashboard.html' | url }}" data-css-url="{{ '/tools/samples/overflow/dashboard.css' | url }}">Try a sample</button>
+    </div>
+    <p class="tool-note">The sample is a small request dashboard with the faults from three cases: a flex row that will not shrink, a <code>1fr 1fr</code> grid with a long URL, and a 600-pixel image.</p>
+    <p class="tool-status" role="status" data-status></p>
+  </div>
+  <script type="application/json" data-cases>{{ toolCases.overflow | dump | replace("<", "\\u003c") | safe }}</script>
+  <div class="tool-out" data-out hidden>
+    <div data-results></div>
+    <section class="tool-section" aria-labelledby="overflow-preview">
+      <h2 class="tool-section__title" id="overflow-preview">Previews</h2>
+      <p class="tool-note">The strip scrolls sideways to show all three.</p>
+      <div class="tool-previews tool-previews--strip" data-preview tabindex="0" role="region" aria-labelledby="overflow-preview"></div>
+    </section>
+  </div>
+  {{ builtWith(tools.overflow, toolCases.titles) }}
+  {{ privacy("Your code renders in sandboxed frames in this browser, with no network access and no scripts of its own.") }}
+</div>
+<script type="module" src="{{ '/assets/js/tools/overflow-page.mjs' | url }}"></script>

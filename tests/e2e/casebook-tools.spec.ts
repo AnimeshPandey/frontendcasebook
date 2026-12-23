@@ -155,3 +155,74 @@ test('HAR doctor finds the sample faults and downloads a copy with the secrets g
   await axeAllThemes(page);
   expect(urls).toEqual([]);
 });
+
+test('stacking explainer: the sample menu is trapped by its toolbar, and the browser agrees', async ({ page }) => {
+  const urls = offSite(page);
+  await page.goto('/tools/stacking/');
+  await page.click('[data-sample]');
+  await expect(page.locator('[data-status]')).toHaveText(/^Found \d+ stacking contexts\.$/);
+  const verdict = page.locator('[data-verdict]');
+  await expect(verdict).toContainText('#menu paints below #card.');
+  await expect(verdict).toContainText('header.toolbar, which is a stacking context');
+  await expect(verdict).toContainText('The preview agrees: where they overlap, the browser draws #card on top.');
+  await expect(verdict.locator('.tool-case a')).toHaveAttribute('href', '/dropdown-z-index-war/');
+  await expect(page.locator('iframe.tool-preview')).toHaveAttribute('sandbox', 'allow-scripts');
+  await axeAllThemes(page);
+  expect(urls).toEqual([]);
+});
+
+test('pasted code cannot run scripts, load from the network or reach this page', async ({ page }) => {
+  const reached: string[] = [];
+  const blocked: string[] = [];
+  await page.route('https://shop.example/**', (route) => { reached.push(route.request().url()); return route.abort(); });
+  page.on('requestfailed', (r) => { if (r.url().startsWith('https://shop.example/')) blocked.push(r.failure()?.errorText ?? ''); });
+  await page.goto('/tools/stacking/');
+  await page.fill('[data-html]', '<img src="https://shop.example/pixel.png" alt="x"><link rel="stylesheet" href="https://shop.example/a.css"><meta http-equiv="refresh" content="0;url=https://shop.example/"><script>parent.document.title = "owned"; fetch("https://shop.example/beacon");</script><p id="p" onclick="alert(1)" style="background:url(https://shop.example/bg.png)">Hi</p>');
+  await page.fill('[data-css]', '@import url("https://shop.example/b.css"); @font-face { font-family: x; src: url(https://shop.example/f.woff2); } p { font-family: x; }');
+  await page.click('[data-go]');
+  await expect(page.locator('[data-status]')).toHaveText(/^Found \d+ stacking contexts?\.$/);
+  await page.frameLocator('iframe.tool-preview').locator('#p').click();
+  await page.waitForTimeout(500);
+  expect(await page.title()).not.toBe('owned');
+  // Chromium reports a request the frame's CSP blocked as failed with "csp"; none reach the network.
+  expect(reached).toEqual([]);
+  expect(blocked.every((e) => e === 'csp')).toBe(true);
+});
+
+test('overflow finder: the sample dashboard at three widths, culprits named with their case', async ({ page }) => {
+  const urls = offSite(page);
+  await page.goto('/tools/overflow/');
+  await page.click('[data-sample]');
+  await expect(page.locator('[data-status]')).toHaveText('Found overflow at 2 of 3 widths.');
+  const at320 = page.locator('section', { has: page.locator('h2', { hasText: 'At 320 pixels wide' }) });
+  await expect(at320.locator('p').first()).toHaveText(/^The page scrolls sideways by 292 pixels\. \d+ elements reach past the edge\.$/);
+  for (const label of ['img.chart', 'h1.title', 'p.name', 'span.url']) await expect(at320.locator('.tool-finding__title', { hasText: label })).toHaveCount(1);
+  await expect(at320.locator('.tool-finding', { hasText: 'p.name' }).locator('.tool-why')).toContainText('flex items start at min-width: auto.');
+  await expect(at320.locator('.tool-finding', { hasText: 'p.name' }).locator('.tool-why')).toContainText('white-space: nowrap keeps the text on one line');
+  for (const label of ['h1.title', 'span.url']) await expect(at320.locator('.tool-finding', { hasText: label }).locator('.tool-why')).toContainText('Add overflow-wrap: anywhere so it can break');
+  await expect(at320.locator('.tool-finding', { hasText: 'p.name' }).locator('.tool-case a')).toHaveAttribute('href', '/flex-min-width-zero/');
+  await expect(at320.locator('.tool-finding', { hasText: 'span.url' }).locator('.tool-case a')).toHaveAttribute('href', '/grid-auto-fr-trap/');
+  const at768 = page.locator('section', { has: page.locator('h2', { hasText: 'At 768 pixels wide' }) });
+  await expect(at768.locator('p').first()).toHaveText('The page does not scroll sideways.');
+  await expect(page.locator('iframe.tool-preview')).toHaveCount(3);
+  // A second run renders its frames below the first run's results, off screen.
+  await page.click('[data-go]');
+  await expect(page.locator('[data-status]')).toHaveText('Found overflow at 2 of 3 widths.');
+  await axeAllThemes(page);
+  expect(urls).toEqual([]);
+});
+
+test('worst-case generator: thirteen versions of the sample, copied and downloaded whole', async ({ page }) => {
+  const urls = offSite(page);
+  await page.goto('/tools/fixtures/');
+  await page.click('[data-sample]');
+  await expect(page.locator('[data-status]')).toHaveText('Built 13 worst-case versions.');
+  await expect(page.locator('.tool-finding__title').nth(11)).toHaveText('40 items');
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('[data-download]')]);
+  expect(download.suggestedFilename()).toBe('worst-cases.json');
+  const all = JSON.parse(readFileSync(await download.path(), 'utf8'));
+  expect(Object.keys(all)).toHaveLength(13);
+  expect(all['40 items']).toHaveLength(40);
+  await axeAllThemes(page);
+  expect(urls).toEqual([]);
+});
