@@ -1,0 +1,218 @@
+---
+description: "A team ticked every box of the OWASP Top 10. In the demo, which runs the book's model, the checklist found 19 of 40 threats and none of the 6 logic flaws, among them an admin invite link anyone could reuse. Drawing the data flows and writing abuse cases with product found 29 and cut the missed expected loss from $124k to $36k a year."
+slug: the-invite-link-the-checklist-missed
+relatedCases:
+  - slug: coverage-myth-lines
+  - slug: postmessage-origin-check
+  - slug: ai-widget-third-party
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Every box ticked</h2>
+  <div class="tone-junior">
+    <p>
+      Radka leads the frontend of a planning app that teams pay for by the month. Before a big launch, her team went through the OWASP Top 10, a well-known list of the ten most serious kinds of web security risk. For each one they asked whether it applied to their app, fixed what they found, and ticked the box.
+    </p>
+    <p>
+      In the demo, which runs the book's model of an app like theirs, 40 real threats were waiting. The checklist found 19. The largest one it missed was an admin invite link that worked for anyone who had it, as many times as it was opened.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The checklist missed 21 of the 40 threats. In the book's model those 21 carry $124k a year of expected loss, out of $262k for all 40. Expected loss is the chance a threat happens in a year times what it costs when it does. The invite link alone is 10% a year times $473k, about $47k.
+    </p>
+    <p>
+      All 6 business logic flaws got past it. A logic flaw is a rule of the product that someone can bend, such as an invite that should work once or a coupon that should apply once. Each Top 10 category describes a kind of bug, and these rules exist only in this one app.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The checklist did its own job well. In the demo it found 6 of the 9 injection threats, more than the method that replaced it. OWASP calls its Top 10 lists awareness documents and a starting place, and says they are not meant to be complete.
+    </p>
+    <p>
+      The 2025 list even has a category for this, A06 Insecure Design, which names flaws in business logic and calls for threat modeling. Ticking "insecure design: considered" still tells nobody which of this product's rules can be bent. Finding those takes a model of the product itself.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Draw the app, then bend its rules</h2>
+  <div class="tone-junior">
+    <p>
+      A threat model starts from your own app instead of a list. OWASP's Threat Modeling Cheat Sheet puts it as four questions: what are we working on, what can go wrong, what are we going to do about it, and did we do a good enough job.
+    </p>
+    <p>
+      To answer the first, draw how data moves through the app: the browser, your servers, the scripts you load from other companies, the files people upload. Then mark each trust boundary, a place where data passes between parts that trust each other differently, such as the user's browser and your server. Each boundary is a place to ask what can go wrong.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      STRIDE, from Microsoft, gives six prompts to try at each boundary: spoofing, tampering, repudiation, information disclosure, denial of service and elevation of privilege. In a single-page app the boundaries are the browser to the backend for frontend, the page to each third-party script and iframe, the user's extensions to the page, uploads to the app, and the backend to each vendor's API.
+    </p>
+    <p>
+      Then write abuse cases with the people who know the product. OWASP's cheat sheet suggests them for abuse of a valid workflow or business rule: try each action out of order, repeatedly, at the same time, or for an outcome nobody intended.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A data-flow diagram shows where data goes. It doesn't show what the business allows. Accepting an invite is one signed-in request across the same boundary as every other request, so STRIDE at that boundary sees a valid session and moves on. The flaw is that the link never runs out.
+    </p>
+    <p>
+      In the book's model a diagram gives each logic flaw a 30% chance of being found, against 75% for abuse cases and 10% for the checklist. Those chances are the book's assumptions, and they set the gap. OWASP's A06 draws the same line between design and code: an insecure design can't be fixed by a perfect implementation, because the control it needs was never designed.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Ottavio's question</h2>
+  <div class="tone-junior">
+    <p>
+      After the launch, Radka booked a two-hour session. The team drew the app on one page: the browser, the backend for frontend (a small server that only this app talks to), the CDN that serves its files, six third-party scripts, the upload service and the widget customers embed in their own sites. They circled each place where data crossed from one to another and asked STRIDE's six questions there.
+    </p>
+    <p>
+      In the demo, the diagram found 27 of the 40 threats, 8 more than the checklist. It found 11 of the 12 ways data could leak.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Ottavio, the product manager, brought the flows customers use every day and asked of each one, "What would someone try here?" An admin sends an invite link to a new colleague, and the colleague forwards it. Everyone who opened the link became an admin.
+    </p>
+    <p>
+      Next came a coupon, applied from two tabs at the same moment. Both discounts stuck. In the demo, abuse cases found 3 of the 6 logic flaws, these two included, and in the book's model the expected loss left unfound fell from $94k a year to $36k.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They kept the checklist as a second pass after the diagram. In the demo it still found more injection threats, 6 of 9 against 4, because a list of known kinds of bug is good at exactly those.
+    </p>
+    <p>
+      For each threat they wrote down the likelihood, the impact, an owner and a decision: fix, mitigate or accept. Abuse cases only find what people think to try, and in the demo they still missed 3 of the 6 logic flaws. So the team set a date for the next full review and agreed to hold a short session whenever a change crosses a boundary.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Walk the OWASP Top 10 and tick each box (broken) vs. draw the data flows, question each trust boundary and write abuse cases with product (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Look for forty threats</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Look for threats" in both versions and count how many of the 40 each one finds. Then look at the row for logic flaws.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the fixed version, untick "Add abuse cases written with product". The diagram alone finds 27 threats, 2 fewer, and in the book's model the missed expected loss jumps from $36k a year to $94k. The two it loses are the invite link and the coupon.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Each threat gets one random draw, and all three methods share it. A method finds a threat when the draw falls under its chance for that kind, so the counts differ only by those chances, which are the book's assumptions. The losses have a long tail: most threats are small, and the invite link is more than a sixth of the total.
+    </p>
+  </div>
+
+  {% demo {"title":"Forty threats in one SaaS frontend, looked for with an OWASP Top 10 checklist (broken) or with a data-flow diagram and abuse cases (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo looks for 40 threats in one frontend, first with an OWASP Top 10 checklist and then with a data-flow diagram and abuse cases, and counts what each one finds.","broken":"A Top 10 checklist","fixed":"Data flows and abuse cases","label":"Showing: Data flows and abuse cases"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>From the diagram to the tests</h2>
+  <div class="tone-junior">
+    <p>
+      Treat everything the browser sends as something the user could change. Hiding the admin role on the invite screen does nothing if the server takes the role from the request. OWASP's A06 asks for plausibility checks at each tier of an app, from the frontend to the backend.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Turn each abuse case into a test, so it keeps passing after the next refactor. OWASP's A06 asks for tests that show the critical flows resist the threat model, and for use cases and misuse cases at each tier.
+    </p>
+    <pre class="case-code"><code>test('an admin invite works once', async () =&gt; {
+  const link = await createInvite({ role: 'admin' });
+  expect((await acceptInvite(link, colleague)).status).toBe(200);
+  expect((await acceptInvite(link, stranger)).status).toBe(410);
+});
+
+test('one coupon, two tabs, one discount', async () =&gt; {
+  const [a, b] = await Promise.all([applyCoupon(cart, 'SPRING20'), applyCoupon(cart, 'SPRING20')]);
+  expect([a.status, b.status].sort()).toEqual([200, 409]);
+});</code></pre>
+    <p>
+      Keep the diagram small and in the repository next to the code, so a change to a flow changes the diagram in the same pull request.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Model again when a change crosses a boundary. A rule in CI can flag a diff that adds a route to the backend for frontend, a script tag or a <code>message</code> listener, and ask for a short session. In the book's model that trigger plus a yearly review left new threats open for 679 threat-days in a year, against 1,580 for the yearly review alone. The rule misses some changes, which is why the yearly review stays.
+    </p>
+    <pre class="case-code"><code>const BOUNDARY = [
+  /router\.(get|post|put|patch|delete)\(/,
+  /&lt;script\b[^&gt;]*\bsrc=/,
+  /addEventListener\(\s*['"]message['"]/,
+];
+
+export const crossesBoundary = (addedLines) =&gt;
+  addedLines.some((line) =&gt; BOUNDARY.some((re) =&gt; re.test(line)));</code></pre>
+    <p>
+      Then rank what you found. OWASP's cheat sheet notes that likelihood times impact leaves out the work to fix. In the book's model, fixing 60 findings in a pen test report's order left $488k of expected loss in the year, and ranking by expected loss per engineer-day left $263k.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Radka's team ticked every box of the OWASP Top 10, and an admin invite link that anyone could reuse still got through. Why did the checklist miss it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A category was skipped, and all ten boxes would have caught it</button>
+    <button class="case-check__opt" data-correct>Each category is a kind of bug, and this rule exists only in their app</button>
+    <button class="case-check__opt">Invite links run on the server, so a frontend checklist leaves them out</button>
+  </div>
+  <p class="case-check__why">The hook chapter: each Top 10 category describes a kind of bug, and a business rule such as an invite that should work once exists only in one app. In the demo the checklist found none of the 6 logic flaws.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">In the demo, the data-flow diagram alone finds 27 of 40 threats. Adding abuse cases finds 29, and the missed expected loss falls from $94k to $36k a year. Why does it fall so far?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Product lowered the likelihood of the threats already found</button>
+    <button class="case-check__opt">Abuse cases re-rank the threats, so the worst are fixed first</button>
+    <button class="case-check__opt" data-correct>The two new finds are logic flaws, one of them the largest threat</button>
+  </div>
+  <p class="case-check__why">The demo chapter: the two threats abuse cases add are the invite link and the coupon, both logic flaws. In the book's model the invite link alone is 10% a year times $473k, about $47k.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">After the abuse-case session, the team has a data-flow diagram and a list of abuse cases. What does the case say to do with the Top 10 checklist?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Keep it as a second pass, since it found more injection threats</button>
+    <button class="case-check__opt">Drop it, since the diagram finds all it finds and more besides</button>
+    <button class="case-check__opt">Keep it for audits only, since it no longer finds anything new</button>
+  </div>
+  <p class="case-check__why">The story chapter: the team kept the checklist as a second pass after the diagram, because in the demo it found 6 of the 9 injection threats against 4 for the diagram.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A checklist finds the common kinds of bug, and your product's own rules need their own questions.</div>
+        <div class="tone-mid">Draw the data flows, ask STRIDE's six questions at each trust boundary, then write abuse cases with product.</div>
+        <div class="tone-staff">Keep the checklist as a second pass, turn abuse cases into tests, and model again when a change crosses a boundary.</div>
+      </li>
+    </ul>
+  </div>
+</section>
