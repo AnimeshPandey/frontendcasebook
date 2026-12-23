@@ -58,6 +58,44 @@ test('flashcards: flip then grade moves to the next card', async ({ page }) => {
   await expect(page.locator('[data-cards-count]')).toHaveText('0 due, 15 new');
 });
 
+test('drill: hint, answer, rating, and the rating lands in the flashcards schedule', async ({ page }) => {
+  await page.goto('/book/drill/');
+  const q = page.locator('.book-card__q');
+  const first = await q.textContent();
+  await expect(page.locator('[role=timer]')).toHaveText(/Think time left: 1:00|0:5\d/);
+  await page.getByRole('button', { name: 'Hint' }).click();
+  await expect(page.locator('.book-drill__hint')).toContainText('Chapter 01,');
+  await page.getByRole('button', { name: "Show the book's answer" }).click();
+  await expect(page.locator('.book-card__a')).toContainText('The interviewer follows up:');
+  await expect(page.getByRole('button', { name: 'Nailed it' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(q).not.toHaveText(first || '');
+  const store = await page.evaluate(() => JSON.parse(localStorage.getItem('casebook-book-v1')).cards);
+  expect(Object.values(store)).toEqual([[1, expect.any(Number)]]);
+  await page.goto('/book/cards/');
+  await expect(page.locator('[data-cards-count]')).toHaveText('0 due, 15 new');
+});
+
+test('drill: a recorded answer plays back from the tab and is never sent', async ({ page }) => {
+  const sent = [];
+  page.on('request', (r) => { if (!r.url().startsWith('http://127.0.0.1') && !r.url().startsWith('blob:') && !r.url().startsWith('data:')) sent.push(r.url()); });
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      const ctx = new AudioContext(), dest = ctx.createMediaStreamDestination(), osc = ctx.createOscillator();
+      osc.connect(dest); osc.start();
+      return dest.stream;
+    };
+  });
+  await page.goto('/book/drill/');
+  await page.getByRole('button', { name: 'Record my answer' }).click();
+  await expect(page.locator('[data-drill-status]')).toHaveText(/Recording\./);
+  await page.waitForTimeout(400);
+  await page.getByRole('button', { name: 'Stop recording' }).click();
+  await expect(page.getByLabel('Your recorded answer')).toHaveAttribute('src', /^blob:/);
+  await expect(page.getByRole('button', { name: 'Record again' })).toBeVisible();
+  expect(sent).toEqual([]);
+});
+
 test('case page links to the book', async ({ page }) => {
   await page.goto('/fetch-race-abort/');
   await expect(page.getByRole('heading', { name: 'Go deeper in the book' })).toBeVisible();
