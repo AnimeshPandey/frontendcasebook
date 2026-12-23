@@ -58,7 +58,7 @@ function setup(vp, mode) {
     };
 
     if (fixed) {
-      panel.innerHTML = `<div class="dk-fw-700 dk-mb-6">Building your report</div><div data-bar>${bar(0)}</div><ol data-steps style="margin:10px 0 0;padding-left:20px;line-height:1.6;"></ol>`;
+      panel.innerHTML = `<div class="dk-fw-700 dk-mb-6">Building your report</div><div data-bar>${bar(0)}</div><ol class="dk-m-t10 dk-pl-20 dk-lh-16" data-steps></ol>`;
     } else {
       panel.innerHTML = `<div class="dk-fw-700 dk-mb-6">Loading…</div><div data-bar>${bar(0)}</div><p data-pct style="margin:6px 0 0;color:var(--casebook-ink-muted);">0%</p>`;
     }

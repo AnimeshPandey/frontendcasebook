@@ -98,7 +98,7 @@ function summary(rows, fixed) {
   return `${status(head, t.asApp + t.forged + t.read ? 'bad' : 'ok')} ${why.filter(Boolean).join(' ')} ${t.previews} of ${t.files} of the team's files showed a preview.`;
 }
 
-const SELECT = 'display:block;width:100%;max-width:100%;min-height:44px;margin-top:4px;font:inherit;padding:4px 8px;border:1px solid var(--casebook-border);border-radius:8px;background:var(--casebook-bg);color:var(--casebook-ink);';
+const SELECT = 'dk-block dk-w-full dk-max-w-full dk-mt-4 dk-font-inherit dk-p-4-8 dk-border dk-r-8 dk-bg dk-ink';
 
 function setup(vp, mode) {
   const fixed = mode === 'fixed';
@@ -106,7 +106,7 @@ function setup(vp, mode) {
     <p class="dk-m-0 dk-fs-13">Kofi is signed in to app.example.com and opens the seven files on one task. Three came from a guest. ${fixed
       ? "Each file is sent with a type from its extension, nosniff, CSP sandbox, and inline only if the tool previews that type. One old export route moved with the files and still sends invoice.svg with only its uploaded type. The app's session cookie is SameSite=Lax."
       : 'Every file is served from app.example.com/files/ with the Content-Type its upload carried.'}</p>
-    ${fixed ? `<label class="dk-block dk-mt-8 dk-fs-13">Where files are served from<select data-host style="${SELECT}">${Object.entries(HOSTS).map(([k, h]) => `<option value="${k}">${h.label}</option>`).join('')}</select></label>` : ''}
+    ${fixed ? `<label class="dk-block dk-mt-8 dk-fs-13">Where files are served from<select data-host class="${SELECT}">${Object.entries(HOSTS).map(([k, h]) => `<option value="${k}">${h.label}</option>`).join('')}</select></label>` : ''}
     <div class="dk-mt-8">${btn('Open every attachment', 'data-run', true)}</div>
     <div class="dk-mt-8 dk-fs-13 dk-lh-15 dk-break" data-out role="status"></div>`;
   const select = vp.querySelector('[data-host]');

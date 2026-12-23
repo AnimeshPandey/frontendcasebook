@@ -55,7 +55,7 @@ export function initDemo(root) {
   host.innerHTML = `
     <div class="dk-mt-12">
       <button class="dk-btn" type="button" data-run>Send each field both ways</button>
-      <div style="max-width:100%;overflow-x:auto;margin-top:10px;">
+      <div class="dk-max-w-full dk-overflow-x-auto dk-mt-10">
         <table class="dk-collapse dk-w-full dk-fs-12-5 dk-ink">
           <caption style="text-align:left;font-weight:700;padding-bottom:6px;">What arrives on the other side</caption>
           <thead><tr><th scope="col" style="text-align:left;padding:5px 6px;border-bottom:1px solid var(--casebook-border);">Field</th><th scope="col" style="text-align:left;padding:5px 6px;border-bottom:1px solid var(--casebook-border);">JSON round trip</th><th scope="col" style="text-align:left;padding:5px 6px;border-bottom:1px solid var(--casebook-border);">postMessage (structured clone)</th></tr></thead>

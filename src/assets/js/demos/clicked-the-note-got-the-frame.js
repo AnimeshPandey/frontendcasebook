@@ -221,7 +221,7 @@ function setup(vp, mode) {
     Object.assign(st, { sel: null, hover: null, point: null, probes: rows });
     redraw();
     out.innerHTML = `
-      <ol style="margin:0;padding-left:20px;">${rows.map((r) => `<li style="padding:2px 0;">${r.what}: <strong class="dk-${r.right ? 'ok' : 'bad'}">selected ${r.picked}</strong></li>`).join('')}</ol>
+      <ol class="dk-m-0 dk-pl-20">${rows.map((r) => `<li class="dk-p-2-0">${r.what}: <strong class="dk-${r.right ? 'ok' : 'bad'}">selected ${r.picked}</strong></li>`).join('')}</ol>
       <p class="dk-m-t8"><strong class="dk-${wrong ? 'bad' : 'ok'}">${wrong} of ${rows.length} clicks selected the wrong thing.</strong> Of the board's ${m.points.toLocaleString('en-GB')} points, ${m.wrong.toLocaleString('en-GB')} (${m.pct}%) select something other than what is drawn there.</p>`;
   });
 

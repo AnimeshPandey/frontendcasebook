@@ -70,7 +70,7 @@ function setup(vp, mode) {
     readout.innerHTML = `
       <p style="margin:0 0 6px;">Worst interaction so far: <strong>${worst} ms</strong> <span style="padding:1px 8px;border-radius:99px;font-size:12px;color:var(--casebook-bg);background:${color};">${label}</span></p>
       <ol style="list-style:none;margin:0;padding:0;${MONO}color:var(--casebook-ink-muted);">
-        ${timings.map((x) => `<li style="padding:2px 0;">${x.total} ms${x.parts ? ` = input delay ${x.parts[0]} + processing ${x.parts[1]} + presentation ${x.parts[2]}` : ' (approx.)'}</li>`).join('')}
+        ${timings.map((x) => `<li class="dk-p-2-0">${x.total} ms${x.parts ? ` = input delay ${x.parts[0]} + processing ${x.parts[1]} + presentation ${x.parts[2]}` : ' (approx.)'}</li>`).join('')}
       </ol>`;
   };
 
