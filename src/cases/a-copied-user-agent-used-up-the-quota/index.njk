@@ -1,0 +1,190 @@
+---
+description: "A shop gave a shopping agent its own quota of 8,000 requests an hour, matched on the agent's User-Agent. A scraper sent the same name, and in the demo's hour the agent had 4,406 of its 6,000 requests for shoppers refused, every one from 14:16 on. Counting the quota per verified signature, with 500 an hour for each shopper, refused none and served no scraper request."
+slug: a-copied-user-agent-used-up-the-quota
+relatedCases:
+  - slug: rate-limit-ui-cooldown
+  - slug: postmessage-origin-check
+  - slug: a2a-agent-card-discovery
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The shop was up, and refusing</h2>
+  <div class="tone-junior">
+    <p>
+      Many people buy from a plant shop through a shopping agent: an AI assistant that searches the shop, compares prices and fills the basket for them. One week the agent kept telling its users that the shop wasn't responding, for most of every hour. The shop was fine. Its API was answering the agent with 429 Too Many Requests, which means "you have used up your allowance, slow down". Someone else had been spending that allowance.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The shop gave the agent a quota of 8,000 requests an hour, matched on the agent's User-Agent string. A scraper copying the shop's prices sent the same string from 2,000 addresses. In the demo's hour its requests used up the quota by 14:16, and from then on every request with that name got a 429. Of the 6,000 requests the agent made for shoppers, 4,406 were refused, and the scraper got 5,341 served.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The quota by name was itself a fix. Before it, the shop allowed each IP address 300 requests an hour, and the agent's 600 shoppers arrive from only 8 addresses. In the demo that limit refuses 4,553 of their 6,000 requests and serves all 20,000 of the scraper's, which arrive at about 10 from each address. The same list of agent names also let requests past the shop's bot checks, so the scraper skipped those too.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A name anyone can type</h2>
+  <div class="tone-junior">
+    <p>
+      The User-Agent header is a line of text the sender writes itself, so any program can send any name. Web Bot Auth, a draft standard at the IETF, gives an agent a way to show which requests are its own. The agent signs each request with a private key and publishes the matching public keys at a web address. The shop fetches those keys and checks the signature. A scraper can copy the name, and it can't make the signature.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A signed request carries three headers, built on HTTP Message Signatures (RFC 9421). <code>Signature-Agent</code> gives the HTTPS URL of the agent's key directory, a JSON Web Key Set. <code>Signature-Input</code> lists the signed parts, which must include the site's host (<code>@authority</code>) and the <code>Signature-Agent</code> header, and the parameters <code>created</code>, <code>expires</code>, <code>keyid</code> and <code>tag="web-bot-auth"</code>. <code>Signature</code> holds the signature. Until the shop has fetched the keys and checked, the URL is only a claim. After that it is the agent's identity, and the draft says sites can rate limit it the way they rate limit IP addresses and User-Agent strings today.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A valid signature proves that a holder of a key published at that URL signed the request. The draft says it proves nothing about who runs the agent, whether the agent is benign or whether the request is authorized: those are the site's policy. A scraper can publish a directory of its own and sign as itself, and it is then verified as itself. So the 8,000 an hour goes only to URLs on the shop's own list, someone at the shop owns that list, and any other verified URL gets the ordinary limit.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>One quota per agent, a share per shopper</h2>
+  <div class="tone-junior">
+    <p>
+      Dorota, the shop's on-call engineer, asked the agent's team to sign their requests. The shop now gives the large quota only to requests signed with the agent's key. A request that sends the agent's name with no valid signature gets 403 Forbidden, and the scraper's requests no longer count against the agent.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The quota is now counted against the verified <code>Signature-Agent</code> URL. In the demo that keeps all 20,000 scraper requests out, and 1,166 requests for shoppers are still refused. One shopper's task was stuck in a loop and sent 4,000 requests, and 3,166 of them were served. So each shopper now gets 500 an hour inside the agent's quota. The stuck task is held to 500, and no other shopper is refused.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The shop can't count shoppers by itself, because Web Bot Auth identifies the agent and says nothing about the people using it. Cormac, on the agent's team, agreed to send a shopper id in a header the signature covers. Each shopper gets a different random id at each shop, so the shop can count their requests without learning who they are. The draft lets an agent add headers to what it signs, and the shop refuses a request whose id the signature does not cover, since anyone could change that id.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">One quota for every request that sends the agent's User-Agent (broken) vs. a quota per verified agent, with a share for each shopper (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Replay one hour</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Replay the hour" in both versions and watch the row of marks. Each mark is one minute of requests the agent made for shoppers.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the broken version, tick "Count per IP address instead" to see the shop's first attempt. In the fixed version, untick the share for each shopper to see what the stuck task costs everyone else.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The hour is a seeded model: one fixed hourly window, the three senders' requests evenly mixed, and a scraper that never holds the agent's private key. A scraper that replays a signed request it has seen is a different problem, covered in the next chapter.
+    </p>
+  </div>
+
+  {% demo {"title":"One hour of shopping agent and scraper requests, with the agent's quota counted per User-Agent string (broken) or per verified signature with a share for each shopper (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo replays one hour of requests from a shopping agent, a stuck task and a scraper that copies the agent's User-Agent, and counts how many requests for shoppers are refused.","broken":"Quota per User-Agent","fixed":"Quota per verified agent","label":"Showing: Quota per verified agent"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Give each refusal its own answer. A 429 Too Many Requests can carry a <code>Retry-After</code> header, so the agent knows when to try again and can tell the shopper. A request that names the agent without a valid signature gets a 403, and the draft says that answer should include an <code>Accept-Signature</code> header saying what to sign.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Going back to limits per IP address doesn't help with agents. A few large operators send many people's requests from a few addresses, and a scraper can spread over thousands. Keep the address limit and the bot checks for unsigned traffic, where they still do their job. Once agents sign, the User-Agent can go back to naming the browser: Cloudflare, for one, lets a signing agent send a normal browser User-Agent.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The scraper can't sign, and it can still replay. A signature that covers only <code>@authority</code> works for any method, path or body sent to that site until it expires, so a signed request copied from a shared log would land in the agent's quota. Cover <code>@method</code> and <code>@path</code> too, keep <code>expires</code> to minutes, and remember nonces for that window in one store that every server checks. Look keys up by the URL and the <code>keyid</code> together. An unknown <code>keyid</code> can mean the agent rotated its key, so fetch the directory again, at most once per agent in a short period, or random keyids will make you fetch on every request.
+    </p>
+    <pre class="case-code"><code>GET /api/products?q=fern HTTP/1.1
+Host: shop.example
+Shopper-Id: s_4c1f9a
+Signature-Agent: sig="https://agent.example/.well-known/http-message-signatures-directory"
+Signature-Input: sig=("@method" "@authority" "@path" "signature-agent";key="sig" "shopper-id");created=1700000000;expires=1700000300;keyid="poqkLGiymh_W0uP6PZFw-dvez3QJT5SolqXBCW38r0U";nonce="b3k2pp5k7z-50gnwp.yemd";tag="web-bot-auth"
+Signature: sig=:...:</code></pre>
+    <pre class="case-code"><code>const ALLOWED = new Map([['https://agent.example/.well-known/http-message-signatures-directory', 8000]]);
+
+function quotas(req, verdict) {
+  if (verdict.outcome !== 'verified') return claimsAllowedAgent(req) ? 'refuse' : [[`ip:${req.ip}`, 300]];
+  const agent = verdict.agent;
+  if (!ALLOWED.has(agent)) return [[`agent:${agent}`, 300]];
+  if (!verdict.covered.includes('shopper-id')) return 'refuse';
+  return [[`agent:${agent}`, ALLOWED.get(agent)], [`shopper:${agent}:${req.headers['shopper-id']}`, 500]];
+}
+
+test('a copied User-Agent with no valid signature never reaches the agent quota', () =&gt; {
+  const req = { ip: '203.0.113.7', headers: { 'user-agent': AGENT_USER_AGENT } };
+  expect(quotas(req, { outcome: 'invalid' })).toBe('refuse');
+});</code></pre>
+    <p>
+      Signing moves work to the agent's team: a private key kept safe, a published directory and key rotation. Agents that don't sign yet still meet the shop's ordinary limits and bot checks, so signing gives a known agent a fast lane and leaves the other defences in place.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A shop gives a shopping agent a quota of 8,000 requests an hour, matched on the agent's User-Agent string. Why were the agent's shoppers refused from 14:16?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Its shoppers share 8 addresses, and each address gets 300 an hour</button>
+    <button class="case-check__opt" data-correct>A scraper sent the same User-Agent and used up the quota</button>
+    <button class="case-check__opt">The quota counted each shopper on their own, and busy ones ran out</button>
+  </div>
+  <p class="case-check__why">The hook chapter: a scraper sent the agent's User-Agent string from 2,000 addresses, and in the demo's hour its requests used up the 8,000 by 14:16. The concept chapter explains why that works: any program can send any name.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The agent now signs its requests with Web Bot Auth. What should the shop count the agent's quota against?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The Signature-Agent header as sent, so no key fetch is needed</button>
+    <button class="case-check__opt">The keyid in Signature-Input, since each key is the agent's own</button>
+    <button class="case-check__opt" data-correct>The Signature-Agent URL, after its keys verify the request</button>
+  </div>
+  <p class="case-check__why">The concept chapter: until the shop has fetched the keys and checked, the URL is only a claim, and after that it is the agent's identity, which sites can rate limit. The fe-depth chapter adds that the keyid can change, because agents rotate their keys.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A request has a valid Web Bot Auth signature from a URL that is not on the shop's list. What does the signature prove?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>A holder of a key published at that URL signed the request</button>
+    <button class="case-check__opt">The agent at that URL is run by a known and honest company</button>
+    <button class="case-check__opt">The request may use the large quota the shop gives to agents</button>
+  </div>
+  <p class="case-check__why">The concept chapter: a valid signature proves that a holder of a key published at that URL signed the request, and nothing about who runs the agent, whether it is benign or whether the request is authorized. Only URLs on the shop's own list get the 8,000 an hour.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Anyone can send any name in a header, so give the big quota only to requests the agent signed.</div>
+        <div class="tone-mid">Count the quota per verified agent, and give each of its shoppers a share, so one stuck task can't spend everyone's requests.</div>
+        <div class="tone-staff">A valid signature tells you which key signed; the list of allowed agents, short signature lifetimes and the nonce store are still yours to run.</div>
+      </li>
+    </ul>
+  </div>
+</section>
