@@ -1,0 +1,237 @@
+---
+description: "A product's model gateway allowed each of its 40 tenants 60 requests a minute. When one tenant's agent sent 80,000-token requests, the demo's replay refused 286 of the other tenants' 4,679 requests, the same as with no limit at all. A token bucket per tenant, counted in model tokens, refused none of them."
+slug: counted-in-requests-limited-in-tokens
+relatedCases:
+  - slug: rate-limit-ui-cooldown
+  - slug: cost-cap-token-budget
+  - slug: fallback-model-degraded
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Sixty a minute, still flooded</h2>
+  <div class="tone-junior">
+    <p>
+      Forty companies use one product, and the product sends their questions to one AI model provider. The provider limits the whole product to 60,000 tokens a second. Tokens are the small pieces of text a model reads and writes, so a long document is a lot of them.
+    </p>
+    <p>
+      One afternoon, one company's agent began sending huge requests. People at the other 39 companies started getting "Too many requests" errors, though they had done nothing unusual.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The gateway in front of the provider allowed each tenant 60 requests a minute. In the demo's ten-minute replay, from 3:00 to 6:00 one tenant's agent sends three requests a second, each of 80,000 tokens. Once its first 60 are spent, the limit holds it to one request a second, which is still 80,000 tokens a second against a provider that allows 60,000 for everyone.
+    </p>
+    <p>
+      Of the other tenants' 4,679 requests, 286 are refused. With no limit in the gateway at all, the replay refuses the same 286.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The provider counts tokens, and the gateway counted requests. An ordinary request in the replay is 500 to 8,000 tokens and each of the agent's was 80,000, so a count of requests said little about load.
+    </p>
+    <p>
+      The refusals also came back as the provider's own 429s, 404 of them in the replay. The logs blamed the provider's limit, and no line named the tenant that had used it up.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Count what the provider counts</h2>
+  <div class="tone-junior">
+    <p>
+      A token bucket is a simple way to share a limit. Picture a bucket of model tokens that refills at a steady rate. Each request takes out as many tokens as it will use, and when the bucket is empty the request has to wait.
+    </p>
+    <p>
+      Give every tenant its own bucket, and a tenant who sends too much empties only its own.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Providers limit by tokens. Anthropic limits requests, input tokens and output tokens per minute with a token bucket that refills continuously. OpenAI limits requests and tokens, and whichever runs out first triggers the limit.
+    </p>
+    <p>
+      So the fixed gateway gives each tenant a bucket of model tokens, refilled at 3,000 a second and holding a minute's worth, 180,000. That is twice the fair share of 60,000 split 40 ways. In the replay none of the other tenants' 4,679 requests are refused, and the busy tenant has 532 of its 621 refused by its own bucket.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The 40 buckets add up to 120,000 tokens a second, twice what the provider allows. That bet assumes not every tenant is busy at once. A shared bucket at the provider's limit, checked after the tenant's own, catches the case where many are, in the gateway instead of at the provider. On its own a shared bucket fixes nothing: in the book's model it refuses the same 286, only earlier.
+    </p>
+    <p>
+      A refusal from the gateway is a 429 with <code>retry-after</code>, the status and header the provider uses for its rate limits, so a client that already waits out the provider's refusals waits out the gateway's too.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The load test that passed</h2>
+  <div class="tone-junior">
+    <p>
+      Folasade is a paralegal at one of the 39 other law firms on a contract-review product. She asked it to summarise a contract and got "Too many requests". She tried again and got the same. Her firm sends about a dozen requests a minute.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Wiebke's team had added the limit of 60 requests a minute after an earlier flood, and their load test passed. The test sent requests of up to 8,000 tokens. In the demo, with the busy tenant's requests set to 8,000 tokens, no other tenant has a request refused.
+    </p>
+    <p>
+      Then one firm's new agent began sending whole bundles of contracts, 80,000 tokens a request, and the same limit let 80,000 tokens a second through.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They replaced the request limit with a token bucket per tenant. In the replay the gateway's first refusal goes to the busy tenant at 3:00, with <code>retry-after: 20</code>, and no other tenant is refused.
+    </p>
+    <p>
+      They also log every refusal with its tenant and with who sent it, the gateway or the provider. That was the line missing during the flood.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">60 requests a minute per tenant still lets one tenant send 80,000 tokens a second and get 286 of the other tenants' requests refused (broken) vs. a token bucket per tenant, counted in model tokens, that refuses none of them (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Replay ten minutes</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Replay 10 minutes" in both versions. Then look at the table rows for 3:00, 4:00 and 5:00, the minutes when one tenant floods the provider.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Then set the busy tenant's requests to 8,000 tokens and replay. The request limit now holds, which is how a load test with ordinary-sized requests passes.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The replay is seeded and follows the book's model: in any second each tenant sends a request of 500 to 8,000 tokens with a chance of one in five. With 8,000-token requests the token buckets refuse 451 of the busy tenant's requests that the provider had room for. That is the price of a fixed share.
+    </p>
+  </div>
+
+  {% demo {"title":"Ten minutes of traffic from 40 tenants through a model gateway that allows each tenant 60 requests a minute (broken) or gives each tenant a token bucket counted in model tokens (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo replays ten minutes of traffic from 40 tenants, with a limit of 60 requests a minute per tenant and then with a token bucket per tenant.","broken":"60 requests a minute","fixed":"A token bucket each","label":"Showing: A token bucket each"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Tell people what happened and when to try again. The gateway's 429 carries a <code>retry-after</code> header, so the screen can say "Your team has used its share for this minute. Trying again in 20 seconds" and retry by itself. A plain "Something went wrong" makes people click again into the same limit.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Charge the bucket before the call and settle after it. Nobody knows the size of the answer until it ends, so reserve the input tokens plus <code>max_tokens</code> when the request starts, then give back what it didn't use. LiteLLM's proxy enforces its tokens-per-minute limits this way.
+    </p>
+    <p>
+      A <code>max_tokens</code> far above what a feature writes holds back tokens that other requests could have used, so set it near the feature's real answers.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Providers differ here. Anthropic counts output tokens as the model generates them, so a high <code>max_tokens</code> costs nothing against its limit, while OpenAI warns that an output limit set too high can cause rate-limit errors. The gateway's reservation is its own policy either way.
+    </p>
+    <pre class="case-code"><code>class TokenBucket {
+  constructor(rate, size) { Object.assign(this, { rate, size, level: size, at: 0 }); }
+  refill(now) {
+    this.level = Math.min(this.size, this.level + (now - this.at) * this.rate);
+    this.at = now;
+  }
+  take(now, n) {
+    if (n &gt; this.size) throw new RangeError('request is larger than the bucket');
+    this.refill(now);
+    if (this.level &lt; n) return { ok: false, retryAfter: Math.ceil((n - this.level) / this.rate) };
+    this.level -= n;
+    return { ok: true };
+  }
+  settle(now, reserved, used) {
+    this.refill(now);
+    this.level = Math.min(this.size, this.level + reserved - used); // an overrun can go below zero
+  }
+}
+
+const SHARE = (60_000 / 40) * 2; // overcommitted: not every tenant is busy at once
+const buckets = new Map();
+
+async function handle(tenant, body) {
+  if (!buckets.has(tenant)) buckets.set(tenant, new TokenBucket(SHARE, SHARE * 60));
+  const bucket = buckets.get(tenant);
+  const reserved = estimateInputTokens(body) + body.max_tokens;
+  const r = bucket.take(Date.now() / 1000, reserved);
+  if (!r.ok) return new Response(null, { status: 429, headers: { 'retry-after': String(r.retryAfter) } });
+  const answer = await callProvider(body);
+  bucket.settle(Date.now() / 1000, reserved, answer.usage.input_tokens + answer.usage.output_tokens);
+  return Response.json(answer);
+}</code></pre>
+    <pre class="case-code"><code>test("one tenant's agent can't spend another tenant's tokens", () =&gt; {
+  const busy = new TokenBucket(3000, 180000);
+  const quiet = new TokenBucket(3000, 180000);
+  expect(busy.take(0, 80000).ok).toBe(true);
+  expect(busy.take(0, 80000).ok).toBe(true);
+  expect(busy.take(0, 80000)).toEqual({ ok: false, retryAfter: 20 });
+  expect(quiet.take(0, 4000).ok).toBe(true);
+});</code></pre>
+    <p>
+      A fixed share also refuses a busy tenant when the provider has room. If that matters, raise the share or let a tenant borrow while the provider's bucket has plenty left, and give the policy an owner. With a few large tenants, each in its own provider workspace with its own key, the provider can do the split instead: Anthropic lets an organization set rate limits for each workspace.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">One tenant's agent floods a model provider that 40 tenants share, and people at the other tenants get "Too many requests". What does the fixed gateway in the case give each tenant?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A limit of 60 requests a minute, so nobody can send too often</button>
+    <button class="case-check__opt" data-correct>Its own bucket of model tokens, refilled at a steady rate</button>
+    <button class="case-check__opt">A place in one shared queue, served in the order requests arrive</button>
+  </div>
+  <p class="case-check__why">The concept chapter: give every tenant its own bucket of model tokens, and a tenant who sends too much empties only its own. The hook chapter shows that 60 requests a minute still let 80,000 tokens a second through.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The gateway allows each tenant 60 requests a minute, and the busy tenant sends 80,000-token requests. In the demo's replay, how do the other tenants' refusals compare with no limit at all?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The same 286, since one request a second is still 80,000 tokens</button>
+    <button class="case-check__opt">None, since the busy tenant is cut to a third of its requests</button>
+    <button class="case-check__opt">About a third of 286, since a third of its requests get through</button>
+  </div>
+  <p class="case-check__why">The hook chapter: the limit cut the busy tenant to one request a second, still 80,000 tokens a second against a provider that allows 60,000, so 286 of 4,679 were refused, as with no limit in the gateway.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">The gateway can't know how many output tokens a request will use until it ends. How should it charge the tenant's bucket?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Charge only the input tokens, since the output can't be known</button>
+    <button class="case-check__opt">Admit the request freely, and charge its real total once it ends</button>
+    <button class="case-check__opt" data-correct>Reserve input tokens plus max_tokens, then return what wasn't used</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: reserve the input tokens plus max_tokens when the request starts, then give back what it didn't use. LiteLLM's proxy enforces its tokens-per-minute limits this way.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Limit each customer in the unit the provider limits you in: tokens.</div>
+        <div class="tone-mid">Sixty requests a minute is no limit when one request can be 80,000 tokens, so give each tenant a token bucket.</div>
+        <div class="tone-staff">Bucket each tenant in model tokens, reserve max_tokens and settle on real usage, and keep a shared bucket for when many tenants are busy at once.</div>
+      </li>
+    </ul>
+  </div>
+</section>
