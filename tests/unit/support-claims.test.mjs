@@ -55,3 +55,21 @@ test('reference links are collected once each, with every case that cites them',
   assert.deepEqual([...links.keys()], ['https://example.com/x?a=1&b=2', 'https://example.com/y']);
   assert.deepEqual([...links.get('https://example.com/x?a=1&b=2')], ['a', 'b']);
 });
+
+test('a redirect from a DOI, a latest alias, a site root or to a page under the same path keeps the link as written', async () => {
+  const { classify } = await import('../../scripts/lib/links.mjs');
+  const at = (finalUrl) => ({ status: 200, finalUrl, body: '<title>Docs</title>' });
+  assert.equal(classify('https://doi.org/10.1037/0096-3445.125.4.387', at('https://doi.apa.org/doi/10.1037/0096-3445.125.4.387')), 'ok');
+  assert.equal(classify('https://modelcontextprotocol.io/specification/latest', at('https://modelcontextprotocol.io/specification/2026-07-28')), 'ok');
+  assert.equal(classify('https://swr.vercel.app/', at('https://vercel.com/oss/swr')), 'ok');
+  assert.equal(classify('https://stately.ai/docs/xstate', at('https://stately.ai/docs/xstate/v5')), 'ok');
+  assert.equal(classify('https://stately.ai/docs/graph', at('https://stately.ai/docs/xstate/v5/graph')), 'moved');
+  assert.equal(classify('https://floating-ui.com/docs/useDismiss', at('https://floating-ui.com/docs/usedismiss')), 'moved');
+});
+
+test('a moved link keeps its fragment, drops a query the original lacked, and points an RFC at its document', async () => {
+  const { movedTo } = await import('../../scripts/check-case-sources.mjs');
+  assert.equal(movedTo('https://lodash.com/docs/4.17.15#debounce', 'https://lodash.com/docs/4.18.1'), 'https://lodash.com/docs/4.18.1#debounce');
+  assert.equal(movedTo('https://ai.google.dev/gemini-api/docs/embeddings', 'https://aistudio.google.com/docs/embeddings?auto_signin=false'), 'https://aistudio.google.com/docs/embeddings');
+  assert.equal(movedTo('https://www.rfc-editor.org/rfc/rfc4180', 'https://www.rfc-editor.org/info/rfc4180/'), 'https://www.rfc-editor.org/rfc/rfc4180.html');
+});

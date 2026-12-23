@@ -56,6 +56,8 @@ export function classify(url, r) {
   if (r.status !== 200) return 'unreachable';
   if (SOFT_404.test(title(r.body || ''))) return 'dead';
   if (/member-only story/i.test(r.body || '')) return 'paywalled';
+  if (/(^|\.)doi\.org$/.test(from.hostname) || from.pathname === '/' || /\/latest(\/|$)/.test(from.pathname)) return 'ok';
+  if (to.hostname === from.hostname && to.pathname.startsWith(`${from.pathname.replace(/\/$/, '')}/`)) return 'ok';
   if (norm(url) === norm(r.finalUrl)) return 'ok';
   if (!keepsArticle(url, r.finalUrl)) return 'dead';
   return /(^|\.)youtu\.be$/.test(from.hostname) ? 'ok' : 'moved';

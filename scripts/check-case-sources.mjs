@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Usage: node scripts/check-case-sources.mjs [--out=report.md] [--data=web-features-data.json] [--skip-links] [--limit=N]
+// Usage: node scripts/check-case-sources.mjs [--out=report.md] [--write] [--data=web-features-data.json] [--skip-links] [--limit=N]
 import { readFile, writeFile } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -87,6 +87,23 @@ async function checkLinks(links, limit) {
   return results.sort((a, b) => a.url.localeCompare(b.url));
 }
 
+export function movedTo(url, finalUrl) {
+  const from = new URL(url);
+  const to = new URL(finalUrl);
+  if (!from.search) to.search = '';
+  if (!to.hash) to.hash = from.hash;
+  const rfc = to.hostname === 'www.rfc-editor.org' && to.pathname.match(/^\/info\/(rfc\d+)\/?$/);
+  return rfc ? `https://www.rfc-editor.org/rfc/${rfc[1]}.html` : to.href;
+}
+
+async function writeMoves(moved) {
+  const file = new URL('src/_data/mvp-references.json', root);
+  let text = await readFile(file, 'utf8');
+  const attr = (u) => `href=\\"${u.replace(/&/g, '&amp;')}\\"`;
+  for (const r of moved) text = text.replaceAll(attr(r.url), attr(movedTo(r.url, r.finalUrl)));
+  await writeFile(file, text);
+}
+
 async function main() {
   const args = Object.fromEntries(process.argv.slice(2).map((a) => { const [k, v] = a.replace(/^--/, '').split('='); return [k, v ?? true]; }));
   const manifest = JSON.parse(await readFile(new URL('src/_data/manifest.json', root), 'utf8'));
@@ -110,7 +127,7 @@ async function main() {
   const linkResults = args['skip-links'] ? [] : await checkLinks(links, Number(args.limit) || 0);
   const inCases = (url) => [...links.get(url)].map(caseLink).join('; ');
   const by = (v) => linkResults.filter((r) => r.verdict === v);
-  const dead = by('dead').map((r) => `- ${r.url} (${r.status || r.error}), in ${inCases(r.url)}`);
+  const dead = by('dead').map((r) => `- ${r.url} (${r.finalUrl !== r.url ? `goes to ${r.finalUrl}` : r.status || r.error}), in ${inCases(r.url)}`);
   const moved = by('moved').map((r) => `- ${r.url} now goes to ${r.finalUrl}, in ${inCases(r.url)}`);
   const unchecked = [...by('blocked'), ...by('unreachable'), ...by('paywalled')].map((r) => `- ${r.url} (${r.status || r.error})`);
 
@@ -131,6 +148,7 @@ async function main() {
     ...sections.filter(([, rows]) => rows.length).flatMap(([title, rows]) => ['', `## ${title} (${rows.length})`, '', ...rows]),
   ].join('\n') + '\n';
   if (args.out) await writeFile(args.out, body);
+  if (args.write) await writeMoves(by('moved'));
   console.log(JSON.stringify(counts));
 }
 
