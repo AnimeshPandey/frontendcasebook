@@ -40,6 +40,7 @@ export function readHar(json) {
     if (json && json.lighthouseVersion) throw new Error('This is a Lighthouse report. Open it in the Lighthouse explainer instead.');
     throw new Error('This is not a HAR file: it has no log.entries.');
   }
+  if (!json.log.entries.length) throw new Error('This HAR has no requests in it. Open the Network panel before you load the page, then export.');
   return json.log;
 }
 
@@ -93,9 +94,9 @@ export function explainHar(json) {
     }
     const enc = header(r.headers || [], 'content-encoding');
     if (r.status === 200 && TEXT.test(type) && (r.content?.size ?? 0) > 1400 && (!enc || enc === 'identity')) add('uncompressed', e, `${type.split(';')[0]}`);
-    if (/javascript|ecmascript/i.test(type) || /\.m?js$/i.test(path)) {
+    if (r.status < 400 && (/javascript|ecmascript/i.test(type) || /\.m?js$/i.test(path))) {
       if (size > 200 * 1024) add('big-js', e);
-      if (site && originOf(q.url) !== site && r.status < 400) add('third-party-js', e, originOf(q.url));
+      if (site && originOf(q.url) !== site) add('third-party-js', e, originOf(q.url));
     }
     if ((e.timings?.wait ?? 0) > 600) add('slow', e, `${Math.round(e.timings.wait)} ms waiting`);
   }

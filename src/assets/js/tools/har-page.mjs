@@ -44,13 +44,13 @@ function render(r) {
     h('dt', {}, 'Site'), h('dd', {}, r.site || 'unknown'),
     h('dt', {}, 'Requests'), h('dd', {}, nf.format(r.requests), r.origins > 1 ? ` to ${nf.format(r.origins)} origins` : ''),
     h('dt', {}, 'Transferred'), h('dd', {}, size(r.bytes)),
-    r.span != null ? [h('dt', {}, 'Over'), h('dd', {}, `${(r.span / 1000).toFixed(1)} s`)] : null,
+    r.span != null ? [h('dt', {}, 'Over'), h('dd', {}, r.span < 1000 ? `${Math.round(r.span)} ms` : `${(r.span / 1000).toFixed(1)} s`)] : null,
     r.creator ? [h('dt', {}, 'Recorded by'), h('dd', {}, r.creator)] : null);
   fill($('[data-findings]'), r.findings.map(finding));
   fill($('[data-strip-status]'));
   $('[data-out]').hidden = false;
   const faults = r.findings.filter((f) => f.id !== 'sensitive').length;
-  return `Read the HAR: ${nf.format(r.requests)} ${r.requests === 1 ? 'request' : 'requests'}, ${faults ? `${nf.format(faults)} kinds of fault found` : 'no faults found'}.`;
+  return `Read the HAR: ${nf.format(r.requests)} ${r.requests === 1 ? 'request' : 'requests'}, ${faults ? `${nf.format(faults)} ${faults === 1 ? 'kind' : 'kinds'} of fault found` : 'no faults found'}.`;
 }
 
 $('[data-strip]').addEventListener('click', async () => {

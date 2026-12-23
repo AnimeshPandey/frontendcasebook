@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { explainHar, stripHar, ORDER } from '../../src/assets/js/tools/har.mjs';
+import { size } from '../../src/assets/js/tools/shared.mjs';
 
 const raw = readFileSync(new URL('../fixtures/tools/shop.har', import.meta.url), 'utf8');
 const har = () => JSON.parse(raw);
@@ -57,7 +58,18 @@ test('a CORS preflight is found (entry copied from the sample and turned into OP
   assert.equal(explainHar(h).findings.find((f) => f.id === 'preflight').count, 1);
 });
 
+test('a big 404 is not counted as a big script', () => {
+  const h = har();
+  h.log.entries[9].response._transferSize = 500 * 1024;
+  assert.equal(explainHar(h).findings.find((f) => f.id === 'big-js').count, 1);
+});
+
 test('files that are not HAR get a plain reason', () => {
   assert.throws(() => explainHar({ lighthouseVersion: '13.9.0' }), /Lighthouse report/);
   assert.throws(() => explainHar({ log: {} }), /not a HAR file/);
+  assert.throws(() => explainHar({ log: { entries: [] } }), /no requests in it/);
+});
+
+test('sizes read as words a person would say', () => {
+  assert.deepEqual([0, 1, 2, 1023, 1024, 5 * 1024 * 1024, 123456789012, 61728394506000].map(size), ['0 bytes', '1 byte', '2 bytes', '1023 bytes', '1 KB', '5.0 MB', '115.0 GB', '57,489.0 GB']);
 });
