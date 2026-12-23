@@ -1,0 +1,28 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const map = require('../../lib/tool-cases.json');
+const tools = require('../../src/_data/tools.json');
+const { cases } = require('../../src/_data/manifest.json');
+const axe = require('axe-core');
+const live = new Set(cases.filter((c) => c.status === 'live').map((c) => c.slug));
+const audits = new Set([12, 13].flatMap((n) => Object.keys(require(`../fixtures/tools/lighthouse-${n}.json`).audits)));
+
+test('every finding links to a live case', () => {
+  for (const [tool, m] of Object.entries(map)) for (const [id, slug] of Object.entries(m)) assert.ok(live.has(slug), `${tool} ${id} → ${slug} is not live`);
+});
+
+test('mapped ids are real axe rules and Lighthouse audits', () => {
+  const rules = new Set(axe.getRules().map((r) => r.ruleId));
+  for (const id of Object.keys(map.axe)) assert.ok(rules.has(id), `axe has no rule ${id}`);
+  for (const id of Object.keys(map.lighthouse)) assert.ok(audits.has(id), `Lighthouse 12 and 13 have no audit ${id}`);
+});
+
+test('each tool names the live cases its own build uses', () => {
+  for (const t of Object.values(tools)) {
+    assert.ok(t.builtWith.length > 0, t.slug);
+    for (const b of t.builtWith) assert.ok(live.has(b.slug) && b.how, `${t.slug} built with ${b.slug}`);
+  }
+});

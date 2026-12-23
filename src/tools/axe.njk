@@ -1,0 +1,34 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: cases
+title: "axe results explainer"
+description: "Drop axe-core results as JSON, from Playwright, CI or the browser. Rules grouped by component and linked to the Casebook's accessibility cases, with the failing HTML shown. Nothing is uploaded."
+hubStyles: true
+toolStyles: true
+toolCsp: "connect-src 'self'; form-action 'none'"
+permalink: /tools/axe/index.html
+---
+{% from "partials/tools.njk" import intake, privacy, builtWith %}
+<div class="casebook-hub tool" data-tool="axe">
+  <header class="casebook-hub__hero">
+    <p class="tool-crumb"><a href="{{ '/tools/' | url }}">Tools</a></p>
+    <h1 class="casebook-hub__title">{{ tools.axe.title }}</h1>
+    <p class="casebook-hub__subtitle">{{ tools.axe.summary }}</p>
+  </header>
+  <details class="tool-how">
+    <summary>Where to get the JSON</summary>
+    <ul>
+      <li>With Playwright and <code>@axe-core/playwright</code>: write <code>JSON.stringify(await new AxeBuilder({ page }).analyze())</code> to a file.</li>
+      <li>In any page that loads axe-core: run <code>copy(JSON.stringify(await axe.run()))</code> in the DevTools console, then paste here.</li>
+      <li>A JSON array of results, one per page, is read as one report.</li>
+    </ul>
+    <p>Lighthouse's accessibility audits are axe rules too: drop a Lighthouse report in the <a href="{{ '/tools/lighthouse/' | url }}">Lighthouse explainer</a>.</p>
+  </details>
+  {{ intake('.json,application/json', 'results file', [{ file: 'axe-two-pages.json', name: 'the sample results', label: 'Try sample results' }]) }}
+  <p class="tool-note">The sample is real axe-core 4.14 output from two test pages built to fail: a shop page and a checkout form.</p>
+  <script type="application/json" data-cases>{{ toolCases.axe | dump | replace("<", "\\u003c") | safe }}</script>
+  <div class="tool-out" data-out hidden></div>
+  {{ builtWith(tools.axe, toolCases.titles) }}
+  {{ privacy() }}
+</div>
+<script type="module" src="{{ '/assets/js/tools/axe-page.mjs' | url }}"></script>
