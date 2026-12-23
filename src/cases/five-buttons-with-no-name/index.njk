@@ -1,0 +1,183 @@
+---
+description: "An issue tracker's five icon buttons had no accessible name, so an agent reading the accessibility tree saw five bare buttons and guessed. In the demo's first run it finished 7 of 12 tasks and archived 3 issues by mistake. With every control named, it finished 12 of 12."
+slug: five-buttons-with-no-name
+relatedCases:
+  - slug: testing-library-user-first
+  - slug: accessibility-axe-ci
+  - slug: alt-text-decorative
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Archived, and nobody asked</h2>
+  <div class="tone-junior">
+    <p>
+      Halvor runs support for a small company that keeps its bugs in a web app. He asked a browser agent to do 12 small jobs there: assign this issue to me, watch that one, mark another as urgent. When he checked, 3 issues had been archived, and he had not asked for any archiving. The demo below replays his 12 jobs, and its first run archives the same 3.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The agent's log showed what it had been reading. The toolbar's five icon buttons came through as five lines that said <code>button</code>, with no name after them. To find Assign to me, it had to guess. In the demo's first run of the same 12 jobs, 7 finished, 2 were given up and 3 issues were archived by mistake.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The two text buttons, Move to Done and Post comment, never went wrong. The comment box never went wrong either, though it had no name. It was the only textbox on the page, so a guess could not miss.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Agents look for names</h2>
+  <div class="tone-junior">
+    <p>
+      Browsers keep a second version of every page, called the accessibility tree. It lists each control by its role, such as button or textbox, and its name, such as Archive issue. Screen readers read this tree aloud, and many agents read it too. A button that holds only an icon has no name in the tree, so the agent gets "button" and nothing else.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A button's name comes from its text, an <code>aria-label</code>, or the element that <code>aria-labelledby</code> points to. An SVG icon marked <code>aria-hidden</code> adds nothing, which is right for a decorative icon and leaves an icon-only button empty. Playwright MCP, one way to let an agent drive a browser, gives the agent accessibility snapshots of the page instead of screenshots. In the book's simulation, agents reading the tree finished 70.1% of tasks when 15% of controls had no name, and 99.6% when every control had one.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      An unnamed control is a guess among the unnamed controls of the same role. One bare textbox is easy to find. For the demo's agent, five bare buttons mean a one in five chance on the first press. Agents that work from screenshots see the icons and need no names, but they pay in time: 66.9 s a task in the book's simulation, against 43.6 s for a tree-reading agent with every control named.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Zuzana names the buttons</h2>
+  <div class="tone-junior">
+    <p>
+      Zuzana, a front-end developer on the tracker, turned on the full-page accessibility tree in Chrome's DevTools. Five of the toolbar's buttons had no name. She gave each one an <code>aria-label</code> with the words a person would use, such as Assign to me and Archive issue.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      She also tied the words Add a comment to the comment box with a <code>label</code> element, though the agent had never missed it. With one textbox on the page, that had been luck. A search box added later would have made the comment box a guess too.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Then she added a test. It takes the page's aria snapshot, the same kind of tree text Playwright MCP gives an agent, and fails when any control line has no name. In the demo, the same 12 jobs against the named toolbar finish 12 of 12 in 21 presses, with none wrong.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Icon buttons with no accessible name, so a tree-reading agent guesses (broken) vs. an aria-label on every icon button and a label on every field (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Run the 12 jobs</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Run the 12 tasks" in both versions. What a person sees is the same in both. Compare the tree text under it, which is what the agent gets.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the first run without names, 7 tasks finish, 11 presses land on the wrong button and 3 issues are archived. Press again and the guesses change. The average, worked out over every possible guess, stays at 5.5 tasks finished and 3.5 issues archived.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The agent here is a short script with no memory: it never learns that unnamed button 5 is Archive issue. A real agent might reason from the order of the buttons or stop and ask. Either way it is working without the one fact the page could have given it.
+    </p>
+  </div>
+
+  {% demo {"title":"An agent does 12 jobs on an issue page whose icon buttons have no accessible name (broken) or have an aria-label each (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo shows the accessibility tree of an issue page, then runs 12 tasks with an agent that finds controls by role and name.","broken":"Icon buttons, no names","fixed":"Every control named","label":"Showing: Every control named"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      The fix is one attribute on each icon button and a label for each field. Keep <code>aria-hidden</code> on the icon: the name now comes from <code>aria-label</code>, and the icon is decoration. Where there is room, a visible word is better still: MDN's advice is to use visible text as the name when you can.
+    </p>
+    <pre class="case-code"><code>&lt;button type="button" aria-label="Archive issue"&gt;
+  &lt;svg aria-hidden="true"&gt;…&lt;/svg&gt;
+&lt;/button&gt;
+
+&lt;label for="comment"&gt;Add a comment&lt;/label&gt;
+&lt;textarea id="comment"&gt;&lt;/textarea&gt;</code></pre>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A <code>title</code> attribute does give a button a name, and axe's <code>button-name</code> rule passes it. Its tooltip is the problem: MDN lists people on touch screens and people using keyboards among those it fails. Use <code>aria-label</code>, and catch the next unnamed button with a test on the tree itself.
+    </p>
+    <pre class="case-code"><code>test('every control on the issue page has a name', async ({ page }) =&gt; {
+  await page.goto('/issues/104');
+  const tree = await page.locator('main').ariaSnapshot();
+  const bare = tree.split('\n').filter((line) =&gt;
+    /^\s*- (button|textbox|link|checkbox|combobox)( \[[^\]]*\])*(:.*)?$/.test(line));
+  expect(bare).toEqual([]);
+});</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Names also need to tell controls apart. In a list of 20 issues, 20 buttons named Archive issue are all named and still alike. They work when each sits in a list item or table row, which the tree shows next to the issue's title, or when each name carries its issue.
+    </p>
+    <p>
+      Past names, a page can declare its actions as tools, so an agent calls assign directly instead of finding a button. WebMCP is a draft for this from a W3C community group. In the book's simulation, declared tools finished 100.0% of tasks in 2.5 steps and 6.3 s, against 14.5 steps and 43.6 s for a fully named tree. Tools are a second interface to keep in step with the buttons, so the book suggests building both from one list of actions.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A button holds only an SVG icon marked aria-hidden, and nothing else names it. What does an agent reading the accessibility tree get?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The icon's drawing, which it can match to an action</button>
+    <button class="case-check__opt" data-correct>A line that says button, with no name to go on</button>
+    <button class="case-check__opt">The button's class name, which says what it does</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the accessibility tree lists each control by its role and name, and an icon marked aria-hidden adds nothing to the name, so the agent gets "button" and nothing else.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">In the demo, the comment box has no name either, yet the agent never misses it. Why?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>It is the only textbox, so even a guess picks it</button>
+    <button class="case-check__opt">The words Add a comment above it give the box its name</button>
+    <button class="case-check__opt">Agents find textboxes by position and buttons by name</button>
+  </div>
+  <p class="case-check__why">The hook and concept chapters: an unnamed control is a guess among the unnamed controls of the same role, and the comment box was the only textbox. The words above it were a plain paragraph; in the story chapter Zuzana ties them to the box with a label element.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A teammate suggests title="Archive issue" on the icon button instead of an aria-label. What does the case say?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Title is ignored by agents and screen readers, so it does nothing</button>
+    <button class="case-check__opt">Title is the better fix, since one attribute gives a name and a tooltip</button>
+    <button class="case-check__opt" data-correct>Title does give a name, but its tooltip fails touch and keyboard users</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: a title attribute does give a button a name, and axe's button-name rule passes it, but MDN lists people on touch screens and people using keyboards among those its tooltip fails, so use aria-label.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A control with no name is one an agent can only guess at.</div>
+        <div class="tone-mid">Give every icon button an aria-label and every field a label, then test the tree.</div>
+        <div class="tone-staff">Names must exist and tell controls apart; past that, declare the actions as tools from the same list.</div>
+      </li>
+    </ul>
+  </div>
+</section>
