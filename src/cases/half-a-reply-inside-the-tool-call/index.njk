@@ -1,0 +1,206 @@
+---
+description: "A recipe app's assistant streamed its reply as AG-UI events, and the app added every piece of text to the newest bubble. In the demo, a search opens halfway through a sentence and 55 of its 109 characters land in the tool call, and a run that fails says Thinking… forever. Matching each event to its message or tool call by id misplaces none and shows the failure."
+slug: half-a-reply-inside-the-tool-call
+relatedCases:
+  - slug: tool-call-panel-transparency
+  - slug: streaming-tokens-ui-buffer
+  - slug: a2ui-streaming-panels
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Cut off at "mi"</h2>
+  <div class="tone-junior">
+    <p>
+      Paulina asked a recipe app's assistant for something vegetarian for dinner, under 30 minutes. The reply stopped in the middle of a word: "I'll look for vegetarian dinners that take under 30 mi". Under it, a box labelled search_recipes showed the rest of the sentence, wedged between curly brackets.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The assistant's server sends its work as small events: a piece of text, the start of a tool call, a piece of that call's arguments. The app added every piece of text to the newest bubble on screen. The search opened while the sentence was still arriving, so the rest of the sentence went into the search. In the demo, that is 55 of the sentence's 109 characters, and the search's arguments stop being valid JSON.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The same code had a second gap. It counted a run as over only when a finish event arrived. When the model failed halfway through an answer, the server sent RUN_ERROR, the app ignored it, and the page said "Thinking…" until Paulina reloaded.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Every piece names its owner</h2>
+  <div class="tone-junior">
+    <p>
+      Each event in the stream says what it belongs to. A piece of text carries the id of its message, and a piece of a tool call carries the id of that call. An app that looks up the owner by id puts every piece in the right place, however the pieces are mixed.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      AG-UI is an open protocol for the events an agent's server sends to the app a person uses. A message opens with TEXT_MESSAGE_START, grows with TEXT_MESSAGE_CONTENT and closes with TEXT_MESSAGE_END, all matched by messageId. Tool calls do the same with toolCallId. The spec lets a server interleave them freely, so a tool call may open while a message is still streaming. The client keeps a set of open ids instead of one "current bubble".
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The run has rules of its own. A stream must begin with RUN_STARTED or RUN_ERROR, and only RUN_FINISHED or RUN_ERROR ends a run. RUN_FINISHED is allowed only when everything the run opened has closed. A connection that drops before either is a truncated run, and the spec says a client must not invent a RUN_FINISHED for a run whose ending it never received.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Two lists and a set of open ids</h2>
+  <div class="tone-junior">
+    <p>
+      Lior, who builds the app's chat screen, rewrote the code that reads the stream. It keeps one list of messages and one of tool calls, and finds each by its id. The search box now shows only the search, under the reply that started it, and the sentence stays whole.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Lior also made the tool card wait. AG-UI says a client must not act on a tool call's arguments before TOOL_CALL_END, because until then the text is only the start of what is coming. The card says the arguments are still arriving, and reads them as JSON once the call closes. In the demo they parse in the fixed version, and in the broken one half a sentence sits in the middle of them.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Then Lior listed the ways a run can end and what the screen says for each. RUN_FINISHED shows the answer. RUN_ERROR shows the error and keeps the text that arrived. A stream that stops with neither says the connection was lost and offers to try again. No ending leaves "Thinking…" on screen.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Every piece of text goes to the newest bubble and only a finish event ends a run (broken) vs. every event matched to its message or tool call by id, with RUN_ERROR and a dropped stream ending the run too (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Stream one reply</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Stream the run" in both versions, and read the first reply and the search box under it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Then press "Stream a run that fails". The server sends RUN_ERROR partway through the answer. Watch the last line in each version.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Both versions read the same 66 events in the same order. Two things differ: how each event finds what it belongs to, and which events end a run.
+    </p>
+  </div>
+
+  {% demo {"title":"One agent run of 66 AG-UI events, read by code that adds text to the newest bubble (broken) or code that matches every event to its message or tool call by id (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo streams one agent run, where a tool call opens halfway through a sentence, through two versions of the code that reads it.","broken":"Newest bubble","fixed":"Matched by id","label":"Showing: Matched by id"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Show a tool call inside the reply that started it. In AG-UI the event that opens a tool call can name its parent message, which attaches the call to that reply. The fixed demo draws the search card under the first reply for this reason, so people can see which sentence asked for the search.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Give each ending its own words on screen. RUN_ERROR carries a message for a person to read, so show it and keep the text that already arrived. Only a new RUN_STARTED may follow RUN_ERROR, so no more of that answer is coming. A connection that drops before RUN_FINISHED or RUN_ERROR is a truncated run, and a 200 response alone does not mean the run succeeded. AG-UI over HTTP has no resumption, so trying again starts a new run with a new runId.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Matching by id has a trap of its own. In AG-UI a closed message can be reopened: a TEXT_MESSAGE_START with an id the client already has continues that message, and new content appends. A server that restates a thread by streaming the old messages again, to a client that still holds them, makes every one of them show twice. MESSAGES_SNAPSHOT replaces a known message in place and appends only new ones, so restate history with it. The sketch below handles messages; tool calls follow the same rules, keyed by toolCallId.
+    </p>
+    <pre class="case-code"><code>const createClient = () =&gt; ({ status: 'idle', messages: [], open: new Set() });
+
+function apply(c, e) {
+  const key = `message:${e.messageId}`;
+  switch (e.type) {
+    case 'RUN_STARTED':
+      return Object.assign(c, { status: 'running' });
+    case 'TEXT_MESSAGE_START':
+      if (c.open.has(key)) return Object.assign(c, { status: 'rejected' });
+      c.open.add(key);
+      // a known id reopens its message, so new content appends
+      if (!c.messages.some((m) =&gt; m.id === e.messageId)) c.messages.push({ id: e.messageId, content: '' });
+      return c;
+    case 'TEXT_MESSAGE_CONTENT':
+      if (!c.open.has(key)) return Object.assign(c, { status: 'rejected' });
+      c.messages.find((m) =&gt; m.id === e.messageId).content += e.delta;
+      return c;
+    case 'TEXT_MESSAGE_END':
+      c.open.delete(key);
+      return c;
+    case 'RUN_FINISHED':
+      return Object.assign(c, { status: c.open.size ? 'rejected' : 'succeeded' });
+    case 'RUN_ERROR':
+      return Object.assign(c, { status: 'failed', error: e.message });
+    default:
+      return c;
+  }
+}
+
+const finish = (c) =&gt; (c.status === 'running' ? { ...c, status: 'truncated' } : c);</code></pre>
+    <pre class="case-code"><code>test('text that arrives while the search is open stays in its message', () =&gt; {
+  const c = finish(agentRun().reduce(apply, createClient()));
+  expect(c.status).toBe('succeeded');
+  expect(c.messages[0].content).toBe("I'll look for vegetarian dinners that take under 30 minutes, then pick the three with the fewest ingredients.");
+  expect(finish(agentRun().slice(0, 20).reduce(apply, createClient())).status).toBe('truncated');
+});</code></pre>
+    <p>
+      Keep unknown and wrong apart. AG-UI says an event type the client does not recognise must not abort the run, because the server may be newer, so drop it with a warning. A field the protocol does describe, holding a value the schema rejects, must fail the run: a messageId sent as the number 3 is a bug, and quietly turning it into "3" hides it until it surfaces somewhere harder to find.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">An assistant's reply is streaming in, and a tool call opens halfway through the sentence. How does the fixed app decide where each new piece of text goes?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It adds each piece to whichever bubble opened most recently</button>
+    <button class="case-check__opt" data-correct>It reads the message id that each piece of text carries</button>
+    <button class="case-check__opt">It holds the text back until the tool call has finished</button>
+  </div>
+  <p class="case-check__why">The concept chapter: a piece of text carries the id of its message and a piece of a tool call carries the id of that call, so an app that looks up the owner by id puts every piece in the right place, however the pieces are mixed.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The server sends RUN_ERROR halfway through an answer. What should the chat screen show?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">"Thinking…", since a later event may still bring the rest of the answer</button>
+    <button class="case-check__opt">Nothing from this run, since text from a failed run can't be trusted</button>
+    <button class="case-check__opt" data-correct>The error, with the text that arrived before it still on screen</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: RUN_ERROR carries a message for a person to read, so show it and keep the text that already arrived. Only a new RUN_STARTED may follow RUN_ERROR, so no more of that answer is coming.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A client still holds a thread's messages when the server restates the history by streaming every old message again with the same ids. What happens in a client that follows AG-UI?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Each reopened message appends, so every old message shows twice</button>
+    <button class="case-check__opt">Each old message is replaced, since a known id starts it afresh</button>
+    <button class="case-check__opt">The run is rejected, since a closed id can never be opened again</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: a TEXT_MESSAGE_START with an id the client already has reopens that message and new content appends, so restate history with MESSAGES_SNAPSHOT, which replaces known messages in place.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Put each piece of a stream where its id says it belongs.</div>
+        <div class="tone-mid">Track every open message and tool call by id, and read a tool's arguments only after TOOL_CALL_END.</div>
+        <div class="tone-staff">End a run only on RUN_FINISHED or RUN_ERROR, call a silent stop truncated, and restate history with snapshots.</div>
+      </li>
+    </ul>
+  </div>
+</section>
