@@ -47,3 +47,12 @@ test('each predict snippet links the live case its bank entry names', async () =
   assert.deepEqual(Object.keys(map.predict).sort(), BANK.map((s) => s.id).sort());
   for (const s of BANK) assert.equal(map.predict[s.id], s.case, s.id);
 });
+
+test('names, focus and cascade finding ids are ones their tools report', async () => {
+  const { ORDER: names } = await import('../../src/assets/js/tools/names.mjs');
+  const { ORDER: focus } = await import('../../src/assets/js/tools/focus.mjs');
+  const { FINDINGS: cascade } = await import('../../src/assets/js/tools/cascade.mjs');
+  for (const id of Object.keys(map.names)) assert.ok(names.includes(id), `no name finding ${id}`);
+  for (const id of Object.keys(map.focus)) assert.ok(focus.includes(id), `no focus finding ${id}`);
+  for (const id of Object.keys(map.cascade)) assert.ok(cascade.includes(id), `no cascade finding ${id}`);
+});

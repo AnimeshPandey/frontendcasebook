@@ -162,7 +162,7 @@ export function virtualList(box, render) {
   };
 }
 
-export function sandbox({ html, css = '', probe, arg = {}, width, height = 420, title }) {
+export function sandbox({ html, css = '', probe, arg = {}, width, height = 420, title, scripts = [] }) {
   const nonce = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
   const doc = new DOMParser().parseFromString(html, 'text/html');
   doc.querySelectorAll('script, meta, base, link, iframe, frame, frameset, object, embed, portal').forEach((el) => el.remove());
@@ -172,7 +172,8 @@ export function sandbox({ html, css = '', probe, arg = {}, width, height = 420, 
   const csp = `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:`;
   const run = `addEventListener('click', (e) => e.preventDefault(), true);
 addEventListener('load', () => { let out; try { out = { ok: (${probe})(${JSON.stringify(arg).replace(/</g, '\\u003c')}) }; } catch (e) { out = { error: String(e.message) }; } parent.postMessage({ probe: out }, '*'); });`;
-  frame.srcdoc = `<!doctype html><html lang="en"><head><meta http-equiv="Content-Security-Policy" content="${csp}"><meta name="viewport" content="width=device-width, initial-scale=1"><style>${css.replace(/<\/style/gi, '<\\/style')}</style>${head}</head><body>${doc.body.innerHTML}<script nonce="${nonce}">${run}</script></body></html>`;
+  const own = scripts.map((s) => `<script nonce="${nonce}">${s.replace(/<\/script/gi, '<\\/script')}</script>`).join('');
+  frame.srcdoc = `<!doctype html><html lang="en"><head><meta http-equiv="Content-Security-Policy" content="${csp}"><meta name="viewport" content="width=device-width, initial-scale=1"><style>${css.replace(/<\/style/gi, '<\\/style')}</style>${head}</head><body>${doc.body.innerHTML}${own}<script nonce="${nonce}">${run}</script></body></html>`;
   const done = new Promise((resolve, reject) => {
     const stop = () => {
       clearTimeout(timer);
