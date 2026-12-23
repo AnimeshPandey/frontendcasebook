@@ -26,6 +26,7 @@ const DEFAULT_PAGES = [
   '/book/01-debounce-throttle/',
   '/book/quiz/',
   '/book/cards/',
+  '/book/drill/',
   '/book/rounds/01-typeahead/',
   '/book/concepts/',
   '/404.html',
