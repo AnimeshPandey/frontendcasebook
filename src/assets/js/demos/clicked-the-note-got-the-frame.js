@@ -167,13 +167,13 @@ function setup(vp, mode) {
   const shapes = buildBoard();
   const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 1), 3);
   vp.innerHTML = `
-    <p style="margin:0;font-size:13px;">${fixed
+    <p class="dk-m-0 dk-fs-13">${fixed
       ? 'The editor checks shapes from the last drawn to the first, and maps the point into each shape\'s own space before comparing it with the width and height.'
       : 'The editor checks shapes in the order it drew them, and takes the first whose upright box holds the point. The dashed line shows the box it used.'}</p>
-    <p id="cnf-keys-${mode}" style="margin:6px 0 0;font-size:12px;color:var(--casebook-ink-muted);">Click a shape. By keyboard: Tab to the board, move the crosshair with the arrow keys (Shift for bigger steps), and press Enter to click.</p>
+    <p class="dk-m-t6 dk-fs-12 dk-muted" id="cnf-keys-${mode}">Click a shape. By keyboard: Tab to the board, move the crosshair with the arrow keys (Shift for bigger steps), and press Enter to click.</p>
     <canvas data-board tabindex="0" role="application" aria-label="Whiteboard with a frame, three notes and one tilted note" aria-describedby="cnf-keys-${mode}" width="${Math.round(W * dpr)}" height="${Math.round(H * dpr)}" style="display:block;width:100%;max-width:480px;height:auto;margin-top:8px;touch-action:manipulation;"></canvas>
     <button class="dk-btn dk-mt-8" type="button" data-run>Try six clicks</button>
-    <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.5;overflow-wrap:anywhere;">Nothing selected yet.</div>`;
+    <div class="dk-mt-8 dk-fs-13 dk-lh-15 dk-break" data-out role="status">Nothing selected yet.</div>`;
   const canvas = vp.querySelector('[data-board]');
   const out = vp.querySelector('[data-out]');
   const st = { fixed, hover: null, sel: null, selRight: true, point: null, probes: null };
@@ -222,7 +222,7 @@ function setup(vp, mode) {
     redraw();
     out.innerHTML = `
       <ol style="margin:0;padding-left:20px;">${rows.map((r) => `<li style="padding:2px 0;">${r.what}: <strong class="dk-${r.right ? 'ok' : 'bad'}">selected ${r.picked}</strong></li>`).join('')}</ol>
-      <p style="margin:8px 0 0;"><strong class="dk-${wrong ? 'bad' : 'ok'}">${wrong} of ${rows.length} clicks selected the wrong thing.</strong> Of the board's ${m.points.toLocaleString('en-GB')} points, ${m.wrong.toLocaleString('en-GB')} (${m.pct}%) select something other than what is drawn there.</p>`;
+      <p class="dk-m-t8"><strong class="dk-${wrong ? 'bad' : 'ok'}">${wrong} of ${rows.length} clicks selected the wrong thing.</strong> Of the board's ${m.points.toLocaleString('en-GB')} points, ${m.wrong.toLocaleString('en-GB')} (${m.pct}%) select something other than what is drawn there.</p>`;
   });
 
   const live = () => { if (canvas.isConnected) redraw(); else { mo.disconnect(); mq.removeEventListener('change', live); } };

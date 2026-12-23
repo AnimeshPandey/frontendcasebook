@@ -103,18 +103,18 @@ const SELECT = 'display:block;width:100%;max-width:100%;min-height:44px;margin-t
 function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
-    <p style="margin:0;font-size:13px;">Kofi is signed in to app.example.com and opens the seven files on one task. Three came from a guest. ${fixed
+    <p class="dk-m-0 dk-fs-13">Kofi is signed in to app.example.com and opens the seven files on one task. Three came from a guest. ${fixed
       ? "Each file is sent with a type from its extension, nosniff, CSP sandbox, and inline only if the tool previews that type. One old export route moved with the files and still sends invoice.svg with only its uploaded type. The app's session cookie is SameSite=Lax."
       : 'Every file is served from app.example.com/files/ with the Content-Type its upload carried.'}</p>
-    ${fixed ? `<label style="display:block;margin-top:8px;font-size:13px;">Where files are served from<select data-host style="${SELECT}">${Object.entries(HOSTS).map(([k, h]) => `<option value="${k}">${h.label}</option>`).join('')}</select></label>` : ''}
+    ${fixed ? `<label class="dk-block dk-mt-8 dk-fs-13">Where files are served from<select data-host style="${SELECT}">${Object.entries(HOSTS).map(([k, h]) => `<option value="${k}">${h.label}</option>`).join('')}</select></label>` : ''}
     <div class="dk-mt-8">${btn('Open every attachment', 'data-run', true)}</div>
-    <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.5;overflow-wrap:anywhere;"></div>`;
+    <div class="dk-mt-8 dk-fs-13 dk-lh-15 dk-break" data-out role="status"></div>`;
   const select = vp.querySelector('[data-host]');
   const show = () => {
     const rows = run(fixed ? select.value : null);
     vp.querySelector('[data-out]').innerHTML = `
-      <ul style="list-style:none;margin:0;padding:0;">${rows.map((r) => `<li style="padding:6px 0;border-top:1px solid var(--casebook-border);"><strong>${r.file.name}</strong>, from ${r.file.from}${r.file.via && fixed ? `, through ${r.file.via}` : ''}: ${outcome(r)}<br><span style="font-size:12px;color:var(--casebook-ink-muted);">${hostOf(r.res.origin)}, ${sent(r.res.headers)}</span></li>`).join('')}</ul>
-      <p style="margin:8px 0 0;">${summary(rows, fixed)}</p>`;
+      <ul class="dk-list-none dk-m-0 dk-p-0">${rows.map((r) => `<li class="dk-p-6-0 dk-border-t"><strong>${r.file.name}</strong>, from ${r.file.from}${r.file.via && fixed ? `, through ${r.file.via}` : ''}: ${outcome(r)}<br><span class="dk-fs-12 dk-muted">${hostOf(r.res.origin)}, ${sent(r.res.headers)}</span></li>`).join('')}</ul>
+      <p class="dk-m-t8">${summary(rows, fixed)}</p>`;
   };
   vp.querySelector('[data-run]').addEventListener('click', show);
   if (select) select.addEventListener('change', show);
