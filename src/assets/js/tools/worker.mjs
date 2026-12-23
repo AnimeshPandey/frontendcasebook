@@ -3,6 +3,7 @@ import { explain as axe } from './axe.mjs';
 import { readLogs } from './logs.mjs';
 import { decodeStack } from './stack.mjs';
 import { explainHar, stripHar } from './har.mjs';
+import { worstCases } from './fixtures.mjs';
 
 const json = (explain) => async (input) => {
   const text = typeof input === 'string' ? input : await input.text();
@@ -20,6 +21,7 @@ const tools = {
   axe: json(axe),
   logs: readLogs,
   har: json(explainHar),
+  fixtures: json(worstCases),
   harStrip: async ({ data, options }) => {
     const { har, counts } = await json((j) => stripHar(j, options))(data);
     return { text: JSON.stringify(har, null, 2), counts };

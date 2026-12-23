@@ -1,0 +1,69 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: cases
+title: "Stacking context explainer"
+description: "Paste HTML and CSS, name the element that should be on top and the one that covers it, and see why: which stacking contexts trap it, and what to change. Your code renders in a sandboxed frame in your browser; nothing is uploaded."
+hubStyles: true
+toolStyles: true
+toolCsp: "connect-src 'self'; form-action 'none'"
+permalink: /tools/stacking/index.html
+---
+{% from "partials/tools.njk" import privacy, builtWith %}
+<div class="casebook-hub tool" data-tool="stacking">
+  <header class="casebook-hub__hero">
+    <p class="tool-crumb"><a href="{{ '/tools/' | url }}">Tools</a></p>
+    <h1 class="casebook-hub__title">{{ tools.stacking.title }}</h1>
+    <p class="casebook-hub__subtitle">{{ tools.stacking.summary }}</p>
+  </header>
+  <details class="tool-how">
+    <summary>What it checks</summary>
+    <ul>
+      <li>Every element that starts a stacking context, and why: position with a z-index, <code>position: fixed</code> or <code>sticky</code>, opacity below 1, a transform, filter, clip-path, mask, <code>will-change</code>, <code>contain</code>, <code>isolation: isolate</code>, a flex or grid item with a z-index, and the top layer.</li>
+      <li>For the two elements you name: the stacking context they are compared in, what each brings to that comparison, and which one wins.</li>
+      <li>The browser's own answer: where the two overlap, which one it actually draws on top.</li>
+    </ul>
+    <p>Scripts in what you paste do not run. Images load only from <code>data:</code> URLs, and links do nothing.</p>
+  </details>
+  <div class="tool-intake">
+    <label class="tool-paste__label" for="stacking-html">HTML</label>
+    <textarea class="tool-paste__box" id="stacking-html" rows="9" spellcheck="false" autocomplete="off" autocapitalize="off" data-html></textarea>
+    <label class="tool-paste__label" for="stacking-css">CSS</label>
+    <textarea class="tool-paste__box" id="stacking-css" rows="9" spellcheck="false" autocomplete="off" autocapitalize="off" data-css></textarea>
+    <div class="tool-pair">
+      <div class="tool-field">
+        <label for="stacking-a">Element that should be on top</label>
+        <input id="stacking-a" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="#menu" aria-describedby="stacking-sel" data-a>
+      </div>
+      <div class="tool-field">
+        <label for="stacking-b">Element that covers it</label>
+        <input id="stacking-b" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder=".card" aria-describedby="stacking-sel" data-b>
+      </div>
+    </div>
+    <p class="tool-note" id="stacking-sel">CSS selectors; the first match is used. Leave both empty to see only the stacking contexts.</p>
+    <div class="tool-samples">
+      <button type="button" class="btn btn--primary" data-go>Explain the stacking</button>
+      <button type="button" class="btn btn--ghost" data-sample data-html-url="{{ '/tools/samples/stacking/menu.html' | url }}" data-css-url="{{ '/tools/samples/stacking/menu.css' | url }}">Try a sample</button>
+    </div>
+    <p class="tool-note">The sample is the menu from "Dropdown Under the Modal": z-index 9999, inside a toolbar with a transform.</p>
+    <p class="tool-status" role="status" data-status></p>
+  </div>
+  <script type="application/json" data-cases>{{ toolCases.stacking | dump | replace("<", "\\u003c") | safe }}</script>
+  <div class="tool-out" data-out hidden>
+    <section class="tool-section" aria-labelledby="stacking-verdict">
+      <h2 class="tool-section__title" id="stacking-verdict">Why</h2>
+      <div class="tool-verdict" data-verdict></div>
+    </section>
+    <section class="tool-section" aria-labelledby="stacking-preview">
+      <h2 class="tool-section__title" id="stacking-preview">Preview</h2>
+      <div class="tool-previews" data-preview></div>
+    </section>
+    <section class="tool-section" aria-labelledby="stacking-tree">
+      <h2 class="tool-section__title" id="stacking-tree">Stacking contexts</h2>
+      <p class="tool-note">Each context orders only what is inside it. A context takes one place, its own z-index, in the context around it.</p>
+      <div data-tree></div>
+    </section>
+  </div>
+  {{ builtWith(tools.stacking, toolCases.titles) }}
+  {{ privacy("Your code renders in a sandboxed frame in this browser, with no network access and no scripts of its own.") }}
+</div>
+<script type="module" src="{{ '/assets/js/tools/stacking-page.mjs' | url }}"></script>
