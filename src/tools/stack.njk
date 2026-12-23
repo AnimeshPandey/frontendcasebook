@@ -1,0 +1,47 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: cases
+title: "Stack trace decoder"
+description: "Paste a minified stack trace from Chrome, Firefox, Safari or Node and add its source maps: each frame comes back as its original file, line and code. Read in your browser; nothing is uploaded."
+hubStyles: true
+toolStyles: true
+toolCsp: "connect-src 'self'; form-action 'none'"
+permalink: /tools/stack/index.html
+---
+{% from "partials/tools.njk" import privacy, builtWith %}
+<div class="casebook-hub tool" data-tool="stack">
+  <header class="casebook-hub__hero">
+    <p class="tool-crumb"><a href="{{ '/tools/' | url }}">Tools</a></p>
+    <h1 class="casebook-hub__title">{{ tools.stack.title }}</h1>
+    <p class="casebook-hub__subtitle">{{ tools.stack.summary }}</p>
+  </header>
+  <details class="tool-how">
+    <summary>Where to get the trace and the maps</summary>
+    <ul>
+      <li>The trace: from your error tracker, a console, or <code>error.stack</code>. Chrome, Edge and Node write frames as <code>at name (file:line:column)</code>; Firefox and Safari write <code>name@file:line:column</code>. Both work.</li>
+      <li>The maps: the <code>.map</code> files your build wrote next to each bundle, for that same release. A frame is matched to the map whose <code>file</code> field, or whose own name without <code>.map</code>, is the frame's file name.</li>
+      <li>Version 3 maps, index maps with sections included, as Vite, esbuild, webpack, Rollup and Turbopack write them.</li>
+    </ul>
+  </details>
+  <div class="tool-intake">
+    <label class="tool-paste__label" for="stack-trace">Stack trace</label>
+    <textarea class="tool-paste__box" id="stack-trace" rows="8" spellcheck="false" autocomplete="off" autocapitalize="off" data-trace></textarea>
+    <label class="tool-drop" data-drop>
+      <input class="tool-drop__input" type="file" accept=".map,.json,application/json" multiple data-file>
+      <span class="tool-drop__title">Choose source maps or drop them here</span>
+      <span class="tool-drop__note">Add as many as the trace needs. They are read on this device.</span>
+    </label>
+    <ul class="tool-maps" data-maps role="list"></ul>
+    <div class="tool-samples">
+      <button type="button" class="btn btn--primary" data-decode>Decode the trace</button>
+      <button type="button" class="btn btn--ghost" data-sample data-trace-url="{{ '/tools/samples/stack-chrome.txt' | url }}" data-map-url="{{ '/tools/samples/app-3f9c1a.min.js.map' | url }}">Try a sample trace</button>
+      <button type="button" class="btn btn--ghost" data-clear hidden>Remove the maps</button>
+    </div>
+    <p class="tool-note">The sample is a real Chrome 159 trace from a minified esbuild bundle of a three-file cart, with the map esbuild wrote for it.</p>
+    <p class="tool-status" role="status" data-status></p>
+  </div>
+  <div class="tool-out" data-out hidden></div>
+  {{ builtWith(tools.stack, toolCases.titles) }}
+  {{ privacy() }}
+</div>
+<script type="module" src="{{ '/assets/js/tools/stack-page.mjs' | url }}"></script>
