@@ -135,12 +135,47 @@ export function LikeButton({ postId, initialLikes, like }) {
   return &lt;button onClick={async () =&gt; setLikes(await like(postId))}&gt;♥ {likes}&lt;/button&gt;;
 }</code></pre>
     <p>
-      To check where the boundary sits, run <code>next build</code> and compare the route's First Load JS before and after, or open the DevTools Network panel and confirm the markdown parser's chunk never downloads.
+      To check where the boundary sits, open the DevTools Network panel and confirm the markdown parser's chunk never downloads. Next.js 16 removed the First Load JS figure from <code>next build</code> output, and its upgrade guide points to Lighthouse for downloaded sizes instead.
     </p>
     <p>
       A page that is interactive almost everywhere, such as an editor, gains little from pushing the boundary down; one <code>'use client'</code> near the top is enough there.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">An App Router article page needs <code>useState</code> for one like button. Where should the <code>'use client'</code> directive go?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">At the top of <code>page.tsx</code>, so every component on the page can use hooks</button>
+    <button class="case-check__opt">In the root layout, so the whole app shares a single client bundle</button>
+    <button class="case-check__opt" data-correct>In <code>LikeButton.tsx</code>, leaving the page itself a Server Component</button>
+  </div>
+  <p class="case-check__why">The story chapter: the team removed <code>'use client'</code> from the page and added it to <code>LikeButton.tsx</code> and <code>ShareMenu.tsx</code>, the only interactive parts, as Next.js's own docs advise instead of marking large parts of the UI.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A developer adds <code>'use client'</code> to the top of an App Router <code>page.tsx</code> so a like button can use state. Why does the markdown parser now download in every reader's browser?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The directive marks the module and everything it imports as client code</button>
+    <button class="case-check__opt">The directive covers only <code>page.tsx</code>, but Next.js bundles every library a route uses</button>
+    <button class="case-check__opt">The parser touches browser APIs, so Next.js moves it to the client once any client code exists</button>
+  </div>
+  <p class="case-check__why">The concept chapter: <code>'use client'</code> marks a module and everything it imports as client code, so putting it at the top of a page ships the page's whole import tree to the browser.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A Server Component page renders a client <code>LikeButton</code>. Which prop makes React stop with an error instead of rendering?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A Server Function imported from a file marked <code>'use server'</code></button>
+    <button class="case-check__opt" data-correct>An ordinary <code>onLike</code> arrow function written in the page</button>
+    <button class="case-check__opt">Other Server Components passed to it as <code>children</code></button>
+  </div>
+  <p class="case-check__why">The concept chapter: props crossing from server to client must be serializable, which means plain data, JSX and Server Functions. A normal function can't cross, and React stops with an error that says so.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

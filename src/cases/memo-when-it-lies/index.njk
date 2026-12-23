@@ -98,7 +98,7 @@ const Row = memo(RowView, (prev, next) =&gt; prev.order.id === next.order.id);
 // Fixed: stable props, default comparison
 const rowStyle = { padding: 8 };                    // module scope
 const filtersRef = useRef(filters);
-filtersRef.current = filters;
+useEffect(() =&gt; { filtersRef.current = filters; });   // refs are written after render, never during it
 const onOpen = useCallback((id) =&gt; open(id, filtersRef.current), []);
 &lt;Row order={order} style={rowStyle} onOpen={onOpen} /&gt;</code></pre>
         <div data-runner></div>
@@ -124,6 +124,42 @@ const onOpen = useCallback((id) =&gt; open(id, filtersRef.current), []);
       Avoid deep equality in <code>arePropsEqual</code>: it can freeze the page once someone grows the data. With React Compiler enabled, React memoizes components and values for you at build time, and the docs say you typically don't need <code>React.memo</code> anymore. Remaining hand-written comparisons are then the main place stale-closure bugs can hide, so review them first.
     </p>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Each order row is wrapped in <code>React.memo</code>, yet the Profiler shows every row rendering on each keystroke. Each row gets an inline style object and an inline arrow for onOpen. Why?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">memo only skips renders caused by a row's own state, not its parent's</button>
+    <button class="case-check__opt">memo needs a custom comparison function before it skips anything</button>
+    <button class="case-check__opt" data-correct>Those props are new objects on every render, so they never compare equal</button>
+  </div>
+  <p class="case-check__why">The concept chapter: for objects and functions the same means the very same object, and an inline style object or arrow is new on every render of the list, so memo's Object.is comparison always fails and the rows render anyway.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A team wants to wrap every component in <code>React.memo</code> by default. When is memo actually worth adding?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>When a component re-renders often with the same props and is expensive to render</button>
+    <button class="case-check__opt">Always, since the prop comparison costs less than any render it might save</button>
+    <button class="case-check__opt">Whenever a component takes object or function props, since those change most</button>
+    <button class="case-check__opt">Before any lag shows up, so slow renders never reach users</button>
+  </div>
+  <p class="case-check__why">The concept chapter: memo is only worth it when a component re-renders often with the same props and rendering it is expensive; if there's no visible lag the docs say it is unnecessary, and with props that are always new it is useless.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">To stop rows re-rendering when filters change, a team writes <code>memo(Row, (prev, next) =&gt; prev.order.id === next.order.id)</code>. onOpen reads the filters. What goes wrong?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Nothing: onOpen runs at click time, so it always reads the current filters</button>
+    <button class="case-check__opt" data-correct>Rows that skipped keep their old onOpen, so a click applies stale filters</button>
+    <button class="case-check__opt">Rows still re-render, since onOpen is compared with Object.is as well</button>
+  </div>
+  <p class="case-check__why">The concept chapter: a custom comparison must check every prop, including functions, because functions close over the parent's state; the story shows rows that hadn't re-rendered since the filters changed holding an onOpen that still saw the old ones.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}

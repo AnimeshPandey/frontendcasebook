@@ -138,6 +138,42 @@ const refresh = () =&gt; startTransition(() =&gt; setRange(nextRange));</code></
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A dashboard gives each of its six widgets its own <code>&lt;Suspense&gt;</code> and a small spinner, so they pop in one by one and push the page around. What fixes it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">One boundary around the whole dashboard, so everything appears at the same time</button>
+    <button class="case-check__opt" data-correct>Boundaries that match the designer's loading regions, with fallbacks sized like the content</button>
+    <button class="case-check__opt">A boundary per widget as before, since React already batches reveals every 300 ms</button>
+  </div>
+  <p class="case-check__why">The story chapter: the designer's wireframe had three loading regions, so the code has exactly three boundaries, each with a skeleton the same size as its content. One boundary for everything showed nothing until the slowest widget finished.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A dashboard region is already on screen when the user picks a new date range, which suspends it again. How do you keep the current content showing instead of its skeleton?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Give the region's skeleton exactly the same size as the content it replaces</button>
+    <button class="case-check__opt">Wrap the region in a second, inner <code>&lt;Suspense&gt;</code> boundary of its own</button>
+    <button class="case-check__opt" data-correct>Start the date range update inside a Transition with <code>startTransition</code></button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: when content that's already visible needs to refresh, start the update in a Transition; the React docs show this keeps revealed content on screen instead of swapping it back to a fallback.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A team wants an automated test that fails if the dashboard goes back to pushing visible content around as later regions load. Which test does that?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Note the Orders figure's box once visible, wait for Recent activity, then expect the same box</button>
+    <button class="case-check__opt">Wait for Recent activity and expect it to be on screen within 2.4 seconds of opening</button>
+    <button class="case-check__opt">Expect a Loading… fallback to show for each widget before its content appears</button>
+    <button class="case-check__opt">Snapshot the finished page's HTML and compare it with the approved design</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter's test reads the bounding box of Orders once it is visible, waits for Recent activity to appear, and expects the box to be unchanged, so it fails as soon as content already on screen moves.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

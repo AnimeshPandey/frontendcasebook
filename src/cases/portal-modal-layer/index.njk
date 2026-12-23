@@ -136,6 +136,41 @@ function CardMenu({ cardRef, onDuplicate, onClose }) {
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A card's menu now renders in a portal on <code>document.body</code>. A click-outside hook that checks only the card's ref closes the menu on every press of an item. What fixes it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Raise the menu's z-index so the press lands on the menu rather than the card</button>
+    <button class="case-check__opt" data-correct>Pass the menu's ref to the hook too, so a press is outside only if it misses both</button>
+    <button class="case-check__opt">Call <code>stopPropagation()</code> in the menu's <code>onClick</code> so the hook never sees it</button>
+  </div>
+  <p class="case-check__why">The story chapter: the hook closed the menu whenever <code>cardRef.current.contains(event.target)</code> was false, and the menu isn't inside the card in the DOM any more. The fix passed it the menu's ref as well, so a press counts as outside only when it's outside both.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">In a portaled card menu, keyboard users choose Duplicate, and the file also opens as if they'd clicked the card. Why does the card's <code>onClick</code> run?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The Enter keypress falls through to the card, which still has focus behind the menu</button>
+    <button class="case-check__opt">The menu is still a DOM child of the card, so the native click bubbles up to it</button>
+    <button class="case-check__opt" data-correct>Events from a portal bubble through the React tree, where the card is the menu's parent</button>
+  </div>
+  <p class="case-check__why">The concept chapter: <code>card.contains(menuItem)</code> is false because the menu isn't inside the card any more, but React's onClick on the card still fires for clicks inside the menu, because events from a portal propagate through the React tree rather than the DOM tree.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A card's menu is cut off by the card's <code>overflow: hidden</code>. In which situation is moving the menu into a portal overkill?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>When a popover can put the menu in the top layer without moving it in the DOM</button>
+    <button class="case-check__opt">When the menu reads context from the card, since a portal cuts it off from context</button>
+    <button class="case-check__opt">When the card has a click handler, since React events from a portal can't be stopped</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: a portal is overkill when the clipping parent can lose its <code>overflow: hidden</code>, or when a popover can put the menu in the top layer without moving it in the DOM at all.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

@@ -78,13 +78,13 @@ function LastUpdated() {
 
     <p><strong>The window trap</strong></p>
     <pre class="case-code"><code>// ✗ window is undefined on server, so this crashes or renders differently
-function ThemeProvider() {
+function ThemeProvider({ children }) {
   const theme = window.localStorage.getItem('theme') || 'light';
   return &lt;div data-theme={theme}&gt;{children}&lt;/div&gt;;
 }</code></pre>
 
     <p><strong>The random ID trap</strong></p>
-    <pre class="case-code"><code>// ✗ Different UUID on server vs client → id mismatch
+    <pre class="case-code"><code>// ✗ Different random id on server vs client → id mismatch
 function FormField({ label }) {
   const id = Math.random().toString(36).slice(2);
   return (
@@ -99,7 +99,7 @@ function FormField({ label }) {
   <div class="tone-mid">
     <p>
       All three share the same root: the value differs between the server execution context and
-      the client execution context. The component is pure (same props → same output), but the
+      the client execution context. The component looks pure (same props, same output), but the
       implicit inputs (<code>Date.now()</code>, <code>window</code>, <code>Math.random()</code>)
       aren't stable across contexts.
     </p>
@@ -245,6 +245,42 @@ function FormField({ label }) {
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A server-rendered component shows <code>new Date().toLocaleTimeString()</code>. The server and the browser disagree, so the card is rebuilt. Which fix makes both first renders match?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Wrap the component in <code>React.memo</code>, so the browser reuses the server's render</button>
+    <button class="case-check__opt">Compute the time in <code>useMemo</code>, so both renders share one value</button>
+    <button class="case-check__opt" data-correct>Render a placeholder first, then set the time in a <code>useEffect</code> after mount</button>
+  </div>
+  <p class="case-check__why">The story chapter's first fix: effects only run in the browser, after hydration, so the server and the browser's first render both give the same placeholder and match, and the effect then fills in the time.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A text mismatch happens in a component with no <code>&lt;Suspense&gt;</code> boundary anywhere above it. What does React rebuild in the browser?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Only the text node that differs, patched to the browser's value</button>
+    <button class="case-check__opt" data-correct>The whole page, since it discards server HTML up to the nearest boundary</button>
+    <button class="case-check__opt">Only the component that rendered the mismatched text</button>
+    <button class="case-check__opt">Nothing: it keeps the server's text and logs a development warning</button>
+  </div>
+  <p class="case-check__why">The hook chapter: on a text mismatch React discards the server's HTML up to the nearest Suspense boundary and renders that part fresh, and with no boundary that is the whole page. Leaving the server's value in place is what happens for a wrong attribute, not wrong text.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A hydration mismatch rebuilds a fixed-size card in production, and people lose what they typed in it. Which signal shows the team this is happening?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Mismatch counts per route, sent to the error tracker from <code>onRecoverableError</code></button>
+    <button class="case-check__opt">A rise in CLS field data, as the rebuilt card shifts the layout</button>
+    <button class="case-check__opt">None, since React reports hydration mismatches only in development builds</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: send onRecoverableError, which React calls in production too, to your error tracker and count mismatches per route; a rebuilt card of the same size moves nothing, so CLS stays at zero while people lose what they typed.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>
@@ -263,7 +299,7 @@ function FormField({ label }) {
         <div class="tone-staff">suppressHydrationWarning is for intentional mismatches; document why, don't use it to paper over real mismatch bugs.</div>
       </li>
       <li>
-        <div class="tone-junior">The theme-from-localStorage FOUC fix is an inline script in head that sets a class before React runs, so server and client agree.</div>
+        <div class="tone-junior">The theme-from-localStorage FOUC fix is an inline script in head that sets a data attribute on html before the first paint, plus suppressHydrationWarning on html, because the server cannot know the stored theme.</div>
         <div class="tone-mid">React Server Components (Next.js App Router) don't hydrate; they eliminate this category for components that don't need client-side interactivity.</div>
         <div class="tone-staff">Treat hydration mismatches like type errors. In your browser tests, fail the run when the page reports one, and run the tests with the browser in a different time zone from the server.</div>
       </li>

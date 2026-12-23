@@ -133,6 +133,41 @@ app.use((req, res, next) =&gt; {
   </div>
 </section>
 
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">After a team adds <code>Content-Security-Policy: script-src 'self'</code>, the site's inline <code>&lt;script&gt;</code> blocks stop running. What is the right fix?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Add <code>'unsafe-inline'</code> to <code>script-src</code> so your own inline code runs again</button>
+    <button class="case-check__opt" data-correct>Move the code into files, or allow the inline blocks you own with a nonce or hash</button>
+    <button class="case-check__opt">List the page's own origin again, since inline script should count as <code>'self'</code></button>
+  </div>
+  <p class="case-check__why">The hook and concept chapters: 'self' allows script files from your origin, not inline script, and 'unsafe-inline' reopens the hole an injected script would use; move the code into an external file, or allow the inline block you own with a nonce or a hash.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A static site hard-codes <code>nonce="abc123"</code> on its inline script and <code>'nonce-abc123'</code> in its CSP. What does that do against an injected script?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Blocks it, since only the script tag the team wrote carries that nonce</button>
+    <button class="case-check__opt">Blocks it, since the browser checks the nonce against the script's contents</button>
+    <button class="case-check__opt" data-correct>Little, since an attacker can read the fixed value and put it on their own script</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: a nonce must be new and unpredictable on every response; a fixed nonce in a static file is useless because an attacker can read it and put it on their own script, so a fully static site uses hashes or moves everything to files.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A page moves to a nonce policy and puts the fresh nonce on every <code>&lt;script&gt;</code> tag. Buttons wired with <code>onclick="doThing()"</code> still do nothing. Why?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Nonces don't cover inline handlers, so move them to <code>addEventListener</code> in a file</button>
+    <button class="case-check__opt">Each button also needs the response's nonce in its own <code>nonce</code> attribute</button>
+    <button class="case-check__opt"><code>doThing</code> must be defined inside a script tag that carries the nonce</button>
+  </div>
+  <p class="case-check__why">The concept chapter: nonces and hashes don't cover inline event handlers like onclick="doThing()"; MDN suggests replacing them with addEventListener in a script file, or allowing specific handlers by hash with 'unsafe-hashes'.</p>
+</div>
+</section>
+
 {# ── Chapter: Takeaway ── #}
 <section class="case-chapter" data-chapter="takeaway">
   <h2>Remember</h2>

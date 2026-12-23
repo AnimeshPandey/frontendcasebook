@@ -49,7 +49,7 @@ fetch('/api/weather') // → your server → weather API with key</code></pre>
     <ul>
       <li><strong>Key rotation</strong>: treat any leaked key as permanently compromised; rotate immediately</li>
       <li><strong>Rate limiting on your proxy</strong>: even if someone discovers your proxy endpoint, rate limiting caps abuse</li>
-      <li><strong>Allowlist origins</strong>: configure the third-party API to only accept requests from your server IP (not client IPs)</li>
+      <li><strong>Allowlist your server</strong>: configure the third-party API to only accept requests from your server's IP addresses (not client IPs)</li>
       <li><strong>Secret scanning in CI</strong>: tools like Gitleaks or GitHub's secret scanning detect keys in code before they ship</li>
     </ul>
   </div>
@@ -130,8 +130,8 @@ const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!
 
 <section class="case-chapter" data-chapter="demo">
   <h2>Try it: exposed vs proxied key</h2>
-  <div class="tone-junior"><p>Open DevTools → Sources → search for "KEY" in the "Broken" bundle. You'll find the fake key in plain text. The "Fixed" version makes the same API call through a proxy: no key in the bundle.</p></div>
-  <div class="tone-mid"><p>Open DevTools Network → compare the request URLs. Broken: the key is a query parameter visible in the URL (and in server logs). Fixed: request goes to /api/proxy, key is on the server.</p></div>
+  <div class="tone-junior"><p>Open DevTools → Sources → search for "KEY" in the "Broken" bundle. You'll find the fake key in plain text. In the "Fixed" version the page only calls a proxy, so a bundle built that way has no key to find.</p></div>
+  <div class="tone-mid"><p>Press the button in each mode and compare the simulated request it logs. Broken: the key travels in an <code>Authorization</code> header that anyone can copy from DevTools Network. Fixed: the request goes to <code>/api/proxy/data</code> with no key, and the server adds it.</p></div>
   <div class="tone-staff"><p>Run strings on the minified bundle (cat bundle.js | grep -o 'KEY[^&]*'). Even in production builds with dead-code elimination, environment-variable substitution bakes the key into the output at build time.</p></div>
 
   {% demo {"title":"Try it: exposed vs proxied secret","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong>","broken":"Broken: key in bundle","fixed":"Fixed: proxy pattern","label":"Showing: Fixed, proxy pattern"} %}{% enddemo %}
@@ -161,9 +161,47 @@ grep -r "MY_SECRET_KEY\|DATABASE_URL\|PRIVATE_" .next/static/</code></pre>
       <li><strong>Secret scanning in CI</strong>: tools like Gitleaks, truffleHog, or GitHub's native secret scanning detect key patterns in committed code and build artifacts. Add as a required CI check. Treat any key found in git history as permanently compromised; rotation is required even if the commit was reverted.</li>
       <li><strong>Environment variable prefixing conventions</strong>: <code>NEXT_PUBLIC_</code> (Next.js), <code>VITE_</code> (Vite), <code>REACT_APP_</code> (CRA) all signal "safe to expose." Variables without these prefixes are server-only. Never use a public prefix for a secret key, even if it seems convenient.</li>
       <li><strong>Rate-limit proxy endpoints</strong>: even with server-side key storage, your proxy endpoint is a public surface. Add rate limiting (per-user or per-IP) so that a compromised user session cannot use your proxy to make unlimited third-party API calls on your behalf.</li>
-      <li><strong>API key scoping</strong>: most APIs allow creating keys with restricted permissions. Create Stripe restricted keys with only the permissions your server needs. A read-only webhook validation key should not also have permission to initiate refunds.</li>
+      <li><strong>API key scoping</strong>: most APIs allow creating keys with restricted permissions. Create Stripe restricted keys with only the permissions your server needs. A key that only needs to read charges should not also be able to issue refunds.</li>
     </ul>
   </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A React app calls a weather API with a key read from <code>REACT_APP_WEATHER_KEY</code>. Which change keeps the key secret?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Move the variable to <code>.env.local</code> so it is never committed to git</button>
+    <button class="case-check__opt" data-correct>Call your own backend, which adds the key and calls the weather API</button>
+    <button class="case-check__opt">Ship only the production build, since minification hides string values</button>
+    <button class="case-check__opt">Encode the key in base64 so it no longer reads as a key in the bundle</button>
+  </div>
+  <p class="case-check__why">The concept chapter's first pattern: the frontend calls your own backend, and the backend calls the third-party API with the key. Any <code>REACT_APP_</code> variable is baked into the bundle, and no obfuscation or minification makes a secret safe in client-side code.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A Next.js app has <code>STRIPE_SECRET_KEY</code> and <code>NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY</code> in its env file. What decides which one can reach the client bundle?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Whether the variable's name starts with <code>NEXT_PUBLIC_</code></button>
+    <button class="case-check__opt">Whether the value starts with <code>sk_</code> or with <code>pk_</code></button>
+    <button class="case-check__opt">Whether the production build minifies string literals</button>
+    <button class="case-check__opt">Whether the variable lives in <code>.env.local</code> or <code>.env</code></button>
+  </div>
+  <p class="case-check__why">The story chapter: the <code>NEXT_PUBLIC_</code> prefix is Next.js's signal to bake a variable into client-side code, and variables without it are server-only. Nothing in the pipeline could tell the two keys apart by value, and the minifier did not hide the key.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A secret key shipped in a public bundle. The team moves it into a server route and redeploys. What must they still do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Nothing more, because the new bundle no longer contains the key</button>
+    <button class="case-check__opt">Purge the CDN cache so no browser can load the old bundle again</button>
+    <button class="case-check__opt" data-correct>Rotate the key and check the provider's logs for what it was used for</button>
+    <button class="case-check__opt">Rewrite git history so the commit with the key is gone for good</button>
+  </div>
+  <p class="case-check__why">The story's second chapter: the server route stopped the next leak but did nothing about this one, because anyone who had downloaded the bundle still had the key. Treat a leaked secret as compromised for good: rotate it straight away and check the provider's logs.</p>
+</div>
 </section>
 
 {# ── Chapter: Takeaway ── #}
