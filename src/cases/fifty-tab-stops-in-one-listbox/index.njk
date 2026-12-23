@@ -1,0 +1,225 @@
+---
+description: "A task tracker made every teammate in its Assign to list a tab stop, so getting past 50 names took 51 presses of Tab in the demo. Roving tabindex made the list one stop, and Home, End and paging cut the presses to reach a teammate from 25.5 to 4.9 on average."
+slug: fifty-tab-stops-in-one-listbox
+relatedCases:
+  - slug: command-palette-keyboard
+  - slug: keyboard-trap-escape
+  - slug: focus-visible-not-outline-none
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>51 presses to reach Save</h2>
+  <div class="tone-junior">
+    <p>
+      Ruth writes tasks all day in a team tracker and uses only the keyboard. After typing a title, Ruth presses Tab to reach Save. Focus lands on Aaron, the first name in the Assign to list. Then Abby, then Adele.
+    </p>
+    <p>
+      In the demo, the list holds 50 teammates, and Ruth presses Tab 51 times to get from the title to Save.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The team built the list from <code>div</code> elements and gave each one <code>tabindex="0"</code>, so a keyboard could reach every teammate. Each row joined the page's tab order as its own stop, and the arrow keys did nothing inside the list. Fifty teammates meant fifty stops between the title and Save, on every task.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Every teammate in the list was its own tab stop, so a check that each control can be reached by keyboard passed. That check never counted the presses it takes to get past the list, and the count grows by one with every new hire.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Tab between controls, arrows inside one</h2>
+  <div class="tone-junior">
+    <p>
+      On a keyboard, Tab moves from one control to the next, and the arrow keys move around inside a control. A group of radio buttons already works this way. Tab reaches the group once, the arrows choose between the buttons, and the next Tab leaves.
+    </p>
+    <p>
+      A list of options is one control too, so it should be one stop. The technique that does this for a custom list is called roving tabindex.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Roving tabindex keeps exactly one option at <code>tabindex="0"</code> and every other option at <code>tabindex="-1"</code>. Minus one means script can focus the option and Tab skips it. When an arrow key is pressed, the code sets the current option to <code>-1</code>, sets the next one to <code>0</code> and calls <code>focus()</code> on it.
+    </p>
+    <p>
+      In the demo that turns 51 presses of Tab into 2: one to enter the list and one to leave it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      With roving tabindex, the one option at <code>tabindex="0"</code> also keeps your place. Tab away and come back, and focus returns to the last active option, because it is the only one Tab can land on. If the design wants Tab to land somewhere else, move the <code>0</code> when the list loses focus.
+    </p>
+    <p>
+      <code>aria-activedescendant</code> gets the same single stop another way. Focus stays on the list itself, and the attribute holds the id of the active option, which assistive technology then treats as focused.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>One stop, then shortcuts inside</h2>
+  <div class="tone-junior">
+    <p>
+      The team rewrote the list. Only one teammate at a time has <code>tabindex="0"</code>, and the arrow keys move it. Ruth presses Tab once to enter the list and once to leave it, so Save is two presses from the title.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Passing the list was fixed. Reaching someone in it was still slow. In the demo, arrow keys alone took 25.5 presses on average to reach one of 50 teammates, and 50 at worst. Adding Home and End brought the average to 13.5. Adding Page Up and Page Down, ten options at a time, brought it to 4.9, and never more than 8.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Gita, option 26, shows why Home and End were not enough. Gita sits in the middle, as far from both ends as anyone can be, so in the demo reaching Gita took 26 presses with arrows, Home and End, and 8 once paging was added.
+    </p>
+    <p>
+      The team also sent clicks through the same function as the arrow keys. A click moves <code>tabindex="0"</code> too, so Tab back into the list returns to the teammate you clicked.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Every teammate a tab stop, 51 presses to get past 50 (broken) vs. one tab stop, with arrows, Home, End and paging inside (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Get from the title to Save</h2>
+  <div class="tone-junior">
+    <p>
+      Click in the Task title box and press Tab until you reach Save. Try both versions, then press "Count the key presses".
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the fixed version, try Down Arrow, End and Page Up inside the list. The line under Save shows how many options have <code>tabindex="0"</code> right now, and which one.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The averages are shortest paths, starting at the first option each time. People overshoot, and the demo leaves out jumping by first letter.
+    </p>
+  </div>
+
+  {% demo {"title":"A task form with a 50-person Assign to list, every option a tab stop (broken) or one tab stop with roving tabindex (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo puts a list of 50 teammates between a title field and a Save button, first with every option as a tab stop, then with roving tabindex.","broken":"Every option a tab stop","fixed":"Roving tabindex","label":"Showing: Roving tabindex"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Past the tab stop</h2>
+  <div class="tone-junior">
+    <p>
+      Give each option <code>role="option"</code>, its name as its text, and <code>aria-selected</code> set to true or false. WCAG 4.1.2 asks for a name, a role and a state, so assistive technology can say who the option is and whether it is chosen.
+    </p>
+    <p>
+      Keep a visible focus ring on the active option too. <code>outline: none</code> with nothing in its place leaves keyboard users guessing which teammate they are on.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      One function moves <code>tabindex="0"</code>, and the keys and clicks both call it. The WAI-ARIA Authoring Practices (APG) warn that if a click sets the active option some other way, people who switch between mouse and keyboard end up somewhere they did not expect.
+    </p>
+    <pre class="case-code"><code>const options = [...list.querySelectorAll('[role="option"]')];
+let active = 0;
+
+function moveTo(i) {
+  options[active].tabIndex = -1;
+  options[i].tabIndex = 0;
+  options[i].focus();
+  active = i;
+}
+
+const STEP = { ArrowDown: 1, ArrowUp: -1, PageDown: 10, PageUp: -10 };
+list.addEventListener('keydown', (e) =&gt; {
+  const last = options.length - 1;
+  const to = e.key === 'Home' ? 0 : e.key === 'End' ? last : active + STEP[e.key];
+  if (Number.isNaN(to)) return;
+  e.preventDefault();
+  moveTo(Math.min(last, Math.max(0, to)));
+});
+
+list.addEventListener('click', (e) =&gt; {
+  const i = options.indexOf(e.target.closest('[role="option"]'));
+  if (i &gt;= 0) moveTo(i);
+});</code></pre>
+    <p>
+      Keep the active option and the selected option as two pieces of state. In a single-select list, selection may follow focus, and the APG marks that as optional.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Moving real focus means the browser scrolls the active option into view, which <code>aria-activedescendant</code> leaves to you. A virtualized list turns that around. If the row holding <code>tabindex="0"</code> unmounts, focus is dropped and the list has no tab stop left. Keep the active row mounted, or keep focus on the container with <code>aria-activedescendant</code>, whose id must still point at a rendered option. Either way, set <code>aria-setsize</code> and <code>aria-posinset</code> so the full length is announced.
+    </p>
+    <pre class="case-code"><code>test('the list is one tab stop and remembers the last option', async ({ page }) =&gt; {
+  await page.getByLabel('Task title').focus();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('End');
+  await expect(page.getByRole('option', { name: 'Zoe' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Save' })).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.getByRole('option', { name: 'Zoe' })).toBeFocused();
+  await expect(page.locator('[role="option"][tabindex="0"]')).toHaveCount(1);
+});</code></pre>
+    <p>
+      Jumping by first letter is the next shortcut to add. The WAI-ARIA Authoring Practices recommend it for every listbox, and especially for those with more than seven options.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A custom list of 50 teammates gives every option <code>tabindex="0"</code>. In the demo, how many presses of Tab does Ruth need to get from Task title to Save?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">One, because the browser counts the whole list as one stop</button>
+    <button class="case-check__opt" data-correct>51, one for each teammate and one more to reach Save</button>
+    <button class="case-check__opt">Two, one to enter the list and one to leave it again</button>
+  </div>
+  <p class="case-check__why">The hook chapter: every option with <code>tabindex="0"</code> joins the tab order, so 50 teammates make 50 stops and Ruth presses Tab 51 times. Two presses is what roving tabindex gets, in the concept chapter.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">With roving tabindex, Ruth arrows down to option 12, presses Tab to reach Save, then presses Shift+Tab. Where does focus land?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">On option 1, because Tab always enters a list at the top</button>
+    <button class="case-check__opt">On the list box itself, which then hands focus to an option</button>
+    <button class="case-check__opt" data-correct>On option 12, the only option left with tabindex 0</button>
+  </div>
+  <p class="case-check__why">The concept chapter: only the active option keeps <code>tabindex="0"</code> and the rest have <code>-1</code>, so Tab and Shift+Tab can only land on the option you last moved to.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A long list is virtualized, so rows unmount as you scroll. What does <code>aria-activedescendant</code> give you there that roving tabindex does not?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Real focus stays on the container, so unmounting rows cannot drop it</button>
+    <button class="case-check__opt">The browser scrolls the active option into view without extra code</button>
+    <button class="case-check__opt">The active option can stay unrendered, since only its id is needed</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: <code>aria-activedescendant</code> keeps focus on the container, but its id must still point at a rendered option, and you scroll that option into view yourself. Scrolling for free is what roving tabindex gets.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A list is one control, so it gets one Tab stop, and the arrow keys move inside it.</div>
+        <div class="tone-mid">Keep one option at tabindex 0, move it with the arrow keys and with clicks, and add Home and End.</div>
+        <div class="tone-staff">One tab stop serves people passing the list; Home, End and paging serve people using it, and a long list needs both.</div>
+      </li>
+    </ul>
+  </div>
+</section>
