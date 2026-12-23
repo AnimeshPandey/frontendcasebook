@@ -226,3 +226,21 @@ test('worst-case generator: thirteen versions of the sample, copied and download
   await axeAllThemes(page);
   expect(urls).toEqual([]);
 });
+
+test('predict the output: a wrong order is marked, the run is real, and nothing leaves the page', async ({ page }) => {
+  const urls = offSite(page);
+  await page.goto('/tools/predict/');
+  await page.locator('[data-topic]').selectOption('event-loop');
+  for (const line of ['end', 'start', 'timeout']) await page.locator('[data-pool] button', { hasText: new RegExp(`^${line}$`) }).click();
+  await expect(page.locator('[data-status]')).toContainText('Your order: “end”, “start”, “timeout”.');
+  await page.locator('[data-run]').click();
+  await expect(page.locator('[data-verdict]')).toHaveText('Not quite: 2 of 3 in order');
+  await expect(page.locator('[data-verdict]')).toBeFocused();
+  await expect(page.locator('[data-ran]')).toHaveText('Run in a Web Worker in this browser.');
+  await expect(page.locator('[data-compare] .is-off')).toContainText('Out of place');
+  await expect(page.locator('[data-compare] tr').first()).toContainText('Can stay');
+  await expect(page.locator('.tool-case a')).toHaveAttribute('href', '/event-loop-one-thread/');
+  expect(await page.evaluate(() => localStorage.getItem('casebook-predict-v1'))).toBe('{"v":1,"done":{"event-loop-01":false}}');
+  await axeAllThemes(page);
+  expect(urls).toEqual([]);
+});

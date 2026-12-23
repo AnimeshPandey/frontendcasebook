@@ -41,3 +41,9 @@ test('each log signature is quoted by the live case it links to', () => {
     assert.ok(text.toLowerCase().includes(match.toLowerCase()), `${slug} never says "${match}"`);
   }
 });
+
+test('each predict snippet links the live case its bank entry names', async () => {
+  const { BANK } = await import('../../src/assets/js/tools/predict-bank.mjs');
+  assert.deepEqual(Object.keys(map.predict).sort(), BANK.map((s) => s.id).sort());
+  for (const s of BANK) assert.equal(map.predict[s.id], s.case, s.id);
+});

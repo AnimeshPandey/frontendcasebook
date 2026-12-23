@@ -1,0 +1,86 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: cases
+title: "Predict the output"
+description: "Sixty short JavaScript snippets on the event loop, closures, this and promises. Tap the log lines in the order you think they print, then run the snippet in a Web Worker and see the real order, what you had out of place and why, with a link to the case that teaches it."
+hubStyles: true
+toolStyles: true
+toolCsp: "connect-src 'self'; form-action 'none'; worker-src blob:"
+permalink: /tools/predict/index.html
+---
+{% from "partials/tools.njk" import builtWith %}
+<div class="casebook-hub tool" data-tool="predict">
+  <header class="casebook-hub__hero">
+    <p class="tool-crumb"><a href="{{ '/tools/' | url }}">Tools</a></p>
+    <h1 class="casebook-hub__title">{{ tools.predict.title }}</h1>
+    <p class="casebook-hub__subtitle">{{ tools.predict.summary }}</p>
+  </header>
+  <details class="tool-how">
+    <summary>How it works</summary>
+    <ul>
+      <li>Tap the lines in the order you think they print. Each one moves to Your order, where Undo takes it back.</li>
+      <li>Run it runs the snippet in a Web Worker on this device and shows the order it really printed beside yours. Out of place marks the fewest lines you would have to move to get the real order.</li>
+      <li>Every order in the bank was checked by running it in Node 24 and in workers in Chromium, Firefox and WebKit. Where engines disagreed, the snippet was rewritten.</li>
+    </ul>
+    <p>The worker is a separate thread with its own global scope: it has no page, no DOM and no access to this page's variables or local storage, and the page stops it 400 milliseconds after it starts, or after 2 seconds at most, so a snippet that never ends cannot freeze the tab. It is not a security sandbox. It runs with this site's origin, so code in it could reach this site's IndexedDB or cache. That is acceptable here only because it runs the snippets that come with this page, and you cannot edit them.</p>
+  </details>
+  <div class="tool-intake">
+    <div class="tool-pair">
+      <div class="tool-field">
+        <label for="predict-topic">Topic</label>
+        <select id="predict-topic" data-topic>
+          <option value="mixed">Mixed</option>
+          <option value="event-loop">Event loop</option>
+          <option value="closures">Closures</option>
+          <option value="this">this</option>
+          <option value="promises">Promises</option>
+        </select>
+      </div>
+    </div>
+    <p class="tool-note" data-tally></p>
+    <div class="tool-samples"><button type="button" class="btn btn--ghost" data-clear>Clear my answers</button></div>
+  </div>
+  <noscript><p class="tool-note">This tool needs JavaScript: it runs each snippet in a Web Worker.</p></noscript>
+  <script type="application/json" data-cases>{{ toolCases.predict | dump | replace("<", "\\u003c") | safe }}</script>
+  <section class="tool-section tool-snippet" aria-labelledby="predict-title" data-snippet hidden>
+    <h2 class="tool-section__title" id="predict-title" tabindex="-1" data-title></h2>
+    <p class="tool-note" data-meta></p>
+    <pre class="tool-code tool-code--source" tabindex="0" role="region" aria-labelledby="predict-title"><code data-code></code></pre>
+    <div class="tool-build" data-build>
+      <h3 class="tool-section__sub" id="predict-pool">Lines it logs</h3>
+      <p class="tool-note">Tap them in the order you think they print.</p>
+      <ul class="tool-lines" role="list" aria-labelledby="predict-pool" data-pool></ul>
+      <h3 class="tool-section__sub" id="predict-order">Your order</h3>
+      <ol class="tool-order" aria-labelledby="predict-order" data-order></ol>
+      <p class="tool-note" data-empty>Nothing placed yet.</p>
+      <div class="tool-samples">
+        <button type="button" class="btn btn--primary" data-run>Run it</button>
+        <button type="button" class="btn btn--ghost" data-reset>Reset</button>
+      </div>
+    </div>
+  </section>
+  <p class="tool-status" role="status" data-status></p>
+  <section class="tool-section tool-result" aria-labelledby="predict-verdict" data-out hidden>
+    <h2 class="tool-section__title" id="predict-verdict" tabindex="-1" data-verdict></h2>
+    <p class="tool-note" data-ran></p>
+    <table class="tool-compare">
+      <caption class="tool-note">Your order beside the order it printed</caption>
+      <thead><tr><th scope="col" class="tool-compare__n">#</th><th scope="col">Your order</th><th scope="col">Real order</th></tr></thead>
+      <tbody data-compare></tbody>
+    </table>
+    <h3 class="tool-section__sub">Why</h3>
+    <p class="tool-why-text" data-why></p>
+    <div data-case></div>
+    <p class="tool-note" data-source></p>
+    <div class="tool-samples">
+      <button type="button" class="btn btn--primary" data-next>Next snippet</button>
+      <button type="button" class="btn btn--ghost" data-again>Try this one again</button>
+    </div>
+  </section>
+  {{ builtWith(tools.predict, toolCases.titles) }}
+  <aside class="tool-aside" aria-labelledby="tool-privacy-title">
+    <h2 id="tool-privacy-title" class="tool-aside__title">Nothing leaves this page</h2>
+    <p>The snippets come with the page and run in a Web Worker on this device. This browser's local storage keeps only which snippets you answered and whether you were right; Clear my answers removes that. The page sends nothing anywhere and has no analytics, and its Content Security Policy lets it fetch only files from this site.</p>
+  </aside>
+</div>
+<script type="module" src="{{ '/assets/js/tools/predict-page.mjs' | url }}"></script>

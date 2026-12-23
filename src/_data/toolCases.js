@@ -13,6 +13,7 @@ module.exports = {
   har: resolve(map.har),
   stacking: resolve(map.stacking),
   overflow: resolve(map.overflow),
+  predict: resolve(map.predict),
   logs: {
     signatures: signatures.filter((s) => live.has(s.slug)),
     cases: resolve(Object.fromEntries(signatures.map((s) => [s.slug, s.slug]))),
