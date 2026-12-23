@@ -19,18 +19,18 @@ const TD = 'padding:0 8px;height:32px;border-bottom:1px solid var(--casebook-bor
 function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+    <div class="dk-flex dk-gap-8 dk-wrap dk-items-center">
       ${fixed ? '<label style="font-size:13px;">Find a customer <input data-q value="Okafor" style="font:inherit;font-size:13px;width:110px;min-height:36px;padding:4px 8px;border:1px solid var(--casebook-border);border-radius:6px;background:var(--casebook-bg);color:var(--casebook-ink);"></label>' : ''}
       <button class="dk-btn" type="button" data-find>${fixed ? 'Search the table' : 'Find "Okafor" (Ctrl+F)'}</button>
       <button class="dk-btn" type="button" data-sr>What a screen reader hears</button>
     </div>
     <div data-scroll tabindex="0" aria-label="Customers, scrollable" style="margin-top:8px;height:${H}px;overflow:auto;border:1px solid var(--casebook-border);border-radius:8px;">
-      <table ${fixed ? `aria-rowcount="${N + 1}"` : ''} style="width:100%;border-collapse:collapse;font-size:13px;">
+      <table class="dk-w-full dk-collapse dk-fs-13" ${fixed ? `aria-rowcount="${N + 1}"` : ''}>
         <thead><tr ${fixed ? 'aria-rowindex="1"' : ''}><th scope="col" style="${TD}text-align:left;position:sticky;top:0;background:var(--casebook-surface-2,var(--casebook-bg));">ID</th><th scope="col" style="${TD}text-align:left;position:sticky;top:0;background:var(--casebook-surface-2,var(--casebook-bg));">Customer</th><th scope="col" style="${TD}text-align:right;position:sticky;top:0;background:var(--casebook-surface-2,var(--casebook-bg));">Total</th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
-    <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
+    <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
 
   const $ = (s) => vp.querySelector(s);
   const scroller = $('[data-scroll]');

@@ -36,7 +36,7 @@ function setup(vp, mode) {
     <div style="display:flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--casebook-border);border-radius:6px;font-size:13px;"><span aria-hidden="true">🔒</span><span>https://<strong>${FAKE}</strong>/sign-in</span></div>
     <p style="margin:8px 0 0;font-size:13px;">A phishing email sends people to a copy of the real sign-in page. ${VISITORS} of them do what it asks. ${fixed ? 'The real site, example.com, signs people in with a passkey.' : 'The real site, example.com, asks for a password and then a 6-digit code from an app. The fake page forwards both to the real site as soon as they are typed.'}</p>
     <button class="dk-btn dk-mt-8" type="button" data-run>Run the phishing campaign</button>
-    <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;"></div>`;
+    <div class="dk-mt-8 dk-fs-13 dk-lh-16" data-out role="status"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {
     const taken = campaign(fixed ? 'passkey' : 'code');
     const rule = HOSTS.map((h) => `<li style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;"><code style="overflow-wrap:anywhere;justify-self:start;">${h}</code><span>${rpIdAllowed(h, RP_ID) ? `<span class="dk-ok">may use it</span>` : `<span class="dk-bad">refused</span>`}</span></li>`).join('');

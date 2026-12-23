@@ -38,19 +38,19 @@ function setup(vp, mode) {
     <div data-page style="position:relative;isolation:isolate;padding:12px;border:1px solid var(--casebook-border);border-radius:10px;background:var(--casebook-surface-2);">
       <div data-name="Toolbar" style="display:flex;align-items:center;gap:8px;padding:8px;border-radius:8px;background:var(--casebook-bg);border:1px solid var(--casebook-border);transform:translateZ(0);">
         <button class="dk-btn" type="button" data-trigger aria-expanded="false" aria-controls="cbk-dzw-menu">Filter ▾</button>
-        <span style="font-size:12.5px;color:var(--casebook-ink-muted);">Pull requests</span>
+        <span class="dk-fs-12-5 dk-muted">Pull requests</span>
       </div>
       <p style="margin:14px 2px 8px;font-size:12px;color:var(--casebook-ink-muted);">This week</p>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;">
         ${CARDS.map(([name, value]) => `
           <div data-name="${name} card" style="position:relative;z-index:2;padding:14px;min-height:120px;border-radius:8px;background:var(--casebook-bg);border:1px solid var(--casebook-border);box-shadow:0 2px 6px rgba(0,0,0,.08);">
-            <div style="font-size:12px;color:var(--casebook-ink-muted);">${name}</div>
+            <div class="dk-fs-12 dk-muted">${name}</div>
             <div style="font-size:22px;font-weight:600;color:var(--casebook-ink);margin-top:6px;">${value}</div>
           </div>`).join('')}
       </div>
       ${mode === 'fixed' ? '<div data-overlay data-name="Overlay layer" style="position:absolute;inset:0;z-index:30;pointer-events:none;"></div>' : ''}
     </div>
-    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;">
+    <div class="dk-flex dk-wrap dk-items-center dk-gap-8 dk-mt-10">
       <button class="dk-btn" type="button" data-raise>Raise the menu's z-index</button>
       <span data-z style="${MONO}color:var(--casebook-ink-muted);"></span>
     </div>

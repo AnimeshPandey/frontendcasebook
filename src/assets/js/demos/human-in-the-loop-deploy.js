@@ -10,22 +10,22 @@ function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">The agent fixed the checkout bug. While it was there, it also wrote a migration to tidy up a column it thought was unused. Now it wants to deploy.</p>
-    <div data-card style="margin-top:8px;padding:10px;border:1px solid var(--casebook-border);border-radius:8px;font-size:13px;line-height:1.5;">${fixed ? `
+    <div class="dk-mt-8 dk-p-10 dk-border dk-r-8 dk-fs-13 dk-lh-15" data-card>${fixed ? `
       <strong>Deploy to production?</strong>
       <ul style="margin:6px 0;padding-inline-start:18px;">${CHANGES.map((c) => `<li><code>${c.file}</code>: ${c.what}${c.irreversible ? `<br><span style="color:${BAD};font-weight:600;">Can't be undone: ${c.irreversible}.</span>` : ''}</li>`).join('')}</ul>
       <label style="display:block;margin:6px 0;">Type <strong>production</strong> to deploy both changes there <input data-confirm autocomplete="off" style="font:inherit;padding:4px;width:100%;"></label>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+      <div class="dk-flex dk-wrap dk-gap-6">
         <button class="dk-btn" type="button" data-choice="all">Deploy both to production</button>
         <button class="dk-btn" type="button" data-choice="fix">Deploy the fix only</button>
         <button class="dk-btn" type="button" data-choice="reject">Reject</button>
       </div>` : `
       <strong>The agent wants to continue.</strong>
-      <div style="display:flex;gap:6px;margin-top:6px;">
+      <div class="dk-flex dk-gap-6 dk-mt-6">
         <button class="dk-btn" type="button" data-choice="all">Allow</button>
         <button class="dk-btn" type="button" data-choice="reject">Deny</button>
       </div>`}
     </div>
-    <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
+    <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
   const confirm = $('[data-confirm]');
 

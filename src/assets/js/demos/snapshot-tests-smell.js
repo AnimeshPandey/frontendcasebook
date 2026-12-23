@@ -19,12 +19,12 @@ function diffLines() {
 function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
-    <pre style="margin:0;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;overflow:auto;"><code>${fixed
+    <pre class="dk-m-0 dk-p-8-10 dk-border dk-r-8 dk-fs-12 dk-overflow-auto"><code>${fixed
       ? "test('shows the order total', () => {\n  render(&lt;Checkout items={cart} /&gt;);\n  expect(screen.getByText(/total/i))\n    .toHaveTextContent('£42.00');\n});"
       : "test('renders', () => {\n  const { container } = render(&lt;Checkout items={cart} /&gt;);\n  expect(container).toMatchSnapshot(); // 640 lines\n});"}</code></pre>
     <button class="dk-btn dk-mt-8" type="button" data-run>Run tests on the pull request</button>
-    <div data-review style="margin-top:8px;"></div>
-    <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
+    <div class="dk-mt-8" data-review></div>
+    <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
   const out = $('[data-out]');
 
@@ -37,7 +37,7 @@ function setup(vp, mode) {
     const lines = diffLines();
     const started = performance.now();
     $('[data-review]').innerHTML = `
-      <p style="margin:0 0 4px;font-size:13px;">› 1 snapshot failed. Press <code>u</code> to update. <span style="color:var(--casebook-ink-faint);">(${lines.length} changed lines)</span></p>
+      <p style="margin:0 0 4px;font-size:13px;">› 1 snapshot failed. Press <code>u</code> to update. <span class="dk-faint">(${lines.length} changed lines)</span></p>
       <pre tabindex="0" aria-label="Snapshot diff" style="margin:0;height:170px;overflow:auto;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;">${lines.map(([s, l]) => `<span style="color:${s === '-' ? BAD : OK};">${s} ${l.replace(/</g, '&lt;')}</span>`).join('\n')}</pre>
       <button class="dk-btn dk-mt-6" type="button" data-approve>Approve (jest -u)</button>`;
     out.textContent = 'Review the snapshot diff, then approve it or stop.';

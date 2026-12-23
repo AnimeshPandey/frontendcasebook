@@ -39,11 +39,11 @@ function toHtml(md) {
 export function initDemo(root) {
   function setup(vp, perFrame) {
     let running = false;
-    vp.innerHTML = `<div style="padding:14px 16px;">
+    vp.innerHTML = `<div class="dk-p-14-16">
 <div data-out tabindex="0" role="region" aria-label="Streamed answer" style="height:180px;overflow:auto;padding:10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;font-size:13px;line-height:1.5;color:var(--casebook-ink);overflow-wrap:anywhere;margin-bottom:10px;"></div>
 <div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;">
   <button type="button" data-run style="padding:6px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">Stream answer</button>
-  <span data-stats style="font-size:12px;color:var(--casebook-ink-faint);font-variant-numeric:tabular-nums;">Renders: 0 · Frames painted: 0 · Render time: 0.0 ms</span>
+  <span class="dk-fs-12 dk-faint dk-tabular" data-stats>Renders: 0 · Frames painted: 0 · Render time: 0.0 ms</span>
 </div>
 <p data-done aria-live="polite" style="margin:8px 0 0;font-size:12px;color:var(--casebook-ink);"></p>
 </div>`;

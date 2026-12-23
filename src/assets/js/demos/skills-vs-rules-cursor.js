@@ -31,8 +31,8 @@ function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">${fixed ? 'Two short rules always apply. Twelve skills each have a one-line description, and only the ones that match the task are loaded.' : 'The team has 14 rule files, all set to always apply.'} Pick a task to see what goes into the agent's context.</p>
-    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">${TASKS.map((t, i) => `<button class="dk-btn" type="button" data-task="${i}">${t}</button>`).join('')}</div>
-    <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
+    <div class="dk-flex dk-wrap dk-gap-6 dk-mt-8">${TASKS.map((t, i) => `<button class="dk-btn" type="button" data-task="${i}">${t}</button>`).join('')}</div>
+    <div class="dk-mt-8 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
 
   vp.querySelectorAll('[data-task]').forEach((b) => b.addEventListener('click', () => {

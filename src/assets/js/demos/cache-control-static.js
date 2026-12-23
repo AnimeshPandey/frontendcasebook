@@ -3,7 +3,7 @@ import { wireToggleDemo } from './_demo-utils.js';
 export function initDemo(root) {
   function setup(vp, hashed) {
     const filename = hashed ? 'app.a3f8c1.js' : 'app.js';
-    vp.innerHTML = `<div style="padding:14px 16px;">
+    vp.innerHTML = `<div class="dk-p-14-16">
 <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">
   ${hashed ? '✓ app.<hash>.js, cached forever, invalidated by renaming' : '✗ app.js, same name every deploy, short cache window'}
 </p>

@@ -28,16 +28,16 @@ function setup(vp, mode) {
   const fixed = mode === 'fixed';
   const tasks = TASKS[mode].map(([label, min, done]) => ({ label, min, done: !!done }));
   vp.innerHTML = `
-    <div style="padding:10px;border:1px solid var(--casebook-border);border-radius:8px;">
+    <div class="dk-p-10 dk-border dk-r-8">
       <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;">
         <strong style="font-size:14px;">Get started</strong>
-        <span data-count style="font-size:13px;"></span>
+        <span class="dk-fs-13" data-count></span>
       </div>
       <div aria-hidden="true" style="height:8px;margin:6px 0 8px;border-radius:4px;background:var(--casebook-border);overflow:hidden;"><div data-bar style="height:100%;width:0;background:${OK};${PRM ? '' : 'transition:width .3s ease-out;'}"></div></div>
-      <ul data-list style="list-style:none;margin:0;padding:0;"></ul>
+      <ul class="dk-list-none dk-m-0 dk-p-0" data-list></ul>
       ${fixed ? `<button class="dk-btn dk-mt-6" type="button" data-hide>Hide this checklist</button>` : ''}
     </div>
-    <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
+    <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
 
   const draw = () => {
@@ -47,7 +47,7 @@ function setup(vp, mode) {
     $('[data-bar]').style.width = `${pct}%`;
     $('[data-list]').innerHTML = tasks.map((t, i) => `
       <li style="display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-top:1px solid var(--casebook-border);font-size:13px;">
-        <span style="${t.done ? 'text-decoration:line-through;color:var(--casebook-ink-faint);' : ''}">${t.done ? '✓ ' : ''}${t.label}${fixed && !t.done ? ` <span style="color:var(--casebook-ink-faint);">· ${t.min} min</span>` : ''}</span>
+        <span style="${t.done ? 'text-decoration:line-through;color:var(--casebook-ink-faint);' : ''}">${t.done ? '✓ ' : ''}${t.label}${fixed && !t.done ? ` <span class="dk-faint">· ${t.min} min</span>` : ''}</span>
         ${t.done ? '' : `<button class="dk-btn" type="button" data-task="${i}">Do it</button>`}
       </li>`).join('');
     vp.querySelectorAll('[data-task]').forEach((b) => b.addEventListener('click', () => { tasks[+b.dataset.task].done = true; draw(); }));

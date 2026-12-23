@@ -33,11 +33,11 @@ function setup(vp, mode) {
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px;margin-top:10px;">
       <div style="${PANEL}">
-        <div style="font-size:12.5px;font-weight:600;margin-bottom:6px;color:var(--casebook-ink);">App (client log)</div>
+        <div class="dk-fs-12-5 dk-fw-600 dk-mb-6 dk-ink">App (client log)</div>
         <ol data-log style="margin:0;padding-left:18px;${MONO}color:var(--casebook-ink-muted);min-height:120px;"></ol>
       </div>
       <div style="${PANEL}">
-        <div style="font-size:12.5px;font-weight:600;margin-bottom:6px;color:var(--casebook-ink);">Server (orders created)</div>
+        <div class="dk-fs-12-5 dk-fw-600 dk-mb-6 dk-ink">Server (orders created)</div>
         <ul data-orders style="margin:0;padding-left:18px;${MONO}color:var(--casebook-ink-muted);min-height:120px;"></ul>
       </div>
     </div>

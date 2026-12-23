@@ -17,26 +17,26 @@ function setup(vp, mode) {
     <style>
       .cbk-wc { position:relative; z-index:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:10px; }
       .cbk-wc :where(div, ul, li, button, p) { margin:0; font:inherit; letter-spacing:normal; text-transform:none; }
-      .cbk-wc .card { position:relative; height:96px; padding:10px; border-radius:10px; background:#fff; border:1px solid #ddd8ce; color:#1f1d1a; font:13px/1.35 system-ui,sans-serif; transition:opacity .4s ease, transform .4s ease; }
+      .cbk-wc .card { position:relative; height:96px; padding:10px; border-radius:10px; background:var(--casebook-surface); border:1px solid var(--casebook-border); color:var(--casebook-ink); font:13px/1.35 system-ui,sans-serif; transition:opacity .4s ease, transform .4s ease; }
       .cbk-wc.is-hidden .card { opacity:0; transform:translateY(14px); }
       .cbk-wc.no-anim .card { transition:none; }
       .cbk-wc .card b { display:block; margin-bottom:4px; }
-      .cbk-wc .more { padding:3px 8px; border:1px solid #ddd8ce; border-radius:5px; background:#f7f5f0; color:#1f1d1a; font-size:12px; cursor:pointer; }
-      .cbk-wc .menu { position:absolute; z-index:10; top:82px; left:10px; width:120px; padding:4px; list-style:none; border-radius:8px; background:#1f1d1a; color:#fff; box-shadow:0 6px 18px rgba(0,0,0,.25); }
+      .cbk-wc .more { padding:3px 8px; border:1px solid var(--casebook-border); border-radius:5px; background:var(--casebook-surface-2); color:var(--casebook-ink); font-size:12px; cursor:pointer; }
+      .cbk-wc .menu { position:absolute; z-index:10; top:82px; left:10px; width:120px; padding:4px; list-style:none; border-radius:8px; background:var(--casebook-accent); color:var(--casebook-accent-contrast); box-shadow:0 6px 18px rgba(0,0,0,.25); }
       .cbk-wc .menu li { padding:6px 8px; border-radius:4px; font-size:12.5px; }
       ${fixed ? '' : '.cbk-wc .card { will-change: transform, opacity; }'}
     </style>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+    <div class="dk-flex dk-wrap dk-gap-8 dk-mb-10">
       <button class="dk-btn" type="button" data-replay>Replay the entrance</button>
     </div>
     <div class="cbk-wc" data-grid>
-      ${ITEMS.map((n, i) => `<div class="card"><b>${n}</b>$${(i * 7 + 12)}.00${i === 0 ? `<div style="margin-top:8px;"><button type="button" class="more" data-more aria-expanded="true" aria-controls="cbk-wc-menu">More ▾</button></div><ul class="menu" id="cbk-wc-menu" data-menu><li>Edit</li><li>Duplicate</li><li data-last>Delete</li></ul>` : ''}</div>`).join('')}
+      ${ITEMS.map((n, i) => `<div class="card"><b>${n}</b>$${(i * 7 + 12)}.00${i === 0 ? `<div class="dk-mt-8"><button type="button" class="more" data-more aria-expanded="true" aria-controls="cbk-wc-menu">More ▾</button></div><ul class="menu" id="cbk-wc-menu" data-menu><li>Edit</li><li>Duplicate</li><li data-last>Delete</li></ul>` : ''}</div>`).join('')}
     </div>
     <p style="margin:10px 0 0;font-family:var(--casebook-mono,monospace);font-size:12px;color:var(--casebook-ink-muted);">${fixed ? 'will-change set by script before the entrance, removed on transitionend' : '.card { will-change: transform, opacity; } in the stylesheet'}</p>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:8px;font-size:12.5px;">
-      <div style="padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="color:var(--casebook-ink-muted);">Cards with will-change now</div><div data-count style="font-size:20px;font-weight:700;"></div></div>
-      <div style="padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="color:var(--casebook-ink-muted);">Layer memory they could hold (estimate)</div><div data-mem style="font-size:20px;font-weight:700;"></div></div>
-      <div style="padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="color:var(--casebook-ink-muted);">"Delete" visible above the next row</div><div data-menu-ok style="font-size:20px;font-weight:700;"></div></div>
+      <div class="dk-p-8-10 dk-border dk-r-8"><div class="dk-muted">Cards with will-change now</div><div data-count style="font-size:20px;font-weight:700;"></div></div>
+      <div class="dk-p-8-10 dk-border dk-r-8"><div class="dk-muted">Layer memory they could hold (estimate)</div><div data-mem style="font-size:20px;font-weight:700;"></div></div>
+      <div class="dk-p-8-10 dk-border dk-r-8"><div class="dk-muted">"Delete" visible above the next row</div><div data-menu-ok style="font-size:20px;font-weight:700;"></div></div>
     </div>`;
 
   const grid = vp.querySelector('[data-grid]');

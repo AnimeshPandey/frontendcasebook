@@ -60,7 +60,7 @@ function setup(vp, mode) {
     <pre style="margin:0 0 12px;font-size:12px;line-height:1.5;background:var(--casebook-surface-2);padding:10px 12px;border-radius:8px;overflow-x:auto;"><code>${CODE[mode].replace(/</g, '&lt;')}</code></pre>
     <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:10px;">
       <span style="font-family:var(--casebook-serif,Georgia,serif);font-size:40px;line-height:1;color:var(--casebook-ink);" id="cbk-scu-count">0</span>
-      <span style="font-size:12.5px;color:var(--casebook-ink-muted);">seconds online<br><span id="cbk-scu-meta">renders 0 · effect runs 0</span></span>
+      <span class="dk-fs-12-5 dk-muted">seconds online<br><span id="cbk-scu-meta">renders 0 · effect runs 0</span></span>
       <button type="button" id="cbk-scu-start" class="case-demo__btn">Start</button>
     </div>
     <ol id="cbk-scu-log" style="margin:0;padding:0;list-style:none;font-size:12.5px;font-family:var(--casebook-mono,monospace);color:var(--casebook-ink-muted);min-height:96px;"></ol>`;

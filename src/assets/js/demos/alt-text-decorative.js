@@ -13,11 +13,11 @@ import { wireToggleDemo } from './_demo-utils.js';
 function shell(bannerMarkup, chartMarkup) {
   return `
     <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;">
-      <div style="border:1px solid var(--casebook-border);border-radius:8px;padding:8px 10px;font-size:11.5px;background:var(--casebook-surface-2);">
-        <strong>Banner:</strong> <code style="font-family:var(--casebook-mono, monospace);">${bannerMarkup}</code>
+      <div class="dk-border dk-r-8 dk-p-8-10 dk-fs-11-5 dk-bg-surface-2">
+        <strong>Banner:</strong> <code class="dk-mono">${bannerMarkup}</code>
       </div>
-      <div style="border:1px solid var(--casebook-border);border-radius:8px;padding:8px 10px;font-size:11.5px;background:var(--casebook-surface-2);">
-        <strong>Chart:</strong> <code style="font-family:var(--casebook-mono, monospace);">${chartMarkup}</code>
+      <div class="dk-border dk-r-8 dk-p-8-10 dk-fs-11-5 dk-bg-surface-2">
+        <strong>Chart:</strong> <code class="dk-mono">${chartMarkup}</code>
       </div>
     </div>
     <button id="cbk-alt-run" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:10px;">Run screen reader pass</button>

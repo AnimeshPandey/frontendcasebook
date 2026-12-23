@@ -24,12 +24,12 @@ function setup(vp, mode) {
   let left = false;
 
   vp.innerHTML = `
-    <div style="display:flex;gap:6px;align-items:center;padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;">
+    <div class="dk-flex dk-gap-6 dk-items-center dk-p-6-8 dk-border dk-r-8 dk-fs-12">
       <button type="button" data-back aria-label="Browser back" style="${BTN}min-height:32px;padding:2px 10px;">← Back</button>
       <code data-url style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></code>
     </div>
-    <div data-app style="margin-top:8px;padding:10px;border:1px solid var(--casebook-border);border-radius:8px;"></div>
-    <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
+    <div class="dk-mt-8 dk-p-10 dk-border dk-r-8" data-app></div>
+    <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
   const out = $('[data-out]');
   const valid = (id) => STEPS.find((s) => s.id === id).fields.every(([k]) => answers[k].trim());
@@ -55,7 +55,7 @@ function setup(vp, mode) {
       ? cur.fields.map(([k, label, ph]) => `<label style="display:block;margin-top:6px;font-size:12px;">${label}<input data-f="${k}" value="${esc(answers[k])}" placeholder="${ph}" style="${INPUT}"></label>`).join('')
       : `<dl style="margin:6px 0 0;font-size:13px;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;">${Object.entries(answers).map(([k, v]) => `<dt>${k}</dt><dd style="margin:0;color:${v ? 'inherit' : BAD};">${v ? esc(v) : 'missing'}</dd>`).join('')}</dl>`;
     $('[data-app]').innerHTML = `<div role="group" aria-label="Steps" style="display:flex;gap:4px;flex-wrap:wrap;">${tabs}</div>${body}
-      <div style="display:flex;gap:6px;margin-top:10px;">
+      <div class="dk-flex dk-gap-6 dk-mt-10">
         ${step !== 'details' ? `<button class="dk-btn" type="button" data-prev>Previous</button>` : ''}
         <button class="dk-btn" type="button" data-next>${step === 'review' ? 'Create account' : 'Next'}</button>
         ${cur.fields.length ? `<button class="dk-btn" type="button" data-fill>Fill sample</button>` : ''}

@@ -44,13 +44,13 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">Eight orders arrive: five from real customers and three from thieves. ${fixed ? 'The shop looks at what it knows from the order itself, and asks the bank to confirm when something is unusual.' : 'The shop reads dozens of browser properties, turns them into an id, and blocks any id it has seen on another account.'}</p>
     <button class="dk-btn dk-mt-8" type="button" data-run>Take the orders</button>
-    <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.5;"></div>`;
+    <div class="dk-mt-8 dk-fs-13 dk-lh-15" data-out role="status"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {
     const results = fixed ? bySignals(ORDERS) : byFingerprint(ORDERS);
     const t = tally(ORDERS, results);
     const good = (o, r) => (r.result === 'accepted') !== Boolean(o.fraud);
     vp.querySelector('[data-out]').innerHTML = `
-      <ul style="list-style:none;margin:0;padding:0;">${ORDERS.map((o, i) => `<li style="padding:6px 0;border-top:1px solid var(--casebook-border);">${o.who}, $${o.amount}: <strong style="color:${good(o, results[i]) ? OK : BAD};">${results[i].result}</strong><br><span style="font-size:12px;color:var(--casebook-ink-muted);">${results[i].why}</span></li>`).join('')}</ul>
+      <ul class="dk-list-none dk-m-0 dk-p-0">${ORDERS.map((o, i) => `<li style="padding:6px 0;border-top:1px solid var(--casebook-border);">${o.who}, $${o.amount}: <strong style="color:${good(o, results[i]) ? OK : BAD};">${results[i].result}</strong><br><span class="dk-fs-12 dk-muted">${results[i].why}</span></li>`).join('')}</ul>
       <p style="margin:8px 0 0;"><strong style="color:${fixed ? OK : BAD};">${t.fraudThrough} of ${t.fraud} thieves got through, and ${t.honestBlocked} of ${t.honest} customers were turned away.</strong> ${fixed
         ? `${t.honestAsked} customer had to confirm with the bank. The thief who got through had the owner's phone as well.`
         : 'Two pupils with the same laptop look like one person, and a thief with the right tool looks new every time.'}</p>`;

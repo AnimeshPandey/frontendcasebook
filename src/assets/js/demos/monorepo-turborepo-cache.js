@@ -10,11 +10,11 @@ const sha = async (text) => [...new Uint8Array(await crypto.subtle.digest('SHA-2
 function setup(vp, mode) {
   const cache = new Map();
   vp.innerHTML = `
-    <pre style="margin:0;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;overflow:auto;"><code>// turbo.json
+    <pre class="dk-m-0 dk-p-8-10 dk-border dk-r-8 dk-fs-12 dk-overflow-auto"><code>// turbo.json
 "build": { "outputs": ["dist/**"]${mode === 'fixed' ? ', "env": ["API_URL"]' : ''} }
 # CI
 turbo run build${mode === 'fixed' ? '' : ' --env-mode=loose'}</code></pre>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+    <div class="dk-flex dk-wrap dk-gap-8 dk-mt-8">
       <button class="dk-btn" type="button" data-env="production">Build for production</button>
       <button class="dk-btn" type="button" data-env="staging">Build for staging</button>
     </div>

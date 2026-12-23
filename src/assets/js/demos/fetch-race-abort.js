@@ -28,14 +28,14 @@ export function initDemo(root) {
     const log = [];
     const btn = 'padding:5px 14px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;font-size:13px;cursor:pointer;min-height:44px;color:var(--casebook-ink);';
 
-    vp.innerHTML = `<div style="padding:14px 16px;">
+    vp.innerHTML = `<div class="dk-p-14-16">
 <p style="font-size:12px;color:var(--casebook-ink-faint);margin:0 0 10px;">Short searches are the slow ones here: "re" takes 1.8 s, "react" takes 0.5 s. The network is faked with a timer.</p>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
   <button type="button" data-run style="${btn}font-weight:600;">Type "react" quickly</button>
   ${Object.keys(RESULTS).map(q => `<button type="button" class="cbk-srch" data-q="${q}" style="${btn}">"${q}"</button>`).join('')}
 </div>
 <div id="cbk-sr-results" aria-live="polite" style="min-height:190px;"></div>
-<div id="cbk-sr-log" style="margin-top:8px;font-size:12px;line-height:1.6;color:var(--casebook-ink-muted);"></div>
+<div class="dk-mt-8 dk-fs-12 dk-lh-16 dk-muted" id="cbk-sr-log"></div>
 </div>`;
 
     const results = vp.querySelector('#cbk-sr-results');

@@ -22,15 +22,15 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">A contractor's last day is Friday. At 17:00 HR ends the contract and IT disables the account in the company's identity provider. ${fixed ? 'A SCIM update reaches the app 40 minutes later. The app marks the account inactive, ends its sessions, revokes its tokens and signs out its open tabs.' : 'The app uses single sign-on, so it hears about this only when someone signs in.'}</p>
     <button class="dk-btn dk-mt-8" type="button" data-run>Disable the account</button>
-    <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.5;"></div>`;
+    <div class="dk-mt-8 dk-fs-13 dk-lh-15" data-out role="status"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {
     const cell = (w, c) => { const on = endsAt(w, fixed) > c.t; return `<td style="padding:6px 0 6px 8px;text-align:right;white-space:nowrap;color:${on ? BAD : OK};">${on ? 'works' : 'ended'}</td>`; };
     const left = CHECKS.map((c) => open(fixed, c.t));
     vp.querySelector('[data-out]').innerHTML = `
-      <table style="width:100%;border-collapse:collapse;font-size:13px;">
+      <table class="dk-w-full dk-collapse dk-fs-13">
         <caption style="text-align:left;padding-bottom:4px;color:var(--casebook-ink-muted);">The contractor's ways into the app</caption>
-        <thead><tr><th scope="col" style="text-align:left;font-weight:600;">Way in</th>${CHECKS.map((c) => `<th scope="col" style="text-align:right;font-weight:600;white-space:nowrap;padding-left:8px;">${c.name}</th>`).join('')}</tr></thead>
-        <tbody>${WAYS.map((w) => `<tr style="border-top:1px solid var(--casebook-border);"><th scope="row" style="text-align:left;font-weight:400;padding:6px 0;">${w.name}<br><span style="font-size:12px;color:var(--casebook-ink-muted);">${w.note}</span></th>${CHECKS.map((c) => cell(w, c)).join('')}</tr>`).join('')}</tbody>
+        <thead><tr><th class="dk-text-left dk-fw-600" scope="col">Way in</th>${CHECKS.map((c) => `<th scope="col" style="text-align:right;font-weight:600;white-space:nowrap;padding-left:8px;">${c.name}</th>`).join('')}</tr></thead>
+        <tbody>${WAYS.map((w) => `<tr class="dk-border-t"><th scope="row" style="text-align:left;font-weight:400;padding:6px 0;">${w.name}<br><span class="dk-fs-12 dk-muted">${w.note}</span></th>${CHECKS.map((c) => cell(w, c)).join('')}</tr>`).join('')}</tbody>
       </table>
       <p style="margin:8px 0 0;">${fixed
         ? `<strong class="dk-ok">0 of ${WAYS.length} still work an hour later.</strong> Access ended at 17:40, when the update arrived.`

@@ -46,10 +46,10 @@ const PRESETS = {
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const when = (date, time) => `${new Date(`${date}T00:00:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })} at ${time}`;
 
-const card = (args) => `<div style="padding:10px 12px;border-radius:8px;background:#fff;border:1px solid #ddd8ce;color:#1f1d1a;font:13px/1.45 system-ui,sans-serif;">
-  <div style="font-weight:700;">Confirm booking for ${esc(args.name)}</div>
+const card = (args) => `<div style="padding:10px 12px;border-radius:8px;background:var(--casebook-surface);border:1px solid var(--casebook-border);color:var(--casebook-ink);font:13px/1.45 system-ui,sans-serif;">
+  <div class="dk-fw-700">Confirm booking for ${esc(args.name)}</div>
   <div>Table for ${esc(args.guests)}, ${esc(when(args.date, args.time))}</div>
-  <div style="margin-top:4px;color:#4a463f;">Tonight's covers after this: ${esc(TONIGHT.reduce((n, g) => n + g, 0) + args.guests)}</div>
+  <div class="dk-mt-4 dk-muted">Tonight's covers after this: ${esc(TONIGHT.reduce((n, g) => n + g, 0) + args.guests)}</div>
 </div>`;
 
 const problems = (args, body) => [
@@ -71,7 +71,7 @@ function trust(args) {
 function parse(args) {
   const r = safeParse(args);
   if (!r.success) {
-    return `<div style="padding:10px 12px;border-radius:8px;background:#fff;border:1px solid #ddd8ce;color:#1f1d1a;font:13px/1.45 system-ui,sans-serif;">Nothing booked. The user sees nothing broken.</div>
+    return `<div style="padding:10px 12px;border-radius:8px;background:var(--casebook-surface);border:1px solid var(--casebook-border);color:var(--casebook-ink);font:13px/1.45 system-ui,sans-serif;">Nothing booked. The user sees nothing broken.</div>
       <p style="margin:8px 0 2px;font-size:12px;color:var(--casebook-ink-muted);">Tool result sent back to the model (isError: true)</p>
       <pre style="margin:0;padding:6px 8px;border-radius:6px;background:var(--casebook-bg);${MONO}white-space:pre-wrap;overflow-wrap:anywhere;">${r.issues.map((i) => `✖ ${esc(i)}`).join('\n')}</pre>
       <p style="margin:8px 0 0;font-size:12.5px;color:${OK};">Rejected before the UI or the API saw it. The model can retry.</p>`;
@@ -86,19 +86,19 @@ function parse(args) {
 export function initDemo(root) {
   const host = root.querySelector('[data-runner]');
   host.innerHTML = `
-    <div style="margin-top:12px;">
-      <div style="font-size:12.5px;color:var(--casebook-ink-muted);margin-bottom:6px;">Arguments the model sent with its book_table call</div>
-      <div role="group" aria-label="Example tool calls" style="display:flex;flex-wrap:wrap;gap:6px;">
+    <div class="dk-mt-12">
+      <div class="dk-fs-12-5 dk-muted dk-mb-6">Arguments the model sent with its book_table call</div>
+      <div class="dk-flex dk-wrap dk-gap-6" role="group" aria-label="Example tool calls">
         ${Object.entries(PRESETS).map(([k, p], i) => `<button class="dk-btn" type="button" data-preset="${k}" aria-pressed="${i === 0}">${p.label}</button>`).join('')}
       </div>
       <label style="display:block;margin-top:8px;font-size:12.5px;color:var(--casebook-ink-muted);" for="cbk-tsv-args">Arguments (JSON, editable)</label>
       <textarea id="cbk-tsv-args" data-args rows="4" spellcheck="false" style="box-sizing:border-box;width:100%;margin-top:4px;padding:8px;border-radius:6px;border:1px solid var(--casebook-border);background:var(--casebook-bg);color:var(--casebook-ink);${MONO}"></textarea>
       <button class="dk-btn dk-mt-6" type="button" data-run>Handle the tool call</button>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin-top:10px;">
-        <section aria-label="Trusting the arguments" style="padding:10px;border:1px solid var(--casebook-border);border-radius:10px;">
+        <section class="dk-p-10 dk-border dk-r-10" aria-label="Trusting the arguments">
           <div style="${MONO}color:var(--casebook-ink-muted);margin-bottom:6px;">args as Booking</div><div data-trust></div>
         </section>
-        <section aria-label="Parsing the arguments" style="padding:10px;border:1px solid var(--casebook-border);border-radius:10px;">
+        <section class="dk-p-10 dk-border dk-r-10" aria-label="Parsing the arguments">
           <div style="${MONO}color:var(--casebook-ink-muted);margin-bottom:6px;">Booking.safeParse(args)</div><div data-parse></div>
         </section>
       </div>

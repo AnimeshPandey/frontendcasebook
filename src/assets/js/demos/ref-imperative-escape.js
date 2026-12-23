@@ -47,17 +47,17 @@ function runControlled() {
 const table = (title, log) => `
   <table style="border-collapse:collapse;width:100%;min-width:360px;margin-top:8px;">
     <caption style="text-align:start;font-weight:600;padding-bottom:4px;">${title}</caption>
-    <thead><tr><th scope="col" style="text-align:start;padding:4px 6px;">Step</th><th scope="col" style="text-align:start;padding:4px 6px;">Parent thinks</th><th scope="col" style="text-align:start;padding:4px 6px;">Dialog is</th></tr></thead>
+    <thead><tr><th class="dk-text-start dk-p-4-6" scope="col">Step</th><th class="dk-text-start dk-p-4-6" scope="col">Parent thinks</th><th class="dk-text-start dk-p-4-6" scope="col">Dialog is</th></tr></thead>
     <tbody>${log.map(([what, p, d]) => `<tr><td style="${TD}">${what}</td><td style="${TD}">${p ? 'open' : 'closed'}</td><td style="${TD}color:${p === d ? OK : BAD};font-weight:${p === d ? 400 : 600};">${d ? 'open' : 'closed'}${p === d ? '' : ' (out of sync)'}</td></tr>`).join('')}</tbody>
   </table>`;
 
 export function initDemo(root) {
   const host = root.querySelector('[data-runner]');
   host.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+    <div class="dk-flex dk-wrap dk-gap-8 dk-mt-12">
       <button class="dk-btn" type="button" data-run>Run the same four steps on both modals</button>
     </div>
-    <div data-out role="status" tabindex="0" style="margin-top:10px;font-size:12.5px;color:var(--casebook-ink);overflow-x:auto;"></div>`;
+    <div class="dk-mt-10 dk-fs-12-5 dk-ink dk-overflow-x-auto" data-out role="status" tabindex="0"></div>`;
 
   host.querySelector('[data-run]').addEventListener('click', () => {
     const a = runImperative();

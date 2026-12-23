@@ -4,17 +4,17 @@ let teardown = null;
 
 const BTN = 'padding:8px 14px;border-radius:8px;font-size:13px;cursor:pointer;font-family:inherit;';
 const GHOST = BTN + 'background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
-const DANGER = BTN + 'background:#B2555D;color:#fff;border:1px solid #B2555D;';
+const DANGER = BTN + 'background:var(--casebook-critical);color:var(--on-state);border:1px solid var(--casebook-critical);';
 const BOX = 'background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:12px;padding:20px;width:min(92vw,380px);box-shadow:0 12px 40px rgba(28,23,20,.25);';
 
 function panel() {
   return `
     <div style="background:var(--casebook-surface-2);border-radius:10px;padding:16px;">
       <p style="margin:0 0 10px;font-weight:600;color:var(--casebook-ink);">Project: checkout-redesign</p>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+      <div class="dk-flex dk-wrap dk-gap-8">
         <button type="button" style="${GHOST}">Rename</button>
         <button type="button" style="${GHOST}">Share link</button>
-        <button type="button" id="cbk-den-open" style="${DANGER}">Delete project</button>
+        <button type="button" id="cbk-den-open" data-own-look style="${DANGER}">Delete project</button>
       </div>
     </div>
     <ol id="cbk-den-log" aria-live="polite" style="margin:12px 0 0;padding-left:20px;font-size:12.5px;color:var(--casebook-ink-muted);min-height:60px;"></ol>`;
@@ -44,7 +44,7 @@ function setup(vp, mode) {
          <div id="cbk-den-box" style="${BOX}">${body('cbk-den-div')}
            <div style="display:flex;gap:8px;justify-content:flex-end;">
              <button type="button" data-close="cancel" style="${GHOST}">Cancel</button>
-             <button type="button" data-close="delete" style="${DANGER}">Delete</button>
+             <button type="button" data-close="delete" data-own-look style="${DANGER}">Delete</button>
            </div>
          </div>
        </div>`
@@ -52,7 +52,7 @@ function setup(vp, mode) {
        <dialog id="cbk-den-dialog" aria-labelledby="cbk-den-dlg-title" style="${BOX}">${body('cbk-den-dlg')}
          <form method="dialog" style="display:flex;gap:8px;justify-content:flex-end;margin:0;">
            <button value="cancel" autofocus style="${GHOST}">Cancel</button>
-           <button value="delete" style="${DANGER}">Delete</button>
+           <button value="delete" data-own-look style="${DANGER}">Delete</button>
          </form>
        </dialog>`);
 

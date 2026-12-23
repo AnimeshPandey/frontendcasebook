@@ -53,12 +53,12 @@ function afterSig(name, mode) {
 
 function shell() {
   return `
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+    <div class="dk-flex dk-gap-8 dk-wrap dk-items-center dk-mb-10">
       <button id="cbk-pd-ship" type="button" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">Ship: add notification badge</button>
       <button id="cbk-pd-reset" type="button" style="padding:7px 14px;background:var(--casebook-surface-2);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">Reset</button>
     </div>
     <div id="cbk-pd-tree" style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;"></div>
-    <div id="cbk-pd-summary" style="font-size:12px;font-weight:600;margin-bottom:8px;"></div>
+    <div class="dk-fs-12 dk-fw-600 dk-mb-8" id="cbk-pd-summary"></div>
     <div id="cbk-pd-log" style="font-size:11.5px;font-family:var(--casebook-mono, monospace);color:var(--casebook-ink-faint);padding:8px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;min-height:40px;white-space:pre-line;">Click "Ship" to land the feature and see which components change.</div>
   `;
 }
@@ -67,11 +67,11 @@ function cardHtml(name, sig, touched) {
   const border = touched ? 'var(--casebook-accent)' : 'var(--casebook-border)';
   const badge = touched
     ? '<span style="font-size:11px;font-weight:700;color:var(--casebook-accent-ink);">edited</span>'
-    : '<span style="font-size:11px;color:var(--casebook-ink-faint);">, unchanged, </span>';
+    : '<span class="dk-fs-11 dk-faint">, unchanged, </span>';
   return `
     <div style="border:1px solid ${border};border-radius:8px;padding:8px 10px;background:var(--casebook-bg);transition:border-color .2s;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-        <strong style="font-size:12px;">${name}.jsx</strong>
+      <div class="dk-flex dk-between dk-items-center dk-mb-4">
+        <strong class="dk-fs-12">${name}.jsx</strong>
         ${badge}
       </div>
       <pre style="margin:0;font-size:11px;line-height:1.4;font-family:var(--casebook-mono, monospace);color:var(--casebook-ink-faint);white-space:pre-wrap;">${sig}</pre>

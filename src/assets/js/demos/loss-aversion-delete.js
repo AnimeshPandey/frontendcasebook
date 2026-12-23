@@ -4,7 +4,7 @@ const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
 const BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 // ponytail: fixed dark red so white text holds 4.5:1 in dark themes too
-const RED = `${BTN}background:#B3261E;color:#fff;border-color:#B3261E;`;
+const RED = `${BTN}background:var(--check-wrong);color:var(--white);border-color:var(--check-wrong);`;
 const PROJECTS = [
   { name: 'Q4 launch', tasks: 48, files: 12, people: 6 },
   { name: 'Q4 launch (copy)', tasks: 0, files: 0, people: 1 },
@@ -27,7 +27,7 @@ function setup(vp, mode) {
 
   vp.innerHTML = `
     <p style="margin:0 0 8px;font-size:13px;color:var(--casebook-ink);"><strong>Your task:</strong> delete the empty copy, "${TARGET}".</p>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+    <div class="dk-flex dk-wrap dk-gap-8">
       <button class="dk-btn" type="button" data-slip>Simulate a slip: Delete on the row above</button>
       <button class="dk-btn" type="button" data-reset>Reset</button>
     </div>
@@ -39,9 +39,9 @@ function setup(vp, mode) {
       <div data-overlay hidden style="position:absolute;inset:0;background:rgba(20,16,14,.42);display:none;place-items:center;padding:12px;"></div>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;margin-top:8px;font-size:12px;">
-      <div style="padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="color:var(--casebook-ink-muted);">Dialog names the project</div><div style="font-size:16px;font-weight:700;color:${fixed ? OK : BAD};">${fixed ? 'Yes, and what it holds' : 'No, "this item"'}</div></div>
-      <div style="padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="color:var(--casebook-ink-muted);">Focused when it opens</div><div style="font-size:16px;font-weight:700;color:${fixed ? OK : BAD};">${fixed ? 'Keep project' : 'OK, which deletes'}</div></div>
-      <div style="padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="color:var(--casebook-ink-muted);">Tasks gone for good</div><div data-lost style="font-size:16px;font-weight:700;">0</div></div>
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Dialog names the project</div><div style="font-size:16px;font-weight:700;color:${fixed ? OK : BAD};">${fixed ? 'Yes, and what it holds' : 'No, "this item"'}</div></div>
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Focused when it opens</div><div style="font-size:16px;font-weight:700;color:${fixed ? OK : BAD};">${fixed ? 'Keep project' : 'OK, which deletes'}</div></div>
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Tasks gone for good</div><div class="dk-fs-16 dk-fw-700" data-lost>0</div></div>
     </div>`;
 
   const $ = (s) => vp.querySelector(s);
@@ -51,7 +51,7 @@ function setup(vp, mode) {
   const meta = (p) => (p.tasks ? `${p.tasks} tasks, ${p.files} files, ${p.people} people` : 'Empty, only you');
 
   const render = () => {
-    list.innerHTML = live.map((p) => `<li style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--casebook-border);font-size:13px;color:var(--casebook-ink);"><span><strong>${p.name}</strong><br><span style="font-size:12px;color:var(--casebook-ink-muted);">${meta(p)}</span></span><button type="button" data-del="${p.name}" aria-label="Delete ${p.name}" style="${BTN}padding:4px 10px;font-size:12px;">Delete</button></li>`).join('');
+    list.innerHTML = live.map((p) => `<li style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--casebook-border);font-size:13px;color:var(--casebook-ink);"><span><strong>${p.name}</strong><br><span class="dk-fs-12 dk-muted">${meta(p)}</span></span><button type="button" data-del="${p.name}" aria-label="Delete ${p.name}" style="${BTN}padding:4px 10px;font-size:12px;">Delete</button></li>`).join('');
     $('[data-trash]').innerHTML = trash.length ? `<p style="margin:10px 0 4px;font-size:12px;font-weight:700;color:var(--casebook-ink-muted);">Recently deleted, kept for 30 days</p>` + trash.map((p) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;color:var(--casebook-ink-muted);padding:3px 0;">${p.name}<button type="button" data-restore="${p.name}" style="${BTN}padding:3px 9px;font-size:12px;">Restore</button></div>`).join('') : '';
     $('[data-lost]').textContent = lost ? `${lost}, no way back` : '0';
     $('[data-lost]').style.color = lost ? BAD : OK;
@@ -90,7 +90,7 @@ function setup(vp, mode) {
       : `<div role="alertdialog" aria-modal="true" aria-labelledby="ld-t" aria-describedby="ld-d" style="width:min(340px,100%);padding:14px;border-radius:10px;background:var(--casebook-bg);color:var(--casebook-ink);box-shadow:0 10px 30px rgba(0,0,0,.25);">
           <h3 id="ld-t" style="margin:0 0 6px;font-size:15px;">Are you sure?</h3>
           <p id="ld-d" style="margin:0 0 12px;font-size:13px;line-height:1.45;">Are you sure you want to delete this item? This action cannot be undone.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;"><button class="dk-btn" type="button" data-no>Cancel</button><button type="button" data-yes style="${BTN}background:#2b2623;color:#fff;border-color:#2b2623;">OK</button></div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;"><button class="dk-btn" type="button" data-no>Cancel</button><button type="button" data-yes style="${BTN}background:var(--casebook-accent);color:var(--casebook-accent-contrast);border-color:var(--casebook-accent);">OK</button></div>
         </div>`;
     const yes = overlay.querySelector('[data-yes]');
     const no = overlay.querySelector('[data-no]');

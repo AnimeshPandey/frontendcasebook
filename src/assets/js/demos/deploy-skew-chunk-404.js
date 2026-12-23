@@ -25,7 +25,7 @@ function setup(vp, mode) {
     <p style="margin:0;font-size:13px;">A tab opened before a deploy, then used after it. ${fixed ? 'Old assets are kept for an hour and the tab polls for new versions.' : 'Each deploy replaces every file on the CDN.'}</p>
     <button class="dk-btn dk-mt-8" type="button" data-run>Deploy, then keep using the tab</button>
     <ol data-log role="list" style="list-style:none;padding:0;margin:8px 0 0;display:grid;gap:4px;font-size:12.5px;line-height:1.5;"></ol>
-    <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;"></div>`;
+    <div class="dk-mt-6 dk-fs-13 dk-lh-16" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
   $('[data-run]').addEventListener('click', () => {
     const run = (vp._run = Symbol());
@@ -36,7 +36,7 @@ function setup(vp, mode) {
         if (vp._run !== run) return;
         const li = document.createElement('li');
         li.style.cssText = `display:grid;grid-template-columns:3rem 1fr;gap:8px;${tone === 'bad' ? `color:${BAD};font-weight:600;` : tone === 'ok' ? `color:${OK};` : ''}`;
-        li.innerHTML = `<span style="font-variant-numeric:tabular-nums;color:var(--casebook-ink-muted);">${time}</span><span>${text}</span>`;
+        li.innerHTML = `<span class="dk-tabular dk-muted">${time}</span><span>${text}</span>`;
         $('[data-log]').append(li);
         if (i === steps.length - 1) {
           $('[data-out]').innerHTML = fixed

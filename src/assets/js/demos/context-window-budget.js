@@ -67,11 +67,11 @@ export function initDemo(root) {
     clearInterval(timer);
     const steps = RUNS[run];
     const lanes = ['You', 'Model', 'Tools'];
-    vp.innerHTML = `<div style="padding:14px 16px;">
+    vp.innerHTML = `<div class="dk-p-14-16">
       <div style="display:flex;align-items:center;gap:12px;">
         <button type="button" data-play style="${BTN}">Play</button>
         <input type="range" min="0" max="${steps.length - 1}" value="0" aria-label="Step in the run" style="flex:1;min-width:0;height:44px;margin:0;accent-color:var(--casebook-accent);">
-        <span data-step aria-hidden="true" style="font-size:13px;font-variant-numeric:tabular-nums;color:var(--casebook-ink-muted);"></span>
+        <span class="dk-fs-13 dk-tabular dk-muted" data-step aria-hidden="true"></span>
       </div>
       <div aria-hidden="true" style="display:grid;grid-template-columns:44px ${steps.map((s) => `${s.secs}fr`).join(' ')};gap:3px 2px;margin:8px 0 12px;font-size:12px;line-height:18px;color:var(--casebook-ink-muted);">
         ${lanes.map((l, r) => `<span style="grid-row:${r + 1};grid-column:1;">${l}</span>`).join('')}
@@ -100,7 +100,7 @@ export function initDemo(root) {
       vp.querySelectorAll('[data-bar]').forEach((b) => { b.style.opacity = +b.dataset.bar === i ? 1 : +b.dataset.bar < i ? 0.45 : 0.12; });
       $('[data-used]').textContent = `${num(f.used)} of ${num(WINDOW)}${f.used > WINDOW ? `, ${num(f.used - WINDOW)} over` : ''}`;
       vp.querySelectorAll('[data-seg]').forEach((s) => { s.style.width = `${f.parts[s.dataset.seg] / SCALE * 100}%`; });
-      $('[data-parts]').innerHTML = Object.entries(f.parts).filter(([, n]) => n).map(([k, n]) => `<li style="display:flex;align-items:center;gap:8px;"><span aria-hidden="true" style="width:11px;height:11px;border-radius:2px;background:${KINDS[k][1]};"></span><span style="flex:1;">${KINDS[k][0]}</span><span style="font-variant-numeric:tabular-nums;">${num(n)}</span></li>`).join('');
+      $('[data-parts]').innerHTML = Object.entries(f.parts).filter(([, n]) => n).map(([k, n]) => `<li class="dk-flex dk-items-center dk-gap-8"><span aria-hidden="true" style="width:11px;height:11px;border-radius:2px;background:${KINDS[k][1]};"></span><span style="flex:1;">${KINDS[k][0]}</span><span class="dk-tabular">${num(n)}</span></li>`).join('');
       $('[data-sent]').textContent = f.calls ? `Sent to the model so far: ${num(f.sent)} tokens in ${f.calls} call${f.calls === 1 ? '' : 's'}.` : 'Nothing sent to the model yet.';
       $('[data-end]').innerHTML = f.last ? END[run](f) : '';
       slider.setAttribute('aria-valuetext', `Step ${i + 1} of ${steps.length}. ${f.who}. ${f.say}`);

@@ -4,7 +4,7 @@ const LOADED_NAME = 'Jordan Rivera';
 
 function renderBroken(vp) {
   vp.innerHTML = `
-    <div style="padding:14px 16px;">
+    <div class="dk-p-14-16">
       <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✗ No value attribute until data loads, uncontrolled, then forced controlled mid-flight.</p>
       <label style="font-size:12px;color:var(--casebook-ink-muted);display:block;margin-bottom:4px;">Name</label>
       <input id="cui-input-broken" type="text" placeholder="Type now" style="width:100%;padding:8px 10px;border-radius:6px;border:1px solid var(--casebook-border);background:var(--casebook-bg);color:var(--casebook-ink);font-size:13px;box-sizing:border-box;" />
@@ -37,7 +37,7 @@ function renderBroken(vp) {
 
 function renderFixed(vp) {
   vp.innerHTML = `
-    <div style="padding:14px 16px;">
+    <div class="dk-p-14-16">
       <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✓ value defaults to '' on the very first render, controlled from the start, never flips.</p>
       <label style="font-size:12px;color:var(--casebook-ink-muted);display:block;margin-bottom:4px;">Name</label>
       <input id="cui-input-fixed" type="text" value="" placeholder="Type now" style="width:100%;padding:8px 10px;border-radius:6px;border:1px solid var(--casebook-border);background:var(--casebook-bg);color:var(--casebook-ink);font-size:13px;box-sizing:border-box;" />

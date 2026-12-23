@@ -3,7 +3,7 @@ import { wireToggleDemo } from './_demo-utils.js';
 const OK = 'var(--casebook-ok)';
 const WARN = 'var(--casebook-warn)';
 const BAD = 'var(--casebook-critical)';
-const LAB = '#2F6FDE';
+const LAB = 'var(--casebook-accent)';
 const LAB_LCP = 1.9;
 const GROUPS = [['Desktop', 1.7], ['Mid-range phone', 2.6], ['Low-end phone', 3.8]];
 const MAX = 8;
@@ -41,7 +41,7 @@ function setup(vp, mode) {
       </label>
     </div>
     <svg data-chart viewBox="0 0 340 150" role="img" aria-label="Histogram of LCP across visits" style="display:block;width:100%;max-width:520px;margin-top:10px;"></svg>
-    <div data-out style="font-size:13px;color:var(--casebook-ink);line-height:1.6;"></div>`;
+    <div class="dk-fs-13 dk-ink dk-lh-16" data-out></div>`;
 
   const $ = (s) => vp.querySelector(s);
   let ran = false;
@@ -58,24 +58,24 @@ function setup(vp, mode) {
     const bw = 320 / BINS;
     const lab = `<line x1="${x(LAB_LCP)}" x2="${x(LAB_LCP)}" y1="6" y2="128" stroke="${LAB}" stroke-width="2"/><text x="${x(LAB_LCP) + 3}" y="14" font-size="11" fill="${LAB}">Lab ${LAB_LCP} s</text>`;
     const fieldLine = mode === 'fixed' ? `<line x1="${x(field)}" x2="${x(field)}" y1="20" y2="128" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/><text x="${x(field) + 3}" y="30" font-size="11" fill="currentColor">p75 ${field.toFixed(1)} s</text>` : '';
-    $('[data-chart]').innerHTML = `<g style="color:var(--casebook-ink);">
+    $('[data-chart]').innerHTML = `<g class="dk-ink">
       ${bins.map((n, i) => { const v = (i + 0.5) * (MAX / BINS); return `<rect x="${10 + i * bw + 0.5}" y="${128 - (n / top) * 100}" width="${bw - 1}" height="${(n / top) * 100}" fill="${rate(v)[1]}" opacity="${mode === 'fixed' ? 0.9 : 0.35}"/>`; }).join('')}
       <line x1="10" x2="330" y1="128" y2="128" stroke="currentColor" opacity=".4"/>
       ${[0, 2, 4, 6, 8].map((v) => `<text x="${x(v)}" y="142" font-size="11" text-anchor="middle" fill="currentColor">${v} s</text>`).join('')}
       ${lab}${fieldLine}</g>`;
 
     if (mode === 'broken') {
-      $('[data-out]').innerHTML = `Decision from the lab run: LCP <strong class="dk-ok">${LAB_LCP} s, Good</strong>. Ship it.<br><span style="color:var(--casebook-ink-muted);">The faded bars are the real visits the decision never looked at.</span>`;
+      $('[data-out]').innerHTML = `Decision from the lab run: LCP <strong class="dk-ok">${LAB_LCP} s, Good</strong>. Ship it.<br><span class="dk-muted">The faded bars are the real visits the decision never looked at.</span>`;
       return;
     }
     const [label, colour] = rate(field);
     const seg = GROUPS.map(([name], g) => {
       const xs = data.filter((d) => d.g === g).map((d) => d.lcp);
       const v = xs.length ? p75(xs) : 0;
-      return `<tr style="border-top:1px solid var(--casebook-border);"><td style="padding:3px 8px;">${name}</td><td style="padding:3px 8px;">${xs.length}</td><td style="padding:3px 8px;font-weight:600;color:${rate(v)[1]};">${xs.length ? `${v.toFixed(1)} s` : '-'}</td></tr>`;
+      return `<tr class="dk-border-t"><td style="padding:3px 8px;">${name}</td><td style="padding:3px 8px;">${xs.length}</td><td style="padding:3px 8px;font-weight:600;color:${rate(v)[1]};">${xs.length ? `${v.toFixed(1)} s` : '-'}</td></tr>`;
     }).join('');
     $('[data-out]').innerHTML = `Field p75 LCP: <strong style="color:${colour};">${field.toFixed(1)} s, ${label}</strong>.
-      <table style="border-collapse:collapse;margin-top:6px;font-size:12.5px;"><thead><tr><th scope="col" style="text-align:start;padding:3px 8px;">Segment</th><th scope="col" style="text-align:start;padding:3px 8px;">Visits</th><th scope="col" style="text-align:start;padding:3px 8px;">p75 LCP</th></tr></thead><tbody>${seg}</tbody></table>`;
+      <table class="dk-collapse dk-mt-6 dk-fs-12-5"><thead><tr><th scope="col" style="text-align:start;padding:3px 8px;">Segment</th><th scope="col" style="text-align:start;padding:3px 8px;">Visits</th><th scope="col" style="text-align:start;padding:3px 8px;">p75 LCP</th></tr></thead><tbody>${seg}</tbody></table>`;
   };
 
   $('[data-run]').addEventListener('click', () => { ran = true; draw(); });

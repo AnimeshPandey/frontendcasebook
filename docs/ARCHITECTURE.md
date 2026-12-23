@@ -60,7 +60,7 @@ To change how a track's name is written (on both sites), add the word to `TRACK_
 
 1. `npm run new -- case <slug>` (asks for the details when the manifest has no entry yet). It writes `src/cases/<slug>/case.md` in blueprint order and `casey.json`, all copy marked `TODO(<slug>)`.
 2. Map the case to a term under `cases` in `src/_data/casebook-glossary.json`. The build stops for any manifest case without one.
-3. Write `src/assets/js/demos/<slug>.js`: export `initDemo(root)`, wire it with `wireToggleDemo` from `_demo-utils.js`, and use the kit classes (`dk-btn`, `dk-btn--primary`, `dk-ok`, `dk-bad`, `dk-warn`, `dk-mt-*`) instead of inline styles.
+3. Write `src/assets/js/demos/<slug>.js`: export `initDemo(root)`, wire it with `wireToggleDemo` from `_demo-utils.js`, and use the kit instead of inline styles: `dk-btn`, `dk-btn--primary`, `dk-ok`, `dk-bad`, `dk-warn`, and the spacing, type, colour and layout utilities in `src/assets/css/demo-kit.css`. Set only geometry computed at run time through `element.style`.
 4. `npm run new -- check <slug>` until it passes (no TODO left, voice and hint slots written, glossary term set), then `npm start` and look at the page.
 5. To publish, set `"status": "scheduled"` and `scheduledPublishAt` in its manifest entry. The daily job runs `node scripts/flip-scheduled-live.mjs`, which makes it live and updates `hub-live-cases.json` and `tests/fixtures/live-slugs.json`.
 6. `npm test`, `npm run build && npm run test:static`, then `npx playwright test -c tests/playwright.config.ts -g <slug>` and `PAGES=/<slug>/ npx playwright test -c tests/playwright.config.ts casebook-a11y`.
@@ -74,7 +74,7 @@ To change how a track's name is written (on both sites), add the word to `TRACK_
 
 ### Change every demo button or status colour
 
-1. Edit `.dk-btn` or `.dk-ok`, `.dk-bad`, `.dk-warn` in `src/assets/css/demo-kit.css`. This reaches the 147 demos moved to the kit so far; the rest still style their own.
+1. Edit `.dk-btn` or `.dk-ok`, `.dk-bad`, `.dk-warn` in `src/assets/css/demo-kit.css`. This reaches the 148 demos whose buttons and status labels use the kit; the rest still style their own.
 2. `npx playwright test -c tests/playwright.config.ts casebook-all-live casebook-demo-marks`.
 
 ### Add a field to the public data

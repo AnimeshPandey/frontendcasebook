@@ -25,7 +25,7 @@ function setup(vp, mode) {
   let newest;
 
   vp.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+    <div class="dk-flex dk-wrap dk-gap-8">
       <button class="dk-btn" type="button" data-run>Read the feed while it changes</button>
       <button class="dk-btn" type="button" data-more>Load more</button>
       <button class="dk-btn" type="button" data-new>3 new events arrive</button>
@@ -34,9 +34,9 @@ function setup(vp, mode) {
     <p data-req style="margin:8px 0 0;font-size:12px;color:var(--casebook-ink-muted);overflow-wrap:anywhere;"></p>
     <ol data-feed tabindex="0" aria-label="Activity feed" style="position:relative;margin:8px 0 0;padding:4px 10px 4px 12px;list-style:none;max-height:270px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--casebook-border);border-radius:10px;background:var(--casebook-bg);font-size:12.5px;color:var(--casebook-ink);"></ol>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-top:8px;font-size:12px;">
-      <div style="${TILE}"><div style="color:var(--casebook-ink-muted);">Events shown twice</div><div data-dup style="font-size:18px;font-weight:700;">0</div></div>
-      <div style="${TILE}"><div style="color:var(--casebook-ink-muted);">Events never shown</div><div data-skip style="font-size:18px;font-weight:700;">0</div></div>
-      <div style="${TILE}"><div style="color:var(--casebook-ink-muted);">Requests</div><div data-n style="font-size:18px;font-weight:700;">0</div></div>
+      <div style="${TILE}"><div class="dk-muted">Events shown twice</div><div class="dk-fs-18 dk-fw-700" data-dup>0</div></div>
+      <div style="${TILE}"><div class="dk-muted">Events never shown</div><div class="dk-fs-18 dk-fw-700" data-skip>0</div></div>
+      <div style="${TILE}"><div class="dk-muted">Requests</div><div class="dk-fs-18 dk-fw-700" data-n>0</div></div>
     </div>
     <p data-status role="status" style="margin:8px 0 0;font-size:12.5px;color:var(--casebook-ink-muted);"></p>`;
 
@@ -58,7 +58,7 @@ function setup(vp, mode) {
     }).join('');
     const low = shown.length ? Math.min(...shown) : top;
     const missing = server.filter((e) => e.id <= top && e.id >= low && !seen.has(e.id)).map((e) => e.id);
-    if (missing.length) feed.insertAdjacentHTML('beforeend', missing.map((id) => `<li style="padding:5px 0;color:${BAD};border-bottom:1px solid var(--casebook-border);">Never shown: ${text(id)} <span style="font-size:11.5px;">evt_${id}</span></li>`).join(''));
+    if (missing.length) feed.insertAdjacentHTML('beforeend', missing.map((id) => `<li style="padding:5px 0;color:${BAD};border-bottom:1px solid var(--casebook-border);">Never shown: ${text(id)} <span class="dk-fs-11-5">evt_${id}</span></li>`).join(''));
     $('[data-dup]').textContent = dups;
     $('[data-dup]').style.color = dups ? BAD : OK;
     $('[data-skip]').textContent = missing.length;

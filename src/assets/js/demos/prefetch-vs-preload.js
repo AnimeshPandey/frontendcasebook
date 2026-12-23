@@ -35,7 +35,7 @@ function plan(mode) {
 
 function setup(vp, mode) {
   vp.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+    <div class="dk-flex dk-wrap dk-gap-8">
       <button class="dk-btn" type="button" data-run>Load the page</button>
     </div>
     <div data-rows style="display:grid;gap:5px;margin-top:10px;font-size:12px;color:var(--casebook-ink);"></div>

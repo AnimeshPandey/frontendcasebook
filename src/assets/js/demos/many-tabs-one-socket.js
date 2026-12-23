@@ -48,12 +48,12 @@ function setup(vp, mode) {
   }
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">One person has a support inbox open in ${TABS} tabs, over HTTP/1.1. ${fixed ? 'Every tab asks for the same Web Lock. The browser gives it to one, and only that tab opens the stream and passes messages on.' : 'Every tab opens its own event stream and plays its own sound.'}</p>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+    <div class="dk-flex dk-wrap dk-gap-8 dk-mt-8">
       <button class="dk-btn" type="button" data-run>Open ${TABS} tabs, get a message</button>
       ${fixed ? `<button class="dk-btn" type="button" data-close hidden>Close the tab with the stream</button>` : ''}
     </div>
     <ul data-tabs role="list" aria-label="Open tabs" style="list-style:none;padding:0;margin:8px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(7.5rem,1fr));gap:6px;"></ul>
-    <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;"></div>`;
+    <div class="dk-mt-8 dk-fs-13 dk-lh-16" data-out role="status"></div>`;
   const list = vp.querySelector('[data-tabs]');
   const out = vp.querySelector('[data-out]');
   const closeBtn = vp.querySelector('[data-close]');

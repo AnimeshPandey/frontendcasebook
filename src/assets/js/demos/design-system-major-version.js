@@ -21,7 +21,7 @@ function tileHTML(app, state) {
   // state: 'old' (shim/pre-cutover, fine) | 'broken' | 'migrated' | 'native'
   const styles = {
     old:      { bg: 'var(--casebook-surface-2)', border: 'var(--casebook-border)', icon: '○', label: 'shim active: size="small" accepted' },
-    broken:   { bg: 'color-mix(in srgb, red 12%, var(--casebook-surface-2))', border: '#c0392b', icon: '✗', label: 'TypeError: unsupported size="small"' },
+    broken:   { bg: 'color-mix(in srgb, red 12%, var(--casebook-surface-2))', border: 'var(--casebook-critical)', icon: '✗', label: 'TypeError: unsupported size="small"' },
     migrated: { bg: 'color-mix(in srgb, var(--casebook-accent) 12%, var(--casebook-surface-2))', border: 'var(--casebook-accent)', icon: '✓', label: 'migrated: size="sm" natively' },
     native:   { bg: 'color-mix(in srgb, var(--casebook-accent) 12%, var(--casebook-surface-2))', border: 'var(--casebook-accent)', icon: '✓', label: 'already v3-ready: size="sm"' },
   }[state];
@@ -84,7 +84,7 @@ function setupFixed(vp) {
           <button id="cbk-dsv-codemod" type="button" ${done ? 'disabled' : ''} style="padding:7px 14px;background:${done ? 'var(--casebook-border)' : 'var(--casebook-accent)'};color:${done ? 'var(--casebook-ink)' : 'var(--casebook-accent-contrast)'};border:none;border-radius:6px;font-size:12px;cursor:${done ? 'default' : 'pointer'};min-height:36px;">
             ${done ? 'All apps migrated' : 'Run codemod on next app'}
           </button>
-          <span style="font-size:11.5px;color:var(--casebook-ink-faint);">
+          <span class="dk-fs-11-5 dk-faint">
             Migrated: ${migratedCount}/${total} apps. Shim usage: ${total - migratedCount}
           </span>
         </div>

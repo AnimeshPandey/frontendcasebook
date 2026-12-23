@@ -12,15 +12,15 @@ const MESSAGES = [
 export function initDemo(root) {
   const host = root.querySelector('[data-runner]');
   host.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+    <div class="dk-flex dk-wrap dk-gap-8 dk-mt-12">
       <button class="dk-btn" type="button" data-send>Deliver all four messages</button>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:10px;">
       ${['broken', 'fixed'].map((k) => `
         <div data-side="${k}" style="padding:10px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12.5px;color:var(--casebook-ink);min-width:0;">
-          <div style="font-weight:700;margin-bottom:6px;">${k === 'broken' ? 'No origin check' : 'Origin, source and shape checked'}</div>
+          <div class="dk-fw-700 dk-mb-6">${k === 'broken' ? 'No origin check' : 'Origin, source and shape checked'}</div>
           <ol data-log style="margin:0;padding-left:18px;line-height:1.5;"></ol>
-          <div data-sum style="margin-top:8px;font-weight:700;"></div>
+          <div class="dk-mt-8 dk-fw-700" data-sum></div>
         </div>`).join('')}
     </div>
     <p data-status role="status" style="margin:8px 0 0;font-size:12.5px;color:var(--casebook-ink-muted);"></p>`;
@@ -36,7 +36,7 @@ export function initDemo(root) {
   }
   const helpFrame = frames.help;
   const senderOf = (m) => (m.from === HELP ? frames.help : m.from.includes('ads') ? frames.ad : frames.popup);
-  const log = (k, html) => host.querySelector(`[data-side="${k}"] [data-log]`).insertAdjacentHTML('beforeend', `<li style="margin:0 0 6px;overflow-wrap:anywhere;">${html}</li>`);
+  const log = (k, html) => host.querySelector(`[data-side="${k}"] [data-log]`).insertAdjacentHTML('beforeend', `<li class="dk-m-b6 dk-break">${html}</li>`);
 
   function brokenHandler(event) {
     const msg = event.data;
@@ -68,7 +68,7 @@ export function initDemo(root) {
         const harmful = did && (!m.trusted || (k === 'broken' && m.data.type === 'resize' && m.data.height > 800));
         if (did) acted[k]++;
         if (harmful) untrustedActed[k]++;
-        log(k, `<span style="color:var(--casebook-ink-muted);">${m.who}, origin <code>${esc(m.from)}</code></span><br><strong style="color:${harmful ? BAD : did ? OK : 'var(--casebook-ink)'};">${results[k]}</strong>`);
+        log(k, `<span class="dk-muted">${m.who}, origin <code>${esc(m.from)}</code></span><br><strong style="color:${harmful ? BAD : did ? OK : 'var(--casebook-ink)'};">${results[k]}</strong>`);
       }
     }
     for (const k of ['broken', 'fixed']) {

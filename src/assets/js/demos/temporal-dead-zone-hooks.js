@@ -29,10 +29,10 @@ const storageWith = (value) => ({ getItem: () => value });
 export function initDemo(root) {
   const host = root.querySelector('[data-runner]');
   host.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+    <div class="dk-flex dk-wrap dk-gap-8 dk-mt-12">
       <button class="dk-btn" type="button" data-run>Load as a new visitor, then a returning one</button>
     </div>
-    <div data-out style="margin-top:10px;font-size:12.5px;color:var(--casebook-ink);"></div>`;
+    <div class="dk-mt-10 dk-fs-12-5 dk-ink" data-out></div>`;
   const out = host.querySelector('[data-out]');
 
   host.querySelector('[data-run]').addEventListener('click', () => {
@@ -48,9 +48,9 @@ export function initDemo(root) {
           good = false;
           result = `${err.name}: ${err.message}`;
         }
-        rows.push(`<tr style="border-top:1px solid var(--casebook-border);"><td style="padding:4px 8px;">${who}</td><td style="padding:4px 8px;">${name}</td><td style="padding:4px 8px;font-weight:600;color:${good ? OK : BAD};overflow-wrap:anywhere;">${result}</td></tr>`);
+        rows.push(`<tr class="dk-border-t"><td class="dk-p-4-8">${who}</td><td class="dk-p-4-8">${name}</td><td style="padding:4px 8px;font-weight:600;color:${good ? OK : BAD};overflow-wrap:anywhere;">${result}</td></tr>`);
       }
     }
-    out.innerHTML = `<table style="border-collapse:collapse;width:100%;"><thead><tr><th scope="col" style="text-align:start;padding:4px 8px;">Visitor</th><th scope="col" style="text-align:start;padding:4px 8px;">Version</th><th scope="col" style="text-align:start;padding:4px 8px;">What happened</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+    out.innerHTML = `<table class="dk-collapse dk-w-full"><thead><tr><th class="dk-text-start dk-p-4-8" scope="col">Visitor</th><th class="dk-text-start dk-p-4-8" scope="col">Version</th><th class="dk-text-start dk-p-4-8" scope="col">What happened</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
   });
 }

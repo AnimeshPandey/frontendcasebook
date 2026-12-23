@@ -34,8 +34,8 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">A daily stand-up at 09:00 New York time, created on 1 January 2026. ${fixed ? 'Stored as 09:00 in America/New_York and expanded day by day.' : 'Stored as one UTC instant, repeated every 24 hours.'}</p>
     <button class="dk-btn dk-mt-8" type="button" data-run>Expand the meeting for 2026</button>
-    <div data-table style="margin-top:8px;overflow-x:auto;"></div>
-    <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;"></div>`;
+    <div class="dk-mt-8 dk-overflow-x-auto" data-table></div>
+    <div class="dk-mt-6 dk-fs-13 dk-lh-16" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
 
   $('[data-run]').addEventListener('click', () => {
@@ -53,7 +53,7 @@ function setup(vp, mode) {
       const ny = hm(t, NY);
       return `<tr><td style="${cell}">${label(t)}</td><td style="${cell}${ny === '09:00' ? '' : `color:${BAD};font-weight:600;`}">${ny}</td><td style="${cell}">${hm(t, LDN)}</td></tr>`;
     }).join('');
-    $('[data-table]').innerHTML = `<table style="border-collapse:collapse;font-size:12.5px;"><thead><tr><th scope="col" style="${cell}text-align:left;">Day</th><th scope="col" style="${cell}text-align:left;">New York</th><th scope="col" style="${cell}text-align:left;">London</th></tr></thead><tbody>${rows}</tbody></table>`;
+    $('[data-table]').innerHTML = `<table class="dk-collapse dk-fs-12-5"><thead><tr><th scope="col" style="${cell}text-align:left;">Day</th><th scope="col" style="${cell}text-align:left;">New York</th><th scope="col" style="${cell}text-align:left;">London</th></tr></thead><tbody>${rows}</tbody></table>`;
     $('[data-out]').innerHTML = fixed
       ? `<strong class="dk-ok">09:00 in New York on all 365 days.</strong> London sees it at 13:00 instead of 14:00 on ${ldnOff} days, while only the US is on summer time. That shift is correct: the meeting belongs to New York.`
       : `<strong class="dk-bad">New York sees the meeting at 10:00 on ${nyOff} of 365 days</strong>, starting ${label(first)}, when the clocks went forward. The stored instant never moved; the local clock did.`;

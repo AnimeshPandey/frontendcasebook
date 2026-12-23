@@ -12,7 +12,7 @@ function setup(vp, mode) {
   let online = true;
 
   vp.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+    <div class="dk-flex dk-wrap dk-gap-8 dk-items-center">
       <button class="dk-btn" type="button" data-deploy>Deploy a new version</button>
       <button class="dk-btn" type="button" data-open>Open the app</button>
       <label style="display:flex;gap:6px;align-items:center;font-size:13px;color:var(--casebook-ink);min-height:40px;"><input type="checkbox" data-offline style="width:18px;height:18px;"> Offline</label>

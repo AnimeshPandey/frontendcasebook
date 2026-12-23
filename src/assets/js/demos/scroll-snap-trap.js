@@ -27,7 +27,7 @@ function setup(vp, mode) {
   const section = (title, inner) => `<section data-sec style="box-sizing:border-box;min-height:100%;padding:12px 14px;border-bottom:1px solid var(--casebook-border);${fixed ? 'scroll-snap-align:start;' : ''}"><h3 style="margin:0 0 8px;font-size:14px;${fixed ? '' : 'scroll-snap-align:start;'}">${title}</h3>${inner}</section>`;
 
   vp.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+    <div class="dk-flex dk-wrap dk-gap-8 dk-items-center">
       <button class="dk-btn" type="button" data-check>Try to stop on every line</button>
     </div>
     <p style="margin:8px 0 0;font-size:12px;color:var(--casebook-ink-muted);overflow-wrap:anywhere;"><code>scroll-snap-type: y ${fixed ? 'proximity' : 'mandatory'}</code>, <code>scroll-snap-align: start</code> on ${fixed ? 'each section' : 'each heading'}</p>
@@ -37,9 +37,9 @@ function setup(vp, mode) {
       ${section('Support', '<p style="margin:0;">Chat and email, weekdays 8:00 to 20:00 in your time zone.</p>')}
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-top:8px;font-size:12px;">
-      <div style="${TILE}"><div style="color:var(--casebook-ink-muted);">Terms lines you can stop on</div><div data-reach style="font-size:18px;font-weight:700;">-</div></div>
-      <div style="${TILE}"><div style="color:var(--casebook-ink-muted);">Early-exit fee readable</div><div data-fee style="font-size:18px;font-weight:700;">-</div></div>
-      <div style="${TILE}"><div style="color:var(--casebook-ink-muted);">Places scrolling can rest</div><div data-rest style="font-size:18px;font-weight:700;">-</div></div>
+      <div style="${TILE}"><div class="dk-muted">Terms lines you can stop on</div><div class="dk-fs-18 dk-fw-700" data-reach>-</div></div>
+      <div style="${TILE}"><div class="dk-muted">Early-exit fee readable</div><div class="dk-fs-18 dk-fw-700" data-fee>-</div></div>
+      <div style="${TILE}"><div class="dk-muted">Places scrolling can rest</div><div class="dk-fs-18 dk-fw-700" data-rest>-</div></div>
     </div>
     <p data-status role="status" style="margin:8px 0 0;font-size:12.5px;color:var(--casebook-ink-muted);">Scroll the panel yourself, or let the demo try every position.</p>`;
 

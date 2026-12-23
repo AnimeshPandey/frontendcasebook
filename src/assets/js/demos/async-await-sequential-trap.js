@@ -17,11 +17,11 @@ function delay(ms) {
 
 function shell(modeLabel, codeSnippet) {
   return `
-    <div style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 8px;">${modeLabel}</div>
-    <pre style="font-size:11px;font-family:var(--casebook-mono, monospace);background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;padding:8px 10px;margin:0 0 10px;overflow-x:auto;">${codeSnippet}</pre>
+    <div class="dk-fs-11 dk-faint dk-m-b8">${modeLabel}</div>
+    <pre class="dk-fs-11 dk-mono dk-bg-surface-2 dk-border dk-r-6 dk-p-8-10 dk-m-b10 dk-overflow-x-auto">${codeSnippet}</pre>
     <button id="cbk-async-run" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:12px;">Run page load</button>
     <div id="cbk-async-track" style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;"></div>
-    <div id="cbk-async-total" style="font-size:12px;color:var(--casebook-ink-faint);font-family:var(--casebook-mono, monospace);">Click "Run page load" to measure.</div>
+    <div class="dk-fs-12 dk-faint dk-mono" id="cbk-async-total">Click "Run page load" to measure.</div>
   `;
 }
 

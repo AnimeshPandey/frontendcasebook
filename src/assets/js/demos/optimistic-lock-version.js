@@ -15,7 +15,7 @@ function setup(vp, mode) {
       <button class="dk-btn" type="button" data-save="${who}">Save</button>
     </div>`;
   vp.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:8px;">${pane('ana', 'Ana edits the price', 'price')}${pane('ben', 'Ben edits the stock', 'stock')}</div>
+    <div class="dk-flex dk-wrap dk-gap-8">${pane('ana', 'Ana edits the price', 'price')}${pane('ben', 'Ben edits the stock', 'stock')}</div>
     <p style="margin:8px 0 0;font-size:12px;color:var(--casebook-ink-muted);">Both opened the lamp at £40, stock 12. Ana typed £35 and Ben typed 8. Save Ana first.</p>
     <p data-server style="margin:6px 0 0;font-size:13px;color:var(--casebook-ink);"></p>
     <div role="log" aria-label="Server log"><ol data-log style="margin:6px 0 0;padding-inline-start:20px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></ol></div>`;

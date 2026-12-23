@@ -44,14 +44,14 @@ function writeEntries(entries) {
 
 function shell() {
   return `
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+    <div class="dk-flex dk-gap-8 dk-wrap dk-items-center dk-mb-10">
       <button id="cbk-lsq-add" type="button" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">Add draft entry</button>
       <button id="cbk-lsq-reset" type="button" style="padding:7px 14px;background:var(--casebook-surface-2);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">Reset</button>
     </div>
     <div id="cbk-lsq-bar-wrap" style="height:8px;border-radius:4px;background:var(--casebook-surface-2);overflow:hidden;margin-bottom:6px;">
       <div id="cbk-lsq-bar" style="height:100%;width:0%;background:var(--casebook-accent);transition:width .2s;"></div>
     </div>
-    <div id="cbk-lsq-status" style="font-size:11.5px;color:var(--casebook-ink-faint);margin-bottom:10px;">0 entries · Draft saved ✓</div>
+    <div class="dk-fs-11-5 dk-faint dk-mb-10" id="cbk-lsq-status">0 entries · Draft saved ✓</div>
     <div id="cbk-lsq-log" style="font-size:11.5px;font-family:var(--casebook-mono, monospace);color:var(--casebook-ink-faint);padding:8px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;min-height:90px;white-space:pre-line;">Click "Add draft entry". This demo uses a small simulated quota (${SIMULATED_QUOTA} chars) so you can hit it in a few clicks.</div>
   `;
 }
@@ -71,7 +71,7 @@ function setup(vp, mode) {
   function renderBar() {
     const pct = Math.min(100, Math.round((sizeOf(entries) / SIMULATED_QUOTA) * 100));
     bar.style.width = pct + '%';
-    bar.style.background = pct >= 100 ? '#c0392b' : 'var(--casebook-accent)';
+    bar.style.background = pct >= 100 ? 'var(--casebook-critical)' : 'var(--casebook-accent)';
   }
 
   function addBroken() {

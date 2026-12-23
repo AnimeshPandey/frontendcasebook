@@ -14,7 +14,7 @@ function setup(vp, mode) {
   const fixed = mode === 'fixed';
 
   vp.innerHTML = `
-    <form data-form style="display:grid;gap:10px;padding:12px;border:1px solid var(--casebook-border);border-radius:10px;background:var(--casebook-surface-2);">
+    <form class="dk-grid dk-gap-10 dk-p-12 dk-border dk-r-10 dk-bg-surface-2" data-form>
       <div><label for="cbk-kte-name" style="${LABEL}">Name</label><input id="cbk-kte-name" data-name="Name field" style="${FIELD}" value="debounce.js"></div>
       <div>
         <label for="cbk-kte-code" style="${LABEL}">Code</label>

@@ -22,29 +22,29 @@ function setup(vp, mode) {
   const stats = { req: 0, waited: 0 };
 
   vp.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+    <div class="dk-flex dk-wrap dk-gap-8 dk-items-center">
       <button class="dk-btn" type="button" data-reload>↻ Reload the app</button>
       <button class="dk-btn" type="button" data-add>A teammate adds a project</button>
     </div>
-    <div role="group" aria-label="Network" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:12.5px;color:var(--casebook-ink-muted);">
+    <div class="dk-flex dk-wrap dk-gap-6 dk-items-center dk-mt-8 dk-fs-12-5 dk-muted" role="group" aria-label="Network">
       Network:
       ${Object.keys(NET).map((k) => `<button type="button" data-net="${k}" aria-pressed="${k === net}" style="${BTN}padding:4px 10px;font-size:12.5px;">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}
     </div>
     <p style="margin:8px 0 0;font-size:12px;color:var(--casebook-ink-muted);">${fixed ? 'Render the saved copy of <code>/api/shell</code>, fetch in the background, then update the page.' : 'Wait for <code>/api/shell</code> on every load before showing anything.'}</p>
-    <div style="margin-top:10px;border:1px solid var(--casebook-border);border-radius:10px;overflow:hidden;">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--casebook-border);background:var(--casebook-bg);">
-        <strong style="font-size:13px;color:var(--casebook-ink);">Acme workspace</strong>
-        <span data-pill role="status" style="font-size:12px;color:var(--casebook-ink-muted);"></span>
+    <div class="dk-mt-10 dk-border dk-r-10 dk-overflow-hidden">
+      <div class="dk-flex dk-between dk-items-center dk-gap-8 dk-p-8-10 dk-border-b dk-bg">
+        <strong class="dk-fs-13 dk-ink">Acme workspace</strong>
+        <span class="dk-fs-12 dk-muted" data-pill role="status"></span>
       </div>
       <div style="display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);min-height:170px;">
-        <nav aria-label="Projects" style="padding:8px 10px;border-right:1px solid var(--casebook-border);"><ul data-list style="list-style:none;margin:0;padding:0;font-size:13px;color:var(--casebook-ink);"></ul></nav>
-        <div data-main style="padding:10px;font-size:13px;color:var(--casebook-ink-muted);"></div>
+        <nav aria-label="Projects" style="padding:8px 10px;border-right:1px solid var(--casebook-border);"><ul class="dk-list-none dk-m-0 dk-p-0 dk-fs-13 dk-ink" data-list></ul></nav>
+        <div class="dk-p-10 dk-fs-13 dk-muted" data-main></div>
       </div>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;margin-top:8px;font-size:12px;">
-      <div style="padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="color:var(--casebook-ink-muted);">Last reload: projects visible after</div><div data-ttc style="font-size:18px;font-weight:700;">-</div></div>
-      <div style="padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="color:var(--casebook-ink-muted);">Time spent looking at a skeleton</div><div data-waited style="font-size:18px;font-weight:700;">0 ms</div></div>
-      <div style="padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="color:var(--casebook-ink-muted);">Requests sent</div><div data-req style="font-size:18px;font-weight:700;">0</div></div>
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Last reload: projects visible after</div><div class="dk-fs-18 dk-fw-700" data-ttc>-</div></div>
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Time spent looking at a skeleton</div><div class="dk-fs-18 dk-fw-700" data-waited>0 ms</div></div>
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Requests sent</div><div class="dk-fs-18 dk-fw-700" data-req>0</div></div>
     </div>`;
 
   const $ = (s) => vp.querySelector(s);
@@ -65,9 +65,9 @@ function setup(vp, mode) {
     main.setAttribute('aria-busy', 'true');
   };
   const render = (data, fresh = []) => {
-    list.innerHTML = data.projects.map((p) => `<li style="padding:5px 0;">${p}${fresh.includes(p) ? ' <span style="font-size:11px;font-weight:700;color:#fff;background:' + OK + ';border-radius:4px;padding:1px 5px;">New</span>' : ''}</li>`).join('');
+    list.innerHTML = data.projects.map((p) => `<li style="padding:5px 0;">${p}${fresh.includes(p) ? ' <span style="font-size:11px;font-weight:700;color:var(--casebook-bg);background:' + OK + ';border-radius:4px;padding:1px 5px;">New</span>' : ''}</li>`).join('');
     main.removeAttribute('aria-busy');
-    main.innerHTML = `<span style="color:var(--casebook-ink);">${data.projects.length} projects, ${data.unread} unread updates.</span>`;
+    main.innerHTML = `<span class="dk-ink">${data.projects.length} projects, ${data.unread} unread updates.</span>`;
   };
   const visible = (start) => {
     const ms = Math.round(performance.now() - start);

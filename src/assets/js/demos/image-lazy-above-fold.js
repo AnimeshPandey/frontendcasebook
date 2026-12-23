@@ -2,23 +2,23 @@ import { wireToggleDemo, PRM } from './_demo-utils.js';
 
 function setup(vp, eager) {
   vp.innerHTML = `
-    <div style="padding:14px 16px;">
+    <div class="dk-p-14-16">
       <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 12px;">
         ${eager
           ? '✓ Hero: loading="eager" fetchpriority="high". Starts immediately, scheduled first'
           : '✗ Hero: loading="lazy". Fetch waits for layout + intersection check'}
       </p>
-      <div style="margin-bottom:10px;">
-        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--casebook-ink-muted);margin-bottom:4px;">
+      <div class="dk-mb-10">
+        <div class="dk-flex dk-between dk-fs-11 dk-muted dk-mb-4">
           <span>Hero image (above the fold)</span>
-          <span id="cbk-lcp-hero-time" style="font-weight:600;color:var(--casebook-ink);"></span>
+          <span class="dk-fw-600 dk-ink" id="cbk-lcp-hero-time"></span>
         </div>
         <div style="position:relative;height:16px;background:var(--casebook-surface-2);border-radius:4px;overflow:hidden;">
-          <div id="cbk-lcp-hero-bar" style="height:100%;width:0%;background:${eager ? 'var(--casebook-accent)' : '#B2555D'};"></div>
+          <div id="cbk-lcp-hero-bar" style="height:100%;width:0%;background:${eager ? 'var(--casebook-accent)' : 'var(--broken)'};"></div>
         </div>
       </div>
       <div style="margin-bottom:12px;">
-        <div style="font-size:11px;color:var(--casebook-ink-muted);margin-bottom:4px;">Below-fold images (still lazy either way)</div>
+        <div class="dk-fs-11 dk-muted dk-mb-4">Below-fold images (still lazy either way)</div>
         <div style="position:relative;height:10px;background:var(--casebook-surface-2);border-radius:4px;overflow:hidden;">
           <div id="cbk-lcp-below-bar" style="height:100%;width:0%;background:var(--casebook-ink-faint);"></div>
         </div>

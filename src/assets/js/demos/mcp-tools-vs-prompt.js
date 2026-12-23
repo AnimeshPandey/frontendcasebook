@@ -27,12 +27,12 @@ function setup(vp, mode) {
   const snapshot = ['id,status,total,city', ...[...db.values()].map((o) => `${o.id},${o.status},${o.total},${o.city}`)].join('\n');
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">A support assistant answers questions about 5,000 orders. ${fixed ? 'It has one MCP tool that looks up a single order.' : 'Its prompt includes this morning\'s full order export.'}</p>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+    <div class="dk-flex dk-wrap dk-gap-8 dk-mt-8">
       <button class="dk-btn" type="button" data-ship>Warehouse ships A-1042</button>
       <button class="dk-btn" type="button" data-ask>Ask: where is order A-1042?</button>
     </div>
     <pre data-call tabindex="0" aria-label="Call" style="margin:8px 0 0;padding:6px 8px;border:1px solid var(--casebook-border);border-radius:6px;font-size:11.5px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:150px;overflow:auto;">${fixed ? JSON.stringify(TOOL, null, 1) : `${snapshot.slice(0, 160)}…\n(${db.size.toLocaleString('en-GB')} rows)`}</pre>
-    <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
+    <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
 
   $('[data-ship]').addEventListener('click', () => {

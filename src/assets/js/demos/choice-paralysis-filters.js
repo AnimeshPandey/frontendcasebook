@@ -33,10 +33,10 @@ function setup(vp, mode) {
   const fixed = mode === 'fixed';
   let picked = {};
   vp.innerHTML = `
-    ${fixed ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">${PRESETS.map(([l], i) => `<button class="dk-btn" type="button" data-preset="${i}">${l}</button>`).join('')}</div>` : ''}
+    ${fixed ? `<div class="dk-flex dk-gap-6 dk-wrap dk-mb-8">${PRESETS.map(([l], i) => `<button class="dk-btn" type="button" data-preset="${i}">${l}</button>`).join('')}</div>` : ''}
     <div data-filters></div>
-    <div data-chips style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;"></div>
-    <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
+    <div class="dk-flex dk-gap-6 dk-wrap dk-mt-8" data-chips></div>
+    <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
   const matches = (o, except) => Object.entries(picked).every(([k, v]) => k === except || o[k] === v);
   const count = (k, v) => ORDERS.filter((o) => o[k] === v && matches(o, k)).length;
@@ -51,7 +51,7 @@ function setup(vp, mode) {
   const draw = () => {
     const open = $('details')?.open;
     $('[data-filters]').innerHTML = fixed
-      ? `${grid(FIELDS.slice(0, PRIMARY))}<details ${open ? 'open' : ''} style="margin-top:6px;font-size:13px;"><summary style="cursor:pointer;min-height:32px;">More filters (${FIELDS.length - PRIMARY})</summary>${grid(FIELDS.slice(PRIMARY))}</details>`
+      ? `${grid(FIELDS.slice(0, PRIMARY))}<details class="dk-mt-6 dk-fs-13" ${open ? 'open' : ''}><summary style="cursor:pointer;min-height:32px;">More filters (${FIELDS.length - PRIMARY})</summary>${grid(FIELDS.slice(PRIMARY))}</details>`
       : grid(FIELDS);
     vp.querySelectorAll('[data-k]').forEach((s) => s.addEventListener('change', () => { if (s.value) picked[s.dataset.k] = s.value; else delete picked[s.dataset.k]; draw(); vp.querySelector(`[data-k="${s.dataset.k}"]`).focus(); }));
     $('[data-chips]').innerHTML = fixed ? Object.entries(picked).map(([k, v]) => `<button type="button" data-chip="${k}" aria-label="Remove ${v}" style="${BTN}min-height:32px;">${v} ✕</button>`).join('') : '';

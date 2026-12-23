@@ -27,7 +27,7 @@ function setup(vp, mode) {
       <span data-dot aria-hidden="true" style="position:absolute;left:0;top:36px;width:12px;height:12px;border-radius:50%;background:var(--casebook-accent);opacity:0;"></span>
     </div>
     <ol data-log style="margin:6px 0 0;padding-inline-start:20px;font-size:12.5px;line-height:1.6;"></ol>
-    <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
+    <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
   const track = $('[data-track]');
   const dot = $('[data-dot]');
@@ -47,7 +47,7 @@ function setup(vp, mode) {
         await new Promise((ok) => setTimeout(ok, ms * SCALE));
       }
       if (vp._run !== run) return;
-      if (label) $('[data-log]').insertAdjacentHTML('beforeend', `<li>${label}: ${label.startsWith('Query') ? `${ms * 2} ms round trip` : `${ms} ms`} <span style="color:var(--casebook-ink-faint);">(at ${t} ms)</span></li>`);
+      if (label) $('[data-log]').insertAdjacentHTML('beforeend', `<li>${label}: ${label.startsWith('Query') ? `${ms * 2} ms round trip` : `${ms} ms`} <span class="dk-faint">(at ${t} ms)</span></li>`);
     }
     dot.style.opacity = '0';
     $('[data-out]').innerHTML = mode === 'fixed'

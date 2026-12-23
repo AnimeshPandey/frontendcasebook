@@ -20,13 +20,13 @@ const NOISY_FILES = [
 
 function shell(mode) {
   return `
-    <div style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">
+    <div class="dk-fs-11 dk-faint dk-m-b10">
       ${mode === 'broken'
     ? 'Scope: entire codebase (340+ files). One real bug: missing idempotency check in payments/charge.js'
     : 'Scope: src/payments/, src/auth/, src/money-math.js only. Same real bug'}
     </div>
     <button id="cbk-mut-run" type="button" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:10px;">Run mutation testing</button>
-    <div id="cbk-mut-progress" style="font-size:11.5px;color:var(--casebook-ink-faint);margin-bottom:8px;"></div>
+    <div class="dk-fs-11-5 dk-faint dk-mb-8" id="cbk-mut-progress"></div>
     <div id="cbk-mut-log" role="log" aria-label="Test run" tabindex="0" style="font-size:11.5px;font-family:var(--casebook-mono, monospace);color:var(--casebook-ink-faint);padding:8px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;min-height:140px;white-space:pre-line;max-height:220px;overflow-y:auto;">Click "Run mutation testing" to start.</div>
   `;
 }

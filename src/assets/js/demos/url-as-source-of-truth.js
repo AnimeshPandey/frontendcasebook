@@ -27,14 +27,14 @@ export function initDemo(root) {
       const filtered = active === 'All' ? ITEMS : ITEMS.filter(i => i.track === active);
       vp.querySelector('#cbk-url-bar').innerHTML = urlBar();
       vp.querySelector('#cbk-results').innerHTML = `<p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 6px;">${filtered.length} case${filtered.length !== 1 ? 's' : ''}</p>
-${filtered.map(i => `<div style="padding:6px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;margin-bottom:4px;">${i.title} <span style="font-size:11px;color:var(--casebook-ink-faint);">${i.track}</span></div>`).join('')}`;
+${filtered.map(i => `<div style="padding:6px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;margin-bottom:4px;">${i.title} <span class="dk-fs-11 dk-faint">${i.track}</span></div>`).join('')}`;
       vp.querySelectorAll('.cbk-track-btn').forEach(b => {
         b.style.background = b.dataset.track === active ? 'var(--casebook-accent)' : 'var(--casebook-surface-2)';
         b.style.color      = b.dataset.track === active ? 'var(--casebook-accent-contrast)' : 'var(--casebook-ink-muted)';
       });
     }
 
-    vp.innerHTML = `<div style="padding:14px 16px;">
+    vp.innerHTML = `<div class="dk-p-14-16">
 <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 8px;">
   ${useURL ? '✓ Filter state in URL, refresh keeps your selection' : '✗ JS state only, refresh resets filter'}
 </p>
@@ -42,7 +42,7 @@ ${filtered.map(i => `<div style="padding:6px 10px;background:var(--casebook-surf
   ${TRACKS.map(t => `<button class="cbk-track-btn" data-track="${t}" style="padding:5px 10px;border:1px solid var(--casebook-border);border-radius:6px;font-size:11px;cursor:pointer;min-height:32px;">${t}</button>`).join('')}
 </div>
 <div id="cbk-url-bar"></div>
-<div style="display:flex;gap:6px;margin-bottom:8px;">
+<div class="dk-flex dk-gap-6 dk-mb-8">
   <button id="cbk-refresh" style="padding:4px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;font-size:11px;cursor:pointer;color:var(--casebook-ink-faint);">↺ Refresh</button>
   <button id="cbk-back" style="padding:4px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;font-size:11px;cursor:pointer;color:var(--casebook-ink-faint);">← Back</button>
 </div>

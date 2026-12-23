@@ -29,7 +29,7 @@ function setup(vp, mode) {
         <tbody data-body></tbody>
       </table>
     </div>
-    <div data-out role="status" style="margin-top:8px;font-size:13px;color:var(--casebook-ink);"></div>`;
+    <div class="dk-mt-8 dk-fs-13 dk-ink" data-out role="status"></div>`;
 
   const $ = (s) => vp.querySelector(s);
   const body = $('[data-body]');

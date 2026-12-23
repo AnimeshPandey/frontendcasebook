@@ -4,7 +4,7 @@ const LOTTIE_KB = 76.8;
 const JSON_KB = 38;
 const KBPS = 1000;
 const CHECK_CSS = `.check path{stroke-dasharray:48;stroke-dashoffset:48;animation:draw .5s ease-out forwards}@keyframes draw{to{stroke-dashoffset:0}}@media (prefers-reduced-motion:reduce){.check path{animation:none;stroke-dashoffset:0}}`;
-const CHECK_SVG = `<svg class="check" viewBox="0 0 52 52" width="52" height="52" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="none" stroke="#2F8A4A" stroke-width="3"/><path d="M15 27l7 7 15-15" fill="none" stroke="#2F8A4A" stroke-width="4" stroke-linecap="round"/></svg>`;
+const CHECK_SVG = `<svg class="check" viewBox="0 0 52 52" width="52" height="52" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="none" stroke="var(--casebook-ok)" stroke-width="3"/><path d="M15 27l7 7 15-15" fill="none" stroke="var(--casebook-ok)" stroke-width="4" stroke-linecap="round"/></svg>`;
 const CSS_BYTES = new Blob([CHECK_CSS + CHECK_SVG]).size;
 
 function setup(vp, mode) {
@@ -12,7 +12,7 @@ function setup(vp, mode) {
   const kb = fixed ? CSS_BYTES / 1024 : LOTTIE_KB + JSON_KB;
   vp.innerHTML = `
     <style>${CHECK_CSS.replaceAll('.check', '[data-stage] .check')}</style>
-    <table style="width:100%;border-collapse:collapse;font-size:13px;">
+    <table class="dk-w-full dk-collapse dk-fs-13">
       ${(fixed
         ? [['Inline SVG and CSS for the check', `${CSS_BYTES} bytes`]]
         : [['lottie-web 5.13 (gzipped)', `${LOTTIE_KB} KB`], ['Animation JSON (sample)', `${JSON_KB} KB`]]
@@ -20,7 +20,7 @@ function setup(vp, mode) {
     </table>
     <button class="dk-btn dk-mt-10" type="button" data-pay>Pay £42.00</button>
     <div data-stage style="margin-top:10px;min-height:72px;display:flex;align-items:center;gap:10px;font-size:13px;"></div>
-    <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
+    <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
   const stage = $('[data-stage]');
   const out = $('[data-out]');

@@ -14,13 +14,13 @@ export function initDemo(root) {
       ).join('');
     }
 
-    vp.innerHTML = `<div style="padding:14px 16px;">
+    vp.innerHTML = `<div class="dk-p-14-16">
 <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 8px;">
   ${delegated ? '✓ One listener on parent, O(1) regardless of row count' : '✗ Per-row listener, O(n) listeners'}
 </p>
-<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+<div class="dk-flex dk-gap-6 dk-wrap dk-items-center dk-mb-10">
   <button id="cbk-add10" style="padding:5px 12px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;min-height:32px;color:var(--casebook-ink-muted);">+ Add 10 rows</button>
-  <span id="cbk-listener-badge" style="font-size:11px;color:var(--casebook-ink-faint);">Listeners: <strong id="cbk-lcount">0</strong></span>
+  <span class="dk-fs-11 dk-faint" id="cbk-listener-badge">Listeners: <strong id="cbk-lcount">0</strong></span>
 </div>
 <ul id="cbk-list" tabindex="0" aria-label="Rows" style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:160px;overflow-y:auto;"></ul>
 <p id="cbk-clicked" style="font-size:11px;color:var(--casebook-ink-faint);margin:8px 0 0;"></p>

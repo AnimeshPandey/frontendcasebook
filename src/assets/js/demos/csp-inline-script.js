@@ -11,14 +11,14 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 function shell(policyLine, ownResult, ownGood, attackerResult, attackerGood) {
   return `
-    <div style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;font-family:var(--casebook-mono, monospace);">
+    <div class="dk-fs-11 dk-faint dk-m-b10 dk-mono">
       Policy: ${policyLine}
     </div>
-    <div style="border:1px solid var(--casebook-border);border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:12px;background:var(--casebook-surface-2);">
+    <div class="dk-border dk-r-8 dk-p-10-12 dk-mb-8 dk-fs-12 dk-bg-surface-2">
       <strong>Your inline script</strong>: <code>&lt;script&gt;initDropdown()&lt;/script&gt;</code><br>
       <span style="color:${ownGood ? 'var(--casebook-accent-ink)' : 'inherit'};">${ownGood ? '✓' : '✗'} ${ownResult}</span>
     </div>
-    <div style="border:1px solid var(--casebook-border);border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:12px;background:var(--casebook-surface-2);">
+    <div class="dk-border dk-r-8 dk-p-10-12 dk-mb-10 dk-fs-12 dk-bg-surface-2">
       <strong>Attacker-injected script</strong>: <code>&lt;script&gt;stealCookies()&lt;/script&gt;</code><br>
       <span style="color:${attackerGood ? 'var(--casebook-accent-ink)' : 'inherit'};">${attackerGood ? '✓' : '✗'} ${attackerResult}</span>
     </div>

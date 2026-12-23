@@ -13,9 +13,9 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">Each question fans out to three subagents: Docs, Code and Issues. You ask one question, then change your mind ${ASK_GAP} ms later.</p>
     <button class="dk-btn dk-mt-8" type="button" data-ask>Ask two questions quickly</button>
-    <div data-q style="margin-top:8px;font-size:13px;font-weight:600;"></div>
+    <div class="dk-mt-8 dk-fs-13 dk-fw-600" data-q></div>
     <dl data-results style="margin:4px 0 0;display:grid;grid-template-columns:auto 1fr;gap:2px 8px;font-size:12.5px;"></dl>
-    <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
+    <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
 
   $('[data-ask]').addEventListener('click', () => {
@@ -26,7 +26,7 @@ function setup(vp, mode) {
     let cancelled = 0;
     let finished = 0;
     const draw = () => {
-      $('[data-results]').innerHTML = AGENTS.map((a) => `<dt style="font-weight:600;">${a}</dt><dd style="margin:0;">${results[a] ?? '…'}</dd>`).join('');
+      $('[data-results]').innerHTML = AGENTS.map((a) => `<dt class="dk-fw-600">${a}</dt><dd class="dk-m-0">${results[a] ?? '…'}</dd>`).join('');
     };
     const ask = (i) => {
       const { q, delays, topic } = QUESTIONS[i];

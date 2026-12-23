@@ -29,13 +29,13 @@ function authServer() {
 
 function setup(vp, mode) {
   vp.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+    <div class="dk-flex dk-wrap dk-gap-8">
       <button class="dk-btn" type="button" data-signin>Sign in</button>
       <button class="dk-btn" type="button" data-steal disabled>Attacker redeems the leaked code</button>
       <button class="dk-btn" type="button" data-app disabled>App redeems the code</button>
     </div>
     <div role="log" aria-label="OAuth steps"><ol data-log style="margin:10px 0 0;padding-inline-start:20px;font-size:13px;line-height:1.6;color:var(--casebook-ink);word-break:break-word;"></ol></div>
-    <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
+    <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
 
   const $ = (s) => vp.querySelector(s);
   const log = (html) => { const li = document.createElement('li'); li.innerHTML = html; $('[data-log]').append(li); };

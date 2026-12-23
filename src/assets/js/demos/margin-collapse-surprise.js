@@ -9,14 +9,14 @@ let teardown = null;
 const column = (parent) => `
   <div style="flex:1 1 220px;min-width:0;">
     <p style="margin:0 0 6px;${MONO}color:var(--casebook-ink-muted);">parent: display: ${parent}</p>
-    <div style="padding:10px;border:1px dashed var(--casebook-border);border-radius:8px;background:#fff;color:#1f1d1a;font:13px/1.4 system-ui,sans-serif;">
+    <div style="padding:10px;border:1px dashed var(--casebook-border);border-radius:8px;background:var(--casebook-surface);color:var(--casebook-ink);font:13px/1.4 system-ui,sans-serif;">
       <div class="stack ${parent}" data-stack>
         <p class="intro" data-intro>Two plans, billed monthly.</p>
         <section class="card" data-card><h3 data-h>Starter</h3><p>For one person.</p></section>
         <section class="card" data-card><h3>Team</h3><p>For up to ten people.</p></section>
       </div>
     </div>
-    <table style="width:100%;margin-top:8px;border-collapse:collapse;font-size:12.5px;color:var(--casebook-ink);"><tbody data-out></tbody></table>
+    <table class="dk-w-full dk-mt-8 dk-collapse dk-fs-12-5 dk-ink"><tbody data-out></tbody></table>
   </div>`;
 
 function setup(vp, mode) {
@@ -28,7 +28,7 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <style>
       .cbk-mc .stack.flex { display:flex; flex-direction:column; }
-      .cbk-mc .card { background:#eef3f8; border-radius:8px; }
+      .cbk-mc .card { background:var(--casebook-surface-2); border-radius:8px; }
       .cbk-mc .card p { margin:0; }
       ${fixed ? `
       .cbk-mc .intro { margin:0; }
@@ -57,7 +57,7 @@ function setup(vp, mode) {
       };
     });
     results.forEach((m) => {
-      const row = (label, v, bad) => `<tr style="border-bottom:1px solid var(--casebook-border);"><td style="padding:4px 6px 4px 0;">${label}</td><td style="padding:4px 0;text-align:right;font-weight:600;color:${bad ? BAD : 'inherit'};">${v}px</td></tr>`;
+      const row = (label, v, bad) => `<tr class="dk-border-b"><td style="padding:4px 6px 4px 0;">${label}</td><td style="padding:4px 0;text-align:right;font-weight:600;color:${bad ? BAD : 'inherit'};">${v}px</td></tr>`;
       m.stack.closest('div[style*="flex:1"]').querySelector('[data-out]').innerHTML =
         row('Intro to first card', m.intro, false) + row('Card edge to its heading', m.inside, m.inside === 0) + row('Between the cards', m.between, false);
     });

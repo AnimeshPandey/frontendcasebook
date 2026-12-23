@@ -78,7 +78,7 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">A task tracker with 12 screens mounted, each reading from one shared query cache. The script makes 20 edits on the server: renames, ticks, moves, adds and deletes. ${strategy === 'tags' ? 'Each query lists the tags its data contains; each edit names the tags it changes; the cache refetches only queries whose tags overlap.' : 'Edits succeed on the server, and nothing tells the cache.'}</p>
     <button class="dk-btn dk-mt-8" type="button" data-run>Run 20 edits</button>
-    <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;"></div>`;
+    <div class="dk-mt-8 dk-fs-13 dk-lh-16" data-out role="status"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {
     const r = runCache(strategy);
     const all = { none: runCache('none'), everything: runCache('everything'), tags: runCache('tags') };
@@ -90,7 +90,7 @@ function setup(vp, mode) {
       ? `<strong class="dk-ok">0 of 12 screens stale after ${r.refetches} refetches.</strong> Refetching every screen after every edit would also leave none stale, at ${all.everything.refetches} refetches.`
       : `<strong class="dk-bad">${staleNow} of 12 screens show old data.</strong> Over the run, screens showed data the server had already changed ${r.staleReads} times.`}
       <ul role="list" style="list-style:none;padding:0;margin:8px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(8rem,1fr));gap:6px;">${cards}</ul>
-      <table style="margin-top:10px;font-size:13px;border-collapse:collapse;"><caption style="text-align:left;padding-bottom:4px;">All three strategies on the same 20 edits</caption><thead><tr><th scope="col" style="text-align:left;font-weight:600;padding-right:12px;">Strategy</th><th scope="col" style="text-align:right;font-weight:600;padding-right:12px;">Refetches</th><th scope="col" style="text-align:right;font-weight:600;">Stale reads</th></tr></thead><tbody>${rows}</tbody></table>`;
+      <table class="dk-mt-10 dk-fs-13 dk-collapse"><caption style="text-align:left;padding-bottom:4px;">All three strategies on the same 20 edits</caption><thead><tr><th scope="col" style="text-align:left;font-weight:600;padding-right:12px;">Strategy</th><th scope="col" style="text-align:right;font-weight:600;padding-right:12px;">Refetches</th><th scope="col" style="text-align:right;font-weight:600;">Stale reads</th></tr></thead><tbody>${rows}</tbody></table>`;
   });
 }
 

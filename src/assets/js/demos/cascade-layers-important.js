@@ -24,7 +24,7 @@ function setup(vp, mode) {
     let won = 0;
     for (const [sel, name] of LIBRARY) {
       const app = `.app-chip { background: ${GREEN}; }`;
-      const lib = `${sel} { background: #3D5AFE; color: #fff; }`;
+      const lib = `${sel} { background: #3D5AFE; color: var(--white); }`;
       const el = document.createElement('span');
       host.append(el);
       const root = el.attachShadow({ mode: 'open' });

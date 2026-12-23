@@ -11,7 +11,7 @@ const SCENARIOS = {
   noAddress: { label: 'No address yet', make: () => ({ ...base(), shipping: null }) },
 };
 
-const card = (rows) => `<div style="padding:12px 14px;border:1px solid #ddd8ce;border-radius:10px;background:#fff;color:#1f1d1a;font:13.5px/1.5 system-ui,sans-serif;">${rows}</div>`;
+const card = (rows) => `<div style="padding:12px 14px;border:1px solid var(--casebook-border);border-radius:10px;background:var(--casebook-surface);color:var(--casebook-ink);font:13.5px/1.5 system-ui,sans-serif;">${rows}</div>`;
 
 const renderBroken = (o) => card(`
   <p style="margin:0 0 6px;font-weight:700;">Hi ${o?.customer?.name || ''},</p>
@@ -33,7 +33,7 @@ const renderFixed = (o) => card(`
   <p style="margin:0 0 6px;font-weight:700;">Hi ${o.name},</p>
   <p style="margin:0;">${o.item}: ${o.stock === 0 ? 'Out of stock' : `${o.stock} in stock`}</p>
   ${o.discountPct > 0 ? `<p style="margin:0;">${o.discountPct}% off today</p>` : ''}
-  <p style="margin:0;">${o.city === null ? 'No shipping address yet. <a href="#" style="color:#1f5f9f;">Add one</a>' : `Ships to ${o.city}.`}</p>`);
+  <p style="margin:0;">${o.city === null ? 'No shipping address yet. <a href="#" style="color:var(--casebook-accent);">Add one</a>' : `Ships to ${o.city}.`}</p>`);
 
 const problems = (text, raw) => [
   /Hi ,/.test(text) && 'The greeting has no name',
@@ -56,19 +56,19 @@ function setup(vp, mode, key = 'normal', reported = []) {
   else {
     try { html = renderFixed(parseOrder(raw)); } catch (err) {
       reported = [...reported, err.message];
-      html = card('<p style="margin:0 0 4px;font-weight:700;">We couldn\'t load this order.</p><p style="margin:0;color:#555;">Try again in a moment. We\'ve been told about the problem.</p>');
+      html = card('<p style="margin:0 0 4px;font-weight:700;">We couldn\'t load this order.</p><p style="margin:0;color:var(--casebook-ink-muted);">Try again in a moment. We\'ve been told about the problem.</p>');
     }
   }
 
   vp.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:6px;" role="group" aria-label="API response">
+    <div class="dk-flex dk-wrap dk-gap-6" role="group" aria-label="API response">
       ${Object.entries(SCENARIOS).map(([k, v]) => `<button class="dk-btn" type="button" data-scenario="${k}" aria-pressed="${k === key}">${v.label}</button>`).join('')}
     </div>
     <pre style="margin:10px 0;padding:8px 10px;border-radius:6px;background:var(--casebook-bg);border:1px solid var(--casebook-border);${MONO}color:var(--casebook-ink);white-space:pre-wrap;overflow-wrap:anywhere;">${JSON.stringify(raw)}</pre>
     <div data-card>${html}</div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:10px;font-size:12.5px;">
-      <div style="padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="color:var(--casebook-ink-muted);">Wrong on screen</div><div data-problems style="margin-top:2px;"></div></div>
-      <div style="padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="color:var(--casebook-ink-muted);">Errors reported to monitoring so far</div><div data-reported style="margin-top:2px;color:var(--casebook-ink);"></div></div>
+      <div class="dk-p-8-10 dk-border dk-r-8"><div class="dk-muted">Wrong on screen</div><div data-problems style="margin-top:2px;"></div></div>
+      <div class="dk-p-8-10 dk-border dk-r-8"><div class="dk-muted">Errors reported to monitoring so far</div><div data-reported style="margin-top:2px;color:var(--casebook-ink);"></div></div>
     </div>`;
 
   const found = problems(vp.querySelector('[data-card]').textContent.replace(/\s+/g, ' '), raw);

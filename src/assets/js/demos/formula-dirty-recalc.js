@@ -62,12 +62,12 @@ function setup(vp, mode) {
   const sheet = makeSheet();
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">A quote sheet with ${ROWS.toLocaleString('en')} rows. Each row has a price and a quantity, and formulas turn them into local currency, tax, a subtotal every ${BLOCK} rows, one grand total and that total in the home currency: ${sheet.formulas.toLocaleString('en')} formulas. ${fixed ? 'An edit recalculates only the cells that depend on it, inputs before the formulas that read them.' : 'Any edit recalculates every formula.'}</p>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+    <div class="dk-flex dk-wrap dk-gap-8 dk-mt-8">
       <button class="dk-btn" type="button" data-run>Change one price</button>
       <button class="dk-btn" type="button" data-rate>Change the exchange rate</button>
     </div>
     <p style="margin:8px 0 0;font-size:13px;">Grand total: <strong data-total>${money(sheet.cells[sheet.total].value)}</strong> · home currency: <strong data-home>${money(sheet.cells[sheet.home].value)}</strong></p>
-    <div data-out role="status" style="margin-top:4px;font-size:13px;line-height:1.6;"></div>`;
+    <div class="dk-mt-4 dk-fs-13 dk-lh-16" data-out role="status"></div>`;
   const edit = (cell, value, what) => {
     sheet.cells[cell].value = value;
     const n = fixed ? recalcDirty(sheet, cell) : recalcAll(sheet);

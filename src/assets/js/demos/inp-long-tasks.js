@@ -11,7 +11,7 @@ const MONO = 'font-family:var(--casebook-mono,monospace);font-size:12px;';
 const busy = (ms) => { const end = performance.now() + ms; while (performance.now() < end) { /* simulated work */ } };
 const yieldToMain = () => (HAS_YIELD ? scheduler.yield() : new Promise((r) => setTimeout(r, 0)));
 const afterNextPaint = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
-const grade = (ms) => (ms <= 200 ? ['Good', '#2E7D4F'] : ms <= 500 ? ['Needs improvement', '#7D6314'] : ['Poor', '#B3261E']);
+const grade = (ms) => (ms <= 200 ? ['Good', 'var(--casebook-ok)'] : ms <= 500 ? ['Needs improvement', 'var(--casebook-warn)'] : ['Poor', 'var(--casebook-critical)']);
 
 let teardown = null;
 
@@ -23,7 +23,7 @@ function setup(vp, mode) {
   teardown = () => { ac.abort(); cancelAnimationFrame(raf); observer?.disconnect(); };
 
   vp.innerHTML = `
-    <div style="padding:12px;border:1px solid var(--casebook-border);border-radius:10px;background:var(--casebook-bg);">
+    <div class="dk-p-12 dk-border dk-r-10 dk-bg">
       <label style="display:flex;align-items:center;gap:8px;font-size:14px;color:var(--casebook-ink);cursor:pointer;width:max-content;max-width:100%;">
         <input type="checkbox" data-box style="width:18px;height:18px;"> In stock only
       </label>
@@ -33,7 +33,7 @@ function setup(vp, mode) {
       <span data-dot style="position:absolute;top:2px;left:0;width:10px;height:10px;border-radius:50%;background:var(--casebook-accent);"></span>
     </div>
     <p data-frames style="margin:0;${MONO}color:var(--casebook-ink-muted);"></p>
-    <div data-readout aria-live="polite" style="margin-top:12px;font-size:13px;color:var(--casebook-ink);"></div>
+    <div class="dk-mt-12 dk-fs-13 dk-ink" data-readout aria-live="polite"></div>
     <p style="margin:10px 0 0;font-size:12px;color:var(--casebook-ink-faint);">
       ${mode === 'fixed' ? `Yields with ${HAS_YIELD ? 'scheduler.yield()' : 'setTimeout(0): this browser has no scheduler.yield()'}. ` : ''}${HAS_EVENT_TIMING ? 'Timings from the Event Timing API, rounded to 8 ms.' : 'Timings approximated with requestAnimationFrame: this browser has no Event Timing interactionId.'}
     </p>`;
@@ -68,7 +68,7 @@ function setup(vp, mode) {
     worst = Math.max(worst, t.total);
     const [label, color] = grade(worst);
     readout.innerHTML = `
-      <p style="margin:0 0 6px;">Worst interaction so far: <strong>${worst} ms</strong> <span style="padding:1px 8px;border-radius:99px;font-size:12px;color:#fff;background:${color};">${label}</span></p>
+      <p style="margin:0 0 6px;">Worst interaction so far: <strong>${worst} ms</strong> <span style="padding:1px 8px;border-radius:99px;font-size:12px;color:var(--casebook-bg);background:${color};">${label}</span></p>
       <ol style="list-style:none;margin:0;padding:0;${MONO}color:var(--casebook-ink-muted);">
         ${timings.map((x) => `<li style="padding:2px 0;">${x.total} ms${x.parts ? ` = input delay ${x.parts[0]} + processing ${x.parts[1]} + presentation ${x.parts[2]}` : ' (approx.)'}</li>`).join('')}
       </ol>`;

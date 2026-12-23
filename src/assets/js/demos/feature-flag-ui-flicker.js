@@ -27,11 +27,11 @@ function articleMarkup(withBannerNow) {
           This section is what the reader is looking at. If a banner is inserted above it later, this paragraph, and everything below it, moves down by exactly the banner's height.
         </p>
       </div>
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;">
+      <div class="dk-flex dk-gap-10 dk-items-center dk-wrap dk-mt-12">
         <button id="cbk-ffl-run" type="button" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">
           Simulate page load
         </button>
-        <span id="cbk-ffl-status" style="font-size:11.5px;color:var(--casebook-ink-faint);">${withBannerNow ? 'Flag resolved before paint: 0px shift' : 'Click to run'}</span>
+        <span class="dk-fs-11-5 dk-faint" id="cbk-ffl-status">${withBannerNow ? 'Flag resolved before paint: 0px shift' : 'Click to run'}</span>
       </div>
     </div>`;
 }
@@ -63,7 +63,7 @@ function setupBroken(vp) {
       const banner = vp.querySelector('#cbk-ffl-banner');
       if (banner && !PRM) {
         banner.animate(
-          [{ backgroundColor: 'color-mix(in srgb, #c0392b 35%, var(--casebook-surface-2))' }, { backgroundColor: 'color-mix(in srgb, var(--casebook-accent) 18%, var(--casebook-surface-2))' }],
+          [{ backgroundColor: 'color-mix(in srgb, var(--casebook-critical) 35%, var(--casebook-surface-2))' }, { backgroundColor: 'color-mix(in srgb, var(--casebook-accent) 18%, var(--casebook-surface-2))' }],
           { duration: 900, easing: 'ease-out' }
         );
       }

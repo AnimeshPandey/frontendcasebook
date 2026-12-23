@@ -72,14 +72,14 @@ function setup(vp, mode) {
       .cbk-rtl :where(section, div, p, ul, li, strong, span) { margin:0; padding:0; font:inherit; letter-spacing:normal; text-transform:none; }
       .cbk-rtl .pane { border:1px solid var(--casebook-border); border-radius:10px; padding:10px; background:var(--casebook-bg); font:13.5px/1.45 system-ui,'Segoe UI',Tahoma,sans-serif; color:var(--casebook-ink); }
       .cbk-rtl .tag { font:12px/1.4 var(--casebook-mono,monospace); color:var(--casebook-ink-muted); margin-bottom:6px; }
-      .cbk-rtl .bar { display:flex; align-items:center; gap:6px; padding:6px 8px; border-radius:6px; background:#1f1d1a; color:#fff; font-weight:600; }
+      .cbk-rtl .bar { display:flex; align-items:center; gap:6px; padding:6px 8px; border-radius:6px; background:var(--casebook-ink); color:var(--casebook-bg); font-weight:600; }
       .cbk-rtl .back { display:inline-flex; }
-      .cbk-rtl .row { display:flex; align-items:flex-start; margin-top:8px; padding:10px 12px; border-radius:8px; background:#fff; color:#1f1d1a; }
-      .cbk-rtl .av { flex:none; width:36px; height:36px; border-radius:50%; display:grid; place-items:center; background:#B8562F; color:#fff; font-weight:700; }
+      .cbk-rtl .row { display:flex; align-items:flex-start; margin-top:8px; padding:10px 12px; border-radius:8px; background:var(--casebook-surface); color:var(--casebook-ink); }
+      .cbk-rtl .av { flex:none; width:36px; height:36px; border-radius:50%; display:grid; place-items:center; background:var(--casebook-accent); color:var(--casebook-accent-contrast); font-weight:700; }
       .cbk-rtl .body { flex:1; min-width:0; }
       .cbk-rtl .line { display:flex; align-items:baseline; gap:0; }
-      .cbk-rtl .time { color:#6b665e; font-size:12px; }
-      .cbk-rtl .preview { color:#4a463f; font-size:13px; }
+      .cbk-rtl .time { color:var(--casebook-ink-muted); font-size:12px; }
+      .cbk-rtl .preview { color:var(--casebook-ink-muted); font-size:13px; }
       .cbk-rtl .note { margin-top:8px; font-size:13px; }
       .cbk-rtl .checks { margin-top:8px; list-style:none; font-size:12.5px; }
       .cbk-rtl .checks li { margin:2px 0; }

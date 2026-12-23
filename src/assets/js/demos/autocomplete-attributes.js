@@ -20,7 +20,7 @@ const FIELDS = [
 
 function fieldRow({ id, label, token }, withTokens) {
   return `
-    <div style="margin-bottom:10px;">
+    <div class="dk-mb-10">
       <label for="${id}" style="font-size:12px;color:var(--casebook-ink-muted);display:block;margin-bottom:4px;">${label}</label>
       <input id="${id}" type="password" ${withTokens ? `autocomplete="${token}"` : ''} style="width:100%;padding:8px 10px;border-radius:6px;border:1px solid var(--casebook-border);background:var(--casebook-bg);color:var(--casebook-ink);font-size:16px;box-sizing:border-box;" />
     </div>`;

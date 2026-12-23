@@ -18,15 +18,15 @@ function setup(vp, mode) {
   teardown = () => { ac.abort(); obs?.disconnect(); timers.forEach(clearTimeout); timers.clear(); };
   const later = (ms, fn) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); };
   const fixed = mode === 'fixed';
-  const shell = 'display:block;width:100%;background:#e8e4dc;border-radius:6px;';
+  const shell = 'display:block;width:100%;background:var(--casebook-surface-2);border-radius:6px;';
 
   vp.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px;">
+    <div class="dk-flex dk-wrap dk-gap-10 dk-items-center dk-mb-8">
       <button class="dk-btn" type="button" data-load>Load the page</button>
-      <span data-moved style="font-size:13px;color:var(--casebook-ink);"></span>
+      <span class="dk-fs-13 dk-ink" data-moved></span>
       <span data-score style="${MONO}color:var(--casebook-ink-muted);"></span>
     </div>
-    <div data-scroller style="height:620px;overflow:auto;border:1px solid var(--casebook-border);border-radius:10px;background:#fff;color:#1f1d1a;">
+    <div data-scroller style="height:620px;overflow:auto;border:1px solid var(--casebook-border);border-radius:10px;background:var(--casebook-surface);color:var(--casebook-ink);">
       <article data-page style="max-width:300px;margin:0 auto;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;"></article>
     </div>`;
 
@@ -66,8 +66,8 @@ function setup(vp, mode) {
           ? `<img data-thumb="${i}" alt="" style="${shell}aspect-ratio:1;object-fit:cover;">`
           : `<img data-thumb="${i}" alt="" style="${shell}height:auto;">`).join('')}
       </div>
-      <p style="margin:12px 0 0;"><a href="#" data-cta style="display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;box-sizing:border-box;border-radius:8px;background:#B8562F;color:#fff;font-weight:600;text-decoration:none;">Book this trip</a></p>
-      <p style="margin:10px 0 0;color:#666;">Three nights from €340, flights not included.</p>`;
+      <p style="margin:12px 0 0;"><a href="#" data-cta style="display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;box-sizing:border-box;border-radius:8px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);font-weight:600;text-decoration:none;">Book this trip</a></p>
+      <p style="margin:10px 0 0;color:var(--casebook-ink-muted);">Three nights from €340, flights not included.</p>`;
     cta = page.querySelector('[data-cta]');
     cta.addEventListener('click', (e) => e.preventDefault());
     total = 0;
@@ -84,7 +84,7 @@ function setup(vp, mode) {
     later(300, () => {
       const v = page.querySelector('[data-video]');
       if (!fixed) v.style.height = `${(v.clientWidth * 9) / 16}px`;
-      v.innerHTML = '<div style="position:absolute;inset:0;display:grid;place-items:center;background:#26231f;color:#fff;font-size:13px;">▶ Video: the tram ride</div>';
+      v.innerHTML = '<div style="position:absolute;inset:0;display:grid;place-items:center;background:var(--screen);color:var(--screen-ink);font-size:13px;">▶ Video: the tram ride</div>';
       track();
     });
     later(450, () => {

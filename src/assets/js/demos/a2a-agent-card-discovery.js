@@ -13,15 +13,15 @@ function agentListHtml(highlightName) {
   return AGENTS.map((a) => {
     const active = a.name === highlightName;
     return `<div style="padding:8px 10px;border-radius:6px;margin-bottom:6px;background:${active ? 'var(--casebook-surface-2)' : 'transparent'};border:1px solid var(--casebook-border);">
-      <div style="font-size:12px;font-weight:600;color:var(--casebook-ink);">${a.name}</div>
-      <div style="font-size:11px;color:var(--casebook-ink-faint);">skills: ${a.skills.join(', ')} · auth: ${a.auth}</div>
+      <div class="dk-fs-12 dk-fw-600 dk-ink">${a.name}</div>
+      <div class="dk-fs-11 dk-faint">skills: ${a.skills.join(', ')} · auth: ${a.auth}</div>
     </div>`;
   }).join('');
 }
 
 function renderBroken(vp) {
   vp.innerHTML = `
-    <div style="padding:14px 16px;">
+    <div class="dk-p-14-16">
       <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✗ Routes by matching the task's keywords to an agent's name. No card fetched, nothing verified.</p>
       <p style="font-size:13px;color:var(--casebook-ink);margin:0 0 10px;">Task: "Process a refund for order #4471"</p>
       <button id="a2a-run-broken" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">▶ Route refund request</button>
@@ -49,11 +49,11 @@ function renderBroken(vp) {
 
 function renderFixed(vp) {
   vp.innerHTML = `
-    <div style="padding:14px 16px;">
+    <div class="dk-p-14-16">
       <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✓ Fetches every connected agent's Agent Card first, then matches skill and auth before routing.</p>
       <p style="font-size:13px;color:var(--casebook-ink);margin:0 0 10px;">Task: "Process a refund for order #4471". Held credential: ${HELD_CREDENTIAL}</p>
       <button id="a2a-run-fixed" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">▶ Route refund request</button>
-      <div id="a2a-cards-fixed" style="margin-top:12px;"></div>
+      <div class="dk-mt-12" id="a2a-cards-fixed"></div>
       <div id="a2a-log-fixed" style="margin-top:8px;font-size:12px;color:var(--casebook-ink-muted);min-height:40px;"></div>
     </div>`;
 

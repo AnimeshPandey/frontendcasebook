@@ -77,9 +77,9 @@ function sanitize(html) {
 function shell() {
   return `
     <div id="cbk-mrs-banner" style="padding:8px 12px;border-radius:6px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);font-size:12.5px;margin-bottom:10px;">Waiting for render…</div>
-    <div style="font-size:11px;color:var(--casebook-ink-faint);margin-bottom:6px;">Raw "model reply" (markdown source):</div>
+    <div class="dk-fs-11 dk-faint dk-mb-6">Raw "model reply" (markdown source):</div>
     <pre tabindex="0" aria-label="Model reply" role="region" style="font-size:11px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;padding:8px 10px;overflow-x:auto;white-space:pre-wrap;margin-bottom:12px;">${MODEL_REPLY.replace(/</g, '&lt;')}</pre>
-    <div style="font-size:11px;color:var(--casebook-ink-faint);margin-bottom:6px;">Rendered output:</div>
+    <div class="dk-fs-11 dk-faint dk-mb-6">Rendered output:</div>
     <div id="cbk-mrs-render" style="border:1px solid var(--casebook-border);border-radius:6px;padding:10px 12px;font-size:13px;min-height:70px;"></div>
   `;
 }
@@ -93,9 +93,9 @@ function setup(vp, mode) {
   window.__cbkMrsPayloadRan = () => {
     ran = true;
     banner.textContent = '✗ Payload executed: the img onload handler ran real JavaScript inside this page.';
-    banner.style.background = '#c0392b';
-    banner.style.color = '#fff';
-    banner.style.borderColor = '#c0392b';
+    banner.style.background = 'var(--casebook-critical)';
+    banner.style.color = 'var(--on-state)';
+    banner.style.borderColor = 'var(--casebook-critical)';
   };
 
   const rawHtml = markdownLiteToHtml(MODEL_REPLY);

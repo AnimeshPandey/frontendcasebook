@@ -46,7 +46,7 @@ function setup(vp, mode) {
     <p style="margin:0;font-size:13px;">Five frontend tasks go to subagents, each in its own context. ${fixed ? 'Tasks that share a file wait for each other.' : 'All five start at once.'}</p>
     <button class="dk-btn dk-mt-8" type="button" data-run>Run the tasks</button>
     <div data-gantt style="margin-top:8px;display:grid;gap:4px;font-size:12px;">${plan.map((t) => `<div><div>${t.name} <span style="opacity:.75;">(${t.files.join(', ')})</span></div><div style="position:relative;height:10px;background:var(--casebook-border);border-radius:5px;"><span data-bar="${t.id}" style="position:absolute;inset-block:0;left:${(t.start / scale) * 100}%;width:0;max-width:${(t.min / scale) * 100}%;background:var(--casebook-accent);border-radius:5px;"></span></div></div>`).join('')}</div>
-    <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
+    <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
 
   $('[data-run]').addEventListener('click', (e) => {

@@ -25,7 +25,7 @@ function setup(vp, conditional) {
         <button id="cbk-etag-poll" type="button" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">
           Poll /api/summary
         </button>
-        <span id="cbk-etag-total" style="font-size:11.5px;color:var(--casebook-ink-faint);">Total transferred: 0 B across 0 polls</span>
+        <span class="dk-fs-11-5 dk-faint" id="cbk-etag-total">Total transferred: 0 B across 0 polls</span>
       </div>
       <div id="cbk-etag-log" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;line-height:1.6;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;padding:10px;max-height:180px;overflow-y:auto;white-space:pre-wrap;"></div>
     </div>`;

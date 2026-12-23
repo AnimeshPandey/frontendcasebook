@@ -30,7 +30,7 @@ function view(vp, durable) {
       ? 'Durable: each step is saved when it finishes, and the reply carries the key <code>reply-&lt;ticket&gt;</code>, so the mail service drops a repeat.'
       : 'Hand-rolled: run state lives in memory, so the redeploy restarts every run from step 1, and the timed-out send is retried with no key.'}</p>
     <p style="font-size:0.9375rem;font-weight:700;margin:0 0 8px;" data-result>Customers who got the reply twice: ${twice} of ${rows.length}. Steps run again after the redeploy: ${redone}.</p>
-    <div style="overflow-x:auto;" tabindex="0" role="region" aria-label="Runs after the redeploy">
+    <div class="dk-overflow-x-auto" tabindex="0" role="region" aria-label="Runs after the redeploy">
       <table style="border-collapse:collapse;font-size:0.8125rem;min-width:100%;">
         <thead><tr><th style="${cell}">Ticket</th><th style="${cell}">Done at deploy</th><th style="${cell}">Step on record</th><th style="${cell}">Run again</th><th style="${cell}">Replies</th></tr></thead>
         <tbody>${rows.map((r) => `<tr><td style="${cell}">#${r.id}${r.sendTimedOut ? ', send timed out' : ''}</td><td style="${cell}">${r.doneAtDeploy} of 3</td><td style="${cell}">${r.stepNow}</td><td style="${cell}">${r.rerun}</td><td style="${cell}${r.delivered > 1 ? 'color:var(--casebook-critical);font-weight:700;' : ''}">${r.delivered}</td></tr>`).join('')}</tbody>

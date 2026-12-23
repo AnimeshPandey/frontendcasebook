@@ -6,7 +6,7 @@ export function initDemo(root) {
   function setup(vp, portal) {
     const panel = `<div data-panel style="position:absolute;top:56px;${portal ? 'left:12%;width:70%' : 'left:30%;width:175%'};padding:10px 12px;box-sizing:border-box;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border-radius:6px;font-size:13px;line-height:1.5;">Menu<br><span data-z></span></div>`;
     const btn = 'padding:5px 14px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;font-size:13px;cursor:pointer;min-height:44px;color:var(--casebook-ink);';
-    vp.innerHTML = `<div style="padding:14px 16px;">
+    vp.innerHTML = `<div class="dk-p-14-16">
 <div data-scene style="position:relative;height:170px;border-radius:6px;overflow:hidden;border:1px solid var(--casebook-border);">
   <div style="position:absolute;inset:0 60% 0 0;transform:translateX(0);background:var(--casebook-surface-2);padding:10px;box-sizing:border-box;font-size:12px;color:var(--casebook-ink);">Sidebar<br>transform${portal ? '' : panel}</div>
   <div data-main style="position:absolute;inset:0 0 0 40%;z-index:1;background:var(--casebook-surface);border-left:1px solid var(--casebook-border);padding:10px;box-sizing:border-box;font-size:12px;color:var(--casebook-ink);">Content<br>z-index: 1</div>

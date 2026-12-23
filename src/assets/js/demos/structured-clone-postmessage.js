@@ -53,19 +53,19 @@ const fromMessage = (d) => ({ ...d, total: new Money(d.totalCents) });
 export function initDemo(root) {
   const host = root.querySelector('[data-runner]');
   host.innerHTML = `
-    <div style="margin-top:12px;">
+    <div class="dk-mt-12">
       <button class="dk-btn" type="button" data-run>Send each field both ways</button>
       <div style="max-width:100%;overflow-x:auto;margin-top:10px;">
-        <table style="border-collapse:collapse;width:100%;font-size:12.5px;color:var(--casebook-ink);">
+        <table class="dk-collapse dk-w-full dk-fs-12-5 dk-ink">
           <caption style="text-align:left;font-weight:700;padding-bottom:6px;">What arrives on the other side</caption>
           <thead><tr><th scope="col" style="text-align:left;padding:5px 6px;border-bottom:1px solid var(--casebook-border);">Field</th><th scope="col" style="text-align:left;padding:5px 6px;border-bottom:1px solid var(--casebook-border);">JSON round trip</th><th scope="col" style="text-align:left;padding:5px 6px;border-bottom:1px solid var(--casebook-border);">postMessage (structured clone)</th></tr></thead>
           <tbody data-rows></tbody>
         </table>
       </div>
-      <div data-whole style="margin-top:12px;font-size:12.5px;"></div>
-      <div style="margin-top:12px;padding:10px;border:1px solid var(--casebook-border);border-radius:8px;">
+      <div class="dk-mt-12 dk-fs-12-5" data-whole></div>
+      <div class="dk-mt-12 dk-p-10 dk-border dk-r-8">
         <button class="dk-btn" type="button" data-buf>Copy vs transfer a 32 MB buffer</button>
-        <div data-bufout style="margin-top:6px;font-size:12.5px;color:var(--casebook-ink);"></div>
+        <div class="dk-mt-6 dk-fs-12-5 dk-ink" data-bufout></div>
       </div>
       <p data-status role="status" style="margin:8px 0 0;font-size:12.5px;color:var(--casebook-ink-muted);"></p>
     </div>`;
@@ -94,7 +94,7 @@ export function initDemo(root) {
     const m = await viaChannel(toMessage(report));
     const got = m.error ? null : fromMessage(m.value);
     whole.push([`port.postMessage(toMessage(report)), then fromMessage()`, got ? `arrived: ${got.total.format()}, createdAt is a Date: ${got.createdAt instanceof Date}, tags is a Set: ${got.tags instanceof Set}` : m.error.message, !!got && got.createdAt instanceof Date]);
-    host.querySelector('[data-whole]').innerHTML = `<div style="font-weight:700;margin-bottom:4px;color:var(--casebook-ink);">Sending the whole report</div>` + whole.map(([what, res, ok]) => `<div style="margin:3px 0;"><code style="${MONO}">${what}</code> <span style="color:${ok ? OK : BAD};">${ok ? '✓' : '✗'} ${res}</span></div>`).join('');
+    host.querySelector('[data-whole]').innerHTML = `<div class="dk-fw-700 dk-mb-4 dk-ink">Sending the whole report</div>` + whole.map(([what, res, ok]) => `<div style="margin:3px 0;"><code style="${MONO}">${what}</code> <span style="color:${ok ? OK : BAD};">${ok ? '✓' : '✗'} ${res}</span></div>`).join('');
     host.querySelector('[data-status]').textContent = 'Every result above came from a real JSON round trip or a real MessageChannel postMessage in this tab.';
   };
 

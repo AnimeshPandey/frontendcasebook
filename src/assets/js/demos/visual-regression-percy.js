@@ -28,11 +28,11 @@ function setup(vp, mode) {
     <p style="margin:0;font-size:13px;">${fixed ? 'Baseline and new screenshot: same Docker image, animations off, timestamp masked.' : 'Baseline from a laptop, new screenshot from CI. Nothing is masked.'} The pull request changes the button padding from 12 to 10 px.</p>
     <button class="dk-btn dk-mt-8" type="button" data-run>Run the visual test</button>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px;font-size:12px;">
-      <figure style="margin:0;"><canvas data-a width="${W}" height="${H}" style="width:100%;border:1px solid var(--casebook-border);"></canvas><figcaption>Baseline</figcaption></figure>
-      <figure style="margin:0;"><canvas data-b width="${W}" height="${H}" style="width:100%;border:1px solid var(--casebook-border);"></canvas><figcaption>New</figcaption></figure>
-      <figure style="margin:0;"><canvas data-d width="${W}" height="${H}" style="width:100%;border:1px solid var(--casebook-border);"></canvas><figcaption>Diff (red pixels differ)</figcaption></figure>
+      <figure class="dk-m-0"><canvas class="dk-w-full dk-border" data-a width="${W}" height="${H}"></canvas><figcaption>Baseline</figcaption></figure>
+      <figure class="dk-m-0"><canvas class="dk-w-full dk-border" data-b width="${W}" height="${H}"></canvas><figcaption>New</figcaption></figure>
+      <figure class="dk-m-0"><canvas class="dk-w-full dk-border" data-d width="${W}" height="${H}"></canvas><figcaption>Diff (red pixels differ)</figcaption></figure>
     </div>
-    <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
+    <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
   const [a, b, d] = ['[data-a]', '[data-b]', '[data-d]'].map((s) => $(s).getContext('2d', { willReadFrequently: true }));
 

@@ -60,11 +60,11 @@ function markup(kind) {
       <div class="cbk-ctg-track">
         <div class="cbk-ctg-box cbk-ctg-box--${isTransform ? 'transform' : 'left'}" aria-hidden="true"></div>
       </div>
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <div class="dk-flex dk-gap-10 dk-items-center dk-wrap">
         <button id="cbk-ctg-block" type="button" style="padding:7px 14px;background:var(--casebook-surface-2);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">
           Block main thread (1.2s)
         </button>
-        <span id="cbk-ctg-status" style="font-size:11.5px;color:var(--casebook-ink-faint);">Idle</span>
+        <span class="dk-fs-11-5 dk-faint" id="cbk-ctg-status">Idle</span>
       </div>
     </div>`;
 }

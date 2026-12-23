@@ -59,13 +59,13 @@ export function initDemo(root) {
   host.innerHTML = `
     <div style="margin-top:14px;">
       <button type="button" data-run style="padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);">Run</button>
-      <div role="region" tabindex="0" aria-label="Render counts" style="overflow-x:auto;margin-top:10px;">
+      <div class="dk-overflow-x-auto dk-mt-10" role="region" tabindex="0" aria-label="Render counts">
         <table style="width:100%;min-width:520px;border-collapse:collapse;font-size:12.5px;color:var(--casebook-ink);">
           <caption style="text-align:left;color:var(--casebook-ink-muted);padding-bottom:6px;">A row through ${renders} parent re-renders, each with a new filter, then one click</caption>
-          <thead><tr style="text-align:left;border-bottom:1px solid var(--casebook-border);">
+          <thead><tr class="dk-text-left dk-border-b">
             <th scope="col" style="padding:6px 8px 6px 0;">Version</th>
-            <th scope="col" style="padding:6px 8px;">Re-renders skipped</th>
-            <th scope="col" style="padding:6px 8px;">Prop comparisons</th>
+            <th class="dk-p-6-8" scope="col">Re-renders skipped</th>
+            <th class="dk-p-6-8" scope="col">Prop comparisons</th>
             <th scope="col" style="padding:6px 0 6px 8px;">Click sees filter</th>
           </tr></thead>
           <tbody data-rows></tbody>
@@ -79,7 +79,7 @@ export function initDemo(root) {
     host.querySelector('[data-rows]').innerHTML = results.map(({ v, r }) => {
       const stale = r.seen !== r.current;
       const wasted = v.label !== 'No memo' && r.skips === 0;
-      return `<tr style="border-bottom:1px solid var(--casebook-border);">
+      return `<tr class="dk-border-b">
         <td style="padding:8px 8px 8px 0;vertical-align:top;"><div>${v.label}</div><div style="font-family:var(--casebook-mono,monospace);font-size:11.5px;color:var(--casebook-ink-muted);">${v.note.replace(/</g, '&lt;')}</div></td>
         <td style="padding:8px;vertical-align:top;color:${wasted ? BAD : 'inherit'};">${r.skips} of ${renders}${wasted ? ' (memo never hit)' : ''}</td>
         <td style="padding:8px;vertical-align:top;">${r.compares}</td>

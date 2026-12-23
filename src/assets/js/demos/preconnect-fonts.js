@@ -2,8 +2,8 @@ import { wireToggleDemo, PRM } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const CONNECT = '#8A7F72';
-const DOWNLOAD = '#B8562F';
+const CONNECT = 'var(--casebook-border-2)';
+const DOWNLOAD = 'var(--casebook-accent)';
 const TILE = 'padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;';
 const BLOCK = 3000;
 
@@ -54,20 +54,20 @@ function setup(vp, mode) {
       ${fixed ? '<label style="display:flex;gap:6px;align-items:center;"><input type="checkbox" data-self> Self-host the font and CSS</label>' : ''}
     </div>
     <p data-code style="margin:8px 0 0;font-size:12px;color:var(--casebook-ink-muted);overflow-wrap:anywhere;"></p>
-    <div style="margin-top:8px;padding:12px;border:1px solid var(--casebook-border);border-radius:10px;background:var(--casebook-bg);">
+    <div class="dk-mt-8 dk-p-12 dk-border dk-r-10 dk-bg">
       <div data-head style="font-family:Georgia,serif;font-size:24px;font-weight:700;color:var(--casebook-ink);">Spring collection</div>
-      <div style="font-size:12px;color:var(--casebook-ink-muted);" data-headnote></div>
+      <div class="dk-fs-12 dk-muted" data-headnote></div>
     </div>
-    <div data-fall style="position:relative;margin-top:8px;font-size:11.5px;color:var(--casebook-ink);"></div>
-    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px;font-size:11.5px;color:var(--casebook-ink-muted);">
+    <div class="dk-relative dk-mt-8 dk-fs-11-5 dk-ink" data-fall></div>
+    <div class="dk-flex dk-wrap dk-gap-10 dk-mt-6 dk-fs-11-5 dk-muted">
       <span><span style="display:inline-block;width:10px;height:8px;background:${CONNECT};"></span> Connecting</span>
       <span><span style="display:inline-block;width:10px;height:8px;background:${DOWNLOAD};"></span> Downloading</span>
       <span><span style="display:inline-block;width:10px;height:8px;background:repeating-linear-gradient(45deg,${BAD} 0 2px,transparent 2px 4px);"></span> Connection the font can't use</span>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-top:8px;font-size:12px;">
-      <div style="${TILE}"><div style="color:var(--casebook-ink-muted);">Headline visible at</div><div data-vis style="font-size:18px;font-weight:700;">-</div></div>
-      <div style="${TILE}"><div style="color:var(--casebook-ink-muted);">Connections opened</div><div data-conns style="font-size:18px;font-weight:700;">-</div></div>
-      <div style="${TILE}"><div style="color:var(--casebook-ink-muted);">Connection work wasted</div><div data-waste style="font-size:18px;font-weight:700;">-</div></div>
+      <div style="${TILE}"><div class="dk-muted">Headline visible at</div><div class="dk-fs-18 dk-fw-700" data-vis>-</div></div>
+      <div style="${TILE}"><div class="dk-muted">Connections opened</div><div class="dk-fs-18 dk-fw-700" data-conns>-</div></div>
+      <div style="${TILE}"><div class="dk-muted">Connection work wasted</div><div class="dk-fs-18 dk-fw-700" data-waste>-</div></div>
     </div>`;
 
   const $ = (s) => vp.querySelector(s);
@@ -83,7 +83,7 @@ function setup(vp, mode) {
     const pct = (ms) => `${(ms / max) * 100}%`;
     const color = { c: CONNECT, d: DOWNLOAD, x: `repeating-linear-gradient(45deg,${BAD} 0 3px,transparent 3px 6px)` };
     $('[data-fall]').innerHTML = p.rows.map((row) => `
-      <div style="margin:0 0 6px;">
+      <div class="dk-m-b6">
         <div style="margin-bottom:2px;overflow-wrap:anywhere;">${row.label}</div>
         <div style="position:relative;height:10px;background:var(--casebook-border);border-radius:2px;">${row.parts.map(([a, z, k]) => `<span style="position:absolute;top:0;bottom:0;left:${pct(a)};width:${pct(z - a)};background:${color[k]};"></span>`).join('')}</div>
       </div>`).join('') + `<div aria-hidden="true" style="position:absolute;top:0;bottom:0;left:${pct(p.ready)};border-left:2px dashed ${OK};"></div>`;

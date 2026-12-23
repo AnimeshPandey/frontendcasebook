@@ -18,9 +18,9 @@ function setup(vp, mode) {
   let taps = 0;
   let scanned = 0;
   vp.innerHTML = `
-    <div style="display:flex;gap:6px;flex-wrap:wrap;">${TASKS.map(([l], i) => `<button class="dk-btn" type="button" data-task="${i}">${l}</button>`).join('')}</div>
+    <div class="dk-flex dk-gap-6 dk-wrap">${TASKS.map(([l], i) => `<button class="dk-btn" type="button" data-task="${i}">${l}</button>`).join('')}</div>
     <div data-phone style="margin:8px auto 0;max-width:280px;height:340px;display:flex;flex-direction:column;border:2px solid var(--casebook-border);border-radius:18px;overflow:hidden;position:relative;"></div>
-    <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
+    <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
   const out = $('[data-out]');
 
@@ -35,9 +35,9 @@ function setup(vp, mode) {
 
   const draw = () => {
     $('[data-phone]').innerHTML = `
-      <div style="display:flex;align-items:center;gap:6px;padding:6px 8px;border-bottom:1px solid var(--casebook-border);">
+      <div class="dk-flex dk-items-center dk-gap-6 dk-p-6-8 dk-border-b">
         ${fixed ? '' : `<button type="button" data-menu aria-expanded="${menuOpen}" aria-label="Menu" style="${BTN}min-height:36px;min-width:40px;">☰</button>`}
-        <strong style="font-size:13px;">${screen}</strong>
+        <strong class="dk-fs-13">${screen}</strong>
       </div>
       <div style="flex:1;overflow:auto;">${body()}</div>
       ${fixed ? `<nav aria-label="Main" style="display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--casebook-border);">${TABS.map((t) => `<button type="button" data-go="${t}" aria-current="${screen === t ? 'page' : 'false'}" style="${ITEM}border:0;text-align:center;font-size:12px;${screen === t ? 'font-weight:700;' : ''}">${t}</button>`).join('')}</nav>` : ''}

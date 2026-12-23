@@ -10,7 +10,7 @@ const FILES = [
 ];
 const BTN = 'padding:5px 10px;border-radius:6px;font-size:12.5px;cursor:pointer;font-family:inherit;';
 const GHOST = BTN + 'background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
-const DANGER = BTN + 'background:#B2555D;color:#fff;border:1px solid #B2555D;';
+const DANGER = BTN + 'background:var(--casebook-critical);color:var(--on-state);border:1px solid var(--casebook-critical);';
 
 let teardown = null;
 
@@ -27,7 +27,7 @@ function setup(vp, mode) {
 
   vp.innerHTML = `
     <p id="cbk-uda-stats" style="margin:0 0 8px;font-size:12.5px;font-family:var(--casebook-mono,monospace);color:var(--casebook-ink-muted);"></p>
-    <ul id="cbk-uda-list" style="list-style:none;margin:0;padding:0;border:1px solid var(--casebook-border);border-radius:10px;overflow:hidden;"></ul>
+    <ul class="dk-list-none dk-m-0 dk-p-0 dk-border dk-r-10 dk-overflow-hidden" id="cbk-uda-list"></ul>
     <div id="cbk-uda-status" role="status" style="margin-top:10px;min-height:44px;"></div>
     <div id="cbk-uda-trash"></div>`;
 
@@ -46,20 +46,20 @@ function setup(vp, mode) {
       <li data-id="${i.id}" style="display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--casebook-border);font-size:13.5px;color:var(--casebook-ink);">
         <span style="flex:1;">${i.name}${i.draft ? ' <span style="font-size:11px;padding:1px 6px;border-radius:99px;background:var(--casebook-surface-2);color:var(--casebook-ink-muted);">draft</span>' : ''}</span>
         ${confirming === i.id
-          ? `<span style="font-size:12px;color:var(--casebook-ink-muted);">Are you sure?</span>
+          ? `<span class="dk-fs-12 dk-muted">Are you sure?</span>
              <button type="button" data-act="cancel" style="${GHOST}">Cancel</button>
              <button type="button" data-act="yes" data-id="${i.id}" style="${DANGER}">Yes</button>`
           : `<button type="button" data-act="delete" data-id="${i.id}" aria-label="Delete ${i.name}" style="${GHOST}">Delete</button>`}
-      </li>`).join('') || '<li style="padding:12px;font-size:13px;color:var(--casebook-ink-faint);">No files left.</li>';
+      </li>`).join('') || '<li class="dk-p-12 dk-fs-13 dk-faint">No files left.</li>';
     renderStats();
   };
 
   const renderTrash = () => {
     const del = items.filter((i) => i.deletedAt && !toast?.ids.includes(i.id));
     trash.innerHTML = mode === 'fixed' && del.length ? `
-      <details style="margin-top:8px;font-size:13px;color:var(--casebook-ink-muted);">
-        <summary style="cursor:pointer;">Recently deleted (${del.length})</summary>
-        <ul style="list-style:none;margin:6px 0 0;padding:0;">${del.map((i) => `
+      <details class="dk-mt-8 dk-fs-13 dk-muted">
+        <summary class="dk-pointer">Recently deleted (${del.length})</summary>
+        <ul class="dk-list-none dk-m-t6 dk-p-0">${del.map((i) => `
           <li style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;">${i.name}
             <button type="button" data-act="restore" data-id="${i.id}" style="${GHOST}">Restore</button></li>`).join('')}</ul>
       </details>` : '';

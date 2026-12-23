@@ -24,7 +24,7 @@ function setup(vp, mode) {
   let locked = true;
 
   vp.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+    <div class="dk-flex dk-wrap dk-gap-8">
       <button class="dk-btn" type="button" data-all>Check off all four quickly</button>
       <button class="dk-btn" type="button" data-unlock>Priya finishes editing</button>
     </div>
@@ -34,8 +34,8 @@ function setup(vp, mode) {
       <div data-list style="display:contents;"></div>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;margin-top:8px;font-size:12px;">
-      <div style="padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="color:var(--casebook-ink-muted);">Screen and server disagree</div><div data-dis style="font-size:18px;font-weight:700;">0</div></div>
-      <div style="padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="color:var(--casebook-ink-muted);">Failures the user was told about</div><div data-told style="font-size:18px;font-weight:700;">0</div></div>
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Screen and server disagree</div><div class="dk-fs-18 dk-fw-700" data-dis>0</div></div>
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Failures the user was told about</div><div class="dk-fs-18 dk-fw-700" data-told>0</div></div>
     </div>
     <p data-status role="status" style="margin:8px 0 0;font-size:12.5px;color:var(--casebook-ink-muted);"></p>`;
 
@@ -52,7 +52,7 @@ function setup(vp, mode) {
       return `
         <label style="display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-top:1px solid var(--casebook-border);${busy ? 'opacity:.6;' : ''}">
           <input type="checkbox" data-task="${t}" ${on ? 'checked' : ''} style="margin-top:3px;">
-          <span><span style="${on ? 'text-decoration:line-through;' : ''}">${t}</span>${busy ? ' <span style="font-size:11.5px;color:var(--casebook-ink-muted);">Saving…</span>' : ''}${err ? `<br><span style="font-size:12px;color:${BAD};">Couldn't complete: ${err}.</span> <button type="button" data-retry="${t}" style="${BTN}padding:1px 8px;font-size:12px;">Try again</button>` : ''}</span>
+          <span><span style="${on ? 'text-decoration:line-through;' : ''}">${t}</span>${busy ? ' <span class="dk-fs-11-5 dk-muted">Saving…</span>' : ''}${err ? `<br><span style="font-size:12px;color:${BAD};">Couldn't complete: ${err}.</span> <button type="button" data-retry="${t}" style="${BTN}padding:1px 8px;font-size:12px;">Try again</button>` : ''}</span>
         </label>
         <div style="padding:6px 0;border-top:1px solid var(--casebook-border);text-align:right;color:${server[t] ? OK : 'var(--casebook-ink-muted)'};">${server[t] ? '✓ done' : 'open'}</div>`;
     }).join('');

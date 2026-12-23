@@ -14,12 +14,12 @@ function setup(vp, mode) {
   let skipped = 0;
   let slipped = 0;
   vp.innerHTML = `
-    <pre style="margin:0;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;overflow:auto;"><code># .husky/pre-commit
+    <pre class="dk-m-0 dk-p-8-10 dk-border dk-r-8 dk-fs-12 dk-overflow-auto"><code># .husky/pre-commit
 ${mode === 'fixed' ? 'npx lint-staged\n# tsc and tests run in CI' : 'npm run lint && npm run typecheck && npm test'}</code></pre>
     <button class="dk-btn dk-mt-8" type="button" data-commit>Commit 3 changed files</button>
     <div data-bar aria-hidden="true" style="height:8px;margin-top:8px;border-radius:4px;background:var(--casebook-border);overflow:hidden;"><div style="height:100%;width:0;background:currentColor;"></div></div>
     <pre data-log style="margin:8px 0 0;padding:8px 10px;min-height:48px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;line-height:1.5;white-space:pre-wrap;"></pre>
-    <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
+    <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
 
   const $ = (s) => vp.querySelector(s);
   const btn = $('[data-commit]');

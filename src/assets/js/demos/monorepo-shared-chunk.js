@@ -40,18 +40,18 @@ const afterBump = (chunks, mod, route) => Object.values(chunks).filter((c) => c.
 export function initDemo(root) {
   const host = root.querySelector('[data-runner]');
   host.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+    <div class="dk-flex dk-wrap dk-gap-8 dk-mt-12">
       <button class="dk-btn" type="button" data-run>Build both ways</button>
     </div>
-    <div data-out role="status" style="margin-top:10px;font-size:12.5px;color:var(--casebook-ink);overflow-x:auto;"></div>`;
+    <div class="dk-mt-10 dk-fs-12-5 dk-ink dk-overflow-x-auto" data-out role="status"></div>`;
 
   host.querySelector('[data-run]').addEventListener('click', () => {
     const before = vendorChunks();
     const after = graphChunks();
     const rows = ROUTES.map((r) => `<tr><th scope="row" style="text-align:start;padding:4px 6px;border-top:1px solid var(--casebook-border);font-weight:500;">/${r}</th><td style="${TD}color:${BAD};">${perRoute(before, r)} KB</td><td style="${TD}color:${OK};">${perRoute(after, r)} KB</td><td style="${TD}">${afterBump(before, '@shop/date', r)} → ${afterBump(after, '@shop/date', r)}</td></tr>`).join('');
     host.querySelector('[data-out]').innerHTML = `
-      <table style="border-collapse:collapse;width:100%;">
-        <thead><tr><th scope="col" style="text-align:start;padding:4px 6px;">Route</th><th scope="col" style="text-align:end;padding:4px 6px;">Vendor chunk</th><th scope="col" style="text-align:end;padding:4px 6px;">Graph split</th><th scope="col" style="text-align:end;padding:4px 6px;">After a date bump</th></tr></thead>
+      <table class="dk-collapse dk-w-full">
+        <thead><tr><th class="dk-text-start dk-p-4-6" scope="col">Route</th><th scope="col" style="text-align:end;padding:4px 6px;">Vendor chunk</th><th scope="col" style="text-align:end;padding:4px 6px;">Graph split</th><th scope="col" style="text-align:end;padding:4px 6px;">After a date bump</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
       <p style="margin:6px 0 0;">The last column is what returning visitors download again after a small change to <code>@shop/date</code>, in KB. The vendor build made ${Object.keys(before).length} shared chunk of ${size(before.vendor)} KB. The graph build made ${Object.keys(after).length} chunks: ${Object.entries(after).map(([k, v]) => `${k} (${size(v)} KB)`).join(', ')}. Sizes are sample gzipped figures.</p>`;

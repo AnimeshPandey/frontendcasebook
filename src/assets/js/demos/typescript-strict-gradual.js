@@ -21,10 +21,10 @@ const total = (o) => Object.values(o).reduce((a, b) => a + b, 0);
 export function initDemo(root) {
   const host = root.querySelector('[data-runner]');
   host.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+    <div class="dk-flex dk-wrap dk-gap-8 dk-mt-12">
       <button class="dk-btn" type="button" data-run>Check four pull requests</button>
     </div>
-    <div data-out role="status" style="margin-top:10px;font-size:12.5px;color:var(--casebook-ink);overflow-x:auto;"></div>`;
+    <div class="dk-mt-10 dk-fs-12-5 dk-ink dk-overflow-x-auto" data-out role="status"></div>`;
 
   host.querySelector('[data-run]').addEventListener('click', () => {
     let base = { ...BASELINE };
@@ -37,7 +37,7 @@ export function initDemo(root) {
       base = now;
       return `<tr><td style="${TD}">${title}</td><td style="${TD}color:${OK};font-weight:600;">Pass</td><td style="${TD}">Baseline lowered</td><td style="${TD}">${total(base)}</td></tr>`;
     });
-    host.querySelector('[data-out]').innerHTML = `<table style="border-collapse:collapse;width:100%;"><thead><tr><th scope="col" style="text-align:start;padding:4px 6px;">Pull request</th><th scope="col" style="text-align:start;padding:4px 6px;">Ratchet</th><th scope="col" style="text-align:start;padding:4px 6px;">Why</th><th scope="col" style="text-align:start;padding:4px 6px;">Strict errors</th></tr></thead><tbody>${rows.join('')}</tbody></table>
+    host.querySelector('[data-out]').innerHTML = `<table class="dk-collapse dk-w-full"><thead><tr><th class="dk-text-start dk-p-4-6" scope="col">Pull request</th><th class="dk-text-start dk-p-4-6" scope="col">Ratchet</th><th class="dk-text-start dk-p-4-6" scope="col">Why</th><th class="dk-text-start dk-p-4-6" scope="col">Strict errors</th></tr></thead><tbody>${rows.join('')}</tbody></table>
       <p style="margin:6px 0 0;">Started at ${total(BASELINE)} strict errors. #414 fixed four in search but added one in checkout, and the per-file check still failed it.</p>`;
   });
 }

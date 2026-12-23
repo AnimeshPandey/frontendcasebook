@@ -14,8 +14,8 @@ function setupBroken(vp) {
     <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 8px;">✗ docs/components/button.md. Last edited 3 months ago, before the prop rename</p>
     <div style="border:1px solid var(--casebook-border);border-radius:8px;padding:12px 14px;background:var(--casebook-surface-2);font-size:12.5px;line-height:1.7;">
       <strong>&lt;Button&gt;</strong>
-      <table style="width:100%;border-collapse:collapse;margin-top:8px;font-size:12px;">
-        <tr style="border-bottom:1px solid var(--casebook-border);"><td style="padding:4px 8px 4px 0;color:var(--casebook-ink-faint);">Prop</td><td style="padding:4px 0;color:var(--casebook-ink-faint);">Type</td></tr>
+      <table class="dk-w-full dk-collapse dk-mt-8 dk-fs-12">
+        <tr class="dk-border-b"><td style="padding:4px 8px 4px 0;color:var(--casebook-ink-faint);">Prop</td><td style="padding:4px 0;color:var(--casebook-ink-faint);">Type</td></tr>
         <tr><td style="padding:4px 8px 4px 0;"><code>size</code></td><td style="padding:4px 0;">"small" | "large"</td></tr>
         <tr><td style="padding:4px 8px 4px 0;"><code>onClick</code></td><td style="padding:4px 0;">function</td></tr>
       </table>
@@ -29,9 +29,9 @@ function setupFixed(vp) {
   vp.innerHTML = `
     <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 8px;">✓ Button.stories.tsx. Controls generated from Button's real prop types, every render</p>
     <div style="border:1px solid var(--casebook-border);border-radius:8px;padding:12px 14px;background:var(--casebook-surface-2);font-size:12.5px;line-height:1.7;">
-      <strong>Button</strong> <span style="color:var(--casebook-ink-faint);font-size:11px;">. Live controls, from Button.tsx's real props</span>
-      <table style="width:100%;border-collapse:collapse;margin-top:8px;font-size:12px;">
-        <tr style="border-bottom:1px solid var(--casebook-border);"><td style="padding:4px 8px 4px 0;color:var(--casebook-ink-faint);">Control</td><td style="padding:4px 0;color:var(--casebook-ink-faint);">Value</td></tr>
+      <strong>Button</strong> <span class="dk-faint dk-fs-11">. Live controls, from Button.tsx's real props</span>
+      <table class="dk-w-full dk-collapse dk-mt-8 dk-fs-12">
+        <tr class="dk-border-b"><td style="padding:4px 8px 4px 0;color:var(--casebook-ink-faint);">Control</td><td style="padding:4px 0;color:var(--casebook-ink-faint);">Value</td></tr>
         <tr><td style="padding:4px 8px 4px 0;"><code>variant</code></td><td style="padding:4px 0;">select: primary | secondary</td></tr>
         <tr><td style="padding:4px 8px 4px 0;"><code>onClick</code></td><td style="padding:4px 0;">action logger</td></tr>
       </table>

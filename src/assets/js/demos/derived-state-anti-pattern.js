@@ -24,7 +24,7 @@ function mount(vp, broken) {
   const visible = () => state.items.filter((i) => i.name.toLowerCase().includes(state.query.toLowerCase()));
 
   vp.innerHTML = `
-    <pre style="font-size:11px;font-family:var(--casebook-mono, monospace);background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;padding:8px 10px;margin:0 0 10px;overflow-x:auto;">${broken
+    <pre class="dk-fs-11 dk-mono dk-bg-surface-2 dk-border dk-r-6 dk-p-8-10 dk-m-b10 dk-overflow-x-auto">${broken
       ? 'useEffect(() =&gt; setShown(items.filter(match)), [query]); // items missing'
       : 'const shown = items.filter(match); // computed every render'}</pre>
     <label style="display:block;font-size:12px;margin-bottom:8px;">Search
@@ -46,11 +46,11 @@ function mount(vp, broken) {
     const rows = broken ? state.shown : visible();
     const stale = rows.filter((r) => !state.items.some((i) => i.id === r.id));
     rowsEl.innerHTML = rows.map((r) => `
-      <li style="display:flex;align-items:center;gap:8px;padding:4px 8px;border:1px solid var(--casebook-border);border-radius:6px;">
+      <li class="dk-flex dk-items-center dk-gap-8 dk-p-4-8 dk-border dk-r-6">
         <span style="flex:1;min-width:0;overflow-wrap:anywhere;">${esc(r.name)}</span>
-        <span style="font-family:var(--casebook-mono, monospace);">${money(r.amount)}</span>
+        <span class="dk-mono">${money(r.amount)}</span>
         <button type="button" data-del="${r.id}" aria-label="Delete ${esc(r.name)}" style="min-height:32px;min-width:32px;border:1px solid var(--casebook-border);border-radius:6px;background:var(--casebook-surface-2);color:inherit;cursor:pointer;">✕</button>
-      </li>`).join('') || '<li style="font-size:12px;color:var(--casebook-ink-faint);">No rows</li>';
+      </li>`).join('') || '<li class="dk-fs-12 dk-faint">No rows</li>';
     totalEl.textContent = 'Total: ' + money(rows.reduce((s, r) => s + r.amount, 0));
     statusEl.textContent = stale.length
       ? `Deleted but still shown: ${stale.map((r) => r.name).join(', ')}. The effect only reruns when the search changes.`

@@ -87,10 +87,10 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">Ana, Ben and Cleo each have a copy of <q>${START}</q> open. At the same moment, Ana types <q>quick</q> after <q>The</q> and Ben replaces <q>fox</q> with <q>cat</q>. Each applies their own edits at once and the other's when they arrive. Cleo only reads, and gets both streams mixed in a random order. ${fixed ? 'Edits travel as CRDT operations: each character has an id and names the character it was typed after.' : 'Edits travel as positions: insert this letter at index 4, delete index 4.'}</p>
     <button class="dk-btn dk-mt-8" type="button" data-run>Sync the three copies</button>
-    <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;"></div>`;
+    <div class="dk-mt-8 dk-fs-13 dk-lh-16" data-out role="status"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {
     const s = session(fixed ? createRga : () => createIndexDoc());
-    const row = (who, t) => `<li style="display:grid;grid-template-columns:3rem minmax(0,1fr);gap:8px;"><span>${who}</span><span><code style="overflow-wrap:anywhere;">${esc(t)}</code> ${t === WANT ? `<span class="dk-ok">✓</span>` : `<span class="dk-bad">✗</span>`}</span></li>`;
+    const row = (who, t) => `<li style="display:grid;grid-template-columns:3rem minmax(0,1fr);gap:8px;"><span>${who}</span><span><code class="dk-break">${esc(t)}</code> ${t === WANT ? `<span class="dk-ok">✓</span>` : `<span class="dk-bad">✗</span>`}</span></li>`;
     const agree = s.outcomes.get(WANT) || 0;
     vp.querySelector('[data-out]').innerHTML = `<ul role="list" style="list-style:none;padding:0;margin:0;display:grid;gap:4px;">${row('Ana', s.ana)}${row('Ben', s.ben)}${row('Cleo', s.cleo)}</ul>
       <p style="margin:8px 0 0;">${fixed

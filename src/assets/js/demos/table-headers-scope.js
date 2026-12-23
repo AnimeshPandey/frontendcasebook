@@ -41,20 +41,20 @@ function setup(vp, mode) {
     <style>
       .cbk-ths { max-width:100%; overflow-x:auto; }
       .cbk-ths :where(table, caption, th, td, p) { margin:0; font:inherit; letter-spacing:normal; text-transform:none; }
-      .cbk-ths table.t { border-collapse:collapse; min-width:420px; width:100%; font:13px/1.35 system-ui,sans-serif; color:#1f1d1a; background:#fff; }
+      .cbk-ths table.t { border-collapse:collapse; min-width:420px; width:100%; font:13px/1.35 system-ui,sans-serif; color:var(--casebook-ink); background:var(--casebook-surface); }
       .cbk-ths .t caption, .cbk-ths .cap { text-align:left; font-weight:700; padding:0 0 6px; color:var(--casebook-ink); font:700 13.5px/1.3 system-ui,sans-serif; }
-      .cbk-ths .t th, .cbk-ths .t td { border:1px solid #ddd8ce; padding:7px 9px; text-align:left; vertical-align:top; }
-      .cbk-ths .t thead th, .cbk-ths .t .head td { background:#ece8df; font-weight:700; }
-      .cbk-ths .t tbody th, .cbk-ths .t .rowh { font-weight:700; background:#f7f5f0; }
-      .cbk-ths .t .is-cur { outline:3px solid #B8562F; outline-offset:-3px; }
-      .cbk-ths [data-grid]:focus-visible { outline:3px solid #B8562F; outline-offset:3px; border-radius:4px; }
+      .cbk-ths .t th, .cbk-ths .t td { border:1px solid var(--casebook-border); padding:7px 9px; text-align:left; vertical-align:top; }
+      .cbk-ths .t thead th, .cbk-ths .t .head td { background:var(--casebook-surface-2); font-weight:700; }
+      .cbk-ths .t tbody th, .cbk-ths .t .rowh { font-weight:700; background:var(--casebook-surface-2); }
+      .cbk-ths .t .is-cur { outline:3px solid var(--casebook-accent); outline-offset:-3px; }
+      .cbk-ths [data-grid]:focus-visible { outline:3px solid var(--casebook-accent); outline-offset:3px; border-radius:4px; }
     </style>
     <div class="cbk-ths">
       <div data-grid tabindex="0" role="group" aria-label="Plan comparison table. Use the arrow keys to move the reading cursor.">${markup(fixed)}</div>
     </div>
     <p style="margin:8px 0 0;font-size:12.5px;color:var(--casebook-ink-muted);">Click a cell, or focus the table and use the arrow keys.</p>
-    <div style="margin-top:8px;padding:10px 12px;border:1px solid var(--casebook-border);border-radius:8px;">
-      <div style="font-size:12px;color:var(--casebook-ink-muted);">What a screen reader can tell you about this cell</div>
+    <div class="dk-mt-8 dk-p-10-12 dk-border dk-r-8">
+      <div class="dk-fs-12 dk-muted">What a screen reader can tell you about this cell</div>
       <div data-say aria-live="polite" style="margin-top:2px;font-size:15px;font-weight:600;color:var(--casebook-ink);"></div>
     </div>
     <p data-score style="margin:8px 0 0;font-size:13px;"></p>`;

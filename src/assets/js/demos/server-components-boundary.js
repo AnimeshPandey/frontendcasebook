@@ -17,15 +17,15 @@ function setup(vp, mode) {
   const client = (n) => (fixed ? n.interactive : true);
   const kb = TREE.filter(client).reduce((a, n) => a + n.kb + n.imports.reduce((b, [, k]) => b + k, 0), 0);
   vp.innerHTML = `
-    <pre style="margin:0;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;overflow:auto;"><code>${fixed
+    <pre class="dk-m-0 dk-p-8-10 dk-border dk-r-8 dk-fs-12 dk-overflow-auto"><code>${fixed
       ? "// LikeButton.tsx\n'use client';\nexport function LikeButton({ postId, initialLikes }) { … }\n\n// page.tsx (a Server Component)\n&lt;LikeButton postId={post.id} initialLikes={post.likes} /&gt;"
       : "// page.tsx\n'use client'; // added so LikeButton could use useState\nimport { marked } from 'marked';\nimport { highlight } from 'highlighter';\n…"}</code></pre>
-    <ul style="list-style:none;margin:8px 0 0;padding:0;font-size:12.5px;">${TREE.map((n) => `<li style="padding:3px 0 3px ${n.depth * 18}px;"><span style="display:inline-block;min-width:110px;">${n.name}</span> <span data-no-mark style="padding:1px 6px;border-radius:4px;font-size:11.5px;border:1px solid ${client(n) ? BAD : OK};color:${client(n) ? BAD : OK};">${client(n) ? 'client' : 'server'}</span>${n.imports.filter(([, k]) => k).map(([m, k]) => ` <span style="color:var(--casebook-ink-faint);">+ ${m} ${k} KB</span>`).join('')}</li>`).join('')}</ul>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center;">
+    <ul class="dk-list-none dk-m-t8 dk-p-0 dk-fs-12-5">${TREE.map((n) => `<li style="padding:3px 0 3px ${n.depth * 18}px;"><span style="display:inline-block;min-width:110px;">${n.name}</span> <span data-no-mark style="padding:1px 6px;border-radius:4px;font-size:11.5px;border:1px solid ${client(n) ? BAD : OK};color:${client(n) ? BAD : OK};">${client(n) ? 'client' : 'server'}</span>${n.imports.filter(([, k]) => k).map(([m, k]) => ` <span class="dk-faint">+ ${m} ${k} KB</span>`).join('')}</li>`).join('')}</ul>
+    <div class="dk-flex dk-wrap dk-gap-8 dk-mt-8 dk-items-center">
       <button class="dk-btn" type="button" data-like>♥ <span data-n>12</span></button>
       ${fixed ? '<label style="font-size:13px;display:flex;gap:6px;align-items:center;"><input type="checkbox" data-fn> Pass <code>onLike</code> from the server page</label>' : ''}
     </div>
-    <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
+    <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
   const summary = () => (fixed
     ? `<strong class="dk-ok">${kb} KB of client JavaScript</strong> for this page: just the two interactive components. The markdown parser, highlighter, date library and sanitizer run on the server and never reach the browser.`

@@ -21,17 +21,17 @@ function setup(vp, mode) {
     <div style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-bottom:8px;${MONO}color:var(--casebook-ink-muted);">
       <span>feed.addEventListener('wheel', track, { passive: ${passive} })</span>
     </div>
-    <div data-feed tabindex="0" aria-label="Story feed" style="height:280px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--casebook-border);border-radius:10px;background:#fff;color:#1f1d1a;font:13.5px/1.4 system-ui,sans-serif;">
+    <div data-feed tabindex="0" aria-label="Story feed" style="height:280px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--casebook-border);border-radius:10px;background:var(--casebook-surface);color:var(--casebook-ink);font:13.5px/1.4 system-ui,sans-serif;">
       ${Array.from({ length: 36 }, (_, i) => `
-        <div style="display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid #eee;">
+        <div class="dk-flex dk-gap-10 dk-items-center dk-p-10-12 dk-border-b">
           <div aria-hidden="true" style="flex:0 0 48px;height:36px;border-radius:6px;background:hsl(${(i * 47) % 360} 35% 78%);"></div>
-          <div><div style="font-weight:600;">${STORIES[i % STORIES.length]}</div><div style="font-size:12px;color:#6b6b6b;">Story ${i + 1} · ${2 + (i % 7)} min read</div></div>
+          <div><div class="dk-fw-600">${STORIES[i % STORIES.length]}</div><div class="dk-fs-12 dk-muted">Story ${i + 1} · ${2 + (i % 7)} min read</div></div>
         </div>`).join('')}
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px;">
-      <div style="padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="font-size:12px;color:var(--casebook-ink-muted);">Scrolls started</div><div data-starts style="font-size:20px;font-weight:700;color:var(--casebook-ink);">0</div></div>
-      <div style="padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="font-size:12px;color:var(--casebook-ink-muted);">Scroll waited for the listener</div><div data-waits style="font-size:20px;font-weight:700;">0</div></div>
-      <div style="padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="font-size:12px;color:var(--casebook-ink-muted);">Main thread busy in the listener</div><div data-busy style="font-size:20px;font-weight:700;color:var(--casebook-ink);">0 ms</div></div>
+      <div class="dk-p-8-10 dk-border dk-r-8"><div class="dk-fs-12 dk-muted">Scrolls started</div><div data-starts style="font-size:20px;font-weight:700;color:var(--casebook-ink);">0</div></div>
+      <div class="dk-p-8-10 dk-border dk-r-8"><div class="dk-fs-12 dk-muted">Scroll waited for the listener</div><div data-waits style="font-size:20px;font-weight:700;">0</div></div>
+      <div class="dk-p-8-10 dk-border dk-r-8"><div class="dk-fs-12 dk-muted">Main thread busy in the listener</div><div data-busy style="font-size:20px;font-weight:700;color:var(--casebook-ink);">0 ms</div></div>
     </div>
     <p data-note role="status" style="margin:10px 0 0;font-size:13px;color:var(--casebook-ink);">Scroll the feed with a wheel, trackpad or finger.</p>`;
 

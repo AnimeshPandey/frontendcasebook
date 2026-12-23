@@ -22,13 +22,13 @@ function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">You ask a coding agent: "Why is the checkout test failing?"</p>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+    <div class="dk-flex dk-wrap dk-gap-8 dk-mt-8">
       <button class="dk-btn" type="button" data-play>Run the agent</button>
       ${fixed ? `<button class="dk-btn" type="button" data-stop disabled>Stop</button>` : ''}
     </div>
     <div data-status style="margin-top:8px;font-size:13px;min-height:20px;"></div>
     <ol data-steps style="margin:4px 0 0;padding-inline-start:22px;font-size:12.5px;line-height:1.6;"></ol>
-    <div data-out role="status" style="margin-top:6px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></div>`;
+    <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
 
   $('[data-play]').addEventListener('click', async (e) => {

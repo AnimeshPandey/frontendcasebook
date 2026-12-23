@@ -16,7 +16,7 @@ function setup(vp, mode) {
   const later = (fn, ms) => { const id = setTimeout(() => { timers.delete(id); fn(); }, ms); timers.add(id); };
 
   vp.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+    <div class="dk-flex dk-wrap dk-gap-8">
       <button class="dk-btn" type="button" data-reload>Reload the page</button>
     </div>
     <div style="position:relative;margin-top:10px;padding:12px 12px 64px;border:1px solid var(--casebook-border);border-radius:10px;background:var(--casebook-bg);">
@@ -24,7 +24,7 @@ function setup(vp, mode) {
         <input data-search type="search" autocomplete="off" style="display:block;box-sizing:border-box;width:100%;margin-top:4px;padding:8px;font:inherit;font-size:16px;border:1px solid var(--casebook-border);border-radius:8px;background:var(--casebook-bg);color:var(--casebook-ink);">
       </label>
       <p data-load style="margin:8px 0 0;font-size:12.5px;color:var(--casebook-ink-muted);">Page loaded.</p>
-      <button type="button" data-chat aria-label="Chat with support" style="position:absolute;inset-inline-end:12px;bottom:12px;width:44px;height:44px;border-radius:50%;border:0;background:#2F6FDE;color:#fff;font-size:18px;cursor:pointer;">💬</button>
+      <button type="button" data-chat aria-label="Chat with support" style="position:absolute;inset-inline-end:12px;bottom:12px;width:44px;height:44px;border-radius:50%;border:0;background:var(--casebook-accent);color:var(--casebook-accent-contrast);font-size:18px;cursor:pointer;">💬</button>
     </div>
     <p data-wait role="status" style="margin:8px 0 0;font-size:13px;color:var(--casebook-ink);">Type into the search box to measure input delay.</p>`;
 

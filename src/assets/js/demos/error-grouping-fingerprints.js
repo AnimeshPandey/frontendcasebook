@@ -60,12 +60,12 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">1,000 errors from one day, caused by three bugs, spread over five builds. ${fixed ? 'The tracker groups by a fingerprint: the message with ids, URLs and quoted values replaced, plus the function names in the stack, without file, line or column.' : 'The tracker groups by the raw error message.'}</p>
     <button class="dk-btn dk-mt-8" type="button" data-run>Group 1,000 errors</button>
-    <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;"></div>`;
+    <div class="dk-mt-8 dk-fs-13 dk-lh-16" data-out role="status"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {
     const events = errorStream();
     const groups = groupBy(events, fixed ? KEYS.fingerprint : KEYS.message);
     const counts = Object.fromEntries(Object.entries(KEYS).map(([k, f]) => [k, groupBy(events, f).length]));
-    const top = groups.slice(0, 5).map(([k, c]) => `<li style="display:grid;grid-template-columns:3rem minmax(0,1fr);gap:8px;"><strong style="font-variant-numeric:tabular-nums;text-align:right;">${c}</strong><code style="overflow-wrap:anywhere;">${esc(k)}</code></li>`).join('');
+    const top = groups.slice(0, 5).map(([k, c]) => `<li style="display:grid;grid-template-columns:3rem minmax(0,1fr);gap:8px;"><strong style="font-variant-numeric:tabular-nums;text-align:right;">${c}</strong><code class="dk-break">${esc(k)}</code></li>`).join('');
     const rows = [['Raw message', counts.message], ['Top frame with file, line and column', counts.frame], ['Fingerprint', counts.fingerprint]]
       .map(([k, v]) => `<tr><th scope="row" style="text-align:left;font-weight:400;padding:2px 12px 2px 0;">${k}</th><td style="text-align:right;font-variant-numeric:tabular-nums;">${v.toLocaleString('en')}</td></tr>`).join('');
     vp.querySelector('[data-out]').innerHTML = `${fixed
@@ -73,7 +73,7 @@ function setup(vp, mode) {
       : `<strong class="dk-bad">${groups.length.toLocaleString('en')} issues.</strong> Almost every error is its own issue, each seen once or twice, so nobody can tell that one bug caused 6 in 10 of them.`}
       <p style="margin:8px 0 4px;">Top five issues:</p>
       <ol style="list-style:none;padding:0;margin:0;display:grid;gap:4px;font-size:12px;">${top}</ol>
-      <table style="margin-top:10px;font-size:13px;border-collapse:collapse;"><caption style="text-align:left;padding-bottom:4px;">Issues per grouping key</caption><tbody>${rows}</tbody></table>`;
+      <table class="dk-mt-10 dk-fs-13 dk-collapse"><caption style="text-align:left;padding-bottom:4px;">Issues per grouping key</caption><tbody>${rows}</tbody></table>`;
   });
 }
 

@@ -8,7 +8,7 @@ const MAX = 3;
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
 const BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
-const TOAST = 'padding:9px 11px;border-radius:8px;background:#2b2623;color:#fff;font-size:12.5px;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.18);';
+const TOAST = 'padding:9px 11px;border-radius:8px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);font-size:12.5px;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.18);';
 const SR = 'position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;';
 
 let teardown = null;
@@ -32,16 +32,16 @@ function setup(vp, mode) {
         ${fixed ? `<div data-region role="group" aria-label="Notifications" style="position:absolute;right:10px;bottom:8px;width:min(250px, calc(100% - 20px));display:flex;flex-direction:column-reverse;gap:6px;z-index:2;"></div>` : ''}
       </div>
       <div style="flex-shrink:0;min-height:48px;box-sizing:border-box;display:flex;justify-content:flex-end;align-items:center;padding:6px 12px;border-top:1px solid var(--casebook-border);background:var(--casebook-bg);">
-        <button type="button" data-save style="${BTN}background:#B8562F;color:#fff;border-color:#B8562F;">Save changes</button>
+        <button type="button" data-save style="${BTN}background:var(--casebook-accent);color:var(--casebook-accent-contrast);border-color:var(--casebook-accent);">Save changes</button>
       </div>
       ${fixed ? '' : `<div data-region role="group" aria-label="Notifications" style="position:absolute;right:10px;bottom:8px;width:min(250px, calc(100% - 20px));display:flex;flex-direction:column-reverse;gap:6px;z-index:2;"></div>`}
     </div>
     <div data-live aria-live="polite" style="${SR}"></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;margin-top:8px;font-size:12px;">
-      <div style="padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="color:var(--casebook-ink-muted);">Most toasts on screen at once</div><div data-peak style="font-size:18px;font-weight:700;">0</div></div>
-      <div style="padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="color:var(--casebook-ink-muted);">Save button covered</div><div data-covered style="font-size:18px;font-weight:700;">-</div></div>
-      <div style="padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="color:var(--casebook-ink-muted);">Live region updates (screen reader)</div><div data-said style="font-size:18px;font-weight:700;">0</div></div>
-      <div style="padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="color:var(--casebook-ink-muted);">Failure still visible 6 s later</div><div data-err style="font-size:18px;font-weight:700;">-</div></div>
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Most toasts on screen at once</div><div class="dk-fs-18 dk-fw-700" data-peak>0</div></div>
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Save button covered</div><div class="dk-fs-18 dk-fw-700" data-covered>-</div></div>
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Live region updates (screen reader)</div><div class="dk-fs-18 dk-fw-700" data-said>0</div></div>
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Failure still visible 6 s later</div><div class="dk-fs-18 dk-fw-700" data-err>-</div></div>
     </div>`;
 
   const $ = (s) => vp.querySelector(s);

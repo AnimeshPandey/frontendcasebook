@@ -32,11 +32,11 @@ function setup(vp, script, mode) {
   vp.innerHTML = `
     <div style="padding:6px 4px;">
       <div id="cbk-dc-log" style="display:flex;flex-direction:column;gap:8px;min-height:170px;margin-bottom:12px;" aria-live="polite"></div>
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <div class="dk-flex dk-gap-10 dk-items-center dk-wrap">
         <button id="cbk-dc-next" type="button" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">
           ${mode === 'broken' ? 'Paste stack trace' : 'Send stack trace'}
         </button>
-        <span id="cbk-dc-status" style="font-size:11.5px;color:var(--casebook-ink-faint);"></span>
+        <span class="dk-fs-11-5 dk-faint" id="cbk-dc-status"></span>
       </div>
     </div>`;
 

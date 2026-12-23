@@ -24,7 +24,7 @@ function shell() {
         <input type="checkbox" id="cbk-cja-reveal"> Reveal hidden layer
       </label>
       <div id="cbk-cja-stack" style="position:relative;width:240px;max-width:100%;height:52px;">
-        <button type="button" id="cbk-cja-decoy" tabindex="-1" style="position:absolute;inset:0;width:100%;height:100%;border:none;border-radius:8px;background:linear-gradient(135deg,#f5a623,#f76b1c);color:#fff;font-weight:700;font-size:13px;cursor:default;">
+        <button type="button" id="cbk-cja-decoy" tabindex="-1" style="position:absolute;inset:0;width:100%;height:100%;border:none;border-radius:8px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);font-weight:700;font-size:13px;cursor:default;">
           🎁 Claim your free trial
         </button>
         <div id="cbk-cja-overlay" style="position:absolute;inset:0;border-radius:8px;"></div>
@@ -42,7 +42,7 @@ function setupBroken(vp) {
   function paintOverlay() {
     const revealed = reveal.checked;
     overlay.innerHTML = `
-      <button type="button" id="cbk-cja-hidden" tabindex="-1" style="position:absolute;inset:0;width:100%;height:100%;border:${revealed ? '2px dashed #c0392b' : 'none'};border-radius:8px;background:#c0392b;color:#fff;font-weight:700;font-size:13px;cursor:pointer;opacity:${revealed ? '0.85' : '0'};">
+      <button type="button" id="cbk-cja-hidden" tabindex="-1" style="position:absolute;inset:0;width:100%;height:100%;border:${revealed ? '2px dashed var(--broken)' : 'none'};border-radius:8px;background:var(--broken);color:var(--on-state);font-weight:700;font-size:13px;cursor:pointer;opacity:${revealed ? '0.85' : '0'};">
         Disable 2FA
       </button>`;
     const hidden = overlay.querySelector('#cbk-cja-hidden');

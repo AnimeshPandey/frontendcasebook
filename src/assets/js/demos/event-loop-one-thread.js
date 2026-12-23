@@ -10,7 +10,7 @@ const num = n => Math.round(n).toLocaleString('en');
 export function initDemo(root) {
   function setup(vp, yielding) {
     const box = 'padding:8px 10px;border:1px solid var(--casebook-border);border-radius:6px;min-height:44px;box-sizing:border-box;';
-    vp.innerHTML = `<div style="padding:14px 16px;">
+    vp.innerHTML = `<div class="dk-p-14-16">
 <p style="font-size:12px;color:var(--casebook-ink-faint);margin:0 0 10px;">${yielding ? `1.5 seconds of work in ${WORK_MS / CHUNK_MS} pieces of ${CHUNK_MS} ms, with a pause after each.` : '1.5 seconds of work in one piece.'} Press the button, then try to type.</p>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
   <button type="button" data-run style="${box}padding:5px 14px;background:var(--casebook-surface-2);font-size:13px;font-weight:600;cursor:pointer;color:var(--casebook-ink);">Run the work</button>

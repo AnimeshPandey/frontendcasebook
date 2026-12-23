@@ -25,7 +25,7 @@ const BLANKET_TESTS = [
 
 function shellBroken() {
   return `
-    <div style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">
+    <div class="dk-fs-11 dk-faint dk-m-b10">
       40-test E2E suite (8 shown) · a config change has broken the live payment-provider connection
     </div>
     <button id="cbk-e2e-run" type="button" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:10px;">Run CI</button>
@@ -36,7 +36,7 @@ function shellBroken() {
 
 function shellFixed() {
   return `
-    <div style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">
+    <div class="dk-fs-11 dk-faint dk-m-b10">
       1 E2E smoke on the checkout critical path (edge cases covered separately by 12 fast unit/integration tests, not shown here) · same broken build
     </div>
     <button id="cbk-e2e-run" type="button" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:10px;">Run CI</button>

@@ -45,7 +45,7 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">A suite of ${TESTS} tests. ${FLAKY} of them fail 2% of the time for no reason, an average of 0.2% across the suite. The CI gate runs it ${RUNS.toLocaleString('en')} times: half on clean code, half with a real bug in one random test. ${retries ? 'A failed test is retried once, and a test that passes on the retry is reported as flaky.' : 'Any failed test turns the run red.'}</p>
     <button class="dk-btn dk-mt-8" type="button" data-run>Run the suite ${RUNS.toLocaleString('en')} times</button>
-    <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;"></div>`;
+    <div class="dk-mt-8 dk-fs-13 dk-lh-16" data-out role="status"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {
     const s = simulate(retries);
     const pct = (x) => `${(x * 100).toFixed(1)}%`;

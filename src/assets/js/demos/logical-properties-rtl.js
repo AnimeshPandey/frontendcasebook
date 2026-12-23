@@ -7,11 +7,11 @@ const CSS = '.lpr-arrow{display:inline-block;}[dir=rtl] .lpr-arrow{transform:sca
 
 function setup(vp, mode) {
   vp.innerHTML = `<style>${CSS}</style>
-    <div role="radiogroup" aria-label="Page direction" style="display:flex;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--casebook-ink);">
+    <div class="dk-flex dk-gap-8 dk-wrap dk-fs-13 dk-ink" role="radiogroup" aria-label="Page direction">
       <label style="display:flex;gap:6px;align-items:center;min-height:40px;"><input type="radio" name="lpr-dir" value="ltr" checked style="width:18px;height:18px;"> Left to right</label>
       <label style="display:flex;gap:6px;align-items:center;min-height:40px;"><input type="radio" name="lpr-dir" value="rtl" style="width:18px;height:18px;"> Right to left</label>
     </div>
-    <div data-frame dir="ltr" style="display:flex;align-items:center;gap:6px;margin-top:8px;">
+    <div class="dk-flex dk-items-center dk-gap-6 dk-mt-8" data-frame dir="ltr">
       <button class="dk-btn" type="button" data-prev aria-label="Previous"><span class="lpr-arrow" aria-hidden="true">←</span></button>
       <div data-row role="group" tabindex="0" aria-label="Scrolling row" style="display:flex;gap:8px;overflow-x:auto;flex:1;padding:4px 0;border-radius:8px;"></div>
       <button class="dk-btn" type="button" data-next aria-label="Next"><span class="lpr-arrow" aria-hidden="true">→</span></button>

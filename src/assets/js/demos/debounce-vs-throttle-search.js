@@ -50,7 +50,7 @@ function setup(vp, mode) {
   const later = (fn, ms) => { const id = setTimeout(() => { timers.delete(id); fn(); }, ms); timers.add(id); return id; };
 
   vp.innerHTML = `
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+    <div class="dk-flex dk-gap-8 dk-wrap dk-mb-10">
       <input id="cbk-dvt-q" type="search" autocomplete="off" aria-label="Search articles" placeholder="Search articles"
         style="flex:1 1 200px;padding:9px 12px;border:1px solid var(--casebook-border);border-radius:8px;font-size:14px;background:var(--casebook-bg);color:var(--casebook-ink);">
       <button type="button" id="cbk-dvt-auto" class="case-demo__btn">Type it for me</button>
@@ -84,7 +84,7 @@ function setup(vp, mode) {
     const thr = throttleTimes(keyTimes);
     const span = Math.max(...deb, ...thr, keyTimes.at(-1)) - t0 + 120;
     timeline.innerHTML = `<p style="margin:0 0 4px;font-size:11.5px;color:var(--casebook-ink-faint);">Last burst: when each strategy fires (dots) for the same keystrokes</p>` +
-      lane('Every keystroke', keyTimes, t0, span, '#B2555D', mode === 'broken') +
+      lane('Every keystroke', keyTimes, t0, span, 'var(--broken)', mode === 'broken') +
       lane(`Throttle ${WAIT}ms`, thr, t0, span, 'var(--casebook-ink-faint)', false) +
       lane(`Debounce ${WAIT}ms`, deb, t0, span, 'var(--casebook-accent)', mode === 'fixed');
   };

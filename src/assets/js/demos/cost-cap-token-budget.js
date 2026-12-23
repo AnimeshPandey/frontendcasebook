@@ -6,7 +6,7 @@ function renderMeter(vp, capped) {
   let timer = null;
 
   vp.innerHTML = `
-    <div style="padding:14px 16px;">
+    <div class="dk-p-14-16">
       <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">
         ${capped ? '✓ Live cost meter: downgrades the model, then hard-stops at the budget' : '✗ No cost signal: the retry loop runs with nothing visible'}
       </p>
@@ -56,11 +56,11 @@ function renderMeter(vp, capped) {
         if (!downgraded && cost >= WARN) {
           downgraded = true;
           badgeEl.textContent = 'cheaper-fallback';
-          barEl.style.background = '#A8721F';
+          barEl.style.background = 'var(--casebook-warn)';
         }
 
         if (cost >= CAP) {
-          barEl.style.background = '#B2555D';
+          barEl.style.background = 'var(--casebook-critical)';
           statusEl.textContent = `Session budget reached at retry ${turn}: further tool calls blocked. Start a new session to continue.`;
           clearInterval(timer);
           btn.disabled = false;

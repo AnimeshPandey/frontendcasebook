@@ -12,17 +12,17 @@ function setup(vp, mode) {
   const renders = { App: 0, Composer: 0, List: 0, Sidebar: 0 };
   vp.innerHTML = `
     <label style="display:block;font-size:13px;color:var(--casebook-ink);">Add a comment
-      <textarea data-draft rows="2" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:8px;border:1px solid var(--casebook-border);border-radius:6px;font:inherit;background:var(--casebook-bg);color:var(--casebook-ink);"></textarea>
+      <textarea class="dk-block dk-w-full dk-border-box dk-mt-4 dk-p-8 dk-border dk-r-6 dk-font-inherit dk-bg dk-ink" data-draft rows="2"></textarea>
     </label>
     <button class="dk-btn dk-mt-6" type="button" data-post>Post</button>
-    <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;color:var(--casebook-ink);">Type a few letters.</div>
+    <div class="dk-mt-8 dk-fs-13 dk-lh-16 dk-ink" data-out role="status">Type a few letters.</div>
     <p data-side style="margin:8px 0 0;font-size:12px;color:var(--casebook-ink-muted);"></p>
     <div data-list role="region" tabindex="0" aria-label="Comments" style="margin-top:6px;max-height:160px;overflow:auto;border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;"></div>`;
 
   const $ = (s) => vp.querySelector(s);
   const renderList = () => {
     renders.List += 1;
-    $('[data-list]').innerHTML = comments.map((c) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 8px;border-bottom:1px solid var(--casebook-border);"><span><strong>${c.by}</strong> ${c.text}</span><span style="white-space:nowrap;">${rel.format(-c.mins, 'minute')} · ${num.format(c.likes)} likes</span></div>`).join('');
+    $('[data-list]').innerHTML = comments.map((c) => `<div class="dk-flex dk-between dk-gap-8 dk-p-4-8 dk-border-b"><span><strong>${c.by}</strong> ${c.text}</span><span style="white-space:nowrap;">${rel.format(-c.mins, 'minute')} · ${num.format(c.likes)} likes</span></div>`).join('');
   };
   const renderSidebar = () => {
     renders.Sidebar += 1;

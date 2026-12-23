@@ -29,17 +29,17 @@ function setup(vp, mode) {
 
   vp.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;">
-      <div aria-hidden="true" style="position:relative;flex:none;box-sizing:content-box;width:232px;max-width:calc(100% - 18px);height:${LARGE}px;border:9px solid #26231f;border-radius:30px;overflow:hidden;background:#fff;color:#1f1d1a;font:13px/1.4 system-ui,sans-serif;">
-        <div data-app style="position:absolute;left:0;right:0;top:0;height:${LARGE}px;display:flex;flex-direction:column;background:#fbfaf7;transition:${ease};">
+      <div aria-hidden="true" style="position:relative;flex:none;box-sizing:content-box;width:232px;max-width:calc(100% - 18px);height:${LARGE}px;border:9px solid var(--casebook-ink);border-radius:30px;overflow:hidden;background:var(--casebook-surface);color:var(--casebook-ink);font:13px/1.4 system-ui,sans-serif;">
+        <div data-app style="position:absolute;left:0;right:0;top:0;height:${LARGE}px;display:flex;flex-direction:column;background:var(--casebook-bg);transition:${ease};">
           <div style="padding:14px 14px 8px;font-weight:600;font-size:15px;">Checkout</div>
           <div style="padding:0 14px;flex:1;">
-            ${['Margherita pizza|$14.00', 'Garlic bread|$5.50', 'Lemonade ×2|$7.00', 'Delivery|$3.00'].map((r) => { const [a, b] = r.split('|'); return `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #e6e2da;"><span>${a}</span><span>${b}</span></div>`; }).join('')}
+            ${['Margherita pizza|$14.00', 'Garlic bread|$5.50', 'Lemonade ×2|$7.00', 'Delivery|$3.00'].map((r) => { const [a, b] = r.split('|'); return `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--casebook-border);"><span>${a}</span><span>${b}</span></div>`; }).join('')}
             <div style="display:flex;justify-content:space-between;padding:10px 0;font-weight:600;"><span>Total</span><span>$29.50</span></div>
           </div>
-          <div style="padding:10px 14px 14px;"><span style="display:block;text-align:center;padding:12px;border-radius:10px;background:#B8562F;color:#fff;font-weight:600;">Pay $29.50</span></div>
+          <div style="padding:10px 14px 14px;"><span style="display:block;text-align:center;padding:12px;border-radius:10px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);font-weight:600;">Pay $29.50</span></div>
         </div>
-        <div data-bar style="position:absolute;left:0;right:0;bottom:0;height:${BAR}px;box-sizing:border-box;padding:10px 12px;background:#eceae5;border-top:1px solid #cfcac0;transition:${ease};">
-          <div style="padding:7px 10px;border-radius:9px;background:#fff;color:#555;font-size:12px;text-align:center;">🔒 shop.example</div>
+        <div data-bar style="position:absolute;left:0;right:0;bottom:0;height:${BAR}px;box-sizing:border-box;padding:10px 12px;background:var(--casebook-surface-2);border-top:1px solid var(--casebook-border);transition:${ease};">
+          <div style="padding:7px 10px;border-radius:9px;background:var(--casebook-surface);color:var(--casebook-ink-muted);font-size:12px;text-align:center;">🔒 shop.example</div>
         </div>
       </div>
       <div style="flex:1;min-width:200px;">

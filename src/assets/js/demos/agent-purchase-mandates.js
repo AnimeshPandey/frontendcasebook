@@ -20,14 +20,14 @@ export function problem(cart, m = MANDATE) {
   return '';
 }
 
-const RULES = `<dl style="margin:8px 0 0;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:6px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;font-size:13px;"><dt style="color:var(--casebook-ink-muted);">What</dt><dd style="margin:0;">office supplies</dd><dt style="color:var(--casebook-ink-muted);">Each order</dt><dd style="margin:0;">up to $${MANDATE.limit}</dd><dt style="color:var(--casebook-ink-muted);">Shops</dt><dd style="margin:0;">${MANDATE.shops.join(', ')}</dd><dt style="color:var(--casebook-ink-muted);">Until</dt><dd style="margin:0;">${MANDATE.until}</dd></dl>`;
+const RULES = `<dl style="margin:8px 0 0;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:6px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;font-size:13px;"><dt class="dk-muted">What</dt><dd class="dk-m-0">office supplies</dd><dt class="dk-muted">Each order</dt><dd class="dk-m-0">up to $${MANDATE.limit}</dd><dt class="dk-muted">Shops</dt><dd class="dk-m-0">${MANDATE.shops.join(', ')}</dd><dt class="dk-muted">Until</dt><dd class="dk-m-0">${MANDATE.until}</dd></dl>`;
 
 function broken(vp) {
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">You asked an agent to restock the office, with these limits. It will ask you before each of its ${CARTS.length} orders.</p>${RULES}
     <button class="dk-btn dk-mt-8" type="button" data-run>Start shopping</button>
-    <div data-ask style="margin-top:8px;"></div>
-    <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;"></div>`;
+    <div class="dk-mt-8" data-ask></div>
+    <div class="dk-mt-8 dk-fs-13 dk-lh-16" data-out role="status"></div>`;
   const ask = vp.querySelector('[data-ask]');
   const out = vp.querySelector('[data-out]');
   let i = 0;
@@ -54,7 +54,7 @@ function broken(vp) {
     answers = [];
     t0 = performance.now();
     e.currentTarget.hidden = true;
-    ask.innerHTML = `<div style="display:flex;gap:8px;"><button class="dk-btn" type="button" data-yes>Approve</button><button class="dk-btn" type="button" data-no>Decline</button></div>`;
+    ask.innerHTML = `<div class="dk-flex dk-gap-8"><button class="dk-btn" type="button" data-yes>Approve</button><button class="dk-btn" type="button" data-no>Decline</button></div>`;
     const answer = (yes) => { answers.push(yes); i++; next(); };
     ask.querySelector('[data-yes]').addEventListener('click', () => answer(true));
     ask.querySelector('[data-no]').addEventListener('click', () => answer(false));
@@ -67,7 +67,7 @@ function fixedView(vp) {
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">You sign these limits once, as a mandate. The shop and the payment provider check every order against it, and you are asked only when one doesn't fit.</p>${RULES}
     <button class="dk-btn dk-mt-8" type="button" data-run>Start shopping</button>
-    <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;"></div>`;
+    <div class="dk-mt-8 dk-fs-13 dk-lh-16" data-out role="status"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {
     const held = CARTS.filter((c) => problem(c));
     vp.querySelector('[data-out]').innerHTML = `

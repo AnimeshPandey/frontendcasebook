@@ -23,12 +23,12 @@ function resultsHtml(results, ms) {
     return `<p style="font-size:12px;color:var(--casebook-ink-faint);margin:6px 0 0;">No matches.</p>`;
   }
   const rows = results.map((d) => `<li style="font-size:12px;color:var(--casebook-ink);padding:4px 0;border-bottom:1px solid var(--casebook-border);">${d.title}</li>`).join('');
-  return `<p style="font-size:11px;color:var(--casebook-ink-faint);margin:6px 0 4px;">${results.length} result(s) in ${ms}ms</p><ul style="list-style:none;margin:0;padding:0;">${rows}</ul>`;
+  return `<p style="font-size:11px;color:var(--casebook-ink-faint);margin:6px 0 4px;">${results.length} result(s) in ${ms}ms</p><ul class="dk-list-none dk-m-0 dk-p-0">${rows}</ul>`;
 }
 
 function renderBroken(vp) {
   vp.innerHTML = `
-    <div style="padding:14px 16px;">
+    <div class="dk-p-14-16">
       <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✗ Every query round-trips to a server, even for this small fixed set of 8 docs.</p>
       <input id="es-input-broken" type="text" placeholder="Search docs" aria-label="Search docs" aria-describedby="es-hint-broken" style="width:100%;padding:8px 10px;border-radius:6px;border:1px solid var(--casebook-border);background:var(--casebook-bg);color:var(--casebook-ink);font-size:13px;box-sizing:border-box;" />
       <p id="es-hint-broken" style="margin:6px 0 0;font-size:13px;color:var(--casebook-ink-muted);">Try "password" or "billing".</p>
@@ -66,7 +66,7 @@ function renderBroken(vp) {
 
 function renderFixed(vp) {
   vp.innerHTML = `
-    <div style="padding:14px 16px;">
+    <div class="dk-p-14-16">
       <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✓ Model + doc vectors load once, then every query runs locally with zero network calls.</p>
       <div id="es-load-fixed">
         <div style="height:8px;border-radius:4px;background:var(--casebook-surface-2);overflow:hidden;margin-bottom:8px;">
