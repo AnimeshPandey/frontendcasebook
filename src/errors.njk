@@ -3,11 +3,23 @@ layout: layouts/casebook-layout.njk
 title: Errors and symptoms
 description: Error messages and symptoms from real frontend bugs, each linked to the case that shows the cause in a demo and walks through the fix.
 permalink: /errors/index.html
+toolStyles: true
+toolCsp: "connect-src 'self'; form-action 'none'"
 ---
 {% set total = 0 %}{% for slug, list in symptoms %}{% set total = total + list.length %}{% endfor %}
 <div class="casebook-hub checked">
   <h1 class="casebook-hub__title">Errors and symptoms</h1>
   <p class="checked__intro">Find what you are seeing, then open its case: a demo of the bug, why it happens and the fix. Error messages are written exactly as the browser prints them. {{ total }} so far, from {{ symptoms | length }} cases; more come with each case.</p>
+  <section class="tool-intake" data-tool="errors" aria-labelledby="errors-lookup">
+    <h2 class="tool-section__title" id="errors-lookup">Look up an error message</h2>
+    <label class="tool-paste__label" for="errors-paste">Paste the message as the console prints it in Chrome, Edge, Firefox or Safari. Several lines are fine.</label>
+    <textarea class="tool-paste__box" id="errors-paste" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off" data-paste></textarea>
+    <div class="tool-samples"><button type="button" class="btn btn--primary" data-find>Find the case</button></div>
+    <p class="tool-note">Messages are matched in this page against the wording in each browser's own source code. Nothing you paste is sent anywhere.</p>
+    <p class="tool-status" role="status" data-status></p>
+    <ol class="tool-findings" data-results></ol>
+    <script type="application/json" data-messages>{{ toolCases.errors | dump | replace("<", "\\u003c") | safe }}</script>
+  </section>
   {% for t in tracksProgress | sort(false, false, 'label') %}{% set rows = [] %}
   {% for c in manifest.cases %}{% if c.status == 'live' and c.track == t.track and symptoms[c.slug] %}{% set rows = (rows.push(c), rows) %}{% endif %}{% endfor %}
   {% if rows | length %}
@@ -23,3 +35,4 @@ permalink: /errors/index.html
   {% endif %}
   {% endfor %}
 </div>
+<script type="module" src="{{ '/assets/js/tools/errors-page.mjs' | url }}"></script>
