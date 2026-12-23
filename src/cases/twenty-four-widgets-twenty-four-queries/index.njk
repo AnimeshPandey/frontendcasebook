@@ -1,0 +1,216 @@
+---
+description: "A marketing dashboard sent 24 queries in the order its widgets were added, so the four numbers at the top waited behind charts nobody had scrolled to. Merging widgets that ask about the same rows cut that to 17 queries, and with the top of the page sent first it was ready after 1.52 s instead of 4.01 s in the demo."
+slug: twenty-four-widgets-twenty-four-queries
+relatedCases:
+  - slug: graphql-overfetch
+  - slug: real-time-dashboard-backpressure
+  - slug: async-await-sequential-trap
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The top row loads last</h2>
+  <div class="tone-junior">
+    <p>
+      Selin opens her shop's marketing dashboard every morning to check one number: ad spend. It sits in the top row, next to revenue, orders and sessions.
+    </p>
+    <p>
+      Charts further down the page, which she never scrolls to, fill in first. Ad spend is one of the last widgets on the page to load.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The dashboard has 24 widgets over three datasets: orders, sessions and ad spend. Each widget fetches its own data when it mounts, so opening the page sends 24 queries to a warehouse that runs 4 at a time.
+    </p>
+    <p>
+      The widgets mount in the order they were added, and Ad spend was added 23rd. In the demo, averaged over 200 loads, the 8 widgets at the top of the page were ready after 4.01 s, and the whole page after 4.64 s.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Seven of the 24 queries ask about the same rows as another one, with the same grouping and filters, for a different column. Revenue and Orders both total every order from the last 30 days: one sums revenue, the other counts orders. Sessions by day and Users by day read the sessions table the same way.
+    </p>
+    <p>
+      In the demo those 24 queries cost 14.6 s of warehouse time per load, on average. In the demo's model each extra measure adds a tenth to a query's time, so asking once for both columns is cheaper than asking twice.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>One planner sees every widget</h2>
+  <div class="tone-junior">
+    <p>
+      Give one piece of code, a planner, a view of every widget before anything is sent. Each widget describes what it needs: which data, grouped how, and filtered how.
+    </p>
+    <p>
+      The planner combines widgets that ask about the same rows into one query. Then it sends the queries for the top of the page first, because that is what people look at.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Two widgets can share a query when they have the same dataset, the same grouping and the same filters. The query returns both measures, and each widget reads its own. Revenue and Orders become one query, and so do Sessions by day and Users by day.
+    </p>
+    <p>
+      Top 10 products keeps its own query, because its limit applies to its own ranking. EMEA revenue by day keeps its own because of its extra filter. In the demo that cuts 24 requests to 17, and warehouse time from 14.6 s to 10.7 s.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Merging alone brings the top of the page from 4.01 s to 2.91 s in the demo. The rest comes from order. The 8 top widgets need 7 of the 17 queries, and sending those 7 first brings them to 1.52 s. The whole page barely changes, 3.55 s against 3.45 s, because the warehouse does the same work.
+    </p>
+    <p>
+      This is a request waterfall in another place: the order of the queue decides what people wait for. The planner can learn what is on screen from the layout's saved positions, or from an <code>IntersectionObserver</code> on each tile.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Widgets describe, the planner sends</h2>
+  <div class="tone-junior">
+    <p>
+      The team stopped letting each widget fetch for itself. A widget now hands the page a short description of its data, and one planner decides what to send and in what order. The widgets still draw their own charts.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Their first planner compared dataset and grouping, and forgot the filters. EMEA revenue by day joined Revenue by day, and the EMEA chart showed revenue from every region. A wrong merge can break several charts at once, so they wrote a test for each merge rule before they shipped it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They log three things for each widget: which query served it, where that query sat in the queue, and when the widget was ready. A slow tile then points at one query, and a tile that waited behind others points at the order.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">24 widgets each fetch on mount, in the order they were added (broken) vs. one planner merges matching queries into 17 and sends the top of the page first (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Open the dashboard</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Open the dashboard" in both versions, and watch the eight tiles at the top of the page.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Each tile shows where its query sits in the line. In the broken version Ad spend is query 23 of 24. In the fixed one it is query 7 of 17.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The tiles replay one load with timers. The summary averages 200 loads of the same model: 4 warehouse slots, an 80 ms round trip, and a base of 400 to 900 ms per query by dataset, varied by up to 30% each time, plus 10% for each extra measure.
+    </p>
+  </div>
+
+  {% demo {"title":"A 24-widget dashboard over a warehouse that runs 4 queries at a time, with one query per widget in the order they were added (broken) or merged queries with the top of the page first (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo opens a dashboard of 24 widgets, first with one query per widget in the order they were added, then with merged queries and the top of the page sent first.","broken":"One query per widget","fixed":"Merged, top first","label":"Showing: Merged, top first"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Roll-ups, clicks and extracts</h2>
+  <div class="tone-junior">
+    <p>
+      On this dashboard, clicking a channel in one chart filters the rest. Give the planner the new filter, and refresh every other widget whose data has a channel. Leave the clicked chart alone: it keeps all its bars and highlights the one you picked.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A planner can go further and serve a coarse widget from a finer query, such as the Revenue total from Revenue by day, by adding up the days. That works only for additive measures. Sums and counts add up.
+    </p>
+    <p>
+      Users by day counts each person once per day, so a person who came on two days would count twice in the total. An average of daily averages ignores how many orders each day had. To roll up an average, fetch the sum and the count, and divide at the end.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Where the planner lives decides what it can merge. One on the page sees this dashboard. Mosaic puts a coordinator between every chart and the database, which can optimize queries, cache results and resolve selections into cross-filters.
+    </p>
+    <pre class="case-code"><code>const key = (w) =&gt; JSON.stringify([w.dataset, [...w.groupBy].sort(), Object.entries(w.filters).sort()]);
+
+function planQueries(widgets, isVisible) {
+  const queries = [];
+  const byKey = new Map();
+  for (const w of widgets) {
+    const q = w.limit ? null : byKey.get(key(w));
+    if (q) {
+      q.widgets.push(w);
+      q.measures = [...new Set([...q.measures, ...w.measures])];
+      continue;
+    }
+    const fresh = { dataset: w.dataset, groupBy: w.groupBy, filters: w.filters, measures: [...w.measures], widgets: [w] };
+    queries.push(fresh);
+    if (!w.limit) byKey.set(key(w), fresh); // a top-10 list ranks by its own measure
+  }
+  const first = (q) =&gt; q.widgets.some(isVisible);
+  return [...queries.filter(first), ...queries.filter((q) =&gt; !first(q))];
+}</code></pre>
+    <pre class="case-code"><code>test('the two totals share a query, and the top of the page goes first', () =&gt; {
+  const qs = planQueries(DASHBOARD, (w) =&gt; ABOVE_FOLD.includes(w.id));
+  expect(qs).toHaveLength(17);
+  expect(qs.find((q) =&gt; q.widgets.some((w) =&gt; w.id === 'revenue')).measures).toEqual(['sum:revenue', 'count:orders']);
+  expect(qs.slice(0, 7).every((q) =&gt; q.widgets.some((w) =&gt; ABOVE_FOLD.includes(w.id)))).toBe(true);
+});</code></pre>
+    <p>
+      A local extract makes clicks fast: a copy of the rows in the browser, queried with DuckDB-Wasm. Apply the row-level access rules before the extract leaves the server, so the device holds only rows this user may see.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Each of 24 widgets fetches its own data when it mounts, in the order it was added. Why was Ad spend, in the top row, one of the last to load?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The warehouse answers ad queries more slowly than the others</button>
+    <button class="case-check__opt" data-correct>Its query was 23rd of 24, and the warehouse runs 4 at a time</button>
+    <button class="case-check__opt">The browser loads the widgets at the bottom of the page first</button>
+  </div>
+  <p class="case-check__why">The hook chapter: the widgets mount in the order they were added, and Ad spend was added 23rd, so its query waited in a line that the warehouse works through 4 at a time. In the demo, ad queries are the quickest kind.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Which two widgets can the planner merge into one query?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Revenue by day and EMEA revenue by day, the same chart for one region</button>
+    <button class="case-check__opt">Top 10 products and the Revenue total, both summing order revenue</button>
+    <button class="case-check__opt" data-correct>The Revenue total and the Orders count, both over every order</button>
+  </div>
+  <p class="case-check__why">The concept chapter: widgets share a query when they have the same dataset, grouping and filters. EMEA revenue by day has an extra filter, and a top-10 list's limit applies to its own ranking, so each of those keeps its own query.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">The planner wants to serve a 30-day total from a query grouped by day, by adding up the days. Which measure can it serve that way?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Revenue, because the daily sums add up to the total</button>
+    <button class="case-check__opt">Users, because each day's count of people adds up</button>
+    <button class="case-check__opt">Order value, because daily averages average out</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: a total can come from a daily query only when the measure is additive. Sums and counts add up; a person who came on two days counts twice, and an average of daily averages ignores how many orders each day had.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Let one planner see what every widget needs before anything is sent.</div>
+        <div class="tone-mid">Merge widgets that ask about the same rows, and send the top of the page first.</div>
+        <div class="tone-staff">Merge exact matches and additive roll-ups only, order the queue by what people see, and filter extracts on the server.</div>
+      </li>
+    </ul>
+  </div>
+</section>

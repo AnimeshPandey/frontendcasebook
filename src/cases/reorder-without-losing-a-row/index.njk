@@ -1,0 +1,218 @@
+---
+description: "A playlist editor moved the dragged song on every hover, taking out the song at the index where the drag began. In the demo, dragging Drift from fourth to last leaves it in the list three times and loses Echo and Fade. Previewing on hover and moving the song once, on drop, keeps the same eight songs for pointer and keyboard."
+slug: reorder-without-losing-a-row
+relatedCases:
+  - slug: key-prop-identity
+  - slug: layout-animation-flip
+  - slug: aria-live-polite-errors
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Three copies of Drift</h2>
+  <div class="tone-junior">
+    <p>
+      In a small playlist app, Priya dragged one song, Drift, from fourth place to the end of the list.
+    </p>
+    <p>
+      After the drop, Drift was in the playlist three times. Echo and Fade, the two songs that came after it, were gone.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A playlist app moved the dragged row on every hover. Each time the pointer reached a new row, it took out the song at index 3, where the drag began, and put the dragged song, Drift, in at the new row.
+    </p>
+    <p>
+      That works once. After the first hover, index 3 holds Echo, so the second hover deletes Echo and adds a second Drift. Dragged all the way to the end, Drift ends up in the list three times.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A playlist app's hover handler removed the row at the drag's start index and inserted the dragged song at the new row, without ever updating that index. The team's quick test moved a song by one row and passed, because on the first hover the start index still pointed at the dragged song. Escape kept the damage: the list had been rewritten during the drag, and cancelling only ended it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Same songs, new order</h2>
+  <div class="tone-junior">
+    <p>
+      A reorder should change where songs sit and nothing else. Eight songs go in and the same eight come out, each one once. That is called a permutation.
+    </p>
+    <p>
+      The simplest way to keep it is to leave the list alone while the person drags. Show where the song will land, and move it once, when they let go.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The book's reorder controller keeps the order as an array of ids. <code>beginDrag</code> notes the id and its start index. <code>hoverAt</code> stores a target index and changes nothing else. <code>drop</code> takes the id out of the unchanged array and puts it back once, at the target. <code>cancel</code> forgets the drag, and the array was never touched.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A hover handler that removes at the drag's start index keeps two pieces of state that drift apart: the list, and an index into an earlier version of it. The book's controller keeps one list and changes it in one place, on drop.
+    </p>
+    <p>
+      It never touches the DOM, so pointer and keyboard handlers reduce to the same calls, and a test can check <code>isPermutation(before, after)</code> after any sequence of events.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Show the target, move once</h2>
+  <div class="tone-junior">
+    <p>
+      The playlist team changed the drag so the list stays put while you move a song. A preview shows the song outlined where it will land. The real order changes once, when you let go, and Escape leaves everything where it was.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The playlist team added one check to every reorder test: after any drag, keyboard move or Escape, the playlist must hold the same eight songs. In the demo, the old code turns ABCDEFGH into ABCDGDHD for Priya's drag, and the new code gives ABCEFGHD.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The team's new keyboard mode calls the same functions as the pointer. Space picks a song up, each arrow key is one <code>hoverAt</code>, Space drops it and Escape cancels. Run through the old hover handler, the same keys break on the second arrow press, as the demo shows.
+    </p>
+    <p>
+      They kept a note on the old one-row test. It passes against both versions, so every new test moves a song at least two rows, and one presses Escape halfway.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Take a song out at the drag's start index on every hover (broken) vs. preview on hover and move the song once, on drop (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Drag Drift to the end</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Drag Drift to the end" in both versions. Count how many times Drift appears, and look for Echo and Fade.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Then press "Drag two rows, then Escape". The fixed version puts Drift back at position 4. The broken one keeps a second Drift and loses Echo, because it rewrote the list during the drag.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      You can also drag a song by its handle, or focus it, press Space and use the arrow keys. Both inputs call the same functions, so the broken version breaks the same way for each. Dropping outside the list cancels a pointer drag. The fixed version also puts ↑ and ↓ buttons on each row, which move a song one place through those same functions.
+    </p>
+  </div>
+
+  {% demo {"title":"A playlist of eight songs reordered by a handler that rewrites the list on every hover (broken) or by a controller that previews on hover and moves the song once, on drop (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo drags one song through a playlist of eight, once with a handler that rewrites the list on every hover and once with a controller that moves the song only on drop.","broken":"Move on every hover","fixed":"Move once, on drop","label":"Showing: Move once, on drop"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Keyboard, touch and the server</h2>
+  <div class="tone-junior">
+    <p>
+      Say each step out loud for screen reader users, with a live region: "Picked up Drift, position 4 of 8", then "Drift, position 5 of 8". Count positions from 1, the way people do.
+    </p>
+    <p>
+      Keep focus on the song after the drop, so the next key press acts on it. If the drop re-renders the row and focus is lost, it falls back to the page body, and the next key press no longer reaches the list.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The HTML drag and drop API has no keyboard path and behaves differently with touch, so some list libraries build on Pointer Events instead. Call <code>setPointerCapture</code> on pointerdown, so moves keep arriving when the pointer leaves the row.
+    </p>
+    <p>
+      Put <code>touch-action: none</code> on the drag handle only. Without it, the browser starts scrolling and sends <code>pointercancel</code>. On the whole list, it would stop people scrolling past it on a phone.
+    </p>
+    <p>
+      WCAG 2.2 adds Dragging Movements (2.5.7): reordering must also work with a single pointer and no drag, such as the ↑ and ↓ buttons in the fixed demo, because a person on a touchscreen may have no keyboard.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Saving the order has the same risk one level down. In the book's simulation (<a href="{{ '/book/16-drag-drop-reorder/' | url }}">chapter 16 of the book, Drag &amp; Drop Reorder</a>), 1,000 nearby moves in a 500-row list were saved four ways. Sending the whole order wrote 500 rows per move, and when two people saved at once from the same starting order, the later save always erased the earlier move. Renumbering integer positions wrote every row between the old and the new place, and 21 of 500 concurrent pairs scrambled where their ranges overlapped. A fractional index gives the moved row one key between its new neighbours: 1 row per move, and both moves survived.
+    </p>
+    <pre class="case-code"><code>const moveItem = (ids, from, to) =&gt; {
+  const next = [...ids];
+  const [id] = next.splice(from, 1);
+  next.splice(to, 0, id);
+  return next;
+};
+
+function createReorderController(initial) {
+  let ids = [...initial], from = null, to = null;
+  return {
+    get ids() { return ids; },
+    beginDrag(id) { const i = ids.indexOf(id); if (i &gt;= 0) from = to = i; },
+    hoverAt(i) { if (from !== null) to = Math.max(0, Math.min(ids.length - 1, i)); }, // preview only
+    drop() { if (from !== null) ids = moveItem(ids, from, to); from = to = null; },
+    cancel() { from = to = null; },
+  };
+}</code></pre>
+    <pre class="case-code"><code>test('a two-row drag, then Escape, keeps every song', () =&gt; {
+  const c = createReorderController(songs);
+  c.beginDrag('Drift'); c.hoverAt(4); c.hoverAt(5); c.cancel();
+  assert.deepEqual(c.ids, songs);
+  c.beginDrag('Drift'); [4, 5, 6, 7].forEach((i) =&gt; c.hoverAt(i)); c.drop();
+  assert.ok(isPermutation(songs, c.ids));
+});</code></pre>
+    <p>
+      Fractional keys have a limit. In the same simulation, 1,000 drops into one slot made a float key run out of precision every 53 drops, and a digit-string key grew to 336 digits. Rebalance the keys now and then, and break ties between equal keys by id, since two people can drop into the same gap at once. For a short list that only one person edits, sending the whole order is simpler.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Priya drags Drift from fourth place to the end, and the old app leaves three copies of Drift. What does the fixed app do while Priya is still dragging?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Moves Drift one row each time the pointer reaches a new row</button>
+    <button class="case-check__opt" data-correct>Shows where Drift will land, and moves it once on release</button>
+    <button class="case-check__opt">Saves the new order to the server each time Drift passes a row</button>
+  </div>
+  <p class="case-check__why">The concept and story chapters: the list stays put while you drag, a preview shows where the song will land, and the real order changes once, on drop. Moving the row on every hover is what made the extra copies of Drift.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The old hover handler takes out the song at the drag's start index, then inserts Drift at the new row. Why did the team's one-row test pass?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A one-row move skips the hover handler, so that code never ran</button>
+    <button class="case-check__opt">The test ran too fast for two hover events to overlap</button>
+    <button class="case-check__opt" data-correct>On the first hover, the start index still held Drift itself</button>
+  </div>
+  <p class="case-check__why">The hook chapter: after the first hover, index 3 holds Echo, so the second hover deletes Echo and adds a second Drift. The story chapter adds that a one-row move gives the same order in both versions, so every new test moves a song at least two rows.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Two people move rows in the same 500-row list and save at the same moment, from the same starting order. In the book's simulation, which way of saving kept both moves?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Giving the moved row one new key between its new neighbours</button>
+    <button class="case-check__opt">Sending the whole new order, so the server holds the full list</button>
+    <button class="case-check__opt">Renumbering the integer position of every row the move passed</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: sending the whole order meant the later save always erased the earlier move, renumbering scrambled 21 of 500 concurrent pairs whose ranges overlapped, and a fractional index wrote 1 row per move and kept both moves.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A reorder keeps every song and changes only where each one sits.</div>
+        <div class="tone-mid">Let hover show the target, and change the list once, on drop.</div>
+        <div class="tone-staff">Run pointer and keyboard through one move function, check for a permutation after every step, and save one key per move.</div>
+      </li>
+    </ul>
+  </div>
+</section>

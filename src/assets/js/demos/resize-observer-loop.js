@@ -30,7 +30,7 @@ function setup(vp, mode) {
         <div class="dk-fw-700 dk-mb-6">Projects</div>
         <div style="line-height:1.7;">Q4 launch<br>Brand refresh<br>Hiring plan</div>
       </nav>
-      <div style="flex:1;min-width:0;padding:12px;">
+      <div class="dk-flex-1 dk-min-w-0 dk-p-12">
         <div class="dk-fw-700 dk-mb-6">Q4 launch</div>
         <div class="dk-muted dk-lh-16">48 tasks, 12 files, 6 people.</div>
       </div>

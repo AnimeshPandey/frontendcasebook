@@ -1,0 +1,189 @@
+---
+description: "A document app picked each file's buttons from the role in the sign-in token. In the demo, that got 10 of 76 buttons wrong on one shared folder: Edit buttons the server refused, and Share, Delete and Edit hidden from people who were allowed them. One batched check per screen got all 76 right."
+slug: role-checks-guess-wrong-on-shared-files
+relatedCases:
+  - slug: oauth-pkce-spa
+  - slug: secrets-in-client-bundle
+  - slug: stale-while-revalidate
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>No Share button on her own plan</h2>
+  <div class="tone-junior">
+    <p>
+      Ana wrote the launch plan herself. When she opened the team's Launch folder to share it, there was no Share button next to it. Ben, from sales, had an Edit button on every file, and pressing it on Pricing said "You don't have access to edit this file".
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The app chose buttons from one word in the sign-in token: admin, member or guest. A table in the bundle gave every member View and Edit on every file. The server checks each request against who each file is shared with, so it refused Ben's edit, and it would have accepted Ana's share.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The app picked each file's buttons from the role in the sign-in token. Chidi, a contractor invited to edit the press release, got only View, the guest row of the table. Femi, the admin, got every button, and on her screen the table happened to be right.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Sharing lives on each file</h2>
+  <div class="tone-junior">
+    <p>
+      A role says what kind of account you have. Sharing happens one file or folder at a time: Ana owns her plan, the design group can edit the whole Launch folder, and Chidi was added to one document. Only the server holds that list, so the screen has to ask the server which buttons each file gets.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Google's Zanzibar, and open-source systems built on its ideas such as OpenFGA, store sharing as relationship tuples: <code>doc:plan#owner@user:ana</code>, <code>folder:launch#editor@group:design#member</code>. A check follows groups, implied relations (an owner is an editor, an editor is a viewer) and parent folders. The fix asks for every button on a screen in one batched check.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      OWASP's Authorization Cheat Sheet says role checks do "a poor job of supporting object-level or horizontal access control decisions", and it prefers attribute- and relationship-based control for applications. Roles still fit coarse rights such as billing or managing members. Whatever the screen draws, the server checks each request again, because the screen only predicts the answer.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>One question per screen</h2>
+  <div class="tone-junior">
+    <p>
+      The team stopped using the role for file buttons. When a folder opens, the app now sends the server one request that lists every file on screen with View, Edit, Share and Delete, and it draws only the buttons the server says yes to.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the demo's Launch folder, four people see 76 buttons between them. The role table got 10 wrong: 5 Edit buttons Ben could press that the server refused, and 5 buttons people were allowed and never saw, Ana's Share and Delete among them. The batched check got all 76 right. In the demo's model, with 80 ms per round trip and six requests at a time, one request per button takes 320 ms for Ben's 24 buttons, and the batch takes 80 ms.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They kept the role for the workspace settings page, where admin is the real question. They added a test that opens the folder as a guest with edit access to one file, a case nobody had tried. The server had refused every one of Ben's edits all along, so no file was ever exposed; the cost was support emails from people who couldn't find buttons they were allowed.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Buttons from the role in the sign-in token (broken) vs. one batched check of every file and action on screen (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Open the folder as four people</h2>
+  <div class="tone-junior">
+    <p>
+      Choose Ana and press "Open the Launch folder". Look for Share next to her plan in both versions. Then try Chidi.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Choose Ben and press Edit on Pricing in both versions. The server gives the same answer each time, and only the buttons around it change.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Compare the requests. The role table needs none and gets 10 of 76 buttons wrong. The batch needs one per screen, and the server reads fewer stored tuples than separate checks would, because answers such as Ben's group membership are reused.
+    </p>
+  </div>
+
+  {% demo {"title":"A folder of six shared files opened by four people, with buttons chosen from the role in the sign-in token (broken) or from one batched permission check (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo opens a folder of six shared files as four people, and picks each file's buttons from the role in the sign-in token, then from one batched check on the server.","broken":"Buttons from the role","fixed":"One batched check","label":"Showing: One batched check"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Hiding a button and disabling it say different things. Hide an action the person can never have. Disable one they could get by asking, and say why: "Only the owner can share this file. Ask Ana." That sentence can save a support email.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Some APIs return permissions with the list, so even the batch request goes away. Google Drive's API puts a <code>capabilities</code> object on each file, with flags such as <code>canEdit</code>, <code>canShare</code> and <code>canDelete</code>, and its guide says to check those when drawing the UI. The answer is as old as the response, so a share removed a minute ago still shows until the next fetch. If you push changes to open tabs, push revocations first: a late grant only hides a button for a while, and a late revocation shows controls the person has lost.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The worse version of this bug hides a button by role and leaves the endpoint unchecked. The OWASP Top 10 for 2025 keeps broken access control at number one, and one of its example scenarios is an app with all its access control in the front end, where an attacker skips it with a plain <code>curl</code> to the URL. Check every write on the server against the same relationships the batch reads.
+    </p>
+    <pre class="case-code"><code>const checks = docs.flatMap((d) =&gt;
+  ['view', 'edit', 'share', 'delete'].map((action) =&gt; ({ object: `doc:${d.id}`, action })));
+const res = await fetch('/api/permissions/batch', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ checks }),
+});
+const allowed = new Set((await res.json()).allowed); // e.g. 'doc:pricing#edit'
+
+app.patch('/api/docs/:id', async (req, res) =&gt; {
+  const ok = await authz.check(`doc:${req.params.id}`, 'edit', `user:${req.user.id}`);
+  if (!ok) return res.sendStatus(403); // the button was only a guess
+  await docs.save(req.params.id, req.body);
+  res.sendStatus(204);
+});</code></pre>
+    <pre class="case-code"><code>test('the server refuses an edit the UI never offered', async () =&gt; {
+  const res = await request(app).patch('/api/docs/pricing').set(signedInAs('ben')).send({ title: 'x' });
+  expect(res.status).toBe(403);
+});</code></pre>
+    <p>
+      OpenFGA's docs note that for fewer than 10 checks, single checks sent in parallel may be faster than one batch, so a detail page with three buttons can skip it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Ana owns the launch plan, but the app shows her no Share button on it. The app picks buttons from the role in her sign-in token. Why is Share missing?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Her token expired, so the app fell back to the guest buttons</button>
+    <button class="case-check__opt" data-correct>The role table gives every member View and Edit, whoever owns the file</button>
+    <button class="case-check__opt">Only admins may share files, so hiding Share is the right call</button>
+  </div>
+  <p class="case-check__why">The hook chapter: a table in the bundle gave every member View and Edit on every file, so it had no way to show Share to a member who owns one file. The server would have accepted Ana's share.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A folder screen shows six files with View, Edit, Share and Delete on each. How does the fixed app in the case decide those 24 buttons?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>One batched request listing every file and action on the screen</button>
+    <button class="case-check__opt">One request per button, so every answer is exact and fresh</button>
+    <button class="case-check__opt">Permissions listed in the sign-in token, read once at login</button>
+  </div>
+  <p class="case-check__why">The story chapter: the app sends the server one request listing every file on screen with View, Edit, Share and Delete. In the demo's model, one request per button takes 320 ms for Ben's 24 buttons, and the batch takes 80 ms.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">With the batched check in place, a teammate suggests dropping the edit check from the save endpoint, since the UI now hides Edit when it isn't allowed. What is wrong with that?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Nothing, as long as the batch runs each time the folder opens</button>
+    <button class="case-check__opt">It is fine if the save URL never appears in the page's own code</button>
+    <button class="case-check__opt" data-correct>A request can be sent without the button, so the server must still check</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: the OWASP Top 10 counts access control kept only in the front end as broken access control, since a plain request to the URL skips the button. Check every write on the server against the same relationships the batch reads.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A role says what kind of account you have, and only the server knows what is shared with you.</div>
+        <div class="tone-mid">Ask the server once per screen which actions each file allows, and draw the buttons from that answer.</div>
+        <div class="tone-staff">Keep roles for coarse rights, batch the per-file checks, and check every request on the server.</div>
+      </li>
+    </ul>
+  </div>
+</section>

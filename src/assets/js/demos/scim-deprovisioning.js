@@ -30,7 +30,7 @@ function setup(vp, mode) {
       <table class="dk-w-full dk-collapse dk-fs-13">
         <caption style="text-align:left;padding-bottom:4px;color:var(--casebook-ink-muted);">The contractor's ways into the app</caption>
         <thead><tr><th class="dk-text-left dk-fw-600" scope="col">Way in</th>${CHECKS.map((c) => `<th scope="col" style="text-align:right;font-weight:600;white-space:nowrap;padding-left:8px;">${c.name}</th>`).join('')}</tr></thead>
-        <tbody>${WAYS.map((w) => `<tr class="dk-border-t"><th scope="row" style="text-align:left;font-weight:400;padding:6px 0;">${w.name}<br><span class="dk-fs-12 dk-muted">${w.note}</span></th>${CHECKS.map((c) => cell(w, c)).join('')}</tr>`).join('')}</tbody>
+        <tbody>${WAYS.map((w) => `<tr class="dk-border-t"><th class="dk-text-left dk-fw-400 dk-p-6-0" scope="row">${w.name}<br><span class="dk-fs-12 dk-muted">${w.note}</span></th>${CHECKS.map((c) => cell(w, c)).join('')}</tr>`).join('')}</tbody>
       </table>
       <p style="margin:8px 0 0;">${fixed
         ? `<strong class="dk-ok">0 of ${WAYS.length} still work an hour later.</strong> Access ended at 17:40, when the update arrived.`

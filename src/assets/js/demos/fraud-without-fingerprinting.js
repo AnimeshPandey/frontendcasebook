@@ -50,7 +50,7 @@ function setup(vp, mode) {
     const t = tally(ORDERS, results);
     const good = (o, r) => (r.result === 'accepted') !== Boolean(o.fraud);
     vp.querySelector('[data-out]').innerHTML = `
-      <ul class="dk-list-none dk-m-0 dk-p-0">${ORDERS.map((o, i) => `<li style="padding:6px 0;border-top:1px solid var(--casebook-border);">${o.who}, $${o.amount}: <strong style="color:${good(o, results[i]) ? OK : BAD};">${results[i].result}</strong><br><span class="dk-fs-12 dk-muted">${results[i].why}</span></li>`).join('')}</ul>
+      <ul class="dk-list-none dk-m-0 dk-p-0">${ORDERS.map((o, i) => `<li class="dk-p-6-0 dk-border-t">${o.who}, $${o.amount}: <strong style="color:${good(o, results[i]) ? OK : BAD};">${results[i].result}</strong><br><span class="dk-fs-12 dk-muted">${results[i].why}</span></li>`).join('')}</ul>
       <p style="margin:8px 0 0;"><strong style="color:${fixed ? OK : BAD};">${t.fraudThrough} of ${t.fraud} thieves got through, and ${t.honestBlocked} of ${t.honest} customers were turned away.</strong> ${fixed
         ? `${t.honestAsked} customer had to confirm with the bank. The thief who got through had the owner's phone as well.`
         : 'Two pupils with the same laptop look like one person, and a thief with the right tool looks new every time.'}</p>`;

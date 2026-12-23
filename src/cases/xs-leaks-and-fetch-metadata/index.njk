@@ -1,0 +1,227 @@
+---
+description: "A quiz page in another tab read a six-digit code out of a web mail search with script tags, because the search answered 200 or 404 and the session cookie went along. A Fetch Metadata check that answers 403 to cross-site requests other than GET navigations left it with no digits, and the partner's iframe and the avatar loads kept working."
+slug: xs-leaks-and-fetch-metadata
+relatedCases:
+  - slug: csrf-cookie-samesite
+  - slug: clickjacking-frame-ancestors
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>A quiz that read a sign-in code</h2>
+  <div class="tone-junior">
+    <p>
+      Dana is signed in to her web mail in one tab. In another she opens a quiz page from a link. Browsers stop one site from reading another site's pages, so the quiz page can't open her mail.
+    </p>
+    <p>
+      In the demo it still gets the six-digit code her bank just emailed her, in 27 tries, and it never reads a single message.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A quiz page in another tab adds <code>&lt;script src="https://mail.example/api/search?q=from:bank+code:+7"&gt;</code> and listens. The mail search answers 200 when a message matches and 404 when none does, and a script tag fires <code>load</code> for the first and <code>error</code> for the second.
+    </p>
+    <p>
+      The session cookie is <code>SameSite=None</code>, so Chrome sends it with the tag's request and the search runs as the signed-in user. Each tag gets one yes-or-no answer. In the demo, 27 tags spell out a six-digit sign-in code.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A web mail app with no XSS, a strict CSP and no CORS for other origins leaked a sign-in code to a quiz page in another tab. The page added script tags pointing at the search and read <code>load</code> or <code>error</code>: 200 for a match, 404 for none.
+    </p>
+    <p>
+      The same-origin policy keeps another site from reading a response. Sending requests with the user's cookies and watching what happens is still allowed: a failed load, a frame count, a redirect, a delay. These are cross-site leaks, or XS-Leaks, and each observation answers one question.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Ask where the request came from</h2>
+  <div class="tone-junior">
+    <p>
+      The quiz page asks the mail search one question at a time, such as whether a bank email has a code that starts with 7. The search says "found" or "not found", and the page can tell which from whether its request loaded or failed.
+    </p>
+    <p>
+      The fix uses a header the browser adds to each request. <code>Sec-Fetch-Site</code> says <code>cross-site</code> when another site sent it, and the mail server can refuse those requests before it searches anything.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Browsers add Fetch Metadata headers to requests for HTTPS addresses. <code>Sec-Fetch-Site</code> is <code>same-origin</code>, <code>same-site</code>, <code>cross-site</code>, or <code>none</code> for a typed address or a bookmark. <code>Sec-Fetch-Mode</code> and <code>Sec-Fetch-Dest</code> say how the response will be used. The quiz page's tag arrives as <code>cross-site</code>, <code>no-cors</code>, <code>script</code>.
+    </p>
+    <p>
+      A resource isolation policy allows requests with no such headers, requests that aren't cross-site, GET navigations except into <code>&lt;object&gt;</code> and <code>&lt;embed&gt;</code>, and a short list of public paths. Everything else gets 403. Page scripts can't set <code>Sec-</code> headers, so the quiz page can't pass itself off as the app.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      <code>SameSite=Lax</code> would keep the cookie off these script requests, and the XS-Leaks Wiki lists it as a defense here. The team keeps <code>SameSite=None</code> because a partner's help desk frames the inbox, and a Lax cookie isn't sent in a cross-site iframe.
+    </p>
+    <p>
+      A Fetch Metadata check runs per route on the server. It can refuse <code>cross-site</code>, <code>no-cors</code>, <code>script</code> on <code>/api/search</code> and still let the partner's iframe navigate. It runs before the search, so the refusal has the same status and body, and takes the same time, whatever the mailbox holds. Answering 200 either way would close the status channel and leave the timing one.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>403 before the search runs</h2>
+  <div class="tone-junior">
+    <p>
+      The mail app's team added one check in front of its server. A request from another site that isn't someone opening a page now gets 403 Forbidden, before any code looks at the mailbox.
+    </p>
+    <p>
+      In the demo the quiz page gets ten refusals in a row, the same answer for every guess, and learns no digit.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The mail app's team ran the policy report-only for a week, logging what it would have refused. One legitimate caller showed up: mail clients loading avatars from <code>/avatars/</code>, which went on the public list.
+    </p>
+    <p>
+      A partner's help desk frames the inbox, and it kept working, since an iframe load is a navigation. In the demo the quiz page's ten guesses at the first digit all come back 403, and all four legitimate requests still get 200.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Exemptions came from route owners. Each team labelled its routes public or private, and the report-only log was used to check the labels. An attacker probing during the report week shows up in that log too, so exempting whatever it named would have exempted the attacker's targets.
+    </p>
+    <p>
+      In the demo the probes get 403 while the avatars still load, because <code>/avatars/</code> carries the public label and <code>/api/search</code> doesn't.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">The search answers 200 or 404 to any site, so a script tag's load or error event reads the mailbox (broken) vs. cross-site requests other than GET navigations get 403 before the search runs (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Run the quiz page</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Run the quiz page" in both versions, and watch the six boxes fill in or stay empty.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Each probe is one script tag with one guess. Look at the headers it sends, and at what the server answers in each version.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The legitimate requests under the result go through the same policy function as the probes. The partner's iframe passes as a navigation, which is also why frame counting needs a defense of its own.
+    </p>
+  </div>
+
+  {% demo {"title":"A quiz page reads a six-digit code from a mail search through script tag load and error events (broken), or gets 403 from a Fetch Metadata isolation policy (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo simulates a quiz page that guesses a six-digit code through a web mail search, with no checks and then with a Fetch Metadata isolation policy.","broken":"Search answers any site","fixed":"Fetch Metadata policy","label":"Showing: Fetch Metadata policy"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>What the check leaves open</h2>
+  <div class="tone-junior">
+    <p>
+      Look at your own app in DevTools. In the Network panel, click a request and read its request headers: calls your app makes to its own server usually say <code>Sec-Fetch-Site: same-origin</code>.
+    </p>
+    <p>
+      A request that says <code>cross-site</code>, and isn't someone opening a page, should never reach code that reads private data.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The policy lets navigations through on purpose, or links into the app would break. So the quiz page can still open a search results page in a window and read <code>win.length</code>, its number of frames, if the page shows one frame per result.
+    </p>
+    <p>
+      <code>Cross-Origin-Opener-Policy: same-origin-allow-popups</code> cuts that window reference, and <code>frame-ancestors</code> lets only the partner frame the app. A search that takes POST is refused even as a navigation, because the policy allows only GET navigations.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Browsers that send no Fetch Metadata get through, because the policy has to allow them. MDN marks the headers as available across browsers since March 2023, and browsers send them only to secure addresses such as HTTPS, so keep a second layer for the rest.
+    </p>
+    <p>
+      The leak needs a browser that sends the cookie cross-site. Chrome does by default. Firefox partitions third-party cookies and Safari blocks them, so there the probe arrives signed out. web.dev's guide also asks for the three headers in <code>Vary</code>, so a cache never answers one kind of request with a response made for another.
+    </p>
+    <pre class="case-code"><code>const PUBLIC = ['/avatars/'];
+
+function allowRequest(req) {
+  const site = req.get('Sec-Fetch-Site');
+  if (!site) return true; // browsers that send no Fetch Metadata
+  if (['same-origin', 'same-site', 'none'].includes(site)) return true;
+  if (req.get('Sec-Fetch-Mode') === 'navigate' &amp;&amp; req.method === 'GET'
+    &amp;&amp; !['object', 'embed'].includes(req.get('Sec-Fetch-Dest'))) return true;
+  return PUBLIC.some((path) =&gt; req.path.startsWith(path));
+}
+
+app.use((req, res, next) =&gt; {
+  res.vary('Sec-Fetch-Dest').vary('Sec-Fetch-Mode').vary('Sec-Fetch-Site');
+  if (!allowRequest(req)) return res.sendStatus(403);
+  next();
+});</code></pre>
+    <pre class="case-code"><code>test('a cross-site script tag gets 403 and the partner iframe does not', async () =&gt; {
+  const probe = { 'Sec-Fetch-Site': 'cross-site', 'Sec-Fetch-Mode': 'no-cors', 'Sec-Fetch-Dest': 'script' };
+  await request(app).get('/api/search?q=code').set(probe).expect(403);
+  const iframe = { ...probe, 'Sec-Fetch-Mode': 'navigate', 'Sec-Fetch-Dest': 'iframe' };
+  expect((await request(app).get('/widget').set(iframe)).status).not.toBe(403);
+});</code></pre>
+    <p>
+      If no partner frames your app, <code>SameSite=Lax</code> on the session cookie already keeps it off these probes, and the policy becomes a second layer.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A quiz page in another tab adds a script tag that points at a web mail search. It can't read the response. How does it still learn whether a message matched?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It can't, since the same-origin policy hides every trace of the answer</button>
+    <button class="case-check__opt">It reads the script's text, since a script tag may load any site's files</button>
+    <button class="case-check__opt" data-correct>It watches whether the request loaded or failed, which differs by result</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the search says "found" or "not found", and the page can tell which from whether its request loaded or failed. The hook chapter adds that it never reads a single message.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A mail server runs a Fetch Metadata resource isolation policy. A partner's iframe sends a cross-site GET with Sec-Fetch-Mode: navigate and Sec-Fetch-Dest: iframe. What happens?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>It is allowed, since GET navigations pass unless they go into object or embed</button>
+    <button class="case-check__opt">It gets 403, since the policy refuses every request that comes from another site</button>
+    <button class="case-check__opt">It gets 403, since only a page opened in a tab counts as a navigation</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the policy allows GET navigations except into object and embed. The story chapter adds that the partner's help desk kept working, since an iframe load is a navigation.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">After a week in report-only mode, the log lists every path that got cross-site requests. What should decide which paths the policy exempts?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Every path in the log, since each one received real cross-site traffic</button>
+    <button class="case-check__opt" data-correct>Each route owner's public or private label, checked against the log</button>
+    <button class="case-check__opt">The busiest paths in the log, since an attacker sends only a few probes</button>
+  </div>
+  <p class="case-check__why">The story chapter: an attacker probing during the report week shows up in the same log, so exempting whatever it named would exempt the attacker's targets. Each team labelled its routes public or private, and the log only checked the labels.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A site that can't read your pages can still ask yes-or-no questions with your users' cookies.</div>
+        <div class="tone-mid">Refuse cross-site requests that aren't GET navigations before any code reads private data.</div>
+        <div class="tone-staff">Isolate resources by Fetch Metadata, take exemptions from route owners, and cover navigations with COOP and frame-ancestors.</div>
+      </li>
+    </ul>
+  </div>
+</section>

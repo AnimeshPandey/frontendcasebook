@@ -17,7 +17,7 @@ function setup(vp, mode) {
     : "count === 1 ? '1 plik' : count + ' plików'";
   vp.innerHTML = `
     <p style="margin:0;font-size:13px;">The Polish build of a file-sharing app shows how many files are in a folder. ${fixed ? 'The message has one form per Polish plural category, and <code>Intl.PluralRules</code> picks the category.' : 'The code was written for English: one form for 1, another for everything else.'}</p>
-    <pre style="margin:8px 0 0;padding:8px;border-radius:6px;background:var(--casebook-bg);border:1px solid var(--casebook-border);font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;"><code>${code}</code></pre>
+    <pre class="dk-m-t8 dk-p-8 dk-r-6 dk-bg dk-border dk-fs-12 dk-pre-wrap dk-break"><code>${code}</code></pre>
     <button class="dk-btn dk-mt-8" type="button" data-run>Show 16 folder counts</button>
     <div class="dk-mt-8 dk-fs-13 dk-lh-16" data-out role="status"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {

@@ -41,7 +41,7 @@ function setup(vp, mode) {
 
   const $ = (s) => vp.querySelector(s);
   const tabs = (styled) => styled
-    ? `<div style="display:flex;gap:4px;"><span style="padding:4px 10px;border-radius:6px 6px 0 0;background:var(--casebook-ink);color:var(--casebook-bg);">npm</span><span style="padding:4px 10px;border:1px solid var(--casebook-border);border-radius:6px 6px 0 0;">pnpm</span></div><pre class="dk-m-0 dk-p-8 dk-border dk-fs-12">npm install casebook</pre>`
+    ? `<div class="dk-flex dk-gap-4"><span style="padding:4px 10px;border-radius:6px 6px 0 0;background:var(--casebook-ink);color:var(--casebook-bg);">npm</span><span style="padding:4px 10px;border:1px solid var(--casebook-border);border-radius:6px 6px 0 0;">pnpm</span></div><pre class="dk-m-0 dk-p-8 dk-border dk-fs-12">npm install casebook</pre>`
     : '<div>npm</div><div>pnpm</div><div>npm install casebook</div><div>pnpm add casebook</div>';
 
   const row = (v) => `<div style="display:grid;grid-template-columns:52px 1fr 62px;gap:8px;align-items:center;">

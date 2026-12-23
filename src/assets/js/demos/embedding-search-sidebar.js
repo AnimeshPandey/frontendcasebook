@@ -22,7 +22,7 @@ function resultsHtml(results, ms) {
   if (!results.length) {
     return `<p style="font-size:12px;color:var(--casebook-ink-faint);margin:6px 0 0;">No matches.</p>`;
   }
-  const rows = results.map((d) => `<li style="font-size:12px;color:var(--casebook-ink);padding:4px 0;border-bottom:1px solid var(--casebook-border);">${d.title}</li>`).join('');
+  const rows = results.map((d) => `<li class="dk-fs-12 dk-ink dk-p-4-0 dk-border-b">${d.title}</li>`).join('');
   return `<p style="font-size:11px;color:var(--casebook-ink-faint);margin:6px 0 4px;">${results.length} result(s) in ${ms}ms</p><ul class="dk-list-none dk-m-0 dk-p-0">${rows}</ul>`;
 }
 
