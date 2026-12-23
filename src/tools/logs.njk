@@ -1,0 +1,58 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: cases
+title: "Log explorer"
+description: "Drop a log file of any size: JSON lines or plain text, gzip too. Repeated messages are grouped, set on a timeline and filtered, and known browser errors link to the case that explains them. Read in your browser; nothing is uploaded."
+hubStyles: true
+toolStyles: true
+toolCsp: "connect-src 'self'; form-action 'none'"
+permalink: /tools/logs/index.html
+---
+{% from "partials/tools.njk" import intake, privacy, builtWith %}
+<div class="casebook-hub tool" data-tool="logs">
+  <header class="casebook-hub__hero">
+    <p class="tool-crumb"><a href="{{ '/tools/' | url }}">Tools</a></p>
+    <h1 class="casebook-hub__title">{{ tools.logs.title }}</h1>
+    <p class="casebook-hub__subtitle">{{ tools.logs.summary }}</p>
+  </header>
+  <details class="tool-how">
+    <summary>What it reads</summary>
+    <ul>
+      <li>JSON lines, one object per line, as pino, winston, bunyan and most log shippers write them. It takes the time from <code>time</code>, <code>timestamp</code> or <code>@timestamp</code>, the level from <code>level</code> or <code>severity</code>, pino's numbers included, and the text from <code>msg</code> or <code>message</code>.</li>
+      <li>Plain text lines that start with a timestamp, a level word such as <code>ERROR</code> or <code>WARN</code>, or both. Indented lines and lines starting with <code>at</code> are stack lines and stay with the message above them.</li>
+      <li>A <code>.gz</code> file is unzipped as it is read. The file is streamed, so hundreds of megabytes are fine.</li>
+    </ul>
+    <p>Messages that differ only in numbers, ids, emails and URLs fall into one group. Times are shown in UTC; a time with no zone is read as UTC.</p>
+  </details>
+  {{ intake('.log,.txt,.json,.jsonl,.ndjson,.gz,text/plain,application/json,application/gzip', 'log file', [{ file: 'client-errors.ndjson', name: 'the sample log', label: 'Try a sample log' }], 'The sample is a client error log over two hours with a deploy at 10:00. Its error messages were captured from Chromium 159 on test pages built to fail; their timing and volume are generated.') }}
+  <script type="application/json" data-cases>{{ toolCases.logs | dump | replace("<", "\\u003c") | safe }}</script>
+  <div class="tool-out" data-out hidden>
+    <dl class="tool-facts tool-facts--summary" data-facts></dl>
+    <section class="tool-section" aria-labelledby="logs-when">
+      <h2 class="tool-section__title" id="logs-when">When</h2>
+      <div class="tool-timeline" data-timeline aria-hidden="true"></div>
+      <p class="tool-note" data-axis></p>
+    </section>
+    <section class="tool-section" aria-labelledby="logs-groups">
+      <h2 class="tool-section__title" id="logs-groups">Groups</h2>
+      <div class="tool-filters">
+        <fieldset class="tool-levels" data-levels><legend>Levels</legend></fieldset>
+        <label class="tool-field"><span>Time</span><select data-when></select></label>
+        <label class="tool-field"><span>Messages containing</span><input type="search" data-query autocomplete="off" spellcheck="false"></label>
+        <label class="tool-check"><input type="checkbox" data-linked> Only groups with a case</label>
+      </div>
+      <p class="tool-status" role="status" data-shown></p>
+      <div class="tool-vlist" data-list tabindex="-1"></div>
+    </section>
+  </div>
+  <dialog class="tool-dialog" data-dialog aria-labelledby="logs-dialog-title">
+    <div class="tool-dialog__head">
+      <h2 class="tool-dialog__title" id="logs-dialog-title" data-dialog-title></h2>
+      <button class="btn btn--ghost" type="button" data-close>Close</button>
+    </div>
+    <div class="tool-dialog__body" data-dialog-body></div>
+  </dialog>
+  {{ builtWith(tools.logs, toolCases.titles) }}
+  {{ privacy() }}
+</div>
+<script type="module" src="{{ '/assets/js/tools/logs-page.mjs' | url }}"></script>

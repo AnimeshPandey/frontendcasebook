@@ -40,5 +40,74 @@
         "how": "The results are parsed in a Web Worker and come back to the page by structured clone."
       }
     ]
+  },
+  "logs": {
+    "slug": "logs",
+    "title": "Log explorer",
+    "summary": "Drop a log file, even hundreds of megabytes of it. Messages that differ only in numbers, ids and URLs are grouped, set on a timeline and filtered, and known browser errors link to their case.",
+    "builtWith": [
+      {
+        "slug": "structured-clone-postmessage",
+        "how": "The file goes to a Web Worker as a File, which is cloned by reference, so its bytes are not copied; the groups come back by structured clone."
+      },
+      {
+        "slug": "inp-long-tasks",
+        "how": "The file is read in chunks off the main thread, so the page keeps answering taps while a large file streams in."
+      },
+      {
+        "slug": "virtualize-or-paginate",
+        "how": "The group list draws only the rows on screen, so thousands of groups scroll like a few."
+      },
+      {
+        "slug": "dialog-element-native",
+        "how": "A group's details open in a native dialog, which keeps focus inside and closes on Escape."
+      },
+      {
+        "slug": "xss-innerhtml-trap",
+        "how": "Every line from the log goes into the page as text, never as HTML."
+      }
+    ]
+  },
+  "stack": {
+    "slug": "stack",
+    "title": "Stack trace decoder",
+    "summary": "Paste a minified stack trace from Chrome, Firefox, Safari or Node, add its source maps, and see each frame at its original file, line and code. The maps are read on this device.",
+    "builtWith": [
+      {
+        "slug": "source-maps-production",
+        "how": "Keep maps off the public site and decode traces here, on your own device, with the maps your build kept."
+      },
+      {
+        "slug": "structured-clone-postmessage",
+        "how": "The maps are decoded in a Web Worker and the frames come back by structured clone."
+      },
+      {
+        "slug": "xss-innerhtml-trap",
+        "how": "Source code from the maps is shown as text in a code block, never rendered."
+      }
+    ]
+  },
+  "har": {
+    "slug": "har",
+    "title": "HAR doctor",
+    "summary": "Drop a HAR file from DevTools or Playwright. It lists caching, compression, failed chunks and other network faults, each linked to its case, and downloads a copy with cookies, tokens and keys removed before you share it.",
+    "builtWith": [
+      {
+        "slug": "cache-control-static",
+        "how": "The caching checks follow the case: a hashed file should be cached for a long time, an HTML page should revalidate."
+      },
+      {
+        "slug": "secrets-in-client-bundle",
+        "how": "A HAR holds everything the browser sent, keys included. The copy it downloads has those values removed."
+      },
+      {
+        "slug": "structured-clone-postmessage",
+        "how": "The file is parsed in a Web Worker and the findings come back by structured clone."
+      },
+      {
+        "slug": "xss-innerhtml-trap",
+        "how": "Every URL and header from the file goes into the page as text, never as HTML."
+      }
+    ]
   }
 }

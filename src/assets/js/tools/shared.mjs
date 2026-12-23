@@ -26,15 +26,17 @@ export function caseLine(map, id) {
 }
 
 export function size(bytes) {
-  if (bytes < 1024) return `${bytes} bytes`;
+  if (bytes < 1024) return `${bytes} ${bytes === 1 ? 'byte' : 'bytes'}`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
-  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+  if (bytes < 1024 ** 3) return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+  return `${(bytes / 1024 ** 3).toLocaleString('en-GB', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} GB`;
 }
 
-export function run(tool, input) {
+export function run(tool, input, onProgress) {
   return new Promise((resolve, reject) => {
     const worker = new Worker(new URL('./worker.mjs', import.meta.url), { type: 'module' });
     worker.onmessage = (e) => {
+      if (e.data.progress) return onProgress && onProgress(e.data.progress);
       worker.terminate();
       if (e.data.ok) resolve(e.data.result);
       else reject(new Error(e.data.error));
@@ -89,4 +91,73 @@ export function intake(root, onInput) {
       take(await res.blob(), btn.dataset.name);
     });
   }
+}
+
+// Draws only the rows in view; every row must render at the same height.
+export function virtualList(box, render) {
+  const inner = h('div', { class: 'tool-vlist__inner', role: 'list' });
+  box.replaceChildren(inner);
+  let count = 0;
+  let rowH = 0;
+  let queued = false;
+  const focusRow = (i) => inner.querySelector(`[data-i="${i}"] button`)?.focus({ preventScroll: true });
+  const draw = () => {
+    queued = false;
+    const had = inner.contains(document.activeElement) ? document.activeElement.closest('[data-i]')?.dataset.i : null;
+    if (!count) {
+      inner.replaceChildren();
+      inner.style.height = '0px';
+      return;
+    }
+    if (!rowH) {
+      const probe = inner.firstElementChild || inner.appendChild(render(0));
+      rowH = probe.getBoundingClientRect().height || 56;
+    }
+    inner.style.height = `${count * rowH}px`;
+    const first = Math.max(0, Math.floor(box.scrollTop / rowH) - 5);
+    const last = Math.min(count, Math.ceil((box.scrollTop + box.clientHeight) / rowH) + 5);
+    const rows = [];
+    for (let i = first; i < last; i++) {
+      const row = render(i);
+      Object.assign(row.dataset, { i });
+      row.setAttribute('role', 'listitem');
+      row.setAttribute('aria-setsize', count);
+      row.setAttribute('aria-posinset', i + 1);
+      row.style.transform = `translateY(${i * rowH}px)`;
+      rows.push(row);
+    }
+    inner.replaceChildren(...rows);
+    if (had != null) focusRow(had);
+  };
+  const queue = () => {
+    if (!queued) requestAnimationFrame(draw);
+    queued = true;
+  };
+  box.addEventListener('scroll', queue, { passive: true });
+  box.addEventListener('keydown', (e) => {
+    const cur = e.target.closest('[data-i]');
+    const step = { ArrowDown: 1, ArrowUp: -1, PageDown: 10, PageUp: -10, Home: -Infinity, End: Infinity }[e.key];
+    if (!cur || step === undefined) return;
+    e.preventDefault();
+    if (!rowH) draw();
+    const j = Math.max(0, Math.min(count - 1, Number(cur.dataset.i) + step));
+    if (j * rowH < box.scrollTop) box.scrollTop = j * rowH;
+    else if ((j + 1) * rowH > box.scrollTop + box.clientHeight) box.scrollTop = (j + 1) * rowH - box.clientHeight;
+    draw();
+    focusRow(j);
+  });
+  let width = 0;
+  new ResizeObserver(([e]) => {
+    if (e.contentRect.width === width) return;
+    width = e.contentRect.width;
+    rowH = 0;
+    queue();
+  }).observe(box);
+  return {
+    set(n) {
+      count = n;
+      box.scrollTop = 0;
+      draw();
+    },
+  };
 }

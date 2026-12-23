@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
 
 const require = createRequire(import.meta.url);
 const map = require('../../lib/tool-cases.json');
@@ -20,9 +21,23 @@ test('mapped ids are real axe rules and Lighthouse audits', () => {
   for (const id of Object.keys(map.lighthouse)) assert.ok(audits.has(id), `Lighthouse 12 and 13 have no audit ${id}`);
 });
 
+test('HAR finding ids are ones the HAR doctor reports', async () => {
+  const { ORDER } = await import('../../src/assets/js/tools/har.mjs');
+  for (const id of Object.keys(map.har)) assert.ok(ORDER.includes(id), `no HAR finding ${id}`);
+});
+
 test('each tool names the live cases its own build uses', () => {
   for (const t of Object.values(tools)) {
     assert.ok(t.builtWith.length > 0, t.slug);
     for (const b of t.builtWith) assert.ok(live.has(b.slug) && b.how, `${t.slug} built with ${b.slug}`);
+  }
+});
+
+test('each log signature is quoted by the live case it links to', () => {
+  const symptoms = require('../../src/_data/symptoms.json');
+  for (const { match, slug } of require('../../lib/log-signatures.json')) {
+    assert.ok(live.has(slug), `${slug} is not live`);
+    const text = readFileSync(new URL(`../../src/cases/${slug}/index.njk`, import.meta.url), 'utf8') + JSON.stringify(symptoms[slug] || []);
+    assert.ok(text.toLowerCase().includes(match.toLowerCase()), `${slug} never says "${match}"`);
   }
 });
