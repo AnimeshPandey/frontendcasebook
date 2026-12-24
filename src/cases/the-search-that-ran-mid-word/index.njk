@@ -1,0 +1,208 @@
+---
+description: "A station search sent 9 requests while a Japanese user composed one word, and Enter picked the wrong station. Waiting for compositionend sent 2, one per word."
+slug: the-search-that-ran-mid-word
+relatedCases:
+  - slug: debounce-vs-throttle-search
+  - slug: fetch-race-abort
+  - slug: command-palette-keyboard
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Shinagawa, while typing Shinjuku</h2>
+  <div class="tone-junior">
+    <p>
+      Juno books trains on her team's site in Japanese. For <span lang="ja">新宿</span> (Shinjuku) she types the letters s, h, i, n, j, u, k, u. Her input method turns them into kana as she goes, <span lang="ja">しんじゅく</span>, and Space turns the kana into the characters <span lang="ja">新宿</span>. She presses Enter to keep them.
+    </p>
+    <p>
+      While she typed, the station list under the box kept changing. <span lang="ja">品川</span> (Shinagawa) sat at the top, then the list went empty, then showed <span lang="ja">新宿</span>, then went empty again. Her Enter was meant for the input method, and it made <span lang="ja">新宿</span> her departure station before she could add <span lang="ja">三丁目</span> to reach <span lang="ja">新宿三丁目</span>.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The box searched on every <code>input</code> event, and an input method fires one for each step of a word. So the server got "sh", "<span lang="ja">しn</span>" and "<span lang="ja">しんじゅk</span>", text Juno never meant to send. In the demo, with the book's 50 ms debounce, that is 9 requests before she has confirmed one word, 8 of them for romaji or kana she had not converted yet.
+    </p>
+    <p>
+      The box also highlights the first suggestion, and its Enter handler accepts it. The Enter that confirms the characters reaches that handler too.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The typeahead itself was correct. It is the pipeline from chapter 13 of the book: debounce, abort the request in flight, cache, and let only the latest generation paint. Every list Juno saw answered the latest query. The fault sat in what the box treated as a query: during a composition, the text in the box is a draft that the input method still owns.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A word is done at compositionend</h2>
+  <div class="tone-junior">
+    <p>
+      An input method is the system tool that turns keystrokes into text a keyboard has no keys for. Input methods for Japanese, Chinese and Korean build each character over several keystrokes. The browser marks that stretch with two events: <code>compositionstart</code> when the input method starts a word, and <code>compositionend</code> when the user confirms the word or cancels it.
+    </p>
+    <p>
+      Every <code>input</code> and <code>keydown</code> event in between has <code>isComposing</code> set to true. A search box can treat that whole stretch as one unfinished word, and wait.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The fix is three listeners. Skip <code>input</code> events whose <code>isComposing</code> is true. Start the debounce on <code>compositionend</code>: the UI Events spec sends no <code>input</code> event with it, so the last <code>input</code> of a word arrives while <code>isComposing</code> is still true, and a box that only skips those never searches the confirmed word. Then skip <code>keydown</code> events whose <code>isComposing</code> is true, so the Enter that confirms a word never counts as a choice from the list.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Safari needs one more check. Chrome's guide to Enter with input methods says Safari delivers <code>compositionend</code> to the page before the <code>keydown</code> of the Enter that confirmed the word, so that Enter arrives with <code>isComposing</code> false (WebKit bug 165004). Its <code>keyCode</code> is still 229, the value the UI Events spec gives a <code>keydown</code> that an input method is processing.
+    </p>
+    <p>
+      So skip an Enter whose <code>keyCode</code> is 229 as well. Keep that check inside the Enter branch, since the same guide warns that phone keyboards may report 229 for ordinary typing.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Half a word in the search logs</h2>
+  <div class="tone-junior">
+    <p>
+      Zeno answers the team's support mail, and the same complaint kept coming from customers in Japan: the station list jumps around while they type, and Enter picks a station too early. Wilhelmina, who built the box, could not make it happen with her English keyboard.
+    </p>
+    <p>
+      Juno switched her laptop to its Japanese input method and showed them both in a minute.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Zeno pulled an afternoon of search logs and found queries such as "sh", "<span lang="ja">しn</span>" and "<span lang="ja">しんじゅk</span>". The server had answered each one, and the box had painted each answer. Wilhelmina added the three listeners: skip composing <code>input</code> events, search on <code>compositionend</code>, skip composing <code>keydown</code> events. In the demo that takes Juno's search from 9 requests for the first word to 2 for the whole station name, one per confirmed word, and Enter gives her <span lang="ja">新宿三丁目</span>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Then Juno tried the fixed box in Safari, which the demo replays with Safari's order. The Enter that confirmed <span lang="ja">新宿</span> did nothing, since the list was still empty. The Enter that confirmed <span lang="ja">三丁目</span> arrived after <code>compositionend</code> with <code>isComposing</code> false, and accepted <span lang="ja">新宿</span>, still highlighted from the first word. The <code>keyCode</code> 229 check fixed it, and the team's tests now fire the events in both orders.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Search on every input event and act on every Enter, mid-word included (broken) vs. skip events while isComposing, search on compositionend, and skip an Enter with keyCode 229 (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Type <span lang="ja">新宿三丁目</span></h2>
+  <div class="tone-junior">
+    <p>
+      Press "Type <span lang="ja">新宿三丁目</span>" in both versions. Juno types shinjuku, presses Space to get <span lang="ja">新宿</span> and Enter to keep it, then does the same with sanchoume for <span lang="ja">三丁目</span>. Watch which station Enter accepts.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Each row is one request with the time it went out, and "while composing" marks the ones sent before the word was confirmed. Then set the broken version's debounce to 300 ms. It cuts 9 requests to 2, both still mid-word, because Juno pauses 400 ms before Space and 700 ms on the candidate. Enter still accepts <span lang="ja">新宿</span>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      In the fixed version, choose Safari's order and untick the 229 check. The Enter that confirms <span lang="ja">三丁目</span> then lands 1 ms after <code>compositionend</code> with <code>isComposing</code> false, and accepts <span lang="ja">新宿</span>, left highlighted from the first word. The typing timings are the demo's own; the 50 ms debounce and 80 ms requests are the book's model.
+    </p>
+  </div>
+
+  {% demo {"title":"Juno types 新宿三丁目 with a Japanese input method into a station search that searches on every input event (broken) or waits for compositionend (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo replays the events a Japanese input method fires while Juno types a station name, and counts the searches each version of the box sends.","broken":"Search on every input","fixed":"Wait for compositionend","label":"Showing: Wait for compositionend"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>What the fix has to cover</h2>
+  <div class="tone-junior">
+    <p>
+      The Enter problem comes from your own <code>keydown</code> handler. Chrome's guide notes that a plain form with no Enter handler of its own is safe, because the browser does not submit it when the input method uses the Enter. A combobox accepts a suggestion on Enter, so it needs the check.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Search the box's value at <code>compositionend</code>, and leave <code>event.data</code> alone: for the second word, <code>data</code> is <span lang="ja">三丁目</span>, while the box holds <span lang="ja">新宿三丁目</span>. <code>compositionend</code> also fires when a word is cancelled. The value may then be one the box has searched already, and the book's cache answers it without a request.
+    </p>
+    <p>
+      The polite live region that announces the result count, which the chapter adds, updates whenever the list does: 5 times during Juno's first word in the broken demo, and never mid-word in the fixed one.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Test it without an input method by dispatching the events yourself, in both orders.
+    </p>
+    <pre class="case-code"><code>const ta = createTypeahead({ debounceMs: 50, search, onResults: showStations });
+
+box.addEventListener('input', (e) =&gt; {
+  if (!e.isComposing) ta.input(box.value);
+});
+box.addEventListener('compositionend', () =&gt; ta.input(box.value)); // no input event follows it
+box.addEventListener('keydown', (e) =&gt; {
+  if (e.isComposing) return;
+  if (e.key === 'Enter' &amp;&amp; e.keyCode === 229) return; // Safari: arrives after compositionend
+  if (e.key === 'Enter' &amp;&amp; highlighted) accept(highlighted);
+});</code></pre>
+    <pre class="case-code"><code>test('the Enter that confirms a word accepts nothing, in either order', () =&gt; {
+  for (const safari of [false, true]) {
+    showStations(['新宿', '新宿三丁目']);
+    const enter = new KeyboardEvent('keydown', { key: 'Enter', keyCode: 229, isComposing: !safari });
+    const end = new CompositionEvent('compositionend', { data: '新宿' });
+    for (const e of safari ? [end, enter] : [enter, end]) box.dispatchEvent(e);
+    expect(accepted).toBe(null);
+  }
+});</code></pre>
+    <p>
+      In 2026 WebKit tried putting these events in the spec's order and switched it off again after regression reports (WebKit bug 317127), so keep the 229 check. <code>keyCode</code> is deprecated, and MDN still advises checking it here.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Juno types <span lang="ja">しんじゅく</span> with a Japanese input method, and the box searches for "sh" and "<span lang="ja">しn</span>". Which event says her word is finished?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">keyup, which fires once each kana appears in the box</button>
+    <button class="case-check__opt" data-correct>compositionend, which fires when she confirms or cancels it</button>
+    <button class="case-check__opt">change, which fires each time the input method shows a kana</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the browser fires compositionstart when the input method starts a word and compositionend when the user confirms the word or cancels it. Every input and keydown event in between has isComposing set to true.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A box skips every input event whose isComposing is true. Now it never searches the word Juno confirms. Why?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Browsers fire no input events during a composition, only composition events</button>
+    <button class="case-check__opt">compositionend fires before the confirmed text is in the box's value</button>
+    <button class="case-check__opt" data-correct>The last input event of a word fires before compositionend, while composing</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the UI Events spec sends no input event with compositionend, so the last input of a word arrives while isComposing is still true. Start the debounce on compositionend, and search the box's value there.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">The fixed box skips keydown events whose isComposing is true, yet in Safari the Enter that confirms <span lang="ja">三丁目</span> still accepts a station. What fixes it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Also skipping an Enter whose keyCode is 229, inside the Enter branch</button>
+    <button class="case-check__opt">Skipping an Enter whose key is "Process", as Safari reports it</button>
+    <button class="case-check__opt">A shorter debounce, so the list is fresh before that Enter lands</button>
+  </div>
+  <p class="case-check__why">The concept and story chapters: Safari delivers compositionend before that Enter, so its isComposing is false, and its keyCode is still 229. In the demo it lands 1 ms after compositionend, long before any debounce could refresh the list.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Wait for compositionend before you search a word typed with an input method.</div>
+        <div class="tone-mid">Skip input and keydown events while isComposing is true, and start the debounce on compositionend.</div>
+        <div class="tone-staff">Search the box's value on compositionend, and skip an Enter with keyCode 229 too, for Safari's late Enter.</div>
+      </li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,206 @@
+---
+description: "A drawer's spring took one step per frame: 1.000 at 16.7 ms frames, 6,507 at 250 ms. Steps of at most 1/240 s kept it at 1.000 in every run of the demo."
+slug: the-drawer-that-flew-off-screen
+relatedCases:
+  - slug: spring-vs-ease-ui
+  - slug: inp-long-tasks
+  - slug: event-loop-one-thread
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Flashed across the screen, then gone</h2>
+  <div class="tone-junior">
+    <p>
+      Ulla pressed Compose in her team's help desk app. The drawer that should slide in from the left flashed across the screen and vanished. She pressed it again a few seconds later, and this time it slid in and stopped where it should.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The drawer moved with a hand-written spring. On each animation frame it took the time since the last frame and moved the spring forward by all of it in one step. While the inbox was drawing a long list, frames came 250 ms apart. In the demo, eight frames like that take the drawer to position 6,507, where 1 is open.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Viggo found a second way in. He opened the drawer, switched to another tab and came back a second later. Most browsers pause animation frames in a hidden tab, so the first frame after he came back was a whole second long. In the demo that one frame throws the drawer to 5.653 times its distance, and it slides back in from the right, the wrong side.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>One long step overshoots</h2>
+  <div class="tone-junior">
+    <p>
+      A spring animation is a small physics simulation. Each frame it works out how hard the spring pulls, changes the drawer's speed, and moves the drawer. Small steps follow a real spring closely. A big step overshoots the target, so the next pull is stronger, and the next step overshoots further still.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The team's step is explicit Euler: move with the old speed, then change the speed with the old pull, <code>x += v * dt</code> and <code>v += a * dt</code>. The spring has stiffness 170 and damping 26, the same numbers as react-spring's default. In the book's model it peaks at 1.000 with 16.7 ms frames and at 6.51e+3 with 250 ms frames.
+    </p>
+    <p>
+      For this spring, once a frame is longer than damping divided by stiffness, 26/170 s or about 153 ms, each swing is bigger than the last. Below that the swings do shrink, slowly: with 150 ms frames the demo's drawer still reaches 9.811.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Long frames are part of normal browsing. The HTML spec says a browser might drop a page that isn't visible to 4 rendering opportunities per second, frames 250 ms apart, or even fewer. The same steps leave a hidden document out of rendering, animation frame callbacks included. A long task holds the next frame back until it ends.
+    </p>
+    <p>
+      Stepping by a fixed 1/60 s instead would hide the bug, and MDN warns that an animation which ignores the frame's timestamp runs faster on high refresh-rate screens. The time has to stay real. The change goes into how one long stretch of time is spent.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Sixty small steps</h2>
+  <div class="tone-junior">
+    <p>
+      Xavi kept the real time between frames and changed how the spring uses it. Each frame's time is now cut into small pieces, none longer than 1/240 of a second, and the spring takes one step for each piece. A 250 ms frame becomes 60 small steps.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Each piece is a semi-implicit Euler step: change the speed first, then move with the new speed. In the demo the drawer now peaks at 1.000 for every frame time from 16.7 ms to 1 s, and ends at 1.000. Xavi added a unit test that steps the spring at 250 ms frames with no browser; the old step fails it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The substeps carry the fix. In the demo's model, semi-implicit Euler with one step per 100 ms frame reaches 4.92e+8, far worse than explicit Euler's 1.700 on the same frames.
+    </p>
+    <p>
+      Viggo asked about a tab left hidden for an hour: its first frame would be 864,000 substeps. From rest, the demo's spring is within 0.001 of open after 750 ms, so the team made any frame longer than one second put the drawer straight at its target.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">One explicit Euler step per frame, which reaches 6,507 with 250 ms frames (broken) vs. each frame cut into substeps of at most 1/240 s, which stays at 1.000 (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Pick a frame time</h2>
+  <div class="tone-junior">
+    <p>
+      Pick a frame time and press "Open the drawer". The drawer is redrawn once per frame, so at 250 ms you can watch each jump.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the broken version, try 100 ms, 150 ms and 250 ms and read the largest position. Then tick "Only the first frame" with 250 ms for one long task, or with 1 s for a tab that was hidden for a second.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Both versions run the book's step on the frames you pick, and the result also gives the other version's peak on the same frames. The demo feeds the frame times to the spring; it doesn't block your page to make them.
+    </p>
+  </div>
+
+  {% demo {"title":"A drawer opened by a spring stepped once per frame with explicit Euler (broken) or in substeps of at most 1/240 s (fixed), at a frame time you pick","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo opens a drawer with a spring at the frame time you pick, stepped once per frame or in small substeps, and lists where the drawer is on every frame.","broken":"One step per frame","fixed":"Substeps of 1/240 s","label":"Showing: Substeps of 1/240 s"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Long gaps, libraries and tests</h2>
+  <div class="tone-junior">
+    <p>
+      Whenever you write a spring, take the real time since the last frame and spend it in small steps. When someone has asked for reduced motion, skip the spring and put the drawer where it ends up.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The step below is the demo's fixed version, with the team's rule for very long frames. The test runs it at 4 frames a second, with no browser.
+    </p>
+    <pre class="case-code"><code>const K = 170, C = 26, MAX_STEP = 1 / 240;
+
+export function step(s, dt) {
+  if (dt &gt; 1) { s.x = s.target; s.v = 0; return; } // it would have settled anyway
+  const n = Math.ceil(dt / MAX_STEP);
+  for (let i = 0; i &lt; n; i++) {
+    s.v += (-K * (s.x - s.target) - C * s.v) * (dt / n);
+    s.x += s.v * (dt / n);
+  }
+}
+
+const drawer = { x: 0, v: 0, target: 1 };
+let last;
+function frame(now) {
+  step(drawer, last === undefined ? 1 / 60 : (now - last) / 1000);
+  last = now;
+  panel.style.transform = `translateX(${(drawer.x - 1) * 100}%)`;
+  if (Math.abs(drawer.v) &gt; 0.001 || Math.abs(drawer.x - drawer.target) &gt; 0.001) requestAnimationFrame(frame);
+}</code></pre>
+    <pre class="case-code"><code>test('the drawer settles at 4 frames a second', () =&gt; {
+  const s = { x: 0, v: 0, target: 1 };
+  for (let i = 0; i &lt; 8; i++) step(s, 0.25);
+  assert.ok(Math.abs(s.x - 1) &lt; 0.001); // one Euler step per frame ends at 6,507
+});</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Libraries handle this in their own ways. react-spring's frame loop limits a frame to 64 ms, then moves each spring in 1 ms steps, speed first. Motion's spring computes the position from the elapsed time with the exact solution, so there is no step to blow up. The book's second challenge for this chapter asks for that exact step for all three kinds of damping.
+    </p>
+    <p>
+      A limit on its own keeps a spring stable and makes it run slow during long frames: with a 64 ms limit, a 250 ms frame moves the spring 64 ms. That is fine for a drawer and wrong for motion that must keep time with something else. Glenn Fiedler calls the opposite failure the spiral of death: substeps cost time, and a simulation that can't keep up falls further behind with every frame, so cap the work per frame.
+    </p>
+    <p>
+      A drawer that is never interrupted is fine with a CSS transition. The browser works out a transition from the elapsed time, so a long frame only makes it jump ahead to where it should be.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A drawer's spring takes one explicit Euler step per frame, as long as the frame, and frames arrive 250 ms apart. In the demo, what happens to the drawer?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It moves in slow motion and opens a few seconds late</button>
+    <button class="case-check__opt" data-correct>Each swing overshoots further, and it ends at 6,507</button>
+    <button class="case-check__opt">It skips ahead and lands on open in a single frame</button>
+  </div>
+  <p class="case-check__why">The hook and concept chapters: a big step overshoots the target, so the next pull is stronger and the next step overshoots further. In the demo, eight 250 ms frames take the drawer to 6,507, where 1 is open.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Which change keeps the drawer at 1.000 with 250 ms frames, and still uses the real time between frames?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Step the spring by a fixed 1/60 s on every frame</button>
+    <button class="case-check__opt">Switch to semi-implicit Euler, one step per frame</button>
+    <button class="case-check__opt" data-correct>Cut each frame into steps of at most 1/240 s</button>
+  </div>
+  <p class="case-check__why">The story chapter: each frame's time is cut into pieces no longer than 1/240 s, so a 250 ms frame becomes 60 steps and the drawer peaks at 1.000. A fixed 1/60 s ignores the real time, which the concept chapter rules out, and the story's staff tone shows semi-implicit Euler with one step per 100 ms frame reaching 4.92e+8.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A tab was hidden for an hour, so its first frame is an hour long. What does the team's step do with that frame?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Puts the drawer at its target, since it would have settled</button>
+    <button class="case-check__opt">Runs all 864,000 substeps, so the result stays exact</button>
+    <button class="case-check__opt">Drops the frame and waits for a normal one to move it</button>
+  </div>
+  <p class="case-check__why">The story chapter: an hour-long frame would be 864,000 substeps, and from rest the spring is within 0.001 of open after 750 ms, so any frame longer than one second puts the drawer straight at its target.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Use the real time between frames, and spend it in small steps.</div>
+        <div class="tone-mid">One explicit Euler step per frame reaches 6,507 at 250 ms frames; substeps of 1/240 s stay at 1.000.</div>
+        <div class="tone-staff">Long frames will come: substep or solve the spring exactly, cap the work for huge gaps, and test it at 4 frames a second.</div>
+      </li>
+    </ul>
+  </div>
+</section>

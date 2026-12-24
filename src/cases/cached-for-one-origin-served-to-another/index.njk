@@ -1,0 +1,181 @@
+---
+description: "A shared cache keyed by URL served one site's Access-Control-Allow-Origin to the other, so 4,178 of 9,833 hits were blocked. Vary: Origin blocked 0 of 9,673."
+slug: cached-for-one-origin-served-to-another
+relatedCases:
+  - slug: cors-preflight-cost
+  - slug: cache-control-static
+  - slug: etag-conditional
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>A reload that works, sometimes</h2>
+  <div class="tone-junior">
+    <p>
+      Tuomas works in the admin console of a booking service. Several times a day its settings page says "Couldn't load settings". He reloads, and sometimes that fixes it and sometimes it doesn't. Customers in the app see the same error now and then. Nobody can make it happen on purpose.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Both sites read their settings from <code>GET https://api.example.com/api/config</code>. When the admin console fails, the browser console blames CORS: the response says <code>Access-Control-Allow-Origin: https://app.example.com</code>, and the page asking is <code>https://admin.example.com</code>. The API never sends the app's origin to the admin console. A shared cache in front of the API does. In the demo's 10,000 requests the cache answers 9,833, and the browser blocks 4,178 of those answers.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Every failure was a cache hit. A request that reached the API always came back naming the right origin, so the API's logs, its tests and the staging setup, which had no shared cache, all looked clean. The cache's own numbers looked fine too: in the demo it answers 98.3% of requests, more than it does after the fix.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>One copy can name one origin</h2>
+  <div class="tone-junior">
+    <p>
+      <code>Access-Control-Allow-Origin</code> is the response header that tells the browser which site may read a response. It holds one origin, or <code>*</code> for any site. So the API reads the request's <code>Origin</code> header, checks it against its list of two sites, and copies it into the response. A shared cache in front of the API keeps one copy of <code>/api/config</code> and hands it to everyone for a while. If that copy came from an app request, it names the app, and the browser blocks it on every admin page until the copy expires.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The fix is one more response header, <code>Vary: Origin</code>. <code>Vary</code> lists the request headers a response depends on, and a cache that follows the HTTP caching standard serves a stored copy as it is only to requests that match on those headers. With <code>Vary: Origin</code> the cache keeps one copy per origin. MDN's page on <code>Access-Control-Allow-Origin</code> says a response that names an explicit origin should also carry <code>Vary: Origin</code>, and the Fetch standard says to use <code>Vary</code> whenever the rules are more complicated than <code>*</code> or one fixed origin.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Who asks first decides who fails. In the book's model a copy lasts 60 requests, and the first request after it expires decides which origin it names. The app sends 70% of requests, so in the demo 116 of the 167 copies name the app. The admin console then fails on 2,032 of its 2,946 requests, 69.0%, and the app on 2,146 of 7,054, 30.4%. A reload works whenever the current copy names your site or your request is the one that refills it, which is why reloading seemed to help at random.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Two requests, one right after the other</h2>
+  <div class="tone-junior">
+    <p>
+      Stellan, who looks after the API, asked for the config twice with <code>curl</code>, once with each site's <code>Origin</code> header, a second apart. Both answers had an <code>Age</code> header above 0, so the cache had sent them, and both named the same site. He added <code>Vary: Origin</code> to the config response. In the demo, the blocked cache hits drop from 4,178 to 0.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Rosalind, who runs the cache, asked what the header costs. With one copy per origin, each site refills its own copy when it expires. In the demo the cache now sends 327 of the 10,000 requests to the API instead of 167, which is 160 fewer hits, and its hit rate goes from 98.3% to 96.7%. The 98.3% had counted 4,178 answers that no page could read.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Tuomas asked why no test had caught it. Staging had no shared cache, so every request reached the API, and the API always names the right origin. The team added a check that runs after each deploy. It asks for <code>/api/config</code> through the cache from both origins, one right after the other, and fails when the <code>Access-Control-Allow-Origin</code> that comes back differs from the <code>Origin</code> it sent.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A shared cache keys /api/config by URL, so one site's Access-Control-Allow-Origin is served to the other (broken) vs. Vary: Origin keeps one copy per origin (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Send 10,000 requests</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Send 10,000 requests" in both versions. Then press "Next 60 requests" a few times, and watch which site the stored copy names.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The model is the book's: 70% of requests come from the app and 30% from the admin console, and a stored copy lasts 60 requests. Without <code>Vary</code>, the browser blocks 4,178 of 9,833 cache hits. With <code>Vary: Origin</code>, it blocks 0 of 9,673.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Step to requests 301 to 360. The admin console asked first there, so 41 app requests get a copy that names the admin console. Then compare the hits: <code>Vary: Origin</code> costs 160 of them, because each site now fills its own copy.
+    </p>
+  </div>
+
+  {% demo {"title":"10,000 requests for /api/config from two sites through a shared cache, keyed by URL alone (broken) or by URL and Origin (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo sends 10,000 requests for /api/config from two sites through a shared cache, first keyed by URL alone and then with Vary: Origin.","broken":"No Vary header","fixed":"Vary: Origin","label":"Showing: Vary: Origin"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      This bug has two signs: the error comes and goes, and it only happens behind the cache. The page's own code can't see the reason. MDN's CORS guide says the details of a CORS failure are kept from JavaScript, so <code>fetch()</code> just rejects and the reason is only in the browser console. To check from outside the browser, ask for the URL twice with <code>curl</code>, once with each site's <code>Origin</code> header, and compare the <code>Access-Control-Allow-Origin</code> in each answer.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      When the config is the same for everyone and needs no cookies, there is a simpler fix: send <code>Access-Control-Allow-Origin: *</code> on every response from that URL. One copy then works for both sites, no <code>Vary</code> is needed, and in the demo's model the hit rate stays at 98.3%. The Fetch standard recommends exactly that for <code>*</code> or one fixed origin: always send the header, on CORS requests and others, and don't use <code>Vary</code>. The wildcard can't be used with credentials, so routes that read cookies keep the copied origin and send <code>Vary: Origin</code> with it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Send <code>Vary: Origin</code> on every response from the URL, including those with no Allow-Origin. The Fetch standard's example is a navigation to the URL: that response has no Allow-Origin, the browser's own cache stores it, and a later <code>fetch()</code> from a page reuses it and fails. With <code>Vary: Origin</code> on that response too, the later request no longer matches it. Then check what your CDN puts in its key, because CDNs differ: Cloudflare's default cache key already includes the request's <code>Origin</code> header, and CloudFront's guide says to forward <code>Origin</code> through a cache policy.
+    </p>
+    <pre class="case-code"><code>const ALLOWED = new Set(['https://app.example.com', 'https://admin.example.com']);
+
+function corsHeaders(req, res) {
+  res.setHeader('Vary', 'Origin'); // even when Origin is missing or not allowed
+  const origin = req.headers.origin;
+  if (ALLOWED.has(origin)) res.setHeader('Access-Control-Allow-Origin', origin);
+}</code></pre>
+    <pre class="case-code"><code>for o in https://admin.example.com https://app.example.com; do
+  curl -s -o /dev/null -D - -H "Origin: $o" https://api.example.com/api/config \
+    | grep -iE '^(age|vary|access-control-allow-origin):'
+done</code></pre>
+    <p>
+      The cost grows with the number of origins. Each origin that reads the URL fills its own copy, so a preview site per pull request means a copy per preview. For public data, <code>*</code> keeps one copy for all of them.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">An API copies the request's Origin into Access-Control-Allow-Origin, and a shared cache stores the response by URL alone. Why does the admin console fail only some of the time?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The browser drops the header now and then when the network is slow</button>
+    <button class="case-check__opt" data-correct>The stored copy names whichever site asked first after it expired</button>
+    <button class="case-check__opt">The API limits the admin console when it sends too many requests</button>
+  </div>
+  <p class="case-check__why">The concept chapter: Access-Control-Allow-Origin holds one origin, and the cache hands one copy to everyone until it expires. In the demo 116 of the 167 copies name the app, and the admin console fails on 2,032 of its 2,946 requests.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Which response header lets a shared cache keep a separate copy of /api/config for each site that asks for it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Access-Control-Max-Age: 60, so each site's copy is kept for a minute</button>
+    <button class="case-check__opt">Access-Control-Allow-Origin with both sites, separated by a comma</button>
+    <button class="case-check__opt" data-correct>Vary: Origin, so the cache matches on the Origin header as well</button>
+  </div>
+  <p class="case-check__why">The concept chapter: Vary lists the request headers a response depends on, and with Vary: Origin the cache keeps one copy per origin. Access-Control-Allow-Origin holds one origin or *, and Access-Control-Max-Age only says how long a browser may keep a preflight's answer.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">The config is the same for every site and is fetched without cookies. What does the Fetch standard recommend for its CORS headers?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Send Access-Control-Allow-Origin: * on every response, with no Vary</button>
+    <button class="case-check__opt">Copy the Origin back and add Vary: Origin, as on the other routes</button>
+    <button class="case-check__opt">Send Allow-Origin only to CORS requests and nothing to the others</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: for * or one fixed origin, the Fetch standard says to always send the header, on CORS requests and others, and not to use Vary. One copy then serves both sites, and in the demo's model the hit rate stays at 98.3%.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">When the answer depends on who asks, the cache has to know who asked.</div>
+        <div class="tone-mid">A response that copies the request's Origin into Access-Control-Allow-Origin needs Vary: Origin, or a shared cache serves one site's copy to the other.</div>
+        <div class="tone-staff">Send Vary: Origin on every response from the URL, check what your CDN keys on, and use * when the data is public and needs no credentials.</div>
+      </li>
+    </ul>
+  </div>
+</section>
