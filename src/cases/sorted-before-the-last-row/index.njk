@@ -1,0 +1,224 @@
+---
+description: "A trip app's assistant filled a flight table one airline at a time, and Yvonne sorted it and booked the row marked Cheapest while 7 of 12 airlines had still to answer. In the demo's replay of 15 decision moments, 12 booked a dearer flight than the €189 direct that landed eleventh, and 3 clicks hit a row the live sort had just moved. Sorting only the rows already there, keeping later rows below as new, and showing Cheapest only when the stream said done brought both to 0, for up to 7 s of waiting."
+slug: sorted-before-the-last-row
+relatedCases:
+  - slug: a2ui-streaming-panels
+  - slug: streaming-tokens-ui-buffer
+  - slug: table-headers-scope
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Cheapest of five</h2>
+  <div class="tone-junior">
+    <p>
+      Yvonne tests a trip app before each release. She asked its assistant for flights from Lisbon to Oslo, and a table began to fill in, one airline at a time.
+    </p>
+    <p>
+      Three seconds in, she sorted it by fare, saw €219 marked Cheapest, and booked it: a 06:30 flight with two stops. About four seconds later a direct flight for €189 landed in the same table.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Every row in the table was right. The label was wrong about the whole. When Yvonne read it, 5 of the 12 airlines had answered, so Cheapest meant cheapest of five.
+    </p>
+    <p>
+      Nothing on screen said that seven more answers were on the way. Between two rows, the table looked finished.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      On another run she decided half a second sooner. She read 12:40, 1 stop, €231 at the top of the sorted table and clicked it.
+    </p>
+    <p>
+      In the half second between reading and clicking, the €219 answer arrived and the table sorted it in above. Her click booked the two-stop flight now in the top row, a flight she had never read.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A ranking of the rows so far</h2>
+  <div class="tone-junior">
+    <p>
+      A table that streams in is unfinished until the stream says it is done. Sorting it, and marking one row Cheapest, are claims about every row.
+    </p>
+    <p>
+      Before the end they are claims about some of the rows. So the table has to say how many rows have come, and that more are on the way.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Each new row can change the order and the winner. A table that sorts on every render puts each new row at its sorted place, often above the row someone is reading, and every row below it moves down a line. Adding the row at the bottom moves nothing that is already on screen.
+    </p>
+    <p>
+      Joas Pambou's Smashing Magazine article on streaming interfaces describes the same effect in growing chat messages: "A button you were about to click is no longer where it was."
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The usual fix for streamed panels, a reserved slot for each one, does not work here. A panel's slot can be drawn early because the layout says where the panel goes. A sorted row's place depends on its value, which is unknown until the row arrives.
+    </p>
+    <p>
+      That leaves two options. Hold the sort until the stream ends, or sort the rows present when Sort is pressed and keep later rows apart, marked as new, until the person sorts again.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Lowest so far, seven to come</h2>
+  <div class="tone-junior">
+    <p>
+      Vera, who designs the app, changed what the table says while it fills. A line above the rows reads "5 of 12 airlines answered, more arriving", and the lowest fare is marked Lowest so far.
+    </p>
+    <p>
+      The Cheapest label now appears only when the assistant says every airline has answered.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Wim changed the sort. Pressing Sort orders the rows that are there. Rows that land later go below them, under "Arrived after you sorted", each marked new, so nothing above them moves.
+    </p>
+    <p>
+      A Sort all button merges the new rows in when the person asks for it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      In the demo's replay there is a decision every half second from 1 s to 8 s, and the click lands half a second after each read, an assumption of the script.
+    </p>
+    <p>
+      The old table booked a dearer flight at 12 of the 15 moments, up to €59 more, and 3 clicks landed on a row that had just moved. One of those 3 booked the €189 flight by luck, unread. The new table booked the €189 flight at all 15 and moved no row. The cost is time: a person who waits for Cheapest waits up to 7 s, 3.5 s on average.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Live sort and a Cheapest label on whatever has arrived (broken) vs. a count of answers so far, later rows kept below as new, and Cheapest held until the stream says done (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Decide at any moment</h2>
+  <div class="tone-junior">
+    <p>
+      Pick when the person decides, then press "Play the run". Try 3 s and then 2.5 s, in both versions.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The person sorts by fare, reads the row marked Cheapest and clicks the same spot half a second later. The last line replays all 15 moments from 1 s to 8 s.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The arrival times are scripted. The table, the labels and the row under the click all come from the same functions, so a booking is whichever row sits at that position when the click lands. Try 7 s in the old table: the click books the €189 flight, which that person never read.
+    </p>
+  </div>
+
+  {% demo {"title":"A flight table that fills in one airline at a time, sorted live with a Cheapest label (broken) or sorted once with later rows kept below and Cheapest held until done (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo streams 12 flight fares into a table and shows what a person books when they sort and choose before the last one arrives.","broken":"Live sort, Cheapest at once","fixed":"Sorted once, Cheapest at the end","label":"Showing: Sorted once, Cheapest at the end"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Tell screen reader users too. MDN describes <code>aria-busy="true"</code> as telling assistive technology to wait until an element's changes are complete. Set it on the table while rows arrive, set it back to false at the end, and announce the end once in a <code>role="status"</code> line, such as "All 12 airlines answered".
+    </p>
+    <p>
+      Put <code>aria-sort</code> on the header of the sorted column. MDN notes that it describes the order and does not change it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Take done from the stream, never from a row count. If the agent sends the table as AG-UI state, rows arrive as StateDelta events, lists of JSON Patch operations applied in order, and a patch that adds a row says nothing about what comes next.
+    </p>
+    <p>
+      The AG-UI docs say every run ends with RunFinished or RunError, and that no further processing occurs after RunError. Show Cheapest on RunFinished. On RunError, say the table stopped short, "9 of 12 airlines answered", as Pambou's article labels a chat reply that was stopped.
+    </p>
+    <p>
+      Field data can show the old table's problem. web.dev's CLS guide reports a layout shift when a visible element changes its start position between frames, and an added element is no shift unless it moves others. A row added at the bottom moves nothing. A row sorted in above moves every row under it, and only shifts within 500 ms of a click, tap or key press are flagged <code>hadRecentInput</code> so they can be left out.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      An airline that never answers must not leave the table "more arriving" forever. Give the search a deadline, end the run with a count, and label the winner "Cheapest of the 11 that answered".
+    </p>
+    <p>
+      The same trade-off between waiting and changing what someone is reading runs through chapter 90's retry model. Repairing cards behind a fallback kept every wait at 2 s, and 59 of 400 cards changed after people had started reading them.
+    </p>
+    <pre class="case-code"><code>const byFare = (a, b) =&gt; a.fare - b.fare;
+
+function tableView(rows, sortedIds, done) {
+  const sorted = rows.filter((r) =&gt; sortedIds.has(r.id)).sort(byFare);
+  const later = rows.filter((r) =&gt; !sortedIds.has(r.id)); // arrival order, below
+  const lowest = [...rows].sort(byFare)[0];
+  return { sorted, later, lowestId: lowest?.id, label: done ? 'Cheapest' : 'Lowest so far' };
+}</code></pre>
+    <pre class="case-code"><code>test('a row that lands after the sort goes below, and Cheapest waits for the end', () =&gt; {
+  const rows = [{ id: 'a', fare: 248 }, { id: 'c', fare: 231 }, { id: 'e', fare: 219 }, { id: 'k', fare: 189 }];
+  const v = tableView(rows, new Set(['a', 'c', 'e']), false);
+  expect(v.sorted.map((r) =&gt; r.id)).toEqual(['e', 'c', 'a']);
+  expect(v.later.map((r) =&gt; r.id)).toEqual(['k']);
+  expect([v.lowestId, v.label]).toEqual(['k', 'Lowest so far']);
+});</code></pre>
+    <p>
+      Skip all of this when the table arrives in one message, or when nobody sorts it or acts on it. A table that is complete when it is first drawn has nothing to hold back.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A flight table fills in one airline at a time. With 5 of 12 airlines in, the €219 row has the lowest fare. What does the fixed table in the case show?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Cheapest on that row, with a short delay before it can be booked</button>
+    <button class="case-check__opt" data-correct>Lowest so far on that row, and how many airlines have answered</button>
+    <button class="case-check__opt">No label at all, so people compare every fare themselves</button>
+  </div>
+  <p class="case-check__why">The story chapter: Vera's table reads "5 of 12 airlines answered, more arriving", marks the lowest fare Lowest so far, and shows Cheapest only when the assistant says every airline has answered.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Rows stream into a table that the person has already sorted by fare. Which way of adding a new row moves nothing that is on screen?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Add it below the sorted rows, marked new, until they sort again</button>
+    <button class="case-check__opt">Insert it at its sorted place, so the order is always right</button>
+    <button class="case-check__opt">Insert it at its sorted place, with an animation to show the move</button>
+  </div>
+  <p class="case-check__why">The concept chapter: a table that sorts on every render puts each new row at its sorted place, often above the row someone is reading, while adding the row at the bottom moves nothing on screen. The story chapter keeps later rows below, under "Arrived after you sorted".</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Streamed panels keep their place when the layout reserves a sized slot for each one first. Why doesn't that fix a table sorted while its rows stream in?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A slot per row would leave gaps, since rows are shorter than panels</button>
+    <button class="case-check__opt">Table rows can't be given a height before their content arrives</button>
+    <button class="case-check__opt" data-correct>A sorted row's place depends on its value, unknown until it arrives</button>
+  </div>
+  <p class="case-check__why">The concept chapter: a panel's slot can be drawn early because the layout says where the panel goes, but a sorted row's place depends on its value. So hold the sort until the stream ends, or keep later rows apart, marked as new.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A table that is still filling should say so, and say how many rows have come.</div>
+        <div class="tone-mid">Sort the rows that are there, keep later rows below as new, and save Cheapest for when the stream says done.</div>
+        <div class="tone-staff">Take done from the stream's end event, give it a deadline, and say how many answered when you name a winner.</div>
+      </li>
+    </ul>
+  </div>
+</section>
