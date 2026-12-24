@@ -27,6 +27,7 @@ eleventyExcludeFromCollections: true
       <pubDate>{{ post.date | rssDate }}</pubDate>
       <dc:creator>{{ site.author.name }}</dc:creator>
       <category>Writing</category>
+      <media:thumbnail url="{{ post.data.ogImage }}" />
       <description><![CDATA[{{ post.content | absoluteSrc | safe }}]]></description>
     </item>
     {% endfor %}
@@ -43,8 +44,19 @@ eleventyExcludeFromCollections: true
         <p>{{ case.title | escape }}: an interactive frontend engineering case study with broken/fixed demo, junior-to-staff tone switcher, and Casey AI guide.</p>
         <p><a href="{{ site.url }}{{ case.slug }}/">Read the full case →</a></p>
       ]]></description>
-      <media:thumbnail url="{{ site.origin }}/brand/themes/casey-share-premium.png" />
+      <media:thumbnail url="{{ site.origin }}/brand/cases/{{ case.slug }}-og.png" />
     </item>
     {% endfor %}
+    {% for entry in changelog %}{% if entry.type == 'feature' and entry.slug %}
+    <item>
+      <title>{{ entry.title | escape }}</title>
+      <link>{{ site.url }}{{ entry.slug }}/</link>
+      <guid isPermaLink="false">{{ site.url }}{{ entry.slug }}/#{{ entry.date }}</guid>
+      <pubDate>{{ entry.date | rssDate }}</pubDate>
+      <dc:creator>{{ site.author.name }}</dc:creator>
+      <category>New on the Casebook</category>
+      <description>{{ entry.title | escape }}</description>
+    </item>
+    {% endif %}{% endfor %}
   </channel>
 </rss>

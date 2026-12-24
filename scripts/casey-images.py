@@ -279,7 +279,7 @@ def write_case_og_images(slugs: list[str] | None = None) -> None:
     items = []
     for case in cases:
         track = " ".join(TRACK_LABEL_OVERRIDES.get(p, p.capitalize()) for p in case["track"].split("-"))
-        meta = f"{track} · Pro case" if case.get("tier") == "pro" else f"{track} case"
+        meta = f"{track} · Advanced case" if case.get("tier") == "pro" else f"{track} case"
         items.append((case["title"], meta, ROOT / "public/brand/cases" / f"{case['slug']}-og.png"))
     _og_cards(items, "present")
 
@@ -292,6 +292,34 @@ def write_post_og_images() -> None:
         if m:
             items.append((m.group(1), "Write-up", ROOT / "public/brand/writing" / f"{md.parent.name}-og.png"))
     _og_cards(items, "read")
+
+
+def write_page_og_images() -> None:
+    """Cards at public/brand/pages/{path}-og.png for pages without their own, read from a built _site."""
+    site = ROOT / "_site"
+    items = []
+    for html in sorted(site.rglob("index.html")):
+        rel = html.parent.relative_to(site).as_posix()
+        if rel == ".":
+            continue
+        if rel.count("/") > 1 or ("/" in rel and rel.split("/")[0] in ("companies", "library", "challenges", "account")):
+            continue
+        text = html.read_text(encoding="utf-8")
+        og = re.search(r'<meta property="og:image" content="([^"]*)"', text)
+        if 'content="noindex' in text or not og or not ("casey-share-premium" in og.group(1) or "/brand/pages/" in og.group(1)):
+            continue
+        title = re.search(r'<meta property="og:image:alt" content="([^"]*)"', text).group(1)
+        title = re.sub(r", Casey guide, The Frontend Casebook$", "", title).replace("&amp;", "&").replace("&#39;", "'").replace("&quot;", '"').strip() or "The Frontend Casebook"
+        top = rel.split("/")[0]
+        chapter = re.match(r"book/(\d+)-", rel)
+        if chapter:
+            title = re.sub(r"^\d+\s*·\s*", "", title)
+        meta = f"Frontend Design Mastery · Chapter {chapter.group(1)}" if chapter else {"book": "From Frontend Design Mastery", "tools": "Free tool · runs in your browser", "quiz": "Practice"}.get(top, "")
+        if rel == "tools/predict":
+            meta = "Practice · JavaScript"
+        key = rel.replace("/", "-")
+        items.append((title, meta, ROOT / "public/brand/pages" / f"{key}-og.png"))
+    _og_cards(items, "present")
 
 
 def _og_cards(items: list, pose: str) -> None:
@@ -362,6 +390,9 @@ def main() -> None:
     if cmd in ("all", "og-posts"):
         print("Writing post OG images…")
         write_post_og_images()
+    if cmd == "og-pages":
+        print("Page OG images (needs a built _site)…")
+        write_page_og_images()
     if cmd in ("all", "og-cases"):
         print("Per-case OG images…")
         write_case_og_images([a for a in sys.argv[2:] if not a.startswith("--")] or None)

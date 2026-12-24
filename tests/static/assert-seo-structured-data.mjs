@@ -32,12 +32,9 @@ function extractJsonLd(html) {
   return schemas;
 }
 
+const isType = (n, type) => [n?.['@type']].flat().includes(type);
 function hasType(schemas, type) {
-  return schemas.some((s) => {
-    if (s['@type'] === type) return true;
-    if (s['@graph']) return s['@graph'].some((n) => n['@type'] === type);
-    return false;
-  });
+  return schemas.flat().some((s) => isType(s, type) || (s['@graph'] || []).some((n) => isType(n, type)));
 }
 
 // ── Hub ───────────────────────────────────────────────────────────────────────
@@ -57,8 +54,8 @@ if (caseHtml) {
   if (!hasType(schemas, 'BreadcrumbList')) errors.push(`${SAMPLE_SLUG}: missing BreadcrumbList JSON-LD`);
 
   // BreadcrumbList must not contain ?track= (broken URL regression)
-  const breadcrumb = schemas.flatMap((s) =>
-    s['@type'] === 'BreadcrumbList' ? [s] : (s['@graph'] || []).filter((n) => n['@type'] === 'BreadcrumbList')
+  const breadcrumb = schemas.flat().flatMap((s) =>
+    isType(s, 'BreadcrumbList') ? [s] : (s['@graph'] || []).filter((n) => isType(n, 'BreadcrumbList'))
   );
   for (const bc of breadcrumb) {
     const items = bc.itemListElement || [];
@@ -71,8 +68,8 @@ if (caseHtml) {
   }
 
   // LearningResource must have isAccessibleForFree and learningResourceType
-  const lr = schemas.flatMap((s) =>
-    s['@type'] === 'LearningResource' ? [s] : (s['@graph'] || []).filter((n) => n['@type'] === 'LearningResource')
+  const lr = schemas.flat().flatMap((s) =>
+    isType(s, 'LearningResource') ? [s] : (s['@graph'] || []).filter((n) => isType(n, 'LearningResource'))
   );
   for (const r of lr) {
     if (!r.isAccessibleForFree) errors.push(`${SAMPLE_SLUG}: LearningResource missing isAccessibleForFree`);
@@ -106,16 +103,16 @@ for (const file of readdirSync(DEPLOY, { recursive: true })) {
 // ── What agents check (is-agentic) ────────────────────────────────────────────
 const firstHeading = hubHtml.match(/<h([1-6])[\s>]/);
 if (firstHeading?.[1] !== '1') errors.push(`hub: first heading in the source is an h${firstHeading?.[1]}, not the h1`);
-const people = [hubHtml, caseHtml, readHtml('about/index.html')].flatMap((h) => extractJsonLd(h)).flatMap((s) => [s, s.author, ...(s['@graph'] || [])]).filter((n) => n?.['@type'] === 'Person');
+const people = [hubHtml, caseHtml, readHtml('about/index.html')].flatMap((h) => extractJsonLd(h)).flat().flatMap((s) => [s, s.author, ...(s['@graph'] || [])]).filter((n) => n?.['@type'] === 'Person');
 if (!people.length || people.some((n) => !n.description)) errors.push('Person JSON-LD without a description');
 if (people.some((n) => n['@id'] !== 'https://anmshpndy.com/#person' || n.url !== 'https://anmshpndy.com/')) errors.push('Person JSON-LD without the shared portfolio @id and url');
 if (!/class="case-byline">Case written by <a href="https:\/\/anmshpndy\.com\/" rel="author">/.test(caseHtml)) errors.push(`${SAMPLE_SLUG}: no "Case written by" line linking the portfolio`);
-const orgs = extractJsonLd(hubHtml).flatMap((s) => [s, s.publisher]).filter((n) => n?.['@type'] === 'Organization');
+const orgs = extractJsonLd(hubHtml).flat().flatMap((s) => [s, s.publisher]).filter((n) => n?.['@type'] === 'Organization');
 if (!orgs.length || orgs.some((n) => !n.contactPoint?.url)) errors.push('hub: Organization JSON-LD without a contactPoint');
 const contactText = readHtml('contact/index.html').replace(/<(script|style)[\s\S]*?<\/\1>|<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 if (contactText.length < 500) errors.push(`contact page: ${contactText.length} characters of text, agents want 500`);
 const chapterHtml = readHtml('book/01-debounce-throttle/index.html');
-const chapter = extractJsonLd(chapterHtml).find((s) => s.learningResourceType === 'Book chapter');
+const chapter = extractJsonLd(chapterHtml).flat().find((s) => s.learningResourceType === 'Book chapter');
 if (!chapter || chapter.author?.['@id'] !== 'https://anmshpndy.com/#person' || !/^https:\/\/github\.com\//.test(chapter.isBasedOn?.codeRepository || '') || chapter.isPartOf?.['@type'] !== 'Book') errors.push('book chapter: LearningResource missing, or without author id, code repository or Book');
 if (!chapterHtml.includes('type="text/markdown" href="https://frontendcasebook.com/book/01-debounce-throttle/index.md"')) errors.push('book chapter: no Markdown alternate link');
 const chapterMd = readFileSync(path.join(DEPLOY, 'book/01-debounce-throttle/index.md'), 'utf8');

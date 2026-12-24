@@ -3,6 +3,7 @@ pagination:
   data: fdm.chapters
   size: 1
   alias: ch
+  addAllPagesToCollections: true
 layout: layouts/casebook-layout.njk
 navActive: book
 bookStyles: true
@@ -111,6 +112,17 @@ permalink: "/book/{{ ch.slug }}/index.html"
     <h2 id="rel-h">Cases on this topic</h2>
     <ul role="list">
       {% for c in related %}<li><a href="{{ ('/' ~ c.slug ~ '/') | url }}">{{ c.title }}</a></li>{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% set chTools = [] %}{% set seenTools = [] %}
+  {% for c in related %}{% for t in casesTools[c.slug] or [] %}{% if not (t.url in seenTools) %}{% set seenTools = (seenTools.push(t.url), seenTools) %}{% set chTools = (chTools.push(t), chTools) %}{% endif %}{% endfor %}{% endfor %}
+  {% if chTools | length %}
+  <section class="book-related" aria-labelledby="tools-h">
+    <h2 id="tools-h">Tools on this topic</h2>
+    <ul role="list">
+      {% for t in chTools %}<li><a href="{{ t.url | url }}">{{ t.title }}</a></li>{% endfor %}
     </ul>
   </section>
   {% endif %}
