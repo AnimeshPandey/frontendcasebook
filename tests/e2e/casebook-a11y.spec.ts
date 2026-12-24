@@ -33,6 +33,7 @@ const DEFAULT_PAGES = [
   '/book/rounds/01-typeahead/',
   '/book/concepts/',
   '/404.html',
+  '/offline/',
   '/cases/',
   '/checked/',
   '/tracks/',
