@@ -23,7 +23,8 @@ async function openLab(page: Page, slug: string) {
       import * as prepare from '/assets/js/challenges/prepare.js';
       import * as frames from '/assets/js/challenges/frames.js';
       await prepare.loadParser();
-      window.lab = { ...prepare, ...frames, code: await frames.loadRuntime(), data: JSON.parse(document.getElementById('challenge-data').textContent) };
+      const data = JSON.parse(document.getElementById('challenge-data').textContent);
+      window.lab = { ...prepare, ...frames, code: await frames.loadRuntime(data), data };
     `,
   });
   await page.waitForFunction(() => 'lab' in window);
