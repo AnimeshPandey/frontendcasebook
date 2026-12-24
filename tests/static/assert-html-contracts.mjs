@@ -61,7 +61,7 @@ if (!/\.hub-empty\[hidden\]/.test(hubCss) && !/hub-empty\[hidden\]/.test(hubCss)
 
 // Sample live cases
 const sampleSlugs = [
-  'abort-controller-ghost-updates',
+  'fetch-race-abort',
   'focus-visible-not-outline-none',
   'static-site-zero-backend',
 ];

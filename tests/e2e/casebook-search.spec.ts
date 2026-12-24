@@ -3,7 +3,7 @@ import { resetCasebookStorage } from './helpers';
 import manifest from '../../src/_data/manifest.json' assert { type: 'json' };
 
 // The case furthest from going live, so the hourly publish can't flip it mid-run.
-const planned = manifest.cases.filter((c) => c.status !== 'live')
+const planned = manifest.cases.filter((c) => c.status === 'scheduled')
   .sort((x, y) => String(y.scheduledPublishAt ?? '9999').localeCompare(String(x.scheduledPublishAt ?? '9999')))[0];
 
 test.describe('Casebook search', () => {

@@ -279,7 +279,7 @@ const glossary = (() => {
 })();
 const tracksProgress = (() => {
   const byTrack = {};
-  manifest.cases.forEach((c) => {
+  manifest.cases.filter((c) => c.status !== 'merged').forEach((c) => {
     if (!byTrack[c.track]) byTrack[c.track] = { track: c.track, label: trackLabel(c.track), live: 0, total: 0 };
     byTrack[c.track].total += 1;
     if (c.status === 'live') byTrack[c.track].live += 1;

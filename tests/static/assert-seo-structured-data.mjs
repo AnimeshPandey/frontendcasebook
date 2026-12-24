@@ -46,7 +46,7 @@ if (hubHtml) {
 }
 
 // ── Sample case ───────────────────────────────────────────────────────────────
-const SAMPLE_SLUG = 'abort-controller-ghost-updates';
+const SAMPLE_SLUG = 'fetch-race-abort';
 const caseHtml = readHtml(`${SAMPLE_SLUG}/index.html`);
 if (caseHtml) {
   const schemas = extractJsonLd(caseHtml);

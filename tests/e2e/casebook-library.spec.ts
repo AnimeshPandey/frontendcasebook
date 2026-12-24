@@ -33,7 +33,7 @@ test.describe('Casebook library', () => {
     const res = await page.request.get('/sitemap.xml');
     expect(res.ok()).toBeTruthy();
     const body = await res.text();
-    expect(body).toContain('abort-controller-ghost-updates');
+    expect(body).toContain('fetch-race-abort');
     expect(body).toContain('focus-visible-not-outline-none');
   });
 });

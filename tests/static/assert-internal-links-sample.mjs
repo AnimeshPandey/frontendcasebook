@@ -24,7 +24,7 @@ function checkHtml(rel) {
   return bad;
 }
 
-const pages = ['index.html', 'about/index.html', 'abort-controller-ghost-updates/index.html'];
+const pages = ['index.html', 'about/index.html', 'fetch-race-abort/index.html'];
 const allBad = pages.flatMap(checkHtml);
 
 if (allBad.length) {

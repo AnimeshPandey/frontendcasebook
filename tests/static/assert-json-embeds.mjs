@@ -29,7 +29,7 @@ for (const id of ids) {
 }
 
 const caseHtml = fs.readFileSync(
-  path.join(DEPLOY, 'abort-controller-ghost-updates/index.html'),
+  path.join(DEPLOY, 'fetch-race-abort/index.html'),
   'utf8'
 );
 if (!caseHtml.includes('id="casey-data"')) errors.push('case page missing casey-data');

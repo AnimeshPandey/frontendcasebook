@@ -29,7 +29,6 @@ Generated: 2026-06-01
 | gestalt-spacing-as-syntax | 5 | 5 | 5 | ✓ | — | ✓ | 2/2 | 6/7 |
 | cognitive-load-error-recovery | 5 | 5 | 5 | ✓ | — | ✓ | 2/2 | 6/7 |
 | z-index-stacking-context | 8 | 9 | 9 | ✓ | ✓ | ✓ | 3/3 | 7/7 |
-| abort-controller-ghost-updates | 9 | 10 | 10 | ✓ | ✓ | ✓ | 3/3 | 7/7 |
 | closure-stale-state | 9 | 10 | 10 | ✓ | ✓ | ✓ | 3/3 | 7/7 |
 | event-loop-one-thread | 9 | 10 | 10 | ✓ | ✓ | ✓ | 3/3 | 7/7 |
 | skeleton-screens-perceived-speed | 9 | 10 | 10 | ✓ | ✓ | ✓ | 3/3 | 7/7 |

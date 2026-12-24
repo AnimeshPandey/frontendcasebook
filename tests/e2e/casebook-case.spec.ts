@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { resetCasebookStorage, waitForCaseyCompanion } from './helpers';
 
-const FLAGSHIP = '/abort-controller-ghost-updates/';
+const FLAGSHIP = '/fetch-race-abort/';
 
 test.describe('Casebook case page', () => {
   test.beforeEach(async ({ page }) => {
@@ -33,7 +33,7 @@ test.describe('Casebook case page', () => {
     const href = await next.getAttribute('href');
     expect(href).toMatch(/\/[a-z0-9-]+\//);
     await next.click();
-    await expect(page).not.toHaveURL(/abort-controller-ghost-updates/);
+    await expect(page).not.toHaveURL(/fetch-race-abort/);
     await expect(page.locator('.case-cover__title')).toBeVisible();
   });
 
@@ -54,7 +54,7 @@ test.describe('Casebook case page', () => {
     await page.locator('.case-chapter[data-chapter="takeaway"]').scrollIntoViewIfNeeded();
     await page.waitForTimeout(2500);
     const state = await page.evaluate(() => window.CaseyCompanion?.getState());
-    expect(state?.casesStarted).toContain('abort-controller-ghost-updates');
+    expect(state?.casesStarted).toContain('fetch-race-abort');
   });
 
   test('all sample live cases return 200', async ({ page }) => {

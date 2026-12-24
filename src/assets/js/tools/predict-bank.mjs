@@ -1011,7 +1011,7 @@ Promise.race([timer(60, 'request'), timer(10, 'timeout')]).then((winner) => {
 });`,
     expected: ['timeout timer fired', 'race won by timeout', 'request timer fired'],
     why: 'race settles the moment its first input settles, here the 10 ms timeout. It stops nothing: the 60 ms request still fires afterwards, so a timeout built with race needs its own way to cancel the work.',
-    case: 'abort-controller-ghost-updates',
+    case: 'fetch-race-abort',
     source: `${MDN}/JavaScript/Reference/Global_Objects/Promise/race`,
   },
   {

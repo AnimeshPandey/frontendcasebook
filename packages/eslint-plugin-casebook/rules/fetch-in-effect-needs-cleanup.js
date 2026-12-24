@@ -22,7 +22,7 @@ function changesServer(options) {
 }
 
 export default {
-  meta: meta('abort-controller-ghost-updates', 'Require a cleanup in effects that fetch', {
+  meta: meta('fetch-race-abort', 'Require a cleanup in effects that fetch', {
     cleanup: 'This effect fetches but returns no cleanup, so a slow response for old props can land after a newer one, or after unmount. Pass an AbortController signal to fetch and return () => controller.abort().',
   }),
   create(context) {

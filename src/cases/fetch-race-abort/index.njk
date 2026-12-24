@@ -3,7 +3,7 @@ description: The exact pattern to cancel in-flight fetch requests and prevent st
 slug: fetch-race-abort
 story: true
 relatedCases:
-  - slug: abort-controller-ghost-updates
+  - slug: debounce-vs-throttle-search
   - slug: event-loop-one-thread
 ---
 
@@ -17,7 +17,7 @@ relatedCases:
     <p>Every fetch request you start should have a cancellation strategy. The two common triggers: (1) the component unmounted before the response arrived, or (2) a new request superseded the old one. Without cancellation, both result in stale-data updates, wasted bandwidth, and potential state corruption.</p>
   </div>
   <div class="tone-staff">
-    <p>This case is the networking companion to the abort-controller-ghost-updates case, focused on the raw fetch pattern without React context. The same AbortController API, applied in vanilla JS, custom hooks, and service layers.</p>
+    <p>This is a consistency problem, not a performance one. Even with a perfect debounce, a slow network or a cache miss can return answers out of order. The fix has to stop a stale answer from landing: cancel the request, or ignore any answer that isn't for the latest one. This case covers the pattern in plain JS, in React effects and in a service layer.</p>
   </div>
 <div class="case-check" data-check="predict">
   <p class="case-check__kind">Predict</p>
@@ -97,6 +97,7 @@ const [user, posts, comments] = await Promise.all([
   </div>
   <div class="tone-staff">
     <p>This bug is easy to miss. Users rarely report "stale results"; they just think search is unreliable. It's common in typeahead search, paginated tables with rapid sort and filter changes, and tabs that load data when you switch. Slow or uneven response times make the window longer. Error monitoring won't catch it, because nothing fails: every request succeeds, and the wrong one is shown.</p>
+    <p>Two other shapes of the same race. Someone clicks through tabs quickly, and the last tab shows the data of one picked before it. Or an answer lands after the user has left the page. React 17 and earlier warned "Can't perform a React state update on an unmounted component". React 18 removed that warning, so the leftover request now runs to the end in silence.</p>
   </div>
 <div class="case-check" data-check="spot">
   <p class="case-check__kind">Spot it</p>
@@ -258,7 +259,16 @@ controller.abort();</code></pre>
       <li><strong>AbortSignal.timeout(ms)</strong>: creates a signal that aborts by itself after N ms, no controller needed. It rejects with a <code>TimeoutError</code>, not an <code>AbortError</code>, so a timeout still reaches your error handling</li>
       <li><strong>One signal, many fetches</strong>: pass the same signal to multiple <code>fetch()</code> calls in a <code>Promise.all</code>; one <code>abort()</code> cancels all of them</li>
       <li><strong>TanStack Query</strong>: passes an <code>AbortSignal</code> to your query function. It only cancels the request if you hand that signal on to <code>fetch()</code></li>
+      <li><strong>AbortSignal.any([a, b])</strong> (Chrome 116, Firefox 124, Safari 17.4): one signal that aborts when any of its inputs does, such as "the user pressed Cancel, or 10 seconds passed"</li>
     </ul>
+    <p>When the call can't take a signal, React's docs give a second fix: set an <code>ignore</code> flag in the cleanup and check it before you set state. Each run of the effect has its own flag, so an answer from an old run is dropped. The request still runs to the end; abort also stops it.</p>
+    <pre class="case-code"><code>React.useEffect(() =&gt; {
+  let ignore = false;
+  loadResults(query).then((data) =&gt; {
+    if (!ignore) setResults(data);
+  });
+  return () =&gt; { ignore = true; };
+}, [query]);</code></pre>
   </div>
   <div class="tone-staff">
     <p>At library/service layer scale, encode abort support in your fetch wrapper:</p>
@@ -292,6 +302,13 @@ class ApiService {
   }
 }</code></pre>
     <p>This gives you named cancellation: cancel all "search" requests without touching "user-profile" requests. It helps in tab-based UIs or wizard flows, where leaving a step should cancel only that step's data. It also saves the browser work, but don't count on it saving the server any: most backends finish the query unless they check for a closed connection. And never treat it as undo. A <code>POST</code> you abort may already have been processed.</p>
+    <p>A signal works beyond <code>fetch</code>. Pass it to <code>addEventListener(type, fn, { signal })</code> and the listener is removed on abort; pass it to a stream's <code>pipeTo(dest, { signal })</code> and the pipe stops. For your own long work, check <code>signal.aborted</code> between steps, and pass a reason to <code>abort(reason)</code> so the code that catches it can read <code>signal.reason</code> and tell a user's cancel from a timeout.</p>
+    <pre class="case-code"><code>async function processAll(items, signal) {
+  for (const item of items) {
+    if (signal.aborted) return; // stop between steps
+    await processItem(item);
+  }
+}</code></pre>
     <p>Skip it when a request is cheap and its answer can't go stale, such as a config file loaded once at startup: a controller there is code with no job. And abort only stops the browser waiting; a POST the server already received still runs, so writes need to be safe to repeat.</p>
   </div>
 </section>
@@ -313,13 +330,13 @@ class ApiService {
 </div>
 <div class="case-check" data-check="recall">
   <p class="case-check__kind">Question 2 of 3</p>
-  <p class="case-check__q">Where does <code>abort()</code> belong in a React effect that fetches?</p>
+  <p class="case-check__q">Someone clicks Save twice quickly. Should the second click abort the first save request?</p>
   <div class="case-check__options">
-    <button class="case-check__opt" data-correct>In the effect's cleanup function</button>
-    <button class="case-check__opt">In the component body, on every render</button>
-    <button class="case-check__opt">In the fetch's <code>.then()</code> handler</button>
+    <button class="case-check__opt" data-correct>No: abort stops the browser waiting, not the server writing</button>
+    <button class="case-check__opt">Yes: abort rolls back the first save on the server</button>
+    <button class="case-check__opt">Yes: the server sees the cancel and skips the first save</button>
   </div>
-  <p class="case-check__why">Cleanup runs before the next effect and on unmount, which are exactly the moments a request goes stale.</p>
+  <p class="case-check__why">The server may already have stored the first save. Let it finish, and make the save safe to repeat.</p>
 </div>
 <div class="case-check" data-check="recall">
   <p class="case-check__kind">Question 3 of 3</p>
