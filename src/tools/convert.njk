@@ -1,0 +1,93 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: cases
+title: "Converters"
+description: "Six converters for everyday frontend work: decode a JWT, turn a cURL command into fetch, diff two JSON documents, write TypeScript types from JSON, turn HTML into JSX and clean an SVG. Each one says what it changed and why, with the case behind it. All in your browser."
+hubStyles: true
+toolStyles: true
+toolCsp: "connect-src 'self'; form-action 'none'"
+permalink: /tools/convert/index.html
+---
+{% from "partials/tools.njk" import privacy, builtWith %}
+{% set field = 'class="tool-paste__box" spellcheck="false" autocomplete="off" autocapitalize="off"' %}
+<link rel="stylesheet" href="{{ '/assets/css/tools-decide.css' | url }}">
+<div class="casebook-hub tool" data-tool="convert">
+  <header class="casebook-hub__hero">
+    <p class="tool-crumb"><a href="{{ '/tools/' | url }}">Tools</a></p>
+    <h1 class="casebook-hub__title">{{ tools.convert.title }}</h1>
+    <p class="casebook-hub__subtitle">{{ tools.convert.summary }}</p>
+  </header>
+  <nav aria-label="Converters on this page">
+    <ul class="conv-nav" role="list">
+      <li><a href="#jwt">JWT decoder</a></li>
+      <li><a href="#curl">cURL to fetch</a></li>
+      <li><a href="#diff">JSON diff</a></li>
+      <li><a href="#types">JSON to TypeScript</a></li>
+      <li><a href="#jsx">HTML to JSX</a></li>
+      <li><a href="#svg">SVG cleaner</a></li>
+    </ul>
+  </nav>
+  <script type="application/json" data-cases>{{ toolCases.convert | dump | replace("<", "\\u003c") | safe }}</script>
+
+  <section class="tool-section conv" id="jwt" aria-labelledby="conv-jwt">
+    <h2 class="tool-section__title" id="conv-jwt">JWT decoder</h2>
+    <p class="tool-note">Reads the header and payload and shows the times as dates. It does not check the signature: that needs the key.</p>
+    <div class="tool-field"><label for="jwt-in">A JSON Web Token, with or without "Bearer"</label><textarea id="jwt-in" rows="4" {{ field | safe }} data-in="jwt"></textarea></div>
+    <div class="tool-samples"><button type="button" class="btn btn--ghost" data-sample="jwt">Try a sample token</button></div>
+    <p class="tool-status" role="status" data-status="jwt"></p>
+    <div data-out="jwt"></div>
+  </section>
+
+  <section class="tool-section conv" id="curl" aria-labelledby="conv-curl">
+    <h2 class="tool-section__title" id="conv-curl">cURL to fetch</h2>
+    <p class="tool-note">In DevTools, right-click a request in the Network panel and choose Copy as cURL (bash). It leaves out the headers a browser sets itself, and says which headers make the browser ask first.</p>
+    <div class="tool-field"><label for="curl-in">A curl command</label><textarea id="curl-in" rows="6" {{ field | safe }} data-in="curl"></textarea></div>
+    <div class="tool-samples"><button type="button" class="btn btn--ghost" data-sample="curl">Try a sample command</button></div>
+    <p class="tool-status" role="status" data-status="curl"></p>
+    <div data-out="curl"></div>
+  </section>
+
+  <section class="tool-section conv" id="diff" aria-labelledby="conv-diff">
+    <h2 class="tool-section__title" id="conv-diff">JSON diff</h2>
+    <p class="tool-note">Lists every path that was added, removed, changed or changed type. Arrays are compared position by position.</p>
+    <div class="decide-grid">
+      <div class="tool-field"><label for="diff-a">Before</label><textarea id="diff-a" rows="8" {{ field | safe }} data-in="diff"></textarea></div>
+      <div class="tool-field"><label for="diff-b">After</label><textarea id="diff-b" rows="8" {{ field | safe }} data-in="diff"></textarea></div>
+    </div>
+    <div class="tool-samples"><button type="button" class="btn btn--ghost" data-sample="diff">Try two sample responses</button></div>
+    <p class="tool-status" role="status" data-status="diff"></p>
+    <div data-out="diff"></div>
+  </section>
+
+  <section class="tool-section conv" id="types" aria-labelledby="conv-types">
+    <h2 class="tool-section__title" id="conv-types">JSON to TypeScript</h2>
+    <p class="tool-note">Writes interfaces from a sample. Items of an array are merged, so a key missing from some of them becomes optional.</p>
+    <div class="tool-field"><label for="types-in">A JSON sample, such as an API response</label><textarea id="types-in" rows="8" {{ field | safe }} data-in="types"></textarea></div>
+    <div class="tool-field"><label for="types-name">Name of the top type</label><input id="types-name" type="text" value="Response" {{ 'spellcheck="false" autocomplete="off" autocapitalize="off"' | safe }} data-in="types" data-name></div>
+    <div class="tool-samples"><button type="button" class="btn btn--ghost" data-sample="types">Try a sample response</button></div>
+    <p class="tool-status" role="status" data-status="types"></p>
+    <div data-out="types"></div>
+  </section>
+
+  <section class="tool-section conv" id="jsx" aria-labelledby="conv-jsx">
+    <h2 class="tool-section__title" id="conv-jsx">HTML to JSX</h2>
+    <p class="tool-note">Renames attributes for React, turns style into an object, closes empty elements and wraps several top-level elements in a fragment.</p>
+    <div class="tool-field"><label for="jsx-in">HTML</label><textarea id="jsx-in" rows="8" {{ field | safe }} data-in="jsx"></textarea></div>
+    <div class="tool-samples"><button type="button" class="btn btn--ghost" data-sample="jsx">Try a sample form</button></div>
+    <p class="tool-status" role="status" data-status="jsx"></p>
+    <div data-out="jsx"></div>
+  </section>
+
+  <section class="tool-section conv" id="svg" aria-labelledby="conv-svg">
+    <h2 class="tool-section__title" id="conv-svg">SVG cleaner</h2>
+    <p class="tool-note">Removes editor leftovers and anything that can run script, adds a viewBox when it can, and checks the image has a name or is hidden from screen readers.</p>
+    <div class="tool-field"><label for="svg-in">SVG markup</label><textarea id="svg-in" rows="8" {{ field | safe }} data-in="svg"></textarea></div>
+    <div class="tool-samples"><button type="button" class="btn btn--ghost" data-sample="svg">Try an exported icon</button></div>
+    <p class="tool-status" role="status" data-status="svg"></p>
+    <div data-out="svg"></div>
+  </section>
+
+  {{ builtWith(tools.convert, toolCases.titles) }}
+  {{ privacy("Everything is converted in this browser. The SVG preview runs in a sandboxed frame with no network and no script.") }}
+</div>
+<script type="module" src="{{ '/assets/js/tools/convert-page.mjs' | url }}"></script>
