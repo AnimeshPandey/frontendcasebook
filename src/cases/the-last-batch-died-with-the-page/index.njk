@@ -1,0 +1,203 @@
+---
+description: "A magazine's analytics script sent the last batch of each visit with a plain fetch() from an unload handler. In the demo's 10,000 visits the page was torn down before 8,801 of those requests finished, and on phones closed from the app switcher unload never ran at all. A beacon sent when visibilitychange reports hidden lost none."
+slug: the-last-batch-died-with-the-page
+relatedCases:
+  - slug: observability-rum-dashboard
+  - slug: rum-vs-lab
+  - slug: offline-queue-sync
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Nobody read to the end</h2>
+  <div class="tone-junior">
+    <p>
+      Kalinda edits an online magazine. Her analytics dashboard said that almost nobody read an article to the end. The comments, which sit right below the last paragraph, told a different story: people finished articles and wrote about them every day.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The magazine's script records events as people read: a page view, how far they have scrolled, and <code>read_to_end</code> at the last paragraph. It sends them in a batch every 10 seconds, and sends whatever is left with a plain <code>fetch()</code> from an <code>unload</code> handler. Reaching the end is one of the last things a reader does, so <code>read_to_end</code> waits for that final batch. The demo replays 10,000 visits in which every reader gets to the end, and the dashboard counts 1,199 of them.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      That 1,199 is the old script's best case, in a browser that still runs <code>unload</code>. Readers on phones often switch to another app and close the browser from the app switcher later. Then <code>unload</code> never fires, and their last batch is never even started. In current Chrome the handler doesn't run at all: Chrome no longer fires <code>unload</code> by default, except on iOS, unless a site opts back in.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Send on hidden, in a request that outlives the page</h2>
+  <div class="tone-junior">
+    <p>
+      Two things decide whether the last batch arrives: when the page sends it, and how. The browser fires <code>visibilitychange</code>, with <code>document.visibilityState</code> set to <code>"hidden"</code>, when the reader switches tab, follows a link, closes the tab or switches to another app. MDN calls this the last event a page can reliably observe, so it is the moment to send what is left. The request has to survive the page too, and <code>navigator.sendBeacon()</code> hands it to the browser, which keeps sending it after the page is gone.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      When a page is torn down, the browser cancels the fetches it still has running, unless they are marked keepalive. A plain <code>fetch()</code> started as the page goes away races that teardown, and no code is left to notice when it loses. <code>sendBeacon(url, data)</code> always sends a keepalive POST, and <code>fetch(url, { method: 'POST', body, keepalive: true })</code> does the same and lets you pick the method and headers. The Fetch spec caps the keepalive bodies a page has in flight at 64 KiB in total, so this suits a small final batch.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      <code>unload</code>, <code>beforeunload</code> and <code>pagehide</code> are the events older code used for this. MDN says none of them fire when a phone user switches to another app and later closes the browser from the app manager, and the Page Lifecycle guide adds closing a tab from the mobile tab switcher. A page the user leaves always passes through hidden first, so a flush on <code>visibilitychange</code> covers every exit those events covered. <code>pagehide</code> is the fallback for browsers that lack <code>visibilitychange</code>.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Two changes to the last flush</h2>
+  <div class="tone-junior">
+    <p>
+      Jarek, who wrote the script, changed two things. The last batch now goes when <code>visibilitychange</code> reports hidden, and it goes with <code>navigator.sendBeacon()</code>. The call returns <code>true</code> as soon as the browser has queued the batch, so the page has nothing to wait for. In the demo, all 10,000 readers who reached the end now show up on Kalinda's dashboard.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the demo's 10,000 visits, the old script lost 8,801 last batches, 88.0%, in a browser that runs <code>unload</code>, and all 10,000 on phones closed from the app switcher. The new one lost none in either case. The 26,403 lost events all came from the last seconds of a visit: scroll 100%, <code>read_to_end</code> and time on page. The earlier batches had arrived every time, so page views and most of the scroll data looked plausible, and nobody suspected the script.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Leif, reviewing the change, asked what a beacon can't do. It sends a POST, and the page never sees the response. A <code>true</code> return means the batch was queued, and says nothing about whether the server got it. Every keepalive body the page has in flight shares the 64 KiB, and a call that would go past it returns <code>false</code> and sends nothing. So the script sends batches of at most 50 events, empties its queue only after a <code>true</code>, and saves whatever was refused in <code>localStorage</code> for the next visit.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A plain fetch() in an unload handler, which races the teardown or never runs (broken) vs. sendBeacon() when visibilitychange reports hidden (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>End 10,000 visits</h2>
+  <div class="tone-junior">
+    <p>
+      Press "End 10,000 visits" in both versions. The list follows one reader through four batches of events, and shows what happened to the last one.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the broken version, press "Follow the next visit" until a request wins the race: visit 15 is the first, needing 40 ms on a page torn down after 92 ms. Then tick "On a phone", and the broken version never sends a last batch at all.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The timings come from the book chapter's model: each request needs 20 to 300 ms, and the page is torn down 0 to 100 ms after the handler runs. They are made up, so 88.0% belongs to the model, and any request racing a teardown can lose. A beacon wins because it isn't racing: the browser carries it after the page is gone.
+    </p>
+  </div>
+
+  {% demo {"title":"10,000 visits to an article page, with the last batch of analytics sent by a plain fetch from an unload handler (broken) or by a beacon when the page is hidden (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo ends 10,000 simulated visits and counts how many last batches of analytics events arrive when they are sent with a plain fetch from unload, or with a beacon when the page is hidden.","broken":"fetch() in unload","fixed":"Beacon on hidden","label":"Showing: Beacon on hidden"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Send whatever is queued each time the page is hidden. A reader who switches to another tab and comes back is still on the same visit, and a page can be hidden many times before it is closed. An empty queue sends nothing, so flushing on every hide costs little.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Send the batch as a string. It goes as <code>text/plain</code>, which the Beacon spec sends without CORS. A <code>Blob</code> typed <code>application/json</code> makes the beacon a CORS request, and MDN's compatibility data notes that Chrome won't send one at all. Nothing reads the reply, so the spec suggests the collector answer 204 No Content.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The web-vitals library reports CLS and INP when the page becomes hidden, so those values travel in the last batch as well. With the old flush, those values reached the dashboard only from the visits whose last request happened to win the race. A <code>true</code> from <code>sendBeacon()</code> still isn't delivery: the Beacon spec says the call tells you nothing about whether the transfer succeeded.
+    </p>
+    <pre class="case-code"><code>// Before: unload often never runs, and a plain fetch dies with the page.
+addEventListener('unload', () =&gt; {
+  fetch('/collect', { method: 'POST', body: JSON.stringify(queue) });
+});</code></pre>
+    <pre class="case-code"><code>const queue = JSON.parse(localStorage.getItem('unsent') || '[]');
+localStorage.removeItem('unsent');
+
+export function track(type, data = {}) {
+  queue.push({ type, ...data, t: Date.now() });
+}
+
+export function flush(send = (body) =&gt; navigator.sendBeacon('/collect', body)) {
+  while (queue.length) {
+    const batch = queue.slice(0, 50);
+    if (!send(JSON.stringify(batch))) return false; // over the shared 64 KiB
+    queue.splice(0, batch.length);
+  }
+  return true;
+}
+
+setInterval(flush, 10_000);
+document.addEventListener('visibilitychange', () =&gt; {
+  if (document.visibilityState !== 'hidden') return;
+  if (flush()) localStorage.removeItem('unsent');
+  else localStorage.setItem('unsent', JSON.stringify(queue));
+});</code></pre>
+    <pre class="case-code"><code>test('a refused beacon leaves its events in the queue', () =&gt; {
+  const sent = [];
+  track('read_to_end');
+  expect(flush(() =&gt; false)).toBe(false);
+  expect(flush((body) =&gt; sent.push(body) &gt; 0)).toBe(true);
+  expect(JSON.parse(sent[0])[0].type).toBe('read_to_end');
+});</code></pre>
+    <p>
+      A page that sends each event in its own beacon as it happens has no last batch to lose. Batching pays off once events are frequent, and then the batch sent on hidden is the one that carries the end of every visit.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">The magazine's script sends its last batch of events from an unload handler. Which event does the case move it to?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">beforeunload, since it fires just before the page starts to unload</button>
+    <button class="case-check__opt" data-correct>visibilitychange, when document.visibilityState becomes hidden</button>
+    <button class="case-check__opt">pagehide, since it fires every time the reader closes the page</button>
+  </div>
+  <p class="case-check__why">The concept chapter: MDN calls the change to hidden the last event a page can reliably observe, and says unload, beforeunload and pagehide don't fire when a phone user switches apps and later closes the browser from the app manager.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A script sends its last batch with a plain fetch() when the page is hidden, and the reader follows a link to another site. What happens to the request?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>It is cancelled if it hasn't finished when the page is torn down</button>
+    <button class="case-check__opt">It always arrives, because hidden fires before the page is torn down</button>
+    <button class="case-check__opt">The browser holds the next page until the request has finished</button>
+  </div>
+  <p class="case-check__why">The concept chapter: when a page is torn down, the browser cancels the fetches it still has running unless they are marked keepalive. The right event only fixes when the request starts, and in the book's model a plain fetch loses 8,801 of 10,000 races.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">navigator.sendBeacon() returns false for the last batch of a long visit. What does that tell the script?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The collector rejected the batch, so it should be sent again later</button>
+    <button class="case-check__opt">The device is offline, so the browser will send it once it is back</button>
+    <button class="case-check__opt" data-correct>Nothing was queued, since the page's keepalive bodies would pass 64 KiB</button>
+  </div>
+  <p class="case-check__why">The story chapter: a true return only means the batch was queued, every keepalive body in flight shares 64 KiB, and a call that would go past it returns false and sends nothing. So the script keeps what was refused for the next visit.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Send the last events when the page is hidden, and hand them to the browser with a beacon.</div>
+        <div class="tone-mid">A plain fetch() races the teardown, and a keepalive request outlives the page.</div>
+        <div class="tone-staff">Flush on every hide, stay under the shared 64 KiB, and read true as queued, never as delivered.</div>
+      </li>
+    </ul>
+  </div>
+</section>
