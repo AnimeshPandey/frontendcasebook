@@ -1,0 +1,211 @@
+---
+description: "An autosave with a 3 second debounce saved only when Fenna paused, so one crash lost 181 keystrokes of a cover letter. With maxWait 5 s and a save when the tab is hidden, it made about as many saves as a 1 second debounce and never lost more than 35."
+slug: autosave-waited-for-a-pause-that-never-came
+relatedCases:
+  - slug: debounce-vs-throttle-search
+  - slug: local-storage-quota
+  - slug: offline-queue-sync
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The draft stopped mid-word</h2>
+  <div class="tone-junior">
+    <p>
+      Fenna spent five minutes on the cover letter box of an online job application. Then the browser tab crashed. When the page opened again, the draft was there, but it ended in the middle of a word: "the rest of us argue less a". Everything typed after that was gone.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The form saved drafts with a 3 second debounce. Every keystroke restarted a 3 second timer, and the save ran only when the timer finished. In the demo's replay of those five minutes, Fenna typed for 45 seconds without one 3 second pause. The last save ran just before that stretch began, so the crash took 181 keystrokes with it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A trailing debounce puts no limit on unsaved work. It postpones the save for as long as keys keep arriving, so the people who type fastest and longest lose the most. A longer wait cuts requests and raises the loss: in the demo, a 1 second debounce makes 58 saves in five minutes and can lose 55 keystrokes, and a 3 second one makes 19 and can lose 181.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Give the save a deadline</h2>
+  <div class="tone-junior">
+    <p>
+      An autosave has two jobs: send few requests, and lose little when the tab dies. A debounce does the first job. Each keystroke restarts a short timer, and the save runs only when the timer runs out, so it waits for a pause. For the second job, add a deadline: no keystroke waits more than 5 seconds for a save, whether the person pauses or not.
+    </p>
+    <p>
+      Then also save the moment the tab is hidden. That is the last thing a page can reliably notice before it may be closed.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Lodash's debounce has a maxWait option, which its docs describe as "the maximum time func is allowed to be delayed before it's invoked". A throttle with leading and trailing edges gives a similar ceiling: it saves at most once per window and still catches the last keystroke at the end.
+    </p>
+    <p>
+      In the demo, a 3 second debounce with maxWait 5 s makes 59 saves in five minutes and never loses more than 35 keystrokes. A 5 second throttle makes 61 and never loses more than 28.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The cap sets the worst case: a crash loses at most the keys typed in one window. The fastest 5 seconds of the replay hold 35 keystrokes, which is the maxWait version's worst loss. So choose the cap from how much work you can afford to lose, and count requests second.
+    </p>
+    <p>
+      A crash fires no event, so only the cap bounds it. The save on <code>visibilitychange</code> covers the endings that do fire one. MDN lists them: going to a new page, switching or closing the tab, minimising or closing the browser, and on mobile switching to another app.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>About the same requests, spent differently</h2>
+  <div class="tone-junior">
+    <p>
+      Desmond had written the autosave and picked 3 seconds to keep the number of requests down. Before anyone changed it, Agnieszka asked for a test: replay five minutes of typing, crash the tab at every tenth of a second, and count what each crash loses.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Desmond had picked a 3 second debounce to keep requests down. Agnieszka put five minutes of typing through each option and crashed it at every tenth of a second. In the demo's model, saving on every keystroke sent 932 requests and lost nothing. A 1 second debounce sent 58 and could lose 55 keystrokes. Desmond's 3 seconds sent 19 and could lose 181. The same 3 seconds with maxWait 5 s sent 59 and never lost more than 35.
+    </p>
+    <p>
+      That is about as many requests as the 1 second debounce, with a ceiling on the loss that no longer depends on anyone pausing.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Reviewing Desmond's autosave, Agnieszka wrote a test that types for a full minute with no pause and expects a save every 5 seconds. A plain debounce fails it with zero saves. The team added the save on <code>visibilitychange</code> in the same change, sent with <code>keepalive</code> so the request can outlive the page.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A 3 s debounce saves only after a 3 s pause, so one crash lost 181 keystrokes (broken) vs. the same debounce with maxWait 5 s and a save when the tab is hidden, never more than 35 (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Crash the tab</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Crash the tab" in both versions. The slider starts at 4:19.5, the worst moment for the 3 second debounce. Then press "Close the tab" and compare.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Move the slider, or press "Jump to the worst moment" for each autosave. Pick "Type your own" to put your own keystrokes through the same autosave: type for 20 seconds or more without stopping, then press Escape.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The last line under the result crashes the session at every tenth of a second, as the book does. The clock is simulated, saves succeed at once and timers fire on time, so a real browser can lose more than this.
+    </p>
+  </div>
+
+  {% demo {"title":"Five minutes of typing in a job application, autosaved by a trailing debounce (broken) or by a debounce with maxWait and a save on visibilitychange (fixed), with a tab crash at a moment you pick","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo replays five minutes of typing, crashes the tab at a moment you pick, and counts the keystrokes lost by a trailing debounce and by a debounce with maxWait.","broken":"Debounce only","fixed":"Debounce with a cap","label":"Showing: Debounce with a cap"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      When the page becomes hidden, send the draft at once instead of waiting for the timer. A Lodash debounced function has a <code>flush</code> method for this: it runs the pending call immediately.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The page may be gone before an ordinary request finishes. With <code>keepalive: true</code>, the browser does not abort the request when the page unloads. MDN notes that keepalive bodies are limited to 64 KiB, so a very long draft needs a smaller request, such as only the changed part.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Timers are a weak guard once the tab is hidden. MDN gives Firefox for Android a minimum timeout of 15 minutes for inactive tabs, which it may also unload. Chrome's Page Lifecycle guide says a hidden page can be frozen, which stops its timers, or discarded with no event at all. So the save on hidden protects the hidden tab, and the cap protects the open one.
+    </p>
+    <pre class="case-code"><code>import debounce from 'lodash/debounce';
+
+let dirty = false;
+const putDraft = (keepalive) =&gt; {
+  dirty = false;
+  return fetch(`/api/drafts/${draftId}`, { method: 'PUT', body: editor.value, keepalive });
+};
+
+const autosave = debounce(() =&gt; putDraft(false), 3000, { maxWait: 5000 });
+editor.addEventListener('input', () =&gt; {
+  dirty = true;
+  autosave();
+});
+
+document.addEventListener('visibilitychange', () =&gt; {
+  if (document.visibilityState !== 'hidden' || !dirty) return;
+  autosave.cancel();
+  putDraft(true); // keepalive lets it outlive the page
+});</code></pre>
+    <pre class="case-code"><code>test('a minute of typing with no pause still saves every 5 s', () =&gt; {
+  vi.useFakeTimers();
+  const saves = [];
+  const autosave = debounce(() =&gt; saves.push(Date.now()), 3000, { maxWait: 5000 });
+  for (let t = 0; t &lt; 60_000; t += 150) {
+    autosave();
+    vi.advanceTimersByTime(150);
+  }
+  expect(saves).toHaveLength(12); // without maxWait: 0
+});</code></pre>
+    <p>
+      For a short form, saving on every change may be enough. In the demo that is 932 requests in five minutes, and nothing lost.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A form autosaves 3 seconds after the last keystroke. Whose work is most at risk if the tab crashes?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Someone who types steadily for a minute without stopping</button>
+    <button class="case-check__opt">Someone who stops for five seconds after each sentence</button>
+    <button class="case-check__opt">Nobody, since the debounce always saves the last keystroke</button>
+  </div>
+  <p class="case-check__why">The hook chapter: a trailing debounce saves only after a 3 second pause, so in the demo's replay a 45 second stretch without one held 181 unsaved keystrokes. A crash stops the timer, so the pending save never runs.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">In the demo, a 1 second debounce makes 58 saves in five minutes, and a 3 second debounce with maxWait 5 s makes 59. Why ship the second?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It saves sooner after each pause, so less is pending</button>
+    <button class="case-check__opt">It spreads its saves over quieter moments for the server</button>
+    <button class="case-check__opt" data-correct>No keystroke waits more than 5 s, however fast someone types</button>
+  </div>
+  <p class="case-check__why">The story chapter: the 1 second debounce can still lose 55 keystrokes, because its saves depend on the person pausing. The maxWait cap forces a save within 5 seconds, so the worst loss in the demo is 35.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">The fixed autosave has maxWait 5 s and also saves on visibilitychange to hidden. How much can a crash of the tab lose?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Nothing, because the hidden save runs before a crash</button>
+    <button class="case-check__opt" data-correct>At most the keystrokes typed in the last 5 seconds</button>
+    <button class="case-check__opt">Everything typed since the person's last long pause</button>
+  </div>
+  <p class="case-check__why">The concept chapter: a crash fires no event, so the save on hidden cannot help and only the cap bounds the loss. The fastest 5 seconds of the replay hold 35 keystrokes, the maxWait version's worst loss.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">An autosave that waits for a pause can wait too long, so give it a deadline.</div>
+        <div class="tone-mid">Cap the wait with maxWait or a throttle, and save again when the tab is hidden.</div>
+        <div class="tone-staff">Choose the cap from the work you can afford to lose, because a crash fires no event and only the cap bounds it.</div>
+      </li>
+    </ul>
+  </div>
+</section>
