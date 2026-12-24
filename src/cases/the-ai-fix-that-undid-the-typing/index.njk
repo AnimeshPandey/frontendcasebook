@@ -1,0 +1,216 @@
+---
+description: "Over 1,000 AI edits, replacing the file lost all 2,635 edits the person made while the model wrote. A three-way merge lost none and showed 351 conflicts."
+slug: the-ai-fix-that-undid-the-typing
+relatedCases:
+  - slug: ai-suggestion-diff-review
+  - slug: optimistic-lock-version
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Two lines, gone without a word</h2>
+  <div class="tone-junior">
+    <p>
+      Delphine asks the code editor's AI to fix a function that adds up a shopping basket. The model takes a while to write its answer, so Delphine keeps working on the same function. In the demo's replay the answer takes 21 seconds, and in that time Delphine adds a line for an empty basket and rewords the total's label.
+    </p>
+    <p>
+      The fix arrives, the editor shows the model's three changes, and Delphine accepts them. Both of the lines Delphine typed are gone, and nothing on screen said so.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The editor sent the file to the model at 0 seconds. The model's answer is a whole new file written from that copy, so it can't contain anything typed after the copy was sent. When the answer arrived at 21 seconds, the editor wrote it over the open file.
+    </p>
+    <p>
+      Hamish found the loss in review. Delphine's pull request said it handled an empty basket, and the diff had no such line.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The editor did show a diff. It compared the model's file with the copy the model read, so it listed the model's three changes. Writing the answer over the open file also deleted Delphine's two lines, and no diff compared anything with the file as it stood at 21 seconds, so that deletion never appeared.
+    </p>
+    <p>
+      In the book's model of 1,000 AI edits, people made 2,635 edits of their own while the model wrote, and writing over the file lost every one.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Merge from the version the model read</h2>
+  <div class="tone-junior">
+    <p>
+      Keep a copy of the file exactly as it was sent to the model. When the answer comes back there are three versions: that copy, the model's file, and the file now.
+    </p>
+    <p>
+      Compare the model's file with the copy to find what the model changed. Compare the file now with the copy to find what Delphine changed. Apply both. Where both changed the same lines, show the two versions and let Delphine choose.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      This is a three-way merge, the job <code>git merge-file</code> does. Its docs say it "incorporates all changes that lead from &lt;base&gt; to &lt;other&gt; into &lt;current&gt;". Here the base is the copy the model read, other is the model's file, and current is the file now.
+    </p>
+    <p>
+      It stops only where it has to: "A conflict occurs if both &lt;current&gt; and &lt;other&gt; have changes in a common segment of lines." In the book's model of 1,000 AI edits, the merge lost none of the person's 2,635 edits and showed 351 conflicts, one for each hunk the person had edited inside.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The copy is the one part that can't be added later. With only the model's file and the file now, a line diff of the demo's two files shows four differences, and nothing in them says who made which. Delphine's new line looks exactly like a line the model deleted, and the model's new import looks like a line Delphine deleted.
+    </p>
+    <p>
+      So the editor stores the text it sent with every request, and keeps it until the answer has been merged or thrown away. Two requests in flight need two copies.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Keep the copy, then merge</h2>
+  <div class="tone-junior">
+    <p>
+      Cosmo looks after the editor's AI button. Cosmo changed it to keep the copy it sends, and to merge the answer into the file instead of writing over it.
+    </p>
+    <p>
+      Delphine replayed the same 21 seconds. The empty-basket line stayed, the model's fix for quantities went in, and the label line came up as a conflict showing both versions. Delphine combined them into one line: the new wording, with the model's money format.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Before settling on the merge, Hamish tried the team's two other ideas on the same replay in the demo. Patching by line number put 2 of the model's 3 changes one line too low, because Delphine's new line had pushed everything under it down. They overwrote the first line of the loop and its closing brace.
+    </p>
+    <p>
+      Searching for each change's text and replacing it lost nothing, and 1 of the 3 changes failed to apply: the line it looked for was the one Delphine had reworded. On the book's 1,000 AI edits, line numbers put 1,146 of 3,309 hunks on the wrong lines and overwrote 236 of the person's edits, and searching failed 627 times.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Cosmo also looked at locking the file while the model writes. A lock removes every conflict, and it stops people working for the whole wait, which in the book's model is 4 to 40 seconds an edit.
+    </p>
+    <p>
+      The team kept typing allowed. Each of the book's 351 conflicts in 1,000 edits is a place where the person and the model changed the same lines, and each one needs a person to decide.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Write the model's file over the open one, 2,635 of 2,635 edits made meanwhile lost (broken) vs. a three-way merge from the version the model read, 0 lost and 351 conflicts shown (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Apply one AI edit four ways</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Apply the model's edit" in both versions. In the broken one, look for Delphine's two lines in the result. In the fixed one, find the conflict and read both sides.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Each version has two ways to apply the edit. Try "Patch by line number" in the broken one and "Search for each change's text and replace it" in the fixed one. The last line under each result runs the same way on the book's 1,000 AI edits, computed live.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Change the file yourself before you apply. Type inside a line the model changes, or delete a line above one, and see which way loses your change, moves the model's, or turns them into a conflict. Tick the diff3 box to see the copy the model read inside the conflict.
+    </p>
+  </div>
+
+  {% demo {"title":"One AI edit applied to a file that was edited while the model wrote: written over the file or patched by line number (broken), or merged from the version the model read or matched by its text (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo applies a model's edit to a file Delphine changed while the model was writing, four ways, and counts what each way loses.","broken":"Replace or patch by line","fixed":"Merge or match the text","label":"Showing: Merge or match the text"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Show each conflict where the person can choose, with both versions in view. The <code>git merge-file</code> docs say that if there are conflicts, "the user should edit the result and delete one of the alternatives." An editor can turn that into one button for each side.
+    </p>
+    <p>
+      Never pick a side for the person. Git can do that with <code>--ours</code> or <code>--theirs</code>, and an editor that quietly keeps the model's side loses the person's lines in every conflict, the same loss this case started with.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Line numbers fail twice. Any line added or deleted above a change moves it, and the model has to count lines to write them at all. Cursor's write-up on its apply model says "models are notoriously bad at counting line numbers."
+    </p>
+    <p>
+      Searching for the old text never lands in the wrong place, and it fails when that text has changed or appears more than once. Anthropic's text editor tool works this way: the old text "must match exactly, including whitespace and indentation", and the docs tell the app that runs the tool to answer several matches with an error such as "Please provide more context to make a unique match." After a failure, retry with more context or fall back to a merge.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Show the base inside each conflict. Git's diff3 style "adds a ||||||| marker and the original text before the ======= marker", so the person sees what the model read next to both changes. Read the file now and write the merge with no await in between, so no keystroke can land in the gap. A sketch, with a made-up editor API:
+    </p>
+    <pre class="case-code"><code>async function askModel(editor, prompt) {
+  const base = editor.getText();
+  const proposal = await model.edit(base, prompt);
+  const now = editor.getText(); // whatever the person typed meanwhile
+  const { lines, conflicts } = merge3(base.split('\n'), now.split('\n'), proposal.split('\n'));
+  editor.replaceAll(lines.join('\n'), { undoStop: true });
+  if (conflicts &gt; 0) editor.revealFirstConflict();
+}</code></pre>
+    <pre class="case-code"><code>test('a line typed while the model writes survives the merge', () =&gt; {
+  const base = ['a', 'b', 'c'];
+  const now = ['a', 'b', 'typed', 'c'];
+  const proposal = ['A', 'b', 'c'];
+  expect(merge3(base, now, proposal)).toEqual({ lines: ['A', 'b', 'typed', 'c'], conflicts: 0 });
+});</code></pre>
+    <p>
+      The book adds two more: an accepted AI edit should be one undo step, and an edit that is still streaming should be shown against the copy the model read and kept out of the file until it is accepted. When the file has not changed since the request, the merge gives back the model's file, so that is the one case where replacing is safe.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Delphine typed two lines while the AI wrote its fix, and the editor wrote the model's file over the open one. What happened to the two lines?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">They stayed, because the model sees the file as it is</button>
+    <button class="case-check__opt" data-correct>They were lost, because the model wrote from an older copy</button>
+    <button class="case-check__opt">They came up as conflicts for Delphine to settle</button>
+  </div>
+  <p class="case-check__why">The hook chapter: the model's answer is a whole file written from the copy sent at 0 seconds, so it can't contain anything typed after that. Writing it over the open file deleted both lines, and the diff on screen never showed it.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Delphine adds a line above two of the model's changes while the model writes. The editor then applies the changes by line number. What happens to those two?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">They apply cleanly, because the diff names exact lines</button>
+    <button class="case-check__opt">They are refused, because the old text no longer matches</button>
+    <button class="case-check__opt" data-correct>They land a line too low and overwrite other code</button>
+  </div>
+  <p class="case-check__why">The story chapter: in the demo, 2 of the model's 3 changes landed one line too low and overwrote the first line of the loop and its closing brace. On the book's 1,000 AI edits, line numbers put 1,146 of 3,309 hunks on the wrong lines.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">The editor should run a three-way merge when the model's answer arrives. What must it have kept since it sent the request?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The exact text of the file it sent to the model</button>
+    <button class="case-check__opt">A diff of the model's file against the file now</button>
+    <button class="case-check__opt">A lock that stopped the person typing meanwhile</button>
+  </div>
+  <p class="case-check__why">The concept chapter: a three-way merge needs the copy the model read as its base. A line diff of the model's file against the file now shows four differences in the demo's files and can't say who made which. The story chapter adds that a lock stops people working for the whole wait.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Anything typed while the AI writes is missing from its answer, so merge the answer in instead of writing it over the file.</div>
+        <div class="tone-mid">Keep the copy the model read, and merge its answer into the file as it is now.</div>
+        <div class="tone-staff">Store the base with each request, merge on arrival, and let the person settle the real conflicts.</div>
+      </li>
+    </ul>
+  </div>
+</section>

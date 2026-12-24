@@ -1,0 +1,222 @@
+---
+description: "3 retries per failed call sent 200 calls/s to a price service serving 70 calls/s: it never recovered. A retry budget and breaker did, 6 s after the slowdown."
+slug: ten-slow-seconds-became-an-outage
+relatedCases:
+  - slug: websocket-reconnect
+  - slug: idempotency-retry
+  - slug: fallback-model-degraded
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Fast again, and still down</h2>
+  <div class="tone-junior">
+    <p>
+      A shop shows a price on every product page, and each page asks a price service for it. One afternoon the price service slowed down for ten seconds. When the ten seconds were over it was as fast as before, and the prices still didn't come back. Every page showed a spinner where the price should be, then "Price unavailable".
+    </p>
+    <p>
+      The prices came back only when the team turned the retries off. The pages themselves, asking again and again, had kept the service down.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Every product page in a shop asks a price service for its price. In the demo's model the pages ask for 50 prices a second, and the service answers 70 calls a second, but only 20 from 30 s to 40 s. Calls wait in one queue, a page gives up on a call after 1 second, and the shop's fetch wrapper retried every failed call up to 3 times.
+    </p>
+    <p>
+      After the slowdown the pages were sending 200 calls a second, four calls for every request, to a service that answers 70. None of the 4,000 requests in the last 80 seconds got a price.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A price service slowed down for 10 seconds, and the shop's pages, which retried every failed call 3 times, kept it down. The service couldn't tell that a page had given up on a call, so it kept working through calls nobody was waiting for: 79.0% of its time, in the demo's model. Oona, who owns the fetch wrapper, added exponential backoff with jitter the next morning.
+    </p>
+    <p>
+      In the model that changes nothing. The backoff run sends 200.0 calls a second after the slowdown, 25.5% of its requests get a price, and the service never recovers, exactly as with plain retries.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A retry is one more call</h2>
+  <div class="tone-junior">
+    <p>
+      A retry feels harmless: the first call failed, so ask again. When a call fails because the service is too busy, the retry is one more call for that same busy service. With 3 retries, one request can become 4 calls.
+    </p>
+    <p>
+      A page that gives up on a call has already sent it. In the demo the service still answers it in turn, and while it does, newer calls wait behind it until their pages give up too. The queue fills with calls nobody is waiting for, and it stays full after the cause has gone.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A retry budget caps retries as a share of all calls. In the demo it is a token bucket: each request adds a tenth of a token, up to 10, and each retry spends one, so retries stay near a tenth of the traffic. The Google SRE book describes a per-client budget of the same size: "A request will only be retried as long as this ratio is below 10%."
+    </p>
+    <p>
+      A circuit breaker goes further. After 20 failed calls in 2 seconds it stops calling for 5 seconds, and pages fail at once without adding to the queue.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Backoff with jitter waits a random time before each retry, in the model up to 1, 2 and then 4 seconds. That spreads the retries out, and when every call fails, every call is still retried. Amazon's article on timeouts and retries says retries that add load during an overload "can make matters significantly worse", and can delay recovery "long after the original issue is resolved".
+    </p>
+    <p>
+      Backoff decides when retries arrive and a budget decides how many, so the book's chapter treats backoff as something to add to a budget, never a replacement for one.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>A budget, then a breaker</h2>
+  <div class="tone-junior">
+    <p>
+      Wren rewrote the retry part of the shop's fetch wrapper. Retries now come out of a small allowance, about one for every ten price requests. When the price service keeps failing, the wrapper stops calling it for five seconds, and the page shows "Price unavailable" at once. Before, a page could spin for about 4 seconds, one second for each of its four calls.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Wren, who took over the fetch wrapper, tried a budget and then a budget with a breaker in the demo's model. The budget alone recovered 19 seconds after the slowdown ended, slower than no retries at all, which took 12. The budget with the breaker recovered in 6 seconds, and 5,304 of the 6,000 requests got a price (88.4%), the most of any setting. Only 2.9% of the service's time went to calls whose page had given up.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Wren, from Oona's team, tried a retry budget, then a budget with a circuit breaker, both without backoff. In the model the budget alone recovered 19 s after the slowdown, slower than no retries at all (12 s). Once the service is fast again it has 20 calls a second to spare, and that spare capacity is what drains the queue. A tenth of 50 requests is 5 retries a second, a quarter of it. The breaker removes load while the queue is still full of dead calls: in the 10 seconds after the slowdown it turned 260 requests away at once, and all 240 calls it let through got a price. The service recovered 6 s after the slowdown.
+    </p>
+    <p>
+      Soren, who runs the price service, took the other half. Each call now says how long its page will wait, and the service drops a call once that wait has run out. The SRE book's phrase for serving it anyway is work "for which no credit will be granted".
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Every page retries each failed price call 3 times, and a 10-second slowdown never recovers (broken) vs. retries capped near a tenth of calls plus a breaker that stops calling, recovered 6 s after (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Play the two minutes</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Run 3 retries" in the broken version, then read the table from 30 seconds down. Then switch to the fixed version and press "Run budget and breaker".
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the broken version, press both buttons and compare the two summaries line by line. In the fixed version, run the budget alone and compare its recovery time with the no-retries figure in the summary.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Each run is one simulation in 100 ms steps, ported from the book's model: one queue that never drops a call, a server that never checks deadlines, and one budget and one breaker shared by every page. Backoff draws from a seeded random generator, so every run gives the same numbers.
+    </p>
+  </div>
+
+  {% demo {"title":"Two minutes of price requests to a service that slows down for 10 seconds, with 3 retries on every failed call (broken) or a 10% retry budget and a circuit breaker (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo simulates two minutes of price requests to a service that slows down for 10 seconds, first with 3 retries on every failed call, then with a retry budget and a circuit breaker.","broken":"3 retries on every call","fixed":"Retry budget and breaker","label":"Showing: Retry budget and breaker"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Where the budget and breaker live</h2>
+  <div class="tone-junior">
+    <p>
+      Tell people at once. While the wrapper has stopped calling the price service, show the page with "Prices are slow right now. Try again in a moment." and keep the rest of it working: the photos, the description and the reviews don't need the price service. Count each fallback in your monitoring too, so the outage still shows on a dashboard.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Retry in one layer only. A data library may already retry for you: In the browser, TanStack Query retries a failed query 3 times by default, doubling the wait from 1 second. On top of a fetch wrapper that also retries 3 times, one price can become 16 calls. The Google SRE book works the same sum for a backend, a frontend and a JavaScript layer that each retry 3 times: 64 attempts on the database for one user action.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The model shares one budget and one breaker among every page, and in a browser each tab has its own. A tab's budget still keeps its retries near a tenth of its calls, though every new tab starts with a full bucket of 10 tokens. A tab showing one product makes at most 4 calls for its price, so it never sees 20 failures in 2 seconds. Its breaker has to trip on a few failures in a row.
+    </p>
+    <pre class="case-code"><code>const budget = { tokens: 10 };
+const breaker = { inARow: 0, openUntil: 0 };
+
+export function takeToken() {
+  if (budget.tokens &lt; 1) return false;
+  budget.tokens -= 1;
+  return true;
+}
+
+function failed() {
+  breaker.inARow += 1;
+  if (breaker.inARow &gt;= 3) { breaker.openUntil = Date.now() + 5000; breaker.inARow = 0; }
+}
+
+export async function getPrice(id) {
+  budget.tokens = Math.min(10, budget.tokens + 0.1);
+  for (let attempt = 0; attempt &lt;= 3; attempt++) {
+    if (Date.now() &lt; breaker.openUntil) break; // fail at once, no call
+    if (attempt &gt; 0 &amp;&amp; !takeToken()) break;
+    try {
+      const res = await fetch(`/api/prices/${id}`, { signal: AbortSignal.timeout(1000) });
+      if (res.status &lt; 500) { breaker.inARow = 0; return res; }
+    } catch {}
+    failed();
+  }
+  throw new Error('Price unavailable');
+}</code></pre>
+    <pre class="case-code"><code>// If TanStack Query does the retrying, the wrapper makes one attempt.
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: (failureCount) =&gt; failureCount &lt; 3 &amp;&amp; takeToken() } },
+});</code></pre>
+    <p>
+      Amazon's article warns that breakers add modes to a system that can be "difficult to test", and can slow recovery. The model's breaker has no half-open state; Martin Fowler's version lets one trial call through after the cooldown, and closes again if it works.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A price service slows down for 10 seconds, and every page retries each failed call up to 3 times. In the demo, what happens once the service is fast again?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The pages go back to 50 calls a second and the prices return</button>
+    <button class="case-check__opt" data-correct>The pages keep sending 200 calls a second and no price gets through</button>
+    <button class="case-check__opt">The pages send fewer calls, since each request stops after 3 retries</button>
+  </div>
+  <p class="case-check__why">The demo chapter: with 3 retries the pages sent 200.0 calls a second after the slowdown to a service that answers 70, and 0 of the 4,000 requests after it got a price. Each request becomes up to four calls, and the service spends its time on calls whose page has already given up.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The team adds exponential backoff with jitter to the same 3 retries. What changes in the demo?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>When the retries arrive, not how many, so it still never recovers</button>
+    <button class="case-check__opt">It recovers, because the random waits spread the retries over time</button>
+    <button class="case-check__opt">It recovers later, because each retry now waits up to 4 seconds</button>
+  </div>
+  <p class="case-check__why">The concept chapter: backoff decides when retries arrive and a budget decides how many. Every failed call is still retried, so the demo's backoff run matches plain retries: 200.0 calls a second after the slowdown, 25.5% of requests answered, and no recovery.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">With a 10% retry budget alone, the service recovered 19 s after the slowdown, against 12 s with no retries at all. Why was the budget slower?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Its 10 starting tokens sent a burst that overloaded the service again</button>
+    <button class="case-check__opt">Budgeted retries waited for tokens, so they arrived after the timeout</button>
+    <button class="case-check__opt" data-correct>Its 5 retries a second used a quarter of the spare capacity that drains the queue</button>
+  </div>
+  <p class="case-check__why">The story chapter: once the service is fast again it has 20 calls a second to spare, and a tenth of 50 requests a second is 5 retries a second, a quarter of it. The breaker stops calling while the queue holds dead calls, which is why the budget with the breaker recovered in 6 s.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">When a service is slow because it is busy, every retry makes it busier.</div>
+        <div class="tone-mid">Cap retries at a share of all calls and stop calling a service that keeps failing, because backoff only moves retries later.</div>
+        <div class="tone-staff">Retry in one layer from a budget, let a breaker empty the queue of dead calls, and have the server drop calls past their deadline.</div>
+      </li>
+    </ul>
+  </div>
+</section>

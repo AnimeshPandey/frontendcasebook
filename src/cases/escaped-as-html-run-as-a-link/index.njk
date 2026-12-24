@@ -1,0 +1,235 @@
+---
+description: "Escaping every profile value as HTML let 5 of 30 attack placements out: 4 in an unquoted attribute, 1 in a javascript: link. An encoder per context: 0 of 30."
+slug: escaped-as-html-run-as-a-link
+relatedCases:
+  - slug: xss-innerhtml-trap
+  - slug: markdown-render-sanitize
+  - slug: csp-inline-script
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The link that opened nothing</h2>
+  <div class="tone-junior">
+    <p>
+      Dorian helps run the members' site of a stargazing club. A new member's profile had a "Website" link, and Dorian clicked it to see where it went. Nothing seemed to happen, and no page opened.
+    </p>
+    <p>
+      Something had happened, though. The link held a short script, and the browser ran it inside the club's site while Dorian was signed in. It used Dorian's account to make the new member a moderator.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The new member's website field held a javascript: URL. Every value on the profile page went through Calla's escapeHtml() helper, which turns &amp; &lt; &gt; " and ' into entities. A javascript: URL needs none of those characters, so it reached the link's href exactly as typed.
+    </p>
+    <p>
+      When Dorian clicked, the browser ran the text after javascript: as a script in the club's page. The script called the site's own API, the request carried Dorian's session cookie, and the new account became a moderator.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Escaping was on for every value, which is why the profile template had passed review. HTML escaping only holds where the way out of a value is a &lt; or a quote. In the book's model, which this case's demo runs, full HTML escaping still lets 5 of 30 attack placements out: 1 in the website link, and 4 in an old location attribute written without quotes.
+    </p>
+    <p>
+      No page opened because the script's last value was not a string. MDN gives the rule: if the completion value is not a string, "the browser only executes the code and does not navigate."
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Each place reads a value its own way</h2>
+  <div class="tone-junior">
+    <p>
+      A value can land in several kinds of place on a page: between two tags, inside an attribute, as the address of a link, or inside a script. The browser reads each place with its own rules, so each place needs its own kind of escaping.
+    </p>
+    <p>
+      HTML escaping turns &lt; into &amp;lt; and " into &amp;quot;, which the browser shows as plain characters. That keeps a value in its place between tags and inside a quoted attribute, where the only ways out are a &lt; or a quote. A link address can run code using only letters, a colon and brackets, and escaping leaves those alone.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      OWASP's Cross Site Scripting Prevention Cheat Sheet says it directly: "There are many different output encoding methods because browsers parse HTML, JS, URLs, and CSS differently. Using the wrong encoding method may introduce weaknesses or harm the functionality of your application."
+    </p>
+    <p>
+      Two places defeat an HTML escape. In an attribute with no quotes, as the same page puts it, "whitespace ends the value", so a space starts a new attribute, and that attribute can be an event handler. In an href, the browser reads the scheme first. For an untrusted URL there, OWASP asks for "Allow-list http and HTTPS URLs only" as well as an attribute encoder.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A script is the third trap. The HTML spec makes script a raw text element and gives raw text no character references, so escapeHtml's &amp;quot; reaches the JavaScript string as six literal characters. Nothing gets out in the book's model, and the handle still reads wrong.
+    </p>
+    <p>
+      A backslash before the quote keeps the string closed and still leaves the block open to attack: the HTML parser ends the script at the first &lt;/script&gt;, whatever JavaScript quotes are around it. OWASP asks for "an encoder documented for both the JavaScript string and the enclosing HTML script". JSON with &lt; written as \u003c covers both.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Thirty placements, then none</h2>
+  <div class="tone-junior">
+    <p>
+      Esme writes the site's tests. Esme took six attack strings and put each one into the five places a profile value can land: the display name, the bio's tooltip, an old location tooltip, the website link and the handle in the page's script. That makes 30 placements. In the demo, which runs the book's model, 5 of them got out.
+    </p>
+    <p>
+      Calla then gave each place its own encoder. The website link now keeps only web and email addresses. The same 30 placements: 0 got out.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Four of the five came from the location tooltip, an old template line written as title=VALUE with no quotes. A space ends a value like that, so x onmouseover=alert(1) became a title of x and a mouseover handler. The fifth was the website link.
+    </p>
+    <p>
+      Calla's fix follows the book's encoder for each context. escapeHtml stays for the name and the quoted bio. In the unquoted location every symbol becomes an entity, so a space arrives as &amp;#x20;. The website keeps only http, https and mailto and becomes about:blank otherwise, and the handle goes into the script as JSON with &lt; written as \u003c.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Esme ran the same test against older versions of the template. The first, with no escaping, let 15 of 30 out. The one that escaped only &lt; &gt; and &amp; let 11 out: 10 through the quotes and spaces it left alone, and 1 as the javascript: link. Escaping quotes as well took it to 5, and only an encoder for each place took it to 0.
+    </p>
+    <p>
+      The encoders run when the page is built, so the profile that already held a javascript: website showed about:blank as soon as the release went out, with no change to stored data. The test runs on every template change, so a new place for a value gets the six strings too.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">One HTML escape function for every place a profile value lands, so 5 of 30 attack placements get out (broken) vs. an encoder for each context, so 0 of 30 do (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Put six attacks in five places</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Run the 6 attacks" in both versions. Each row is one place on the profile page. It shows the page's HTML for one attack, and how many of the six got out there.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the broken version, read the location and website rows. The location value has no quotes around it, so a space ends it. The website link gets javascript:alert(1) exactly as typed, since it has nothing for escapeHtml to change.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The counts come from the book's model, which checks each output with simple string rules: whether it starts a tag, leaves its attribute or string, or begins with javascript: once entities are decoded. In the broken version, open "All 6 strings" on the handle row: nothing gets out, and every quote arrives as &amp;quot;.
+    </p>
+  </div>
+
+  {% demo {"title":"Six attack strings in the five places a profile value lands, with one HTML escape function everywhere (broken) or an encoder for each place (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo puts six attack strings into five places on a profile page and counts how many get out, with HTML escaping everywhere and with an encoder for each place.","broken":"escapeHtml everywhere","fixed":"An encoder for each place","label":"Showing: An encoder for each place"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Where you can, let a framework or a template engine place values for you. Vue's security guide says its text and attribute bindings are "automatically escaped". For a bound href it warns of a "potential security issue" when the URL has not been sanitized "to prevent JavaScript execution using javascript:".
+    </p>
+    <p>
+      React 19 swaps a javascript: URL in href, src, action or formAction for one that only throws an error, and lets every other scheme through. So even with a framework, check the scheme of any link a user typed.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Quote every attribute. OWASP: "Always surround attribute values with double (") or single (') quotation marks." With quotes, escapeHtml is the right encoder for an ordinary attribute like the location title, and in the demo the quoted bio lets 0 of 6 out with it.
+    </p>
+    <p>
+      For a link a user typed, parse it with new URL() and keep it only if its scheme is on your list. Then attribute-encode it: OWASP's list for an untrusted URL in an href begins with checks on the URL and ends with "Attribute encoder". A bare address such as stargazer.example has no scheme, so new URL() rejects it and the link becomes about:blank. Add https:// when the profile is saved, before the check.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The demo's encoder, like the book's, finds the scheme with a pattern. The URL spec tells the parser to "Remove all ASCII tab or newline from input" before it reads the scheme. So java, a tab, then script:alert(1) passes the pattern as a relative link, and the browser still reads it as javascript:. React's own check allows for tabs for the same reason. Parse with new URL(), which follows the same spec, and compare url.protocol.
+    </p>
+    <p>
+      Keep a Content Security Policy as the second layer. MDN: when a policy has a script-src directive and no 'unsafe-inline', inline JavaScript "is not allowed to execute", and that includes javascript: URLs. The policy stops the script when the link is clicked; the encoder is what keeps the link out of the page.
+    </p>
+    <pre class="case-code"><code>const SCHEMES = new Set(['http:', 'https:', 'mailto:']);
+
+export function safeHref(value) {
+  let url;
+  try {
+    url = new URL(value);
+  } catch {
+    return 'about:blank';
+  }
+  return SCHEMES.has(url.protocol) ? url.href : 'about:blank'; // parsed as the browser parses it
+}
+
+const json = (value) =&gt; JSON.stringify(value).replace(/&lt;/g, '\\u003c');
+
+export const profilePage = (p) =&gt; `
+  &lt;h1&gt;${escapeHtml(p.name)}&lt;/h1&gt;
+  &lt;p title="${escapeHtml(p.bio)}"&gt;Bio&lt;/p&gt;
+  &lt;p title="${escapeHtml(p.location)}"&gt;Location&lt;/p&gt;
+  &lt;a href="${escapeHtml(safeHref(p.website))}"&gt;Website&lt;/a&gt;
+  &lt;script&gt;var handle = ${json(p.handle)};&lt;/script&gt;`;</code></pre>
+    <pre class="case-code"><code>test('no attack string gets out of any place on the profile', () =&gt; {
+  for (const attack of ATTACKS) {
+    const html = profilePage({ name: attack, bio: attack, location: attack, website: attack, handle: attack });
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    expect(doc.querySelectorAll('script')).toHaveLength(1);
+    expect(doc.querySelectorAll('[onerror], [onmouseover]')).toHaveLength(0);
+    expect(doc.querySelector('a').protocol).not.toBe('javascript:');
+  }
+});</code></pre>
+    <p>
+      If members only ever link to their own sites, store a checked host name and build the https:// link from it. Then there is no scheme left for anyone to choose.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A profile page runs every value through escapeHtml(), yet a member's website link still runs a script when clicked. What got through?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A script tag hidden in the link, which the escape function skipped</button>
+    <button class="case-check__opt" data-correct>A javascript: URL, which has no character for HTML escaping to change</button>
+    <button class="case-check__opt">A space in the address, which ended the href and started a handler</button>
+  </div>
+  <p class="case-check__why">The hook chapter: escapeHtml() turns &amp; &lt; &gt; " and ' into entities, and a javascript: URL needs none of those characters, so it reached the href exactly as typed. A script tag would have been escaped, and the concept chapter says a space ends only a value with no quotes; the href was quoted.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">In the demo, full HTML escaping still lets 4 of the 6 strings out of the location tooltip, written as title=VALUE. What lets them out?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The browser decodes &amp;quot; back into a quote that ends the value</button>
+    <button class="case-check__opt">A tooltip's text is run as a script when the mouse moves over it</button>
+    <button class="case-check__opt" data-correct>A space ends a value with no quotes, so the rest becomes new attributes</button>
+  </div>
+  <p class="case-check__why">The story chapter: the old line had no quotes, and a space ends a value like that, so x onmouseover=alert(1) became a title of x and a mouseover handler. The concept chapter quotes OWASP: "whitespace ends the value". The demo's bio row shows that an &amp;quot; cannot end a value.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A server template writes a user's handle into an inline script as var q = "VALUE". Which encoder does the case use there?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>JSON for the string, with every &lt; written as \u003c</button>
+    <button class="case-check__opt">escapeHtml, as &amp;quot; keeps a quote from ending the string</button>
+    <button class="case-check__opt">A backslash before each quote, so the string can never close early</button>
+  </div>
+  <p class="case-check__why">The concept chapter: a script is a raw text element, so &amp;quot; reaches the string as six characters, and the HTML parser ends the script at &lt;/script&gt; whatever JavaScript quotes are around it. JSON with &lt; written as \u003c covers both, which is what OWASP's "encoder documented for both the JavaScript string and the enclosing HTML script" asks for.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Escaping only protects the place it was made for, so check where each value lands.</div>
+        <div class="tone-mid">Give each place its own encoder, quote every attribute, and allow only listed schemes in links.</div>
+        <div class="tone-staff">Name the context at every template slot, parse URLs the way the browser does, and keep CSP as the second layer.</div>
+      </li>
+    </ul>
+  </div>
+</section>

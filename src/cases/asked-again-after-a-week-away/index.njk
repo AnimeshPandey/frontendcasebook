@@ -1,0 +1,223 @@
+---
+description: "Safari deleted consent saved by script after 7 days without interaction: 304 of 1,000 returning visitors averaged 14.5 banners a year. Server-set cookie: 2.2."
+slug: asked-again-after-a-week-away
+relatedCases:
+  - slug: local-storage-quota
+  - slug: csrf-cookie-samesite
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The banner that kept coming back</h2>
+  <div class="tone-junior">
+    <p>
+      A shop's cookie banner asks each visitor once what they allow, such as analytics or ads. It saves the answer, so it shouldn't ask again for months.
+    </p>
+    <p>
+      Then Ghita, who answers the shop's email, kept getting the same message: "Why do you ask me about cookies every week?" Every one came from an iPhone, an iPad or a Mac using Safari. Nobody on the team could make the banner come back, because they opened the site every day.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The banner's script saved the answer in <code>localStorage</code>. Safari deletes cookies created in JavaScript, and all other storage a script can write, <code>localStorage</code> included, after 7 days with no click, tap or key press on the site. A visitor who comes back after eight days away finds no saved answer, so the banner asks again.
+    </p>
+    <p>
+      In the demo's year of 1,000 returning visitors, the 304 in a browser with that rule saw the banner 14.5 times a year on average. Everyone else saw it once.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Seeing it only once was a problem too. <code>localStorage</code> has no expiry, and the shop meant to ask again after 6 months. In the other browsers the first answer never went away, and in the demo's model optional scripts ran on 11,015 visits on an answer more than 6 months old.
+    </p>
+    <p>
+      One line of code failed in two directions. It forgot too soon in Safari and remembered too long everywhere else.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Who wrote the cookie</h2>
+  <div class="tone-junior">
+    <p>
+      A cookie can reach the browser in two ways. A script on the page can write it with <code>document.cookie</code>, or the site's server can send it in a <code>Set-Cookie</code> header with a response. Both land in the same cookie list in the browser's developer tools.
+    </p>
+    <p>
+      Safari treats them differently. Tracking scripts that run on a site use that site's own storage to keep their ids, so Safari deletes what any script writes after 7 days without a click, tap or key press on the site. A cookie the site's own server sets is outside that rule and keeps the lifetime the server gave it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      WebKit's tracking prevention page says it "deletes all cookies created in JavaScript and all other script-writeable storage after 7 days of no user interaction with the website". Interaction there means a click, tap or keyboard entry, and scrolling doesn't count. WebKit announced the cap on cookies made with <code>document.cookie</code> in February 2019, and extended it to <code>localStorage</code> and the other script-writable stores in March 2020.
+    </p>
+    <p>
+      A cookie your server sets in the response to the visitor's answer is not script-written. Give it a <code>Max-Age</code> of six months and it lasts six months in Safari too. In the demo that brings the capped browser down from 14.5 banners a year to 2.2, the same as every other browser.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The lifetime is a decision too. The EDPB's consent guidelines say there is "no specific time limit in the GDPR for how long consent will last", and recommend "as a best practice that consent should be refreshed at appropriate intervals". The shop in the demo asks again after 6 months, counted from the answer. <code>localStorage</code> can't do that by itself, since its data has no expiration time.
+    </p>
+    <p>
+      The cookie has to come from the site's own servers. WebKit detects third-party CNAME cloaking and third-party IP address cloaking and caps cookies set in those responses to 7 days as well. A consent vendor reached at <code>consent.shop.example</code>, which resolves through a CNAME to the vendor's own domain, gets the same week as a script.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Let the server remember</h2>
+  <div class="tone-junior">
+    <p>
+      Freya builds the shop's front end, and changed one thing about the banner. When a visitor answers, the banner now sends the choice to the shop's own server, and the server's reply sets the consent cookie. The page still reads that cookie before it starts any optional script.
+    </p>
+    <p>
+      Ghita stopped getting the weekly-banner email.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Before the change, Freya ran the team's model of a year of returning visitors, the one in the demo below: 1,000 visitors and 55,359 visits, with 304 of the visitors in a browser that deletes script-written storage after 7 days without interaction. With <code>localStorage</code>, those 304 saw the banner 14.5 times a year.
+    </p>
+    <p>
+      Freya's first idea was a cookie written with <code>document.cookie</code> and a six-month <code>Max-Age</code>. In the capped browser it made no difference, still 14.5, because a script still wrote it. In the other browsers it went from 1 banner a year to 2.2, since the answer now expired after 6 months. The cookie set by the server gave 2.2 in every browser.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Isak runs the shop's analytics, and pointed at a cost nobody had counted. The shop loads optional scripts only after a yes, so every extra banner meant that a Safari visitor who had accepted analytics loaded no analytics scripts until they answered again. Isak's Safari numbers had been low partly for that reason.
+    </p>
+    <p>
+      The consent vendor offered to set the cookie from a subdomain that pointed to its own servers through a CNAME. Isak asked the team to say no, and Freya wrote the handler in the shop's own server code, with the six months counted from the answer and never renewed on a visit.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Consent choice kept in localStorage or a document.cookie cookie, deleted by Safari after 7 days without interaction (broken) vs. a cookie the site's own server sets with a 6-month Max-Age (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Run a year of visits</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Run the year" in both versions, and compare how often visitors in the capped browser see the banner.
+    </p>
+    <p>
+      Then look at the first visitor under the counts. They come back every 10 days on average, and saw the banner on 16 of their 34 visits when the script stored the answer, and on 2 when the server set the cookie.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the broken version, pick the cookie written by the script and run it again. The capped browser stays at 14.5. Then pick <code>localStorage</code> and press "Next visitor in another browser" to see optional scripts running on an answer from day 0.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The counts come from the book's model with the same seed, so they match chapter 76. The 304 come from a share of 30% that the model assumes. The model counts the 7 days in calendar days and gives every visit a click. WebKit counts days of Safari use, so a visitor who leaves Safari closed for a week keeps the data longer than the model shows.
+    </p>
+  </div>
+
+  {% demo {"title":"A year of visits by 1,000 returning visitors, with the consent choice kept by the banner script (broken) or in a cookie the server sets (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo replays a year of visits by 1,000 returning visitors and counts how often they see the cookie banner, with the answer kept by the banner script or in a cookie the server sets.","broken":"Stored by the script","fixed":"Cookie set by the server","label":"Showing: Cookie set by the server"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Have the banner send the answer to your server, and let the reply set the cookie. The header looks like <code>Set-Cookie: consent=v3.analytics; Max-Age=15552000; Path=/; Secure; SameSite=Lax</code>, where 15,552,000 seconds is 180 days.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Count the six months from the answer. A server that sends the cookie again on every response with a fresh <code>Max-Age</code> keeps it alive for as long as the visitor returns within six months each time, which is the <code>localStorage</code> problem again. Ask sooner when the purposes or vendors change: the EDPB's guidelines say that if the processing operations change or evolve considerably, the original consent is no longer valid.
+    </p>
+    <p>
+      Leave off <code>HttpOnly</code> so the loader can read the cookie, or have the server render the choice into the page. A version in the value, as in <code>v3</code> above, lets the loader ask again when the vendor list changes.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      WebKit's February 2019 post describes the cap on cookies made with <code>document.cookie</code> as a seven-day expiry. A script cookie written once, when the visitor answers, can then lapse a week later even for someone who visits every day, which is harsher than the demo's model. Home screen web apps are an exception: WebKit exempts their first-party domain from the 7-day cap on script-writeable storage. When WebKit detects tracking through link decoration, such as a click ID added to a link, it caps cookies created in JavaScript on the landing page to 24 hours.
+    </p>
+    <pre class="case-code"><code>const SIX_MONTHS = 180 * 24 * 60 * 60;
+const VERSION = 'v3';
+const CATEGORIES = new Set(['analytics', 'personalization', 'marketing']);
+
+app.post('/consent', express.json(), (req, res) =&gt; {
+  const granted = req.body.granted.filter((c) =&gt; CATEGORIES.has(c));
+  res.setHeader('Set-Cookie', `consent=${[VERSION, ...granted].join('.')}; Max-Age=${SIX_MONTHS}; Path=/; Secure; SameSite=Lax`);
+  res.sendStatus(204);
+});
+
+export function storedChoice() {
+  const m = document.cookie.match(/(?:^|; )consent=([^;]*)/);
+  const [version, ...granted] = m ? m[1].split('.') : [];
+  return version === VERSION ? granted : null; // null shows the banner
+}</code></pre>
+    <pre class="case-code"><code>test('an answer given for an older vendor list shows the banner again', () =&gt; {
+  document.cookie = 'consent=v2.analytics';
+  expect(storedChoice()).toBe(null);
+  document.cookie = 'consent=v3.analytics';
+  expect(storedChoice()).toEqual(['analytics']);
+});</code></pre>
+    <p>
+      A site that renders its pages on the server can read the same cookie there and print the choice into the HTML, so the loader never has to parse <code>document.cookie</code>.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A shop saves the cookie banner's answer in localStorage. Safari visitors who come back after eight days away see the banner again. Why?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Safari empties localStorage every time the browser is closed</button>
+    <button class="case-check__opt" data-correct>Safari deletes script-written storage after 7 days without interaction</button>
+    <button class="case-check__opt">localStorage entries expire after 7 days in every browser</button>
+  </div>
+  <p class="case-check__why">The concept chapter: WebKit's tracking prevention deletes all cookies created in JavaScript and all other script-writeable storage, localStorage included, after 7 days of no user interaction with the website. In other browsers the same answer has no expiration time at all.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">In the demo, the shop swaps localStorage for a cookie written with document.cookie and a six-month Max-Age. What happens in the capped browser?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Banners fall to 2.2 a year, since the cookie now has a lifetime</button>
+    <button class="case-check__opt">Banners fall to 1 a year, since cookies outlast localStorage</button>
+    <button class="case-check__opt" data-correct>Banners stay at 14.5 a year, since a script still wrote the cookie</button>
+  </div>
+  <p class="case-check__why">The story chapter: in the capped browser the script's cookie made no difference, still 14.5 banners a year, because the 7-day rule covers cookies created in JavaScript. Only the cookie set by the server brought it down to 2.2.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A consent vendor offers to set the cookie from consent.shop.example, a subdomain that resolves through a CNAME to the vendor's domain. How long can the cookie last in Safari?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>At most 7 days, since WebKit caps cookies from CNAME-cloaked responses</button>
+    <button class="case-check__opt">Six months, since an HTTP response set it and no script wrote it</button>
+    <button class="case-check__opt">Six months, since a subdomain of the shop counts as first-party</button>
+  </div>
+  <p class="case-check__why">The concept chapter: WebKit detects third-party CNAME cloaking and third-party IP address cloaking and caps the expiry of cookies set in those responses to 7 days, so the cookie has to come from the site's own servers.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Let your server set the consent cookie, so Safari keeps the answer.</div>
+        <div class="tone-mid">In Safari, what a script stores is deleted after 7 days without a click on the site, and a cookie your server sets keeps its own lifetime.</div>
+        <div class="tone-staff">Set the choice from your own servers, count its lifetime from the answer, and never keep it in storage that has no expiry.</div>
+      </li>
+    </ul>
+  </div>
+</section>

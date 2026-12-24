@@ -1,0 +1,213 @@
+---
+description: "Accepting any subdomain origin let in 727 of 727 phished passkey sign-ins. Listing every sign-in host let in 0 of 727 and refused 0 of 1,000 real sign-ins."
+slug: phished-from-our-own-subdomain
+relatedCases:
+  - slug: postmessage-origin-check
+  - slug: csrf-cookie-samesite
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Phished on our own domain</h2>
+  <div class="tone-junior">
+    <p>
+      Yusra leads support at a meal-kit company on example.com. One Monday the messages start: orders going to addresses customers have never heard of. Every one of those customers signs in with a passkey, and the company had told them passkeys can't be phished.
+    </p>
+    <p>
+      Each of them had clicked an email about a summer offer. The link went to promo.example.com, the address bar showed the company's own name, and the page asked for their passkey. They approved the prompt, the way they do every week.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The sign-in server's log shows those sign-ins as valid. Each carries a challenge the server issued seconds earlier, a correct signature from the customer's own passkey, and the hash of the RP ID <code>example.com</code>. The origin in the signed data reads <code>https://promo.example.com</code>, and the server accepted any <code>https</code> origin whose host ends in <code>.example.com</code>.
+    </p>
+    <p>
+      In the book's model of this attack, a phishing email reaches 10,000 people, 1,180 open the promo page and 727 approve the passkey prompt. The server accepts 727 of those 727 sign-ins.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The browser did what the WebAuthn spec says. A passkey with the RP ID <code>example.com</code> may be used on <code>example.com</code> and on every subdomain of it, so the browser offered it on <code>promo.example.com</code>. A look-alike such as <code>example-login.com</code> gets nothing, because its host doesn't end in <code>.example.com</code>. A subdomain the attacker controls gets the real passkey, and only the server's origin check can tell it from <code>app.example.com</code>.
+    </p>
+    <p>
+      The page ran over HTTPS, which passkeys require outside localhost. That was no obstacle: Microsoft's guide to dangling DNS records notes that whoever holds a hijacked subdomain can apply for and receive a valid TLS certificate for it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>The browser checks the domain, the server checks the origin</h2>
+  <div class="tone-junior">
+    <p>
+      A passkey belongs to one relying party ID, the domain it was made for, here <code>example.com</code>. The browser lets a page use it when the page's host is <code>example.com</code> or ends in <code>.example.com</code>, and refuses everywhere else.
+    </p>
+    <p>
+      When the passkey signs in, the browser also writes the page's real origin into the data that gets signed, so the server always learns where a sign-in happened. Which origins to trust is the server's decision. A server that trusts every subdomain trusts whoever runs each one.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      WebAuthn Level 3 lists what a server must verify when someone signs in. Step 12 of §7.2 reads "Verify that the value of <code>C.origin</code> is an origin expected by the Relying Party." Step 15 checks that the RP ID hash is the one the server expects. A sign-in from <code>promo.example.com</code> uses the same <code>example.com</code> passkey, so it passes step 15, and step 12 is the only check where it differs from a real one.
+    </p>
+    <p>
+      §13.4.9 gives examples of how to do step 12. Among them: require the origin to equal exactly <code>https://example.org</code>, require it to equal one entry of a list of allowed origins, or, for a large set of domains that changes often, accept the RP ID and any subdomain of it. That last example carries a note pointing to the risks.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      §13.4.8 spells the risk out. Code on a subdomain "could exercise any credentials scoped to the RP ID", and if the server allows a subdomain origin, attackers could use it "to obtain valid authentication assertions and impersonate the victims". So a server "by default SHOULD NOT allow a subdomain origin", and one that does "MUST NOT serve untrusted code on any allowed subdomain". A subdomain whose DNS record points at a hosting account anyone can claim serves whatever its new owner uploads.
+    </p>
+    <p>
+      Single-use, short-lived challenges don't help here. The promo page asks the real server for a fresh challenge and hands it to the browser, so each challenge is new, unused and seconds old. The origin is the one field in the signed data that gives the promo page away, and the browser fills it in honestly.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Three lists in one week</h2>
+  <div class="tone-junior">
+    <p>
+      Noor, who looks after the company's DNS, found how the attacker got in. <code>promo.example.com</code> still had a CNAME record pointing at a landing-page host, left over from a campaign two summers earlier. The hosting account had been deleted and the record had not, so someone opened a new account on the same host and claimed the name.
+    </p>
+    <p>
+      Noor deleted the record that afternoon, which closed this subdomain. The sign-in server would still have trusted the next forgotten one, so the team turned to its origin check.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Marit, who runs the sign-in server, changed the origin check to accept only <code>https://example.com</code>. Within the hour Yusra, who leads support, had customers on www, app and shop who couldn't sign in. In the demo's 1,000 real sign-ins, that check refuses 552: 192 from www, 311 from app and 49 from shop.
+    </p>
+    <p>
+      Marit replaced it with a list of example.com, www and app, copied from the team's wiki. The wiki page was older than the shop, so the list refused all 49 shop sign-ins. The third version builds the list from the deploy config, from every host that serves the sign-in page. In the demo it accepts 0 of the 727 phished sign-ins and refuses 0 of the 1,000 real ones.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Noor, who looks after DNS, asked about a narrower RP ID. With <code>login.example.com</code> as the RP ID, the browser itself refuses the passkey on <code>promo.example.com</code>, and in the book's model 0 of 727 phished sign-ins get through. In exchange, all 1,000 real sign-ins redirect to <code>login.example.com</code> first.
+    </p>
+    <p>
+      It also needs new passkeys. The spec says a credential can only be used with the RP ID it was registered with, so no customer's existing <code>example.com</code> passkey would work with the new RP ID. The book notes that a dedicated sign-in host has to be chosen before the first passkey is registered. The team kept <code>example.com</code> and the generated list.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">The server accepts any https origin ending in .example.com, so a taken-over promo.example.com signs people in (broken) vs. an exact list of every host that serves sign-in, built from the deploy config (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Run the sign-ins</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Run the sign-ins" in both versions. Watch the first row, the taken-over promo page, and then the four real hosts below it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Then press "Follow one phished sign-in". The RP ID hash, the signature and the challenge pass in both versions. Only the origin check differs: the broken version accepts <code>https://promo.example.com</code> because its host ends in <code>.example.com</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      "Compare all five setups" runs the same emails and sign-ins against the book's five server setups. Exactly <code>https://example.com</code> refuses 552 real sign-ins, the list written before shop launched refuses 49, and the <code>login.example.com</code> RP ID lets 0 phished sign-ins through but redirects all 1,000 real ones.
+    </p>
+  </div>
+
+  {% demo {"title":"727 phished passkey sign-ins from a taken-over promo.example.com and 1,000 real ones, checked against any https subdomain (broken) or an exact list of sign-in hosts (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo runs 727 phished passkey sign-ins from a taken-over subdomain and 1,000 real sign-ins against two server origin checks.","broken":"Any https subdomain","fixed":"Every sign-in host","label":"Showing: Every sign-in host"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Retiring a site, and what it can still reach</h2>
+  <div class="tone-junior">
+    <p>
+      When you retire a site on a subdomain, delete its DNS record before you delete the hosting account. MDN's advice is to start deprovisioning by removing DNS records first, and to keep an inventory of your domains and their hosting providers so nothing is left dangling. A record that points at an empty account lets whoever claims that account serve pages on your domain.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Build the origin list from the config that deploys the sign-in hosts, so a new host joins the list in the same change that launches it. A hand-kept list goes stale the day a host launches without it, as the shop did. Log the origin of every sign-in as well, so an origin nobody expected shows up in a dashboard before it shows up in support.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      An exact list stops the phished sign-ins. It does nothing about the rest of what a taken-over subdomain can do. MDN's page on subdomain takeover warns that the new owner can potentially read cookies set from the main domain. A cookie set with <code>Domain=example.com</code> goes to that domain and all its subdomains, so a session cookie shared that way reaches the promo page too. Leave out <code>Domain</code> to make it host-only, or use the <code>__Host-</code> prefix, which the browser accepts only without a <code>Domain</code> attribute.
+    </p>
+    <pre class="case-code"><code>import { verifyAuthenticationResponse } from '@simplewebauthn/server';
+import { signInHosts } from './deploy-config.js';
+
+const SIGN_IN_ORIGINS = signInHosts.map((host) =&gt; `https://${host}`);
+
+const expectedChallenge = req.session.challenge;
+delete req.session.challenge; // one attempt per challenge
+const { verified } = await verifyAuthenticationResponse({
+  response: req.body,
+  expectedChallenge,
+  expectedOrigin: SIGN_IN_ORIGINS, // exact strings, never a suffix match
+  expectedRPID: 'example.com',
+  credential: { id: passkey.id, publicKey: passkey.publicKey, counter: passkey.counter, transports: passkey.transports },
+});
+if (!verified) return res.sendStatus(401);
+
+// Set-Cookie: __Host-session=...; Secure; HttpOnly; SameSite=Lax; Path=/</code></pre>
+    <p>
+      A site that signs people in on one host needs no list at all. The spec's first example is a web application served only at <code>https://example.org</code>, which SHOULD require the origin to equal exactly that.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A company's passkeys use the RP ID example.com. An attacker takes over promo.example.com, and a page there asks for a passkey. What does the browser do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Refuses, since the passkey was made on example.com and not on promo</button>
+    <button class="case-check__opt" data-correct>Offers the passkey, since promo.example.com ends in .example.com</button>
+    <button class="case-check__opt">Asks the company's server whether promo.example.com is a trusted host</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the browser lets a page use an example.com passkey when its host is example.com or ends in .example.com. It writes the page's real origin into the signed data, and which origins to trust is the server's decision.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Real sign-ins come from example.com, www, app and shop. In the demo, which origin check accepts 0 of the 727 phished sign-ins from promo.example.com and refuses 0 of the 1,000 real ones?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Exactly https://example.com, the RP ID with https:// in front</button>
+    <button class="case-check__opt">Any https origin whose host ends in .example.com</button>
+    <button class="case-check__opt" data-correct>An exact list of every host that serves the sign-in page</button>
+  </div>
+  <p class="case-check__why">The story chapter: exactly https://example.com refused 552 of the 1,000 real sign-ins, from www, app and shop, and the hook's check for any subdomain accepted 727 of 727 phished ones. The list built from the deploy config accepted 0 and refused 0.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">The team considers moving the RP ID from example.com to login.example.com. What does that cost, according to the case?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Sign-ins on other hosts redirect there, and old passkeys stop working</button>
+    <button class="case-check__opt">Phished sign-ins from promo.example.com still pass, since both are subdomains</button>
+    <button class="case-check__opt">Nothing for customers, since the browser maps example.com passkeys onto it</button>
+  </div>
+  <p class="case-check__why">The story chapter: with the RP ID login.example.com the browser refuses the passkey on promo.example.com, so 0 of 727 phished sign-ins get through, but all 1,000 real sign-ins redirect there first. A credential works only with the RP ID it was registered with, so existing example.com passkeys would not work with the new RP ID.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">An example.com passkey works on every subdomain, so the server has to check which one asked.</div>
+        <div class="tone-mid">Accept an exact list of the hosts that serve sign-in; a suffix match lets in every subdomain, a hijacked one too.</div>
+        <div class="tone-staff">Generate the origin list from the deploy config, remove DNS records first when a site retires, and keep session cookies host-only.</div>
+      </li>
+    </ul>
+  </div>
+</section>
