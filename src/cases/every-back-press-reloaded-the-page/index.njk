@@ -1,0 +1,193 @@
+---
+description: "An unload listener, no-store HTML and an open WebSocket made every Back reload a list in 453 ms. Without them, 10 ms; a pageshow refetch kept stock fresh."
+slug: every-back-press-reloaded-the-page
+relatedCases:
+  - slug: websocket-reconnect
+  - slug: scroll-restoration-client-routing
+  - slug: prefetch-vs-preload
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Back loaded the list again</h2>
+  <div class="tone-junior">
+    <p>
+      Zora answers the support inbox for a small online shop that sells bike parts. Customers wrote in that the Back button felt slow. They opened a product from the list, read about it, pressed Back, and the list loaded again from nothing: a white page, then the header, then the products.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A browser can keep the page you leave in memory, paused, and show it again the moment you press Back. That is the back/forward cache. The demo replays the book chapter's model of 2,000 back navigations to the shop's list in desktop Firefox, and the list came from the cache 0 times. Each Back took 453 ms on average, where a restore takes 10 ms.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Three separate things kept the list out: an <code>unload</code> listener in the analytics script, <code>Cache-Control: no-store</code> on every HTML response, and a WebSocket that pushes live stock counts. In desktop Firefox each one is enough on its own, so removing one or two of them changes nothing. Chrome's own test of the page reported only one of the three.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>What keeps a page out</h2>
+  <div class="tone-junior">
+    <p>
+      When you leave a page, the browser can put all of it in the back/forward cache: the page, its JavaScript and every value it holds, paused. Press Back and the page carries on from where it stopped, with nothing to download. The browser only keeps a page when that is safe. If the page asks never to be stored, or does something that could break while it is paused, the browser throws it away, and Back has to load it again from the server.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Each browser has its own list of blockers. Desktop Firefox refuses a page that has an <code>unload</code> listener, <code>no-store</code> on its HTML, or an open WebSocket. Chrome no longer runs <code>unload</code> listeners unless a site opts back in, a change that was complete in Chrome 155, except on iOS, where Chrome uses the same engine as Safari. Since Chrome 149, Chrome closes an open WebSocket as the page goes into the cache and keeps the page, and Safari doesn't refuse a page for one either. Chrome also admits <code>no-store</code> pages now, with exceptions, such as a page that has used a WebSocket.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A restored page is the page as the user left it. Its timers were paused, so a stock count fetched minutes ago is still on screen. <code>Cache-Control: no-cache</code> on the HTML doesn't help, because a restore comes from memory and never revalidates. The <code>pageshow</code> event fires on every restore with <code>event.persisted</code> set to <code>true</code>, and that is the moment to fetch what may have changed.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Three blockers, then old stock</h2>
+  <div class="tone-junior">
+    <p>
+      Yusuf, who builds the shop's pages, opened the list in Chrome, went to DevTools, Application, Background services, Back/forward cache, and pressed "Test back/forward cache". It named one reason: the page's main resource has <code>Cache-Control: no-store</code>. Annika, who runs the shop's servers, had set that header on every HTML response long ago. She kept it on the checkout and account pages, which show personal details, and took it off the rest. Chrome then restored the list.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Zora tried it in desktop Firefox, where Back still reloaded the list. Firefox also counts the analytics script's <code>unload</code> listener and the open stock socket as blockers, and Chrome's test couldn't show either, since Chrome no longer blocks on them. Yusuf moved the analytics beacon to <code>pagehide</code>, and made the list close its socket in <code>pagehide</code> and open it again in <code>pageshow</code>. In the demo, all 2,000 back navigations are then restored in 10 ms.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The restored list then showed old stock. In the book's model the customer is away for 5 seconds to 10 minutes and the stock changes every 5 minutes on average, so refreshing nothing left 481 of 2,000 restores (24.1%) showing counts that had changed. Calling <code>location.reload()</code> in <code>pageshow</code> took 460 ms, slower than the 453 ms reload with no cache at all. Refetching only the stock when <code>persisted</code> is true settled in 46.1 ms on average for 8 KB, with none out of date. Skipping the refetch on trips under 60 seconds cut that to 2.3 KB and left 144 (7.2%) out of date, because stock changes during short trips too.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">An unload listener, no-store HTML or an open WebSocket keeps the list out of the back/forward cache, so every Back reloads it (broken) vs. none of the three, plus a stock refetch in pageshow when persisted is true (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Press Back 2,000 times</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Press Back 2,000 times" in both versions. In the broken one, untick the three things the page does, one at a time, and watch the count stay at 0 until all three are gone.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Then set the browser to Chrome. The shipped list still reloads there, for one reason only: <code>no-store</code> on a page that has used a socket. Untick that one, and Chrome restores the list with its socket closed and nothing to open it again.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      In the fixed version, pick what the page does when <code>pageshow</code> reports <code>persisted</code>. The timings and trips come from the book chapter's model, which has no memory limit and no timeout, so the percentages belong to the model. The order of the four choices is what carries over.
+    </p>
+  </div>
+
+  {% demo {"title":"2,000 back navigations to a shop's product list, kept out of the back/forward cache by an unload listener, no-store HTML and an open socket (broken), or restored and refreshed in pageshow (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo presses Back 2,000 times on a product list and counts how often the browser restores it from the back/forward cache, how long each Back takes, and how many restores show old stock.","broken":"As shipped","fixed":"Eligible, refreshed on restore","label":"Showing: Eligible, refreshed on restore"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Test Back in every browser you support. Chrome's DevTools test knows only Chrome's rules, so it can't report a blocker that only Firefox has. In any browser, log <code>event.persisted</code> in a <code>pageshow</code> listener, open another page and press Back: <code>true</code> means the page came from the cache.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      For reasons from real visits, read <code>notRestoredReasons</code> on the page's navigation entry, which Firefox and Safari don't have. It is <code>null</code> on a load that wasn't a back or forward navigation, and also when there was no reason, so count restores with <code>persisted</code> and read the reasons only on back and forward loads. The reason names change between versions: Chrome stopped reporting <code>unload-listener</code> in Chrome 155, except for sites that opt back in to <code>unload</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Chrome's rules for <code>no-store</code> are specific. Since a rollout that reached all users in March and April 2025, Chrome admits a <code>no-store</code> page, evicts it when cookies or other authorization change, and keeps it for 3 minutes instead of 10. It still refuses a <code>no-store</code> page that has used WebSocket, WebTransport or WebRTC, even if the connection is closed before the user leaves, and evicts one whose own fetch gets a <code>no-store</code> response. So closing the socket would not have rescued the shop's list in Chrome while its HTML was <code>no-store</code>. In Firefox, sockets and the cache are the subject of an open Mozilla bug, 2003986, so check with <code>persisted</code> that closing the socket in <code>pagehide</code> really lets the page in.
+    </p>
+    <pre class="case-code"><code>let socket = null;
+function openStock() {
+  if (socket) return;
+  socket = new WebSocket('wss://shop.example/stock');
+  socket.onmessage = (e) =&gt; showStock(JSON.parse(e.data));
+}
+
+addEventListener('pagehide', () =&gt; {
+  socket?.close();
+  socket = null;
+});
+
+addEventListener('pageshow', (event) =&gt; {
+  openStock(); // pageshow also fires on the first load
+  if (event.persisted) refreshStock();
+});</code></pre>
+    <pre class="case-code"><code>const [nav] = performance.getEntriesByType('navigation');
+if (nav.type === 'back_forward' &amp;&amp; nav.notRestoredReasons) {
+  report('bfcache-miss', nav.notRestoredReasons.reasons.map((r) =&gt; r.reason));
+}
+addEventListener('pageshow', (event) =&gt; {
+  if (event.persisted) report('bfcache-restore');
+});</code></pre>
+    <p>
+      A page that really holds secrets, such as the account page, should keep <code>no-store</code>, and then a reload on Back is the price of keeping those details off the screen.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">The shop's list has an unload listener, no-store on its HTML and an open WebSocket. In desktop Firefox, Yusuf removes only the unload listener. What happens when a customer presses Back?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The list is restored, since unload was the listener that blocked it</button>
+    <button class="case-check__opt" data-correct>The list still reloads, since either of the other two blocks it alone</button>
+    <button class="case-check__opt">The list is restored about a third of the time, with one blocker gone</button>
+  </div>
+  <p class="case-check__why">The hook and demo chapters: in desktop Firefox each of the three keeps the page out on its own, so in the demo the list is restored 0 of 2,000 times until all three are gone.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">With no-store gone from the list, Chrome's DevTools test passes and Chrome restores the page. What does desktop Firefox do on Back?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Restores it too, since every browser has the same blockers</button>
+    <button class="case-check__opt">Restores it, but only when the customer is back within 3 minutes</button>
+    <button class="case-check__opt" data-correct>Reloads it, because of the unload listener and the open socket</button>
+  </div>
+  <p class="case-check__why">The story chapter: Firefox also counts an unload listener and an open WebSocket as blockers, and Chrome's test couldn't show either, because Chrome no longer runs unload and, since Chrome 149, closes an open WebSocket and keeps the page.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A restored product list shows stock counts from before the customer left. Which pageshow handler does the case choose?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Refetch the stock when event.persisted is true, on every restore</button>
+    <button class="case-check__opt">Call location.reload() when event.persisted is true, for fresh data</button>
+    <button class="case-check__opt">Refetch only after 60 s away, since short trips can't go out of date</button>
+  </div>
+  <p class="case-check__why">The story chapter: in the book's model a refetch settled in 46.1 ms for 8 KB with none out of date, a reload took 460 ms, slower than having no cache, and skipping trips under 60 seconds left 7.2% out of date.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Back can be instant, unless something on the page tells the browser not to keep it.</div>
+        <div class="tone-mid">Drop unload, keep no-store for pages with secrets, and close sockets in pagehide.</div>
+        <div class="tone-staff">Check restores in Firefox as well as Chrome, and refetch what the page shows when pageshow reports persisted.</div>
+      </li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,225 @@
+---
+description: "Two tabs shared one workspace cookie, so 384 of 3,926 writes went to the wrong workspace. The workspace in each tab's URL and every cache key made it 0."
+slug: filed-in-one-workspace-saved-in-another
+relatedCases:
+  - slug: url-as-source-of-truth
+  - slug: oauth-pkce-spa-session
+  - slug: csrf-cookie-samesite
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Filed from Harbour, saved in Lumen</h2>
+  <div class="tone-junior">
+    <p>
+      Cosima is a consultant with two clients who both use the same project tracker. She keeps a tab open for each: Harbour in the first tab, Lumen in the second.
+    </p>
+    <p>
+      One morning she filed a bug report from the Harbour tab. It turned up in Lumen's list, where everyone at Lumen could read it, and Harbour's list never showed it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Each client is a tenant: a workspace with its own issues and members. The workspace switcher wrote the chosen workspace into a cookie, and the server read that cookie on every request. The issue list's cache key was <code>['issues', { status: 'open' }]</code>, with no workspace in it.
+    </p>
+    <p>
+      In the book's model of 1,000 sessions, 9,231 of 28,062 list renders showed another workspace's rows, and 384 of 3,926 writes went to the wrong workspace.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Dmitri, who built the switcher, tried the two usual fixes in the model. Clearing every cache on a switch cut the wrong renders to 3,033. Putting the workspace into every cache key cut them to 3,238.
+    </p>
+    <p>
+      Both left the 384 misplaced writes exactly where they were. The two tabs still sent one cookie, and it named whichever workspace had been picked last, in either tab.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>One cookie for every tab</h2>
+  <div class="tone-junior">
+    <p>
+      A browser keeps one set of cookies for a site and sends them with every request to that site, whichever tab the request comes from.
+    </p>
+    <p>
+      When Cosima opened Lumen in her second tab, the cookie changed to Lumen for the first tab too. That tab still showed Harbour's name at the top, and from then on the server answered its requests for Lumen.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The workspace has to come from the tab itself. Put it in the path, <code>/harbour/issues</code>, so each tab carries its own. Send it with every request, and build every cache key from it.
+    </p>
+    <p>
+      TanStack Query's docs say a query key should include every variable the query function uses that changes. OWASP's multi-tenant cheat sheet asks for the tenant in every cache key whose value varies by tenant.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      With the cookie still in charge, scoped keys did slightly worse in the model than clearing: 3,238 wrong renders against 3,033. The client filed each answer under the tab's key, while the server had answered for the cookie's workspace. So Lumen's rows were stored under Harbour's key and shown from the cache later, after the cookie was right again, 278 times in the demo's count.
+    </p>
+    <p>
+      In all three cookie versions, the server itself answered for the wrong workspace 2,960 times. No change to the client's cache can reach those.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The workspace moves into the address</h2>
+  <div class="tone-junior">
+    <p>
+      Benedikt, on support, tried Cosima's steps with one tab and her issue landed in the right place every time. With two tabs he saw it go astray in a few minutes.
+    </p>
+    <p>
+      Dmitri moved the workspace into the address: <code>/harbour/issues</code> in one tab and <code>/lumen/issues</code> in the other. Each tab reads its workspace from its own address, so picking a workspace in one tab changes nothing in the other.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The route became <code>/:workspace/issues</code>, the query key <code>['issues', workspace, { status: 'open' }]</code> came from the route, and the API path named the workspace too.
+    </p>
+    <p>
+      In the model, wrong renders and misplaced writes both fell to 0. The cache hit rate rose from 29.9% to 35.1%, because going back to a workspace you just left is served from the cache. Clearing on every switch had dropped it to 17.8%.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The cost is memory: 18,213 cache entries kept at the end of the model's sessions, against 12,625 with keys that left the workspace out. Old links such as <code>/issues</code> now redirect to the last workspace used.
+    </p>
+    <p>
+      The server also checks that the person belongs to the workspace in the path. That check alone would not have caught the old bug: Cosima belongs to both workspaces, so a write aimed at the wrong one still passes it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">The workspace in one cookie that every tab shares (broken) vs. the workspace in each tab's URL and in every cache key (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Two tabs, seven steps</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Play the seven steps" in both versions. Find step 3, where Cosima files an issue from the Harbour tab, and see where it is saved.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the broken version, pick each fix under "Fix tried". Clearing caches puts one list right, and keys with the workspace change only why step 5 goes wrong. None of them changes where the two new issues are saved.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Then press "Run 1,000 sessions". It replays the book's model with the same seed, so the counts match chapter 97, and it splits out the 296 sessions with two tabs open, where every misplaced write happened.
+    </p>
+  </div>
+
+  {% demo {"title":"Two tabs open on two workspaces of a project tracker, with the current workspace in a shared cookie (broken) or in each tab's URL and every cache key (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo replays two tabs open on two workspaces, with the current workspace kept in a cookie, then in each tab's URL and every cache key.","broken":"Workspace in a cookie","fixed":"Workspace in the URL and keys","label":"Showing: Workspace in the URL and keys"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Everything the app stores for a workspace needs the workspace in its name: the query cache, a service worker's caches, and anything kept in <code>localStorage</code>. <code>localStorage</code> is shared by every tab open on the app, like the cookie, so it can't hold the current workspace either.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Workspaces nobody is looking at shouldn't fill memory. TanStack Query already removes inactive queries after 5 minutes by default, so the issues of a workspace left an hour ago are no longer held in memory.
+    </p>
+    <p>
+      <code>sessionStorage</code> is kept per tab, but a link sent to a colleague carries none of it. The URL is the one place that belongs to a single tab and also travels with the link.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Test with two pages in one Playwright browser context: the pages share the context's cookies, as tabs do. A one-tab test can't find this bug. In the model, the 704 sessions with one tab had no misplaced writes under any strategy.
+    </p>
+    <pre class="case-code"><code>// route: /:workspace/issues
+function Issues() {
+  const { workspace } = useParams();
+  const issues = useQuery({
+    queryKey: ['issues', workspace, { status: 'open' }],
+    queryFn: () =&gt; getJson(`/api/workspaces/${workspace}/issues?status=open`),
+  });
+  const create = useMutation({
+    mutationFn: (issue) =&gt; postJson(`/api/workspaces/${workspace}/issues`, issue),
+  });
+  // render issues.data, call create.mutate on submit
+}</code></pre>
+    <pre class="case-code"><code>test('an issue filed in the Harbour tab stays in Harbour', async ({ context }) =&gt; {
+  const harbour = await context.newPage();
+  const lumen = await context.newPage();
+  await harbour.goto('/harbour/issues');
+  await lumen.goto('/lumen/issues');
+  await harbour.getByRole('button', { name: 'New issue' }).click();
+  await harbour.getByLabel('Title').fill('Invoice total rounds wrong');
+  await harbour.getByRole('button', { name: 'Create' }).click();
+  await lumen.reload();
+  await expect(lumen.getByText('Invoice total rounds wrong')).toHaveCount(0);
+  await harbour.reload();
+  await expect(harbour.getByText('Invoice total rounds wrong')).toBeVisible();
+});</code></pre>
+    <p>
+      A subdomain per workspace, such as <code>harbour.example.com</code>, also keeps tabs apart, because a cookie set without a <code>Domain</code> attribute goes back only to the host that set it. It costs a certificate that covers every subdomain and a sign-in that works across them. An app where each person belongs to one workspace never meets this bug, and a cookie is fine there until the first person with two.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Cosima has Harbour open in tab 1 and Lumen in tab 2, and the app keeps the current workspace in a cookie. She picked Lumen last. Where does an issue filed from the Harbour tab go?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">To Harbour, since that is the workspace the tab shows at the top</button>
+    <button class="case-check__opt" data-correct>To Lumen, since both tabs send the one cookie, and it says Lumen</button>
+    <button class="case-check__opt">Nowhere, since the server refuses requests from a second tab</button>
+  </div>
+  <p class="case-check__why">The concept chapter: a browser keeps one set of cookies for a site and sends them with every request, whichever tab it comes from. When Cosima opened Lumen in her second tab, the cookie changed to Lumen for the first tab too.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The app keeps the workspace in the cookie and clears every cache on a switch. In the book's model, what happens to the 384 writes that went to the wrong workspace?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>They stay at 384, since each write still goes to the cookie's workspace</button>
+    <button class="case-check__opt">They fall to 0, since clearing removes every row of the old workspace</button>
+    <button class="case-check__opt">They fall to 0, since each write now waits for a fresh read of the list</button>
+  </div>
+  <p class="case-check__why">The hook chapter: clearing every cache on a switch cut wrong renders to 3,033 and left the 384 misplaced writes where they were, because the two tabs still sent one cookie. The demo chapter's sessions put all 384 in the 296 sessions with two tabs open.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">With the workspace still in the cookie, the team adds it to every cache key. Wrong renders go to 3,238, more than the 3,033 from clearing caches. Why?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">More entries stay in memory, so old rows linger in the cache for longer</button>
+    <button class="case-check__opt">Keys that hold the workspace miss more often, so more renders wait</button>
+    <button class="case-check__opt" data-correct>The server answers for the cookie's workspace, and it lands under the tab's key</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the client filed each answer under the tab's key while the server had answered for the cookie's workspace, so Lumen's rows were stored under Harbour's key and shown from the cache later. The demo's 1,000 sessions give that version a 32.1% hit rate, higher than the 29.9% without the workspace in the keys, so the keys did not miss more.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Every tab sends the same cookie, so a cookie can't say which workspace a tab is showing.</div>
+        <div class="tone-mid">Put the workspace in the URL, send it with every request, and build every cache key from it.</div>
+        <div class="tone-staff">A scoped key is only as right as the request that filled it, so test with two tabs on two workspaces.</div>
+      </li>
+    </ul>
+  </div>
+</section>

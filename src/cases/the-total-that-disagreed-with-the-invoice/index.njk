@@ -1,0 +1,231 @@
+---
+description: "A GPU dashboard added 1,000,000 prices as f32 dollars and came out $2.87 off the invoices. Whole cents in u32 blocks of 256 matched to the cent."
+slug: the-total-that-disagreed-with-the-invoice
+relatedCases:
+  - slug: structured-clone-postmessage
+  - slug: inp-long-tasks
+  - slug: recurring-event-dst-drift
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Two totals for one month</h2>
+  <div class="tone-junior">
+    <p>
+      At the end of each month Farah checks the sales dashboard against the invoices. This month the invoices added up to $49,975,805.13. The dashboard added the same 1,000,000 line items and said $49,975,808.00.
+    </p>
+    <p>
+      The week before, Dario had moved that sum onto the graphics card, the GPU, to keep the page fast. Three dollars in fifty million is small, and Farah still couldn't close a month whose two totals disagreed.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A week earlier Dario had moved the dashboard's total into a WebGPU compute shader, so the page could add a million prices again whenever someone changed a filter. The shader read each price as dollars in an f32, the 32-bit float that WGSL, WebGPU's shading language, computes with. It added the prices in pairs, then pairs of pairs, the way a reduction shader usually works.
+    </p>
+    <p>
+      In the demo, which uses the book's prices and model, that comes to $49,975,808.00: $2.87 more than the invoices.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Dario had moved the dashboard's total into an f32 compute shader, and Dario's test had passed. The test added the first 1,000 line items, and in the demo the shader's total for those, $50,327.84, matches the invoices to the cent. Below $131,072, neighbouring f32 values are less than a cent apart, so a small total can still round to the right cents.
+    </p>
+    <p>
+      The month's 1,000,000 line items come to $49,975,805.13 on the invoices, past $33,554,432, where every f32 is a multiple of $4. The dashboard said $49,975,808.00. Its figure could only ever end in .00, and that was the clue.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A fixed number of digits</h2>
+  <div class="tone-junior">
+    <p>
+      GPU code usually adds decimals as an f32, a 32-bit float. A float keeps a fixed number of significant binary digits, and an f32 keeps 24. Small amounts get fine steps between neighbouring values and large amounts get coarse ones. Near $50 million an f32 can hold $49,975,804 and $49,975,808, and nothing in between. The invoice total, $49,975,805.13, sits in that gap.
+    </p>
+    <p>
+      Whole cents behave differently. The month is 4,997,580,513 cents, a whole number, and adding whole numbers never rounds, as long as the type can hold the total.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Between 2<sup>k</sup> and 2<sup>k+1</sup>, f32 values are 2<sup>k&minus;23</sup> apart. Past $131,072 (2<sup>17</sup>) the step is $0.015625, wider than a cent. Past $16,777,216 (2<sup>24</sup>) it is $2, and past $33,554,432 (2<sup>25</sup>) it is $4. Each addition rounds its result to a value that fits, and over a million additions the rounding piles up.
+    </p>
+    <p>
+      WGSL computes at run time in f32, i32 and u32, plus f16 when a shader enables it, and it has no 64-bit number type to fall back on. A JavaScript number is a 64-bit float with 53 significant bits, and it holds every whole number up to <code>Number.MAX_SAFE_INTEGER</code>, 2<sup>53</sup> &minus; 1.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The order of the additions changes how much is lost. In the book's model, one f32 running total, the way a single GPU thread adds, was $213.13 off. The pairwise tree was $2.87 off, because it adds numbers of similar size. A Kahan loop, which carries each addition's rounding error into the next one, was $1.13 off.
+    </p>
+    <p>
+      $1.13 is the distance from the invoice total to the nearest f32, $49,975,804, so Kahan reached the best any f32 sum can reach. A cleverer f32 algorithm only gets closer to that floor. To show every cent above $131,072, the total needs another number type.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Whole cents, in blocks</h2>
+  <div class="tone-junior">
+    <p>
+      Edda changed what the code on the GPU adds. Each price now goes to the GPU as whole cents in a u32, an unsigned 32-bit integer, so $19.99 is 1999. Adding whole numbers is exact, and there is nothing to round.
+    </p>
+    <p>
+      Edda's first try kept one u32 total for the whole month. A u32 holds up to 4,294,967,295 cents, which is $42,949,672.95. The month went past that, the count started again from zero, and in the demo the dashboard showed $7,026,132.17.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Edda's fix sends whole cents as u32 values, and each workgroup of 256 shader invocations adds its own 256 prices and writes one block sum. A block is at most 256 &times; $100.00 = $25,600.00, far inside a u32, and in the demo the largest of the 3,907 blocks is $14,387.78.
+    </p>
+    <p>
+      The page reads the block sums back and adds them in a JavaScript number, which stays exact for whole numbers up to <code>Number.MAX_SAFE_INTEGER</code>. In the demo that total is $49,975,805.13, the same as the invoices, and it matches them at every size the demo offers.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Edda, who rewrote the shader to add whole cents in blocks, turned Farah's month-end check against the invoices into a test: the shader's result must equal a plain JavaScript sum of whole cents, on a fixture whose total is past $131,072. Dario's 1,000-item fixture, about $50,000, would have let the f32 shader through.
+    </p>
+    <p>
+      Edda left the daily sales chart in f32. On a bar 300 pixels tall for $50 million, one pixel is about $166,667, so a few dollars of drift never moves it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Prices added as f32 dollars on the GPU, $2.87 off for 1,000,000 line items (broken) vs. whole cents in u32 blocks of 256, summed in a JavaScript number, exact to the cent (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Add up the month</h2>
+  <div class="tone-junior">
+    <p>
+      Pick how many line items to add and press "Add up the prices". The first line is the invoices' total in whole cents. The second is what the dashboard shows.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the broken version, compare the three f32 ways of adding at 1,000,000 line items, then try 1,000 and 10,000 and watch the cents. In the fixed version, pick "One u32 total" at 1,000,000 to see Edda's first try wrap around.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Everything runs on your CPU, with f32 emulated by <code>Math.fround</code>, which rounds to the nearest f32 every time. The prices are the book's: 1,000,000 seeded whole-cent prices from $0.01 to $100.00. A real GPU may round and order its additions differently, so its error can differ from these, and it still can't get closer than the nearest f32.
+    </p>
+  </div>
+
+  {% demo {"title":"1,000,000 prices added as f32 dollars, as a GPU shader would (broken), or as whole cents in u32 blocks summed in a JavaScript number (fixed), compared with the invoices' total","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo adds up to 1,000,000 prices as 32-bit float dollars and as whole cents, and compares each total with the invoices.","broken":"f32 dollars","fixed":"Whole cents","label":"Showing: Whole cents"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Cents from the data to the screen</h2>
+  <div class="tone-junior">
+    <p>
+      Keep money as whole cents in integers wherever it is added, and turn it into dollars only to show it, for example with <code>Intl.NumberFormat</code> and a currency. A price like 19.99 isn't exact in a binary float of any size, f32 or f64. 1999 cents is.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The shader below is Edda's: each workgroup adds 256 prices in a tree and writes one block sum. Integer addition gives the same total in any order, so the tree can't change the result.
+    </p>
+    <pre class="case-code"><code>@group(0) @binding(0) var&lt;storage, read&gt; cents: array&lt;u32&gt;;
+@group(0) @binding(1) var&lt;storage, read_write&gt; blockSums: array&lt;u32&gt;;
+var&lt;workgroup&gt; part: array&lt;u32, 256&gt;;
+
+@compute @workgroup_size(256)
+fn main(@builtin(global_invocation_id) g: vec3u,
+        @builtin(local_invocation_index) i: u32,
+        @builtin(workgroup_id) w: vec3u) {
+  var v = 0u;
+  if (g.x &lt; arrayLength(&amp;cents)) { v = cents[g.x]; }
+  part[i] = v;
+  workgroupBarrier();
+  for (var n = 128u; n &gt; 0u; n /= 2u) {
+    if (i &lt; n) { part[i] += part[i + n]; }
+    workgroupBarrier();
+  }
+  if (i == 0u) { blockSums[w.x] = part[0]; } // 256 prices of at most $100.00 fit
+}</code></pre>
+    <pre class="case-code"><code>pass.dispatchWorkgroups(Math.ceil(cents.length / 256)); // 3,907 for a month
+
+// after copying blockSums into a mappable buffer and awaiting mapAsync:
+let totalCents = 0;
+for (const s of new Uint32Array(readback.getMappedRange())) totalCents += s;
+const shown = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
+  .format(totalCents / 100); // "$49,975,805.13"
+
+test('the dashboard total equals the invoices, past $131,072', () =&gt; {
+  const cents = priceCents(39, 1_000_000);
+  assert.equal(u32Blocks(cents).totalCents, cents.reduce((a, b) =&gt; a + b, 0)); // 4,997,580,513
+  assert.equal(Math.round(f32Pairwise(cents) * 100), 4_997_580_800); // the old shader
+});</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Check the limits on both sides. A block of 256 fits in a u32 while every price is at most $167,772.15. A catalogue with larger line items needs smaller blocks or a second u32 for the carry, because WGSL has no 64-bit integer type. The JavaScript sum is exact up to <code>Number.MAX_SAFE_INTEGER</code> cents, about $90 trillion, and <code>BigInt</code> takes over past that.
+    </p>
+    <p>
+      An f32 total can also differ from one machine to the next. The WGSL spec leaves the rounding mode open, so a GPU may round each result up or down, and it lets an implementation reorder additions. The demo's f32 figures round to nearest in a fixed order; a GPU's can land somewhere else. An integer total is the same on every device.
+    </p>
+    <p>
+      The book's chapter also counts the cost of the upload and the readback, which for small arrays erases the GPU's gain. Time the shader against a plain loop over whole cents before keeping it, and if the loop is fast enough, a Web Worker keeps it off the main thread.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">The dashboard adds 1,000,000 prices as f32 dollars and shows $49,975,808.00, while the invoices add up to $49,975,805.13. Why can no f32 total match the invoices?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Near $50 million, f32 values are $4 apart, and the total falls between two</button>
+    <button class="case-check__opt">The shader drops some line items, since one dispatch can't hold a million</button>
+    <button class="case-check__opt">Each price is rounded to a whole dollar before the shader adds it up</button>
+  </div>
+  <p class="case-check__why">The concept chapter: an f32 keeps 24 significant bits, so past $33,554,432 its values are $4 apart. It can hold $49,975,804 and $49,975,808, and the invoice total sits between them.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Edda's first fix adds whole cents in one u32 total for all 1,000,000 line items. What does the dashboard show in the demo?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">$49,975,805.13, since adding whole numbers never rounds</button>
+    <button class="case-check__opt">$49,975,808.00, the same total the f32 shader showed</button>
+    <button class="case-check__opt" data-correct>$7,026,132.17, since the total wrapped past $42,949,672.95</button>
+  </div>
+  <p class="case-check__why">The story chapter: a u32 holds up to 4,294,967,295 cents, $42,949,672.95, so the month's total wrapped around. Blocks of 256, added up in a JavaScript number, gave $49,975,805.13.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Two GPUs run the same f32 reduction shader on the same 1,000,000 prices and show different totals. What explains it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">WGSL lets each GPU choose how many bits an f32 keeps</button>
+    <button class="case-check__opt" data-correct>WGSL lets a GPU round either way and reorder additions</button>
+    <button class="case-check__opt">Each GPU uploads the prices in its own order and drops some</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: the WGSL spec leaves the rounding mode open and lets an implementation reorder additions, so an f32 total can land in different places. An f32 is always IEEE-754 binary32, and an integer total is the same on every device.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Add money as whole cents, and turn it into dollars only to show it.</div>
+        <div class="tone-mid">Past $131,072 an f32 can't hold every cent: a million prices in f32 were $2.87 off, and whole cents in u32 blocks were exact.</div>
+        <div class="tone-staff">Pick the number type before the speed-up: integer blocks that can't overflow, an exact final sum, and a test whose total is past $131,072.</div>
+      </li>
+    </ul>
+  </div>
+</section>

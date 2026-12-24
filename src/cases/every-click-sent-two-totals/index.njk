@@ -1,0 +1,214 @@
+---
+description: "Each ticket click ran the total twice and sent an event saying 3 tickets cost €97. Marking readers stale, then pulling, ran it once: 3 recomputes, 1 event."
+slug: every-click-sent-two-totals
+relatedCases:
+  - slug: derived-state-anti-pattern
+  - slug: microtasks-before-render
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Two events for every click</h2>
+  <div class="tone-junior">
+    <p>
+      A small concert venue sells tickets on its own site. Hedda, who reads the venue's analytics, saw two "total shown" events for every change to the number of tickets. One event in each pair had a total no order could have: 3 tickets for €97, when 3 tickets cost €99.
+    </p>
+    <p>
+      The demo below rebuilds that page, and it sends the same pair.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Gideon had written the page's store. The ticket count feeds two values: the subtotal at €30 a ticket, and the fees at €3 an order plus €2 a ticket. The total adds those two, and one effect reads the total, writes it on the page and sends the event.
+    </p>
+    <p>
+      When the count changed, the store pushed it to each reader at once, one reader after another.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Nobody had seen €97 on the page. The store ran everything inside the click handler, so the effect wrote the page twice in one task, and the browser paints only between tasks. The first analytics call had already gone out by the time the second run put €99 on the screen.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Both sides of the diamond first</h2>
+  <div class="tone-junior">
+    <p>
+      Draw each value as a box, with an arrow to every value that reads it. The ticket count sits at the top, the subtotal and the fees below it, and the total at the bottom. The four boxes make a diamond.
+    </p>
+    <p>
+      Pushing each change at once means the total runs as soon as the subtotal changes, while the fees still hold the old count. A value worked out from a mix of new and old inputs is called a glitch.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Book chapter 43 runs the same diamond through two graphs. The eager one recomputes each reader the moment its source changes, depth first: subtotal, total, effect, then fees, total and the effect again. That is 4 recomputes and 2 effect runs for one change, and the first run sees a glitch.
+    </p>
+    <p>
+      The other graph only marks readers stale on a write and queues the effect. The effect then pulls the total, which reads the subtotal and the fees before adding them: 3 recomputes and 1 effect run. The TC39 Signals proposal calls this glitch-free, and describes a read that sorts "the potentially dirty parts of the graph" so nothing runs twice.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Reordering the readers does not fix it. Run the fees first and the total sees new fees with the old subtotal instead. Skipping a recompute when a value is unchanged does not fix it either, because both inputs really change.
+    </p>
+    <p>
+      The fix needs a stale flag on every node and a scheduler that runs effects once the marking ends. The chapter names that as the price of push-dirty, pull-value.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Mark first, then pull</h2>
+  <div class="tone-junior">
+    <p>
+      Ivo changed what a write does. Setting the ticket count now only marks its readers as out of date and notes which effects need to run. Then the effect asks for the total, and the total asks for the subtotal and the fees first. One change sends one event, with the right total.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Ivo's store follows the chapter's push-dirty, pull-value graph. In the demo's copy of the page, going from 2 to 3 tickets now costs 3 recomputes and 1 effect run, against 4 and 2 before, and the only event says €99.
+    </p>
+    <p>
+      The page looks exactly as it did, because it always ended on the right total. Only the analytics changed.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They added a test that records every total the effect sends, and fails on any total its ticket count can't produce. A test that checks only the final total passes on both stores, because both end on €99.
+    </p>
+    <p>
+      The chapter's own test does the same with its diamond: the eager graph's effect sees 4, 6 and 7, and the pull graph's sees 4 and 7.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Push each change to every reader at once, so one click runs the total twice and sends €97 for 3 tickets (broken) vs. mark readers stale and let the effect pull, so the total runs once with both inputs new (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Change the ticket count</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Add a ticket" in both versions, and read the list of events under the total.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the eager version each change costs 4 recomputes and 2 effect runs, and one event in each pair has an impossible total. The pull version costs 3 and 1, and every event matches. The counts come from the two graphs running in your browser.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Watch the "On screen" line. The same effect writes it, and it ends on the right total in both versions, since both runs finish inside one click. The two graphs are the chapter's <code>createEagerGraph</code> and <code>createSignalGraph</code>, ported to plain JavaScript.
+    </p>
+  </div>
+
+  {% demo {"title":"A ticket basket whose total reads a subtotal and fees that both read the ticket count, updated by an eager push graph (broken) or a mark-then-pull graph (fixed), with every analytics event its effect sends","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo changes the number of tickets in a basket and lists every analytics event its effect sends, first with a graph that pushes each change at once, then with one that marks readers stale and pulls.","broken":"Push at once","fixed":"Mark, then pull","label":"Showing: Mark, then pull"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      A glitch does harm where an effect reaches outside the page: an analytics event, a request to a server, a line in a log. The screen gets a second chance to be right, and those don't. Test such effects by recording every value they send, and check each one.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Glitch-free covers one write. A "Family of four" button that sets the ticket type and then the count makes two writes, and each one runs the effect, so the first event shows a basket nobody chose.
+    </p>
+    <p>
+      The Preact Signals guide shows two writes causing "two separate updates" and combines them with <code>batch()</code>. MobX runs no reactions until the outermost action has finished. The chapter's first challenge builds the same kind of batch.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The core of Ivo's store is two small functions. A write only marks the graph, and a read recomputes what is stale:
+    </p>
+    <pre class="case-code"><code>function markStale(node) {
+  for (const reader of node.observers) {
+    if (reader.kind === 'effect') pending.add(reader);
+    else if (!reader.stale) { reader.stale = true; markStale(reader); }
+  }
+}
+
+function read(node) {
+  track(node);
+  if (node.stale) { stats.recomputes++; run(node); } // its inputs are read, and refreshed, inside run
+  return node.value;
+}</code></pre>
+    <pre class="case-code"><code>test('every total the analytics effect sends is a real price', () =&gt; {
+  const sent = [];
+  const b = basket(createPullGraph, (tickets, total) =&gt; sent.push([tickets, total]));
+  for (const step of [1, 1, -1]) change(b, step);
+  expect(sent.slice(1)).toEqual([[3, 99], [4, 131], [3, 99]]); // first entry is the initial run
+});</code></pre>
+    <p>
+      The TC39 proposal keeps this order by rule. A Watcher's notify callback runs during the write, after the graph is marked, and may not read or write any signal, so it is meant only to schedule the real work for later.
+    </p>
+    <p>
+      A store whose effects only write the DOM inside one handler can stay eager for a while. The glitch is never painted, and in the demo's single diamond it costs one extra recompute and one extra effect run per change.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A ticket page always shows the right total, but each click sends two analytics events, and one says 3 tickets cost €97. Where does €97 come from?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The click handler ran twice, and each run sent its own event</button>
+    <button class="case-check__opt">The event was sent before the page had drawn the new total</button>
+    <button class="case-check__opt" data-correct>The total ran after the subtotal changed, before the fees did</button>
+  </div>
+  <p class="case-check__why">The concept chapter: pushing each change at once runs the total as soon as the subtotal changes, while the fees still hold the old count. €90 of tickets plus the old €7 of fees makes €97, a glitch.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A store pushes each change to its readers at once, and the total glitches on the diamond. Which change stops it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Mark readers stale on a write, then let the effect pull the total</button>
+    <button class="case-check__opt">Subscribe the fees before the subtotal, so the fees update first</button>
+    <button class="case-check__opt">Skip a recompute whenever the new value equals the old one</button>
+  </div>
+  <p class="case-check__why">The concept chapter: reordering only swaps which input is old, and both inputs really change, so an equality check skips nothing. Marking stale and pulling runs the total once, after both inputs: 3 recomputes and 1 effect run in the demo.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Ivo's store is glitch-free. A "Family of four" button sets the ticket type, then the count. How many events does one press send?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">One, because a glitch-free store merges writes in one handler</button>
+    <button class="case-check__opt" data-correct>Two, one per write, until both writes are wrapped in a batch</button>
+    <button class="case-check__opt">None until the next frame, since pulled effects wait for paint</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: glitch-free covers one write, and each write runs the effect, as the Preact Signals guide shows for two writes. A batch flushes once when the outermost one ends, which is the chapter's first challenge.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A total built from one new input and one old one is a glitch, even when the screen ends right.</div>
+        <div class="tone-mid">Mark readers stale on a write, then pull, so each value runs once after its inputs.</div>
+        <div class="tone-staff">Test every value an effect sends, and batch the writes that belong together.</div>
+      </li>
+    </ul>
+  </div>
+</section>

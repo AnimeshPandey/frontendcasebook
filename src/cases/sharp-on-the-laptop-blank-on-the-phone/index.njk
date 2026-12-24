@@ -1,0 +1,220 @@
+---
+description: "A canvas as tall as a 1,000-row grid held 293 MiB at devicePixelRatio 2 and drew nothing at 3. A screen-sized one held 7.3 MiB at 15 draws a scroll frame."
+slug: sharp-on-the-laptop-blank-on-the-phone
+relatedCases:
+  - slug: virtualize-or-paginate
+  - slug: data-table-virtual-scroll
+  - slug: raf-throttle-scroll
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Sharp on one screen, empty on another</h2>
+  <div class="tone-junior">
+    <p>
+      The team's stock grid has 1,000 rows and 10 columns, and it draws its cells on a canvas. On high-density screens the text looked soft. Basil fixed it by drawing every row once into one tall canvas, with extra pixels for sharp screens, and on his laptop the text came out sharp.
+    </p>
+    <p>
+      The next morning Clio opened the grid on her phone. Where the rows should have been, she saw an empty box.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Basil drew all 1,000 rows once into one canvas as tall as the grid, 800 by 24,000 CSS pixels, and gave its bitmap devicePixelRatio pixels for every CSS pixel. His laptop reports a ratio of 2, so the bitmap was 1,600 by 48,000 pixels: 293 MiB in the demo's model.
+    </p>
+    <p>
+      Clio's phone reports 3. That makes the bitmap 2,400 by 72,000 pixels, taller than the 65,535 pixels a side that Chromium accepts for a canvas, and Chrome on her phone drew nothing.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Basil's fix drew all 1,000 rows once into a canvas as tall as the grid, with devicePixelRatio bitmap pixels for each CSS pixel. On his laptop it looked like a win: crisp text, and no drawing at all while scrolling, because the page moved the canvas like any other element.
+    </p>
+    <p>
+      The cost sat in the bitmap: 293 MiB at a ratio of 2, 40 times what the visible 800 by 600 area needs. It grows with the rows and with the square of the ratio. At 3, on Clio's phone, it was 72,000 pixels tall and past Chromium's limit of 65,535. At 2, a grid of 1,366 rows would pass it too.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Size the bitmap to the screen</h2>
+  <div class="tone-junior">
+    <p>
+      A canvas has two sizes. Its CSS size is how much room it takes on the page. Its width and height attributes set its bitmap, the pixels it actually draws into.
+    </p>
+    <p>
+      devicePixelRatio says how many screen pixels make up one CSS pixel, side to side. At 2, a canvas whose bitmap matches its CSS size gets stretched, and its text looks soft. The fix is a bigger bitmap, and it only has to cover what is on screen.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      MDN's fix keeps the CSS size, multiplies the bitmap by devicePixelRatio and calls ctx.scale with the same ratio, so the drawing code still works in CSS pixels. Apply it to a canvas the size of the visible area. At a ratio of 2, 800 by 600 CSS pixels becomes a 1,600 by 1,200 bitmap: 7.3 MiB at 4 bytes a pixel, in the book's model.
+    </p>
+    <p>
+      That number depends on the window and the ratio, and stays the same for 1,000 rows or a million. It grows with the square of the ratio: 1.8 MiB at 1 and 16.5 MiB at 3.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A screen-sized canvas has to redraw as the grid scrolls. In chapter 38's minute of flings at 60 frames a second, redrawing every visible cell cost 250 to 260 draws on each of the 2,293 frames that moved.
+    </p>
+    <p>
+      Copying the canvas onto itself, shifted by the scroll distance, and drawing only the rows that came into view cost 15 draws on average and 41 at worst. The HTML standard allows the copy: a canvas drawn onto itself is copied first, so overlapping parts come out right. Caching 256 px tiles averaged 17 draws, jumped to 556 when tiles were missing, and held 48 MiB.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>A canvas the size of the window</h2>
+  <div class="tone-junior">
+    <p>
+      Ayla replaced the tall canvas with one the size of the visible grid. Its bitmap is devicePixelRatio times its CSS size, so the text is sharp on every screen, and its size never depends on how many rows there are.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Ayla swapped Basil's tall canvas for one the size of the visible area. When the grid scrolls, her code copies the canvas up or down by the scroll distance and draws only the strip of rows that came into view. In the demo's minute of flings, 2,293 frames moved, at 15 draws on average and 41 at worst. The bitmap is 7.3 MiB on Basil's laptop and 16.5 MiB on Clio's phone.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Ayla's screen-sized canvas came with a test that sizes its bitmap at ratios 1, 2 and 3 and checks it against Chromium's limits. Basil's tall canvas fails the same check at 3. The grid also resizes its bitmap when devicePixelRatio changes, because zooming the page or dragging the window to another screen changes the ratio.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">One canvas as tall as all 1,000 rows: 293 MiB at devicePixelRatio 2, blank at 3 (broken) vs. a screen-sized canvas that copies itself on scroll: 7.3 MiB, 15 draws a frame (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Scroll for one minute</h2>
+  <div class="tone-junior">
+    <p>
+      Leave devicePixelRatio at 2 and press "Scroll for one minute" in both versions. Then pick 3 and look at the top bar.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The bars show each bitmap's height to scale, and the dashed line is Chromium's limit of 65,535 pixels. At 3 the tall canvas passes it, and the screen-sized one is still a sliver.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The flings, the draw counts and the 4 bytes a pixel are chapter 38's model, run in your browser. A draw is one cell or one copy, counted and never timed. The tall canvas is this case's addition to the model.
+    </p>
+  </div>
+
+  {% demo {"title":"A 1,000-row canvas grid drawn into one canvas as tall as the grid (broken) or into a screen-sized canvas that copies itself while scrolling (fixed), at devicePixelRatio 1, 2 or 3","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo works out the bitmap size, memory and draws per scrolling frame of a canvas grid at devicePixelRatio 1, 2 and 3.","broken":"Canvas as tall as the grid","fixed":"Screen-sized canvas","label":"Showing: Screen-sized canvas"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      The other way to get this wrong is to forget devicePixelRatio. A canvas whose bitmap matches its CSS size looks fine at a ratio of 1. At 2, each bitmap pixel is stretched over four screen pixels, and text goes soft. Look at the grid on a high-density screen before you ship it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      ctx.scale changes the units of everything you draw. After ctx.scale(2, 2), a lineWidth of 1 covers 2 screen pixels, which is still 1 CSS pixel, and a 13 px font is drawn at 26 screen pixels, so text stays sharp at its designed size.
+    </p>
+    <p>
+      Setting canvas.width or canvas.height resets the context, transform included, even to the value it already had. Set the transform with setTransform(dpr, 0, 0, dpr, 0, 0) after every resize. ctx.scale multiplies the transform that is already there, so calling it on every redraw multiplies the scale again each time.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The copy has two traps. drawImage reads its source rectangle in the bitmap's own pixels and sends only the destination through the transform, so with ctx.scale(2, 2) active, drawImage(canvas, 0, -dy) draws the copy at twice its size. Reset the transform for the copy and shift by dy times dpr bitmap pixels.
+    </p>
+    <p>
+      Keep that shift a whole number. At a ratio of 1.25, a 1 px scroll is 1.25 bitmap pixels, the copy lands between pixels, and the browser filters it. Snap scroll offsets to device pixels. To catch ratio changes, MDN's example watches a matchMedia resolution query and builds a new one after each change.
+    </p>
+    <pre class="case-code"><code>const VIEW_H = 600;
+
+function sizeCanvas(canvas, cssW, cssH) {
+  const dpr = window.devicePixelRatio || 1;
+  canvas.style.width = `${cssW}px`;
+  canvas.style.height = `${cssH}px`;
+  canvas.width = Math.floor(cssW * dpr);   // resets the context, transform included
+  canvas.height = Math.floor(cssH * dpr);
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);  // draw in CSS pixels from here on
+  return { ctx, dpr };
+}
+
+function scrolled(canvas, ctx, dpr, top, dy) {   // top: new scrollTop, snapped to device pixels
+  if (Math.abs(dy) &gt;= VIEW_H) return drawRows(ctx, top, top, top + VIEW_H);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);            // the copy works in bitmap pixels
+  ctx.drawImage(canvas, 0, -dy * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (dy &gt; 0) drawRows(ctx, top, top + VIEW_H - dy, top + VIEW_H);
+  else drawRows(ctx, top, top, top - dy);
+}</code></pre>
+    <pre class="case-code"><code>test('the bitmap follows the screen and fits at every ratio', () =&gt; {
+  for (const dpr of [1, 2, 3]) expect(backingStore(800, 600, dpr).fits).toBe(true);
+  expect(backingStore(800, 600, 2)).toMatchObject({ w: 1600, h: 1200 }); // 7.3 MiB at any row count
+  expect(backingStore(800, 1000 * 24, 3).fits).toBe(false);              // the tall canvas: 72,000 px
+});</code></pre>
+    <p>
+      MDN gives 4,096 by 4,096 pixels as the canvas limit on iOS devices, so the tall canvas could never have drawn on an iPhone. When only hundreds of cells are on screen, chapter 38 points to a virtualized DOM grid, which keeps the text selection, find-in-page and screen reader support that a canvas has to rebuild.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A canvas grid's text looks soft on a screen whose devicePixelRatio is 2. What does the team in the case end up doing?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Draw every row once into a canvas twice as tall as the grid</button>
+    <button class="case-check__opt" data-correct>Give a screen-sized canvas a bitmap twice its CSS size</button>
+    <button class="case-check__opt">Set the canvas's CSS width and height to twice their size</button>
+  </div>
+  <p class="case-check__why">The story chapter: Ayla replaced the tall canvas with one the size of the visible grid, whose bitmap is devicePixelRatio times its CSS size. The hook chapter shows the tall canvas at 293 MiB on a ratio of 2 and drawing nothing on a ratio of 3.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">At a devicePixelRatio of 2, a screen-sized canvas of 800 by 600 CSS pixels gets a 1,600 by 1,200 bitmap. What does its memory depend on?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The rows in the grid, since each new row adds to the bitmap</button>
+    <button class="case-check__opt">Only the CSS size, since ctx.scale adds no pixels to the bitmap</button>
+    <button class="case-check__opt" data-correct>The CSS size and the square of devicePixelRatio, at any row count</button>
+  </div>
+  <p class="case-check__why">The concept chapter: 800 by 600 CSS pixels becomes 7.3 MiB at a ratio of 2, 1.8 MiB at 1 and 16.5 MiB at 3, and stays the same for 1,000 rows or a million.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A screen-sized canvas has ctx.scale(2, 2) set, and on scroll it copies itself with drawImage(canvas, 0, -dy). What goes wrong?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The copy lands at twice its size, since only the destination is scaled</button>
+    <button class="case-check__opt">Nothing, since the source rectangle goes through the same transform</button>
+    <button class="case-check__opt">The call fails, since a canvas cannot be drawn onto itself</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: drawImage reads its source rectangle in the bitmap's own pixels and sends only the destination through the transform, so reset the transform for the copy. The concept chapter adds that the HTML standard copies a canvas drawn onto itself first, so the copy itself is allowed.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Give the canvas a bitmap devicePixelRatio times its size, and keep the canvas the size of the screen.</div>
+        <div class="tone-mid">At a ratio of 2, a screen-sized canvas holds 7.3 MiB; one as tall as 1,000 rows holds 293 MiB.</div>
+        <div class="tone-staff">Size the bitmap to the window and the ratio, reuse the pixels you already drew, and test at a ratio of 3.</div>
+      </li>
+    </ul>
+  </div>
+</section>
