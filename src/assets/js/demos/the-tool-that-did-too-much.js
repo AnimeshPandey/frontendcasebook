@@ -109,7 +109,7 @@ function setup(vp, design) {
       <li class="dk-p-6-0 dk-border-t">
         <span class="dk-fw-600">${r.order}, ${r.state}${r.who ? `, ${r.who}` : ''}:</span> "${esc(r.said || SAID[r.ask])}"
         <ul class="dk-list-none dk-m-0 dk-p-0">${r.calls.map((c) => `
-          <li class="dk-mt-4"><code class="dk-mono dk-fs-12 dk-break">${esc(callText(design, r, c.kind))}</code><br>
+          <li class="dk-mt-4"><code class="dk-mono dk-fs-12 dk-break">${esc(callText(design, r, c.kind)).replace('(', '(<wbr>')}</code><br>
           <span class="dk-fs-12 dk-muted">${c.asked ? `Asked the person first, who said ${c.yes ? 'yes' : 'no'}. ` : 'No question. '}${esc(c.text)}</span></li>`).join('')}
         </ul>
         <span class="dk-block dk-mt-4 dk-fs-12">${outcome(r)}</span>
