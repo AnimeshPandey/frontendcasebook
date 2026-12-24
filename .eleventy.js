@@ -536,6 +536,10 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addFilter('chapterByNum', (num) => fdmChapters.find((c) => c.num === String(num).padStart(2, '0')));
 
   const demoHeights = require('./src/_data/demoHeights.json');
+  const embedHeights = require('./src/_data/embedHeights.json');
+  // Unmeasured: 500 px over the phone demo fits 223 of 232 measured embeds.
+  // Fonts differ by platform: Linux Chromium needed 1.5% more than the Mac measurement.
+  eleventyConfig.addFilter('embedHeight', (slug) => Math.ceil(1.05 * (embedHeights[slug] || 500 + ((demoHeights[slug] || [400])[0]))));
   eleventyConfig.addTransform('demo-heights', (content, outputPath) =>
     outputPath && outputPath.endsWith('.html') ? content.replace(/data-demo-slug="([^"]+)"/g, (m, slug) => {
       const h = demoHeights[slug];
