@@ -23,6 +23,7 @@ const guideLines = require('./src/_data/guide-lines.json');
 const mvpReferences = require('./src/_data/mvp-references.json');
 const { liveCases, liveCaseCount, caseNav, nextWave, hubGridCases } = require('./lib/case-navigation');
 const { lastCommitDate } = require('./lib/git-dates');
+const { lastChecked, fromChecks, gitCorrections } = require('./lib/corrections');
 const { caseyAside } = require('./lib/casey-aside');
 const { trackPaths, takeaways, agentPath } = require('./lib/track-paths');
 
@@ -357,6 +358,9 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addGlobalData('hubGridCases', hubGridCases);
   eleventyConfig.addGlobalData('mvpReferences', mvpReferences);
   eleventyConfig.addGlobalData('caseLastUpdated', caseLastUpdated);
+  const checks = require('./src/_data/checks.json');
+  eleventyConfig.addGlobalData('caseChecked', lastChecked(checks));
+  eleventyConfig.addGlobalData('correctionLog', { checks: fromChecks(require('./src/_data/corrections.json'), checks), git: gitCorrections() });
   eleventyConfig.addGlobalData('mostCoveredCompanies', mostCoveredCompanies);
   eleventyConfig.addGlobalData('widestCoverageCompany', widestCoverageCompany);
   eleventyConfig.addGlobalData('libraryYearCoverage', libraryYearCoverage);
