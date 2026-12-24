@@ -124,6 +124,7 @@ function chapters(dir) {
       body: rewriteLinks(md, c.dir, slugByNum),
       demo,
       tables: parseDemoTables(demo),
+      ...comparisons(demo),
       source: `${TREE}/${c.dir}`,
     });
   }
@@ -191,6 +192,23 @@ function interviews(dir) {
       chapters: [...((md.match(/Chapters: ([\d, ]+)/) || [, ''])[1]).matchAll(/\d+/g)].map((m) => m[0]),
       sections,
     };
+  });
+}
+
+export function comparisons(demo) {
+  const result = (demo.match(/^RESULT: ([\s\S]*)$/m) || [, ''])[1];
+  return {
+    compares: [...demo.matchAll(/^\[\d+\/\d+\] (.+)$/gm)].map((m) => m[1].trim()),
+    result: result ? result.split(/\n(?=\s{2,}\S)/).map((s) => s.trim().replace(/\s+/g, ' ')) : [],
+  };
+}
+
+export function thirdIn(changelog, version) {
+  const sec = changelog.split(/^## /m).find((s) => s.startsWith(`${version}\n`)) || '';
+  const list = (sec.match(/Chapters ([\d, and-]+) each add a third comparison/) || [, ''])[1];
+  return list.split(/,\s*|\s+and\s+/).filter(Boolean).flatMap((r) => {
+    const [a, b = a] = r.split('-').map(Number);
+    return Array.from({ length: b - a + 1 }, (_, i) => String(a + i).padStart(2, '0'));
   });
 }
 
@@ -295,7 +313,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   fs.mkdirSync(DIAGRAMS, { recursive: true });
   const { parts, chapters: list } = chapters(dir);
   const out = {
-    meta: { tag: FDM_TAG, repo: `https://github.com/${REPO}`, chapters: list.length, parts: parts.length },
+    meta: { tag: FDM_TAG, repo: `https://github.com/${REPO}`, chapters: list.length, parts: parts.length, thirdNew: thirdIn(read(dir, 'CHANGELOG.md'), 'v3.1.0') },
     parts,
     chapters: list,
     quiz: quiz(dir),

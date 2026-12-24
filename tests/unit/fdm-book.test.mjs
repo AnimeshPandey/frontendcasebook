@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'module';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { parseDemoTables, num, challengeBlocks, splitDiff, checkRecord } from '../../scripts/content/sync-fdm.mjs';
+import { parseDemoTables, num, challengeBlocks, splitDiff, checkRecord, comparisons, thirdIn } from '../../scripts/content/sync-fdm.mjs';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -118,5 +118,18 @@ describe('checkRecord', () => {
     assert.equal(a.claims[0].claim, 'A `a | b` union');
     assert.equal(a.claims[1].change, 'now `Y` is said');
     assert.equal(b.num, '02');
+  });
+});
+
+describe('comparisons and thirdIn', () => {
+  it('reads the [n/m] titles and the RESULT lines of a demo', () => {
+    const demo = 'MODEL: x\n[1/2] Calls during the incident\na  b\n-  -\n1  2\n[2/2] Page loads\n\nRESULT: incident: 3.4x calls.\n        loads: 21.9% blanked.';
+    assert.deepEqual(comparisons(demo), { compares: ['Calls during the incident', 'Page loads'], result: ['incident: 3.4x calls.', 'loads: 21.9% blanked.'] });
+    assert.deepEqual(comparisons('no tables'), { compares: [], result: [] });
+  });
+  it('expands the chapter list of one release', () => {
+    const log = '## v3.1.0\n\n- Chapters 53-55, 67 and 134 each add a third comparison, as 01-41 did.\n\n## v2.8.0\n\n- Chapters 01-02 each add a third comparison';
+    assert.deepEqual(thirdIn(log, 'v3.1.0'), ['53', '54', '55', '67', '134']);
+    assert.deepEqual(thirdIn(log, 'v9'), []);
   });
 });

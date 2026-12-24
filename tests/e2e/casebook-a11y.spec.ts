@@ -7,7 +7,7 @@ import { seedDueReviews } from './helpers';
 const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const { THEMES } = tokens;
 const DEFAULT_PAGES = [
-  '/book/kit/', '/book/kit/adr-template/', '/book/cheatsheet/', '/book/plan/', '/book/designs/01-typeahead/', '/book/red-flags/', '/book/challenges/', '/book/challenges/01-debounce-throttle/', '/book/checks/', '/book/checks/01-debounce-throttle/', '/book/labs/', '/book/numbers/', '/book/map/', '/book/part-13/',
+  '/book/kit/', '/book/kit/adr-template/', '/book/cheatsheet/', '/book/plan/', '/book/designs/01-typeahead/', '/book/red-flags/', '/book/challenges/', '/book/challenges/01-debounce-throttle/', '/book/checks/', '/book/checks/01-debounce-throttle/', '/book/comparisons/', '/book/labs/', '/book/numbers/', '/book/map/', '/book/part-13/',
   '/',
   '/writing/',
   '/library/',
