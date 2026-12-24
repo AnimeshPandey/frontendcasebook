@@ -51,8 +51,8 @@ function markup(kind) {
       .cbk-ctg-box--transform { animation: cbk-ctg-transform 2.4s ease-in-out infinite; }
       `}
     </style>
-    <div style="padding:6px 4px;">
-      <p style="font-size:11.5px;color:var(--casebook-ink-faint);margin:0 0 8px;">
+    <div class="dk-p-6-4">
+      <p class="dk-fs-11-5 dk-faint dk-m-b8">
         ${isTransform
           ? '✓ Animating transform: compositor-only, no layout or paint per frame'
           : '✗ Animating left. Triggers layout + paint every frame'}
@@ -61,7 +61,7 @@ function markup(kind) {
         <div class="cbk-ctg-box cbk-ctg-box--${isTransform ? 'transform' : 'left'}" aria-hidden="true"></div>
       </div>
       <div class="dk-flex dk-gap-10 dk-items-center dk-wrap">
-        <button id="cbk-ctg-block" type="button" style="padding:7px 14px;background:var(--casebook-surface-2);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">
+        <button class="dk-btn" id="cbk-ctg-block" type="button">
           Block main thread (1.2s)
         </button>
         <span class="dk-fs-11-5 dk-faint" id="cbk-ctg-status">Idle</span>

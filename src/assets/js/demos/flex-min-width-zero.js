@@ -28,8 +28,8 @@ function labelStyle(minWidthZero) {
 
 function render(viewport, minWidthZero) {
   viewport.innerHTML = `
-    <div style="border: 1px dashed var(--casebook-border-strong, var(--casebook-border)); border-radius: 8px; padding: 10px; overflow-x: auto;" ${minWidthZero ? '' : 'tabindex="0" role="region" aria-label="File row"'}>
-      <div style="display: flex; gap: 10px; ${minWidthZero ? '' : 'width: max-content;'}">
+    <div class="dk-border-1-dashed-border-strong-border dk-r-8 dk-p-10 dk-overflow-x-auto" ${minWidthZero ? '' : 'tabindex="0" role="region" aria-label="File row"'}>
+      <div class="dk-flex dk-gap-10" style="${minWidthZero ? '':'width: max-content;'};">
         <div style="${cardStyle(minWidthZero)}">
           <strong style="${labelStyle(minWidthZero)}">Card 1</strong>
           <span class="dk-faint">Short label</span>
@@ -44,7 +44,7 @@ function render(viewport, minWidthZero) {
         </div>
       </div>
     </div>
-    <p style="font-size:11px;color:var(--casebook-ink-faint);margin:8px 0 0;">
+    <p class="dk-fs-11 dk-faint dk-m-t8">
       ${minWidthZero ? 'Row stays within its container, the filename truncates.' : 'Row overflows its container, scroll to see the full width.'}
     </p>
   `;

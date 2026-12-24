@@ -4,16 +4,16 @@ const MAX_Z = 2147483647;
 
 export function initDemo(root) {
   function setup(vp, portal) {
-    const panel = `<div data-panel style="position:absolute;top:56px;${portal ? 'left:12%;width:70%' : 'left:30%;width:175%'};padding:10px 12px;box-sizing:border-box;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border-radius:6px;font-size:13px;line-height:1.5;">Menu<br><span data-z></span></div>`;
+    const panel = `<div class="dk-absolute dk-top-56 dk-p-10-12 dk-border-box dk-bg-accent dk-on-accent dk-r-6 dk-fs-13 dk-lh-15" data-panel style="${portal ? 'left:12%;width:70%' : 'left:30%;width:175%'};">Menu<br><span data-z></span></div>`;
     const btn = 'padding:5px 14px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;font-size:13px;cursor:pointer;min-height:44px;color:var(--casebook-ink);';
     vp.innerHTML = `<div class="dk-p-14-16">
-<div data-scene style="position:relative;height:170px;border-radius:6px;overflow:hidden;border:1px solid var(--casebook-border);">
-  <div style="position:absolute;inset:0 60% 0 0;transform:translateX(0);background:var(--casebook-surface-2);padding:10px;box-sizing:border-box;font-size:12px;color:var(--casebook-ink);">Sidebar<br>transform${portal ? '' : panel}</div>
-  <div data-main style="position:absolute;inset:0 0 0 40%;z-index:1;background:var(--casebook-surface);border-left:1px solid var(--casebook-border);padding:10px;box-sizing:border-box;font-size:12px;color:var(--casebook-ink);">Content<br>z-index: 1</div>
+<div class="dk-relative dk-h-170 dk-r-6 dk-overflow-hidden dk-border" data-scene>
+  <div class="dk-absolute dk-inset-0-60pct-0-0 dk-transform-translatex-0 dk-bg-surface-2 dk-p-10 dk-border-box dk-fs-12 dk-ink">Sidebar<br>transform${portal ? '' : panel}</div>
+  <div class="dk-absolute dk-inset-0-0-0-40pct dk-z-1 dk-bg-surface dk-border-left-1-solid-border dk-p-10 dk-border-box dk-fs-12 dk-ink" data-main>Content<br>z-index: 1</div>
   ${portal ? panel : ''}
 </div>
-<button type="button" data-raise style="${btn}font-weight:600;margin-top:12px;">Raise the menu's z-index</button>
-<p data-out aria-live="polite" style="font-size:13px;line-height:1.5;margin:10px 0 0;min-height:40px;color:var(--casebook-ink);"></p>
+<button class="dk-btn dk-mt-12" type="button" data-raise>Raise the menu's z-index</button>
+<p class="dk-fs-13 dk-lh-15 dk-m-t10 dk-min-h-40 dk-ink" data-out aria-live="polite"></p>
 </div>`;
 
     const menu = vp.querySelector('[data-panel]');

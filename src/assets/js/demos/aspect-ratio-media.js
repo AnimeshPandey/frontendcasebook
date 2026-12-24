@@ -1,8 +1,4 @@
 import { wireToggleDemo } from './_demo-utils.js';
-
-const MONO = 'font-family:var(--casebook-mono,monospace);font-size:12px;';
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
 const THUMBS = [[800, 800, '#7d9a8b'], [600, 800, '#b8875f'], [1280, 720, '#6f86a6']];
 const LS = typeof PerformanceObserver !== 'undefined' && PerformanceObserver.supportedEntryTypes?.includes('layout-shift');
 
@@ -18,16 +14,15 @@ function setup(vp, mode) {
   teardown = () => { ac.abort(); obs?.disconnect(); timers.forEach(clearTimeout); timers.clear(); };
   const later = (ms, fn) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); };
   const fixed = mode === 'fixed';
-  const shell = 'display:block;width:100%;background:var(--casebook-surface-2);border-radius:6px;';
 
   vp.innerHTML = `
     <div class="dk-flex dk-wrap dk-gap-10 dk-items-center dk-mb-8">
       <button class="dk-btn" type="button" data-load>Load the page</button>
       <span class="dk-fs-13 dk-ink" data-moved></span>
-      <span data-score style="${MONO}color:var(--casebook-ink-muted);"></span>
+      <span class="dk-mono dk-fs-12 dk-muted" data-score></span>
     </div>
-    <div data-scroller style="height:620px;overflow:auto;border:1px solid var(--casebook-border);border-radius:10px;background:var(--casebook-surface);color:var(--casebook-ink);">
-      <article data-page style="max-width:300px;margin:0 auto;padding:12px 14px;font:13px/1.45 system-ui,sans-serif;"></article>
+    <div class="dk-h-620 dk-overflow-auto dk-border dk-r-10 dk-bg-surface dk-ink" data-scroller>
+      <article class="dk-max-w-300 dk-m-0-auto dk-p-12-14 dk-font-system-13" data-page></article>
     </div>`;
 
   const page = vp.querySelector('[data-page]');
@@ -39,7 +34,7 @@ function setup(vp, mode) {
   let cta = null;
 
   const readout = () => {
-    moved.innerHTML = `"Book this trip" moved <strong style="color:${total ? BAD : OK};">${Math.round(total)} px</strong>`;
+    moved.innerHTML = `"Book this trip" moved <strong class="${total ? 'dk-bad' : 'dk-ok'}">${Math.round(total)} px</strong>`;
     score.textContent = LS ? `layout shift ${cls.toFixed(3)}` : 'layout shift not reported by this browser';
   };
 
@@ -55,19 +50,19 @@ function setup(vp, mode) {
     timers.forEach(clearTimeout);
     timers.clear();
     page.innerHTML = `
-      <h3 style="margin:0 0 8px;font-size:17px;">A weekend in Lisbon</h3>
+      <h3 class="dk-m-b8 dk-fs-17">A weekend in Lisbon</h3>
       ${fixed
-        ? `<img data-hero alt="" width="1200" height="800" style="${shell}height:auto;aspect-ratio:auto 3 / 2;">`
-        : `<img data-hero alt="" style="${shell}height:auto;">`}
-      <p style="margin:8px 0;">Start at Graça, then ride the tram through Alfama.</p>
-      <div data-video style="${shell}position:relative;overflow:hidden;${fixed ? 'aspect-ratio:16 / 9;' : 'height:0;'}"></div>
-      <div style="margin-top:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-items:start;">
+        ? `<img class="dk-block dk-w-full dk-bg-surface-2 dk-r-6 dk-h-auto dk-aspect-ratio-auto-3-2" data-hero alt="" width="1200" height="800">`
+        : `<img class="dk-block dk-w-full dk-bg-surface-2 dk-r-6 dk-h-auto" data-hero alt="">`}
+      <p class="dk-m-y8">Start at Graça, then ride the tram through Alfama.</p>
+      <div class="dk-block dk-w-full dk-bg-surface-2 dk-r-6 dk-relative dk-overflow-hidden" data-video style="${fixed ? 'aspect-ratio:16 / 9;' : 'height:0;'};"></div>
+      <div class="dk-mt-8 dk-grid dk-cols-repeat-3-1fr dk-gap-6 dk-items-start">
         ${THUMBS.map((_, i) => fixed
-          ? `<img data-thumb="${i}" alt="" style="${shell}aspect-ratio:1;object-fit:cover;">`
-          : `<img data-thumb="${i}" alt="" style="${shell}height:auto;">`).join('')}
+          ? `<img class="dk-block dk-w-full dk-bg-surface-2 dk-r-6 dk-aspect-ratio-1 dk-object-fit-cover" data-thumb="${i}" alt="">`
+          : `<img class="dk-block dk-w-full dk-bg-surface-2 dk-r-6 dk-h-auto" data-thumb="${i}" alt="">`).join('')}
       </div>
-      <p style="margin:12px 0 0;"><a href="#" data-cta style="display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;box-sizing:border-box;border-radius:8px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);font-weight:600;text-decoration:none;">Book this trip</a></p>
-      <p style="margin:10px 0 0;color:var(--casebook-ink-muted);">Three nights from €340, flights not included.</p>`;
+      <p class="dk-m-t12"><a href="#" data-cta style="display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;box-sizing:border-box;border-radius:8px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);font-weight:600;text-decoration:none;">Book this trip</a></p>
+      <p class="dk-m-t10 dk-muted">Three nights from €340, flights not included.</p>`;
     cta = page.querySelector('[data-cta]');
     cta.addEventListener('click', (e) => e.preventDefault());
     total = 0;
@@ -84,7 +79,7 @@ function setup(vp, mode) {
     later(300, () => {
       const v = page.querySelector('[data-video]');
       if (!fixed) v.style.height = `${(v.clientWidth * 9) / 16}px`;
-      v.innerHTML = '<div style="position:absolute;inset:0;display:grid;place-items:center;background:var(--screen);color:var(--screen-ink);font-size:13px;">▶ Video: the tram ride</div>';
+      v.innerHTML = '<div class="dk-absolute dk-inset-0 dk-grid dk-place-center dk-bg-screen dk-c-screen-ink dk-fs-13">▶ Video: the tram ride</div>';
       track();
     });
     later(450, () => {

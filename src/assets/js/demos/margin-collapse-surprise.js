@@ -2,14 +2,13 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const MONO = 'font-family:var(--casebook-mono,monospace);font-size:12px;';
 
 let teardown = null;
 
 const column = (parent) => `
-  <div style="flex:1 1 220px;min-width:0;">
-    <p style="margin:0 0 6px;${MONO}color:var(--casebook-ink-muted);">parent: display: ${parent}</p>
-    <div style="padding:10px;border:1px dashed var(--casebook-border);border-radius:8px;background:var(--casebook-surface);color:var(--casebook-ink);font:13px/1.4 system-ui,sans-serif;">
+  <div class="dk-flex-1-1-220 dk-min-w-0" data-col>
+    <p class="dk-m-b6 dk-mono dk-fs-12 dk-muted">parent: display: ${parent}</p>
+    <div class="dk-p-10 dk-border-dashed dk-r-8 dk-bg-surface dk-ink dk-font-13-1-4-system-ui-sans-serif">
       <div class="stack ${parent}" data-stack>
         <p class="intro" data-intro>Two plans, billed monthly.</p>
         <section class="card" data-card><h3 data-h>Starter</h3><p>For one person.</p></section>
@@ -39,11 +38,11 @@ function setup(vp, mode) {
       .cbk-mc .card { margin:24px 0; padding:0 14px 14px; }
       .cbk-mc .card h3 { margin:20px 0 8px; font-size:15px; }`}
     </style>
-    <pre style="margin:0 0 10px;padding:8px 10px;border-radius:6px;background:var(--casebook-bg);border:1px solid var(--casebook-border);${MONO}color:var(--casebook-ink);overflow-x:auto;">${fixed
+    <pre class="dk-m-b10 dk-p-8-10 dk-r-6 dk-bg dk-border dk-mono dk-fs-12 dk-ink dk-overflow-x-auto">${fixed
       ? '.stack > * + * { margin-block-start: 24px; }\n.card { display: flow-root; padding: 16px 14px; }\n.card h3 { margin: 0 0 8px; }'
       : '.intro { margin: 0 0 16px; }\n.card { margin: 24px 0; padding: 0 14px 14px; }\n.card h3 { margin: 20px 0 8px; }'}</pre>
-    <div class="cbk-mc" style="display:flex;flex-wrap:wrap;gap:16px;">${column('block')}${column('flex')}</div>
-    <p data-summary role="status" style="margin:10px 0 0;font-size:13px;color:var(--casebook-ink);"></p>`;
+    <div class="cbk-mc dk-flex dk-wrap dk-gap-16">${column('block')}${column('flex')}</div>
+    <p class="dk-m-t10 dk-fs-13 dk-ink" data-summary role="status"></p>`;
 
   const measure = () => {
     const results = [...vp.querySelectorAll('[data-stack]')].map((stack) => {
@@ -57,8 +56,8 @@ function setup(vp, mode) {
       };
     });
     results.forEach((m) => {
-      const row = (label, v, bad) => `<tr class="dk-border-b"><td style="padding:4px 6px 4px 0;">${label}</td><td style="padding:4px 0;text-align:right;font-weight:600;color:${bad ? BAD : 'inherit'};">${v}px</td></tr>`;
-      m.stack.closest('div[style*="flex:1"]').querySelector('[data-out]').innerHTML =
+      const row = (label, v, bad) => `<tr class="dk-border-b"><td class="dk-p-4-6-4-0">${label}</td><td class="dk-p-4-0 dk-text-right dk-fw-600 ${bad ? 'dk-bad' : 'dk-c-inherit'}">${v}px</td></tr>`;
+      m.stack.closest('[data-col]').querySelector('[data-out]').innerHTML =
         row('Intro to first card', m.intro, false) + row('Card edge to its heading', m.inside, m.inside === 0) + row('Between the cards', m.between, false);
     });
     const [a, b] = results;

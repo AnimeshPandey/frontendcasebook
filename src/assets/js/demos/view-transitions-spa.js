@@ -16,12 +16,12 @@ function setup(vp, mode) {
     <style>::view-transition-old(vt-main),::view-transition-new(vt-main){animation-duration:.25s}</style>
     <pre class="dk-m-b8 dk-p-8-10 dk-border dk-r-8 dk-fs-12 dk-overflow-auto"><code>${fixed ? '/* every page */\n@view-transition { navigation: auto; }' : '// app.js, on every page\nimport { router } from \'./router.js\';\nrouter.on(\'click\', fadeOut, swapHTML, fadeIn);'}</code></pre>
     <nav class="dk-flex dk-gap-6 dk-wrap" aria-label="Docs">${Object.keys(PAGES).map((p) => `<a href="#${p}" data-go="${p}" style="${BTN}display:inline-flex;align-items:center;text-decoration:none;">${PAGES[p][0]}</a>`).join('')}</nav>
-    <main data-main style="margin-top:8px;padding:12px;border:1px solid var(--casebook-border);border-radius:8px;min-height:80px;view-transition-name:vt-main;"></main>
+    <main class="dk-mt-8 dk-p-12 dk-border dk-r-8 dk-min-h-80 dk-view-transition-name-vt-main" data-main></main>
     <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
   const main = $('[data-main]');
   const out = $('[data-out]');
-  const render = (p) => { main.innerHTML = `<h3 class="dk-m-b4 dk-fs-16" tabindex="-1">${PAGES[p][0]}</h3><p style="margin:0;font-size:13px;">${PAGES[p][1]}</p>`; };
+  const render = (p) => { main.innerHTML = `<h3 class="dk-m-b4 dk-fs-16" tabindex="-1">${PAGES[p][0]}</h3><p class="dk-m-0 dk-fs-13">${PAGES[p][1]}</p>`; };
   render('/');
 
   vp.querySelectorAll('[data-go]').forEach((a) => a.addEventListener('click', async (e) => {

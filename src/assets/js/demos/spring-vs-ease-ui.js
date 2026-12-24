@@ -3,7 +3,6 @@ import { wireToggleDemo, PRM } from './_demo-utils.js';
 const STIFFNESS = 170;
 const DAMPING = 26;
 const HITCH = 0.45;
-const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
 const LABELS = ['Day', 'Week', 'Month'];
 
@@ -19,17 +18,17 @@ function setup(vp, mode) {
   const spring = mode === 'fixed';
 
   vp.innerHTML = `
-    <div data-seg role="group" aria-label="Date range" style="position:relative;display:grid;grid-template-columns:repeat(3,1fr);padding:4px;border-radius:12px;background:var(--casebook-surface-2);max-width:460px;font:600 14px/1 system-ui,sans-serif;">
+    <div class="dk-relative dk-grid dk-cols-repeat-3-1fr dk-p-4 dk-r-12 dk-bg-surface-2 dk-max-w-460 dk-font-600-14-1-system-ui-sans-serif" data-seg role="group" aria-label="Date range">
       <div data-pill aria-hidden="true" style="position:absolute;top:4px;bottom:4px;left:4px;border-radius:9px;background:var(--casebook-surface);box-shadow:0 1px 3px rgba(0,0,0,.18);transform:translateX(0px);will-change:transform;${spring ? '' : 'transition:transform 500ms ease;'}"></div>
       ${LABELS.map((l, i) => `<button type="button" data-go="${i}" aria-pressed="${i === 0}" data-own-look style="position:relative;padding:12px 0;border:0;background:none;font:inherit;color:var(--casebook-ink);cursor:pointer;">${l}</button>`).join('')}
     </div>
     <button class="dk-btn dk-mt-12" type="button" data-auto>Change its mind mid-move</button>
-    <p style="margin:8px 0 0;font-family:var(--casebook-mono,monospace);font-size:12px;color:var(--casebook-ink-muted);">${spring ? `spring: stiffness ${STIFFNESS}, damping ${DAMPING}, current speed kept on every change` : 'transition: transform 500ms ease'}</p>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px;font-size:12.5px;">
-      <div class="dk-p-8-10 dk-border dk-r-8"><div class="dk-muted">Changes while moving</div><div data-moving style="font-size:20px;font-weight:700;color:var(--casebook-ink);">0</div></div>
-      <div class="dk-p-8-10 dk-border dk-r-8"><div class="dk-muted">Sudden slowdowns mid-move</div><div data-hitches style="font-size:20px;font-weight:700;color:${OK};">0</div></div>
+    <p class="dk-m-t8 dk-mono dk-fs-12 dk-muted">${spring ? `spring: stiffness ${STIFFNESS}, damping ${DAMPING}, current speed kept on every change` : 'transition: transform 500ms ease'}</p>
+    <div class="dk-grid dk-cols-150 dk-gap-8 dk-mt-10 dk-fs-12-5">
+      <div class="dk-p-8-10 dk-border dk-r-8"><div class="dk-muted">Changes while moving</div><div class="dk-fs-20 dk-fw-700 dk-ink" data-moving>0</div></div>
+      <div class="dk-p-8-10 dk-border dk-r-8"><div class="dk-muted">Sudden slowdowns mid-move</div><div class="dk-fs-20 dk-fw-700 dk-ok" data-hitches>0</div></div>
     </div>
-    <p data-note role="status" style="margin:8px 0 0;font-size:13px;color:var(--casebook-ink);">${PRM ? 'Reduced motion is on, so the indicator jumps without animating in both modes.' : 'Click Week, then Month before the indicator gets there. Or use the button.'}</p>`;
+    <p class="dk-m-t8 dk-fs-13 dk-ink" data-note role="status">${PRM ? 'Reduced motion is on, so the indicator jumps without animating in both modes.' : 'Click Week, then Month before the indicator gets there. Or use the button.'}</p>`;
 
   const seg = vp.querySelector('[data-seg]');
   const pill = vp.querySelector('[data-pill]');

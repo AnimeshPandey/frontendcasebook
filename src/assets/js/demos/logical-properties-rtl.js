@@ -8,15 +8,15 @@ const CSS = '.lpr-arrow{display:inline-block;}[dir=rtl] .lpr-arrow{transform:sca
 function setup(vp, mode) {
   vp.innerHTML = `<style>${CSS}</style>
     <div class="dk-flex dk-gap-8 dk-wrap dk-fs-13 dk-ink" role="radiogroup" aria-label="Page direction">
-      <label style="display:flex;gap:6px;align-items:center;min-height:40px;"><input type="radio" name="lpr-dir" value="ltr" checked style="width:18px;height:18px;"> Left to right</label>
-      <label style="display:flex;gap:6px;align-items:center;min-height:40px;"><input type="radio" name="lpr-dir" value="rtl" style="width:18px;height:18px;"> Right to left</label>
+      <label class="dk-flex dk-gap-6 dk-items-center" style="min-height:40px;"><input class="dk-w-18 dk-h-18" type="radio" name="lpr-dir" value="ltr" checked> Left to right</label>
+      <label class="dk-flex dk-gap-6 dk-items-center" style="min-height:40px;"><input class="dk-w-18 dk-h-18" type="radio" name="lpr-dir" value="rtl"> Right to left</label>
     </div>
     <div class="dk-flex dk-items-center dk-gap-6 dk-mt-8" data-frame dir="ltr">
       <button class="dk-btn" type="button" data-prev aria-label="Previous"><span class="lpr-arrow" aria-hidden="true">←</span></button>
       <div class="dk-flex dk-gap-8 dk-overflow-x-auto dk-flex-1 dk-p-4-0 dk-r-8" data-row role="group" tabindex="0" aria-label="Scrolling row"></div>
       <button class="dk-btn" type="button" data-next aria-label="Next"><span class="lpr-arrow" aria-hidden="true">→</span></button>
     </div>
-    <p data-read style="margin:8px 0 0;font-size:12.5px;color:var(--casebook-ink);font-variant-numeric:tabular-nums;"></p>
+    <p class="dk-m-t8 dk-fs-12-5 dk-ink dk-tabular" data-read></p>
     <p data-status role="status" style="margin:4px 0 0;font-size:12.5px;color:var(--casebook-ink-muted);">Press Next.</p>`;
 
   const $ = (s) => vp.querySelector(s);
@@ -25,7 +25,7 @@ function setup(vp, mode) {
 
   const fill = () => {
     const rtl = frame.dir === 'rtl';
-    row.innerHTML = Array.from({ length: 9 }, (_, i) => `<div style="flex:0 0 120px;height:84px;padding:8px;box-sizing:border-box;border:1px solid var(--casebook-border);border-radius:8px;font-size:13px;color:var(--casebook-ink);background:var(--casebook-bg);">${rtl ? `منتج ${i + 1}` : `Product ${i + 1}`}</div>`).join('');
+    row.innerHTML = Array.from({ length: 9 }, (_, i) => `<div class="dk-flex-0-0-120 dk-h-84 dk-p-8 dk-border-box dk-border dk-r-8 dk-fs-13 dk-ink dk-bg">${rtl ? `منتج ${i + 1}` : `Product ${i + 1}`}</div>`).join('');
     row.scrollLeft = 0;
   };
   const read = () => { $('[data-read]').textContent = `scrollLeft: ${Math.round(row.scrollLeft)} · direction: ${frame.dir}`; };

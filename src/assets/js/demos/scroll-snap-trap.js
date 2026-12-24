@@ -2,7 +2,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const TILE = 'padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;';
 const TERMS = [
   'Your plan renews every month on the day you signed up.',
   'You can change plans at any time. The difference is prorated.',
@@ -24,7 +23,7 @@ function setup(vp, mode) {
   const ac = new AbortController();
   teardown = () => ac.abort();
   const fixed = mode === 'fixed';
-  const section = (title, inner) => `<section data-sec style="box-sizing:border-box;min-height:100%;padding:12px 14px;border-bottom:1px solid var(--casebook-border);${fixed ? 'scroll-snap-align:start;' : ''}"><h3 style="margin:0 0 8px;font-size:14px;${fixed ? '' : 'scroll-snap-align:start;'}">${title}</h3>${inner}</section>`;
+  const section = (title, inner) => `<section class="dk-border-box dk-min-h-100pct dk-p-12-14 dk-border-b" data-sec style="${fixed ? 'scroll-snap-align:start;' : ''};"><h3 class="dk-m-b8 dk-fs-14" style="${fixed ? '':'scroll-snap-align:start;'};">${title}</h3>${inner}</section>`;
 
   vp.innerHTML = `
     <div class="dk-flex dk-wrap dk-gap-8 dk-items-center">
@@ -32,14 +31,14 @@ function setup(vp, mode) {
     </div>
     <p style="margin:8px 0 0;font-size:12px;color:var(--casebook-ink-muted);overflow-wrap:anywhere;"><code>scroll-snap-type: y ${fixed ? 'proximity' : 'mandatory'}</code>, <code>scroll-snap-align: start</code> on ${fixed ? 'each section' : 'each heading'}</p>
     <div data-box tabindex="0" role="region" aria-label="Plan details" style="position:relative;height:240px;margin-top:8px;overflow-y:auto;scroll-behavior:auto;overscroll-behavior:contain;scroll-snap-type:y ${fixed ? 'proximity' : 'mandatory'};border:1px solid var(--casebook-border);border-radius:10px;background:var(--casebook-bg);font-size:12.5px;line-height:1.5;color:var(--casebook-ink);">
-      ${section('Overview', '<p style="margin:0;">Pro plan, $18 a month per person. Everything in Starter, plus shared projects and admin controls.</p>')}
-      ${section('Terms', `<ol data-terms style="margin:0;padding:0 0 0 20px;">${TERMS.map((t, i) => `<li data-line="${i}" style="margin:0;padding:6px 0;border-top:1px solid var(--casebook-border);${i === FEE ? 'font-weight:700;' : ''}">${t}</li>`).join('')}</ol>`)}
-      ${section('Support', '<p style="margin:0;">Chat and email, weekdays 8:00 to 20:00 in your time zone.</p>')}
+      ${section('Overview', '<p class="dk-m-0">Pro plan, $18 a month per person. Everything in Starter, plus shared projects and admin controls.</p>')}
+      ${section('Terms', `<ol class="dk-m-0 dk-p-0-0-0-20" data-terms>${TERMS.map((t, i) => `<li class="dk-m-0 dk-p-6-0 dk-border-t" data-line="${i}" style="${i === FEE ? 'font-weight:700;' : ''};">${t}</li>`).join('')}</ol>`)}
+      ${section('Support', '<p class="dk-m-0">Chat and email, weekdays 8:00 to 20:00 in your time zone.</p>')}
     </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-top:8px;font-size:12px;">
-      <div style="${TILE}"><div class="dk-muted">Terms lines you can stop on</div><div class="dk-fs-18 dk-fw-700" data-reach>-</div></div>
-      <div style="${TILE}"><div class="dk-muted">Early-exit fee readable</div><div class="dk-fs-18 dk-fw-700" data-fee>-</div></div>
-      <div style="${TILE}"><div class="dk-muted">Places scrolling can rest</div><div class="dk-fs-18 dk-fw-700" data-rest>-</div></div>
+    <div class="dk-grid dk-cols-130 dk-gap-6 dk-mt-8 dk-fs-12">
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Terms lines you can stop on</div><div class="dk-fs-18 dk-fw-700" data-reach>-</div></div>
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Early-exit fee readable</div><div class="dk-fs-18 dk-fw-700" data-fee>-</div></div>
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Places scrolling can rest</div><div class="dk-fs-18 dk-fw-700" data-rest>-</div></div>
     </div>
     <p data-status role="status" style="margin:8px 0 0;font-size:12.5px;color:var(--casebook-ink-muted);">Scroll the panel yourself, or let the demo try every position.</p>`;
 

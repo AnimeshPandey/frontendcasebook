@@ -1,7 +1,4 @@
 import { wireToggleDemo, PRM } from './_demo-utils.js';
-
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
 const DUR = 250;
 const PLAN = {
   broken: { step: 100, cap: Infinity, onScreen: Infinity },
@@ -15,10 +12,10 @@ function setup(vp, mode) {
   let started = 0;
   vp.innerHTML = `
     <div class="dk-flex dk-gap-8 dk-wrap dk-items-center dk-fs-13">
-      <label style="display:flex;gap:6px;align-items:center;">Items <input type="range" data-n min="5" max="40" value="${count}" style="width:120px;"> <span data-nv>${count}</span></label>
+      <label class="dk-flex dk-gap-6 dk-items-center">Items <input class="dk-w-120" type="range" data-n min="5" max="40" value="${count}"> <span data-nv>${count}</span></label>
       <button class="dk-btn" type="button" data-play>Open notifications</button>
     </div>
-    <ul data-list style="list-style:none;margin:8px 0 0;padding:0;height:230px;overflow:auto;border:1px solid var(--casebook-border);border-radius:8px;"></ul>
+    <ul class="dk-list-none dk-m-t8 dk-p-0 dk-h-230 dk-overflow-auto dk-border dk-r-8" data-list></ul>
     <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
   const list = $('[data-list]');
@@ -50,7 +47,7 @@ function setup(vp, mode) {
     });
     out.innerHTML = PRM
       ? 'Reduced motion is on, so every item appears at once.'
-      : `The last item is ready after <strong style="color:${last > 500 ? BAD : OK};">${last} ms</strong>. ${mode === 'fixed' ? `Only the first ${plan.onScreen} items animate, and the delay stops growing after item ${plan.cap + 1}.` : `Each item waits ${plan.step} ms longer than the one before.`} Try clicking an item quickly.`;
+      : `The last item is ready after <strong class="${last > 500 ? 'dk-bad' : 'dk-ok'}">${last} ms</strong>. ${mode === 'fixed' ? `Only the first ${plan.onScreen} items animate, and the delay stops growing after item ${plan.cap + 1}.` : `Each item waits ${plan.step} ms longer than the one before.`} Try clicking an item quickly.`;
   });
 }
 
