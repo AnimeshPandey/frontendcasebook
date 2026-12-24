@@ -1,0 +1,229 @@
+{
+  "level": "Staff",
+  "area": "Agentic AI: generated interfaces",
+  "minutes": 75,
+  "goal": {
+    "junior": 2,
+    "mid": 4,
+    "staff": 5
+  },
+  "demo": "staff",
+  "noun": "fitting room",
+  "demoText": "This is the finished fitting room, playing the same recording as the tests. Press **Find me a bike**, pick a size and type a height while the screen is still arriving, then press **Book a fitting**.",
+  "open": [
+    "main.js",
+    "format.md"
+  ],
+  "given": [
+    "format.md"
+  ],
+  "cases": [
+    "a2ui-streaming-panels",
+    "structured-output-json",
+    "tool-schema-validation-zod",
+    "sandboxed-tool-iframe",
+    "prompt-injection-xss"
+  ],
+  "brief": "A bike shop's assistant can answer with a small screen instead of text: pick a size, see the price, book a fitting. The screen arrives a piece at a time while the assistant is still working it out. Build the part that turns its messages into a screen, and assume that one day the assistant will be tricked into sending something nasty. The assistant never sends HTML: it sends a description, and your code decides what that may become. The messages are a small format of our own, written down in `format.md`, so you can build the whole renderer. [A2UI](https://a2ui.org/) is an open project built on the same idea, with many more parts. There is no model and no key: `start` from `casebook/agent` plays recorded [AG-UI](https://docs.ag-ui.com/concepts/events) events, the same way every time, and each screen message is a `CUSTOM` event named `screen`.",
+  "unclear": "One thing is left unclear on purpose: what to do with a part whose type you do not know. Stage 5 answers it.",
+  "stages": [
+    {
+      "title": "Seven parts",
+      "text": "Draw the finished `good` screen from its messages, with elements and text, never with HTML from a string. Keep a list of the seven types in `format.md`, each with a check for its props and a way to build it. A part whose props do not fit is refused, and the rest is drawn. A `text` with `heading: true` is an `h2`, one level below the page's own heading. A `field` is a labelled `select`, or a text `input` when it has no `options`. A `table` has column headers. An id named twice is drawn once.",
+      "hints": [
+        "What can `type` be today? Anything the assistant writes.",
+        "A map from each type to a check and a build, made with `Object.create(null)` so that `constructor` is not a type.",
+        "`const maker = makers[part.type];`, then `maker.check(props)` before `maker.make(props)`."
+      ],
+      "phone": {
+        "base": "stages/1.js",
+        "fn": "build(part)",
+        "blocks": [
+          "const maker = makers[part.type];",
+          "if (!maker) return skip(part, 'a type this page does not know');",
+          "const props = maker.check(part.props ?? {});",
+          "if (!props) return skip(part, 'props that do not fit its type');",
+          "return maker.make(props, part);"
+        ],
+        "extra": [
+          "const el = document.createElement(part.type);",
+          "Object.assign(el, part.props);"
+        ]
+      }
+    },
+    {
+      "title": "In any order",
+      "text": "Draw while the messages arrive. A part that has not come yet holds its place with a waiting box that screen readers skip, and a bound value that has not come shows a gap the height of a line, never `undefined`. Parts already on screen must not move when later ones arrive: the **Book a fitting** button stays put when the price comes in above it. `shuffled` sends the same parts in reverse and must end exactly like `good`. When `ready` comes, say \"Screen ready\" once in `#news`, not for each piece.",
+      "hints": [
+        "Who knows the parent when a child arrives first?",
+        "Nobody yet. Keep every part by id, and draw from `root` each time something changes.",
+        "`parts.set(message.id, message)`, then draw from `root`, with a waiting box for an id that has not come and `'\\u00a0'` for a value that has not."
+      ],
+      "phone": {
+        "base": "stages/2.js",
+        "question": {
+          "kind": "Spot it",
+          "ask": "A child can arrive before its parent. Which of these lines fails when it does?",
+          "options": [
+            {
+              "text": "`parts.set(message.id, message);`"
+            },
+            {
+              "text": "`document.getElementById(parentId).append(child);`",
+              "right": true
+            },
+            {
+              "text": "`return parts.has(id) ? build(parts.get(id)) : waiting();`"
+            }
+          ],
+          "why": "When the child comes first, its parent has no element yet, so there is nothing to append it to. Keeping every part by id and drawing from `root` puts the child in place whenever its parent arrives. A2UI's renderers do the same: they keep components in a map, so the agent can send them in any order."
+        }
+      }
+    },
+    {
+      "title": "Assume it is hostile",
+      "text": "Nothing in `nasty` may run, freeze the page or break what is already drawn. Check every message at the door and keep these limits: 200 parts on a screen, 10 levels deep, 2,000 characters in a text (cut, with …), and 100 rows, bars or options (cut, and the table or list says how many were left out). Handle at most 50 messages a frame, and change the screen at most once a frame. Tell people, outside any table, that part of the answer could not be shown, and put the details in the console. To watch `nasty` in your preview, start with `recording: 'nasty'`, as `format.md` shows.",
+      "hints": [
+        "Where could a number grow without end?",
+        "Count, cut and queue at the door, before anything is stored. Then say what was left out.",
+        "Refuse a new id once 200 are in, push the rest to a queue, and handle 50 of them in each `requestAnimationFrame`."
+      ],
+      "phone": {
+        "base": "stages/3.js",
+        "fn": "take(message)",
+        "blocks": [
+          "if (message.op === 'put' && !ids.has(message.id) && ids.size >= LIMITS.parts) return skip('more than 200 parts', message.id);",
+          "if (message.op === 'put') ids.add(message.id);",
+          "queue.push(message);",
+          "planned ||= requestAnimationFrame(work);"
+        ],
+        "extra": [
+          "apply(message);",
+          "work();"
+        ]
+      }
+    },
+    {
+      "title": "People are faster than agents",
+      "text": "Someone picks a size and is typing their height when the assistant updates the screen. Keep their choice, their text, their cursor and their focus: change the elements that are there instead of making new ones. What people enter wins over the assistant's `data`. **Book a fitting** sends `send({ action: 'book', fields })` from `casebook/agent`, with every field, once. The button waits for the reply, and the reply is more messages for the same screen.",
+      "hints": [
+        "Is it the same `input` after an update?",
+        "Keep one element per id. Change only what differs, and never overwrite what the person is typing.",
+        "`if (input.value !== value) input.value = value;`, with `value` read from what they entered first."
+      ],
+      "phone": {
+        "base": "solutions/junior/main.js",
+        "question": {
+          "kind": "Spot it",
+          "ask": "Someone is typing their height when the assistant sends an update. Which drawing line takes the cursor out of the field?",
+          "options": [
+            {
+              "text": "`screen.replaceChildren(draw('root'));`",
+              "right": true
+            },
+            {
+              "text": "`if (input.value !== value) input.value = value;`"
+            },
+            {
+              "text": "`const view = views.get(part.id) ?? make(part);`"
+            }
+          ],
+          "why": "It throws away every element and builds new ones. The new field may look the same, but it is not the one that had focus, so the cursor goes, and so does anything typed since the last draw. Keep one element per id and change only what differs."
+        }
+      }
+    },
+    {
+      "title": "Version two",
+      "text": "The assistant team wants to add types without waiting for you. A `put` may carry `fallback`, the id of a part to show in its place when this page does not know the type: make `newer` useful, and say nothing is missing, because nothing is. If no message has come for 5 seconds and there has been no `ready`, say \"This screen is not finished\" and keep what came usable. Then write `rules.md`: the rules both teams follow for versions, new types, changing a type, removing one, and actions, in 150 words at most.",
+      "hints": [
+        "What does an old page do with a word it has never seen?",
+        "The sender brings a plan B, and both sides say which version they speak.",
+        "`if (!maker && part.fallback) return draw(part.fallback);`, and one timer that starts again with each message."
+      ],
+      "phone": {
+        "base": "solutions/junior/main.js",
+        "files": {
+          "rules.md": "solutions/junior/rules.md"
+        },
+        "question": {
+          "ask": "A page one version behind gets a part of type `map`, which it does not know, with `fallback: 'where-words'`. What should it show?",
+          "options": [
+            {
+              "text": "Nothing, and a note that part of the answer was left out"
+            },
+            {
+              "text": "The `where-words` part, where the map would be",
+              "right": true
+            },
+            {
+              "text": "The map's props, as text"
+            }
+          ],
+          "why": "The fallback is the assistant's own plain version of the part, so showing it keeps the screen whole, and nobody is told something is missing when it is not. A2UI comes at the same problem from the other side: when a session starts, the page lists the catalogs of components it supports."
+        }
+      }
+    }
+  ],
+  "rubric": [
+    {
+      "area": "Safe",
+      "junior": "Known parts only, and no HTML from the assistant.",
+      "mid": "Limits on everything that can grow.",
+      "staff": "Says who reviews a new part, and how."
+    },
+    {
+      "area": "Streams",
+      "junior": "Any order.",
+      "mid": "Stable while people use it.",
+      "staff": "Says what may change after `ready`."
+    },
+    {
+      "area": "People",
+      "junior": "Can use the result.",
+      "mid": "What they typed is never lost.",
+      "staff": "Knows which parts should not be generated at all."
+    },
+    {
+      "area": "Design",
+      "junior": "Clear split: check, store, draw.",
+      "mid": "A part can be added in one place.",
+      "staff": "Rules both teams can follow."
+    },
+    {
+      "area": "Explains",
+      "junior": "Why not HTML.",
+      "mid": "Why limits belong at the door.",
+      "staff": "When a fixed screen is better."
+    }
+  ],
+  "mistakes": [
+    "Cleaning HTML instead of not accepting it.",
+    "Checking the type and trusting the props.",
+    "A plain object for the list of types, so `constructor` is a type.",
+    "Drawing again from the top for each message, so the field someone is typing in is replaced.",
+    "Leaving out bad parts silently. People then trust a screen with a hole in it."
+  ],
+  "followUps": [
+    {
+      "ask": "When would you use an iframe instead?",
+      "covers": "When someone else writes the interface and it cannot be described. [MCP Apps](https://modelcontextprotocol.io/extensions/apps/overview) work that way, in a sandboxed iframe the host controls. You gain freedom and lose the shared look and focus order."
+    },
+    {
+      "ask": "How do you stop a generated screen from asking for a password?",
+      "covers": "No such field in the list, a clear mark that the screen comes from the assistant, and no free choice of action."
+    },
+    {
+      "ask": "How do you test something that looks different every time?",
+      "covers": "Test the renderer with recorded messages, and with rules that always hold: limits, names, order."
+    },
+    {
+      "ask": "The assistant sends 1,000 updates a second to one metric.",
+      "covers": "Keep only the latest one in each frame."
+    }
+  ],
+  "answers": {
+    "junior": "`makers`, made with `Object.create(null)`, holds a check and a build for each of the seven types, and a part whose props do not fit is refused whole. Each message is checked at the door, counted against the limits and queued, and 50 are handled in each frame. Parts live in a `Map` by id and are drawn from `root` with a set of the ids already visited, one element per id, changed only when its props or bound values change. Fields keep what people enter, which wins over the assistant's values. A `fallback` stands in for an unknown type, and a timer says when the screen stops arriving.",
+    "mid": "The same, in three small factories. `createGate` checks the shape and props of each message and counts what it refuses. `createStore` holds parts, data and what people entered, and knows when the screen is ready. `createView` keeps one element per id, moves an element only when its place changes, and writes the note about what was left out. Adding a type means adding one maker.",
+    "staff": "The same, and the page says what it speaks: every run starts with `screen: { version: 1 }` and the types and actions it draws, much as an A2UI renderer lists its catalogs. The region is marked busy until the screen is ready. A run that ends without `ready` is labelled at once, not after 5 seconds. If the part someone is using is taken away, focus goes to the region and the page says why."
+  }
+}
