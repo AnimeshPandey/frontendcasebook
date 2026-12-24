@@ -40,6 +40,7 @@ const DEFAULT_PAGES = [
   '/tracks/patterns-ux/cheatsheet/',
   '/agents/',
   '/corrections/',
+  '/interview/two-weeks/',
   '/errors/',
   '/resize-observer-loop/',
   '/focus-visible-not-outline-none/',
@@ -69,7 +70,7 @@ for (const url of PAGES) {
 }
 
 for (const vp of [{ width: 1440, height: 900 }, { width: 375, height: 812 }]) {
-  for (const path of ['/key-prop-identity/', '/', '/library/', '/writing/', '/account/', '/search/?q=react', '/review/']) {
+  for (const path of ['/key-prop-identity/', '/', '/library/', '/writing/', '/account/', '/search/?q=react', '/review/', '/interview/two-weeks/']) {
     test(`keyboard walk of ${path} at ${vp.width}px: every stop is visible and ringed, and Tab reaches the content`, async ({ page }) => {
       test.setTimeout(120_000);
       await page.setViewportSize(vp);

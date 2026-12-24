@@ -338,6 +338,9 @@ module.exports = function (eleventyConfig) {
   );
   eleventyConfig.addGlobalData('tracksProgress', tracksProgress);
   eleventyConfig.addGlobalData('trackPaths', trackPaths());
+  eleventyConfig.addGlobalData('planTracks', Object.entries(trackPaths()).map(([id, list]) => ({
+    id, label: trackLabel(id), cases: list.map((e) => ({ slug: e.case.slug, title: e.case.title })),
+  })));
   eleventyConfig.addFilter('takeaways', takeaways);
   eleventyConfig.addGlobalData('agentPath', agentPath());
   eleventyConfig.addGlobalData('tracksProgressTotals', tracksProgressTotals);
