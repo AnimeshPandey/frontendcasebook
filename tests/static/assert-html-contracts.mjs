@@ -116,6 +116,7 @@ for (const [file, needles] of Object.entries({
   'book/checks/01-debounce-throttle/index.html': ['What changed (10)', 'Correct as written (20)', 'Matches the demo or the code (22)'],
   'book/01-debounce-throttle/index.html': ['href="/book/challenges/01-debounce-throttle/"', 'href="/book/checks/01-debounce-throttle/"'],
   'book/comparisons/index.html': ['data-compare-filter', 'New in v3.1.0', 'href="/book/53-client-resilience-patterns/#demo-h"'],
+  'book/diagrams/index.html': ['src="/fdm/diagrams/143-authorization-in-sync-engines.svg"', 'loading="lazy"'],
   'book/map/index.html': ['class="book-map__svg"', 'Leads to'],
   'book/numbers/index.html': ['id="part-26"', 'In the book\'s model:</span> interleaved 500 layouts', 'not from a field benchmark', 'href="/book/04-layout-thrashing/"'],
   'book/labs/index.html': ['id="lab-72"', 'Chromium:', 'WebKit:', 'The lab\'s code on GitHub'],

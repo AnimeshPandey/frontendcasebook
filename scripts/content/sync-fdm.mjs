@@ -125,6 +125,7 @@ function chapters(dir) {
       demo,
       tables: parseDemoTables(demo),
       ...comparisons(demo),
+      diagram: { w: Number(w), h: Number(h) },
       source: `${TREE}/${c.dir}`,
     });
   }

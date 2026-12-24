@@ -1,0 +1,26 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: book
+bookStyles: true
+title: "Diagrams: every chapter of the book at a glance"
+description: "The diagram from each of the 143 chapters of frontend-design-mastery, by part, each linked to its chapter."
+permalink: /book/diagrams/index.html
+---
+{% set heading = "Diagrams" %}{% set source = fdm.meta.repo ~ "/tree/" ~ fdm.meta.tag ~ "/chapters" %}
+{% set lede = "Each chapter opens with one diagram of its model. Here are all of them, by part. Open a diagram for its chapter." %}
+<div class="casebook-hub book">
+  {% include 'partials/book-head.njk' %}
+  {% for part in fdm.parts %}
+  <details class="book-part"{% if loop.first %} open{% endif %}>
+    <summary class="book-part__summary"><span class="book-part__num">Part {{ part.n }}</span><span class="book-part__name">{{ part.name }}</span></summary>
+    <ul class="book-gallery" role="list">
+      {% for ch in fdm.chapters %}{% if ch.part == part.n %}
+      <li class="book-diagram"><a href="{{ ('/book/' ~ ch.slug ~ '/') | url }}">
+        <img src="{{ ('/fdm/diagrams/' ~ ch.slug ~ '.svg') | url }}" alt="" width="{{ ch.diagram.w }}" height="{{ ch.diagram.h }}" loading="lazy" decoding="async">
+        <span class="book-gallery__name">{{ ch.num }} · {{ ch.title }}</span>
+      </a></li>
+      {% endif %}{% endfor %}
+    </ul>
+  </details>
+  {% endfor %}
+</div>
