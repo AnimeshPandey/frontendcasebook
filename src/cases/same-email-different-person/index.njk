@@ -1,0 +1,196 @@
+---
+description: "Linking first sign-ins by matching email let 100 of 100 attackers in. Keying on iss and sub, and trusting only the domain's own provider, let 4 in."
+slug: same-email-different-person
+relatedCases:
+  - slug: oauth-pkce-spa
+  - slug: oauth-pkce-spa-session
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>A stranger in Hilde's account</h2>
+  <div class="tone-junior">
+    <p>
+      Hilde had bought concert tickets on the same site for six years, always with a password. One morning her account held two tickets she had never ordered, paid with her saved card. Nobody had guessed her password.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A week before Hilde's account was taken, the ticket site had added two buttons, "Sign in with Postbox" and "Sign in with QuickID". On a person's first sign-in with a provider, the server looked for an account with the same email address, linked the two and signed them in. Someone had opened a QuickID account with Hilde's address, which QuickID never checked, and pressed the button.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Hilde's account went to a stranger through a valid token. Its signature, issuer, audience, expiry and nonce all passed. The hole was the line after those checks: on a first sign-in with a provider, the server linked the token to whichever account had the same email.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Who promises what in a token</h2>
+  <div class="tone-junior">
+    <p>
+      A sign-in token from a provider carries an id the provider gave the person, and their email address. The provider promises that the id will never go to anyone else. It makes no such promise about the email, and some providers never check that an address belongs to the person who typed it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      OpenID Connect Core says that iss and sub, the issuer and subject claims, "used together, are the only Claims that an RP can rely upon as a stable identifier for the End-User". It adds that "an Issuer MAY re-use an email Claim Value across different End-Users at different points in time". So store the pair on the account and look people up by it. When a new pair arrives with an email that matches an account, the email alone can't tell you it is the same person.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The email_verified claim promises less than it seems to. In OpenID Connect, true means the provider "took affirmative steps to ensure that this e-mail address was controlled by the End-User at the time the verification was performed". Google's guide adds that ownership of an address on another domain "may have since changed". Link without asking only when the provider runs the address's domain and says it is verified, as Google does for gmail.com. Ask everyone else to sign in the old way once.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Link once, then go by the id</h2>
+  <div class="tone-junior">
+    <p>
+      The team changed what happens on a first sign-in. If the provider runs the email's domain, as Postbox does for postbox.example addresses, and says the address is verified, the site connects the accounts. Anyone else sees "This email already has an account here. Sign in with your password once to connect QuickID."
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      After the takeover, each account on the ticket site keeps a list of linked identities, each one an issuer and a subject. The team tested the new rule on the demo's model of 20,100 first sign-ins: 20,000 owners and 100 attackers, all with an email that matches an account. Linking on the email let all 100 attackers in. The new rule let 4 in and asked 3,277 owners for their password, and 329 of those gave up and made a second account.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Keying on iss and sub fixed a problem nobody had reported yet. Fiona had changed her Postbox address after connecting it, and the old code, which found people by email, would have given her a new, empty account. In the demo's model, the 4 attackers the new rule still lets in hold an address that the domain's own provider verified after it passed to someone new. Only asking every owner stops them, and in the model that costs 20,000 prompts and 1,990 second accounts, so the team kept the rule and gave support a tool to merge a second account into the first.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Link a first sign-in to whichever account has the same email (broken) vs. find people by iss and sub, and link by email only on the word of the domain's own provider (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Five sign-ins, then 20,100</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Sign in five people" in both versions. Follow Hilde's account, and Fiona, who changed her address at Postbox.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Press "Run 20,100 first sign-ins" in both versions. In the demo's model, linking on email lets 100 of 100 attackers in. The fixed rule lets 4 in, and asks 3,277 of the 20,000 owners for their password.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The fixed version still loses one of the five, a closed Postbox address given to someone new, and the model's 4 come from addresses a trusted provider reused. The model's rates are assumptions, such as 1 in 10 asked owners giving up.
+    </p>
+  </div>
+
+  {% demo {"title":"Five first sign-ins and a model of 20,100, linked by matching email (broken) or by iss and sub, with email links only from the domain's own provider (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo signs five people in to a ticket site with two providers, then runs 20,100 modelled first sign-ins, linking accounts by email and then by issuer and subject.","broken":"Link on matching email","fixed":"iss and sub, then ask","label":"Showing: iss and sub, then ask"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Make the "sign in once to connect" page easy to finish. Name the account, say why you are asking, and put the password reset link right there, since someone who signs in with a provider may have forgotten their old password. In the demo, Gustav had.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Keep identities in their own table, one row per iss and sub, each pointing at an account. One person can then connect both Postbox and QuickID, and a new address at either provider changes nothing on your side. Use the email only to find a candidate account.
+    </p>
+    <p>
+      Real takeovers have happened this way. In 2023 Descope reported apps that merged accounts on a matching email from "Log in with Microsoft". An attacker could set the email on their own Azure AD account to the victim's address without proving it, and such an app handed over the victim's account. Microsoft's advice was to never use the email claim for authorization.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Keep the list of which provider runs which domain in code, and review changes to it. Google's guide names its authoritative cases: a gmail.com address, or email_verified with the hd claim set for a Google Workspace account. Microsoft offers an optional xms_edov claim that says whether the email's domain owner has been verified.
+    </p>
+    <p>
+      Even the right provider can give an address to someone new. In January 2025 Truffle Security showed that someone who buys a failed startup's domain can recreate its old Google Workspace addresses and use "Sign in with Google" to reach former employees' accounts on services like Slack and Zoom. For accounts that hold money or private files, ask every time.
+    </p>
+    <pre class="case-code"><code>const AUTHORITY = {
+  'postbox.example': ['https://id.postbox.example'],
+  'gmail.com': ['https://accounts.google.com', 'accounts.google.com'],
+};
+
+// claims: an ID token that already passed signature, iss, aud, exp and nonce checks
+async function onFederatedSignIn(claims) {
+  const known = await db.identities.find({ iss: claims.iss, sub: claims.sub });
+  if (known) return { action: 'sign in', account: known.accountId };
+  const email = claims.email?.trim().toLowerCase();
+  const match = email ? await db.accounts.findByEmail(email) : null;
+  if (!match) return { action: 'create' };
+  const authority = AUTHORITY[email.split('@')[1]] ?? [];
+  if (claims.email_verified === true &amp;&amp; authority.includes(claims.iss)) return { action: 'link', account: match.id };
+  return { action: 'prove ownership', account: match.id }; // sign in the old way, then link
+}</code></pre>
+    <pre class="case-code"><code>test('QuickID cannot link to Hilde by email, even with email_verified', async () =&gt; {
+  await db.accounts.insert({ id: 'hilde', email: 'hilde@postbox.example' });
+  const r = await onFederatedSignIn({ iss: 'https://quickid.example', sub: 'q-913', email: 'hilde@postbox.example', email_verified: true });
+  expect(r).toEqual({ action: 'prove ownership', account: 'hilde' });
+});</code></pre>
+    <p>
+      A site with one provider and no passwords has nothing to link. Key its accounts on iss and sub, and treat a new pair as a new person.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A ticket site links a person's first "Sign in with" to whichever account has the same email. How did a stranger get into Hilde's account?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>They gave a provider her address, and it never checked</button>
+    <button class="case-check__opt">They guessed her password from a list of leaked ones</button>
+    <button class="case-check__opt">They copied her sign-in cookie from another site she uses</button>
+  </div>
+  <p class="case-check__why">The hook chapter: someone opened a QuickID account with Hilde's address, which QuickID never checked, and the server linked it to her account because the email matched. Nobody had guessed her password.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What should a site store to recognise a person who comes back through the same sign-in provider?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The email in the token, trimmed and lowercased</button>
+    <button class="case-check__opt" data-correct>The issuer and subject claims together, iss and sub</button>
+    <button class="case-check__opt">The whole token, to compare with the next one</button>
+  </div>
+  <p class="case-check__why">The concept chapter: OpenID Connect Core says iss and sub used together are the only claims an RP can rely on as a stable identifier, and that an issuer may re-use an email. The story chapter adds Fiona, who changed her address and would have landed in a new, empty account.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">QuickID, which does not run postbox.example, sends a token with email_verified true for gustav@postbox.example. An account already uses that address. What should the site do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Link it, since email_verified true proves the address is his</button>
+    <button class="case-check__opt">Make a separate new account, since the email can't be trusted</button>
+    <button class="case-check__opt" data-correct>Ask him to sign in to the existing account once, then link</button>
+  </div>
+  <p class="case-check__why">The concept chapter: email_verified means the provider checked the address at some time, and Google's guide says ownership may have since changed. Link without asking only when the provider runs the domain, and ask everyone else to sign in the old way once.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A matching email is a hint that two accounts belong to one person, and nothing more.</div>
+        <div class="tone-mid">Find people by iss and sub, and link by email only when the domain's own provider verified it.</div>
+        <div class="tone-staff">Ask everyone else to sign in the old way once, count who gives up, and give support a way to merge accounts.</div>
+      </li>
+    </ul>
+  </div>
+</section>

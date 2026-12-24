@@ -1,0 +1,220 @@
+---
+description: "Select all sent the filter, so a 10-minute reassign moved 41.6 tickets per run nobody had selected. Pinning the ids and checking each ticket moved 0."
+slug: select-all-ran-the-filter-again
+relatedCases:
+  - slug: optimistic-lock-version
+  - slug: undo-destructive-action
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Off by one</h2>
+  <div class="tone-junior">
+    <p>
+      Quinta runs a support team. One afternoon she filtered the helpdesk to open, unassigned tickets in the Billing queue, 12,000 of them. She pressed Select all and moved them to an overflow team that answers within two days. The job ran for ten minutes and reported 11,999 tickets reassigned.
+    </p>
+    <p>
+      The next day Sabine asked where her refund ticket had gone. She had moved it into Billing less than a minute after Quinta confirmed, so that someone would answer it the same day. The job had sent it to the overflow team.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Quinta filtered a helpdesk to 12,000 open, unassigned Billing tickets, pressed Select all and reassigned them to an overflow team. The page sent the filter to a background job, which worked through it in batches for ten minutes. Each batch ran the filter again to find its tickets.
+    </p>
+    <p>
+      So each batch changed whatever matched at that moment. In the demo's first run, 43 tickets that joined the filter after Quinta confirmed were reassigned. One was Sabine's refund ticket, which she had just moved into Billing. Another 44 that Quinta did see had been picked up or closed in the meantime, and the job skipped them without saying so.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A helpdesk's bulk reassign sent the filter to a background job, and each batch ran it again. The job reported 11,999 tickets reassigned against the 12,000 Quinta confirmed, and nobody looked twice at a difference of one.
+    </p>
+    <p>
+      The set was 87 tickets off. In the demo's first run, 43 tickets that joined the filter during the ten minutes went in, and 44 that left it dropped out. Over the demo's 100 runs of the book's model, the reported total was never more than 24 away from 12,000, while about 83 tickets per run differed from the ones she confirmed.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Pin what she saw</h2>
+  <div class="tone-junior">
+    <p>
+      When a person confirms "Reassign 12,000 tickets", those 12,000 are the tickets on their screen at that moment. A job that takes ten minutes has to remember which tickets they were.
+    </p>
+    <p>
+      So the server writes down the ticket ids when the person confirms, and the job works through that list only. Before it changes a ticket, it checks the ticket still matches the filter, because someone may have picked it up in the meantime. Tickets that no longer match are left alone and listed at the end.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The book's chapter on bulk operations compares four things Select all can send. In its model someone selects 12,000 rows, other people edit each row about once a day, and the job takes ten minutes.
+    </p>
+    <p>
+      Sending the ids on the current page misses 11,909 of the 12,000. Fetching every id in the browser first makes the person wait 72 seconds for 240 pages, and then changes 50.8 rows per run that someone had already moved out of the filter. Sending the filter, run again by each batch, changes 41.6 rows the person never saw. Sending the filter, with the ids fixed at confirmation and each row checked again when its batch runs, changes no row of either kind.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Pinning the ids decides which tickets a bulk job may touch, and a check at write time decides whether it still should. A pinned list on its own acts on exactly what the person saw, including tickets someone has changed since. In the book's model, a list the browser sent after 72 seconds of fetching changed 50.8 such rows per run.
+    </p>
+    <p>
+      The check can be the filter, or each ticket's version as it was at confirmation. The book's model has every edit move a row out of the filter, so there the two agree. In a real helpdesk they differ: a version check also skips a ticket that only got a new internal note. HTTP has the version rule for one resource. With If-Match, RFC 9110 says the server must not perform the request when the entity tag no longer matches, and may answer 412 Precondition Failed.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>A list, a check and a report</h2>
+  <div class="tone-junior">
+    <p>
+      The team that builds the helpdesk changed what happens when someone confirms a bulk action. The server now saves the ids of the tickets that match at that moment, and the job works through those ids only.
+    </p>
+    <p>
+      Each batch checks each ticket again before it writes. When the job ends, the person sees what happened. In the demo's first run Quinta would read "11,956 reassigned; 44 no longer matched and were left as they were", with the 44 one click away.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The team's first fix was to send ids instead of the filter. When Quinta confirmed, the browser fetched all 240 pages of 50 ids, which took 72 seconds, and sent the 12,000. Tickets that joined later stayed out, as they should.
+    </p>
+    <p>
+      The list was out of date by the time each batch ran. In the demo's first run, 50 of the 12,000 had been changed by someone else before their batch reached them, and the job reassigned them anyway. One was Vito's: he had assigned it to himself and was writing a reply when it moved to the overflow team. The team moved the list to the server, taken when Quinta confirms, and added a check before each write.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The helpdesk's old bulk job ran the filter again for each batch. Its totals stayed within 24 tickets of 12,000 in all 100 of the demo's runs, so a test that compared totals would have passed it.
+    </p>
+    <p>
+      Once the team pinned the ids, its new test compares sets: every reassigned ticket is on the pinned list, every skipped ticket is on it too, and together they add up to the count Quinta confirmed. The page also sends the count she saw with the filter. If the server finds a different number when it pins the list, the page shows the new number and asks again.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Select all sends the filter and each batch runs it again (broken) vs. the server pins the ids when the person confirms and checks each ticket before writing (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Reassign 12,000 tickets</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Run the reassign" in both versions. Compare the total the job reports with the counts under it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the broken version, choose "Every id, fetched by the browser first" and run again. Tickets Quinta never saw stay out now, and tickets someone had already changed still move.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Each press plays the next of the book model's 100 runs, and switching versions shows the same run. The 100-run averages for unseen, stale and missed tickets are the ones in the book's table.
+    </p>
+  </div>
+
+  {% demo {"title":"A bulk reassign of 12,000 tickets that runs for ten minutes while other people edit them: the filter run again by each batch, or ids sent from the browser (broken), or ids pinned by the server and each ticket checked again (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo reassigns 12,000 tickets over ten minutes while other people edit them, and counts the tickets the job changed that the person never confirmed or that someone else had changed.","broken":"Send the filter or the ids","fixed":"Pin the ids, check each","label":"Showing: Pin the ids, check each"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Say what "all" means. A Select all box on a page of 50 rows should offer the rest: "All 50 on this page are selected. Select all 12,000 that match." In the book's model, a Select all that sent only the page's ids missed 11,909 of the 12,000.
+    </p>
+    <p>
+      Put the number and the filter on the confirm button, as in "Reassign 12,000 Billing tickets". At the end, report both numbers, how many changed and how many were skipped, and let the person open the skipped ones.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In a SQL database the pin and the check are two statements. The first copies the matching ids into a table for the job. The second runs for each batch and changes only the pinned tickets that still match. The ids it returns are the ones it changed, and the rest of the batch goes on the skipped list.
+    </p>
+    <pre class="case-code"><code>-- when Quinta confirms: pin the ids
+INSERT INTO job_tickets (job_id, ticket_id)
+SELECT $1, id FROM tickets
+WHERE queue = 'billing' AND status = 'open' AND assignee_id IS NULL;
+
+-- each batch of 500 pinned ids: write only the ones that still match
+UPDATE tickets SET team = 'overflow'
+WHERE id = ANY($2)
+  AND queue = 'billing' AND status = 'open' AND assignee_id IS NULL
+RETURNING id;</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Keep the check inside the UPDATE, so no separate read can go out of date before the write. In PostgreSQL's default Read Committed level, an UPDATE that meets a row another transaction is changing waits for that transaction to finish. If it commits, the UPDATE evaluates its WHERE clause again on the new version, so a ticket someone assigned to themselves a moment earlier is skipped.
+    </p>
+    <pre class="case-code"><code>test('the job changes only pinned tickets that still match', async () =&gt; {
+  const job = await confirmReassign(db, billingOpen, 'overflow'); // pins t1, t2, t3
+  await db.assign('t2', 'vito');
+  await db.insert({ id: 't4', queue: 'billing', status: 'open', assigneeId: null });
+  const report = await runJob(db, job);
+  expect(report).toEqual({ reassigned: ['t1', 't3'], skipped: ['t2'] });
+  expect((await db.get('t4')).team).not.toBe('overflow'); // joined after the pin
+});</code></pre>
+    <p>
+      Running the filter again is right when the person means every matching ticket, including the ones that arrive tonight. That is a standing rule. Give it its own screen, a name and an off switch, apart from one-off bulk actions.
+    </p>
+    <p>
+      Pinning costs a stored list of ids per job and a second check per ticket, as the book's chapter notes. A bulk action that runs as one statement within a second of the confirm has little time to drift, and may not need the list.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Quinta selects 12,000 tickets and confirms a reassign that takes ten minutes. While it runs, Sabine moves a new ticket into the same filter. What should the job do with Sabine's ticket?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Reassign it too, since it matches the filter Quinta chose</button>
+    <button class="case-check__opt" data-correct>Leave it alone, since it was never among the tickets Quinta confirmed</button>
+    <button class="case-check__opt">Stop the whole job and ask Quinta, since the filter has changed</button>
+  </div>
+  <p class="case-check__why">The concept and story chapters: the server saves the ids that match when the person confirms, and the job works through those ids only. Sabine's ticket joined the filter after Quinta confirmed, so it was never on her screen.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">In the demo's first run, a job that ran the filter again for each batch reported 11,999 tickets reassigned against 12,000 confirmed. What does that total tell you?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">One ticket failed to save, and the job should retry it</button>
+    <button class="case-check__opt">The job worked, since it is within one ticket of 12,000</button>
+    <button class="case-check__opt" data-correct>Little: 43 unseen tickets went in and 44 seen ones dropped out</button>
+  </div>
+  <p class="case-check__why">The hook chapter: in the demo's first run, 43 tickets that joined the filter during the job were reassigned and 44 that left it were skipped. The total was off by one while the set was off by 87.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A job pins the ids at confirmation, and before each write it checks the ticket's version against the one at confirmation, skipping any ticket changed since. How does that differ from checking the filter?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>It also skips tickets edited in ways that keep them in the filter</button>
+    <button class="case-check__opt">It also picks up tickets that joined the filter after confirmation</button>
+    <button class="case-check__opt">No difference, since any edit moves a ticket out of the filter</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the book's model has every edit move a row out of the filter, so the two checks agree there. In a real helpdesk a version check also skips a ticket that only got a new internal note.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Select all should change the tickets the person saw, and say which ones it skipped.</div>
+        <div class="tone-mid">Pin the ids when the person confirms, check each ticket again before writing, and report the skipped ones.</div>
+        <div class="tone-staff">Test the set a bulk job changed, because a filter run again later can report the right total for the wrong tickets.</div>
+      </li>
+    </ul>
+  </div>
+</section>

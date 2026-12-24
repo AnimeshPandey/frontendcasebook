@@ -1,0 +1,215 @@
+---
+description: "Writing 50,000 synced rows one per IndexedDB transaction kept search closed for 76.0 s. Batches of 500 rows per transaction cut it to 1.15 s."
+slug: search-waited-for-fifty-thousand-commits
+relatedCases:
+  - slug: indexeddb-offline-cache
+  - slug: offline-queue-sync
+  - slug: local-storage-quota
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>A new laptop, a minute without search</h2>
+  <div class="tone-junior">
+    <p>
+      Keziah got a new laptop and opened the team's issue tracker. The search box said "Getting your workspace ready", and it said that for more than a minute. On the old laptop, search had always answered at once.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The tracker keeps a copy of the workspace on each device, in the browser's IndexedDB database, so search runs without the network. A new laptop starts with an empty copy, so the first sync downloads all 50,000 issues and writes them in. Search stays closed until that is done, because a half-written copy would answer "No issues found" for issues that exist.
+    </p>
+    <p>
+      In the demo, which runs the book chapter's model, writing those 50,000 issues took 76.0 s.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Lorcan recorded a fresh sign-in. The network went quiet long before search opened. The sync client opened one readwrite transaction per issue, 50,000 in all, and the model charges 1.5 ms for each transaction and 0.02 ms for each row. So 75.0 of the 76.0 s went on commits, and 1.00 s on the rows themselves.
+    </p>
+    <p>
+      Nobody on the team had seen it. Their own laptops did their first sync months ago, and now they sync only what changed since the cursor they saved.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Pay for a commit once per batch</h2>
+  <div class="tone-junior">
+    <p>
+      IndexedDB saves data in transactions. Everything one transaction writes is saved together, or none of it is.
+    </p>
+    <p>
+      In the book's model, each transaction costs the same 1.5 ms whether it holds one row or five hundred. A sync that writes 50,000 rows one at a time pays that cost 50,000 times.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The model charges 1.5 ms per transaction plus 0.02 ms per row. One row per transaction makes 50,000 transactions: 75.0 s of commits and 1.00 s of rows, 76.0 s in all.
+    </p>
+    <p>
+      Batches of 500 make 100 transactions: 0.15 s of commits and the same 1.00 s of rows, 1.15 s in all. A search that arrives mid-sync waits only for the batch being written, at most 11.5 ms.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Batching has a far end. One transaction for all 50,000 rows takes 1.00 s in the model, and a read that arrives during it waits up to 1,001.5 ms. A tab closed before that one transaction commits keeps none of its rows, so the next start writes all 50,000 again.
+    </p>
+    <p>
+      Batches of 500 redo at most 500 rows, as long as the sync cursor is saved in the same transaction as the batch it describes. The book's chapter lists a cursor saved apart from its rows as a red flag. Saved apart, the cursor can commit ahead of its rows, and the next start skips rows that were never stored.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Five hundred rows a commit</h2>
+  <div class="tone-junior">
+    <p>
+      Jarrah changed the sync client to write 500 issues in each transaction. On a fresh browser profile, search now opens after about a second. In the demo's model it is 1.15 s, down from 76.0 s.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The first idea was to ask for relaxed durability on each transaction. Jarrah checked Chrome's post on the subject first: relaxed has been the default since Chrome 121, to align with Firefox and Safari. Asking for it again would have changed nothing in those browsers.
+    </p>
+    <p>
+      The time was in the number of transactions. Batching took it from 50,000 to 100.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Each batch writes its 500 issues and the sync cursor, the position in the server's change log, in one transaction. If the tab closes mid-sync, the next start reads the cursor and redoes only the batch that never committed.
+    </p>
+    <p>
+      Lorcan added two tests. One counts the transactions a 50,000-row first sync opens and fails above 100. The other stops a sync partway and checks that the saved cursor matches the last stored row.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Each synced row in its own IndexedDB transaction, search waits 76.0 s (broken) vs. 500 rows and the sync cursor in each transaction, 1.15 s (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Run the first sync</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Run the first sync" in both versions. The bar plays the book's model at 20 times its speed, and search opens when the bar is full.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Read the line under each run. It splits the time into commits and rows, and in the broken version the commits take 75.0 of the 76.0 s.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Then press "Compare batch sizes". It runs the same model for 1, 50, 500, 5,000 and 50,000 rows per transaction, with the longest a search waits and the rows redone if the tab closes. The costs are the model's flat 1.5 ms per transaction and 0.02 ms per row, and they are assumptions, not measurements.
+    </p>
+  </div>
+
+  {% demo {"title":"Writing 50,000 synced issues to IndexedDB on a new laptop: one per transaction (broken) or 500 per transaction (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo writes 50,000 synced issues to a local database one per transaction, and then 500 per transaction, and shows when search can open.","broken":"One row per transaction","fixed":"500 rows per transaction","label":"Showing: 500 rows per transaction"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Write synced rows with put(). MDN calls it an update-or-insert method: a row whose key is already stored gets replaced. The same issue arrives again each time someone edits it, and add(), the insert-only method, fires a ConstraintError for a key that already exists.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Durability is a separate setting. On MDN's IDBDatabase.transaction() page, "strict" lets the browser treat a transaction as committed only after verifying the changes reached persistent storage, and "relaxed" as soon as they reach the operating system. MDN recommends relaxed for data such as caches.
+    </p>
+    <p>
+      Rows the server can send again fit that description. Keep strict for what exists only on the device, such as edits that haven't been sent yet.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The model assumes the sync waits for each transaction to finish before it opens the next. A loop that opens all its transactions at once is worse for search. The IndexedDB spec lets a read-only transaction start only when no read/write transaction created before it, with an overlapping scope, is unfinished. A search opened mid-sync then waits behind every write already queued, so await each batch before opening the next.
+    </p>
+    <pre class="case-code"><code>function writeBatch(db, rows, cursor) {
+  return new Promise((resolve, reject) =&gt; {
+    const tx = db.transaction(['issues', 'meta'], 'readwrite');
+    const issues = tx.objectStore('issues');
+    for (const row of rows) issues.put(row);
+    tx.objectStore('meta').put(cursor, 'syncCursor'); // commits with its rows, or not at all
+    tx.oncomplete = () =&gt; resolve();
+    tx.onabort = () =&gt; reject(tx.error);
+    tx.commit();
+  });
+}
+
+for (let i = 0; i &lt; changes.length; i += 500) {
+  const batch = changes.slice(i, i + 500);
+  await writeBatch(db, batch, batch.at(-1).version);
+}</code></pre>
+    <pre class="case-code"><code>test('batches of 500 keep a 50,000-row first sync near one second', () =&gt; {
+  expect(writeRows(50_000, 1).ms).toBeCloseTo(76_000);
+  expect(writeRows(50_000, 500)).toMatchObject({ transactions: 100, redo: 500 });
+  expect(writeRows(50_000, 500).ms).toBeCloseTo(1_150);
+});</code></pre>
+    <p>
+      SQLite compiled to WebAssembly, the other client database the book names, works the same way. Its FAQ says each INSERT statement is its own transaction by default, and that wrapping many in BEGIN and COMMIT spreads the cost of one commit over all of them.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A sync client writes 50,000 issues to IndexedDB, one issue per transaction, and search waits more than a minute for it. What does the team in the case change?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">They move the issues to localStorage, which saves faster than IndexedDB</button>
+    <button class="case-check__opt" data-correct>They write 500 issues in each transaction, so there are far fewer commits</button>
+    <button class="case-check__opt">They ask for relaxed durability, so each commit skips the wait for the disk</button>
+  </div>
+  <p class="case-check__why">The story chapter: Jarrah changed the sync client to write 500 issues per transaction, and search opened after 1.15 s in the model instead of 76.0 s. Relaxed durability has been Chrome's default since Chrome 121, so asking for it changes nothing there.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The book's model charges 1.5 ms per transaction and 0.02 ms per row. Where do most of the 76.0 s go when 50,000 rows are written one per transaction?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Committing 50,000 transactions, which takes 75.0 of the 76.0 s</button>
+    <button class="case-check__opt">Writing the rows themselves, since every issue carries its own data</button>
+    <button class="case-check__opt">Waiting for searches, which pause the sync each time they read</button>
+  </div>
+  <p class="case-check__why">The concept chapter: 50,000 transactions at 1.5 ms each are 75.0 s of commits, and 50,000 rows at 0.02 ms each are 1.00 s. Batches of 500 keep the same 1.00 s of rows and cut the commits to 0.15 s.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">To make the first sync as fast as possible, someone writes all 50,000 rows in a single transaction. What does the model say that costs?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Nothing, since one commit is the cheapest possible way to write rows</button>
+    <button class="case-check__opt">Disk safety, since a very large transaction always runs as relaxed</button>
+    <button class="case-check__opt" data-correct>A search waits up to a second, and a closed tab redoes every row</button>
+  </div>
+  <p class="case-check__why">The concept chapter: one transaction takes 1.00 s, but a read that arrives during it waits up to 1,001.5 ms, and a tab closed before it commits redoes all 50,000 rows. Batches of 500 redo at most 500 when the cursor commits with each batch.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Every IndexedDB transaction has a cost, so put many rows in each one.</div>
+        <div class="tone-mid">Batch synced rows a few hundred to a transaction: 1.15 s instead of 76.0 s for 50,000 rows in the book's model.</div>
+        <div class="tone-staff">Size batches between commit cost and read waits, and commit the sync cursor with each batch so a closed tab redoes one batch.</div>
+      </li>
+    </ul>
+  </div>
+</section>

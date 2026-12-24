@@ -1,0 +1,193 @@
+---
+description: "A comments iframe read its own cookie, and 37.8% of visits showed signed out. Storage access fixed it at 1.63 sign-ins and prompts a reader, CHIPS at 3.48."
+slug: signed-out-in-every-frame
+relatedCases:
+  - slug: csrf-cookie-samesite
+  - slug: postmessage-origin-check
+  - slug: local-storage-quota
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Signed in yesterday, a stranger today</h2>
+  <div class="tone-junior">
+    <p>
+      Yesterday, in Safari on an iPhone, Jana signed in on a comments service's own site to set up a profile. Today the comments box on every blog Jana reads says "Sign in to comment". Jana taps it, signs in again in the tab it opens, goes back to the blog, and the box still says it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The comments box is an iframe: a page from the comments service's own site, shown inside the blog. It knew people by the session cookie that site set when they signed in. Inside a blog, that cookie belongs to another site, so it is a third-party cookie, and Safari doesn't send it. In the book's model of 10,000 readers, 37.8% of visits to a blog with the box show signed out.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The sign-in link opened the comments site in its own tab, where the cookie is first party. Signing in worked there and changed nothing in the frame. Firefox gets the same result another way: Total Cookie Protection, which Mozilla made the default for all Firefox desktop users in June 2022, gives each site its own cookie jar, so the frame on a blog looks in the blog's jar. Chrome still sends the cookie unless the person blocks third-party cookies, which is why every test the team ran in Chrome passed.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Two ways back in</h2>
+  <div class="tone-junior">
+    <p>
+      A cookie belongs to the site that set it. When that site's page sits in a frame on another site, Safari and Firefox keep the cookie away from it, so the box can't tell who you are. The box has two ways to know you again. It can keep a separate cookie for each blog, or it can ask the browser, when you click a button, to let it use its own cookie.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The first is a partitioned cookie, also called CHIPS. The box sets its cookie with the Partitioned and Secure attributes, and the browser stores it under the top-level site, scheme included. MDN lists it as working in current browsers; Safari 26.2 shipped it again in December 2025 after an earlier version took it out. It works only on the blog where it was set.
+    </p>
+    <p>
+      The second is the Storage Access API. The frame calls document.hasStorageAccess(), and when that is false, it calls document.requestStorageAccess() from a click. The browser may ask the person, and once they allow it, the frame gets its unpartitioned cookies on that blog.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A storage access grant is stored for a pair of sites, the top-level one and the embedded one, so each new blog needs its own. Browsers turn the request down when the person hasn't used the embedded site as a first party recently, and in Firefox recently means within 30 days. A reader who never signed in on the comments site has to do that first. The book's model counts what each fix costs: 3.48 sign-ins per reader with a partitioned cookie, and 1.63 sign-ins and prompts with storage access.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Count the visits, then the prompts</h2>
+  <div class="tone-junior">
+    <p>
+      Kaito answers the comments service's support inbox. Almost every message about being signed out came from Safari or Firefox, so Kaito passed them to Leona, who builds the comments box. Leona changed the box to check whether it can use its own cookie. When it can't, it shows a "Sign in to comment" button, and only that click asks the browser for access.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Before shipping, Leona ran the book's model of 10,000 readers, the same run as the demo below. With the old cookie, 13,160 of 34,837 visits showed signed out, and 2,614 of the 6,898 readers who had signed in were strangers to the box. A partitioned cookie took signed-out visits to 0 and cost 34,837 sign-ins, one on each blog each reader visits. Storage access also took them to 0, with 3,102 sign-ins on the comments site and 13,160 browser prompts: 1.63 per reader.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Leona kept a partitioned cookie for a smaller job: remembering which comments a reader has already seen on that blog, which needs no account and no prompt. Kaito asked for one rule, and they wrote it down. The storage access request runs only from the "Sign in to comment" button, never from Reply or Like, because a browser prompt after a click that asked for something else costs the reader's trust.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">The comments iframe reads its own site's cookie, which Safari and Firefox keep from it (broken) vs. a partitioned cookie per blog, or storage access asked for on a click (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Ten thousand readers</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Load 10,000 readers" in both versions, and count the visits that show signed out.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the fixed version, compare the two fixes. Both take signed-out visits to 0. Then look at what each one asks of readers: sign-ins, browser prompts, or both.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The model is the book's: every blocking browser blocks the same way, and storage access is granted whenever it is asked for. Three readers from the 10,000 show where the totals come from, and the last line checks whether the browser you are using has the Storage Access API.
+    </p>
+  </div>
+
+  {% demo {"title":"10,000 readers on blogs with an embedded comments box that reads its own cookie (broken) or uses a partitioned cookie or storage access on a click (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo runs the book's model of 10,000 readers, counts the visits where an embedded comments box shows signed out, and counts the sign-ins and browser prompts each fix costs.","broken":"Its own cookie","fixed":"Partitioned, or storage access","label":"Showing: Partitioned, or storage access"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Test the box with third-party cookies blocked. Chrome blocks them by default in an Incognito window, and a normal window has a setting for it under Privacy and security. A test in a normal Chrome window with its default settings never shows this bug.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      On load, the frame calls hasStorageAccess(). When that is false, it asks the Permissions API for the storage-access state. If that is granted, as on a second visit to the same blog, requestStorageAccess() resolves without a click; otherwise the frame shows its button. Each new frame calls requestStorageAccess() itself to switch an existing grant on. If the blog sandboxes the frame, its sandbox attribute needs allow-storage-access-by-user-activation, with allow-scripts and allow-same-origin.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The partition key is a site with its scheme, so an http and an https copy of one blog are two cookie jars, and two blogs on github.io are two sites, because github.io is on the public suffix list. Firefox prompts only after an origin has asked on more than a threshold number of sites, so the model's prompt on every blog overstates Firefox. Grants run out: in Firefox after 30 calendar days, in Chrome and Safari after 30 days of browser use with no interaction. Don't build on Chrome's requestStorageAccessFor or Related Website Sets: Google said on 17 October 2025 that it is retiring both.
+    </p>
+    <pre class="case-code"><code>Set-Cookie: __Host-seen=3f9a; SameSite=None; Secure; Path=/; Partitioned</code></pre>
+    <pre class="case-code"><code>// In the comments frame, served from https://comments.example
+async function start() {
+  if (await document.hasStorageAccess()) return showComments(await me());
+  const state = await navigator.permissions.query({ name: 'storage-access' }).then((p) =&gt; p.state, () =&gt; 'prompt');
+  if (state === 'granted') {
+    await document.requestStorageAccess(); // resolves without a click once granted
+    return showComments(await me());
+  }
+  signInButton.hidden = false;
+}
+
+signInButton.addEventListener('click', async () =&gt; {
+  try {
+    await document.requestStorageAccess();
+    showComments(await me());
+  } catch {
+    signInLink.hidden = false; // never signed in on comments.example, or said no
+  }
+});</code></pre>
+    <p>
+      When the host is your customer and already knows who its user is, its server can ask yours for a short-lived token and pass it into the frame. In the book's model that leaves no visit signed out and asks for no prompts, at the cost of server work on every host. A comments box on thousands of small blogs rarely gets that; an analytics panel inside a customer's admin console often can.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A comments box is an iframe from the comments service's site. A reader signed in on that site yesterday, and today, in Safari, the box on a blog shows them signed out. Why?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Their sign-in cookie ran out overnight, so they must sign in again</button>
+    <button class="case-check__opt" data-correct>Safari keeps the comments site's cookie from a frame on another site</button>
+    <button class="case-check__opt">The blog's page cleared the comments site's cookie when it loaded</button>
+  </div>
+  <p class="case-check__why">The hook chapter: the box knew people by the cookie set on the comments site, and inside a blog that is a third-party cookie, which Safari doesn't send. Signing in again on the comments site sets the same cookie and changes nothing in the frame.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The box keeps its session in a cookie set with SameSite=None; Secure; Partitioned. A reader signs in inside the box on one blog, then opens a second blog with the same box. What happens?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">They are signed in, because the cookie belongs to the comments site</button>
+    <button class="case-check__opt">They are signed in, because both blogs embed the same comments frame</button>
+    <button class="case-check__opt" data-correct>They sign in again, because the cookie is stored for each top-level site</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the browser stores a partitioned cookie under the top-level site, scheme included, so it works in every current engine and only on the blog where it was set. In the book's model that costs 3.48 sign-ins per reader.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">The comments frame calls document.requestStorageAccess() as soon as it loads, on a blog where the reader has never granted access. What happens?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The request is turned down, since it needs a click or an earlier grant</button>
+    <button class="case-check__opt">The browser shows its prompt, and the frame waits for the answer</button>
+    <button class="case-check__opt">It resolves at once, since the frame's own site set the cookie</button>
+  </div>
+  <p class="case-check__why">The concept and fe-depth chapters: requestStorageAccess() is called from a click, and resolves without one only when a grant already exists for that pair of sites, as on a second visit to the same blog.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A frame on someone else's site can't count on its own cookie, so give it another way to know who you are.</div>
+        <div class="tone-mid">Keep one-site state in a partitioned cookie, and ask for storage access from a click when you need the reader's account.</div>
+        <div class="tone-staff">Count signed-out visits and prompts together, ask only from a click that means sign in, and expect a new grant for each blog, and again once a grant runs out.</div>
+      </li>
+    </ul>
+  </div>
+</section>
