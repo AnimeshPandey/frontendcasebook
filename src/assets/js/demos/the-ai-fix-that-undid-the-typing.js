@@ -385,6 +385,7 @@ function setup(vp, mode, state) {
     state.now = TYPED.join('\n');
     now.value = state.now;
     clear();
+    out.textContent = "Delphine's file is back, with her two edits. Apply the model's edit to run it again.";
   });
   sync();
 }
