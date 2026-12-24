@@ -128,3 +128,14 @@ test('how we know: a chapter links its fact-check record, which shows what chang
   await page.getByText('Show the 20 claims').click();
   await expect(page.locator('.book-claim:visible')).toHaveCount(30);
 });
+
+test('comparisons: the filter narrows chapters and says how many match', async ({ page }) => {
+  await page.goto('/book/comparisons/');
+  const all = await page.locator('[data-compare]').count();
+  expect(all).toBe(143);
+  await page.getByRole('searchbox', { name: 'Filter comparisons' }).fill('retries');
+  await expect(page.locator('[data-compare-count]')).toHaveText(/^\d+ chapters?$/);
+  const shown = await page.locator('[data-compare]:visible').count();
+  expect(shown).toBeGreaterThan(0);
+  expect(shown).toBeLessThan(all);
+});
