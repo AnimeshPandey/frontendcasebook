@@ -80,7 +80,7 @@ export function initDemo(root) {
     <div class="dk-flex dk-wrap dk-gap-8 dk-mt-12">
       <button class="dk-btn" type="button" data-run>Run 1,000 random rows against both</button>
     </div>
-    <div data-out role="status" style="margin-top:10px;font-size:12.5px;line-height:1.6;color:var(--casebook-ink);word-break:break-word;"></div>`;
+    <div class="dk-mt-10 dk-fs-12-5 dk-lh-16 dk-ink dk-break-word" data-out role="status"></div>`;
 
   host.querySelector('[data-run]').addEventListener('click', () => {
     const examples = [['a', 'b'], ['lamp', 'desk']].every((r) => holds(broken, r));
@@ -91,6 +91,6 @@ export function initDemo(root) {
         ? `${name}: <strong class="dk-bad">failed on run ${fail.run}</strong> with <code>${show(fail.row)}</code>. Shrunk to <code>${show(fail.small)}</code>, which came back as <code>${show(fail.got)}</code>.`
         : `${name}: <strong class="dk-ok">${RUNS.toLocaleString('en')} runs passed</strong>.`);
     }
-    host.querySelector('[data-out]').innerHTML = lines.map((l) => `<p style="margin:0 0 6px;">${l}</p>`).join('');
+    host.querySelector('[data-out]').innerHTML = lines.map((l) => `<p class="dk-m-b6">${l}</p>`).join('');
   });
 }

@@ -25,9 +25,9 @@ function setupBroken(vp) {
     <div class="dk-border dk-r-8 dk-p-10-12 dk-mb-10 dk-fs-12 dk-bg-surface-2">
       <strong>This PR changed:</strong> checkout button onClick handler (no markup changes)
     </div>
-    <button id="cbk-axe-run" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:10px;">Run axe in CI</button>
-    <button id="cbk-axe-reset" style="padding:7px 14px;background:var(--casebook-surface-2);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:10px;margin-left:8px;">Reset</button>
-    <div id="cbk-axe-log" style="font-size:11.5px;font-family:var(--casebook-mono, monospace);color:var(--casebook-ink-faint);padding:8px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;min-height:130px;white-space:pre-line;">Click "Run axe in CI" to simulate the check.</div>
+    <button class="dk-btn dk-btn--primary dk-mb-10" id="cbk-axe-run">Run axe in CI</button>
+    <button class="dk-btn dk-mb-10 dk-ml-8" id="cbk-axe-reset">Reset</button>
+    <div class="dk-fs-11-5 dk-mono dk-faint dk-p-8-10 dk-bg-surface-2 dk-border dk-r-6 dk-min-h-130 dk-pre-line" id="cbk-axe-log">Click "Run axe in CI" to simulate the check.</div>
   `;
   const log = vp.querySelector('#cbk-axe-log');
   const lines = [];
@@ -51,10 +51,10 @@ function setupFixed(vp) {
     <div class="dk-border dk-r-8 dk-p-10-12 dk-mb-10 dk-fs-12 dk-bg-surface-2">
       <strong>.axe-baseline.json:</strong><br>${listHtml(KNOWN)}
     </div>
-    <button id="cbk-axe-run" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:10px;">Run axe in CI</button>
-    <button id="cbk-axe-new" style="padding:7px 14px;background:var(--casebook-surface-2);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:10px;margin-left:8px;">Simulate new violation</button>
-    <button id="cbk-axe-reset" style="padding:7px 14px;background:var(--casebook-surface-2);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:10px;margin-left:8px;">Reset</button>
-    <div id="cbk-axe-log" style="font-size:11.5px;font-family:var(--casebook-mono, monospace);color:var(--casebook-ink-faint);padding:8px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;min-height:130px;white-space:pre-line;">Click "Run axe in CI" to simulate the check.</div>
+    <button class="dk-btn dk-btn--primary dk-mb-10" id="cbk-axe-run">Run axe in CI</button>
+    <button class="dk-btn dk-mb-10 dk-ml-8" id="cbk-axe-new">Simulate new violation</button>
+    <button class="dk-btn dk-mb-10 dk-ml-8" id="cbk-axe-reset">Reset</button>
+    <div class="dk-fs-11-5 dk-mono dk-faint dk-p-8-10 dk-bg-surface-2 dk-border dk-r-6 dk-min-h-130 dk-pre-line" id="cbk-axe-log">Click "Run axe in CI" to simulate the check.</div>
   `;
   const log = vp.querySelector('#cbk-axe-log');
   const lines = [];

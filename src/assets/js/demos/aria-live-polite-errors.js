@@ -13,10 +13,10 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 function formMarkup({ errorId, liveAttrs }) {
   return `
-    <label for="alp-email" style="font-size:12px;color:var(--casebook-ink-muted);display:block;margin-bottom:4px;">Email</label>
-    <input id="alp-email" type="text" placeholder="you@mail.com" style="width:100%;padding:8px 10px;border-radius:6px;border:1px solid var(--casebook-border);background:var(--casebook-bg);color:var(--casebook-ink);font-size:13px;box-sizing:border-box;" />
-    <p id="${errorId}" ${liveAttrs} style="font-size:12px;color:var(--casebook-critical);margin:6px 0 0;min-height:16px;"></p>
-    <button id="${errorId}-submit" style="margin-top:10px;padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;">Submit</button>
+    <label class="dk-fs-12 dk-muted dk-block dk-mb-4" for="alp-email">Email</label>
+    <input class="dk-w-full dk-p-8-10 dk-r-6 dk-border dk-bg dk-ink dk-fs-13 dk-border-box" id="alp-email" type="text" placeholder="you@mail.com" />
+    <p class="dk-fs-12 dk-bad dk-m-t6 dk-min-h-16" id="${errorId}" ${liveAttrs}></p>
+    <button class="dk-btn dk-btn--primary dk-mt-10" id="${errorId}-submit">Submit</button>
   `;
 }
 
@@ -27,13 +27,13 @@ function isValidEmail(v) {
 function mount(vp, live) {
   const id = live ? 'alp-fixed-error' : 'alp-broken-error';
   vp.innerHTML = `
-    <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">${live
+    <p class="dk-fs-11 dk-faint dk-m-b10">${live
     ? '✓ Error container is aria-live="polite" from first render, announced automatically.'
     : '✗ Error text has no aria-live or role. Visible, but never announced.'}</p>
     ${formMarkup({ errorId: id, liveAttrs: live ? 'aria-live="polite"' : '' })}
-    <div style="margin-top:14px;padding:10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;">
-      <p style="font-size:11px;color:var(--casebook-ink-muted);margin:0 0 6px;font-weight:600;">What a screen reader hears</p>
-      <p data-log style="font-size:12px;color:var(--casebook-ink-faint);margin:0;">(nothing yet. Submit with a bad email to try it)</p>
+    <div class="dk-mt-14 dk-p-10 dk-bg-surface-2 dk-border dk-r-6">
+      <p class="dk-fs-11 dk-muted dk-m-b6 dk-fw-600">What a screen reader hears</p>
+      <p class="dk-fs-12 dk-faint dk-m-0" data-log>(nothing yet. Submit with a bad email to try it)</p>
     </div>
   `;
   const input = vp.querySelector('#alp-email');

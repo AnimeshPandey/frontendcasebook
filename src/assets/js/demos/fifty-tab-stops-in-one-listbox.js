@@ -76,7 +76,7 @@ function setup(vp, mode) {
       <label class="dk-block dk-mt-10 dk-fw-700" for="rts-title">Task title</label>
       <input class="dk-w-full dk-border-box dk-p-8-10 dk-border dk-r-6 dk-bg dk-ink dk-font-inherit" id="rts-title" type="text" value="Fix the sign-up form">
       <p id="rts-label" class="dk-mt-10 dk-mb-4 dk-fw-700">Assign to</p>
-      <div role="listbox" aria-labelledby="rts-label" data-list class="dk-overflow-y-auto dk-border dk-r-6" style="max-height:180px;">
+      <div role="listbox" aria-labelledby="rts-label" data-list class="dk-overflow-y-auto dk-border dk-r-6 dk-max-h-180">
         ${PEOPLE.map((p, i) => `<div role="option" class="rts-opt" id="rts-${i}" tabindex="${tabs[i]}" aria-selected="false">${p}</div>`).join('')}
       </div>
       <div class="dk-mt-8">${btn('Save', 'data-save')}</div>

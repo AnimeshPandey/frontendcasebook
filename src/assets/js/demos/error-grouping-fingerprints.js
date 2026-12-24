@@ -58,22 +58,22 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, 
 function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
-    <p style="margin:0;font-size:13px;">1,000 errors from one day, caused by three bugs, spread over five builds. ${fixed ? 'The tracker groups by a fingerprint: the message with ids, URLs and quoted values replaced, plus the function names in the stack, without file, line or column.' : 'The tracker groups by the raw error message.'}</p>
+    <p class="dk-m-0 dk-fs-13">1,000 errors from one day, caused by three bugs, spread over five builds. ${fixed ? 'The tracker groups by a fingerprint: the message with ids, URLs and quoted values replaced, plus the function names in the stack, without file, line or column.' : 'The tracker groups by the raw error message.'}</p>
     <button class="dk-btn dk-mt-8" type="button" data-run>Group 1,000 errors</button>
     <div class="dk-mt-8 dk-fs-13 dk-lh-16" data-out role="status"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {
     const events = errorStream();
     const groups = groupBy(events, fixed ? KEYS.fingerprint : KEYS.message);
     const counts = Object.fromEntries(Object.entries(KEYS).map(([k, f]) => [k, groupBy(events, f).length]));
-    const top = groups.slice(0, 5).map(([k, c]) => `<li style="display:grid;grid-template-columns:3rem minmax(0,1fr);gap:8px;"><strong style="font-variant-numeric:tabular-nums;text-align:right;">${c}</strong><code class="dk-break">${esc(k)}</code></li>`).join('');
+    const top = groups.slice(0, 5).map(([k, c]) => `<li class="dk-grid dk-cols-3rem-minmax-0-1fr dk-gap-8"><strong class="dk-tabular dk-text-right">${c}</strong><code class="dk-break">${esc(k)}</code></li>`).join('');
     const rows = [['Raw message', counts.message], ['Top frame with file, line and column', counts.frame], ['Fingerprint', counts.fingerprint]]
-      .map(([k, v]) => `<tr><th scope="row" style="text-align:left;font-weight:400;padding:2px 12px 2px 0;">${k}</th><td style="text-align:right;font-variant-numeric:tabular-nums;">${v.toLocaleString('en')}</td></tr>`).join('');
+      .map(([k, v]) => `<tr><th class="dk-text-left dk-fw-400 dk-p-2-12-2-0" scope="row">${k}</th><td class="dk-text-right dk-tabular">${v.toLocaleString('en')}</td></tr>`).join('');
     vp.querySelector('[data-out]').innerHTML = `${fixed
       ? `<strong class="dk-ok">${groups.length} issues, biggest first.</strong> The order bug alone is ${groups[0][1]} of the 1,000 errors, so it gets fixed first.`
       : `<strong class="dk-bad">${groups.length.toLocaleString('en')} issues.</strong> Almost every error is its own issue, each seen once or twice, so nobody can tell that one bug caused 6 in 10 of them.`}
-      <p style="margin:8px 0 4px;">Top five issues:</p>
+      <p class="dk-m-8-0-4">Top five issues:</p>
       <ol class="dk-list-none dk-p-0 dk-m-0 dk-grid dk-gap-4 dk-fs-12">${top}</ol>
-      <table class="dk-mt-10 dk-fs-13 dk-collapse"><caption style="text-align:left;padding-bottom:4px;">Issues per grouping key</caption><tbody>${rows}</tbody></table>`;
+      <table class="dk-mt-10 dk-fs-13 dk-collapse"><caption class="dk-text-left dk-p-b-4">Issues per grouping key</caption><tbody>${rows}</tbody></table>`;
   });
 }
 

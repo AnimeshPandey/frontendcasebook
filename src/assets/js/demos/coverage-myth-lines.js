@@ -20,9 +20,9 @@ function setupBroken(vp) {
   vp.innerHTML = `
     ${SUITE_HEADER}
     <div class="dk-fs-11 dk-faint dk-m-b10">✗ Retry sends the same request again, no idempotency key</div>
-    <button id="cbk-cov-run" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:10px;">Simulate lost response</button>
-    <button id="cbk-cov-reset" style="padding:7px 14px;background:var(--casebook-surface-2);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:10px;margin-left:8px;">Reset</button>
-    <div id="cbk-cov-log" style="font-size:11.5px;font-family:var(--casebook-mono, monospace);color:var(--casebook-ink-faint);padding:8px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;min-height:140px;white-space:pre-line;">Click "Simulate lost response" to run the scenario.</div>
+    <button class="dk-btn dk-btn--primary dk-mb-10" id="cbk-cov-run">Simulate lost response</button>
+    <button class="dk-btn dk-mb-10 dk-ml-8" id="cbk-cov-reset">Reset</button>
+    <div class="dk-fs-11-5 dk-mono dk-faint dk-p-8-10 dk-bg-surface-2 dk-border dk-r-6 dk-min-h-140 dk-pre-line" id="cbk-cov-log">Click "Simulate lost response" to run the scenario.</div>
   `;
   const log = vp.querySelector('#cbk-cov-log');
   const lines = [];
@@ -49,9 +49,9 @@ function setupFixed(vp) {
   vp.innerHTML = `
     ${SUITE_HEADER}
     <div class="dk-fs-11 dk-faint dk-m-b10">✓ Retry sends the same idempotency key as the original attempt</div>
-    <button id="cbk-cov-run" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:10px;">Simulate lost response</button>
-    <button id="cbk-cov-reset" style="padding:7px 14px;background:var(--casebook-surface-2);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:10px;margin-left:8px;">Reset</button>
-    <div id="cbk-cov-log" style="font-size:11.5px;font-family:var(--casebook-mono, monospace);color:var(--casebook-ink-faint);padding:8px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;min-height:140px;white-space:pre-line;">Click "Simulate lost response" to run the scenario.</div>
+    <button class="dk-btn dk-btn--primary dk-mb-10" id="cbk-cov-run">Simulate lost response</button>
+    <button class="dk-btn dk-mb-10 dk-ml-8" id="cbk-cov-reset">Reset</button>
+    <div class="dk-fs-11-5 dk-mono dk-faint dk-p-8-10 dk-bg-surface-2 dk-border dk-r-6 dk-min-h-140 dk-pre-line" id="cbk-cov-log">Click "Simulate lost response" to run the scenario.</div>
   `;
   const log = vp.querySelector('#cbk-cov-log');
   const lines = [];

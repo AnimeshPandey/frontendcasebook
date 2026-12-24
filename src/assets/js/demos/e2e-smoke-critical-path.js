@@ -28,9 +28,9 @@ function shellBroken() {
     <div class="dk-fs-11 dk-faint dk-m-b10">
       40-test E2E suite (8 shown) · a config change has broken the live payment-provider connection
     </div>
-    <button id="cbk-e2e-run" type="button" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:10px;">Run CI</button>
-    <div id="cbk-e2e-list" style="display:flex;flex-direction:column;gap:4px;margin-bottom:10px;font-size:11.5px;font-family:var(--casebook-mono, monospace);"></div>
-    <div id="cbk-e2e-log" style="font-size:11.5px;font-family:var(--casebook-mono, monospace);color:var(--casebook-ink-faint);padding:8px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;min-height:60px;white-space:pre-line;">Click "Run CI" to run the suite against the current build.</div>
+    <button class="dk-btn dk-btn--primary dk-mb-10" id="cbk-e2e-run" type="button">Run CI</button>
+    <div class="dk-flex dk-col dk-gap-4 dk-mb-10 dk-fs-11-5 dk-mono" id="cbk-e2e-list"></div>
+    <div class="dk-fs-11-5 dk-mono dk-faint dk-p-8-10 dk-bg-surface-2 dk-border dk-r-6 dk-min-h-60 dk-pre-line" id="cbk-e2e-log">Click "Run CI" to run the suite against the current build.</div>
   `;
 }
 
@@ -39,9 +39,9 @@ function shellFixed() {
     <div class="dk-fs-11 dk-faint dk-m-b10">
       1 E2E smoke on the checkout critical path (edge cases covered separately by 12 fast unit/integration tests, not shown here) · same broken build
     </div>
-    <button id="cbk-e2e-run" type="button" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:10px;">Run CI</button>
-    <div id="cbk-e2e-list" style="display:flex;flex-direction:column;gap:4px;margin-bottom:10px;font-size:11.5px;font-family:var(--casebook-mono, monospace);"></div>
-    <div id="cbk-e2e-log" style="font-size:11.5px;font-family:var(--casebook-mono, monospace);color:var(--casebook-ink-faint);padding:8px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;min-height:60px;white-space:pre-line;">Click "Run CI" to run the suite against the current build.</div>
+    <button class="dk-btn dk-btn--primary dk-mb-10" id="cbk-e2e-run" type="button">Run CI</button>
+    <div class="dk-flex dk-col dk-gap-4 dk-mb-10 dk-fs-11-5 dk-mono" id="cbk-e2e-list"></div>
+    <div class="dk-fs-11-5 dk-mono dk-faint dk-p-8-10 dk-bg-surface-2 dk-border dk-r-6 dk-min-h-60 dk-pre-line" id="cbk-e2e-log">Click "Run CI" to run the suite against the current build.</div>
   `;
 }
 

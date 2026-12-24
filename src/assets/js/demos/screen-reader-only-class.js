@@ -1,7 +1,4 @@
 import { wireToggleDemo } from './_demo-utils.js';
-
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
 const SWITCHES = ['Email me a weekly summary', 'Push alerts for mentions', 'SMS reminders'];
 
 let teardown = null;
@@ -34,14 +31,14 @@ function setup(vp, mode) {
     </div>
     <form class="cbk-sro ${fixed ? 'is-fixed' : ''}" data-form>
       <a href="#cbk-sro-save" class="skip sr-only" data-name="Skip to Save link">Skip to Save</a>
-      <p style="margin:0 0 4px;font-weight:700;">Notifications</p>
+      <p class="dk-m-b4 dk-fw-700">Notifications</p>
       ${SWITCHES.map((s, i) => `<label class="sw"><input type="checkbox" class="sr-only" data-name="${s} switch" ${i === 0 ? 'checked' : ''}><span class="track" aria-hidden="true"></span>${s}</label>`).join('')}
       <div class="dk-mt-6">Profile photo</div>
       <input type="file" id="cbk-sro-file" class="sr-only" accept="image/*" data-name="Choose a photo file input"><label for="cbk-sro-file" class="upload">Choose a photo</label>
       <div><button type="button" class="save" id="cbk-sro-save" data-name="Save button">Save</button></div>
     </form>
     <ol class="dk-m-t10 dk-pl-20 dk-fs-12-5 dk-ink" data-log></ol>
-    <p data-summary role="status" style="margin:6px 0 0;font-size:13px;color:var(--casebook-ink);">Press "Start here", then Tab.</p>`;
+    <p class="dk-m-t6 dk-fs-13 dk-ink" data-summary role="status">Press "Start here", then Tab.</p>`;
 
   const form = vp.querySelector('[data-form]');
   const log = vp.querySelector('[data-log]');
@@ -67,7 +64,7 @@ function setup(vp, mode) {
     const ok = focusVisible(el);
     stops++;
     if (!ok) hidden++;
-    log.insertAdjacentHTML('beforeend', `<li style="margin:2px 0;">${el.dataset.name}: <span style="font-weight:600;color:${ok ? OK : BAD};">${ok ? 'focus visible' : 'focus invisible'}</span></li>`);
+    log.insertAdjacentHTML('beforeend', `<li class="dk-m-2-0">${el.dataset.name}: <span class="dk-fw-600 ${ok ? 'dk-ok' : 'dk-bad'}">${ok ? 'focus visible' : 'focus invisible'}</span></li>`);
     summary.textContent = `Tab stops so far: ${stops}. Stops where you couldn't see focus: ${hidden}.`;
   }, { signal: ac.signal });
 

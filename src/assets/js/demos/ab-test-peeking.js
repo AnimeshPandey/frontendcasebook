@@ -1,6 +1,4 @@
 import { wireToggleDemo } from './_demo-utils.js';
-
-const BAD = 'var(--casebook-critical)';
 const TESTS = 1000;
 const LOOKS = 10;
 const PER_LOOK = 2000;
@@ -40,7 +38,7 @@ function run(peek) {
 function setup(vp, mode) {
   const peek = mode === 'broken';
   vp.innerHTML = `
-    <p style="margin:0;font-size:13px;">1,000 A/A tests: both arms show the same page, so any "winner" is a false positive. Each test collects ${PER_LOOK.toLocaleString('en')} visitors per arm a day for ${LOOKS} days. ${peek ? 'The team checks every day and stops at the first significant result.' : 'The team looks once, on day 10.'}</p>
+    <p class="dk-m-0 dk-fs-13">1,000 A/A tests: both arms show the same page, so any "winner" is a false positive. Each test collects ${PER_LOOK.toLocaleString('en')} visitors per arm a day for ${LOOKS} days. ${peek ? 'The team checks every day and stops at the first significant result.' : 'The team looks once, on day 10.'}</p>
     <button class="dk-btn dk-mt-8" type="button" data-run>Run 1,000 A/A tests</button>
     <div class="dk-mt-8 dk-fs-13 dk-lh-16" data-out role="status"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {
@@ -48,7 +46,7 @@ function setup(vp, mode) {
     const pct = ((wins / TESTS) * 100).toFixed(1);
     const max = Math.max(...stops, 1);
     const bars = peek
-      ? `<ul role="list" style="list-style:none;padding:0;margin:8px 0 0;display:grid;gap:3px;font-size:12px;">${stops.map((n, d) => `<li style="display:grid;grid-template-columns:3.5rem 1fr 2rem;gap:8px;align-items:center;"><span>Day ${d + 1}</span><span aria-hidden="true" style="height:8px;border-radius:4px;background:${BAD};width:${Math.max(2, (n / max) * 100)}%;"></span><span style="font-variant-numeric:tabular-nums;text-align:right;">${n}</span></li>`).join('')}</ul>`
+      ? `<ul class="dk-list-none dk-p-0 dk-m-t8 dk-grid dk-gap-3 dk-fs-12" role="list">${stops.map((n, d) => `<li class="dk-grid dk-cols-3-5rem-1fr-2rem dk-gap-8 dk-items-center"><span>Day ${d + 1}</span><span class="dk-h-8 dk-r-4 dk-bg-critical" aria-hidden="true" style="width:${Math.max(2,(n / max) * 100)}%;"></span><span class="dk-tabular dk-text-right">${n}</span></li>`).join('')}</ul>`
       : '';
     vp.querySelector('[data-out]').innerHTML = peek
       ? `<strong class="dk-bad">${wins} of 1,000 identical tests declared a winner (${pct}%).</strong> The 0.05 threshold assumes one look. Ten looks give chance ten tries. Where the false wins were called:${bars}`

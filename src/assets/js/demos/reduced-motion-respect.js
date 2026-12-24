@@ -18,16 +18,16 @@ export function initDemo(root) {
 [data-rm-moving] [data-badge]{animation:cbk-rm-bounce .5s ease-in-out infinite alternate!important}
 </style>
 <div class="dk-p-14-16">
-  <label style="display:flex;align-items:center;gap:10px;min-height:44px;font-size:13px;cursor:pointer;color:var(--casebook-ink);">
-    <input type="checkbox" data-reduce ${reduce ? 'checked' : ''} style="width:20px;height:20px;flex:none;"> Reduce Motion is on
+  <label class="dk-flex dk-items-center dk-gap-10 dk-min-h-44 dk-fs-13 dk-pointer dk-ink">
+    <input class="dk-w-20 dk-h-20 dk-flex-none" type="checkbox" data-reduce ${reduce ? 'checked' : ''}> Reduce Motion is on
   </label>
-  <div data-stage style="display:flex;gap:10px;align-items:center;min-height:92px;margin:8px 0;padding:12px 10px;box-sizing:border-box;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;font-size:13px;color:var(--casebook-ink);">
-    <div data-ring aria-hidden="true" style="flex:none;width:28px;height:28px;box-sizing:border-box;border-radius:50%;border:4px solid var(--casebook-border);border-top-color:var(--casebook-accent);"></div>
-    <div class="dk-flex-1 dk-min-w-0">Uploading photos<div data-count style="min-height:20px;font-variant-numeric:tabular-nums;"></div></div>
-    <span data-badge style="flex:none;background:var(--casebook-accent);color:var(--casebook-accent-contrast);font-size:12px;font-weight:700;padding:3px 9px;border-radius:10px;">3 new</span>
+  <div class="dk-flex dk-gap-10 dk-items-center dk-min-h-92 dk-m-y8 dk-p-12-10 dk-border-box dk-bg-surface-2 dk-border dk-r-6 dk-fs-13 dk-ink" data-stage>
+    <div class="dk-flex-none dk-w-28 dk-h-28 dk-border-box dk-r-full dk-border-4-solid-border dk-border-top-color-accent" data-ring aria-hidden="true"></div>
+    <div class="dk-flex-1 dk-min-w-0">Uploading photos<div class="dk-min-h-20 dk-tabular" data-count></div></div>
+    <span class="dk-flex-none dk-bg-accent dk-on-accent dk-fs-12 dk-fw-700 dk-p-3-9 dk-r-10" data-badge>3 new</span>
   </div>
-  <p data-out aria-live="polite" style="font-size:13px;line-height:1.5;margin:0;min-height:60px;color:var(--casebook-ink);"></p>
-  <button type="button" data-play hidden style="${btn}">Show the movement anyway</button>
+  <p class="dk-fs-13 dk-lh-15 dk-m-0 dk-min-h-60 dk-ink" data-out aria-live="polite"></p>
+  <button class="dk-btn" type="button" data-play hidden>Show the movement anyway</button>
 </div>`;
     const $ = s => vp.querySelector(s);
 

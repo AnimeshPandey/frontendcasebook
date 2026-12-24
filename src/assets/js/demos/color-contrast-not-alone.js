@@ -23,8 +23,8 @@ function ratio(a, b) {
 function status(kind, fixed) {
   const c = COLORS[kind];
   return fixed
-    ? `<span style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:${c};"><span aria-hidden="true" style="display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:${c};color:var(--white);font-size:11px;">${ICON[kind]}</span>${LABEL[kind]}</span>`
-    : `<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${c};"></span>`;
+    ? `<span class="dk-d-inline-flex dk-items-center dk-gap-6 dk-fs-12-5 dk-fw-600" style="color:${c};"><span class="dk-d-inline-grid dk-place-center dk-w-18 dk-h-18 dk-r-full dk-c-white dk-fs-11" aria-hidden="true" style="background:${c};">${ICON[kind]}</span>${LABEL[kind]}</span>`
+    : `<span class="dk-inline-block dk-w-12 dk-h-12 dk-r-full" style="background:${c};"></span>`;
 }
 
 function setup(vp, mode) {
@@ -34,24 +34,24 @@ function setup(vp, mode) {
       <filter id="cbk-ccna-deutan"><feColorMatrix type="matrix" values="${DEUTAN}"/></filter>
     </svg>
     <div class="dk-flex dk-wrap dk-gap-6 dk-mb-10 dk-items-center" role="group" aria-label="View as">
-      <span style="font-size:12px;color:var(--casebook-ink-muted);margin-right:4px;">View as</span>
+      <span class="dk-fs-12 dk-muted dk-mr-4">View as</span>
       ${[['normal', 'Typical vision'], ['deutan', 'Red-green color blindness'], ['gray', 'Grayscale']].map(([k, l]) =>
         `<button type="button" class="case-demo__btn" data-view="${k}" aria-pressed="${view === k}">${l}</button>`).join('')}
     </div>
     <div id="cbk-ccna-stage" style="background:var(--white);color:#1C1714;border:1px solid var(--casebook-border);border-radius:10px;padding:14px;filter:${VIEWS[view]};">
       <p style="margin:0 0 8px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#5C4F47;">Checks on PR #482</p>
-      <ul style="list-style:none;margin:0 0 14px;padding:0;">${CHECKS.map(([name, kind]) => `
+      <ul class="dk-list-none dk-m-b14 dk-p-0">${CHECKS.map(([name, kind]) => `
         <li style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #EEE9E1;font-size:13.5px;">
           <span>${name}</span>${status(kind, fixed)}</li>`).join('')}</ul>
-      <label for="cbk-ccna-email" style="display:block;font-size:12.5px;font-weight:600;margin-bottom:4px;">Work email</label>
+      <label class="dk-block dk-fs-12-5 dk-fw-600 dk-mb-4" for="cbk-ccna-email">Work email</label>
       <input id="cbk-ccna-email" type="email" value="sam@" ${fixed ? 'aria-invalid="true" aria-describedby="cbk-ccna-err"' : ''}
         style="width:100%;box-sizing:border-box;padding:8px 10px;border-radius:8px;font-size:14px;border:2px solid ${COLORS.failed};background:var(--white);color:#1C1714;">
-      ${fixed ? `<p id="cbk-ccna-err" style="margin:6px 0 0;font-size:12.5px;font-weight:600;color:${COLORS.failed};">✕ Enter a full email address, like sam@example.com</p>` : ''}
-      <label for="cbk-ccna-name" style="display:block;font-size:12.5px;font-weight:600;margin:12px 0 4px;">Full name</label>
+      ${fixed ? `<p class="dk-m-t6 dk-fs-12-5 dk-fw-600" id="cbk-ccna-err" style="color:${COLORS.failed};">✕ Enter a full email address, like sam@example.com</p>` : ''}
+      <label class="dk-block dk-fs-12-5 dk-fw-600 dk-m-12-0-4" for="cbk-ccna-name">Full name</label>
       <input id="cbk-ccna-name" type="text" value="Sam Rivera"
         style="width:100%;box-sizing:border-box;padding:8px 10px;border-radius:8px;font-size:14px;border:2px solid ${COLORS.passed};background:var(--white);color:#1C1714;">
     </div>
-    <p style="margin:10px 0 0;font-size:12px;font-family:var(--casebook-mono,monospace);color:var(--casebook-ink-muted);">
+    <p class="dk-m-t10 dk-fs-12 dk-mono dk-muted">
       vs white: failed ${ratio(COLORS.failed, '#FFFFFF')}:1 · passed ${ratio(COLORS.passed, '#FFFFFF')}:1 · flaky ${ratio(COLORS.flaky, '#FFFFFF')}:1<br>
       failed vs passed: <strong class="dk-ink">${ratio(COLORS.failed, COLORS.passed)}:1</strong>
     </p>`;
