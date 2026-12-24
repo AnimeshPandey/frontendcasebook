@@ -137,3 +137,34 @@ look: a
 <script src="{{ '/assets/js/casey-coach.js' | url }}" defer></script>
 <script type="module" src="{{ '/assets/js/casey-voice.js' | url }}"></script>
 <script type="module" src="{{ '/assets/js/demo-loader.js' | url }}"></script>
+{% set embedCode %}<iframe src="{{ site.url }}embed/{{ slug }}/" title="{{ title | escape }}, a demo from The Frontend Casebook" width="100%" height="{{ slug | embedHeight }}" style="border:0" loading="lazy"></iframe>{% endset %}
+<script>
+(function () {
+  var demo = document.querySelector('.case-demo[data-demo-slug]');
+  if (!demo) return;
+  var code = {{ embedCode | dump | safe }};
+  var box = document.createElement('div'), b = document.createElement('button'), said = document.createElement('span');
+  box.className = 'case-embed';
+  b.type = 'button';
+  b.className = 'btn btn--ghost';
+  b.textContent = 'Copy embed code';
+  said.setAttribute('role', 'status');
+  box.append(b, said);
+  demo.after(box);
+  b.addEventListener('click', function () {
+    var w = navigator.clipboard && navigator.clipboard.writeText(code);
+    Promise.resolve(w || Promise.reject()).then(function () {
+      said.textContent = 'Copied. Paste it into your page.';
+    }, function () {
+      var t = box.querySelector('textarea') || box.appendChild(document.createElement('textarea'));
+      t.readOnly = true;
+      t.rows = 3;
+      t.value = code;
+      t.setAttribute('aria-label', 'Embed code');
+      said.textContent = 'Copy the code below.';
+      t.focus();
+      t.select();
+    });
+  });
+})();
+</script>

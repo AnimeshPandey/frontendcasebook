@@ -536,6 +536,8 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addFilter('chapterByNum', (num) => fdmChapters.find((c) => c.num === String(num).padStart(2, '0')));
 
   const demoHeights = require('./src/_data/demoHeights.json');
+  // The demo's tallest measured band plus the embed page around it.
+  eleventyConfig.addFilter('embedHeight', (slug) => 200 + Math.max(...(demoHeights[slug] || [400])));
   eleventyConfig.addTransform('demo-heights', (content, outputPath) =>
     outputPath && outputPath.endsWith('.html') ? content.replace(/data-demo-slug="([^"]+)"/g, (m, slug) => {
       const h = demoHeights[slug];

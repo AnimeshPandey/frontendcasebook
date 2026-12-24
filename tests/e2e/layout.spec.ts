@@ -10,6 +10,7 @@ const PAGES = process.env.PAGES ? process.env.PAGES.split(",") : [
   '/hydration-two-trees/',
   '/ab-test-peeking/',
   '/xss-innerhtml-trap/',
+  '/embed/key-prop-identity/',
   '/book/',
   '/book/01-debounce-throttle/',
   '/book/quiz/',
