@@ -8,6 +8,38 @@ npm install --save-dev eslint-plugin-casebook
 
 It needs Node 20.19 or later, ESLint 9 or later for the ESLint rules, and Stylelint 16 or later for the Stylelint rules.
 
+## Command line
+
+`casebook-lint` runs every rule with your project's own ESLint and Stylelint, with no config file:
+
+```sh
+npx casebook-lint src
+```
+
+It checks `.js`, `.mjs`, `.cjs`, `.jsx` and `.css` files in the paths you give (the current folder by default) and skips `node_modules`. Each finding prints as `file:line:column message (rule)`, the message ends with its case link, and it exits with 1 when it finds any. TypeScript files need your own ESLint config, below.
+
+## On pull requests
+
+On GitHub Actions, `casebook-lint` writes each finding as an annotation, which the pull request shows on the changed line. Add a workflow such as:
+
+```yaml
+# .github/workflows/casebook.yml
+name: Casebook
+on: pull_request
+jobs:
+  casebook:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx casebook-lint src
+```
+
+It needs `eslint-plugin-casebook`, `eslint` and `stylelint` in your dev dependencies. Pass `--format text` for plain lines instead.
+
 ## ESLint
 
 ```js
