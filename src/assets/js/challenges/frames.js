@@ -88,7 +88,7 @@ export function runTest(host, parts, options, again = false) {
       resolve({ id: test.id, problems, ...outcome });
     };
     const opened = openFrame(host, parts, {
-      title: 'Tests', runtime: code.test, net: code.net, agent: code.agent, tape, tests, config: { test: test.id, reduced: Boolean(test.reduced) },
+      title: 'Tests', runtime: code.test, net: code.net, agent: code.agent, tape, tests, config: { test: test.id, reduced: Boolean(test.reduced), variant: test.variant },
       onMessage(message) {
         heard = true;
         if (message.type === 'error') problems.push(message);
