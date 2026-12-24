@@ -12,6 +12,7 @@ const DEFAULT_PAGES = [
   '/companies/',
   '/companies/ebay/',
   '/about/',
+  '/privacy/',
   '/search/',
   '/search/?q=focus',
   '/account/',
