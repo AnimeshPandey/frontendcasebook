@@ -28,7 +28,7 @@ const LIBRARY_PATH = path.join(ROOT, 'src/_data/library-entries.json');
 const OUT_PATH = path.join(ROOT, 'src/assets/search-index.json');
 
 function buildCaseEntries(manifest) {
-  return manifest.cases.map((c) => ({
+  return manifest.cases.filter((c) => c.status !== 'merged').map((c) => ({
     type: 'case',
     slug: c.slug,
     title: c.title,

@@ -29,12 +29,13 @@ describe('case-navigation', () => {
     assert.equal(caseNav('not-a-real-slug-xyz'), null);
   });
 
-  it('returns nav for flagship case', () => {
-    const nav = caseNav('abort-controller-ghost-updates');
+  it('returns nav for the first case in a track', () => {
+    const first = liveCases.find((c) => c.track === 'javascript').slug;
+    const nav = caseNav(first);
     assert.ok(nav);
-    assert.equal(nav.current.slug, 'abort-controller-ghost-updates');
+    assert.equal(nav.current.slug, first);
     assert.ok(nav.next);
-    assert.equal(nav.trackIndex, pathOf('javascript').indexOf('abort-controller-ghost-updates') + 1);
+    assert.equal(nav.trackIndex, pathOf('javascript').indexOf(first) + 1);
     assert.ok(nav.trackTotal >= 1);
     assert.ok(nav.liveTotal === liveCaseCount);
     assert.match(nav.trackLabel, /Javascript/i);

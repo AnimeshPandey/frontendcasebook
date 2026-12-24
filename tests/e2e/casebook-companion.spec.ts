@@ -26,10 +26,10 @@ test.describe('Casey companion behavior', () => {
   });
 
   test('?resetCompanion=1 clears state when confirmed', async ({ page }) => {
-    await page.goto('/abort-controller-ghost-updates/');
+    await page.goto('/fetch-race-abort/');
     await waitForCaseyCompanion(page);
     await page.evaluate(() => {
-      window.CaseyCompanion?.recordEvent('case-completed', { slug: 'abort-controller-ghost-updates' });
+      window.CaseyCompanion?.recordEvent('case-completed', { slug: 'fetch-race-abort' });
     });
     let completed = await page.evaluate(
       () => window.CaseyCompanion?.getState()?.casesCompleted?.length ?? 0
