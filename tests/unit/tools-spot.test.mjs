@@ -42,6 +42,6 @@ test('a guess ends on the first bug line or after three tries', () => {
 
 test('the shared result shows each try and no snippet text', () => {
   const p = { bug: [3], code: ['secret()', 'b', 'c'] };
-  assert.equal(shareText(4, p, [1, 3], 'https://x.test/'), 'Spot the bug #4\nFound it on try 2 of 3 🟥🟩\nhttps://x.test/');
+  assert.equal(shareText(4, { ...p, title: 'Derived state' }, [1, 3], 'https://x.test/'), 'Spot the bug #4: Derived state\nFound it on try 2 of 3 🟥🟩\nhttps://x.test/');
   assert.equal(shareText(null, p, [1, 2, 1], 'u'), 'Spot the bug\nMissed it in 3 tries 🟥🟥🟥\nu');
 });

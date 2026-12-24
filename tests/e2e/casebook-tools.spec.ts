@@ -614,7 +614,7 @@ test('spot the bug: daily number, three tries, reveal, share, and the archive', 
   await expect(page.locator('[data-status]')).toHaveText('Found it on try 2 of 3.');
   await expect(page.locator('[data-reveal]')).toContainText('Compute it during render');
   await expect(page.locator('[data-reveal] a').first()).toHaveAttribute('href', '/derived-state-anti-pattern/');
-  await expect(page.locator('.spot-share')).toHaveText(/^Spot the bug #3\nFound it on try 2 of 3 🟥🟩\nhttp:\/\/[^/]+\/tools\/spot\/$/);
+  await expect(page.locator('.spot-share')).toHaveText(/^Spot the bug #3: .+\nFound it on try 2 of 3 🟥🟩\nhttp:\/\/[^/]+\/tools\/spot\/$/);
   await page.evaluate(() => { delete (navigator as any).share; });
   await page.getByRole('button', { name: 'Share your result' }).click();
   await expect(page.locator('[data-shared]')).toHaveText('Copied your result.');

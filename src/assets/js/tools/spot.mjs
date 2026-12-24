@@ -15,5 +15,5 @@ export function guess(puzzle, picks) {
 export function shareText(n, puzzle, picks, url) {
   const { found, tries } = guess(puzzle, picks);
   const marks = picks.slice(0, tries).map((l) => (puzzle.bug.includes(l) ? '🟩' : '🟥')).join('');
-  return [`Spot the bug${n ? ` #${n}` : ''}`, `${found ? `Found it on try ${tries} of ${TRIES}` : `Missed it in ${TRIES} tries`} ${marks}`, url].join('\n');
+  return [`Spot the bug${n ? ` #${n}` : ''}${puzzle.title ? `: ${puzzle.title}` : ''}`, `${found ? `Found it on try ${tries} of ${TRIES}` : `Missed it in ${TRIES} tries`} ${marks}`, url].join('\n');
 }
