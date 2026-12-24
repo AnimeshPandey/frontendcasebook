@@ -1,6 +1,6 @@
 # Casebook roadmap — The Frontend Casebook
 
-**Repo:** `AnimeshPandey/AnimeshPandey.github.io`  
+**Repo:** `AnimeshPandey/frontendcasebook`  
 **Live:** https://frontendcasebook.com/  
 **Tracking doc:** `ideas/projects/case-studies/DEVELOPMENT-PLAN.md`  
 **Last updated:** June 2026 (statuses re-verified July 2026 — see note below)
@@ -8,6 +8,8 @@
 This document covers features that are **planned but not yet built** for The Frontend Casebook — organized by theme with enough implementation detail to pick up and build directly.
 
 > **Staleness note (July 2026):** a design-backlog execution pass (`docs/DESIGN-IDEAS-BACKLOG.md`) re-checked every item below against the actual codebase and found several marked "planned" here were already shipped, some via a different (often better) implementation than originally scoped. Corrected inline below rather than left silently wrong — treat any section without a "✅ Shipped" callout as still accurate/pending.
+>
+> **Re-checked 24 Dec 2026:** the repo, payments, `/whats-new/`, Casey style anchors, hub hero WebPs, case OG images and voice speed are corrected below. Paths that start with `cases/src/` date from the old repo; here they start with `src/`.
 
 ---
 
@@ -129,6 +131,8 @@ CaseyGuide.getProgress()        // { completedCount, streak, firstVisit }
 
 **What:** Two connected visual upgrades that need to happen together.
 
+> **✅ Made:** the anchors are in `src/assets/casey/style-anchor/` (junior, mid and staff, with `PALETTE.md`). `scripts/casey-images.py` writes `casey-companion-hero.webp` and `@2x` to `src/assets/casey/hub/`. No page shows the hero yet: see "Wire or delete hub hero WebPs" in §9.
+
 ### 5a · Casey style anchors
 
 **Problem:** The AI-generated Casey PNGs have body-colour drift between poses and tiers — the fur is sometimes greenish or incorrect. Style anchor images constrain future generation.
@@ -167,21 +171,21 @@ CaseyGuide.getProgress()        // { completedCount, streak, firstVisit }
 **Current state:** 81 cases show `case-card__badge--pro` and are readable by everyone. A lock has to start with the source: this repository is public, and each case's full text is also served at `/<case>/index.md` and in `/llms-full.txt`. Accounts can hold a Pro grant (`workers/api/README.md`). `unlock-cta.njk` is unused.
 
 **Steps to enable payments:**
-1. Choose payment processor: **Gumroad** (simplest — no custom checkout) or LemonSqueezy
+1. Payment processor: **Paddle**, with Dodo Payments as the fallback (decided 11 Dec 2026)
 2. Create a "Pro" product listing with a `PRICE_ID`
 3. On the purchase webhook, add a row to the `entitlements` table in `workers/api`
 4. In `site.json`: set `"payments": { "enabled": true, "checkoutUrl": "https://..." }`
 5. Update `unlock-cta.njk` to show price + checkout CTA instead of waitlist form
 
-**Pricing consideration:** $9/mo or $79/yr targeting individual engineers. Keep Gumroad for zero engineering overhead; avoid building subscription infrastructure.
-
-**MAU tracking:** Cloudflare Web Analytics → Websites → anmshpndy.com/cases. Check monthly unique visitors before flipping.
+> **On hold (decisions in `ideas/DECISIONS.md`):** earning is newsletter only for now (11 Dec 2026). Pro chapters are on hold because the repo is public and nothing in it can be locked (17 Dec). No price is set: `$1/mo` and `$10` in `site.json` are placeholders. The Casebook has no analytics (12 Dec), so there is no MAU count to gate on.
 
 ---
 
 ## 7 · Content distribution
 
 ### 7a · `/whats-new/` changelog page
+
+> **✅ Shipped:** `src/whats-new.njk` lists the entries in `src/_data/changelog.json`, and `/feed.xml` carries the feature entries.
 
 A lightweight changelog listing new live cases, feature drops, and content additions. Useful for returning users and newsletter CTAs.
 
@@ -234,10 +238,10 @@ Small, independent improvements that collectively raise the quality ceiling.
 
 | Item | Files | Notes |
 |------|-------|-------|
-| Case OG images | `cases/src/cases/{slug}/og.png` | 1200×630 WebP per case; use UI-strip screenshot as base |
+| ~~Case OG images~~ | `public/brand/cases/{slug}-og.png` | **✅ Shipped** — 1200×630 PNG per case, drawn by `scripts/casey-images.py` |
 | ~~Hub card hover state~~ | `casebook-layout.css` | **✅ Shipped** — `.case-card:hover` already has `translateY(-2px)` + shadow lift |
 | Smooth scroll to next chapter | `case-scroll.js` | Already exists; verify no jank on iOS Safari |
-| Casey voice speed control | `casey-voice.js`, `casey-companion-prefs.njk` | Add `playbackRate` 0.75× / 1× / 1.25× in the Casey prefs panel (roadmap gap; not yet wired to `casey-voice.js`) |
+| ~~Casey voice speed control~~ | `casey-voice.js`, `casey-companion-prefs.njk` | **✅ Shipped (#38)** — Speed 0.85× / 1× / 1.15× / 1.3× in Casey settings, saved in `casebook-prefs-v1`; `casey-voice.js` sets `playbackRate` from it |
 | Dark/high-contrast toggle shortcut | `casebook-preferences.js` | Keyboard shortcut `D` to toggle dark mode on Casebook (matches portfolio `hire` shortcut pattern) |
 | ~~Chapter progress dots~~ | `chapter-progress.js` | **✅ Shipped**, and better than scoped: dots are built from whichever real `.case-chapter[data-chapter]` elements are actually present on the page (capped at 5), not a hardcoded 5-dot set — `IntersectionObserver`-driven active state as planned |
 | ~~Skeleton on library card load~~ | `reading-card.njk`, `casebook-components.css` | **✅ Shipped** — the old `.hub-grid--filtering .case-card` rule was dead code (never matched; that class only toggles on `/library/`'s `.reading-card`, not the hub's `.case-card`). Replaced with a real content-shaped skeleton (catalog stamp, chip row, two title lines, one body line) on `.reading-card` itself, reusing the existing shimmer demo's technique |
@@ -266,11 +270,11 @@ Replace the CSS `float` animation on the Casey hub hero with a Lottie animation 
 | 1 | Content polish — MVP 22 cases | M | Credible hub; Pro positioning |
 | 2 | Casey smart guide | S | Richer return-visit engagement |
 | 3 | Hub card premium feel (hover, chapter dots) | S | Immediate visual quality lift |
-| 4 | `/whats-new/` + "New" badge | S | Distribution; returning user hook |
+| 4 | ~~`/whats-new/` + "New" badge~~ ✅ | S | Distribution; returning user hook |
 | 5 | Premium art pass (style anchors + hub hero) | M | Visual identity locked |
 | 6 | Email auth — transactional email | M | Real sign-in; trust signal |
 | 7 | Track hub pages + Pagefind | M | SEO; navigation |
-| 8 | Pro payments flip | S (config) | Revenue; requires 100 MAU first |
+| 8 | Pro payments flip (on hold, see §6) | S (config) | Revenue |
 | 9 | Server-side progress sync | L | Requires auth done |
 | 10 | Buttondown CI send | S | Requires newsletter account |
 
