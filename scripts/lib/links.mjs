@@ -62,3 +62,10 @@ export function classify(url, r) {
   if (!keepsArticle(url, r.finalUrl)) return 'dead';
   return /(^|\.)youtu\.be$/.test(from.hostname) ? 'ok' : 'moved';
 }
+
+export function linkStatus(previous, verdict, hasArchive) {
+  if (verdict === 'dead') return hasArchive ? 'archived' : 'dead';
+  // A timeout is no sign a page already gone has come back.
+  if (verdict === 'unreachable') return previous === 'archived' && hasArchive ? 'archived' : 'unreachable';
+  return null;
+}

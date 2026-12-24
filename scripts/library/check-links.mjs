@@ -2,7 +2,7 @@
 // Checks every library link, follows redirects, and finds Wayback copies for dead ones.
 // Usage: node scripts/library/check-links.mjs [--write] [--report=path] [--apply=report.json] [--limit=N] [--only=slug,slug]
 import { readFile, writeFile } from 'node:fs/promises';
-import { UA, follow, classify } from '../lib/links.mjs';
+import { UA, follow, classify, linkStatus } from '../lib/links.mjs';
 
 const ENTRIES = new URL('../../src/_data/library-entries.json', import.meta.url);
 const args = Object.fromEntries(process.argv.slice(2).map((a) => { const [k, v] = a.replace(/^--/, '').split('='); return [k, v ?? true]; }));
@@ -66,7 +66,7 @@ if (args.write) {
     if (r.verdict === 'moved') e.primaryUrl = r.finalUrl.includes('#') ? r.finalUrl : r.finalUrl + new URL(e.primaryUrl).hash;
     if (r.archiveUrl) e.archiveUrl = r.archiveUrl;
     else if (r.verdict !== 'unreachable') delete e.archiveUrl;
-    const status = r.verdict === 'dead' ? (e.archiveUrl ? 'archived' : 'dead') : r.verdict === 'unreachable' ? 'unreachable' : null;
+    const status = linkStatus(e.linkStatus, r.verdict, Boolean(e.archiveUrl));
     if (status) e.linkStatus = status;
     else delete e.linkStatus;
     if (JSON.stringify(e) !== before) changed += 1;
