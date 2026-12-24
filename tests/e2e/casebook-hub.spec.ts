@@ -197,7 +197,7 @@ for (const k of [4, 7]) {
 }
 
 test.describe('home', () => {
-  test('shows twelve symptoms that open their case, searches what you paste, and a track tile filters the case list', async ({ page }) => {
+  test('shows twelve symptoms that open their case, searches what you paste, and a track tile opens its reading path', async ({ page }) => {
     await page.goto('/');
     const rows = page.locator('[data-symptoms] > li');
     await expect(rows.filter({ visible: true })).toHaveCount(12);
@@ -207,8 +207,7 @@ test.describe('home', () => {
     await expect(page).toHaveURL(/\/search\/\?q=ResizeObserver\+loop/);
     await page.goto('/');
     await page.getByRole('link', { name: /^React \d+ cases$/ }).click();
-    await expect(page).toHaveURL(/\/cases\/\?track=react$/);
-    await expect(page.locator('#track-filter')).toHaveValue('react');
-    await expect(page.locator('#hub-grid li[data-track]:visible').first()).toHaveAttribute('data-track', 'react');
+    await expect(page).toHaveURL(/\/tracks\/react\/$/);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('React');
   });
 });
