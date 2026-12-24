@@ -99,6 +99,7 @@ for (const slug of SLUGS) {
       await expect(page.locator('[data-run]'), 'the tests left focus where the reader had it').toBeFocused();
       // axe itself crashes the Firefox tab on challenge pages.
       if (browserName === 'firefox') return;
+      await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; animation: none !important; }' });
       await page.evaluate(axeSource);
       const found: string[] = [];
       for (const theme of THEMES) {

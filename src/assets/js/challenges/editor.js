@@ -48,7 +48,8 @@ export function createEditor(host, { files, given, onChange, onRun }) {
       lineNumbers(), history(), drawSelection(), indentOnInput(), bracketMatching(), highlightActiveLine(),
       syntaxHighlighting(colours), LANGUAGE[name.split('.').pop()] ?? [], problem, EditorView.lineWrapping,
       keymap.of([{ key: 'Mod-Enter', run: onRun }, { key: 'Ctrl-Enter', run: onRun }, ...defaultKeymap, ...historyKeymap]),
-      EditorView.contentAttributes.of({ 'aria-label': given.includes(name) ? `${name}, read only` : name }),
+      // axe only counts the editor's scroller as reachable when its content has a tabindex.
+      EditorView.contentAttributes.of({ 'aria-label': given.includes(name) ? `${name}, read only` : name, tabindex: '0' }),
       given.includes(name) ? [EditorState.readOnly.of(true)] : [],
       EditorView.updateListener.of((update) => { if (update.docChanged) onChange(name, update.state.doc.toString()); }),
     ],
