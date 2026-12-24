@@ -34,7 +34,7 @@ export async function follow(url) {
 
 const norm = (u) => { const x = new URL(u); return `${x.hostname.replace(/^www\./, '')}${x.pathname.replace(/\/+$/, '')}`; };
 const words = (u) => new Set(new URL(u).pathname.toLowerCase().replace(/\.html?$/, '').split(/[^a-z0-9]+/).filter((t) => t.length > 2 && !/^\d+$/.test(t)));
-const SOFT_404 = /page not found|not found|404|doesn.t exist/i;
+const SOFT_404 = /page not found|not found|\b404\b|doesn.t exist/i;
 const title = (body) => (body.match(/<title[^>]*>([^<]*)/i) || [])[1] || '';
 
 function keepsArticle(from, to) {

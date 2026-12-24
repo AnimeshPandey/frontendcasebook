@@ -93,7 +93,7 @@ export function movedTo(url, finalUrl) {
   if (!from.search) to.search = '';
   if (!to.hash) to.hash = from.hash;
   const rfc = to.hostname === 'www.rfc-editor.org' && to.pathname.match(/^\/info\/(rfc\d+)\/?$/);
-  return rfc ? `https://www.rfc-editor.org/rfc/${rfc[1]}.html` : to.href;
+  return rfc ? `https://www.rfc-editor.org/rfc/${rfc[1]}.html${to.hash}` : to.href;
 }
 
 async function writeMoves(moved) {
