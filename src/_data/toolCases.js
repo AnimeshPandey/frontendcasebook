@@ -30,6 +30,7 @@ module.exports = {
   images: resolve(map.images),
   fonts: resolve(map.fonts),
   pseudo: resolve(map.pseudo),
+  state: resolve(map.state),
   errors: {
     groups: messages.filter((g) => live.has(g.slug)).map((g) => ({ ...g, ...link(g.slug) })),
     symptoms: Object.entries(symptoms).filter(([slug]) => live.has(slug)).flatMap(([slug, list]) => list.filter((s) => s.source).map((s) => ({ slug, text: s.text, source: s.source, ...link(slug) }))),

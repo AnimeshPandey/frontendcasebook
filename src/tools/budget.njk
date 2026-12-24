@@ -1,0 +1,85 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: cases
+title: "Performance budget builder"
+description: "Set budgets for Largest Contentful Paint, layout shift, blocking time and the size of your script, CSS, images and fonts, and get a lighthouserc.json that fails the build when a page goes over them. Sized from the Casebook's budget case and checked against Lighthouse CI's own options; runs in your browser."
+hubStyles: true
+toolStyles: true
+toolCsp: "connect-src 'self'; form-action 'none'"
+permalink: /tools/budget/index.html
+---
+{% from "partials/tools.njk" import privacy, builtWith %}
+{% set ch55 = 55 | chapterByNum %}
+<link rel="stylesheet" href="{{ '/assets/css/tools-decide.css' | url }}">
+<div class="casebook-hub tool" data-tool="budget">
+  <header class="casebook-hub__hero">
+    <p class="tool-crumb"><a href="{{ '/tools/' | url }}">Tools</a></p>
+    <h1 class="casebook-hub__title">{{ tools.budget.title }}</h1>
+    <p class="casebook-hub__subtitle">{{ tools.budget.summary }}</p>
+  </header>
+  <details class="tool-how">
+    <summary>Where the numbers come from</summary>
+    <ul>
+      <li>The size budgets start at the ones in <a href="{{ '/bundle-budget-ci-gate/' | url }}">{{ toolCases.titles['bundle-budget-ci-gate'] }}</a>: 200 KB of script and 100 KB of CSS. Sizes are what crosses the network, compressed, as Lighthouse CI measures them. A KB here is 1,024 bytes. Already over? Do what the case does: start just above today's size so the check begins green, then step down.</li>
+      <li>The LCP and CLS budgets start at the "good" thresholds on <a href="https://web.dev/articles/vitals">web.dev's Web Vitals page</a>: 2.5 seconds and 0.1. Interaction to Next Paint needs real input, so a Lighthouse page load cannot measure it; Total Blocking Time is the lab number closest to it, and you set its budget yourself.</li>
+      <li>Each assertion takes the median of the runs. In <a href="{{ ('/book/' ~ ch55.slug ~ '/') | url }}">chapter {{ ch55.num }}, {{ ch55.title }}</a>, one run alarmed on 25.0% of builds that changed nothing.</li>
+      <li>The options are the ones in <a href="https://github.com/GoogleChrome/lighthouse-ci/blob/main/docs/configuration.md">Lighthouse CI's configuration guide</a>. Lighthouse 12 removed its own budget.json, so this writes assertions instead.</li>
+    </ul>
+  </details>
+  <form class="tool-intake decide" data-form>
+    <div class="tool-field">
+      <label for="bud-urls">Pages to test, one address per line</label>
+      <textarea id="bud-urls" class="tool-paste__box" rows="3" spellcheck="false" autocomplete="off" autocapitalize="off" data-k="urls">http://localhost:8080/</textarea>
+    </div>
+    <fieldset class="tool-levels">
+      <legend>Run Lighthouse as</legend>
+      <label class="tool-check"><input type="radio" name="preset" value="mobile" checked data-k="preset"> A phone</label>
+      <label class="tool-check"><input type="radio" name="preset" value="desktop" data-k="preset"> A desktop</label>
+      <p class="tool-note" data-throttle></p>
+    </fieldset>
+    <div class="decide-grid">
+      <div class="tool-field"><label for="bud-runs">Runs per page</label>
+        <select id="bud-runs" data-k="runs"><option value="1">1</option><option value="3">3</option><option value="5" selected>5</option><option value="15">15</option></select></div>
+      <div class="tool-field"><label for="bud-level">Over budget</label>
+        <select id="bud-level" data-k="level"><option value="error" selected>Fails the build</option><option value="warn">Warns only</option></select></div>
+    </div>
+    <fieldset class="tool-levels">
+      <legend>Timing budgets</legend>
+      <p class="tool-note">Leave a field empty to skip it.</p>
+      <div class="decide-grid">
+        <div class="tool-field"><label for="bud-lcp">Largest Contentful Paint, ms</label><input id="bud-lcp" type="text" inputmode="decimal" value="2500" data-k="lcp"></div>
+        <div class="tool-field"><label for="bud-cls">Cumulative Layout Shift</label><input id="bud-cls" type="text" inputmode="decimal" value="0.1" data-k="cls"></div>
+        <div class="tool-field"><label for="bud-tbt">Total Blocking Time, ms</label><input id="bud-tbt" type="text" inputmode="decimal" value="" data-k="tbt"></div>
+      </div>
+    </fieldset>
+    <fieldset class="tool-levels">
+      <legend>Size budgets, KB over the network</legend>
+      <div class="decide-grid">
+        <div class="tool-field"><label for="bud-script">Script</label><input id="bud-script" type="text" inputmode="decimal" value="200" data-k="script"></div>
+        <div class="tool-field"><label for="bud-css">CSS</label><input id="bud-css" type="text" inputmode="decimal" value="100" data-k="css"></div>
+        <div class="tool-field"><label for="bud-image">Images</label><input id="bud-image" type="text" inputmode="decimal" value="" data-k="image"></div>
+        <div class="tool-field"><label for="bud-font">Fonts</label><input id="bud-font" type="text" inputmode="decimal" value="" data-k="font"></div>
+        <div class="tool-field"><label for="bud-total">Everything</label><input id="bud-total" type="text" inputmode="decimal" value="" data-k="total"></div>
+        <div class="tool-field"><label for="bud-tp">Third-party requests, a count</label><input id="bud-tp" type="text" inputmode="numeric" value="" data-k="thirdParty"></div>
+      </div>
+    </fieldset>
+    <p class="tool-status" role="status" data-status></p>
+  </form>
+  <section class="tool-section" aria-labelledby="bud-warn" data-warn-section hidden>
+    <h2 class="tool-section__title" id="bud-warn">Worth a second look</h2>
+    <ul class="tool-why" data-warnings></ul>
+  </section>
+  <section class="tool-section" aria-labelledby="bud-out">
+    <h2 class="tool-section__title" id="bud-out">lighthouserc.json</h2>
+    <p class="tool-note">Save it at the root of your repository and run <code>lhci autorun</code> from the <code>@lhci/cli</code> package, with the pages already served. It has no upload step: add one if you want to keep the reports.</p>
+    <pre class="tool-code" tabindex="0" data-json></pre>
+    <div class="tool-samples">
+      <button type="button" class="btn btn--primary" data-copy>Copy</button>
+      <button type="button" class="btn btn--ghost" data-download>Download lighthouserc.json</button>
+    </div>
+    <p class="tool-note" role="status" data-copied></p>
+  </section>
+  {{ builtWith(tools.budget, toolCases.titles) }}
+  {{ privacy("Everything is worked out in this browser, from what you choose.") }}
+</div>
+<script type="module" src="{{ '/assets/js/tools/budget-page.mjs' | url }}"></script>
