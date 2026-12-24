@@ -1,0 +1,45 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: cases
+title: Interview in two weeks
+description: A dated 14-day plan for your interview topics, built from Casebook cases, quizzes and drill questions. It runs in your browser and stays on this device.
+permalink: /interview/two-weeks/index.html
+---
+<link rel="stylesheet" href="{{ '/assets/css/reader.css' | url }}" />
+<div class="casebook-hub reader">
+  <p class="reader__kicker"><a href="{{ '/interview/' | url }}">Interview mode</a></p>
+  <h1 class="casebook-hub__title">Interview in two weeks</h1>
+  <p class="reader__intro">Pick the topics your interview will cover and the day you start. You get fourteen days: up to three cases a day in each track's reading order, a short quiz on what you read, drill questions, a review day in the middle and the cheat sheets at the end.</p>
+  <p class="reader__rule">The plan and your ticks stay in this browser. Miss a day and it waits for you. For a longer run, the book has a <a href="{{ '/book/plan/' | url }}">22-week study plan</a>.</p>
+  <noscript><p class="reader__rule">The plan is made in your browser, so it needs JavaScript. Without it, read a <a href="{{ '/tracks/' | url }}">learning path</a> in order.</p></noscript>
+
+  <form class="reader-plan__form" data-plan-form novalidate hidden>
+    <fieldset class="reader-plan__set">
+      <legend>Topics</legend>
+      <div class="reader-plan__topics">
+        {% for t in planTracks %}
+        <label class="reader-plan__pick"><input type="checkbox" name="t" value="{{ t.id }}"> <span>{{ t.label }} <span class="reader-plan__n">{{ t.cases | length }} cases</span></span></label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    <fieldset class="reader-plan__set">
+      <legend>Level</legend>
+      {% for l in ['junior', 'mid', 'staff'] %}
+      <label class="reader-plan__pick"><input type="radio" name="l" value="{{ l }}"{% if l == 'mid' %} checked{% endif %}> <span>{{ l | capitalize }}</span></label>
+      {% endfor %}
+    </fieldset>
+    <p class="reader-plan__field"><label for="plan-start">First day</label> <input type="date" id="plan-start" name="start" required></p>
+    <p class="reader-plan__error" data-plan-error role="alert"></p>
+    <button type="submit" class="reader-plan__go">Make my plan</button>
+  </form>
+
+  <section data-plan hidden aria-labelledby="plan-h">
+    <h2 class="reader__h2" id="plan-h" tabindex="-1">Your plan</h2>
+    <p class="reader__intro" data-plan-summary></p>
+    <ol class="reader-plan__days" role="list" data-plan-days></ol>
+    <p class="reader-plan__after"><button type="button" class="reader-plan__btn" data-plan-edit>Change the plan</button> <button type="button" class="reader-plan__btn" data-plan-clear>Delete the plan</button></p>
+    <p class="reader__rule">Changing the topics, level or first day starts the ticks again.</p>
+  </section>
+  <script type="application/json" id="plan-tracks">{{ planTracks | jsonLd | safe }}</script>
+</div>
+<script type="module" src="{{ '/assets/js/plan/page.mjs' | url }}"></script>
