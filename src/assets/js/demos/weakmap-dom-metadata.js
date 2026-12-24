@@ -10,7 +10,7 @@ export function initDemo(root) {
       <button class="dk-btn" type="button" data-render>Re-render both lists 10 times</button>
       <button class="dk-btn" type="button" data-gc>Make garbage to invite a GC</button>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px;">
+    <div class="dk-grid dk-cols-220 dk-gap-10 dk-mt-10">
       ${['map', 'weak'].map((k) => `
         <div class="dk-p-10 dk-border dk-r-8 dk-fs-12-5 dk-ink" data-side="${k}">
           <div class="dk-fw-700 dk-mb-6"><code>${k === 'map' ? 'new Map()' : 'new WeakMap()'}</code></div>
@@ -18,7 +18,7 @@ export function initDemo(root) {
           <div data-rows hidden></div>
         </div>`).join('')}
     </div>
-    <p data-status role="status" style="margin:8px 0 0;font-size:12.5px;color:var(--casebook-ink-muted);"></p>`;
+    <p class="dk-m-t8 dk-fs-12-5 dk-muted" data-status role="status"></p>`;
 
   const strong = new Map();
   const weak = new WeakMap();
@@ -45,7 +45,7 @@ export function initDemo(root) {
     made[k] += ROWS;
   };
 
-  const line = (label, value, ok) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid var(--casebook-border);"><span class="dk-muted">${label}</span><strong style="text-align:right;color:${ok === undefined ? 'var(--casebook-ink)' : ok ? OK : BAD};">${value}</strong></div>`;
+  const line = (label, value, ok) => `<div class="dk-flex dk-between dk-gap-8 dk-p-3-0 dk-border-b"><span class="dk-muted">${label}</span><strong class="dk-text-right" style="color:${ok === undefined ? 'var(--casebook-ink)' : ok ? OK : BAD};">${value}</strong></div>`;
 
   function show() {
     let detached = 0;

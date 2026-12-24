@@ -16,7 +16,7 @@ function setup(vp, mode) {
     ? '{count, plural, one {# plik} few {# pliki} many {# plików} other {# pliku}}'
     : "count === 1 ? '1 plik' : count + ' plików'";
   vp.innerHTML = `
-    <p style="margin:0;font-size:13px;">The Polish build of a file-sharing app shows how many files are in a folder. ${fixed ? 'The message has one form per Polish plural category, and <code>Intl.PluralRules</code> picks the category.' : 'The code was written for English: one form for 1, another for everything else.'}</p>
+    <p class="dk-m-0 dk-fs-13">The Polish build of a file-sharing app shows how many files are in a folder. ${fixed ? 'The message has one form per Polish plural category, and <code>Intl.PluralRules</code> picks the category.' : 'The code was written for English: one form for 1, another for everything else.'}</p>
     <pre class="dk-m-t8 dk-p-8 dk-r-6 dk-bg dk-border dk-fs-12 dk-pre-wrap dk-break"><code>${code}</code></pre>
     <button class="dk-btn dk-mt-8" type="button" data-run>Show 16 folder counts</button>
     <div class="dk-mt-8 dk-fs-13 dk-lh-16" data-out role="status"></div>`;
@@ -24,7 +24,7 @@ function setup(vp, mode) {
     const items = COUNTS.map((n) => {
       const shown = fixed ? right(n) : english(n);
       const bad = shown !== right(n);
-      return `<li style="padding:4px 8px;border-radius:6px;border:1px solid ${bad ? BAD : 'var(--casebook-border)'};">${shown}${bad ? ` <span class="dk-bad">✗ should be ${right(n)}</span>` : ''} <span class="dk-fs-12">(${pl.select(n)})</span></li>`;
+      return `<li class="dk-p-4-8 dk-r-6" style="border:1px solid ${bad ? BAD : 'var(--casebook-border)'};">${shown}${bad ? ` <span class="dk-bad">✗ should be ${right(n)}</span>` : ''} <span class="dk-fs-12">(${pl.select(n)})</span></li>`;
     }).join('');
     const wrong = fixed ? 0 : wrongUpTo100();
     vp.querySelector('[data-out]').innerHTML = `${fixed

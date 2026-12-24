@@ -1,5 +1,3 @@
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
 const SENTENCE = 'Ship notes: fixed the export bug';
 
 export function initDemo(root) {
@@ -10,15 +8,15 @@ export function initDemo(root) {
       <button class="dk-btn" type="button" data-type>Type a draft into both editors</button>
     </div>
     <div class="dk-mt-10" data-table></div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px;">
+    <div class="dk-grid dk-cols-220 dk-gap-10 dk-mt-10">
       ${['broken', 'fixed'].map((k) => `
         <form class="dk-m-0 dk-p-10 dk-border dk-r-8 dk-fs-12-5 dk-ink" data-ed="${k}">
           <div class="dk-fw-700 dk-mb-6">${k === 'broken' ? 'Listener: <code>this.schedule</code>' : 'Listener: arrow class field'}</div>
-          <label style="display:block;color:var(--casebook-ink-muted);">Draft<textarea rows="2" style="display:block;box-sizing:border-box;width:100%;margin-top:4px;font:inherit;font-size:16px;padding:6px;border:1px solid var(--casebook-border);border-radius:6px;background:var(--casebook-bg);color:var(--casebook-ink);"></textarea></label>
+          <label class="dk-block dk-muted">Draft<textarea class="dk-block dk-border-box dk-w-full dk-mt-4 dk-font-inherit dk-fs-16 dk-p-6 dk-border dk-r-6 dk-bg dk-ink" rows="2"></textarea></label>
           <div class="dk-mt-6 dk-lh-16" data-out></div>
         </form>`).join('')}
     </div>
-    <p data-status role="status" style="margin:8px 0 0;font-size:12.5px;color:var(--casebook-ink-muted);"></p>`;
+    <p class="dk-m-t8 dk-fs-12-5 dk-muted" data-status role="status"></p>`;
 
   const $ = (s) => host.querySelector(s);
   let seen;
@@ -60,7 +58,7 @@ export function initDemo(root) {
     for (const [call, rule, good, run] of CALLS) {
       seen = 'not set';
       await run();
-      rows.push(`<tr class="dk-border-t"><td style="padding:5px 6px;vertical-align:top;"><code class="dk-fs-11-5 dk-break">${call.replace(/</g, '&lt;')}</code></td><td style="padding:5px 6px;vertical-align:top;color:var(--casebook-ink-muted);">${rule}</td><td style="padding:5px 6px;vertical-align:top;font-weight:700;color:${good ? OK : BAD};">${label(seen)}</td></tr>`);
+      rows.push(`<tr class="dk-border-t"><td class="dk-p-5-6 dk-va-top"><code class="dk-fs-11-5 dk-break">${call.replace(/</g, '&lt;')}</code></td><td class="dk-p-5-6 dk-va-top dk-muted">${rule}</td><td class="dk-p-5-6 dk-va-top dk-fw-700 ${good ? 'dk-ok' : 'dk-bad'}">${label(seen)}</td></tr>`);
     }
     $('[data-table]').innerHTML = `<table class="dk-w-full dk-collapse dk-fs-12-5 dk-ink"><thead><tr><th class="dk-text-left dk-p-4-6" scope="col">Call</th><th class="dk-text-left dk-p-4-6" scope="col">Rule</th><th class="dk-text-left dk-p-4-6" scope="col"><code>this</code> was</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
     $('[data-status]').textContent = 'Each row ran in your browser. Green rows reach the instance or the object you asked for.';
@@ -70,7 +68,7 @@ export function initDemo(root) {
   const out = (k) => host.querySelector(`[data-ed="${k}"] [data-out]`);
   const paint = (k) => {
     const s = editors[k];
-    out(k).innerHTML = `<div>Drafts saved: <strong style="color:${s.saves ? OK : BAD};">${s.saves}</strong></div><div><code>this</code> inside schedule: <strong>${s.who}</strong></div>${s.error ? `<div class="dk-bad">Error in the timer: ${s.error}</div>` : ''}`;
+    out(k).innerHTML = `<div>Drafts saved: <strong class="${s.saves ? 'dk-ok' : 'dk-bad'}">${s.saves}</strong></div><div><code>this</code> inside schedule: <strong>${s.who}</strong></div>${s.error ? `<div class="dk-bad">Error in the timer: ${s.error}</div>` : ''}`;
   };
 
   for (const k of ['broken', 'fixed']) {

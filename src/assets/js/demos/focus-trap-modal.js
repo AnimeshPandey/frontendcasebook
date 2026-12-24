@@ -16,25 +16,25 @@ function shell() {
     <div class="dk-fs-11 dk-faint dk-m-b10">
       Tab through the dialog with your keyboard. Try Tab from the Delete button, or Shift+Tab from the Name field.
     </div>
-    <div style="position:relative;border:1px solid var(--casebook-border);border-radius:8px;padding:14px;background:var(--casebook-surface-2);min-height:170px;">
-      <button id="cbk-ftm-trigger" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">Open "Delete project" dialog</button>
+    <div class="dk-relative dk-border dk-r-8 dk-p-14 dk-bg-surface-2 dk-min-h-170">
+      <button class="dk-btn dk-btn--primary" id="cbk-ftm-trigger">Open "Delete project" dialog</button>
 
-      <div id="cbk-ftm-dialog" role="dialog" aria-modal="true" aria-label="Delete project" hidden
-           style="margin-top:12px;border:1px solid var(--casebook-accent);border-radius:8px;padding:12px;background:var(--casebook-bg);">
-        <p style="font-size:12.5px;margin:0 0 8px;font-weight:600;">Delete project?</p>
-        <label style="display:block;font-size:11.5px;margin-bottom:6px;">Project name
-          <input id="cbk-ftm-name" type="text" placeholder="type project name to confirm" style="display:block;width:100%;box-sizing:border-box;margin-top:3px;padding:5px 7px;font-size:12px;border:1px solid var(--casebook-border);border-radius:5px;">
+      <div class="dk-mt-12 dk-border-1-solid-accent dk-r-8 dk-p-12 dk-bg" id="cbk-ftm-dialog" role="dialog" aria-modal="true" aria-label="Delete project" hidden
+          >
+        <p class="dk-fs-12-5 dk-m-b8 dk-fw-600">Delete project?</p>
+        <label class="dk-block dk-fs-11-5 dk-mb-6">Project name
+          <input class="dk-block dk-w-full dk-border-box dk-mt-3 dk-p-5-7 dk-fs-12 dk-border dk-r-5" id="cbk-ftm-name" type="text" placeholder="type project name to confirm">
         </label>
-        <label style="display:flex;gap:6px;align-items:center;font-size:11.5px;margin-bottom:10px;">
+        <label class="dk-flex dk-gap-6 dk-items-center dk-fs-11-5 dk-mb-10">
           <input id="cbk-ftm-checkbox" type="checkbox"> I understand this can't be undone
         </label>
-        <button id="cbk-ftm-cancel" type="button" style="padding:6px 12px;background:var(--casebook-surface-2);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;min-height:34px;">Cancel</button>
+        <button class="dk-btn" id="cbk-ftm-cancel" type="button">Cancel</button>
         <button id="cbk-ftm-delete" type="button" data-own-look style="padding:6px 12px;background:var(--casebook-critical);color:var(--casebook-bg);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:34px;margin-left:8px;">Delete</button>
       </div>
 
-      <a id="cbk-ftm-page-link" href="#" style="display:inline-block;margin-top:12px;font-size:12px;color:var(--casebook-ink-faint);">Page link (still live behind the dialog. The next stop in tab order once the dialog's fields run out)</a>
+      <a class="dk-inline-block dk-mt-12 dk-fs-12 dk-faint" id="cbk-ftm-page-link" href="#">Page link (still live behind the dialog. The next stop in tab order once the dialog's fields run out)</a>
     </div>
-    <div id="cbk-ftm-log" style="margin-top:10px;font-size:11.5px;font-family:var(--casebook-mono, monospace);color:var(--casebook-ink-faint);padding:8px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;min-height:70px;white-space:pre-line;">Open the dialog, then Tab to the end of it.</div>
+    <div class="dk-mt-10 dk-fs-11-5 dk-mono dk-faint dk-p-8-10 dk-bg-surface-2 dk-border dk-r-6 dk-min-h-70 dk-pre-line" id="cbk-ftm-log">Open the dialog, then Tab to the end of it.</div>
   `;
 }
 

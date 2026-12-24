@@ -9,14 +9,14 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
-    <p style="margin:0;font-size:13px;">A small app in a box: ${ROWS} orders and a detail page. The list fetches its rows again on Back, which takes ${FETCH_MS} ms. ${fixed ? 'The router saves the scroll position in the history entry and restores it after the rows have rendered.' : 'The scroll position is restored as soon as the route changes, while the list is still a loading skeleton.'}</p>
+    <p class="dk-m-0 dk-fs-13">A small app in a box: ${ROWS} orders and a detail page. The list fetches its rows again on Back, which takes ${FETCH_MS} ms. ${fixed ? 'The router saves the scroll position in the history entry and restores it after the rows have rendered.' : 'The scroll position is restored as soon as the route changes, while the list is still a loading skeleton.'}</p>
     <button class="dk-btn dk-mt-8" type="button" data-run>Scroll to order ${1000 + TARGET}, open it, press Back</button>
     <div class="dk-mt-8 dk-border dk-r-8 dk-overflow-hidden">
       <div class="dk-flex dk-items-center dk-gap-8 dk-p-6-8 dk-border-b dk-fs-13">
         <button class="dk-btn" type="button" data-back aria-disabled="true">← Back</button>
         <code class="dk-break" data-path>/orders</code>
       </div>
-      <div data-scroller tabindex="0" role="region" aria-label="Orders app" style="height:240px;overflow:auto;overscroll-behavior:contain;"></div>
+      <div class="dk-h-240 dk-overflow-auto dk-overscroll-contain" data-scroller tabindex="0" role="region" aria-label="Orders app"></div>
     </div>
     <div class="dk-mt-8 dk-fs-13 dk-lh-16" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
@@ -25,7 +25,7 @@ function setup(vp, mode) {
   const stack = [{ path: '/orders', scrollTop: 0 }];
   let ready = Promise.resolve();
 
-  const skeleton = () => Array.from({ length: 3 }, () => `<div style="height:${ROW_H - 12}px;margin:6px 8px;border-radius:4px;background:var(--casebook-border);opacity:.5;"></div>`).join('');
+  const skeleton = () => Array.from({ length: 3 }, () => `<div class="dk-m-6-8 dk-r-4 dk-bg-border dk-opacity-5" style="height:${ROW_H - 12}px;"></div>`).join('');
   const rows = () => Array.from({ length: ROWS }, (_, i) => `<button type="button" data-order="${i + 1}" style="display:block;width:100%;height:${ROW_H}px;padding:0 12px;text-align:left;font:inherit;font-size:13px;background:none;color:inherit;border:0;border-bottom:1px solid var(--casebook-border);cursor:pointer;">Order #${1001 + i}</button>`).join('');
 
   function showList(restoreTo) {
@@ -48,7 +48,7 @@ function setup(vp, mode) {
     stack[stack.length - 1].scrollTop = Math.round(scroller.scrollTop);
     stack.push({ path: `/orders/${1000 + n}` });
     $('[data-path]').textContent = stack[stack.length - 1].path;
-    scroller.innerHTML = `<div class="dk-p-12 dk-fs-13"><h3 style="margin:0 0 6px;font-size:15px;">Order #${1000 + n}</h3><p style="margin:0;">Shipped, 2 items. Press Back to return to the list.</p></div>`;
+    scroller.innerHTML = `<div class="dk-p-12 dk-fs-13"><h3 class="dk-m-b6 dk-fs-15">Order #${1000 + n}</h3><p class="dk-m-0">Shipped, 2 items. Press Back to return to the list.</p></div>`;
     scroller.scrollTop = 0;
     back.setAttribute('aria-disabled', 'false');
   }

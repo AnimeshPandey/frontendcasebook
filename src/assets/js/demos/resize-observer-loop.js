@@ -2,7 +2,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const TILE = 'padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;';
 
 let teardown = null;
 
@@ -19,29 +18,29 @@ function setup(vp, mode) {
   let saved = '-';
 
   vp.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:13px;color:var(--casebook-ink);">
+    <div class="dk-flex dk-wrap dk-gap-8-14 dk-items-center dk-fs-13 dk-ink">
       <button class="dk-btn" type="button" data-reload>Reload the app</button>
-      <label style="display:flex;gap:6px;align-items:center;">Drag the sidebar to <input type="range" data-w min="110" max="200" step="10" value="170" style="width:110px;"> <output data-wout>170 px</output></label>
-      ${fixed ? '' : '<label style="display:flex;gap:6px;align-items:center;"><input type="checkbox" data-raf> Silence the error with requestAnimationFrame</label>'}
+      <label class="dk-flex dk-gap-6 dk-items-center">Drag the sidebar to <input class="dk-w-110" type="range" data-w min="110" max="200" step="10" value="170"> <output data-wout>170 px</output></label>
+      ${fixed ? '' : '<label class="dk-flex dk-gap-6 dk-items-center"><input type="checkbox" data-raf> Silence the error with requestAnimationFrame</label>'}
     </div>
-    <p style="margin:8px 0 0;font-size:12px;color:var(--casebook-ink-muted);overflow-wrap:anywhere;">Observer callback: ${fixed ? '<code>saveWidth(entry.borderBoxSize[0].inlineSize)</code>, read only' : '<code>sidebar.style.width = entry.contentRect.width + "px"</code>, then save it'}</p>
-    <div style="display:flex;height:150px;margin-top:8px;border:1px solid var(--casebook-border);border-radius:10px;overflow:hidden;font-size:12.5px;color:var(--casebook-ink);">
-      <nav data-side aria-label="Projects" style="box-sizing:border-box;flex:none;width:170px;min-width:110px;max-width:70%;padding:12px;border-right:1px solid var(--casebook-border);background:var(--casebook-bg);overflow-wrap:anywhere;">
+    <p class="dk-m-t8 dk-fs-12 dk-muted dk-break">Observer callback: ${fixed ? '<code>saveWidth(entry.borderBoxSize[0].inlineSize)</code>, read only' : '<code>sidebar.style.width = entry.contentRect.width + "px"</code>, then save it'}</p>
+    <div class="dk-flex dk-h-150 dk-mt-8 dk-border dk-r-10 dk-overflow-hidden dk-fs-12-5 dk-ink">
+      <nav class="dk-border-box dk-flex-none dk-w-170 dk-min-w-110 dk-max-w-70pct dk-p-12 dk-border-r dk-bg dk-break" data-side aria-label="Projects">
         <div class="dk-fw-700 dk-mb-6">Projects</div>
-        <div style="line-height:1.7;">Q4 launch<br>Brand refresh<br>Hiring plan</div>
+        <div class="dk-lh-1-7">Q4 launch<br>Brand refresh<br>Hiring plan</div>
       </nav>
       <div class="dk-flex-1 dk-min-w-0 dk-p-12">
         <div class="dk-fw-700 dk-mb-6">Q4 launch</div>
         <div class="dk-muted dk-lh-16">48 tasks, 12 files, 6 people.</div>
       </div>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-top:8px;font-size:12px;">
-      <div style="${TILE}"><div class="dk-muted">Width you chose</div><div class="dk-fs-18 dk-fw-700" data-chose>170 px</div></div>
-      <div style="${TILE}"><div class="dk-muted">Width on screen</div><div class="dk-fs-18 dk-fw-700" data-actual>-</div></div>
-      <div style="${TILE}"><div class="dk-muted">Observer callbacks</div><div class="dk-fs-18 dk-fw-700" data-cb>0</div></div>
-      <div style="${TILE}"><div class="dk-muted">Loop errors on window</div><div class="dk-fs-18 dk-fw-700" data-err>0</div></div>
+    <div class="dk-grid dk-cols-120 dk-gap-6 dk-mt-8 dk-fs-12">
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Width you chose</div><div class="dk-fs-18 dk-fw-700" data-chose>170 px</div></div>
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Width on screen</div><div class="dk-fs-18 dk-fw-700" data-actual>-</div></div>
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Observer callbacks</div><div class="dk-fs-18 dk-fw-700" data-cb>0</div></div>
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Loop errors on window</div><div class="dk-fs-18 dk-fw-700" data-err>0</div></div>
     </div>
-    <p data-status role="status" style="margin:8px 0 0;font-size:12.5px;color:var(--casebook-ink-muted);"></p>`;
+    <p class="dk-m-t8 dk-fs-12-5 dk-muted" data-status role="status"></p>`;
 
   const $ = (s) => vp.querySelector(s);
   const side = $('[data-side]');

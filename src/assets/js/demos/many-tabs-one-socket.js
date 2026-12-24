@@ -42,17 +42,17 @@ function setup(vp, mode) {
   stop();
   const fixed = mode === 'fixed';
   if (fixed && !navigator.locks) {
-    vp.innerHTML = '<p style="margin:0;font-size:13px;">This version needs the Web Locks API, which this browser or page does not offer.</p>';
+    vp.innerHTML = '<p class="dk-m-0 dk-fs-13">This version needs the Web Locks API, which this browser or page does not offer.</p>';
     stop = () => {};
     return;
   }
   vp.innerHTML = `
-    <p style="margin:0;font-size:13px;">One person has a support inbox open in ${TABS} tabs, over HTTP/1.1. ${fixed ? 'Every tab asks for the same Web Lock. The browser gives it to one, and only that tab opens the stream and passes messages on.' : 'Every tab opens its own event stream and plays its own sound.'}</p>
+    <p class="dk-m-0 dk-fs-13">One person has a support inbox open in ${TABS} tabs, over HTTP/1.1. ${fixed ? 'Every tab asks for the same Web Lock. The browser gives it to one, and only that tab opens the stream and passes messages on.' : 'Every tab opens its own event stream and plays its own sound.'}</p>
     <div class="dk-flex dk-wrap dk-gap-8 dk-mt-8">
       <button class="dk-btn" type="button" data-run>Open ${TABS} tabs, get a message</button>
       ${fixed ? `<button class="dk-btn" type="button" data-close hidden>Close the tab with the stream</button>` : ''}
     </div>
-    <ul data-tabs role="list" aria-label="Open tabs" style="list-style:none;padding:0;margin:8px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(7.5rem,1fr));gap:6px;"></ul>
+    <ul class="dk-list-none dk-p-0 dk-m-t8 dk-grid dk-cols-repeat-auto-fill-minmax-7-5rem-1fr dk-gap-6" data-tabs role="list" aria-label="Open tabs"></ul>
     <div class="dk-mt-8 dk-fs-13 dk-lh-16" data-out role="status"></div>`;
   const list = vp.querySelector('[data-tabs]');
   const out = vp.querySelector('[data-out]');
@@ -63,7 +63,7 @@ function setup(vp, mode) {
     if (!app) return;
     list.innerHTML = app.tabs.map((t) => {
       const [text, color] = !t.open ? ['closed', 'var(--casebook-ink-muted)'] : t.stream ? [fixed ? 'has the stream' : 'own stream', fixed ? OK : 'inherit'] : fixed ? ['gets messages from it', 'inherit'] : ['no connection left', BAD];
-      return `<li style="padding:6px 8px;border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;line-height:1.4;"><strong>Tab ${t.id}</strong><br><span style="color:${color};">${text}</span></li>`;
+      return `<li class="dk-p-6-8 dk-border dk-r-6 dk-fs-12 dk-lh-1-4"><strong>Tab ${t.id}</strong><br><span style="color:${color};">${text}</span></li>`;
     }).join('');
     const streams = app.tabs.filter((t) => t.stream).length;
     const sounds = app.tabs.reduce((n, t) => n + t.sounds, 0);

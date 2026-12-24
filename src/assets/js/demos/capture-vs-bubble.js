@@ -19,7 +19,7 @@ const BOX_STYLE = (depth) => `
 
 function template() {
   return `
-    <div style="display:flex;flex-wrap:wrap;gap:16px;">
+    <div class="dk-flex dk-wrap dk-gap-16">
       <div id="cvb-outer" style="${BOX_STYLE(0)}" data-box="Outer">
         Outer
         <div id="cvb-middle" style="${BOX_STYLE(1)}" data-box="Middle">
@@ -29,9 +29,9 @@ function template() {
           </div>
         </div>
       </div>
-      <div style="flex:1;min-width:160px;">
-        <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 6px;">Fire order (last click):</p>
-        <ol id="cvb-log" style="margin:0;padding-left:18px;font-family:var(--mono,monospace);font-size:12px;line-height:1.6;"></ol>
+      <div class="dk-flex-1 dk-min-w-160">
+        <p class="dk-fs-11 dk-faint dk-m-b6">Fire order (last click):</p>
+        <ol class="dk-m-0 dk-pl-18 dk-ff-mono-monospace dk-fs-12 dk-lh-16" id="cvb-log"></ol>
       </div>
     </div>
   `;

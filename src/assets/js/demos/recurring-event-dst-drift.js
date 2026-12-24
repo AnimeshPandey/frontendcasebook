@@ -1,6 +1,4 @@
 import { wireToggleDemo } from './_demo-utils.js';
-
-const BAD = 'var(--casebook-critical)';
 const NY = 'America/New_York';
 const LDN = 'Europe/London';
 const DAY = 864e5;
@@ -32,7 +30,7 @@ const label = (t) => new Intl.DateTimeFormat('en-GB', { timeZone: NY, weekday: '
 function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
-    <p style="margin:0;font-size:13px;">A daily stand-up at 09:00 New York time, created on 1 January 2026. ${fixed ? 'Stored as 09:00 in America/New_York and expanded day by day.' : 'Stored as one UTC instant, repeated every 24 hours.'}</p>
+    <p class="dk-m-0 dk-fs-13">A daily stand-up at 09:00 New York time, created on 1 January 2026. ${fixed ? 'Stored as 09:00 in America/New_York and expanded day by day.' : 'Stored as one UTC instant, repeated every 24 hours.'}</p>
     <button class="dk-btn dk-mt-8" type="button" data-run>Expand the meeting for 2026</button>
     <div class="dk-mt-8 dk-overflow-x-auto" data-table></div>
     <div class="dk-mt-6 dk-fs-13 dk-lh-16" data-out role="status"></div>`;
@@ -47,13 +45,12 @@ function setup(vp, mode) {
       if (hm(t, NY) !== '09:00') { nyOff++; first ??= t; }
       if (hm(t, LDN) !== '14:00') ldnOff++;
     }
-    const cell = 'padding:4px 10px 4px 0;border-bottom:1px solid var(--casebook-border);font-variant-numeric:tabular-nums;';
     const rows = SHOW.map((md) => {
       const t = occurrence(dayIndex(md), fixed);
       const ny = hm(t, NY);
-      return `<tr><td style="${cell}">${label(t)}</td><td style="${cell}${ny === '09:00' ? '' : `color:${BAD};font-weight:600;`}">${ny}</td><td style="${cell}">${hm(t, LDN)}</td></tr>`;
+      return `<tr><td class="dk-p-4-10-4-0 dk-border-b dk-tabular">${label(t)}</td><td class="dk-p-4-10-4-0 dk-border-b dk-tabular" style="${ny === '09:00' ? '' : `color:var(--casebook-critical);font-weight:600;`};">${ny}</td><td class="dk-p-4-10-4-0 dk-border-b dk-tabular">${hm(t, LDN)}</td></tr>`;
     }).join('');
-    $('[data-table]').innerHTML = `<table class="dk-collapse dk-fs-12-5"><thead><tr><th scope="col" style="${cell}text-align:left;">Day</th><th scope="col" style="${cell}text-align:left;">New York</th><th scope="col" style="${cell}text-align:left;">London</th></tr></thead><tbody>${rows}</tbody></table>`;
+    $('[data-table]').innerHTML = `<table class="dk-collapse dk-fs-12-5"><thead><tr><th class="dk-p-4-10-4-0 dk-border-b dk-tabular dk-text-left" scope="col">Day</th><th class="dk-p-4-10-4-0 dk-border-b dk-tabular dk-text-left" scope="col">New York</th><th class="dk-p-4-10-4-0 dk-border-b dk-tabular dk-text-left" scope="col">London</th></tr></thead><tbody>${rows}</tbody></table>`;
     $('[data-out]').innerHTML = fixed
       ? `<strong class="dk-ok">09:00 in New York on all 365 days.</strong> London sees it at 13:00 instead of 14:00 on ${ldnOff} days, while only the US is on summer time. That shift is correct: the meeting belongs to New York.`
       : `<strong class="dk-bad">New York sees the meeting at 10:00 on ${nyOff} of 365 days</strong>, starting ${label(first)}, when the clocks went forward. The stored instant never moved; the local clock did.`;

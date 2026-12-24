@@ -2,7 +2,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const MONO = 'font-family:var(--casebook-mono,monospace);font-size:12px;';
 const base = () => ({ customer: { name: 'Ana' }, item: { name: 'Steel kettle', stock: 3 }, discountPct: 15, shipping: { city: 'Porto' } });
 const SCENARIOS = {
   normal: { label: 'Normal order', make: base },
@@ -11,13 +10,13 @@ const SCENARIOS = {
   noAddress: { label: 'No address yet', make: () => ({ ...base(), shipping: null }) },
 };
 
-const card = (rows) => `<div style="padding:12px 14px;border:1px solid var(--casebook-border);border-radius:10px;background:var(--casebook-surface);color:var(--casebook-ink);font:13.5px/1.5 system-ui,sans-serif;">${rows}</div>`;
+const card = (rows) => `<div class="dk-p-12-14 dk-border dk-r-10 dk-bg-surface dk-ink dk-font-13-5-1-5-system-ui-sans-serif">${rows}</div>`;
 
 const renderBroken = (o) => card(`
-  <p style="margin:0 0 6px;font-weight:700;">Hi ${o?.customer?.name || ''},</p>
-  <p style="margin:0;">${o?.item?.name || ''}: ${o?.item?.stock || 'Unknown'} in stock</p>
-  <p style="margin:0;">${o?.discountPct || 10}% off today</p>
-  <p style="margin:0;">Ships to ${o?.shipping?.city || ''}.</p>`);
+  <p class="dk-m-b6 dk-fw-700">Hi ${o?.customer?.name || ''},</p>
+  <p class="dk-m-0">${o?.item?.name || ''}: ${o?.item?.stock || 'Unknown'} in stock</p>
+  <p class="dk-m-0">${o?.discountPct || 10}% off today</p>
+  <p class="dk-m-0">Ships to ${o?.shipping?.city || ''}.</p>`);
 
 const parseOrder = (o) => {
   const fail = (path) => { throw new Error(`${path} is missing or the wrong type`); };
@@ -30,10 +29,10 @@ const parseOrder = (o) => {
 };
 
 const renderFixed = (o) => card(`
-  <p style="margin:0 0 6px;font-weight:700;">Hi ${o.name},</p>
-  <p style="margin:0;">${o.item}: ${o.stock === 0 ? 'Out of stock' : `${o.stock} in stock`}</p>
-  ${o.discountPct > 0 ? `<p style="margin:0;">${o.discountPct}% off today</p>` : ''}
-  <p style="margin:0;">${o.city === null ? 'No shipping address yet. <a href="#" style="color:var(--casebook-accent);">Add one</a>' : `Ships to ${o.city}.`}</p>`);
+  <p class="dk-m-b6 dk-fw-700">Hi ${o.name},</p>
+  <p class="dk-m-0">${o.item}: ${o.stock === 0 ? 'Out of stock' : `${o.stock} in stock`}</p>
+  ${o.discountPct > 0 ? `<p class="dk-m-0">${o.discountPct}% off today</p>` : ''}
+  <p class="dk-m-0">${o.city === null ? 'No shipping address yet. <a class="dk-c-accent" href="#">Add one</a>' : `Ships to ${o.city}.`}</p>`);
 
 const problems = (text, raw) => [
   /Hi ,/.test(text) && 'The greeting has no name',
@@ -56,7 +55,7 @@ function setup(vp, mode, key = 'normal', reported = []) {
   else {
     try { html = renderFixed(parseOrder(raw)); } catch (err) {
       reported = [...reported, err.message];
-      html = card('<p style="margin:0 0 4px;font-weight:700;">We couldn\'t load this order.</p><p style="margin:0;color:var(--casebook-ink-muted);">Try again in a moment. We\'ve been told about the problem.</p>');
+      html = card('<p class="dk-m-b4 dk-fw-700">We couldn\'t load this order.</p><p class="dk-m-0 dk-muted">Try again in a moment. We\'ve been told about the problem.</p>');
     }
   }
 
@@ -64,11 +63,11 @@ function setup(vp, mode, key = 'normal', reported = []) {
     <div class="dk-flex dk-wrap dk-gap-6" role="group" aria-label="API response">
       ${Object.entries(SCENARIOS).map(([k, v]) => `<button class="dk-btn" type="button" data-scenario="${k}" aria-pressed="${k === key}">${v.label}</button>`).join('')}
     </div>
-    <pre style="margin:10px 0;padding:8px 10px;border-radius:6px;background:var(--casebook-bg);border:1px solid var(--casebook-border);${MONO}color:var(--casebook-ink);white-space:pre-wrap;overflow-wrap:anywhere;">${JSON.stringify(raw)}</pre>
+    <pre class="dk-m-10-0 dk-p-8-10 dk-r-6 dk-bg dk-border dk-mono dk-fs-12 dk-ink dk-pre-wrap dk-break">${JSON.stringify(raw)}</pre>
     <div data-card>${html}</div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:10px;font-size:12.5px;">
-      <div class="dk-p-8-10 dk-border dk-r-8"><div class="dk-muted">Wrong on screen</div><div data-problems style="margin-top:2px;"></div></div>
-      <div class="dk-p-8-10 dk-border dk-r-8"><div class="dk-muted">Errors reported to monitoring so far</div><div data-reported style="margin-top:2px;color:var(--casebook-ink);"></div></div>
+    <div class="dk-grid dk-cols-200 dk-gap-8 dk-mt-10 dk-fs-12-5">
+      <div class="dk-p-8-10 dk-border dk-r-8"><div class="dk-muted">Wrong on screen</div><div class="dk-mt-2" data-problems></div></div>
+      <div class="dk-p-8-10 dk-border dk-r-8"><div class="dk-muted">Errors reported to monitoring so far</div><div class="dk-mt-2 dk-ink" data-reported></div></div>
     </div>`;
 
   const found = problems(vp.querySelector('[data-card]').textContent.replace(/\s+/g, ' '), raw);
@@ -76,7 +75,7 @@ function setup(vp, mode, key = 'normal', reported = []) {
   pOut.style.color = found.length ? BAD : OK;
   pOut.innerHTML = found.length ? found.join('<br>') : 'Nothing';
   vp.querySelector('[data-reported]').innerHTML = reported.length
-    ? `${reported.length}: ${reported.map((r) => `<span style="${MONO}">${r}</span>`).join(', ')}`
+    ? `${reported.length}: ${reported.map((r) => `<span class="dk-mono dk-fs-12">${r}</span>`).join(', ')}`
     : '0';
 
   vp.querySelectorAll('[data-scenario]').forEach((b) => b.addEventListener('click', () => setup(vp, mode, b.dataset.scenario, reported), { signal: ac.signal }));

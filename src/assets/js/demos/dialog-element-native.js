@@ -9,22 +9,22 @@ const BOX = 'background:var(--casebook-bg);color:var(--casebook-ink);border:1px 
 
 function panel() {
   return `
-    <div style="background:var(--casebook-surface-2);border-radius:10px;padding:16px;">
-      <p style="margin:0 0 10px;font-weight:600;color:var(--casebook-ink);">Project: checkout-redesign</p>
+    <div class="dk-bg-surface-2 dk-r-10 dk-p-16">
+      <p class="dk-m-b10 dk-fw-600 dk-ink">Project: checkout-redesign</p>
       <div class="dk-flex dk-wrap dk-gap-8">
         <button type="button" style="${GHOST}">Rename</button>
         <button type="button" style="${GHOST}">Share link</button>
         <button type="button" id="cbk-den-open" data-own-look style="${DANGER}">Delete project</button>
       </div>
     </div>
-    <ol id="cbk-den-log" aria-live="polite" style="margin:12px 0 0;padding-left:20px;font-size:12.5px;color:var(--casebook-ink-muted);min-height:60px;"></ol>`;
+    <ol class="dk-m-t12 dk-pl-20 dk-fs-12-5 dk-muted dk-min-h-60" id="cbk-den-log" aria-live="polite"></ol>`;
 }
 
 function body(idPrefix) {
   return `
-    <h3 id="${idPrefix}-title" style="margin:0 0 6px;font-size:17px;">Delete checkout-redesign?</h3>
-    <p style="margin:0 0 12px;font-size:13.5px;color:var(--casebook-ink-muted);">This removes the project and its 14 saved views.</p>
-    <p data-focus style="margin:0 0 14px;font-size:12px;font-family:var(--casebook-mono,monospace);color:var(--casebook-ink-faint);">Focus is on: …</p>`;
+    <h3 class="dk-m-b6 dk-fs-17" id="${idPrefix}-title">Delete checkout-redesign?</h3>
+    <p class="dk-m-b12 dk-fs-13-5 dk-muted">This removes the project and its 14 saved views.</p>
+    <p class="dk-m-b14 dk-fs-12 dk-mono dk-faint" data-focus>Focus is on: …</p>`;
 }
 
 function label(el) {
@@ -42,7 +42,7 @@ function setup(vp, mode) {
   vp.innerHTML = panel() + (mode === 'broken'
     ? `<div id="cbk-den-overlay" style="position:fixed;inset:0;background:rgba(28,23,20,.55);display:none;align-items:center;justify-content:center;z-index:1000;">
          <div id="cbk-den-box" style="${BOX}">${body('cbk-den-div')}
-           <div style="display:flex;gap:8px;justify-content:flex-end;">
+           <div class="dk-flex dk-gap-8 dk-justify-end">
              <button type="button" data-close="cancel" style="${GHOST}">Cancel</button>
              <button type="button" data-close="delete" data-own-look style="${DANGER}">Delete</button>
            </div>
@@ -50,7 +50,7 @@ function setup(vp, mode) {
        </div>`
     : `<style>#cbk-den-dialog::backdrop{background:rgba(28,23,20,.55);}</style>
        <dialog id="cbk-den-dialog" aria-labelledby="cbk-den-dlg-title" style="${BOX}">${body('cbk-den-dlg')}
-         <form method="dialog" style="display:flex;gap:8px;justify-content:flex-end;margin:0;">
+         <form class="dk-flex dk-gap-8 dk-justify-end dk-m-0" method="dialog">
            <button value="cancel" autofocus style="${GHOST}">Cancel</button>
            <button value="delete" data-own-look style="${DANGER}">Delete</button>
          </form>

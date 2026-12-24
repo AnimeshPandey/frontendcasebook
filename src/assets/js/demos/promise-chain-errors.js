@@ -5,7 +5,6 @@ const SCENARIOS = {
 };
 const LATENCY = 250;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const CELL = 'padding:6px 8px;border-top:1px solid var(--casebook-border);vertical-align:top;';
 
 function brokenSave(env, draft) {
   env.setStatus('Saving…');
@@ -51,9 +50,9 @@ export function initDemo(root) {
   const host = root.querySelector('[data-runner]');
   if (!host) return;
   host.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;font-size:13px;color:var(--casebook-ink);">
-      <label style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">Server response
-        <select data-scenario style="font:inherit;padding:5px 6px;border-radius:6px;border:1px solid var(--casebook-border);background:var(--casebook-bg);color:var(--casebook-ink);">
+    <div class="dk-flex dk-wrap dk-gap-8 dk-items-center dk-mt-14 dk-fs-13 dk-ink">
+      <label class="dk-flex dk-wrap dk-gap-6 dk-items-center">Server response
+        <select class="dk-font-inherit dk-p-5-6 dk-r-6 dk-border dk-bg dk-ink" data-scenario>
           ${Object.entries(SCENARIOS).map(([k, [label]]) => `<option value="${k}">${label}</option>`).join('')}
         </select>
       </label>
@@ -73,9 +72,9 @@ export function initDemo(root) {
     out.textContent = 'Running the fixed version…';
     const fixed = await run(fixedSave, make);
     const list = (a) => (a.length ? a.join('; ') : 'none');
-    const row = (name, b, f) => `<tr><th scope="row" style="${CELL}text-align:left;font-weight:500;color:var(--casebook-ink-muted);">${name}</th><td style="${CELL}">${b}</td><td style="${CELL}">${f}</td></tr>`;
+    const row = (name, b, f) => `<tr><th class="dk-p-6-8 dk-border-t dk-va-top dk-text-left dk-fw-500 dk-muted" scope="row">${name}</th><td class="dk-p-6-8 dk-border-t dk-va-top">${b}</td><td class="dk-p-6-8 dk-border-t dk-va-top">${f}</td></tr>`;
     out.innerHTML = `
-      <p style="margin:0 0 6px;">${label}:</p>
+      <p class="dk-m-b6">${label}:</p>
       <table class="dk-w-full dk-collapse dk-fs-12-5">
         <thead><tr><td></td><th class="dk-text-left dk-p-4-8" scope="col">Broken</th><th class="dk-text-left dk-p-4-8" scope="col">Fixed</th></tr></thead>
         <tbody>
