@@ -471,9 +471,16 @@ test('state sorter: the book example sorts as chapter 42 does, and an answer mov
   expect(urls).toEqual([]);
 });
 
-test('budget builder: the default writes four median budgets, desktop adds the preset, and loose budgets are flagged', async ({ page }) => {
+test('budget builder: starts empty, four budgets write four medians, desktop adds the preset, and loose budgets are flagged', async ({ page }) => {
   const urls = offSite(page);
   await page.goto('/tools/budget/');
+  await expect(page.locator('[data-status]')).toHaveText('No budgets yet. Fill in at least one; an empty field is skipped.');
+  await expect(page.getByLabel('Largest Contentful Paint, ms')).toHaveValue('');
+  await page.getByLabel('Largest Contentful Paint, ms').fill('2500');
+  await page.getByLabel('Cumulative Layout Shift').fill('0.1');
+  await page.getByLabel('Script').fill('200');
+  await page.getByLabel('CSS').fill('100');
+  await page.getByLabel('Runs per page').selectOption('5');
   await expect(page.locator('[data-status]')).toHaveText('4 budgets on 1 page, 5 runs each.');
   const json = async () => JSON.parse(await page.locator('[data-json]').textContent() as string);
   expect((await json()).ci.assert.assertions['resource-summary:script:size']).toEqual(['error', { maxNumericValue: 204800, aggregationMethod: 'median' }]);

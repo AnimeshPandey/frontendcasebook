@@ -28,7 +28,7 @@ function draw() {
   fill($('[data-warnings]'), warnings.map((w) => h('li', {}, w.text)));
   const n = Object.keys(config.ci.assert.assertions).length;
   const pages = config.ci.collect.url.length;
-  $('[data-status]').textContent = `${n} ${n === 1 ? 'budget' : 'budgets'} on ${pages} ${pages === 1 ? 'page' : 'pages'}, ${config.ci.collect.numberOfRuns} ${config.ci.collect.numberOfRuns === 1 ? 'run' : 'runs'} each${warnings.length ? `, ${warnings.length} worth a second look` : ''}.`;
+  $('[data-status]').textContent = !n ? 'No budgets yet. Fill in at least one; an empty field is skipped.' : `${n} ${n === 1 ? 'budget' : 'budgets'} on ${pages} ${pages === 1 ? 'page' : 'pages'}, ${config.ci.collect.numberOfRuns} ${config.ci.collect.numberOfRuns === 1 ? 'run' : 'runs'} each${warnings.length ? `, ${warnings.length} worth a second look` : ''}.`;
 }
 
 $('[data-form]').addEventListener('input', draw);
