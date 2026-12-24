@@ -63,3 +63,16 @@ test('names, focus and cascade finding ids are ones their tools report', async (
   for (const id of Object.keys(map.focus)) assert.ok(focus.includes(id), `no focus finding ${id}`);
   for (const id of Object.keys(map.cascade)) assert.ok(cascade.includes(id), `no cascade finding ${id}`);
 });
+
+test('trace finding ids are ones the trace explainer reports', async () => {
+  const { ORDER } = await import('../../src/assets/js/tools/trace.mjs');
+  assert.deepEqual(Object.keys(map.trace).sort(), [...ORDER].sort());
+});
+
+test('images, fonts and pseudo finding ids are ones those tools report', async () => {
+  const { ORDER: images } = await import('../../src/assets/js/tools/images.mjs');
+  const { ORDER: pseudo } = await import('../../src/assets/js/tools/icu.mjs');
+  for (const id of Object.keys(map.images)) assert.ok([...images, 'dimensions', 'lcp', 'lazy'].includes(id), `no images finding ${id}`);
+  for (const id of Object.keys(map.pseudo)) assert.ok(pseudo.includes(id), `no pseudo finding ${id}`);
+  assert.deepEqual(Object.keys(map.fonts), ['font-swap']);
+});
