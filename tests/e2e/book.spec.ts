@@ -118,3 +118,13 @@ test('challenge page: hints and the answer stay closed until opened, and the ans
   await expect(diff).toBeVisible();
   await expect(diff).toHaveText(/^\+/);
 });
+
+test('how we know: a chapter links its fact-check record, which shows what changed first', async ({ page }) => {
+  await page.goto('/book/01-debounce-throttle/');
+  await page.getByRole('link', { name: 'Each claim, its source and what changed' }).click();
+  await expect(page).toHaveURL(/\/book\/checks\/01-debounce-throttle\/$/);
+  await expect(page.locator('.book-checks h2').first()).toHaveText('What changed (10)');
+  await expect(page.locator('.book-claim:visible')).toHaveCount(10);
+  await page.getByText('Show the 20 claims').click();
+  await expect(page.locator('.book-claim:visible')).toHaveCount(30);
+});
