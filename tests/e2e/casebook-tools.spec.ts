@@ -599,3 +599,77 @@ test('export cleaner: the sample loses its trackers and inline code, and lists w
   await axeAllThemes(page);
   expect(urls).toEqual([]);
 });
+
+test('spot the bug: daily number, three tries, reveal, share, and the archive', async ({ page, context }) => {
+  const urls = offSite(page);
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.clock.setFixedTime(new Date(2026, 11, 26, 9));
+  await page.goto('/tools/spot/');
+  await expect(page.locator('[data-title]')).toHaveText("Today's bug, number 3");
+  await expect(page.locator('[data-line]')).toHaveCount(4);
+  await page.getByRole('button', { name: /^Line 2:/ }).click();
+  await expect(page.locator('[data-status]')).toHaveText('Not line 2. 2 tries left.');
+  await expect(page.getByRole('button', { name: /^Line 2:/ })).toHaveAttribute('aria-disabled', '');
+  await page.getByRole('button', { name: /^Line 3:/ }).click();
+  await expect(page.locator('[data-status]')).toHaveText('Found it on try 2 of 3.');
+  await expect(page.locator('[data-reveal]')).toContainText('Compute it during render');
+  await expect(page.locator('[data-reveal] a').first()).toHaveAttribute('href', '/derived-state-anti-pattern/');
+  await expect(page.locator('.spot-share')).toHaveText(/^Spot the bug #3\nFound it on try 2 of 3 🟥🟩\nhttp:\/\/[^/]+\/tools\/spot\/$/);
+  await page.evaluate(() => { delete (navigator as any).share; });
+  await page.getByRole('button', { name: 'Share your result' }).click();
+  await expect(page.locator('[data-shared]')).toHaveText('Copied your result.');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).not.toContain('filteredItems');
+  await expect(page.locator('[data-archive] li').nth(2)).toHaveText(/^3\. .+, found$/);
+  await page.reload();
+  await expect(page.locator('[data-status]')).toHaveText('Found it on try 2 of 3.');
+  await page.getByRole('link', { name: 'Play puzzle 1' }).click();
+  await expect(page.locator('[data-title]')).toHaveText('Puzzle 1 of 21');
+  await expect(page.locator('[data-archive] [aria-current]')).toHaveText('Puzzle 1');
+  for (const n of [1, 2, 3]) await page.getByRole('button', { name: new RegExp(`^Line ${n}:`) }).click();
+  await expect(page.locator('[data-status]')).toHaveText('Not this time. The bug is on line 5.');
+  await expect(page.locator('.is-answer')).toHaveCount(1);
+  await expect(page.locator('.spot-share')).toContainText('Missed it in 3 tries 🟥🟥🟥');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  await axeAllThemes(page);
+  expect(urls).toEqual([]);
+});
+
+test('overflow detective: the bookmarklet finds the culprit on a live page and clears up after itself', async ({ page }) => {
+  const urls = offSite(page);
+  await page.goto('/tools/overflow/');
+  const link = page.getByRole('link', { name: 'Overflow Detective' });
+  const href = await link.getAttribute('href');
+  expect(href).toMatch(/^javascript:/);
+  await link.click();
+  await expect(page.locator('#casebook-overflow')).toContainText('No sideways scroll at 375px wide.');
+  await page.locator('#casebook-overflow').getByRole('button', { name: 'Close' }).click();
+  await expect(page.locator('#casebook-overflow')).toHaveCount(0);
+  await axeAllThemes(page);
+  await page.setContent('<!doctype html><meta name="viewport" content="width=device-width"><body style="margin:0"><div class="row"><pre class="log" style="white-space:pre;margin:0">GET /api/v2/orders?status=open&amp;page=1&amp;limit=100&amp;sort=created 200</pre></div><p style="outline:1px solid">fine</p></body>');
+  await page.evaluate(decodeURIComponent(href!.slice(11)));
+  const box = page.locator('#casebook-overflow');
+  await expect(box).toContainText(/The page scrolls \d+px sideways at 375px wide\. Outlined: 1\./);
+  await expect(box).toContainText('past the edge: div.row > pre.log. white-space: nowrap keeps it on one line.');
+  expect(await page.locator('pre.log').evaluate((el) => el.style.outline)).toContain('dashed');
+  await page.evaluate(decodeURIComponent(href!.slice(11)));
+  await expect(box).toHaveCount(0);
+  expect(await page.locator('pre.log').evaluate((el) => el.style.outline)).toBe('');
+  expect(urls).toEqual([]);
+});
+
+test('skills: both skill files are served as text with front matter, and the reviewer links 20 live cases', async ({ page, request }) => {
+  const urls = offSite(page);
+  await page.goto('/tools/skills/');
+  await expect(page.locator('[aria-labelledby="sk-review"] details li')).toHaveCount(20);
+  const review = await (await request.get('/tools/skills/casebook-review/SKILL.md')).text();
+  expect(review.startsWith('---\nname: casebook-review\ndescription: ')).toBe(true);
+  const links = [...review.matchAll(/Case: https:\/\/frontendcasebook\.com\/([a-z0-9-]+)\//g)].map((m) => m[1]);
+  expect(links).toHaveLength(20);
+  for (const slug of links.slice(0, 3)) expect((await request.get(`/${slug}/`)).ok()).toBe(true);
+  const coach = await (await request.get('/tools/skills/debug-coach/SKILL.md')).text();
+  expect(coach.startsWith('---\nname: debug-coach\ndescription: ')).toBe(true);
+  expect(coach).toContain('https://frontendcasebook.com/debug-coach-socratic/');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  await axeAllThemes(page);
+  expect(urls).toEqual([]);
+});

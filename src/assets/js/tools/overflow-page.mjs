@@ -1,5 +1,6 @@
 import { h, fill, caseMap, caseLine, sandbox } from './shared.mjs';
 import { probe, explainOverflow } from './overflow.mjs';
+import { bookmarklet, detective, WHY } from './overflow-detective.mjs';
 
 const root = document.querySelector('[data-tool="overflow"]');
 const $ = (s) => root.querySelector(s);
@@ -88,4 +89,20 @@ $('[data-sample]').addEventListener('click', async (e) => {
   $('[data-html]').value = html;
   $('[data-css]').value = css;
   go();
+});
+
+const mark = document.querySelector('[data-bookmarklet]');
+const markSay = document.querySelector('[data-bookmarklet-status]');
+mark.href = bookmarklet();
+mark.addEventListener('click', (e) => {
+  e.preventDefault();
+  detective(probe, explainOverflow, WHY);
+});
+document.querySelector('[data-copy-bookmarklet]').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(mark.href);
+    markSay.textContent = 'Copied. Paste it as a bookmark\'s address.';
+  } catch {
+    markSay.textContent = 'Could not copy. Drag the link to your bookmarks instead.';
+  }
 });

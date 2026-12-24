@@ -1,0 +1,46 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: cases
+title: "Skills for coding agents: a case-citing reviewer and a debug coach"
+description: "Two skill files for Claude Code and other coding agents. A reviewer that checks frontend code for 20 fact-checked faults and links each comment to its case, and a debug coach that asks four questions before it gives a fix. Plain text, free, no key needed."
+hubStyles: true
+toolStyles: true
+toolCsp: "connect-src 'self'; form-action 'none'"
+permalink: /tools/skills/index.html
+---
+{% from "partials/tools.njk" import builtWith %}
+<div class="casebook-hub tool" data-tool="skills">
+  <header class="casebook-hub__hero">
+    <p class="tool-crumb"><a href="{{ '/tools/' | url }}">Tools</a></p>
+    <h1 class="casebook-hub__title">{{ tools.skills.title }}</h1>
+    <p class="casebook-hub__subtitle">{{ tools.skills.summary }}</p>
+  </header>
+  <section class="tool-section" aria-labelledby="sk-review">
+    <h2 class="tool-section__title" id="sk-review">Casebook review</h2>
+    <p>Your agent checks a diff or a file for {{ toolCases.review | length }} faults, and only those. Each comment quotes the line, says what goes wrong for the user, gives the fix, and links the case with the demo, so the reason travels with the comment. Each case says when the code is right after all, and the skill tells the agent to check that before it comments.</p>
+    <p><a class="btn btn--primary" href="{{ '/tools/skills/casebook-review/SKILL.md' | url }}" download="SKILL.md">Download the review skill</a></p>
+    <details class="tool-how">
+      <summary>The {{ toolCases.review | length }} faults</summary>
+      <ol class="tool-built">
+        {%- for f in toolCases.review %}
+        <li><a href="{{ f.url | url }}">{{ f.title }}</a>: {{ f.spot | replace("`", "") }}</li>
+        {%- endfor %}
+      </ol>
+    </details>
+    <p class="tool-note">The same faults in code are what the <a href="https://github.com/AnimeshPandey/frontendcasebook/tree/main/packages/eslint-plugin-casebook">ESLint and Stylelint rules</a> report, for checks that run without an agent.</p>
+  </section>
+  <section class="tool-section" aria-labelledby="sk-coach">
+    <h2 class="tool-section__title" id="sk-coach">Debug coach</h2>
+    <p>When someone pastes an error and asks for a fix, the agent asks first: can you make it happen twice, where does it fail, what do you think is wrong, and what would prove it. Then it explains the concept, says what to check in DevTools and describes the fix, and writes code only when asked. If the answers stop narrowing it down, it gives hints in steps, and in a live incident it gives the fix first.</p>
+    <p><a class="btn btn--primary" href="{{ '/tools/skills/debug-coach/SKILL.md' | url }}" download="SKILL.md">Download the coach skill</a></p>
+  </section>
+  <section class="tool-section" aria-labelledby="sk-install">
+    <h2 class="tool-section__title" id="sk-install">Install</h2>
+    <ul class="tool-built">
+      <li>Claude Code: save the file as <code>~/.claude/skills/casebook-review/SKILL.md</code> or <code>~/.claude/skills/debug-coach/SKILL.md</code>, or under <code>.claude/skills/</code> in a project. Then ask for a review, or paste an error.</li>
+      <li>Other agents: paste the text into the agent's rules or instructions file, such as <code>AGENTS.md</code>.</li>
+    </ul>
+    <p class="tool-note">Both are plain text. They run in your own agent, under your own account; this site sees nothing.</p>
+  </section>
+  {{ builtWith(tools.skills, toolCases.titles) }}
+</div>

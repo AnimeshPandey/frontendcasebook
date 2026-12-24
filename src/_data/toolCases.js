@@ -33,6 +33,8 @@ module.exports = {
   state: resolve(map.state),
   convert: resolve(map.convert),
   sanitize: resolve(map.sanitize),
+  review: require('../../lib/review-faults.json').filter((f) => live.has(f.slug)).map((f) => ({ ...f, ...link(f.slug) })),
+  spot: require('../../lib/spot.json').filter((p) => live.has(p.slug)).map((p) => ({ ...p, ...link(p.slug) })),
   errors: {
     groups: messages.filter((g) => live.has(g.slug)).map((g) => ({ ...g, ...link(g.slug) })),
     symptoms: Object.entries(symptoms).filter(([slug]) => live.has(slug)).flatMap(([slug, list]) => list.filter((s) => s.source).map((s) => ({ slug, text: s.text, source: s.source, ...link(slug) }))),

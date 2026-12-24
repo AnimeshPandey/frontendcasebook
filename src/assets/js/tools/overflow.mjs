@@ -1,4 +1,5 @@
-export function probe() {
+export function probe(opts) {
+  const refs = opts?.refs === true;
   const vw = document.documentElement.clientWidth;
   const all = [document.body, ...document.body.querySelectorAll('*')].filter((el) => el.tagName !== 'SCRIPT' && el.tagName !== 'STYLE');
   const label = (el) => el.tagName.toLowerCase() + (el.id ? `#${el.id}` : '') + [...el.classList].slice(0, 3).map((c) => `.${c}`).join('');
@@ -48,6 +49,7 @@ export function probe() {
         transform: s.transform,
         margin: [s.marginLeft, s.marginRight].map(parseFloat),
         longest: Math.max(0, ...own.split(/\s+/).map((w) => w.length)),
+        ...(refs && { el }),
       });
     }
     if (['hidden', 'clip'].includes(s.overflowX) && el.scrollWidth > el.clientWidth + 1 && s.textOverflow !== 'ellipsis' && own.trim()) {
@@ -57,7 +59,7 @@ export function probe() {
   return { vw, scroll: Math.max(0, document.documentElement.scrollWidth - vw), over, cut };
 }
 
-const CAUSES = [
+export const CAUSES = [
   ['pushed', (n) => n.prevPast > 0 && n.width <= n.parentWidth && !n.spill],
   ['flex', (n) => /flex/.test(n.parentDisplay) && n.minWidth === 'auto'],
   ['grid', (n) => /grid/.test(n.parentDisplay)],
