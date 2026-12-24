@@ -21,10 +21,18 @@ toolCsp: "connect-src 'self'; form-action 'none'"
     <ol class="tool-findings" data-results></ol>
     <script type="application/json" data-messages>{{ toolCases.errors | dump | replace("<", "\\u003c") | safe }}</script>
   </section>
+  <nav class="errors__jump" aria-label="Tracks">
+    <ul class="home-kinds__list" role="list">
+      {% for t in tracksProgress | sort(false, false, 'label') %}{% set n = 0 %}
+      {% for c in manifest.cases %}{% if c.status == 'live' and c.track == t.track and symptoms[c.slug] %}{% set n = n + symptoms[c.slug].length %}{% endif %}{% endfor %}
+      {% if n %}<li><a href="#t-{{ t.track }}"><b>{{ t.label }}</b> {{ n }}</a></li>{% endif %}
+      {% endfor %}
+    </ul>
+  </nav>
   {% for t in tracksProgress | sort(false, false, 'label') %}{% set rows = [] %}
   {% for c in manifest.cases %}{% if c.status == 'live' and c.track == t.track and symptoms[c.slug] %}{% set rows = (rows.push(c), rows) %}{% endif %}{% endfor %}
   {% if rows | length %}
-  <h2 class="errors__track">{{ t.label }}</h2>
+  <h2 class="errors__track" id="t-{{ t.track }}">{{ t.label }}</h2>
   <ul class="checked__list" role="list">
     {% for c in rows %}{% for s in symptoms[c.slug] %}
     <li class="checked__row"{% if loop.first %} id="e-{{ c.slug }}"{% endif %}>
