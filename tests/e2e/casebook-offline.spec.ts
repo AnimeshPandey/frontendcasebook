@@ -1,3 +1,5 @@
+import fs from 'fs';
+import path from 'path';
 import { test, expect, type Page } from '@playwright/test';
 
 const SLUG = '/key-prop-identity/';
@@ -40,6 +42,27 @@ test.describe('offline reading', () => {
     expect(url).toMatch(/sw\.js\?next=1$/);
     expect(await saved(page, SLUG)).toBe(true);
     await expect.poll(() => page.evaluate(() => caches.has('casebook-old-schema'))).toBe(false);
+  });
+
+  test('a new deploy shows on the next online load, and offline then keeps the new page', async ({ page, context }) => {
+    const dir = path.resolve(process.env.DEPLOY_DIR || '_site', 'zz-deploy-probe');
+    const deploy = (v: string) => fs.writeFileSync(path.join(dir, 'index.html'), `<!doctype html><title>${v}</title><h1>${v}</h1>`);
+    fs.mkdirSync(dir, { recursive: true });
+    try {
+      deploy('First deploy');
+      await readOnce(page);
+      await page.goto('/zz-deploy-probe/');
+      await expect(page.locator('h1')).toHaveText('First deploy');
+      expect(await page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+      deploy('Second deploy');
+      await page.reload();
+      await expect(page.locator('h1')).toHaveText('Second deploy');
+      await context.setOffline(true);
+      await page.reload();
+      await expect(page.locator('h1')).toHaveText('Second deploy');
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   test('turning it off in Casey settings removes the worker and the saved pages', async ({ page }) => {
