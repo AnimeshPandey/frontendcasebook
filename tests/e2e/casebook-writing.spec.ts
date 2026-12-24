@@ -59,4 +59,38 @@ test.describe('Casebook writing', () => {
       }
     }
   });
+
+  test('post tables keep short words whole and stay inside the column on small phones', async ({ page, request }) => {
+    const posts = await writingPosts(request);
+    test.skip(posts.length === 0, 'no posts yet');
+    const all: string[] = [];
+    for (const [width, post] of [320, 375].flatMap((w) => posts.map((p) => [w, p] as const))) {
+      await page.setViewportSize({ width, height: 812 });
+      await page.goto(new URL(post.url).pathname);
+      const found = await page.locator('.article__body').evaluate((body) => {
+        const out: string[] = [];
+        const right = body.getBoundingClientRect().right;
+        for (const table of body.querySelectorAll('table')) {
+          const past = table.getBoundingClientRect().right - right;
+          if (past > 1) out.push(`a table runs ${Math.round(past)} px past the column`);
+        }
+        for (const cell of body.querySelectorAll('th, td')) {
+          const walk = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+          for (let node = walk.nextNode(); node; node = walk.nextNode()) {
+            // A break after a hyphen or slash is normal; inside a short word it is not.
+            for (const m of node.textContent!.matchAll(/[^\s/\u2010-\u2014-]+/g)) {
+              if (m[0].length < 2 || m[0].length > 15) continue;
+              const range = document.createRange();
+              range.setStart(node, m.index!);
+              range.setEnd(node, m.index! + m[0].length);
+              if (range.getClientRects().length > 1) out.push(`"${m[0]}" is split across lines`);
+            }
+          }
+        }
+        return out;
+      });
+      all.push(...found.map((f) => `${new URL(post.url).pathname} at ${width}: ${f}`));
+    }
+    expect(all).toEqual([]);
+  });
 });
