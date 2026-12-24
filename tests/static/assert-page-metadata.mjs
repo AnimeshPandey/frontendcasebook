@@ -20,6 +20,8 @@ const walk = (n, out = []) => {
 };
 
 const sitemap = new Set([...readFileSync(path.join(DEPLOY, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]));
+// Older pages over 160 characters wait for the 8 Jan 2027 Search Console review; new pages start within it.
+const LONG_OK = new Set(JSON.parse(readFileSync(new URL('./long-descriptions.json', import.meta.url), 'utf8')));
 const titles = new Map();
 const descs = new Map();
 
@@ -42,6 +44,8 @@ for (const file of readdirSync(DEPLOY, { recursive: true })) {
   const main = [...new Set(all.filter((t) => !['BreadcrumbList', 'ListItem', 'Person', 'Organization', 'ImageObject', 'ContactPoint', 'EntryPoint', 'SearchAction', 'Offer', 'Thing', 'DefinedTerm', 'WebSite'].includes(t) || all.length <= 3))];
   if (!title) fail('no <title>');
   if (!desc || desc.length < 50) fail(`description missing or under 50 characters (${desc.length})`);
+  if (desc.length > 160 && !LONG_OK.has(file)) fail(`description is ${desc.length} characters; keep it to 160`);
+  if (desc.length <= 160 && LONG_OK.has(file)) fail('description is now 160 or fewer: remove it from long-descriptions.json');
   if (canonical !== url) fail(`canonical ${canonical || 'missing'} is not ${url}`);
   if (!og) fail('no og:image');
   else if (og.startsWith(ORIGIN) && !existsSync(path.join(DEPLOY, decodeURI(og.slice(ORIGIN.length))))) fail(`og:image ${og} is not in the build`);
