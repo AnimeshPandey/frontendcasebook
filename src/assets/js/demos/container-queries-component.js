@@ -51,12 +51,12 @@ function cardMarkup(mode) {
         .cbk-cq-card--container { flex-direction: row; }
       }
     </style>
-    <div style="padding:6px 4px;">
-      <label for="cbk-cq-range" style="display:block;font-size:12px;color:var(--casebook-ink-faint);margin-bottom:6px;">
+    <div class="dk-p-6-4">
+      <label class="dk-block dk-fs-12 dk-faint dk-mb-6" for="cbk-cq-range">
         Container width: <strong id="cbk-cq-width-label">340px</strong>
       </label>
-      <input id="cbk-cq-range" type="range" min="160" max="420" value="340" style="width:100%;">
-      <div id="cbk-cq-wrap" data-mode="${mode}" style="margin-top:14px;width:340px;max-width:100%;padding:10px;border:2px dashed var(--casebook-border);border-radius:8px;background:var(--casebook-surface-2);">
+      <input class="dk-w-full" id="cbk-cq-range" type="range" min="160" max="420" value="340">
+      <div class="dk-mt-14 dk-w-340 dk-max-w-full dk-p-10 dk-border-2-dashed-border dk-r-8 dk-bg-surface-2" id="cbk-cq-wrap" data-mode="${mode}">
         <article class="cbk-cq-card cbk-cq-card--${mode}">
           <div class="cbk-cq-card__media" aria-hidden="true"></div>
           <div class="cbk-cq-card__body">
@@ -66,7 +66,7 @@ function cardMarkup(mode) {
           </div>
         </article>
       </div>
-      <p id="cbk-cq-status" style="font-size:11.5px;color:var(--casebook-ink-faint);margin-top:10px;min-height:2.6em;"></p>
+      <p class="dk-fs-11-5 dk-faint dk-mt-10 dk-min-h-2-6em" id="cbk-cq-status"></p>
     </div>`;
 }
 

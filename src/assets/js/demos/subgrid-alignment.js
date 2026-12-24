@@ -35,8 +35,8 @@ function setup(vp, mode) {
       .cbk-sg [data-part="list"] li::before { content: "✓ "; color: ${OK}; }
       .cbk-sg [data-part="cta"] { justify-self: start; align-self: start; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--casebook-accent); background: var(--casebook-accent); color: var(--casebook-accent-contrast); font: inherit; font-size: 13px; cursor: pointer; }
     </style>
-    <label style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--casebook-ink);">Container width <input data-w type="range" min="260" max="${max}" value="${max}" style="flex:1;min-width:120px;"> <output data-wout style="min-width:4.5em;">${max}px</output></label>
-    <div class="cbk-sg ${mode}" data-box style="width:${max}px;max-width:100%;margin-top:10px;">
+    <label class="dk-flex dk-wrap dk-gap-8 dk-items-center dk-fs-13 dk-ink">Container width <input class="dk-flex-1 dk-min-w-120" data-w type="range" min="260" max="${max}" value="${max}"> <output class="dk-min-w-4-5em" data-wout>${max}px</output></label>
+    <div class="cbk-sg ${mode} dk-max-w-full dk-mt-10" data-box style="width:${max}px;">
       <div class="cards">
         ${PLANS.map(([t, price, desc, feats]) => `
           <article class="card" aria-label="${t}">
@@ -48,7 +48,7 @@ function setup(vp, mode) {
           </article>`).join('')}
       </div>
     </div>
-    <div data-out style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-top:10px;font-size:12px;"></div>`;
+    <div class="dk-grid dk-cols-130 dk-gap-6 dk-mt-10 dk-fs-12" data-out></div>`;
 
   const box = vp.querySelector('[data-box]');
   const out = vp.querySelector('[data-out]');
@@ -69,7 +69,7 @@ function setup(vp, mode) {
       });
       const off = Math.round(spread);
       const text = !shared.length ? 'One card per row' : off ? `Off by ${off}px` : 'Line up';
-      return `<div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">${label}</div><div style="font-size:15px;font-weight:700;color:${!shared.length ? 'var(--casebook-ink)' : off ? BAD : OK};">${text}</div></div>`;
+      return `<div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">${label}</div><div class="dk-fs-15 dk-fw-700" style="color:${!shared.length ? 'var(--casebook-ink)' : off ? BAD : OK};">${text}</div></div>`;
     }).join('');
   };
 

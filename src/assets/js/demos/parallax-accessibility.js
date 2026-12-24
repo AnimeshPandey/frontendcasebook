@@ -1,7 +1,4 @@
 import { wireToggleDemo, PRM } from './_demo-utils.js';
-
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
 const LAYERS = [
   ['sky', 0.9, 'linear-gradient(#9fc5e8,#cfe2f3)', 0],
   ['hills', 0.5, '#7a9e7e', 70],
@@ -11,14 +8,14 @@ const LAYERS = [
 function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
-    <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:13px;">
-      <label style="display:flex;gap:6px;align-items:center;min-height:44px;"><input type="checkbox" data-reduce> My OS asks for reduced motion</label>
-      ${fixed ? '<label style="display:flex;gap:6px;align-items:center;min-height:44px;"><input type="checkbox" data-pause> Pause motion on this site</label>' : ''}
+    <div class="dk-flex dk-gap-12 dk-wrap dk-fs-13">
+      <label class="dk-flex dk-gap-6 dk-items-center" style="min-height:44px;"><input type="checkbox" data-reduce> My OS asks for reduced motion</label>
+      ${fixed ? '<label class="dk-flex dk-gap-6 dk-items-center" style="min-height:44px;"><input type="checkbox" data-pause> Pause motion on this site</label>' : ''}
     </div>
-    <div data-scroll tabindex="0" aria-label="Travel page, scrollable" style="margin-top:6px;height:240px;overflow:auto;border:1px solid var(--casebook-border);border-radius:8px;">
-      <div style="position:relative;height:200px;overflow:hidden;">
-        ${LAYERS.map(([n, , bg, top]) => `<div data-layer="${n}" aria-hidden="true" style="position:absolute;left:-10%;right:-10%;top:${top}px;height:${n === 'sky' ? 260 : 220}px;background:${bg};${n === 'sky' ? '' : 'border-radius:50% 50% 0 0;'}"></div>`).join('')}
-        <h3 style="position:absolute;left:12px;bottom:12px;margin:0;font-size:18px;color:var(--white);text-shadow:0 1px 3px var(--black);">Walks in the Dales</h3>
+    <div class="dk-mt-6 dk-h-240 dk-overflow-auto dk-border dk-r-8" data-scroll tabindex="0" aria-label="Travel page, scrollable">
+      <div class="dk-relative dk-h-200 dk-overflow-hidden">
+        ${LAYERS.map(([n, , bg, top]) => `<div class="dk-absolute dk-left-10pct dk-right-10pct" data-layer="${n}" aria-hidden="true" style="top:${top}px;height:${n === 'sky' ? 260 : 220}px;background:${bg};${n === 'sky' ? '':'border-radius:50% 50% 0 0;'};"></div>`).join('')}
+        <h3 class="dk-absolute dk-left-12 dk-bottom-12 dk-m-0 dk-fs-18 dk-c-white dk-text-shadow-0-1-3-black">Walks in the Dales</h3>
       </div>
       <div class="dk-p-10 dk-fs-13 dk-lh-16">${'Routes, maps and where to stay. '.repeat(30)}</div>
     </div>
@@ -33,7 +30,7 @@ function setup(vp, mode) {
     const paused = $('[data-pause]')?.checked;
     const moving = !(fixed && (reduce || paused));
     out.innerHTML = moving
-      ? `Largest gap between layers so far: <strong style="color:${maxShift > 40 ? BAD : OK};">${Math.round(maxShift)} px</strong>.${reduce && !fixed ? ` <strong class="dk-bad">The page ignores the reduced motion setting.</strong>` : ''}${PRM ? ' Your device asks for reduced motion, so this demo only reports the numbers and keeps the layers still.' : ''}`
+      ? `Largest gap between layers so far: <strong class="${maxShift > 40 ? 'dk-bad' : 'dk-ok'}">${Math.round(maxShift)} px</strong>.${reduce && !fixed ? ` <strong class="dk-bad">The page ignores the reduced motion setting.</strong>` : ''}${PRM ? ' Your device asks for reduced motion, so this demo only reports the numbers and keeps the layers still.' : ''}`
       : `<strong class="dk-ok">The layers stay still</strong> because ${reduce ? 'the OS asks for reduced motion' : 'motion is paused on this site'}. The page scrolls normally.`;
   };
 

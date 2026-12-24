@@ -1,6 +1,4 @@
 import { wireToggleDemo, PRM } from './_demo-utils.js';
-
-const OK = 'var(--casebook-ok)';
 const SUPPORTED = CSS.supports('animation-timeline: scroll()');
 const CSS_RULES = `
 [data-sda] .bar{transform-origin:0 50%;animation:sda-grow linear both;animation-timeline:scroll(nearest block)}
@@ -16,9 +14,9 @@ function setup(vp, mode) {
   vp.innerHTML = `
     ${css ? `<style>${CSS_RULES}</style>` : ''}
     <button class="dk-btn" type="button" data-busy aria-pressed="false">Make the main thread busy</button>
-    <div data-scroll ${css ? 'data-sda' : ''} tabindex="0" aria-label="Article, scrollable" style="margin-top:8px;height:240px;overflow:auto;border:1px solid var(--casebook-border);border-radius:8px;">
-      <div style="position:sticky;top:0;height:6px;background:var(--casebook-border);z-index:1;"><div class="bar" data-bar style="height:100%;background:${OK};transform-origin:0 50%;transform:scaleX(0);"></div></div>
-      ${Array.from({ length: 10 }, (_, i) => `<div class="card" data-card style="margin:10px;padding:12px;border:1px solid var(--casebook-border);border-radius:8px;font-size:13px;">Section ${i + 1}. A paragraph of the article.</div>`).join('')}
+    <div class="dk-mt-8 dk-h-240 dk-overflow-auto dk-border dk-r-8" data-scroll ${css ? 'data-sda' : ''} tabindex="0" aria-label="Article, scrollable">
+      <div class="dk-position-sticky dk-top-0 dk-h-6 dk-bg-border dk-z-1"><div class="bar dk-h-full dk-bg-ok dk-transform-origin-0-50pct dk-transform-scalex-0" data-bar></div></div>
+      ${Array.from({ length: 10 }, (_, i) => `<div class="card dk-m-10 dk-p-12 dk-border dk-r-8 dk-fs-13" data-card>Section ${i + 1}. A paragraph of the article.</div>`).join('')}
     </div>
     <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
