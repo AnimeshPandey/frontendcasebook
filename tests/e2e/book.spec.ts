@@ -106,7 +106,7 @@ test('case page links to the book', async ({ page }) => {
 
 test('challenge page: hints and the answer stay closed until opened, and the answer is a diff', async ({ page }) => {
   await page.goto('/book/challenges/');
-  await page.getByRole('link', { name: 'Hints and the answer: Debounce & Throttle' }).click();
+  await page.getByRole('link', { name: /^Hints and the answer\s+for Debounce & Throttle$/ }).click();
   await expect(page).toHaveURL(/\/book\/challenges\/01-debounce-throttle\/$/);
   await expect(page.locator('.book-cx__item')).toHaveCount(2);
   const reveals = page.locator('details.book-reveal');
