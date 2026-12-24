@@ -23,3 +23,8 @@ test('every Stylelint rule links a live case', () => {
 test('the recommended config turns on every rule', () => {
   assert.deepEqual(Object.keys(plugin.configs.recommended.rules).sort(), Object.keys(plugin.rules).map((r) => `casebook/${r}`).sort());
 });
+
+test('the plugin reports the version in package.json', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  assert.equal(plugin.meta.version, pkg.version);
+});

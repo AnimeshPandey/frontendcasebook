@@ -2,10 +2,8 @@
 
 ESLint and Stylelint rules for faults that [The Frontend Casebook](https://frontendcasebook.com/) documents. Each rule reports the broken code its case shows, accepts the fix and the exceptions that case allows, and ends its message with a link to the case.
 
-It is not published to npm. Install it from a checkout of this repository:
-
 ```sh
-npm install --save-dev ../frontendcasebook/packages/eslint-plugin-casebook
+npm install --save-dev eslint-plugin-casebook
 ```
 
 It needs Node 20.19 or later, ESLint 9 or later for the ESLint rules, and Stylelint 16 or later for the Stylelint rules.
@@ -105,3 +103,7 @@ npm test
 ```
 
 The tests run ESLint's `RuleTester` and Stylelint's `lint()` on the code each case shows: its broken code must be reported, and its fix and allowed exceptions must not be. A third test checks that every rule links a case that is live in `src/_data/manifest.json`.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE). The rest of the Frontend Casebook repository has its own terms.
