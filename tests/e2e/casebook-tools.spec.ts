@@ -471,9 +471,16 @@ test('state sorter: the book example sorts as chapter 42 does, and an answer mov
   expect(urls).toEqual([]);
 });
 
-test('budget builder: the default writes four median budgets, desktop adds the preset, and loose budgets are flagged', async ({ page }) => {
+test('budget builder: starts empty, four budgets write four medians, desktop adds the preset, and loose budgets are flagged', async ({ page }) => {
   const urls = offSite(page);
   await page.goto('/tools/budget/');
+  await expect(page.locator('[data-status]')).toHaveText('No budgets yet. Fill in at least one; an empty field is skipped.');
+  await expect(page.getByLabel('Largest Contentful Paint, ms')).toHaveValue('');
+  await page.getByLabel('Largest Contentful Paint, ms').fill('2500');
+  await page.getByLabel('Cumulative Layout Shift').fill('0.1');
+  await page.getByLabel('Script').fill('200');
+  await page.getByLabel('CSS').fill('100');
+  await page.getByLabel('Runs per page').selectOption('5');
   await expect(page.locator('[data-status]')).toHaveText('4 budgets on 1 page, 5 runs each.');
   const json = async () => JSON.parse(await page.locator('[data-json]').textContent() as string);
   expect((await json()).ci.assert.assertions['resource-summary:script:size']).toEqual(['error', { maxNumericValue: 204800, aggregationMethod: 'median' }]);
@@ -520,5 +527,75 @@ test('ADR builder: the picker hands over its ranking, the draft survives a reloa
   await page.getByRole('button', { name: 'Clear the form' }).click();
   await expect(page.getByLabel('Number', { exact: true })).toHaveValue('');
   expect(await page.evaluate(() => localStorage.getItem('casebook-adr-draft-v1'))).not.toContain('"num":"15"');
+  expect(urls).toEqual([]);
+});
+
+test('converters: each sample converts, notes link their cases, and the SVG preview is sandboxed', async ({ page }) => {
+  const urls = offSite(page);
+  await page.goto('/tools/convert/');
+  const status = (t: string) => page.locator(`[data-status="${t}"]`);
+  const out = (t: string) => page.locator(`[data-out="${t}"]`);
+  await page.getByRole('button', { name: 'Try a sample token' }).click();
+  await expect(status('jwt')).toHaveText('Decoded: HS256, expired 2025-12-24 at 01:00:00 UTC.');
+  await expect(out('jwt').locator('pre').nth(1)).toContainText('"name": "Ana Silva"');
+  await expect(out('jwt').locator('.tool-case a')).toHaveAttribute('href', '/oauth-pkce-spa-session/');
+  await page.getByRole('button', { name: 'Try a sample command' }).click();
+  await expect(status('curl')).toHaveText('Wrote the fetch call, with 4 notes.');
+  await expect(out('curl').locator('pre')).toContainText('credentials: "include"');
+  await expect(out('curl').locator('pre')).not.toContainText('sec-fetch-mode');
+  await expect(out('curl').locator('.tool-case a')).toHaveCount(2);
+  await expect(out('curl').locator('.tool-case a').last()).toHaveAttribute('href', '/cors-preflight-cost/');
+  await page.getByRole('button', { name: 'Try two sample responses' }).click();
+  await expect(status('diff')).toHaveText('4 differences: 1 added, 1 removed, 1 changed, 1 changed type.');
+  await expect(out('diff').locator('tbody th')).toHaveText(['$.name', '$.price', '$.tags[1]', '$.stock.warehouse']);
+  await page.getByRole('button', { name: 'Try a sample response' }).click();
+  await expect(status('types')).toHaveText('Wrote 2 types.');
+  await expect(out('types').locator('pre')).toContainText('preorder?: boolean;');
+  await page.getByLabel('Name of the top type').fill('Plant');
+  await expect(out('types').locator('pre')).toContainText('export interface Plant {');
+  await page.getByRole('button', { name: 'Try a sample form' }).click();
+  await expect(status('jsx')).toHaveText('Converted to JSX, with 3 notes.');
+  await expect(out('jsx').locator('pre')).toContainText('<input id="email" type="email" defaultValue="ana@example.com" autoComplete="email" required />');
+  await expect(out('jsx').locator('pre')).toContainText('style={{ marginTop: "8px", fontWeight: "600" }}');
+  await page.getByRole('button', { name: 'Try an exported icon' }).click();
+  await expect(status('svg')).toHaveText(/^Cleaned: \d+ bytes to \d+ bytes\.$/);
+  await expect(out('svg').locator('pre')).toHaveText('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12 2 L22 22 H2 Z" fill="currentColor"/></svg>');
+  await expect(out('svg').locator('iframe')).toHaveAttribute('sandbox', 'allow-scripts');
+  await page.getByLabel('SVG markup').fill('<svg><path></svg>');
+  await expect(status('svg')).toContainText('This is not well-formed SVG');
+  await page.getByLabel('A curl command').fill('wget https://x.test/');
+  await expect(status('curl')).toHaveText('Paste a command that starts with curl.');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  await axeAllThemes(page);
+  expect(urls).toEqual([]);
+});
+
+test('export cleaner: the sample loses its trackers and inline code, and lists what needs a person', async ({ page }) => {
+  const urls = offSite(page);
+  await page.goto('/tools/sanitize/');
+  await page.getByRole('button', { name: 'Try a sample export' }).click();
+  const status = page.locator('[data-status]');
+  await expect(status).toHaveText(/^Removed or fixed 10 things, and 5 things need you\. [\d.]+ (KB|bytes) in, [\d.]+ (KB|bytes) out\.$/);
+  await expect(page.locator('[data-fixed]')).toContainText('Removed 4 trackers: Google Tag Manager, Hotjar, the Meta Pixel.');
+  await expect(page.locator('[data-fixed] .tool-case a').first()).toHaveAttribute('href', '/defer-third-party/');
+  const code = page.locator('[data-code]');
+  for (const gone of ['googletagmanager', 'hotjar', 'facebook.com/tr', 'onclick', 'onsubmit', 'javascript:', 'toggleMenu']) await expect(code).not.toContainText(gone);
+  for (const kept of ['application/ld+json', '/js/site.js', '<meta name="viewport" content="width=device-width, initial-scale=1">']) await expect(code).toContainText(kept);
+  await expect(page.locator('[data-left]')).toContainText('1 image with no alt: images/monstera.jpg.');
+  await expect(page.locator('[data-left]')).toContainText('1 form field with no label: email.');
+  await page.getByLabel('Every other script').check();
+  await expect(status).toHaveText(/^Removed or fixed 11 things/);
+  await expect(code).not.toContainText('/js/site.js');
+  await page.getByRole('button', { name: 'Preview it' }).click();
+  await expect(page.locator('[data-preview] iframe')).toHaveAttribute('sandbox', 'allow-scripts');
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download cleaned.html' }).click();
+  expect((await download).suggestedFilename()).toBe('cleaned.html');
+  await page.getByText('Or paste it').click();
+  await page.getByLabel('Paste the HTML file').fill('just some words');
+  await page.getByRole('button', { name: 'Read what I pasted' }).click();
+  await expect(status).toHaveText('Could not read the pasted text: this does not look like HTML.');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  await axeAllThemes(page);
   expect(urls).toEqual([]);
 });

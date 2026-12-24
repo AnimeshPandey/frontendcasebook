@@ -1,0 +1,63 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: cases
+title: "Clean up exported HTML: trackers, inline scripts and zoom"
+description: "Clean up HTML exported from an AI site builder or page tool. It removes trackers, inline scripts, event handlers and javascript: links, fixes a viewport that blocks zoom, and lists what only you can fix: alt text, labels, lang and the title. Each change says why. Runs in your browser."
+hubStyles: true
+toolStyles: true
+toolCsp: "connect-src 'self'; form-action 'none'"
+permalink: /tools/sanitize/index.html
+---
+{% from "partials/tools.njk" import intake, privacy, builtWith %}
+<link rel="stylesheet" href="{{ '/assets/css/tools-decide.css' | url }}">
+<div class="casebook-hub tool" data-tool="sanitize">
+  <header class="casebook-hub__hero">
+    <p class="tool-crumb"><a href="{{ '/tools/' | url }}">Tools</a></p>
+    <h1 class="casebook-hub__title">{{ tools.sanitize.title }}</h1>
+    <p class="casebook-hub__subtitle">{{ tools.sanitize.summary }}</p>
+  </header>
+  <details class="tool-how">
+    <summary>What it changes, and what it leaves</summary>
+    <ul>
+      <li>It removes scripts, pixels and frames from 12 analytics and advertising services, among them Google Tag Manager, Google Analytics, the Meta Pixel, Hotjar and Microsoft Clarity, and any 1 by 1 pixel image.</li>
+      <li>It removes inline scripts, <code>on…</code> attributes and <code>javascript:</code> URLs, which a strict Content Security Policy blocks. JSON data scripts, such as structured data, stay.</li>
+      <li>Scripts loaded from files stay unless you tick the box, because the page may need them.</li>
+      <li>It rewrites a viewport tag that blocks zoom, and adds one if there is none.</li>
+      <li>Missing alt text, labels, <code>lang</code> and the title need a person, so they are listed and left alone.</li>
+      <li>The HTML is read with the browser's own parser, into a document that runs no scripts and loads nothing.</li>
+    </ul>
+  </details>
+  <fieldset class="tool-intake tool-levels">
+    <legend>Remove</legend>
+    <label class="tool-check"><input type="checkbox" data-opt="trackers" checked> Trackers</label>
+    <label class="tool-check"><input type="checkbox" data-opt="inline" checked> Inline scripts, event handlers and <code>javascript:</code> links</label>
+    <label class="tool-check"><input type="checkbox" data-opt="external"> Every other script</label>
+  </fieldset>
+  {{ intake(".html,.htm,text/html", "HTML file", [{ file: "sanitize/export.txt", name: "the sample export", label: "Try a sample export" }], "The sample is a made-up shop page with the faults builder exports often have.") }}
+  <script type="application/json" data-cases>{{ toolCases.sanitize | dump | replace("<", "\\u003c") | safe }}</script>
+  <div data-out hidden>
+    <section class="tool-section" aria-labelledby="san-fixed">
+      <h2 class="tool-section__title" id="san-fixed">Removed or fixed</h2>
+      <div data-fixed></div>
+    </section>
+    <section class="tool-section" aria-labelledby="san-left">
+      <h2 class="tool-section__title" id="san-left">Left for you</h2>
+      <div data-left></div>
+    </section>
+    <section class="tool-section conv" aria-labelledby="san-code">
+      <h2 class="tool-section__title" id="san-code">The cleaned HTML</h2>
+      <pre class="tool-code" tabindex="0" aria-labelledby="san-code" data-code></pre>
+      <div class="tool-samples">
+        <button type="button" class="btn btn--primary" data-copy>Copy</button>
+        <button type="button" class="btn btn--ghost" data-download>Download cleaned.html</button>
+        <button type="button" class="btn btn--ghost" data-show>Preview it</button>
+      </div>
+      <p class="tool-note" role="status" data-copied></p>
+      <div data-preview></div>
+      <p class="tool-note">The preview is a sandboxed frame that loads no images or files from other sites.</p>
+    </section>
+  </div>
+  {{ builtWith(tools.sanitize, toolCases.titles) }}
+  {{ privacy("Your HTML is read in this browser, and the preview runs in a sandboxed frame.") }}
+</div>
+<script type="module" src="{{ '/assets/js/tools/sanitize-page.mjs' | url }}"></script>

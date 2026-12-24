@@ -81,3 +81,8 @@ test('the state sorter maps every kind to a case', async () => {
   const { KINDS } = await import('../../src/assets/js/tools/state.mjs');
   assert.deepEqual(Object.keys(map.state).sort(), Object.keys(KINDS).sort());
 });
+
+test('converter case ids are ones the converters report', () => {
+  const known = ['jwt:storage', 'jwt:alg-none', 'jwt:expired', 'jwt:no-exp', 'curl:cookie', 'curl:preflight', 'curl:dropped', 'types:runtime', 'jsx:inline-handler', 'jsx:default-value', 'jsx:script', 'svg:script', 'svg:no-name', 'svg:viewbox'];
+  for (const id of Object.keys(map.convert)) assert.ok(known.includes(id), id);
+});

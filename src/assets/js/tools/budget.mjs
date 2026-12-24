@@ -1,4 +1,4 @@
-export const DEFAULTS = { urls: 'http://localhost:8080/', preset: 'mobile', runs: '5', level: 'error', lcp: '2500', cls: '0.1', tbt: '', script: '200', css: '100', image: '', font: '', total: '', thirdParty: '' };
+export const DEFAULTS = { urls: 'http://localhost:8080/', preset: 'mobile', runs: '3', level: 'error', lcp: '', cls: '', tbt: '', script: '', css: '', image: '', font: '', total: '', thirdParty: '' };
 
 export const FIELDS = [
   ['lcp', 'largest-contentful-paint', 1, 'Largest Contentful Paint'],
