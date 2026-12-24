@@ -1,7 +1,7 @@
 ---
 title: A headline that fits whatever you type
 description: Most fit-to-width tricks change only the font size. This one stretches the letters too, picks the line breaks, and works before any script runs.
-date: 2026-12-24
+date: 2026-12-24T09:20:00+05:30
 tags: [css-layout, performance-cwv, advanced-frontend]
 cases: [container-queries-component, i18n-rtl-regression, font-loading-cls]
 ---
