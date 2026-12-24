@@ -215,3 +215,13 @@ describe('the size budget', () => {
     assert.ok(total < 20 * 1024, `${(total / 1024).toFixed(1)} KB`);
   });
 });
+
+describe('the challenges page', () => {
+  it('lists every challenge folder once, each with a title and a description', () => {
+    const list = createRequire(import.meta.url)('../../src/_data/challengeList.js');
+    const dir = path.join(import.meta.dirname, '../../src/challenges');
+    const folders = fs.readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+    assert.deepEqual(list.map((c) => c.slug).sort(), folders.sort());
+    for (const c of list) assert.ok(c.title && c.description && c.level && c.minutes, c.slug);
+  });
+});

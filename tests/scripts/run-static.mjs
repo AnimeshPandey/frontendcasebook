@@ -44,7 +44,7 @@ const scripts = [
   'assert-architecture-ratchet.mjs',
   'assert-data-contracts.mjs',
   'assert-library-categories.mjs',
-  'assert-challenges-unlisted.mjs',
+  'assert-challenges.mjs',
   'assert-token-colours.mjs',
   'assert-reader-pages.mjs',
   'assert-checked-dates.mjs',
