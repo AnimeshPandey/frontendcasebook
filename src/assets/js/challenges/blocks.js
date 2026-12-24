@@ -24,7 +24,7 @@ export function createBlocks(host, { stage, order, say, onChange }) {
   host.replaceChildren(
     make('p', {}, 'Build the function from these blocks. Some of them are wrong, so leave those out.'),
     make('div', { className: 'ch-function' },
-      make('code', { textContent: `function ${stage.fn} {` }), empty, placed, make('code', { textContent: '}' })),
+      make('code', { textContent: `${stage.fn.replace(/^(async )?/, '$1function ')} {` }), empty, placed, make('code', { textContent: '}' })),
     poolTitle, pool,
   );
 

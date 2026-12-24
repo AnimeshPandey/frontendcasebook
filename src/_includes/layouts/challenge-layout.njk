@@ -32,12 +32,12 @@ layout: layouts/casebook-layout.njk
 
   <section class="ch-demo" aria-labelledby="ch-demo-title">
     <h2 id="ch-demo-title">What you are building</h2>
-    <p class="ch-js-only">This is the finished board. Press play: Leeds changes platform, York changes its mind halfway, and two trains are cancelled.</p>
-    <noscript><p>The finished board, the editor and the tests need JavaScript. Everything else on this page reads without it: the brief, the stages, the hints and the answers.</p></noscript>
+    <p class="ch-js-only">{{ challenge.demoText | fdmInline | safe }}</p>
+    <noscript><p>The finished {{ challenge.noun }}, the editor and the tests need JavaScript. Everything else on this page reads without it: the brief, the stages, the hints and the answers.</p></noscript>
     <div class="ch-js-only">
       <div class="ch-screen" data-demo></div>
       <div class="ch-row">
-        <button type="button" class="btn btn--ghost" data-demo-play>Play the board</button>
+        {% if challenge.demoSeconds %}<button type="button" class="btn btn--ghost" data-demo-play>Play the {{ challenge.noun }}</button>{% endif %}
         <p class="ch-quiet" data-demo-status role="status"></p>
       </div>
     </div>
@@ -57,7 +57,7 @@ layout: layouts/casebook-layout.njk
   <section class="ch-starter" aria-labelledby="ch-starter-title" data-starter>
     <h2 id="ch-starter-title">The starter code</h2>
     {% for name, code in challenge.starter %}
-    <details{% if name == 'main.js' or name == 'station.js' %} open{% endif %}>
+    <details{% if name in challenge.open %} open{% endif %}>
       <summary><code>{{ name }}</code>{% if name in challenge.given %} <span class="ch-quiet">given, not yours to change</span>{% endif %}</summary>
       {{ code | highlightCode(name) | safe }}
     </details>
@@ -97,7 +97,7 @@ layout: layouts/casebook-layout.njk
           <div class="ch-blocks-only">
             <p>This stage is already solved for you. Answer the question, then press Run and watch it work.</p>
             <div class="case-check" data-check="spot">
-              <p class="case-check__kind">{{ 'Spot it' if stage.number == 3 else 'Quick question' }}</p>
+              <p class="case-check__kind">{{ q.kind or 'Quick question' }}</p>
               <p class="case-check__q" id="ch-q-{{ stage.number }}">{{ q.ask | fdmInline | safe }}</p>
               <div class="case-check__options">
                 {% for option in q.options %}<button type="button" class="case-check__opt"{% if option.right %} data-correct{% endif %}><span>{{ option.text | fdmInline | safe }}</span></button>
@@ -131,15 +131,29 @@ layout: layouts/casebook-layout.njk
 
     <div class="ch-bench__side ch-js-only">
       <section class="ch-panel" aria-label="Preview" tabindex="-1" data-panel="preview">
-        <h3 class="ch-label" data-preview-title>Your board</h3>
+        <h3 class="ch-label" data-preview-title>Your {{ challenge.noun }}</h3>
         <div class="ch-screen" data-preview>
-          <p class="ch-screen__empty" data-preview-empty>Press Run to see your board here.</p>
+          <p class="ch-screen__empty" data-preview-empty>Press Run to see your {{ challenge.noun }} here.</p>
+          {% if challenge.dark %}<span class="ch-screen__ring" data-dark-ring hidden></span>{% endif %}
         </div>
         <div data-preview-tools>
           <div class="ch-row">
             <label class="ch-toggle"><input type="checkbox" data-calm> Reduced motion</label>
-            <label class="ch-toggle"><input type="checkbox" data-compare> Compare with the finished board</label>
+            <label class="ch-toggle"><input type="checkbox" data-compare> Compare with the finished {{ challenge.noun }}</label>
+            {% if challenge.dark %}<label class="ch-toggle"><input type="checkbox" data-dark> Lights out</label>{% endif %}
           </div>
+          {% if challenge.dark %}
+          <div class="ch-dark" data-dark-panel hidden>
+            <p><span class="ch-label">Focus is on</span> <span data-dark-focus></span></p>
+            <p><span class="ch-label">Last thing said</span> <span data-dark-said></span></p>
+            <p class="ch-dark__how">Use Tab and the arrow keys in the preview, or step like a screen reader:</p>
+            <div class="ch-row">
+              <button type="button" class="ch-btn" data-reader="-1">Previous</button>
+              <button type="button" class="ch-btn" data-reader="0">Press</button>
+              <button type="button" class="ch-btn" data-reader="1">Next</button>
+            </div>
+          </div>
+          {% endif %}
           <div class="ch-compare" data-compare-tools hidden>
             <label for="ch-slide">Yours on the left, finished on the right</label>
             <input type="range" id="ch-slide" min="0" max="100" value="50" data-slide>
@@ -174,7 +188,7 @@ layout: layouts/casebook-layout.njk
 
   <section class="ch-review" aria-labelledby="ch-review-title" data-review>
     <h2 id="ch-review-title" tabindex="-1">Check yourself</h2>
-    <p>The tests see what the board does. Only you can see the rest. Tick what is true of your code.</p>
+    <p>The tests see what the {{ challenge.noun }} does. Only you can see the rest. Tick what is true of your code.</p>
     {% for level, name in levels %}
     <details data-rubric="{{ level }}"{% if loop.first %} open{% endif %}>
       <summary>{{ name }}</summary>

@@ -190,11 +190,28 @@ for (const slug of slugs) {
 }
 
 describe('the size budget', () => {
+  const dir = path.join(ROOT, 'src/assets/js/challenges');
+  const runner = path.join(dir, 'runner.js');
+  const imports = (file, pattern) => [...fs.readFileSync(file, 'utf8').matchAll(pattern)].map((m) => path.resolve(path.dirname(file), m[1]));
+  const reach = (files, pattern) => {
+    const seen = new Set();
+    const visit = (file) => { if (!seen.has(file)) { seen.add(file); imports(file, pattern).forEach(visit); } };
+    files.forEach(visit);
+    return seen;
+  };
+  // The deploy minifies every file, so this does too.
+  const weigh = (files) => [...files].reduce((sum, f) => sum + zlib.gzipSync(transformSync(fs.readFileSync(f, 'utf8'), { minify: true, charset: 'utf8' }).code).length, 0);
+  const page = reach([runner], /\bfrom '(\.[^']+)'/g);
+  const runtime = [...fs.readFileSync(path.join(dir, 'frames.js'), 'utf8').match(/RUNTIME = \[([^\]]+)\]/)[1].matchAll(/'([^']+)'/g)].map((m) => path.resolve(dir, m[1]));
+  const coding = [...reach([runner, ...runtime], /(?:\bfrom |\bimport\()'(\.[^']+)'/g)].filter((f) => !page.has(f));
+
   it('stays under 200 KB over the wire once someone starts coding', () => {
-    const list = (dir) => fs.readdirSync(path.join(ROOT, dir)).filter((f) => f.endsWith('.js')).map((f) => path.join(ROOT, dir, f));
-    // The deploy minifies every file, so this does too.
-    const total = [...list('src/assets/vendor'), ...list('src/assets/js/challenges')]
-      .reduce((sum, f) => sum + zlib.gzipSync(transformSync(fs.readFileSync(f, 'utf8'), { minify: true, charset: 'utf8' }).code).length, 0);
+    assert.ok(coding.some((f) => f.endsWith('codemirror.js')) && coding.some((f) => f.endsWith('tester.js')));
+    const total = weigh(coding);
     assert.ok(total < 200 * 1024, `${(total / 1024).toFixed(1)} KB`);
+  });
+  it('keeps the page itself under 20 KB before anyone starts', () => {
+    const total = weigh(page);
+    assert.ok(total < 20 * 1024, `${(total / 1024).toFixed(1)} KB`);
   });
 });

@@ -59,6 +59,79 @@
     paw.style.transform = `translate(${Math.min(box.right, innerWidth - 20) - 14}px, ${box.top + box.height / 2 - 4}px)`;
   };
 
+  const FOCUSABLE = 'a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]:not([contenteditable=false])';
+  const shown = (el) => !el.closest(':disabled, [inert]') && el.checkVisibility({ checkVisibilityCSS: true, visibilityProperty: true });
+
+  // Chromium and WebKit refuse real focus in a sandboxed frame nobody clicked, so tests keep their own.
+  let focused = null;
+  const realActive = Object.getOwnPropertyDescriptor(Document.prototype, 'activeElement').get;
+  const active = () => (focused?.isConnected && shown(focused) ? focused : document.body);
+  Object.defineProperty(Document.prototype, 'activeElement', { configurable: true, get() { return this === document ? active() : realActive.call(this); } });
+  document.hasFocus = () => true;
+  const move = (to) => {
+    const from = active();
+    if (to === from) return;
+    focused = to === document.body ? null : to;
+    const tell = (el, type, bubbles, other) => el.dispatchEvent(new FocusEvent(type, { bubbles, composed: true, relatedTarget: other === document.body ? null : other }));
+    if (from !== document.body) { tell(from, 'blur', false, to); tell(from, 'focusout', true, to); }
+    if (focused) { tell(to, 'focus', false, from); tell(to, 'focusin', true, from); }
+  };
+  for (const Kind of [HTMLElement, SVGElement]) {
+    Kind.prototype.focus = function focus(options) {
+      if (!this.isConnected || !this.matches(FOCUSABLE) || !shown(this)) return;
+      move(this);
+      if (!options?.preventScroll) this.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    };
+    Kind.prototype.blur = function blur() { if (active() === this) move(document.body); };
+  }
+  const tabbable = () => {
+    const scope = document.querySelector('dialog:modal') ?? document;
+    const all = [...scope.querySelectorAll(FOCUSABLE)].filter((el) => el.tabIndex >= 0 && shown(el));
+    return [...all.filter((el) => el.tabIndex > 0).sort((a, b) => a.tabIndex - b.tabIndex), ...all.filter((el) => el.tabIndex === 0)];
+  };
+  const fire = (el, Kind, type, init = {}) => el.dispatchEvent(new Kind(type, { bubbles: true, cancelable: true, composed: true, view: window, ...init }));
+  const MOUSE = { button: 0, buttons: 1, isPrimary: true, pointerId: 1, pointerType: 'mouse' };
+  const called = (el) => t.name(el) || el.textContent.trim().slice(0, 40) || el.localName;
+  const down = (el) => {
+    fire(el, PointerEvent, 'pointerdown', MOUSE);
+    if (fire(el, MouseEvent, 'mousedown', MOUSE)) {
+      const target = el.closest(FOCUSABLE);
+      if (target && shown(target)) target.focus();
+      else document.activeElement?.blur();
+    }
+  };
+  // The click lands where both halves of the press agree, as in a browser.
+  const up = (chain, el) => {
+    fire(el, PointerEvent, 'pointerup', { ...MOUSE, buttons: 0 });
+    fire(el, MouseEvent, 'mouseup', { ...MOUSE, buttons: 0 });
+    const start = chain.find((n) => n.isConnected);
+    const both = start && chain.slice(chain.indexOf(start)).find((n) => n.contains(el));
+    if (both && !both.closest(':disabled')) fire(both, MouseEvent, 'click', { ...MOUSE, buttons: 0, detail: 1 });
+  };
+  const ancestors = (el) => { const out = []; for (let n = el; n; n = n.parentElement) out.push(n); return out; };
+  const under = (x, y, fallback) => document.elementFromPoint(x, y) ?? fallback;
+  // A press lands on the deepest element at the centre, as a finger would.
+  const aim = (el) => {
+    el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    const box = el.getBoundingClientRect();
+    const [x, y] = [box.left + box.width / 2, box.top + box.height / 2];
+    const hit = document.elementFromPoint(x, y);
+    return { x, y, target: hit && el.contains(hit) ? hit : el };
+  };
+  const keys = (el, key, init) => {
+    const go = fire(el, KeyboardEvent, 'keydown', { key, ...init });
+    if (go && key === 'Tab') {
+      const list = tabbable();
+      const at = list.indexOf(el);
+      const next = at === -1 ? list.at(init.shiftKey ? -1 : 0) : list[at + (init.shiftKey ? -1 : 1)];
+      if (next) next.focus();
+      else el.blur?.();
+    } else if (go && key === 'Enter' && el.matches('button, a[href], summary, input:is([type=submit], [type=button], [type=reset], [type=image])')) el.click();
+    else if (go && key === 'Enter' && el.matches('input') && el.form) el.form.requestSubmit();
+    fire(document.activeElement ?? document.body, KeyboardEvent, 'keyup', { key, ...init });
+    if (go && key === ' ' && el.matches('button, summary, input:is([type=checkbox], [type=radio], [type=submit], [type=button], [type=reset])')) el.click();
+  };
+
   class Wrong extends Error {
     constructor(what, expected, actual) {
       super(what);
@@ -93,6 +166,61 @@
       await clock.tick(ms);
     },
     moving: () => clock.moving(),
+    async click(el) {
+      waited = 0;
+      step(`Press ${called(el)}`);
+      point(el);
+      const { target } = aim(el);
+      const chain = ancestors(target);
+      down(target);
+      up(chain, target);
+      await clock.settle();
+    },
+    // Presses and holds; the returned function lets go wherever the pointer now is.
+    async hold(el) {
+      waited = 0;
+      step(`Press and hold ${called(el)}`);
+      point(el);
+      const { x, y, target } = aim(el);
+      const chain = ancestors(target);
+      down(target);
+      await clock.settle();
+      return async () => {
+        waited = 0;
+        step('Let go');
+        up(chain, under(x, y, target));
+        await clock.settle();
+      };
+    },
+    async type(el, text, { gap = 0 } = {}) {
+      waited = 0;
+      step(`Type "${text}" into ${called(el)}`);
+      point(el);
+      if (document.activeElement !== el) el.focus();
+      for (const key of text) {
+        if (fire(el, KeyboardEvent, 'keydown', { key }) && !el.readOnly && !el.disabled) {
+          try { el.setRangeText(key, el.selectionStart, el.selectionEnd, 'end'); } catch { el.value += key; }
+          fire(el, InputEvent, 'input', { inputType: 'insertText', data: key, cancelable: false });
+        }
+        fire(el, KeyboardEvent, 'keyup', { key });
+        await (gap ? clock.tick(gap) : clock.settle());
+      }
+    },
+    async clear(el) {
+      waited = 0;
+      step(`Clear ${called(el)}`);
+      if (document.activeElement !== el) el.focus();
+      el.value = '';
+      fire(el, InputEvent, 'input', { inputType: 'deleteContentBackward', cancelable: false });
+      await clock.settle();
+    },
+    async press(key, { shift = false } = {}) {
+      waited = 0;
+      step(`Press ${key === ' ' ? 'Space' : key}${shift ? ' with Shift' : ''}`);
+      keys(document.activeElement ?? document.body, key, { shiftKey: shift });
+      await clock.settle();
+    },
+    requests: (part = '') => (window.__casebookRequests ?? []).filter((r) => `${r.method} ${r.path}`.includes(part)).map((r) => ({ ...r })),
     said: () => [...heard],
     equal(actual, expected, what) {
       waited = 0;
