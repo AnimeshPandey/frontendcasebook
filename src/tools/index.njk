@@ -16,13 +16,26 @@ permalink: /tools/index.html
     <h1 class="casebook-hub__title">Tools</h1>
     <p class="casebook-hub__subtitle">Bring a report, a performance trace, a log, a stack trace, a HAR file, bundle stats or response headers from your own site, or paste the HTML and CSS of a layout that misbehaves. Each tool works in your browser and links what it finds to the case that explains the cause and the fix.</p>
   </header>
+  {% set groups = [
+    { title: "Read a report or a file", slugs: ["lighthouse", "axe", "logs", "stack", "har", "bundle"] },
+    { title: "Paste HTML and CSS", slugs: ["stacking", "overflow", "names", "focus", "cascade"] },
+    { title: "Paste headers or data", slugs: ["headers", "fixtures"] },
+    { title: "Practise", slugs: ["predict"] }
+  ] %}
+  {% set placed = [] %}{% for g in groups %}{% for s in g.slugs %}{% set placed = (placed.push(s), placed) %}{% endfor %}{% endfor %}
+  {% set rest = [] %}{% for slug, t in tools %}{% if not (slug in placed) %}{% set rest = (rest.push(slug), rest) %}{% endif %}{% endfor %}
+  {# New tools land in "More tools" until they get a group. #}
+  {% if rest | length %}{% set groups = (groups.push({ title: "More tools", slugs: rest }), groups) %}{% endif %}
+  {% for g in groups %}
+  <h2 class="tool-group">{{ g.title }}</h2>
   <ul class="tool-list" role="list">
-    {% for slug, t in tools %}
+    {% for slug in g.slugs %}{% set t = tools[slug] %}{% if t %}
     <li class="tool-list__item">
-      <h2 class="tool-list__title"><a href="{{ ('/tools/' ~ t.slug ~ '/') | url }}">{{ t.title }}</a></h2>
+      <h3 class="tool-list__title"><a href="{{ ('/tools/' ~ t.slug ~ '/') | url }}">{{ t.title }}</a></h3>
       <p class="tool-note">{{ t.summary }}</p>
     </li>
-    {% endfor %}
+    {% endif %}{% endfor %}
   </ul>
+  {% endfor %}
   {{ privacy("Files and pasted text are read in this browser, on this device, and large files are parsed in a Web Worker; pasted code renders in a sandboxed frame with no network access.") }}
 </div>
