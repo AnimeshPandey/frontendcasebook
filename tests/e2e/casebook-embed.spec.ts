@@ -18,7 +18,7 @@ test.describe('embeds', () => {
     await page.goto(`/embed/${SLUG}/`);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', CASE);
-    const back = page.getByRole('link', { name: 'Keys Are Identity, Not Index' });
+    const back = page.getByRole('link', { name: 'Keys Are Identity, Not Index, a case from The Frontend Casebook' });
     await expect(back).toBeVisible();
     await expect(back).toHaveAttribute('href', CASE);
     await expect(back).toHaveAttribute('target', '_blank');
