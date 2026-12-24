@@ -67,9 +67,18 @@ test('a redirect from a DOI, a latest alias, a site root or to a page under the 
   assert.equal(classify('https://floating-ui.com/docs/useDismiss', at('https://floating-ui.com/docs/usedismiss')), 'moved');
 });
 
+test('a 404 page is dead, but a title that only contains the digits 404 is not', async () => {
+  const { classify } = await import('../../scripts/lib/links.mjs');
+  const page = (title) => ({ status: 200, finalUrl: 'https://arxiv.org/abs/2404.12272', body: `<title>${title}</title>` });
+  assert.equal(classify('https://arxiv.org/abs/2404.12272', page('[2404.12272] Who Validates the Validators?')), 'ok');
+  assert.equal(classify('https://arxiv.org/abs/2404.12272', page('404 | arXiv')), 'dead');
+  assert.equal(classify('https://arxiv.org/abs/2404.12272', page('Page not found')), 'dead');
+});
+
 test('a moved link keeps its fragment, drops a query the original lacked, and points an RFC at its document', async () => {
   const { movedTo } = await import('../../scripts/check-case-sources.mjs');
   assert.equal(movedTo('https://lodash.com/docs/4.17.15#debounce', 'https://lodash.com/docs/4.18.1'), 'https://lodash.com/docs/4.18.1#debounce');
   assert.equal(movedTo('https://ai.google.dev/gemini-api/docs/embeddings', 'https://aistudio.google.com/docs/embeddings?auto_signin=false'), 'https://aistudio.google.com/docs/embeddings');
   assert.equal(movedTo('https://www.rfc-editor.org/rfc/rfc4180', 'https://www.rfc-editor.org/info/rfc4180/'), 'https://www.rfc-editor.org/rfc/rfc4180.html');
+  assert.equal(movedTo('https://www.rfc-editor.org/rfc/rfc8216#section-6.3.1', 'https://www.rfc-editor.org/info/rfc8216/'), 'https://www.rfc-editor.org/rfc/rfc8216.html#section-6.3.1');
 });
