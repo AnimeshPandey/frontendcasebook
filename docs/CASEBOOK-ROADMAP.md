@@ -242,13 +242,13 @@ Small, independent improvements that collectively raise the quality ceiling.
 | ~~Hub card hover state~~ | `casebook-layout.css` | **✅ Shipped** — `.case-card:hover` already has `translateY(-2px)` + shadow lift |
 | Smooth scroll to next chapter | `case-scroll.js` | Already exists; verify no jank on iOS Safari |
 | ~~Casey voice speed control~~ | `casey-voice.js`, `casey-companion-prefs.njk` | **✅ Shipped (#38)** — Speed 0.85× / 1× / 1.15× / 1.3× in Casey settings, saved in `casebook-prefs-v1`; `casey-voice.js` sets `playbackRate` from it |
-| Dark/high-contrast toggle shortcut | `casebook-preferences.js` | Keyboard shortcut `D` to toggle dark mode on Casebook (matches portfolio `hire` shortcut pattern) |
+| ~~Dark/high-contrast toggle shortcut~~ | `casebook-layout.njk`, `casey-companion-prefs.njk` | **✅ Shipped** — `D` switches dark and light, ignored in fields and demos, with a *Press D for dark mode* switch in Casey settings (WCAG 2.1.4) |
 | ~~Chapter progress dots~~ | `chapter-progress.js` | **✅ Shipped**, and better than scoped: dots are built from whichever real `.case-chapter[data-chapter]` elements are actually present on the page (capped at 5), not a hardcoded 5-dot set — `IntersectionObserver`-driven active state as planned |
 | ~~Skeleton on library card load~~ | `reading-card.njk`, `casebook-components.css` | **✅ Shipped** — the old `.hub-grid--filtering .case-card` rule was dead code (never matched; that class only toggles on `/library/`'s `.reading-card`, not the hub's `.case-card`). Replaced with a real content-shaped skeleton (catalog stamp, chip row, two title lines, one body line) on `.reading-card` itself, reusing the existing shimmer demo's technique |
-| Resume CTA on hub 404 | `cases/src/404.njk` | Add Casey `curious` pose + "Explore all cases" CTA |
+| ~~Resume CTA on hub 404~~ | `src/404.njk` | **✅ Shipped** — Casey `curious` beside a link back to the last live case read |
 | **Casey charm / brand IP** | `docs/superpowers/specs/2026-07-25-casey-charm-design.md` | **✅ Shipped (roadmap)** — pose crossfade + hub wave/welcome; teachable coach moments; Casey favicon/reactions/status/OG packs. Ops: `cases/src/assets/casey/REGENERATION.md` §8 |
 | Wire or delete hub hero WebPs | `cases/src/assets/casey/hub/`, hub templates | `casey-companion-hero.webp` (+ @2x) and `casey-empty.png` exist under `casey/hub/` but are **not** wired into hub templates — either `<picture>` them (see §5b) or delete to kill drift |
-| Unify first-visit choreography | `casey-companion.js`, onboarding | First visit fires **onboarding + hub both `wave`** (600ms delay only mitigates). Collapse into one timeline so wave isn’t double-booked |
+| ~~Unify first-visit choreography~~ | `casey-companion.js` | **✅ Shipped** — the tour only starts from its button now, and the idle loop no longer waves, so Casey waves once, on a first visit |
 | ~~Stage root `/brand/` in deploy~~ | `static-pages.yml`, `build-deploy.mjs` | **✅ Shipped (audit follow-up)** — rsync repo `brand/` into `_deploy/brand/` so favicon/PWA/OG stop 404ing on Pages |
 
 ---

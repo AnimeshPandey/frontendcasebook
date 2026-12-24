@@ -60,11 +60,20 @@ test.describe('Casey preferences', () => {
   });
 
   test('a saved progress file round-trips, and Pro or sign-in keys in a file are ignored', async ({ page }) => {
-    await page.addInitScript(() => {
+    const more = {
+      'casebook-book-v1': '{"cards":{"01-debounce-throttle#1":{"step":2}}}',
+      'casebook-book-plan-weeks': '{"Week 1":1}',
+      'casebook-quiz-v1': '{"best":{"react":8}}',
+      'casebook-predict-v1': '{"seen":["batching"]}',
+      'casebook-challenges-v1': '{"plant-finder":{"passed":true}}',
+      'casebook-plan-v1': '{"v":1,"start":"2027-01-04","tracks":["react"],"level":"mid","done":[]}',
+    };
+    await page.addInitScript((seed) => {
       if (sessionStorage.getItem('__seeded')) return;
       sessionStorage.setItem('__seeded', '1');
       localStorage.setItem('casebook-companion-v1', JSON.stringify({ casesCompleted: ['key-prop-identity'] }));
-    });
+      for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
+    }, more);
     await page.goto('/cases/');
     await waitForCaseyCompanion(page);
     await page.locator('#casebook-prefs-btn').click();
@@ -76,10 +85,11 @@ test.describe('Casey preferences', () => {
     const saved = JSON.parse(require('fs').readFileSync(await download.path(), 'utf8'));
     expect(saved.app).toBe('frontendcasebook');
     expect(JSON.parse(saved.data['casebook-companion-v1']).casesCompleted).toContain('key-prop-identity');
+    for (const [k, v] of Object.entries(more)) expect(saved.data[k], k).toBe(v);
 
     saved.data.casebookPro = '{"active":true}';
     saved.data['casebook-auth-v1'] = '{"email":"x"}';
-    await page.evaluate(() => localStorage.removeItem('casebook-companion-v1'));
+    await page.evaluate((keys) => ['casebook-companion-v1', ...keys].forEach((k) => localStorage.removeItem(k)), Object.keys(more));
     page.once('dialog', (d) => d.accept());
     await Promise.all([
       page.waitForEvent('load'),
@@ -87,14 +97,16 @@ test.describe('Casey preferences', () => {
         name: 'progress.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(saved)),
       }),
     ]);
-    const after = await page.evaluate(() => ({
+    const after = await page.evaluate((m) => ({
       companion: localStorage.getItem('casebook-companion-v1'),
       pro: localStorage.getItem('casebookPro'),
       auth: localStorage.getItem('casebook-auth-v1'),
-    }));
+      more: Object.fromEntries(Object.keys(m).map((k) => [k, localStorage.getItem(k)])),
+    }), more);
     expect(JSON.parse(after.companion!).casesCompleted).toContain('key-prop-identity');
     expect(after.pro).toBeNull();
     expect(after.auth).toBeNull();
+    expect(after.more).toEqual(more);
   });
 
   test('a file that is not a progress file is refused with a message', async ({ page }) => {

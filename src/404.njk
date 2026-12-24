@@ -25,4 +25,20 @@ eleventyExcludeFromCollections: true
       <li><a href="{{ '/book/' | url }}">The book</a></li>
       <li><a href="{{ '/' | url }}">Home</a></li>
     </ul>
+    <p class="nf-last" data-last-case hidden><img src="{{ '/assets/casey/junior/curious.webp' | url }}" alt="" width="72" height="72" loading="lazy"> <span>Back to the last case you read: <a href=""></a></span></p>
 </div>
+<script>
+(function () {
+  var slug;
+  try { slug = (JSON.parse(localStorage.getItem('casebook-companion-v1')) || {}).lastSlug; } catch (e) { return; }
+  if (!slug || !/^[a-z0-9-]+$/.test(slug)) return;
+  fetch('{{ "/data/cases.json" | url }}').then(function (r) { return r.json(); }).then(function (d) {
+    var c = d.cases.filter(function (x) { return x.slug === slug; })[0];
+    if (!c) return;
+    var box = document.querySelector('[data-last-case]'), a = box.querySelector('a');
+    a.href = '{{ "/" | url }}' + c.slug + '/';
+    a.textContent = c.title;
+    box.hidden = false;
+  }).catch(function () {});
+})();
+</script>

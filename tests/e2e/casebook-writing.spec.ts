@@ -29,7 +29,7 @@ test.describe('Casebook writing', () => {
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /^index/);
     expect(await (await request.get('/sitemap.xml')).text()).toContain('/writing/</loc>');
     if (posts.length === 0) {
-      await expect(page.getByRole('status')).toContainText('first write-up');
+      await expect(page.locator('.writing-index__empty')).toContainText('first write-up');
       await expect(nav.getByRole('link', { name: 'Writing' })).toHaveCount(0);
     } else {
       await expect(page.locator('.writing-list__item')).toHaveCount(posts.length);
