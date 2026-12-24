@@ -36,9 +36,9 @@ test.describe('Casebook agent and search discovery', () => {
     await page.goto(`/${slug}/`);
     const menu = page.locator('.case-ai');
     await menu.locator('summary').click();
-    await expect(menu.locator('.case-ai__item')).toHaveCount(4);
+    await expect(menu.locator('.case-ai__item')).toHaveCount(5);
     await expect(menu.getByRole('link', { name: 'View as Markdown' })).toHaveAttribute('href', `/${slug}/index.md`);
-    for (const name of ['Open in Claude', 'Open in ChatGPT']) {
+    for (const name of ['Open in Claude', 'Open in ChatGPT', 'Open in Perplexity']) {
       const href = await menu.getByRole('link', { name: new RegExp(name) }).getAttribute('href');
       expect(decodeURIComponent(href!.split('?q=')[1])).toContain(`https://frontendcasebook.com/${slug}/index.md`);
     }

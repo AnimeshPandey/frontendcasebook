@@ -29,7 +29,7 @@
   })();
   (function () {
     var KEY = 'casebook-prefs-v1';
-    var D = { voice: true, speed: 1, autoNext: false, talking: true, sounds: false, motion: 'system' };
+    var D = { voice: true, speed: 1, autoNext: false, talking: true, sounds: false, motion: 'system', keys: true };
     var root = document.documentElement;
     var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     function read() {
@@ -58,6 +58,11 @@
     if (mq.addEventListener) mq.addEventListener('change', function () {
       applyMotion();
       document.dispatchEvent(new CustomEvent('casebook-prefs-change', { detail: { key: 'motion' } }));
+    });
+    document.addEventListener('keydown', function (e) {
+      if ((e.key !== 'd' && e.key !== 'D') || e.defaultPrevented || e.repeat || e.metaKey || e.ctrlKey || e.altKey || !window.applyTheme || !read().keys) return;
+      if (e.target.closest && e.target.closest('input, select, textarea, [contenteditable]:not([contenteditable="false"]), [role="application"], .case-demo, dialog[open]')) return;
+      window.applyTheme(/^(dark|blueprint|thermal|high-contrast)$/.test(root.dataset.theme) ? 'light' : 'dark');
     });
   })();
   </script>
@@ -204,5 +209,6 @@
   <script src="{{ '/assets/js/casey-companion-prefs.js' | url }}" defer></script>
   <script src="{{ '/assets/js/casebook-auth-core.js' | url }}" defer></script>
   <script src="{{ '/assets/js/casebook-auth.js' | url }}" defer></script>
+  <p id="shortcut-announce" class="visually-hidden" role="status"></p>
 </body>
 </html>

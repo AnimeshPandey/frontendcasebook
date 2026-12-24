@@ -1522,7 +1522,6 @@
         var hold = 380;
         if (roll < 0.42) pose = 'blink';
         else if (roll < 0.58) pose = 'nod';
-        else if (roll < 0.70) { pose = 'wave'; hold = 720; }
         else if (roll < 0.82) { pose = 'perk'; hold = 650; }
         else if (roll < 0.90) { pose = 'think'; hold = 700; }
         if (!pose) {

@@ -379,13 +379,6 @@ module.exports = function (eleventyConfig) {
 
   eleventyConfig.addFilter('caseNav', caseNav);
 
-  eleventyConfig.addFilter('isRecent', function (dateStr, days) {
-    if (!dateStr) return false;
-    var cutoff = new Date();
-    cutoff.setDate(cutoff.getDate() - (days || 14));
-    return new Date(dateStr) >= cutoff;
-  });
-
   /* ── Collections ── */
   eleventyConfig.addPlugin(syntaxHighlight, { preAttributes: { tabindex: 0 } });
   eleventyConfig.addFilter('highlightCode', (code, file) => syntaxHighlight.pairedShortcode(code.trim(), file.split('.').pop()));

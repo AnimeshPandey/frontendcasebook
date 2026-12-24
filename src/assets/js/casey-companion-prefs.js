@@ -137,7 +137,8 @@
 
   var prefs = window.CasebookPrefs;
   // Progress and settings only: Pro and sign-in keys must never come from a file.
-  var EXPORT_KEYS = ['casebook-companion-v1', 'casebook-tone', 'casebook-prefs-v1', 'casebook-interview-v1', 'casebook-visited', 'hub-onboarding-tour', 'theme'];
+  var EXPORT_KEYS = ['casebook-companion-v1', 'casebook-tone', 'casebook-prefs-v1', 'casebook-interview-v1', 'casebook-visited', 'hub-onboarding-tour', 'theme',
+    'casebook-book-v1', 'casebook-book-plan-weeks', 'casebook-quiz-v1', 'casebook-predict-v1', 'casebook-challenges-v1', 'casebook-plan-v1'];
 
   function systemReduces() {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -253,7 +254,7 @@
     EXPORT_KEYS.forEach(function (k) {
       var v = file.data[k];
       if (typeof v !== 'string' || v.length > 100000) return;
-      if (/-v1$/.test(k)) JSON.parse(v);
+      if (/-(v1|weeks)$/.test(k)) JSON.parse(v);
       out[k] = v;
     });
     if (!Object.keys(out).length) throw new Error('empty');
