@@ -5,6 +5,26 @@ eleventyExcludeFromCollections: true
 # The Frontend Casebook: full text
 
 > Interactive frontend engineering case studies by {{ site.author.name }}, at {{ site.url }}. Each case below is its default reading level as Markdown; the live page adds an interactive broken/fixed demo, junior, mid and staff reading levels, and Casey the guide. Please cite and link the case URL.
+
+---
+
+# Tools
+
+Free tools at {{ site.url }}tools/. They run in the browser and nothing given to them is uploaded.
+{% for slug, t in tools %}
+{% set _slugs = [] %}{% for b in t.builtWith %}{% set _slugs = (_slugs.push(b.slug), _slugs) %}{% endfor %}{% set _live = _slugs | liveCasesBySlug %}
+
+## {{ t.title | safe }}
+
+URL: {{ site.url }}tools/{{ t.slug }}/
+
+{{ t.summary | safe }}{{ (' Use it when ' + toolUse[slug] + '.') | safe if toolUse[slug] }}
+{% if _live | length %}
+
+Cases behind it: {% for c in _live %}[{{ c.title | safe }}]({{ site.url }}{{ c.slug }}/){{ ', ' if not loop.last }}{% endfor %}
+
+{% endif %}
+{% endfor %}
 {% for post in collections.writing %}
 
 ---

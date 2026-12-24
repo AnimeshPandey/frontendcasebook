@@ -410,6 +410,11 @@ module.exports = function (eleventyConfig) {
   /* ── Filters ── */
 
   /* Escape < for JSON-LD inline scripts */
+  const pageSchemaLib = require('./lib/page-schema');
+  eleventyConfig.addFilter('pageSchema', pageSchemaLib.pageSchema);
+  eleventyConfig.addFilter('pageOg', pageSchemaLib.pageOg);
+  eleventyConfig.addFilter('breadcrumb', pageSchemaLib.breadcrumb);
+  eleventyConfig.addFilter('sitemapExtras', pageSchemaLib.sitemapExtras);
   eleventyConfig.addFilter('jsonLd', (obj) =>
     JSON.stringify(obj).replace(/</g, '\\u003c')
   );

@@ -17,3 +17,17 @@
   </ul>
 </section>
 {% endif %}
+{% set toolLinks = casesTools[slug] or [] %}
+{% for group in [{ heading: 'Find it in your own code', practice: false }, { heading: 'Practise it', practice: true }] %}
+{% set rows = (toolLinks | selectattr('practice')) if group.practice else (toolLinks | rejectattr('practice')) %}
+{% if rows | length %}
+<section class="case-related" aria-label="{{ group.heading }}">
+  <h2>{{ group.heading }}</h2>
+  <ul class="case-related__list">
+    {% for t in rows %}
+      <li class="case-related__item"><a href="{{ t.url | url }}">{{ t.title }}</a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endfor %}

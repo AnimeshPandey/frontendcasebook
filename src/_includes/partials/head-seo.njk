@@ -1,13 +1,14 @@
 {# ── head-seo.njk ── meta, canonical, OG, JSON-LD ── #}
 {% if title and title != site.name %}{% set pageTitle = title + ' · ' + site.name %}{% else %}{% set pageTitle = site.name + ' · ' + site.tagline | replace('.', '') %}{% endif %}
+{% if seoTitles[page.url] %}{% set pageTitle = seoTitles[page.url] + ' · ' + site.name %}{% endif %}
 {% set pageDesc = description if description else site.subtitle %}
 {% if slug %}{% set pageCanonical = site.url + slug + '/' %}{% else %}{% set pageCanonical = site.origin + page.url %}{% endif %}
-{% set pageOgImage = ogImage if ogImage else site.origin + '/brand/themes/casey-share-premium.png' %}
+{% set pageOgImage = ogImage or (page.url | pageOg) or site.origin + '/brand/themes/casey-share-premium.png' %}
 
 <title>{{ pageTitle }}</title>
 <meta name="description" content="{{ pageDesc }}" />
 <link rel="canonical" href="{{ pageCanonical }}" />
-{% if schemaType == 'Article' or schemaType == 'BookChapter' %}<link rel="alternate" type="text/markdown" href="{{ pageCanonical }}index.md" />{% endif %}
+{% if schemaType == 'Article' or schemaType == 'BookChapter' or markdownAlt %}<link rel="alternate" type="text/markdown" href="{{ pageCanonical }}index.md" />{% endif %}
 
 {# ── Open Graph ── #}
 <meta property="og:site_name" content="{{ site.name }}" />
@@ -69,6 +70,7 @@
   "name": "{{ site.name }}",
   "url": "{{ site.url }}",
   "description": {{ site.tagline | jsonLd | safe }},
+  "keywords": "frontend case studies, frontend bugs, frontend system design, frontend interview practice",
   "inLanguage": "en",
   "author": {
     "@type": "Person",
@@ -122,10 +124,12 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "LearningResource",
+  "@type": ["LearningResource", "TechArticle"],
   "name": {{ title | jsonLd | safe }},
+  "headline": {{ title | jsonLd | safe }},
   "description": {{ pageDesc | jsonLd | safe }},
   "url": "{{ pageCanonical }}",
+  "mainEntityOfPage": "{{ pageCanonical }}",
   "learningResourceType": "Interactive case study",
   "educationalLevel": "beginner to advanced",
   {%- set _gt = slug | glossaryTerm if principle %}
@@ -189,10 +193,13 @@
 </script>
 {% elif schemaType == 'BookChapter' %}
 <script type="application/ld+json">
-{{ {
+{{ [{
   "@context": "https://schema.org",
-  "@type": "LearningResource",
+  "@type": ["LearningResource", "TechArticle"],
   "name": ch.num ~ ". " ~ ch.title,
+  "headline": ch.num ~ ". " ~ ch.title,
+  "image": pageOgImage,
+  "mainEntityOfPage": pageCanonical,
   "description": pageDesc,
   "url": pageCanonical,
   "learningResourceType": "Book chapter",
@@ -203,7 +210,7 @@
   "isBasedOn": { "@type": "SoftwareSourceCode", "codeRepository": ch.source, "name": ch.title ~ " (code and tests)" },
   "author": { "@type": "Person", "@id": site.author.id, "name": site.author.name, "url": site.author.home },
   "publisher": { "@type": "Organization", "name": site.name, "url": site.url }
-} | jsonLd | safe }}
+}, page.url | breadcrumb(ch.num ~ ". " ~ ch.title)] | jsonLd | safe }}
 </script>
 {% elif schemaType == 'AboutPage' %}
 <script type="application/ld+json">
@@ -223,6 +230,7 @@
   }
 }
 </script>
+<script type="application/ld+json">{{ page.url | breadcrumb(title) | jsonLd | safe }}</script>
 {% elif schemaType == 'BlogPosting' %}
 <script type="application/ld+json">
 {{ [
@@ -251,5 +259,9 @@
     ]
   }
 ] | jsonLd | safe }}
+</script>
+{% else %}
+<script type="application/ld+json">
+{{ { schema: schema, list: schemaList, resourceType: resourceType, name: title or site.name, description: pageDesc, url: pageCanonical, image: pageOgImage, path: page.url, crumb: seoCrumb } | pageSchema({ tools: tools, chapters: fdm.chapters, posts: collections.writing }) | jsonLd | safe }}
 </script>
 {% endif %}
