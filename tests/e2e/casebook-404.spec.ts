@@ -5,7 +5,7 @@ const seed = (slug: string) => `localStorage.setItem('casebook-companion-v1', JS
 test.describe('the 404 page', () => {
   test('links back to the last case read, with Casey', async ({ page }) => {
     await page.addInitScript(seed('key-prop-identity'));
-    await page.goto('/no-such-page/');
+    await page.goto('/404.html');
     const back = page.locator('[data-last-case]');
     await expect(back).toBeVisible();
     await expect(back.getByRole('link')).toHaveAttribute('href', '/key-prop-identity/');
@@ -15,7 +15,7 @@ test.describe('the 404 page', () => {
 
   test('says nothing about a case that is not live, or with no reading yet', async ({ page }) => {
     await page.addInitScript(seed('not-a-real-case'));
-    await page.goto('/no-such-page/');
+    await page.goto('/404.html');
     await page.waitForLoadState('networkidle');
     await expect(page.locator('[data-last-case]')).toBeHidden();
   });

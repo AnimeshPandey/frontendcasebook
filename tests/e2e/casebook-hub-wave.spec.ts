@@ -18,7 +18,11 @@ async function wavesOver(page: Page, firstVisit: boolean) {
   await page.clock.install();
   await page.goto('/cases/');
   await expect(page.locator('[data-casey-hub-avatar]')).toBeVisible();
-  await page.clock.runFor(120_000);
+  // Poses swap after a real img.decode(), so step the fake clock and let each one land.
+  for (let t = 0; t < 60_000; t += 200) {
+    await page.clock.runFor(200);
+    await new Promise((r) => setTimeout(r, 20));
+  }
   const poses: string[] = await page.evaluate(() => (window as any).__poses);
   expect(poses.length, 'the idle loop ran').toBeGreaterThan(4);
   return poses.filter((src) => /\/wave\.\w+/.test(src)).length;
