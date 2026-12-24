@@ -1,0 +1,243 @@
+---
+description: "Pressed 40% of the way through, Stop only hid the answer: 498 tokens (12,535 bytes) still downloaded and parsed. Aborting the fetch left 0 tokens and 0 bytes."
+slug: the-stop-button-that-kept-reading
+relatedCases:
+  - slug: fetch-race-abort
+  - slug: streaming-tokens-ui-buffer
+  - slug: agent-loop-plan-act
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Stopped on screen, still downloading</h2>
+  <div class="tone-junior">
+    <p>
+      Saskia asked the assistant in her project-planning app how to share a board with a client. The first few lines told her what she needed, so she pressed Stop. The text stopped at once, and the button seemed to work.
+    </p>
+    <p>
+      Her phone kept downloading the rest of the answer in the background, and the page read every word of it. In the demo, that is 5.5 more seconds and 498 more tokens after she pressed Stop. Nothing on screen showed it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Saskia pressed Stop a few lines into an answer from her app's assistant. The Stop button set a flag, and the code that added text to the screen checked it. The loop that read the response never did, so the request stayed open until the model had finished.
+    </p>
+    <p>
+      The demo runs the book chapter's model: a 4,150-character answer streamed as 817 tokens over 9.4 seconds, one server-sent event per token. Press Stop 40% of the way through, at 3.9 s, and the panel that only hides still downloads and parses 498 tokens, 12,535 bytes, that nobody sees.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Saskia pressed Stop a few lines into an assistant's answer, and the text stopped at once. The request behind it ran on to a normal end, the team's server logged a complete answer, and no error appeared anywhere.
+    </p>
+    <p>
+      The waste was spread across the stack. The phone downloaded and parsed text it would never show, the server relayed it, and the model wrote the answer to its last token for a reader who had already moved on.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Stop has to end the request</h2>
+  <div class="tone-junior">
+    <p>
+      A streamed answer arrives over one request that stays open while the model writes. The page reads it a piece at a time and adds each piece to the screen. Hiding the new pieces leaves the request open, so they keep coming.
+    </p>
+    <p>
+      To end the download, the page cancels the request. In the browser that is the job of an <code>AbortController</code>: pass its <code>signal</code> to <code>fetch</code>, and calling <code>abort()</code> cancels the request.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      MDN says <code>abort()</code> can abort fetch requests, "consumption of any response bodies, and streams". The response body is the part that matters here. The <code>fetch()</code> promise resolved seconds ago, when the response headers arrived, and the body is still streaming in.
+    </p>
+    <p>
+      The Fetch standard covers that moment. Aborting errors the response body's stream with the signal's abort reason, so the read loop's next <code>reader.read()</code> rejects, with an <code>AbortError</code> unless you passed a reason of your own. Catch that error and treat it as a normal stop.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Aborting also tells the server. The Fetch standard says that when a fetch is aborted, the browser sends an HTTP/2 <code>RST_STREAM</code> frame, and on other connections it should close the connection, unless that would be bad for performance, as it could be with only a few bytes left on a reusable connection. That is how the server learns the reader has gone.
+    </p>
+    <p>
+      A flag in the page changes none of this. The bytes still arrive, the parser still runs, and the server sees a reader that is still reading.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>One controller per answer</h2>
+  <div class="tone-junior">
+    <p>
+      Liesel runs the team's server, which passes each question to the model and streams the answer back. In her logs, answers that people had stopped still ran to the model's last word. She showed Magnus, who builds the chat panel, and he changed Stop so that it cancels the request instead of hiding what comes next.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Magnus, who builds the chat panel, gave every answer its own <code>AbortController</code>, passed its signal to <code>fetch</code>, and made Stop call <code>abort()</code>. The read loop now ends with an <code>AbortError</code>, which the panel catches and treats as a normal stop, keeping the text the reader saw.
+    </p>
+    <p>
+      In the demo, the fixed panel shows the same 319 tokens at Stop as the old one, and reads 0 bytes after it, where the old one read 12,535.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Liesel, who runs the team's server, made it stop as well. In Node, a response emits <code>close</code> when it completes or when its connection ends early, and her handler then cancels its own stream from the model, as Anthropic's TypeScript SDK docs describe: break out of the loop or call <code>stream.controller.abort()</code>.
+    </p>
+    <p>
+      Without that half, the fix only moved the waste. In the demo, with the server box unticked, the browser reads nothing after Stop and the server still reads 498 tokens from the model that nobody will see.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Stop sets a flag while the request keeps downloading to the last token (broken) vs. Stop aborts the fetch through its AbortController, and the server cancels its call to the model (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Press Stop 40% of the way through</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Ask, then press Stop" in both versions. The answer on Saskia's screen stops at the same word in both. Then look at the numbers under the panel.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the broken version, the second part of the bar keeps growing after Stop, to 498 tokens and 12,535 bytes, and the request stays open until 9.4 s. In the fixed version it stays at 0, and the request closes at 3.9 s. The answer is the book chapter's generated text, made of random words, so it reads as nonsense on purpose.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Try the other stopping points. The earlier Stop comes, the more the broken version wastes: 672 tokens at 20% and 158 at 80%. In the fixed version, untick the server box to see the half of the fix that lives on the server. The demo counts a word or a mark as a token, as the book's tokenizer does, and real tokenizers split text differently.
+    </p>
+  </div>
+
+  {% demo {"title":"An answer streamed as 817 tokens and stopped part of the way through, by a Stop button that hides the rest (broken) or one that aborts the fetch (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo streams an answer, presses Stop part of the way through, and counts what still downloads with a Stop button that hides the rest and with one that aborts the fetch.","broken":"Hide the rest","fixed":"Abort the fetch","label":"Showing: Abort the fetch"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Make a new <code>AbortController</code> for every answer. A signal stays aborted once it has been aborted, and a <code>fetch</code> given an aborted signal fails straight away, so one shared controller would break every answer after the first Stop.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Put the <code>fetch</code> inside the <code>try</code> as well. Stop can come before the headers arrive, and then the <code>fetch()</code> promise itself rejects with the <code>AbortError</code>.
+    </p>
+    <pre class="case-code"><code>// before: Stop only hid what came next
+let stopped = false;
+stopButton.onclick = () =&gt; { stopped = true; };
+// ...inside the read loop
+for (const data of parser.push(value)) if (!stopped) append(JSON.parse(data).delta);
+
+// after: Stop ends the request
+async function ask(question) {
+  const controller = new AbortController();
+  stopButton.onclick = () =&gt; controller.abort();
+  try {
+    const res = await fetch('/api/ask', { method: 'POST', body: JSON.stringify({ question }), signal: controller.signal });
+    const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+    const parser = createSseParser(); // the book chapter's line buffer
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      for (const data of parser.push(value)) append(JSON.parse(data).delta);
+    }
+  } catch (err) {
+    if (err.name !== 'AbortError') throw err;
+    markStopped();
+  }
+}</code></pre>
+    <p>
+      Cancelling the reader ends the download too, because the Fetch standard sets up a response body so that cancelling it aborts the fetch. A page that reads with <code>EventSource</code> has <code>close()</code>, which the HTML standard says must abort the fetch that the object started.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Anthropic's streaming docs list the events a stream sends, and they don't say what happens to a request when its client goes away. So the server cancels its own call to the model when the browser leaves, and doesn't count on anything further up the chain to notice.
+    </p>
+    <pre class="case-code"><code>// Node: when the browser goes away, cancel the model's stream
+async function handleAsk(res, question) {
+  const stream = await anthropic.messages.create({
+    model: MODEL,
+    max_tokens: 1024,
+    stream: true,
+    messages: [{ role: 'user', content: question }],
+  });
+  res.on('close', () =&gt; stream.controller.abort());
+  res.writeHead(200, { 'Content-Type': 'text/event-stream' });
+  for await (const ev of stream) {
+    if (ev.type === 'content_block_delta' &amp;&amp; ev.delta.type === 'text_delta')
+      res.write(`data: ${JSON.stringify({ delta: ev.delta.text })}\n\n`);
+  }
+  res.end();
+}</code></pre>
+    <pre class="case-code"><code>test('Stop at 40% reads nothing more once the fetch is aborted', () =&gt; {
+  const { chunks } = model();
+  const stop = stopTime(chunks, 0.4);
+  expect(readAnswer(chunks, stop, 'hide').bytesAfterStop).toBe(12535);
+  expect(readAnswer(chunks, stop, 'abort').bytesAfterStop).toBe(0);
+});</code></pre>
+    <p>
+      Ship both halves together. With only the browser half, the demo's server still reads 498 tokens from the model at 40%. With only the server half nothing changes, because a page that keeps reading never closes the request.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A chat panel's Stop button stops new text from appearing, and the answer keeps downloading. What should Stop do instead?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Clear the answer from the screen, so the page stops reading it</button>
+    <button class="case-check__opt" data-correct>Call abort() on the AbortController whose signal went to fetch</button>
+    <button class="case-check__opt">Hide the whole panel, so the browser stops downloading the rest</button>
+  </div>
+  <p class="case-check__why">The concept chapter: hiding new pieces leaves the request open, so they keep coming, and to end the download the page cancels the request by passing an AbortController's signal to fetch and calling abort(). The story chapter's fixed Stop does exactly that.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The fetch() promise resolved when the headers arrived, and the answer is still streaming in. What does abort() do now?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Nothing, because the fetch() promise has already been fulfilled</button>
+    <button class="case-check__opt">It lets the body finish, then rejects the next fetch with this signal</button>
+    <button class="case-check__opt" data-correct>It errors the body's stream, so the next reader.read() rejects</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the Fetch standard says aborting errors the response body's stream with the signal's abort reason, so the read loop's next reader.read() rejects, with an AbortError unless you passed a reason of your own.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">The page now aborts its fetch on Stop. In the demo, what happens at the team's server if it never checks for the closed request?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>It keeps reading the model's answer: 498 tokens nobody will see</button>
+    <button class="case-check__opt">Nothing more, since the model's provider sees the browser leave</button>
+    <button class="case-check__opt">It keeps sending, and the browser buffers the rest for later</button>
+  </div>
+  <p class="case-check__why">The story chapter: without the server half the fix only moved the waste, and with the server box unticked the demo's server still reads 498 tokens from the model. The fe-depth chapter adds that Anthropic's streaming docs don't say what happens when a client goes away.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Stop has to cancel the request. Hiding the text leaves the answer downloading.</div>
+        <div class="tone-mid">Pass an AbortController's signal to fetch, call abort() on Stop, and treat the AbortError as a normal stop.</div>
+        <div class="tone-staff">Cancel on both sides: the browser aborts its fetch, and the server cancels its call to the model when the request closes.</div>
+      </li>
+    </ul>
+  </div>
+</section>

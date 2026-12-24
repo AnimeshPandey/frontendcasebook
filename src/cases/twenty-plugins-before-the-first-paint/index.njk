@@ -1,0 +1,208 @@
+---
+description: "Activating all 20 plugins at startup held the first paint to 1774 ms. Activating each on its own event, after the first paint, painted at 300 ms."
+slug: twenty-plugins-before-the-first-paint
+relatedCases:
+  - slug: defer-third-party
+  - slug: inp-long-tasks
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Slower with every install</h2>
+  <div class="tone-junior">
+    <p>
+      Eskil writes in a browser editor that has a plugin store. Over a year Eskil installed 20 plugins: a word counter, a table formatter, a citation tool and more. Each new plugin made the editor a little slower to open.
+    </p>
+    <p>
+      The document Eskil opens each morning needs only 4 of them. In the book's model of this editor, the window still stays blank until 1774 ms.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The plugin host called every plugin's <code>activate()</code> while the editor started, before it drew anything. In the book's model each activation is one main-thread task of 10 to 150 ms. Twenty of them added 1474 ms to a 300 ms boot, so the first paint came at 1774 ms.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      No plugin was slow on its own: the largest activation in the model takes 133 ms. Each install added one more activation to every launch, used or not. In the model's session, 6 of the 20 plugins are never used, and 10 matter only when one of their commands runs, some time in the next ten minutes.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Start a plugin when it is needed</h2>
+  <div class="tone-junior">
+    <p>
+      A plugin can say in its manifest when it is needed: when a certain kind of file opens, or when someone runs one of its commands. The editor waits for that moment, and only then runs the plugin's setup code. A plugin nobody uses is never started.
+    </p>
+    <p>
+      VS Code works this way. Its docs give the example that the Markdown extension "should only be loaded when a user opens a Markdown file."
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      VS Code calls these activation events. An extension's <code>activate()</code> function "will be invoked only once by VS Code when any of the specified activation events is emitted." The <code>*</code> event is the exception: extensions that list it "will be activated whenever VS Code starts up", and the docs ask authors to use it "only when no other activation events combination works in your use-case."
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Laziness alone leaves the first paint waiting. In the book's model, activating only the open file's 4 plugins, but during boot, still held the first paint to 591 ms. Painting first and activating them straight after brought it to 300 ms, and the file's plugins were ready at 591 ms either way. Painting first cost them nothing.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Paint first, then activate</h2>
+  <div class="tone-junior">
+    <p>
+      Jorunn, who looks after the editor's plugin host, changed the order. The editor now draws its window first, then starts the plugins the open file needs. Every other plugin waits until someone runs one of its commands.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Each plugin's manifest now lists its activation events. In the book's model the window paints at 300 ms instead of 1774 ms. Only 14 of the 20 plugins activate during the session, 1102 ms of activation work instead of 1474 ms. The 6 that Eskil never uses are never loaded.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The cost moved to the first use of each command: in the model, the slowest command waited 133 ms for its plugin to activate. Konrad, who wrote the citation plugin, cut its <code>activate()</code> down to registering a command and a toolbar button, and moved loading its citation styles to the first time someone inserts a citation.
+    </p>
+    <p>
+      Jorunn also tried warming the other plugins once startup was done, the way <code>onStartupFinished</code> does. In the model that removed the wait and put 13 long tasks into the seconds after the first paint, when people start typing. This host runs plugins on the main thread, so the team kept lazy activation.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Every plugin activates before the first paint at 1774 ms (broken) vs. each plugin activates on its own event after the window paints at 300 ms (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Start the editor</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Start the editor" in both versions, and compare when the window first paints.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the broken version, move the "Plugins installed" slider. Every plugin you add pushes the first paint later. In the fixed version the first paint stays at 300 ms.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      In the fixed version, try the three activation choices, then press "Compare all four". Warming the rest after startup takes the slowest command wait from 133 ms to 0 ms, and the long tasks after the first paint from 10 to 13. The numbers come from the book's model, computed as you press.
+    </p>
+  </div>
+
+  {% demo {"title":"An editor with 20 plugins that activates them all at startup (broken) or each on its own activation event after the first paint (fixed), with first paint, activation work and command wait computed from the book's model","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo starts an editor with 20 plugins, activating them all at startup or each on its own event, and shows when the window first paints.","broken":"All at startup (*)","fixed":"On each plugin's event","label":"Showing: On each plugin's event"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Keep each plugin's <code>activate()</code> small. Register commands and listeners there, and leave heavy work, such as loading a dictionary, for the first time it is needed. Activation then costs little, whenever it happens.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Time each activation on its own, with <code>performance.now()</code> before and after each plugin's <code>activate()</code>, and report it per plugin. A slow start then names a plugin, where before it only said "the editor". MDN defines a long task as "a task that takes more than 50ms to complete", and the model counts each activation over 50 ms after the first paint as one.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Warming up after startup is free only where activation can't block input. VS Code's docs say <code>onStartupFinished</code> "is similar to the * activation event, but it will not slow down VS Code startup." Its extension host page lists "Impacting startup performance" and "Slowing down UI operations" among the things the host prevents extensions from doing, and its web extension host runs extensions in a Web Worker. A host that activates plugins on the main thread turns the same warm-up into long tasks.
+    </p>
+    <pre class="case-code"><code>{
+  "id": "citations",
+  "main": "./citations.js",
+  "activationEvents": ["onLanguage:markdown", "onCommand:citations.insert"]
+}</code></pre>
+    <pre class="case-code"><code>// rAF runs before the paint; the timeout runs after it.
+const afterPaint = () =&gt; new Promise((r) =&gt; requestAnimationFrame(() =&gt; setTimeout(r, 0)));
+const started = new Map();
+const wants = (event) =&gt; plugins.filter((p) =&gt; p.activationEvents.includes(event));
+
+function activate(plugin) {
+  if (!started.has(plugin.id)) started.set(plugin.id, (async () =&gt; {
+    const t0 = performance.now();
+    const mod = await import(plugin.main);
+    await mod.activate(apiFor(plugin));
+    reportActivation(plugin.id, performance.now() - t0);
+  })());
+  return started.get(plugin.id);
+}
+
+export async function openEditor(file) {
+  renderEditor(file);
+  await afterPaint();
+  for (const p of wants(`onLanguage:${file.language}`)) await activate(p);
+}
+
+export async function runCommand(id) {
+  await Promise.all(wants(`onCommand:${id}`).map(activate));
+  commands.get(id)();
+}</code></pre>
+    <p>
+      Keep <code>*</code> for a plugin that no other event can serve. The model behind the numbers uses a fixed 300 ms boot, activation costs drawn evenly from 10 to 150 ms, activations that never yield or overlap, and commands spread over ten minutes. It ignores the memory an activated plugin holds.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">An editor gets slower to open with every plugin installed, though the document needs only 4 of its 20 plugins. What does the fixed host do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Downloads every plugin in parallel, so they all finish at once</button>
+    <button class="case-check__opt" data-correct>Activates each plugin on its own event, after the window paints</button>
+    <button class="case-check__opt">Caches every plugin's code, so later launches skip the download</button>
+  </div>
+  <p class="case-check__why">The concept and story chapters: each plugin's manifest names the event that needs it, and the host draws the window first. In the book's model the first paint moved from 1774 ms to 300 ms, and the 6 unused plugins never loaded. The cost there is activation work on the main thread, which a cache or a parallel download leaves in place.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The host activates only the open file's 4 plugins, on their event, but during boot. When does the first paint come in the book's model?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">At 300 ms, since every plugin is lazy now</button>
+    <button class="case-check__opt">At 1774 ms, the same as activating all 20</button>
+    <button class="case-check__opt" data-correct>At 591 ms, since the window waits for those 4</button>
+  </div>
+  <p class="case-check__why">The concept chapter: activating the file's plugins during boot still held the first paint to 591 ms. Painting first brought it to 300 ms, and the file's plugins were ready at 591 ms either way.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Lazy activation makes the slowest command wait 133 ms, so the team warms the other plugins after startup, on the main thread. What does the model show?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>No wait, and 13 long tasks just after the first paint</button>
+    <button class="case-check__opt">No wait, and the first paint moves back to 1774 ms</button>
+    <button class="case-check__opt">No wait and no long tasks, as onStartupFinished promises</button>
+  </div>
+  <p class="case-check__why">The story and fe-depth chapters: warming the rest kept the first paint at 300 ms and the wait at 0 ms, and put 13 long tasks into the seconds after the first paint. VS Code's extension host is there to keep extensions from slowing down UI operations, so its warm-up stays out of the way. A host that activates plugins on the main thread has no such protection.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Start a plugin when someone needs it, and draw the editor first.</div>
+        <div class="tone-mid">List activation events, paint first, and activate each plugin on the first of its events.</div>
+        <div class="tone-staff">Laziness moves the cost to first use: keep activate() cheap, and warm up after startup only where activation can't block input.</div>
+      </li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,202 @@
+---
+description: "A new random pick on every load changed the checkout on 616,122 of 999,000 re-checks of 1,000 shoppers. Hashing user id and flag key changed it on 0."
+slug: every-reload-picked-a-new-checkout
+relatedCases:
+  - slug: ab-test-peeking
+  - slug: hydration-two-trees
+  - slug: feature-flag-ui-flicker
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The split was right. The checkout kept changing</h2>
+  <div class="tone-junior">
+    <p>
+      An online shop tested two new checkout pages against its current one. Half the shoppers were meant to see the current page, and a quarter each were meant to see one of the new ones. After the first day the dashboard showed almost exactly that split.
+    </p>
+    <p>
+      The same day, Femke wrote to support. She had reloaded the checkout while paying for an order, and each time the page looked different.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A shop split its checkout 50/25/25 between the current page and two new ones. Yannick's code picked the arm with a new random number every time the checkout loaded. In the demo, the dashboard counts 50.03%, 25.04% and 24.92% of a million checkout views, close to the 50/25/25 plan. The book's model counts the other side: 1,000 shoppers each load the page 1,000 times, and 616,122 of the 999,000 re-checks show a shopper a different checkout from their first.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A shop's 50/25/25 checkout test matched its plan on the dashboard, while shoppers wrote in that the page changed between loads. Every number on the dashboard was correct, because it counted page views, and a fresh random number on each load spreads page views evenly. Counted as people, the demo's three arms hold 3,000 shoppers out of 1,000, because every shopper landed in every arm. A purchase was credited to whichever checkout happened to be on screen when the shopper paid, even if they had seen another one a minute earlier.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Hash the person, not the page load</h2>
+  <div class="tone-junior">
+    <p>
+      A random number on every visit is like tossing a coin each time someone opens the page. Over many tosses the totals come out right, and one person still gets a new answer each time.
+    </p>
+    <p>
+      The fix is to turn two things that stay the same, the shopper's id and the name of the test, into a number. The same inputs always give the same number, so Femke lands in the same group on every load.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The book's <code>bucket()</code> hashes the flag key and the user id together with FNV-1a, a small fast string hash, into one of 10,000 buckets. <code>variant()</code> maps buckets onto the weights: 0 to 4,999 is control, 5,000 to 7,499 is new-checkout and 7,500 to 9,999 is new-checkout-v2. The same inputs give the same bucket in any process, so the server and the browser agree without talking to each other.
+    </p>
+    <p>
+      GrowthBook's JavaScript SDK documents the same design: "We hash together the user’s id and experiment key, which produces a number between 0 and 1."
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The flag key belongs in the hash. Hash the user id alone and every test puts each user in the same bucket, so every experiment's treatment group is the same people. Unleash hashes with a group id that by default is the flag's name, "giving each flag its own independent distribution".
+    </p>
+    <p>
+      A better random number would not help. MDN warns that <code>Math.random()</code> "does not provide cryptographically secure random numbers" and points to <code>crypto.getRandomValues()</code> for security, and either one still draws a new number on every load. MDN also says the seed "cannot be chosen or reset by the user", so there is no way to ask <code>Math.random()</code> for a shopper's number again.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>One checkout per shopper</h2>
+  <div class="tone-junior">
+    <p>
+      Yannick replaced the random pick with a hash of the test's name and the shopper's id. Femke now sees the same new checkout on every load, and on her phone and her laptop too, as long as she is signed in, because the hash uses her account's id. The server also renders the version her browser shows.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Mattias, who ran the test, changed the dashboard as well. It now records a shopper once per arm, the first time they see it, and checks that the arms add up to the number of shoppers. In the demo, the random pick fails that check with 3,000 shoppers in the arms out of 1,000. The hash puts 507, 242 and 251 in the arms, which add up to 1,000.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Once the shop hashed instead, its dashboard looked worse at first. In the demo, the 1,000 shoppers' views come out 50.70%, 24.20% and 25.10%, further from plan than the broken 50.03%, 25.04% and 24.92%. A million independent draws spread evenly, and 1,000 people, each counted 1,000 times, do not. Over the book's 100,000 users the hash gives 49.96%, 25.01% and 25.04%. Mattias threw away the results gathered so far, since their purchases could not be tied to one checkout per shopper.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A new random number on every page load: the totals match, and 616,122 of 999,000 re-checks show a shopper a different checkout (broken) vs. a hash of the flag key and user id: 0 re-checks change (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Reload Femke's checkout</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Reload the checkout" a few times in both versions, and watch which checkout Femke gets. Then press "Run the experiment" to see the dashboard.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the broken version, 7 of Femke's first 9 reloads give her a different checkout from her first, and she sees all three. The experiment counts 616,122 of 999,000 re-checks changed, while the views split 50.03%, 25.04% and 24.92%. In the fixed version both counts are 0.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The random numbers come from a seeded generator standing in for <code>Math.random()</code>, so every run gives the book's numbers. Each pick maps a fresh number through the same weights, as the book's model does. With independent draws, a re-check matches the first with probability 0.5² + 0.25² + 0.25², which is 0.375, so about 62.5% should change. The run gives 61.7%, because more of the 1,000 shoppers happened to start on control, the arm a re-check is most likely to match.
+    </p>
+  </div>
+
+  {% demo {"title":"A 50/25/25 checkout experiment that picks the arm with a new random number on every load (broken) or from a hash of the flag key and user id (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo reloads one shopper's checkout and runs 1,000 shoppers through 1,000 page loads each, picking the checkout at random on every load or from a hash of the flag key and user id.","broken":"Random number per load","fixed":"Hash of user and flag","label":"Showing: Hash of user and flag"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Pick the arm the same way everywhere. If the server picks one for its HTML and the browser picks again when the page starts, a random pick can give two answers for one page load, and the page changes while it loads. A hash gives both the same answer. The server can also pass its answer to the page.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Log an exposure when the variant actually shows, and only once for each user, flag and variant. Logging every evaluation inflates the counts: in the demo, the broken dashboard counts a million views for 1,000 shoppers.
+    </p>
+    <p>
+      In OpenFeature, the stable id travels as the evaluation context's targeting key, which "uniquely identifies the subject (end-user, or client service) of a flag evaluation". The specification adds that providers "may require this field for fractional flag evaluation", the kind of split this test uses.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A guest has no user id. Unleash falls back from <code>userId</code> to <code>sessionId</code>, and "If neither field is available, the calculation returns a random number and stickiness is not guaranteed", which is this case's bug again. Give guests a stable id of their own, such as one kept in a first-party cookie, and decide what sign-in does: a new id is a new hash input, so the bucket can change. GrowthBook's SDK offers sticky bucketing, which stores the assignment so "users see the same experiment variant, even when user session, user login status, or experiment parameters change."
+    </p>
+    <pre class="case-code"><code>// broken: a new number, and maybe a new arm, on every page load
+const randomArm = armFor(Math.floor(Math.random() * 10000));
+
+// fixed: the same flag key and id give the same bucket on server and client
+const bucket = (flag, id) =&gt; fnv1a(`${flag}:${id}`) % 10000;
+const arm = armFor(bucket('checkout-test', shopper.id ?? shopper.guestId));
+
+function armFor(n) { // n from 0 to 9,999
+  if (n &lt; 5000) return 'control';
+  return n &lt; 7500 ? 'new-checkout' : 'new-checkout-v2';
+}</code></pre>
+    <pre class="case-code"><code>test('100,000 shoppers split to plan, and user-1 always gets one arm', () =&gt; {
+  const counts = { control: 0, 'new-checkout': 0, 'new-checkout-v2': 0 };
+  for (let i = 0; i &lt; 100000; i++) counts[armFor(bucket('checkout-test', `user-${i}`))]++;
+  expect(counts).toEqual({ control: 49959, 'new-checkout': 25006, 'new-checkout-v2': 25035 });
+  expect(armFor(bucket('checkout-test', 'user-1'))).toBe('new-checkout');
+});</code></pre>
+    <p>
+      A flag that is simply on or off for everyone needs no bucketing at all. The hash matters only when a flag splits people, in an experiment or a percentage rollout.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A shop picks which checkout to show with a new random number on every page load, and the dashboard shows the planned 50/25/25 split. What goes wrong for shoppers?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Nothing, since the dashboard split matches the plan</button>
+    <button class="case-check__opt" data-correct>A reload can show the same shopper a different checkout</button>
+    <button class="case-check__opt">Fewer shoppers see the new checkouts than planned</button>
+  </div>
+  <p class="case-check__why">The hook chapter: the dashboard counted 50.03%, 25.04% and 24.92% of checkout views, close to plan, yet in the book's model 616,122 of 999,000 re-checks showed a shopper a different checkout from their first.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Which change keeps Femke on one checkout on every load, with the server and the browser agreeing?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Seed <code>Math.random()</code> with the time the page started</button>
+    <button class="case-check__opt">Use <code>crypto.getRandomValues()</code> for a better number</button>
+    <button class="case-check__opt" data-correct>Hash the flag key and her user id into a bucket</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the same flag key and user id always give the same bucket in any process, so the server and the browser agree. MDN says the seed of <code>Math.random()</code> cannot be chosen or reset, and a better random number is still a new number on every load.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A guest with no user id and no session id reaches a checkout split by Unleash. What happens to the guest's bucket, and what should the shop do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>It is random, so give guests a stable id of their own</button>
+    <button class="case-check__opt">It hashes an empty id, so all guests share one harmless arm</button>
+    <button class="case-check__opt">The flag turns off, so guests always see the current page</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: Unleash falls back from userId to sessionId, and if neither is available the calculation returns a random number and stickiness is not guaranteed, which is this case's bug again. Give guests a stable id, such as one kept in a first-party cookie.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Pick an experiment's group from who the person is, so a reload never changes it.</div>
+        <div class="tone-mid">Hash the flag key and a stable user id into a bucket, and the server and browser give the same arm with no shared state.</div>
+        <div class="tone-staff">Right totals prove nothing about assignment: count people per arm, give guests a stable id, and decide what sign-in does to the bucket.</div>
+      </li>
+    </ul>
+  </div>
+</section>

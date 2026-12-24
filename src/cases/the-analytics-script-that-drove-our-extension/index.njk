@@ -1,0 +1,226 @@
+---
+description: "An extension that trusted its own site obeyed hacked scripts on it for 465 of 10,000 users. Asking in its own window made it 0, at 12 prompts a user a year."
+slug: the-analytics-script-that-drove-our-extension
+relatedCases:
+  - slug: postmessage-origin-check
+  - slug: subresource-integrity
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The request came from our own site</h2>
+  <div class="tone-junior">
+    <p>
+      A notes app had its own browser extension. In a note you could press "Insert from a tab", and the app asked the extension to copy the text of another open tab, such as an email, into the note. The extension can read those tabs. The app's web pages can't.
+    </p>
+    <p>
+      One week, the company behind the app's analytics script wrote to say the script had served extra code for three days. The extra code had asked the notes extension for the text of people's open tabs, and the extension had handed it over. The extension took requests only from the notes app's own site, and that is where these came from.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Cressida had limited the notes extension's requests with <code>externally_connectable</code> and one match pattern, <code>https://app.example.com/*</code>. Pages on any other site could no longer send it a message.
+    </p>
+    <p>
+      Then the app's analytics vendor reported three days of tampered code. The code called <code>chrome.runtime.sendMessage</code> from the app's own pages and asked the extension to copy the user's other tabs into the page. Chrome checked the page against the pattern, and the page was the notes app.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A notes extension took requests only from <code>https://app.example.com</code>, its app's origin. For three days, the analytics script on those pages was tampered with, and its requests to copy other tabs passed every check: the page matched the pattern, <code>sender.origin</code> was right, and each message had a known type and a valid tab id.
+    </p>
+    <p>
+      Chrome describes <code>MessageSender</code> as information about "the script context that sent a message or request". Its fields name the tab, frame, document, URL and origin. None of them says which script on the page made the call, so the app's code and the vendor's look the same.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Every script on the page is the page</h2>
+  <div class="tone-junior">
+    <p>
+      An extension can do things a web page can't, such as read your other tabs. When it acts because a page asked, it lends that page its reach. So the extension has to be sure who is asking.
+    </p>
+    <p>
+      A site's origin, such as https://app.example.com, says which site a page belongs to. Many sites also load scripts written by other companies, for analytics or chat, and those scripts run inside the site's pages with the same powers as the site's own code. Checking the origin tells the extension which site asked, and the analytics script asks from the right one.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A page talks to an extension through a content script or through <code>externally_connectable</code>. A content script shares the page's DOM and can listen for <code>window.postMessage</code>. Chrome's own example accepts a message only if <code>event.source === window</code>, under the comment "We only accept messages from ourselves". MDN describes <code>event.source</code> as the object "representing the message emitter", so the check turns away a frame, and any script in the top page counts as ourselves.
+    </p>
+    <p>
+      For <code>externally_connectable</code>, Chrome's reference says of the <code>matches</code> list: "If left empty or unspecified, no web pages can connect." With your origin listed, Chrome's messaging guide says this "exposes the messaging API to any page that matches", and every script on such a page can use it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Chrome's security advice for messages from content scripts is to "Limit the scope of privileged actions that can be triggered by messages received from content scripts." A page on your own origin earns the same distrust once it loads code you don't control, and the app in this case loads six such scripts.
+    </p>
+    <p>
+      The book's answer for sensitive actions is a confirm in the extension's own UI, which the page can't draw. Chrome's content script docs say the web page, content scripts and extensions can't "access the context and variables of the others", so a script on the page can't reach into the extension's window to press Allow.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Ask where the page can't reach</h2>
+  <div class="tone-junior">
+    <p>
+      Leopold changed one thing. Before the extension copies another tab for the app, it opens a small window of its own that names the tab and asks Allow or Deny. Scripts on the app's page can't see that window or press its buttons.
+    </p>
+    <p>
+      When you press "Insert from a tab" yourself, you expect the question and press Allow. When a hidden script asks, a window appears that you didn't ask for, and you press Deny. In the book's model, a user sees this window 12 times a year, each time for a tab they asked for.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The book's model follows 10,000 users of the extension for a year. Rainer's first version ran its content script on every site and acted on every window message, and hostile pages, frames and scripts on other sites triggered it for an expected 1,966 users. Rainer then added a check, <code>event.source === window</code>, which turned away the frames and left 833.
+    </p>
+    <p>
+      Cressida's <code>externally_connectable</code> list, with only the app's origin, left 465, all through the app's own third-party scripts: each of the 6 has a 1% chance a year of serving hostile code for 3 days. Leopold's confirm in the extension's own window brought silent triggers to 0, at 12 confirmations per user a year.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Leopold kept the confirm to one action, copying another tab, because that is the reach the page doesn't already have. A tampered script on the app can read every note on the page anyway. The confirm protects the tabs beyond it.
+    </p>
+    <p>
+      Cressida also deleted the content script's <code>message</code> listener when the app moved to <code>externally_connectable</code>. As long as that listener ran, any page could still use the old path, whatever the manifest said.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Act on any request from your own origin (broken) vs. ask in the extension's own window before reading another tab (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>A year of requests</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Run a year for 10,000 users" in both versions. Then press "Follow the analytics script" and watch which checks it passes.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the fixed version, the walkthrough stops at the extension's window and waits for you. Press Deny, then Allow, and see what reaches the page.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      "Compare all four setups" runs the book's four rows on the same year. The counts are expected values over 10,000 users, computed live from the book's model with fixed seeds. The app's own third-party scripts also pass the first two setups, which the book counts only in the third.
+    </p>
+  </div>
+
+  {% demo {"title":"A year of requests to a notes extension from four kinds of sender, with requests limited to the app's origin (broken) or a confirm in the extension's own window before it reads a tab (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo sends a year of requests to a notes extension from hostile pages, frames, scripts and a tampered analytics script on the app, with and without a confirm in the extension's own window.","broken":"Our origin only","fixed":"Ask in its own window","label":"Showing: Ask in its own window"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Make the window specific. "Notes wants to copy the text of your tab on mail.example.org into a note" lets a person tell their own request from a stranger's. "Allow access?" doesn't.
+    </p>
+    <p>
+      Ask only for actions that reach past the app, such as reading another tab, so the window stays rare: 12 times a year per user in the book's model.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Check the message as well as the sender. Chrome's advice for messages from content scripts fits here too: "validate and sanitize all input", and don't let messages "pass arbitrary arguments to extension APIs". Accept a known type and a tab id, look the tab up yourself, and never take a URL or a script from the page.
+    </p>
+    <p>
+      Keep <code>matches</code> to the exact origins that need the extension, such as <code>https://app.example.com/*</code>. Chrome's match patterns put "A * before the hostname to match subdomains", so <code>https://*.example.com/*</code> lets every subdomain in, along with whatever scripts each one loads.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The <code>event.source</code> check turns away a hostile frame only because the content script runs in the top frame. With <code>all_frames</code> set, a copy also runs inside each matching frame, and a frame posting to itself passes.
+    </p>
+    <p>
+      The confirm leaves one gap: a user who presses Allow on a request they didn't make. Name the tab's site and where the text will go, and treat each answer as good for that one request.
+    </p>
+    <pre class="case-code"><code>// manifest.json: "externally_connectable": { "matches": ["https://app.example.com/*"] }
+const APP = 'https://app.example.com';
+
+export function decide(msg, sender) {
+  if (sender.origin !== APP) return 'ignore';
+  if (msg?.type !== 'clip-tab' || !Number.isInteger(msg.tabId)) return 'ignore';
+  return 'ask'; // a matching origin is not a yes from the user
+}
+
+chrome.runtime.onMessageExternal.addListener((msg, sender, sendResponse) =&gt; {
+  if (decide(msg, sender) !== 'ask') return;
+  askInOwnWindow(msg.tabId) // opens confirm.html with chrome.windows.create({ type: 'popup' })
+    .then((allowed) =&gt; (allowed ? readTab(msg.tabId) : null))
+    .then((text) =&gt; sendResponse(text === null ? { ok: false } : { ok: true, text }));
+  return true;
+});</code></pre>
+    <pre class="case-code"><code>test('a well-formed request from the app still waits for the user', () =&gt; {
+  expect(decide({ type: 'clip-tab', tabId: 7 }, { origin: APP })).toBe('ask');
+  expect(decide({ type: 'clip-tab', tabId: 7 }, { origin: 'https://ads.example' })).toBe('ignore');
+  expect(decide({ type: 'clip-tab', url: 'https://mail.example.org/' }, { origin: APP })).toBe('ignore');
+});</code></pre>
+    <p>
+      An extension that never acts for web pages should leave <code>externally_connectable</code> out of its manifest. Without the key, Chrome's reference says, "all extensions can connect, but no web pages can connect".
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A notes extension takes requests only from the notes app's own site. Which of these can still make it copy another tab?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A look-alike site with one letter changed in the app's address</button>
+    <button class="case-check__opt" data-correct>The analytics script that the notes app's own pages load</button>
+    <button class="case-check__opt">An ad frame inside a news page the user has open</button>
+  </div>
+  <p class="case-check__why">The concept chapter: checking the origin tells the extension which site asked, and scripts a site loads from other companies run inside its pages with the same powers as its own code. In the hook chapter, the tampered analytics script's requests came from the notes app's own site.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A content script acts on a window message only when <code>event.source === window</code>. Which sender does that check turn away?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>A hostile iframe posting to the page it is embedded in</button>
+    <button class="case-check__opt">A hostile page on another site posting to its own window</button>
+    <button class="case-check__opt">A third-party script in the page posting to that same page</button>
+  </div>
+  <p class="case-check__why">The concept chapter: <code>event.source</code> is the object representing the message emitter, so the check turns away a frame, and any script in the top page counts as "ourselves". In the story chapter's numbers from the book's model, it took expected triggers from 1,966 to 833.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">An extension already takes requests only from <code>https://app.example.com</code>. Which change stops a tampered script on the app's pages from copying a user's other tabs?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Checking <code>sender.origin</code> in the listener as well as in the manifest</button>
+    <button class="case-check__opt">Accepting only a known message type with a whole-number tab id</button>
+    <button class="case-check__opt" data-correct>Asking in the extension's own window before it copies a tab</button>
+  </div>
+  <p class="case-check__why">The story chapter: the tampered script sends from the right origin with a well-formed message, so both of those checks pass. Leopold's confirm in the extension's own window, which the page can't reach, took silent triggers from 465 to 0 in the book's model.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">An origin names a site, and every script that site loads asks with that site's name.</div>
+        <div class="tone-mid">event.source drops frames and externally_connectable drops other sites, and neither can tell your code from a script you load.</div>
+        <div class="tone-staff">Before an extension does something the page couldn't, ask in the extension's own window, and keep those asks rare and specific.</div>
+      </li>
+    </ul>
+  </div>
+</section>
