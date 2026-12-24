@@ -86,7 +86,8 @@
     var greetEl = document.querySelector('[data-casey-greeting]');
     if (greetEl && suggestion.line) greetEl.textContent = suggestion.line;
 
-    if (suggestion.pose && window.CaseyCompanion.setImgPose) {
+    // The entrance owns the one first-visit wave.
+    if (suggestion.pose && suggestion.pose !== 'wave' && window.CaseyCompanion.setImgPose) {
       var avatar = document.querySelector('[data-casey-hub-avatar]');
       if (avatar) {
         var assetBase = document.documentElement.dataset.assetBase || '/assets/casey/';
