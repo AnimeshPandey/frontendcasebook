@@ -1,0 +1,201 @@
+---
+description: "A ferry desk's agent asked to email the 214 passengers of a cancelled sailing. While Ingrid read the request, Jules widened it to 2,140, and her Approve sent his version, because the click named only the request. In the demo's evening, 2 of 6 approvals ran a version Ingrid never saw. Sending the version on screen with the yes, and refusing a request that had changed, brought that to 0."
+slug: approved-one-version-ran-another
+relatedCases:
+  - slug: human-in-the-loop-deploy
+  - slug: optimistic-lock-version
+  - slug: human-approval-gate-deploy
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>She approved 214 people. It went to 2,140</h2>
+  <div class="tone-junior">
+    <p>
+      A ferry company uses an AI agent to handle cancelled sailings. Before it does anything that matters, such as emailing passengers, it stops and asks a person. One stormy evening the 18:40 was cancelled, and the agent asked to email its 214 passengers. Ingrid, the duty manager, opened the request at 18:49, read it, and pressed Approve at 18:52. The email went to 2,140 people. The demo below replays that evening.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Ingrid read the request correctly. At 18:49 it said 214 people. While she was reading, Jules opened the same request on his own screen. More sailings were likely to be cancelled, so he widened it to everyone booked today or tomorrow, and his edit saved at 18:51. Ingrid's click at 18:52 sent the request's id and a yes. The server ran the request as it stood when the click arrived, which was Jules's version. In the demo, 1,926 people who were never on the 18:40 are told their 18:40 sailing is cancelled.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The approval log reads "request c1, approved by Ingrid, 18:52". Every word of it is true, and it points at a version she never saw. The card had shown the real arguments, taken from the tool call. That is the usual fix for approvals people can't trust, and it was already in place. The missing piece was a link between the yes and the thing it was given for: the click named a request that could still change.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Approve a version, and check it</h2>
+  <div class="tone-junior">
+    <p>
+      An approval means "I have read this, and it may go ahead". That is true only of the exact thing the person read. If other people can change a request while it waits, the Approve button has to say which version was on screen, and the server has to refuse when the request has changed since. Then the card shows what changed, and asks again.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Name the version with a number the server increases on every edit, or with a hash of the arguments. The click sends it with the yes, and the server compares it with the request as it is now. HTTP does the same for writes: the client sends the ETag it read in <code>If-Match</code>, and RFC 9110 says a server must not perform the request when the tag no longer matches, and may answer <code>412 Precondition Failed</code>.
+    </p>
+    <p>
+      In AG-UI, an approval is an interrupt. The run stops, and the next run carries a resume entry that names the interrupt by its id. The docs' approval schema has a required <code>approved</code> and an optional <code>editedArgs</code>, a "Full replacement of the tool args. Not merged." A plain <code>{ approved: true }</code> says nothing about which version it was for, so the approval inbox in front of the agent has to keep track of that.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      This is a time-of-check to time-of-use bug. CWE-367 describes a resource whose state "can change between the check and the use". Here the check is a person reading. After a version check it can reopen in two more places: between the check and the send, if the server checks the version and then reads the request by id again, and in any system between the click and the tool that rebuilds the arguments. Run the stored copy that passed the check, and let the hash travel with the approval so the tool can compare it again before it acts.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The inbox asks again</h2>
+  <div class="tone-junior">
+    <p>
+      Katja, who built the desk's approval inbox, changed what the Approve button sends. It now carries the version and the hash of the card on screen. When an edit has saved in between, the server refuses, nothing is sent, and Ingrid's card shows the new version with the change marked: "Booked today or tomorrow, 2,140 people (was Booked on the 18:40, 214 people; Jules, 18:51)". She can approve that version, or decline it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The demo replays the evening's six approvals. Jules edited two requests while Ingrid was reading them: the email, from 214 to 2,140 people, and a refund for the 21:15, from £58 to £116 each to cover the return leg. With approvals by request id, both ran as edited, and 1,926 more people were emailed and £2,204 more refunded than the versions she read. With the version check, both were refused and asked again. She declined the email, and approved the refund once she saw £116 each.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The refund started an argument. Jules's edit was right, and the old inbox had paid the right amount. Katja kept the check anyway: nobody had approved £4,408, and the log said someone had. A third edit that evening, to the 21:15 email's subject, saved before Ingrid opened the request, and both inboxes ran what she read. An edit causes trouble only between reading and approving, so the check asks again only then.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Approve sends the request id, so the server runs whatever version is there when the click arrives (broken) vs. Approve sends the version on screen, and the server refuses a changed request and asks again (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Edit it while Ingrid reads</h2>
+  <div class="tone-junior">
+    <p>
+      First press "Approve sending to 214 people" on its own, and nothing goes wrong. Then press "Start again", press "Jules saves his edit", and approve. Try it in both versions.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      After Jules's edit the button still says 214, because Ingrid's screen still shows what it loaded. Then press "Play the evening": in the broken version 2 of 6 approvals run a version Ingrid never saw, and in the fixed one 0 do.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The hashes are computed live from the arguments with their keys sorted, using FNV-1a, a short hash that runs synchronously. Real code would use SHA-256 from <code>crypto.subtle.digest()</code>. In the evening, the 21:15 email that Jules edited before Ingrid opened it passes in both versions.
+    </p>
+  </div>
+
+  {% demo {"title":"An approval request edited while someone reads it, approved by request id (broken) or by the version on screen (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo edits an approval request while another person reads it, and shows which version the approval runs.","broken":"Approve by request id","fixed":"Approve the version on screen","label":"Showing: Approve the version on screen"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      When the server refuses, show what changed, who changed it and when, next to the old value, and let the person decide again. The page should never resend the approval by itself with the new version. A refusal means the person has a new question to answer.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Hash the exact arguments the tool will receive, with the tool's name, and leave the card's summary out of it. <code>JSON.stringify()</code> writes keys in the order they were added, so if the page and the server build the arguments in different orders, every approval is refused. Sort the keys first, or use the JSON Canonicalization Scheme of RFC 8785, an informational RFC.
+    </p>
+    <p>
+      A live notice on the card, such as "Jules changed this at 18:51", helps people notice sooner. The server check is still the one that counts, because a page can be asleep, offline or behind.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Building the AG-UI answer from the version Ingrid read fixes half of it: the agent runs what she saw. Jules's edit then disappears without a word, which is the lost update that optimistic locking exists to stop. A data save can re-apply a change on the newer version. An approval can't, because a yes for 214 people says nothing about 2,140. Refuse, and ask the person.
+    </p>
+    <pre class="case-code"><code>const canonical = (v) =&gt; Array.isArray(v) ? `[${v.map(canonical).join(',')}]`
+  : v &amp;&amp; typeof v === 'object' ? `{${Object.keys(v).sort().map((k) =&gt; `${JSON.stringify(k)}:${canonical(v[k])}`).join(',')}}`
+  : JSON.stringify(v);
+
+export async function argsHash(tool, args) {
+  const bytes = new TextEncoder().encode(canonical({ tool, args }));
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+  return Array.from(digest, (b) =&gt; b.toString(16).padStart(2, '0')).join('');
+}
+
+// The inbox server. An edit adds a row to request_versions and bumps requests.version.
+export async function approve(id, seen, user) {
+  const done = await sql`UPDATE requests SET state = 'approved', approved_by = ${user.id}, approved_version = ${seen.version}
+    WHERE id = ${id} AND state = 'open' AND version = ${seen.version} AND args_hash = ${seen.hash}`;
+  if (done.count === 0) return { status: 409, current: await currentVersion(id) }; // the card asks again
+  const { args } = await versionRow(id, seen.version); // the stored copy Ingrid read
+  return resumeRun(id, [{ interruptId: await interruptFor(id), status: 'resolved',
+    payload: { approved: true, editedArgs: args }, metadata: { argsHash: seen.hash, by: user.id } }]);
+}</code></pre>
+    <pre class="case-code"><code>test("an edit between reading and Approve is refused, and nothing is sent", async () =&gt; {
+  const seen = await openCard('c1'); // version 1, 214 people
+  await edit('c1', { audience: 'Booked today or tomorrow', recipients: 2140 }, jules);
+  expect((await approve('c1', seen, ingrid)).status).toBe(409);
+  expect(resumesSent()).toEqual([]);
+});</code></pre>
+    <p>
+      A hash and a version number differ in one case: Jules changes the request and then changes it back. The hash matches what Ingrid read and her approval stands, while a version number asks her again. Both are safe. If a request can't be edited once it is raised, and an edit means withdrawing it and raising a new one with a new id, the id already names one version, and the check adds nothing.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Ingrid read an email request for 214 people and pressed Approve. A minute earlier Jules had changed it to 2,140. What should the server do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Send it to 2,140, because the newest version is what the team wants</button>
+    <button class="case-check__opt">Send it to 214, because that is the version Ingrid approved</button>
+    <button class="case-check__opt" data-correct>Send nothing, and show Ingrid the change so she can decide again</button>
+  </div>
+  <p class="case-check__why">The concept chapter: an approval is true only of the exact thing the person read, so the server refuses when the request has changed since, and the card shows what changed and asks again. The fe-depth chapter adds that sending the old version would quietly undo Jules's edit.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Besides the yes, what should the Approve click send so the server can catch an approval for an old version of the request?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The version number or hash of the arguments the card was showing</button>
+    <button class="case-check__opt">The time of the click, so the server can keep the newest decision</button>
+    <button class="case-check__opt">Nothing more, as long as the card refreshes every few seconds</button>
+  </div>
+  <p class="case-check__why">The concept chapter: name the version with a number the server increases on every edit or a hash of the arguments, and the server compares it with the request as it is now. The fe-depth chapter: a live notice on the card helps, and the server check is the one that counts, because a page can be asleep, offline or behind.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">The server checks the approved version, then reads the request by id again to build the call it sends. What can still go wrong?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Nothing, since the version check passed just before the send</button>
+    <button class="case-check__opt" data-correct>An edit that saves between the check and the read gets sent</button>
+    <button class="case-check__opt">A SHA-256 collision lets two versions share one approval</button>
+  </div>
+  <p class="case-check__why">The concept chapter: this is a time-of-check to time-of-use bug, and it reopens between the check and the send if the server reads the request by id again. Run the stored copy that passed the check, as the fe-depth chapter's code does.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">An approval is true only of the version the person read.</div>
+        <div class="tone-mid">Send the version with the yes, and refuse an approval for a request that has changed since.</div>
+        <div class="tone-staff">Run the exact copy that was approved, and treat any change as a new question for a person.</div>
+      </li>
+    </ul>
+  </div>
+</section>
