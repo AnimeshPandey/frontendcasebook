@@ -29,7 +29,7 @@
   })();
   (function () {
     var KEY = 'casebook-prefs-v1';
-    var D = { voice: true, speed: 1, autoNext: false, talking: true, sounds: false, motion: 'system', keys: true };
+    var D = { voice: true, speed: 1, autoNext: false, talking: true, sounds: false, motion: 'system', keys: true, offline: true };
     var root = document.documentElement;
     var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     function read() {
@@ -64,6 +64,18 @@
       if (e.target.closest && e.target.closest('input, select, textarea, [contenteditable]:not([contenteditable="false"]), [role="application"], .case-demo, dialog[open]')) return;
       window.applyTheme(/^(dark|blueprint|thermal|high-contrast)$/.test(root.dataset.theme) ? 'light' : 'dark');
     });
+  })();
+  (function () {
+    var sw = navigator.serviceWorker;
+    if (!sw || navigator.webdriver) return;
+    function off() {
+      if (sw.controller) sw.controller.postMessage('off');
+      sw.getRegistrations().then(function (rs) { rs.forEach(function (r) { r.unregister(); }); }).catch(function () {});
+      if (window.caches) caches.keys().then(function (ks) { ks.forEach(function (k) { if (k.indexOf('casebook-') === 0) caches.delete(k); }); });
+    }
+    function sync() { if (CasebookPrefs.get('offline')) sw.register('{{ '/sw.js' | url }}').catch(function () {}); else off(); }
+    addEventListener('load', sync);
+    document.addEventListener('casebook-prefs-change', function (e) { if (e.detail && e.detail.key === 'offline') sync(); });
   })();
   </script>
 
