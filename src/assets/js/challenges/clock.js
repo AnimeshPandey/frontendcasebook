@@ -9,6 +9,7 @@
   const turn = () => new Promise((done) => { waiting.push(done); lane.port2.postMessage(0); });
 
   let now = 0;
+  let hidden = false;
   let ids = 0;
   const timers = new Map();
   const frames = new Map();
@@ -91,7 +92,7 @@
   const nextStop = () => {
     let next = Infinity;
     for (const { at } of timers.values()) next = Math.min(next, at);
-    if (frames.size || moving.size) next = Math.min(next, (Math.floor(now / FRAME) + 1) * FRAME);
+    if ((frames.size && !hidden) || moving.size) next = Math.min(next, (Math.floor(now / FRAME) + 1) * FRAME);
     return next;
   };
 
@@ -109,9 +110,12 @@
       }
       if (now % FRAME === 0) {
         moveAnimations();
-        const batch = [...frames.values()];
-        frames.clear();
-        for (const fn of batch) report(() => fn(now));
+        // A hidden page gets no animation frames, as in a browser.
+        if (!hidden) {
+          const batch = [...frames.values()];
+          frames.clear();
+          for (const fn of batch) report(() => fn(now));
+        }
       }
       await settle();
     }
@@ -142,5 +146,10 @@
     settle,
     now: () => now,
     moving: () => [...moving.keys()].map((a) => a.effect?.target).filter(Boolean),
+    count: () => {
+      const intervals = [...timers.values()].filter((t) => t.every).length;
+      return { frames: frames.size, intervals, timeouts: timers.size - intervals };
+    },
+    hide: (on) => { hidden = on; },
   };
 })();

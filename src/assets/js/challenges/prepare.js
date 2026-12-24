@@ -93,7 +93,8 @@ export function prepareFiles(files, { trusted = [] } = {}) {
   const html = files['index.html'] ?? '';
   const script = html.search(/<script\b/i);
   if (script !== -1) throw new CodeError('Scripts in index.html are switched off here. Put the code in main.js.', 'index.html', html.slice(0, script).split('\n').length);
-  return { modules, html, css: files['styles.css'] ?? '' };
+  const texts = Object.fromEntries(names.filter((n) => !/\.(js|html|css)$/.test(n)).map((n) => [n, files[n]]));
+  return { modules, html, css: files['styles.css'] ?? '', texts };
 }
 
 const dataUrl = (name, code) => `data:text/javascript;file=${name};charset=utf-8,${encodeURIComponent(code)}`;
@@ -102,7 +103,7 @@ const inScript = (code) => code.replace(/<(?=\/script|!--)/gi, '\\x3C');
 // No nonce here: browsers pass one on to imports, which would let code load modules from anywhere.
 const POLICY = "default-src 'none'; script-src 'unsafe-inline' data:; worker-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'";
 
-export function buildDocument({ modules, html, css }, { runtime, net = '', tape, tests, config }) {
+export function buildDocument({ modules, html, css, texts = {} }, { runtime, net = '', tape, tests, config }) {
   const imports = { 'casebook-tape': dataUrl('tape.js', prepareGiven(tape)), 'casebook-tests': dataUrl('tests.js', tests ?? 'export default []'), 'casebook/net': dataUrl('net.js', net) };
   for (const [name, code] of Object.entries(modules)) imports[id(name)] = dataUrl(name, code);
   const json = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
@@ -110,7 +111,7 @@ export function buildDocument({ modules, html, css }, { runtime, net = '', tape,
 <meta http-equiv="Content-Security-Policy" content="${POLICY}">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>Preview</title>
 <style>:where(body) { background: #fff; color: #000; }</style>
-<script>window.__casebook = ${json({ ...config, css })}</script>
+<script>window.__casebook = ${json({ ...config, css, files: texts })}</script>
 <script>${inScript(runtime)}</script>
 <script type="importmap">${json({ imports })}</script>
 <script type="module">import tape from 'casebook-tape'; import tests from 'casebook-tests'; __casebookStart(tape, tests);</script>

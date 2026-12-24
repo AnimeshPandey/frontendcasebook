@@ -89,5 +89,19 @@
     }, { once: true });
     addEventListener('load', () => post('ready'));
   };
+  // Off screen or in a hidden tab, frames slow down without the page being at fault.
+  if (cfg.longest && !cfg.test) addEventListener('load', () => {
+    let last = 0;
+    let most = 0;
+    let seen = true;
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; last = 0; }).observe(document.documentElement);
+    document.addEventListener('visibilitychange', () => { last = 0; });
+    const beat = (at) => {
+      if (last && at - last > most) post('longest', { ms: Math.round((most = at - last)) });
+      last = seen && !document.hidden ? at : 0;
+      requestAnimationFrame(beat);
+    };
+    requestAnimationFrame(beat);
+  });
   window.__casebookFrame = { cfg, post };
 })();

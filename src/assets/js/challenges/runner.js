@@ -67,8 +67,8 @@ document.addEventListener('visibilitychange', () => {
 
 function currentFiles() {
   if (state.mode !== 'blocks') return { ...data.starter, ...state.files };
-  const { base, styles } = data.stages[state.view - 1];
-  return { ...data.starter, ...(styles && { 'styles.css': styles }), 'main.js': blocks ? assemble(base, blocks.lines()) : base };
+  const { base, files } = data.stages[state.view - 1];
+  return { ...data.starter, ...files, 'main.js': blocks ? assemble(base, blocks.lines()) : base };
 }
 
 function showFile(name) {
@@ -215,11 +215,12 @@ function openPreview(parts, code) {
     showFocus({ text: '' });
     $('dark-said').textContent = 'Nothing yet.';
   }
+  if (data.longest) $('longest').hidden = true;
   const open = (which, titleText, onMessage) => new Promise((done) => {
     const timer = setTimeout(() => done('slow'), 4000);
     const answer = (value) => { clearTimeout(timer); done(value); };
     const frame = openFrame($('preview'), which, {
-      title: titleText, runtime: dark ? code.dark : code.preview, net: code.net, tape: data.tape, config: { reduced },
+      title: titleText, runtime: dark ? code.dark : code.preview, net: code.net, tape: data.tape, config: { reduced, longest: data.longest },
       onMessage(message) {
         if (message.type === 'ready') answer('ready');
         if (message.type === 'stuck') answer('stuck');
@@ -238,6 +239,10 @@ function openPreview(parts, code) {
     if (message.type === 'log') addLog(message);
     if (message.type === 'focus') showFocus(message);
     if (message.type === 'said') $('dark-said').textContent = message.text;
+    if (message.type === 'longest') {
+      $('longest').hidden = false;
+      $('longest-ms').textContent = `${message.ms} ms`;
+    }
   });
   if (!$('compare').checked || dark) return mine;
   $('preview').classList.add('is-comparing');

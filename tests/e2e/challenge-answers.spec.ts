@@ -64,7 +64,7 @@ for (const slug of SLUGS) {
       for (let turn = 0; turn < REPEAT; turn += 1) {
         for (const [i, stage] of data.stages.entries()) {
           const main = stage.blocks ? fill(stage.base, stage.blocks) : stage.base;
-          const outcomes = await runAll(page, { 'main.js': main, ...(stage.styles && { 'styles.css': stage.styles }) });
+          const outcomes = await runAll(page, { ...stage.files, 'main.js': main });
           expect(failing(outcomes, data.tests, i + 1), `stage ${i + 1}, turn ${turn}`).toEqual([]);
           // Later stages' tests may provoke errors this stage's code is not yet asked to handle.
           const own = outcomes.filter((o) => data.tests.find((t: Test) => t.id === o.id).stage <= i + 1);

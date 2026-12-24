@@ -14,6 +14,7 @@ const SHAPES = {
   still: () => ({}),
   focus: (d) => ({ text: text(d.text), x: count(d.x), y: count(d.y), w: count(d.w), h: count(d.h) }),
   said: (d) => ({ text: text(d.text) }),
+  longest: (d) => ({ ms: count(d.ms) }),
   result: (d) => ({
     pass: d.pass === true,
     what: text(d.what),
