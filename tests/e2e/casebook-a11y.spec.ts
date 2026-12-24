@@ -5,7 +5,7 @@ import tokens from '../../lib/tokens.js';
 const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const { THEMES } = tokens;
 const DEFAULT_PAGES = [
-  '/book/kit/', '/book/kit/adr-template/', '/book/cheatsheet/', '/book/plan/', '/book/designs/01-typeahead/', '/book/red-flags/', '/book/challenges/', '/book/labs/', '/book/numbers/', '/book/map/', '/book/part-13/',
+  '/book/kit/', '/book/kit/adr-template/', '/book/cheatsheet/', '/book/plan/', '/book/designs/01-typeahead/', '/book/red-flags/', '/book/challenges/', '/book/challenges/01-debounce-throttle/', '/book/labs/', '/book/numbers/', '/book/map/', '/book/part-13/',
   '/',
   '/writing/',
   '/library/',
