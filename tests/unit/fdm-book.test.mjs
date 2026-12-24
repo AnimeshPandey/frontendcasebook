@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'module';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { parseDemoTables, num, challengeBlocks, splitDiff } from '../../scripts/content/sync-fdm.mjs';
+import { parseDemoTables, num, challengeBlocks, splitDiff, checkRecord } from '../../scripts/content/sync-fdm.mjs';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -107,5 +107,16 @@ describe('splitDiff', () => {
     assert.deepEqual([a.file, a.added, a.removed], ['x/a.ts', 2, 1]);
     assert.ok(a.diff.startsWith('@@ -1,2 +1,3 @@') && !a.diff.includes('+++'));
     assert.deepEqual([b.file, b.added, b.removed], ['x/b.ts', 1, 1]);
+  });
+});
+
+describe('checkRecord', () => {
+  it('reads each chapter\'s counts and claims, with escaped pipes and elided links', () => {
+    const md = `# Fact check of Part 1\n\nintro\n\n## 01 · Debounce\n\n2 claims checked: 1 correct, 1 fixed, 0 tightened, 0 softened, 0 match the demo.\n\n| # | Claim | Where | Source | Verdict | Change |\n|---|---|---|---|---|---|\n| 1 | A \`a \\| b\` union | Trade-offs | [MDN](https://developer.mozilla.org/) | correct | none |\n| 2 | Old text | Quiz | x.ts:1 | fixed | now [\`Y\`](…) is said |\n\n## 02 · Event Loop\n\n0 claims checked: 0 correct, 0 fixed, 0 tightened, 0 softened, 0 match the demo.\n`;
+    const [a, b] = checkRecord(md, { '01': '01-debounce' });
+    assert.deepEqual([a.num, a.checked, a.correct, a.fixed, a.claims.length], ['01', 2, 1, 1, 2]);
+    assert.equal(a.claims[0].claim, 'A `a | b` union');
+    assert.equal(a.claims[1].change, 'now `Y` is said');
+    assert.equal(b.num, '02');
   });
 });

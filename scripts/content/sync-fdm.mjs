@@ -239,6 +239,32 @@ function challenges(dir, list) {
   });
 }
 
+const COUNTS = /^(\d+) claims checked: (\d+) correct, (\d+) fixed, (\d+) tightened, (\d+) softened, (\d+) match the demo\.$/m;
+const COUNT_KEYS = ['checked', 'correct', 'fixed', 'tightened', 'softened', 'demo'];
+export function checkRecord(md, slugByNum = {}) {
+  const cell = (c) => rewriteLinks(c.replace(/\\\|/g, '|').replace(/\[([^\]]+)\]\(…\)/g, '$1').trim(), 'docs/checks', slugByNum);
+  return md.split(/^## (?=\d{2,3} · )/m).slice(1).map((sec) => ({
+    num: sec.match(/^\d{2,3}/)[0],
+    ...Object.fromEntries(sec.match(COUNTS).slice(1).map((v, i) => [COUNT_KEYS[i], Number(v)])),
+    claims: [...sec.matchAll(/^\| (\d+) \| (.+) \|$/gm)].map((m) => {
+      const cells = m[2].split(/(?<!\\) \| /).map(cell);
+      if (cells.length !== 5) throw new Error(`check ${sec.slice(0, 6)} claim ${m[1]}: ${cells.length} cells`);
+      const [claim, where, source, verdict, change] = cells;
+      return { n: Number(m[1]), claim, where, source, verdict, change };
+    }),
+  }));
+}
+
+function checks(dir, slugByNum) {
+  const files = fs.readdirSync(path.join(dir, 'docs/checks')).filter((f) => /^part-\d+\.md$/.test(f)).sort();
+  const intro = read(dir, `docs/checks/${files[0]}`);
+  return {
+    verdicts: intro.match(/Verdicts: (.+)$/m)[1].trim(),
+    source: `${TREE}/docs/checks`,
+    chapters: files.flatMap((f) => checkRecord(read(dir, `docs/checks/${f}`), slugByNum).map((r) => ({ ...r, slug: slugByNum[r.num], source: `${BLOB}/docs/checks/${f}` }))),
+  };
+}
+
 const ENGINES = ['chromium', 'firefox', 'webkit'];
 export function glossary(md, slugByNum) {
   return [...md.matchAll(/^- \*\*(.+?)\*\*: (.+)$/gm)].map((m) => ({ name: m[1].trim(), def: rewriteLinks(m[2].trim(), 'docs', slugByNum) }));
@@ -280,6 +306,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     labs: labs(dir, Object.fromEntries(list.map((c) => [c.num, c.slug]))),
     glossary: glossary(read(dir, 'docs/GLOSSARY.md'), Object.fromEntries(list.map((c) => [c.num, c.slug]))),
     challenges: challenges(dir, list),
+    checks: checks(dir, Object.fromEntries(list.map((c) => [c.num, c.slug]))),
   };
   for (const [k, v] of Object.entries(out)) fs.writeFileSync(path.join(OUT, `${k}.json`), JSON.stringify(v) + '\n');
   fs.rmSync(dir, { recursive: true, force: true });
