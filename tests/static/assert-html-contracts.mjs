@@ -114,7 +114,7 @@ for (const [file, needles] of Object.entries({
   'book/challenges/143-authorization-in-sync-engines/index.html': ['Hint 1: what the tests check', 'Hint 2: the test code', 'The reference solution', '<ins>+'],
   'book/checks/index.html': ['6,919 claims', 'href="/book/checks/143-authorization-in-sync-engines/"'],
   'book/checks/01-debounce-throttle/index.html': ['What changed (10)', 'Correct as written (20)', 'Matches the demo or the code (22)'],
-  'book/01-debounce-throttle/index.html': ['href="/book/challenges/01-debounce-throttle/"', 'href="/book/checks/01-debounce-throttle/"'],
+  'book/01-debounce-throttle/index.html': ['href="/book/challenges/01-debounce-throttle/"', 'href="/book/checks/01-debounce-throttle/"', 'href="/book/rounds/01-typeahead/"'],
   'book/comparisons/index.html': ['data-compare-filter', 'New in v3.1.0', 'href="/book/53-client-resilience-patterns/#demo-h"'],
   'book/diagrams/index.html': ['src="/fdm/diagrams/143-authorization-in-sync-engines.svg"', 'loading="lazy"'],
   'book/map/index.html': ['class="book-map__svg"', 'Leads to'],

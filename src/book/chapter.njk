@@ -127,6 +127,16 @@ permalink: "/book/{{ ch.slug }}/index.html"
   </section>
   {% endif %}
 
+  {% set rounds = [] %}{% for r in fdm.interviews %}{% if ch.num in r.chapters %}{% set rounds = (rounds.push(r), rounds) %}{% endif %}{% endfor %}
+  {% if rounds.length %}
+  <section class="book-related" aria-labelledby="rounds-h">
+    <h2 id="rounds-h">Design rounds that use this chapter</h2>
+    <ul role="list">
+      {% for r in rounds %}<li><a href="{{ ('/book/rounds/' ~ r.slug ~ '/') | url }}">{{ r.title }}</a></li>{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
   {% for r in fdm.checks.chapters %}{% if r.num == ch.num %}
   <section class="book-related" aria-labelledby="know-h">
     <h2 id="know-h">How we know</h2>
