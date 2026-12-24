@@ -1,0 +1,36 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: cases
+title: "The agent path: one request, start to finish"
+description: Follow one request to an AI feature, from the question to the eval, through the Casebook's agent cases in order, one sentence each.
+permalink: /agents/index.html
+---
+<link rel="stylesheet" href="{{ '/assets/css/reader.css' | url }}" />
+<div class="casebook-hub reader">
+  <p class="reader__kicker"><a href="{{ '/tracks/' | url }}">Learning paths</a></p>
+  <h1 class="casebook-hub__title">The agent path</h1>
+  <p class="reader__intro">The Casebook has three tracks about agents and AI features, and some of their cases cover the same idea. This path picks one case for each thing that happens to a single request, in the order it happens.</p>
+  <p class="reader__progress" data-path-progress hidden></p>
+
+  {% for s in agentPath %}
+  <section class="reader-stage" aria-labelledby="stage-{{ loop.index }}">
+    <h2 class="reader-stage__name" id="stage-{{ loop.index }}">{{ s.name }}</h2>
+    <p class="reader-stage__line">{{ s.line }}</p>
+    <ol class="reader-path" role="list" data-path>
+      {% for c in s.cases %}
+      <li class="reader-path__row" data-slug="{{ c.slug }}">
+        <span class="reader-path__n" aria-hidden="true">{{ c.n }}</span>
+        <div class="reader-path__body">
+          <h3 class="reader-path__title"><a href="{{ ('/' ~ c.slug ~ '/') | url }}"><span class="visually-hidden">{{ c.n }}. </span>{{ c.title }}</a><span class="reader-path__done" data-done hidden> Read</span></h3>
+          <p class="reader-path__line">{{ c.line }}</p>
+          {% if c.also %}<p class="reader-path__meta">Same idea from another side: <a href="{{ ('/' ~ c.also.slug ~ '/') | url }}">{{ c.also.title }}</a></p>{% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endfor %}
+
+  <p class="reader__rule">Each case belongs to one of the <a href="{{ '/tracks/agent-architecture/' | url }}">Agent Architecture</a>, <a href="{{ '/tracks/agentic-ai/' | url }}">Agentic AI</a> and <a href="{{ '/tracks/ai-frontend-integration/' | url }}">AI Frontend Integration</a> tracks, which hold the rest. New agent cases join this page on the day they go live.</p>
+</div>
+<script src="{{ '/assets/js/reader-paths.js' | url }}" defer></script>

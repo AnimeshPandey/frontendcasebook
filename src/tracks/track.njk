@@ -1,0 +1,39 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: cases
+pagination:
+  data: trackPaths
+  size: 1
+  alias: id
+  addAllPagesToCollections: true
+permalink: "/tracks/{{ id }}/index.html"
+eleventyComputed:
+  title: "{{ id | trackLabel }}: every case in reading order"
+  description: "The {{ trackPaths[id] | length }} {{ id | trackLabel }} cases in The Frontend Casebook, in the order to read them, each with a demo you can break and fix."
+---
+{% set path = trackPaths[id] %}
+{% set label = id | trackLabel %}
+{% set planned = (tracksProgress | selectattr('track', 'equalto', id) | first).total %}
+<link rel="stylesheet" href="{{ '/assets/css/reader.css' | url }}" />
+<div class="casebook-hub reader">
+  <p class="reader__kicker"><a href="{{ '/tracks/' | url }}">Learning paths</a></p>
+  <h1 class="casebook-hub__title">{{ label }}</h1>
+  <p class="reader__intro">{{ path | length }} cases, in the order to read them.{% if planned > path | length %} {{ planned - (path | length) }} more are written and scheduled.{% endif %}</p>
+  <p class="reader__actions"><a href="{{ ('/tracks/' ~ id ~ '/cheatsheet/') | url }}">Cheat sheet</a> <a href="{{ ('/quiz/?t=' ~ id) | url }}">Quiz on this track</a></p>
+  <p class="reader__progress" data-path-progress hidden></p>
+
+  <ol class="reader-path" role="list" data-path>
+    {% for e in path %}
+    <li class="reader-path__row" data-slug="{{ e.case.slug }}">
+      <span class="reader-path__n" aria-hidden="true">{{ loop.index }}</span>
+      <div class="reader-path__body">
+        <h2 class="reader-path__title"><a href="{{ ('/' ~ e.case.slug ~ '/') | url }}"><span class="visually-hidden">{{ loop.index }}. </span>{{ e.case.title }}</a><span class="reader-path__done" data-done hidden> Read</span></h2>
+        <p class="reader-path__meta">{{ e.case.principle }}{% if e.case.tier == 'pro' %} · <span title="A harder topic. Free to read, like every case.">Advanced</span>{% endif %}{% if e.chapter %} · <a href="{{ ('/book/' ~ e.chapter.slug ~ '/') | url }}">Book chapter {{ e.chapter.num }}</a> <span class="reader-path__level">{{ e.chapter.level }}</span>{% endif %}</p>
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+
+  <p class="reader__rule">How the order is chosen: a case comes after any case whose book chapter it builds on. Otherwise lower book levels come first, then free topics before Advanced ones, then older cases before newer. <a href="{{ '/tracks/#order' | url }}">More on the order</a></p>
+</div>
+<script src="{{ '/assets/js/reader-paths.js' | url }}" defer></script>

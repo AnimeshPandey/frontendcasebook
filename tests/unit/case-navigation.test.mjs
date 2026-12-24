@@ -7,6 +7,8 @@ import { fileURLToPath } from 'url';
 const require = createRequire(import.meta.url);
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const { caseNav, liveCases, liveCaseCount, hubGridCases } = require(path.join(ROOT, 'lib/case-navigation.js'));
+const { trackPaths } = require(path.join(ROOT, 'lib/track-paths.js'));
+const pathOf = (track) => trackPaths()[track].map((e) => e.case.slug);
 
 describe('case-navigation', () => {
   it('exports live case count', () => {
@@ -32,21 +34,22 @@ describe('case-navigation', () => {
     assert.ok(nav);
     assert.equal(nav.current.slug, 'abort-controller-ghost-updates');
     assert.ok(nav.next);
-    assert.equal(nav.trackIndex, 1);
+    assert.equal(nav.trackIndex, pathOf('javascript').indexOf('abort-controller-ghost-updates') + 1);
     assert.ok(nav.trackTotal >= 1);
     assert.ok(nav.liveTotal === liveCaseCount);
     assert.match(nav.trackLabel, /Javascript/i);
   });
 
-  it('next in track differs from current when multiple in track', () => {
-    const multiTrack = liveCases.filter((c) => c.track === 'javascript');
-    if (multiTrack.length < 2) return;
-    const nav = caseNav(multiTrack[0].slug);
-    assert.notEqual(nav.next.slug, nav.current.slug);
-    assert.equal(
-      liveCases.filter((c) => c.track === multiTrack[0].track).findIndex((c) => c.slug === nav.next.slug),
-      1
-    );
+  it('next and previous in a track follow its reading path', () => {
+    for (const track of Object.keys(trackPaths())) {
+      const order = pathOf(track);
+      order.forEach((slug, i) => {
+        const nav = caseNav(slug);
+        assert.equal(nav.trackIndex, i + 1, slug);
+        if (order[i + 1]) assert.equal(nav.next.slug, order[i + 1], slug);
+        if (i > 0) assert.equal(nav.prev.slug, order[i - 1], slug);
+      });
+    }
   });
 
   it('wraps next when last in track', () => {

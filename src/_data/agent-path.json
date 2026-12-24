@@ -1,0 +1,59 @@
+{
+  "stages": [
+    {
+      "name": "Ask",
+      "line": "Someone types a question. The page sends it to the model with whatever else it chose to include.",
+      "cases": [
+        { "slug": "context-window-budget", "line": "Send what the model needs to answer, not the whole file: more context is not better context." },
+        { "slug": "prompt-injection-ui-input", "line": "Text a user pastes can carry instructions. Pass it as marked data and check every tool call in code." }
+      ]
+    },
+    {
+      "name": "Stream",
+      "line": "The answer comes back a few words at a time, and the page has to draw it as it arrives.",
+      "cases": [
+        { "slug": "streaming-tokens-ui-buffer", "line": "Collect tokens outside state and render once per frame, not once per token." },
+        { "slug": "markdown-render-sanitize", "line": "A model's Markdown can hold a script. Sanitise the HTML before it reaches the page.", "also": "prompt-injection-xss" }
+      ]
+    },
+    {
+      "name": "Use a tool",
+      "line": "The model decides it needs to look something up or change something, and asks the page to run a tool.",
+      "cases": [
+        { "slug": "agent-loop-plan-act-observe", "line": "Plan, act, look at what really happened, then plan again, with a step limit and a way to stop.", "also": "agent-loop-plan-act" },
+        { "slug": "tool-schema-validation-zod", "line": "A tool's arguments come from the model, so check them at run time before you show or use them." },
+        { "slug": "tool-call-panel-transparency", "line": "Show each step in plain words, including errors and retries, instead of a spinner and \"Done\"." }
+      ]
+    },
+    {
+      "name": "Ask permission",
+      "line": "Before anything that cannot be undone, the agent stops and a person decides.",
+      "cases": [
+        { "slug": "human-approval-gate-deploy", "line": "Propose and run in two steps: show the real parameters and wait for an explicit approval.", "also": "human-in-the-loop-deploy" }
+      ]
+    },
+    {
+      "name": "Fail",
+      "line": "The provider says slow down, or stops answering at all.",
+      "cases": [
+        { "slug": "rate-limit-ui-cooldown", "line": "A 429 means wait. Show the countdown on the button and keep the person's prompt." },
+        { "slug": "fallback-model-degraded", "line": "Give every model call a timeout, a retry and a way to keep working when the model is down." }
+      ]
+    },
+    {
+      "name": "Resume",
+      "line": "The conversation runs long, or the page reloads in the middle of a run.",
+      "cases": [
+        { "slug": "memory-window-summarize", "line": "A sliding window forgets what was said first. Summarise older messages into facts and keep recent ones whole." },
+        { "slug": "durable-agent-runs", "line": "Give every email, payment and write a key made from the run and the step, so a replayed run does not send it twice." }
+      ]
+    },
+    {
+      "name": "Be judged",
+      "line": "Someone changes the prompt or the model. Did the answers get better or worse?",
+      "cases": [
+        { "slug": "evals-regression-golden", "line": "Keep a fixed set of inputs, grade the output with checks, and run it on every prompt change.", "also": "evals-for-ui-diffs" }
+      ]
+    }
+  ]
+}

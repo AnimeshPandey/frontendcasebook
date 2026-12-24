@@ -7,6 +7,7 @@ module.exports = class {
       id: t.track,
       label: t.label,
       url: `${site.url}cases/?track=${t.track}`,
+      ...(t.live ? { pathUrl: `${site.url}tracks/${t.track}/` } : {}),
       liveCases: t.live,
       plannedCases: t.total,
     }));

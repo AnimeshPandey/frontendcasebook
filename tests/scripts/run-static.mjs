@@ -45,6 +45,7 @@ const scripts = [
   'assert-library-categories.mjs',
   'assert-challenges-unlisted.mjs',
   'assert-token-colours.mjs',
+  'assert-reader-pages.mjs',
 ];
 
 let failed = 0;

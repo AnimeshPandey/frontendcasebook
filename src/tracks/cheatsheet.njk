@@ -1,0 +1,33 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: cases
+pagination:
+  data: trackPaths
+  size: 1
+  alias: id
+  addAllPagesToCollections: true
+permalink: "/tracks/{{ id }}/cheatsheet/index.html"
+eleventyComputed:
+  title: "{{ id | trackLabel }} cheat sheet"
+  description: "The takeaways of all {{ trackPaths[id] | length }} {{ id | trackLabel }} cases on one page, at junior, mid and staff depth, in reading order."
+---
+{% set label = id | trackLabel %}
+<link rel="stylesheet" href="{{ '/assets/css/reader.css' | url }}" />
+<div class="casebook-hub reader reader--sheet">
+  <p class="reader__kicker"><a href="{{ '/tracks/' | url }}">Learning paths</a> · <a href="{{ ('/tracks/' ~ id ~ '/') | url }}">{{ label }}</a></p>
+  <h1 class="casebook-hub__title">{{ label }} cheat sheet</h1>
+  <p class="reader__intro">What each case says to remember, at each reading level, taken from the case itself. Same order as the <a href="{{ ('/tracks/' ~ id ~ '/') | url }}">track</a>.</p>
+
+  {% for e in trackPaths[id] %}
+  <section class="reader-sheet" aria-labelledby="sheet-{{ e.case.slug }}">
+    <h2 class="reader-sheet__title" id="sheet-{{ e.case.slug }}"><a href="{{ ('/' ~ e.case.slug ~ '/') | url }}">{{ e.case.title }}</a></h2>
+    {% for t in e.case.slug | takeaways %}
+    <dl class="reader-sheet__levels">
+      <div><dt>Junior</dt><dd>{{ t.junior | safe }}</dd></div>
+      <div><dt>Mid</dt><dd>{{ t.mid | safe }}</dd></div>
+      <div><dt>Staff</dt><dd>{{ t.staff | safe }}</dd></div>
+    </dl>
+    {% endfor %}
+  </section>
+  {% endfor %}
+</div>

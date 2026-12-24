@@ -1,0 +1,34 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: cases
+title: Learning paths
+description: Every track in The Frontend Casebook as a path, with its cases in the order to read them and a cheat sheet of what each one says to remember.
+permalink: /tracks/index.html
+---
+<link rel="stylesheet" href="{{ '/assets/css/reader.css' | url }}" />
+<div class="casebook-hub reader">
+  <h1 class="casebook-hub__title">Learning paths</h1>
+  <p class="reader__intro">Pick a track and read its cases in order. Each one has a demo to break and fix, and a cheat sheet of what to remember.</p>
+  <p class="reader__feature"><a href="{{ '/agents/' | url }}">The agent path</a>: follow one request to an AI feature from the question to the eval, one case per step.</p>
+
+  <ul class="reader-tracks" role="list">
+    {% for id, path in trackPaths %}
+    <li class="reader-tracks__row">
+      <h2 class="reader-tracks__name"><a href="{{ ('/tracks/' ~ id ~ '/') | url }}">{{ id | trackLabel }}</a></h2>
+      <p class="reader-tracks__meta">{{ path | length }} cases · starts with {{ path[0].case.title }} · <a href="{{ ('/tracks/' ~ id ~ '/cheatsheet/') | url }}">Cheat sheet<span class="visually-hidden"> for {{ id | trackLabel }}</span></a></p>
+      <p class="reader-tracks__count" data-track-slugs="{% for e in path %}{{ e.case.slug }} {% endfor %}" hidden></p>
+    </li>
+    {% endfor %}
+  </ul>
+
+  <h2 class="reader__h2" id="order">How the order is chosen</h2>
+  <p class="reader__rule">Most cases go with a chapter of <a href="{{ '/book/' | url }}">the book</a>, and each chapter has a level from L3 to L6 and a list of chapters it builds on. Inside a track:</p>
+  <ol class="reader__steps">
+    <li>A case comes after any case whose chapter its own chapter builds on, even when that one is harder.</li>
+    <li>Otherwise lower levels come first.</li>
+    <li>At the same level, free topics come before Advanced ones, then older cases before newer.</li>
+    <li>Cases with no book chapter come last.</li>
+  </ol>
+  <p class="reader__rule">The "Continue to next case" button at the end of each case follows the same order.</p>
+</div>
+<script src="{{ '/assets/js/reader-paths.js' | url }}" defer></script>
