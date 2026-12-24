@@ -1,0 +1,27 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: book
+bookStyles: true
+title: "How we know: every claim in the book checked against a primary source"
+description: "6,919 claims in the 143 chapters of frontend-design-mastery, each checked against a spec, MDN, a vendor's docs or by running the code, with the source, the verdict and what changed."
+permalink: /book/checks/index.html
+---
+{% set t = { checked: 0, correct: 0, fixed: 0, tightened: 0, softened: 0, demo: 0 } %}
+{% for r in fdm.checks.chapters %}{% set t = { checked: t.checked + r.checked, correct: t.correct + r.correct, fixed: t.fixed + r.fixed, tightened: t.tightened + r.tightened, softened: t.softened + r.softened, demo: t.demo + r.demo } %}{% endfor %}
+{% set heading = "How we know" %}{% set source = fdm.checks.source %}
+{% set lede = "Every checkable claim in the chapters, their interview questions and quiz, and what the code says it does, was checked in December 2026 against a primary source (a spec, MDN, a browser vendor's or library's own docs or source) or by running it. A claim that could not be verified was softened or removed." %}
+<div class="casebook-hub book book-flags book-checks">
+  {% include 'partials/book-head.njk' %}
+  <p class="book-checks__total">{{ t.checked | num }} claims: {{ t.correct | num }} correct, {{ t.fixed }} fixed, {{ t.tightened }} tightened, {{ t.softened }} softened, {{ t.demo | num }} match the demo.</p>
+  <p>Verdicts: {{ fdm.checks.verdicts | fdmInline | safe }}</p>
+  {% for part in fdm.parts %}
+  <section class="book-flags__chapter" aria-labelledby="checks-part-{{ part.n }}">
+    <h2 id="checks-part-{{ part.n }}">Part {{ part.n }}: {{ part.name }}</h2>
+    <ul class="book-numbers__list">
+      {% for r in fdm.checks.chapters %}{% set ch = r.num | bookChapter %}{% if ch.part == part.n %}
+      <li><a href="{{ ('/book/checks/' ~ r.slug ~ '/') | url }}">{{ r.num }} · {{ ch.title }}</a><p>{{ r.checked }} claims{% if r.fixed %}, {{ r.fixed }} fixed{% endif %}{% if r.tightened %}, {{ r.tightened }} tightened{% endif %}{% if r.softened %}, {{ r.softened }} softened{% endif %}</p></li>
+      {% endif %}{% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+</div>

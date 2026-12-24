@@ -1,0 +1,70 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: cases
+title: "Performance trace explainer"
+description: "Drop a performance trace saved from the Chrome DevTools Performance panel, Playwright, Puppeteer or Lighthouse. It finds slow interactions and splits each into input delay, processing and presentation delay, lists long tasks with the script that ran, forced reflows, LCP and layout shifts, each linked to the case that explains the fix. Read in your browser; nothing is uploaded."
+hubStyles: true
+toolStyles: true
+toolCsp: "connect-src 'self'; form-action 'none'"
+permalink: /tools/trace/index.html
+---
+{% from "partials/tools.njk" import intake, privacy, builtWith %}
+<link rel="stylesheet" href="{{ '/assets/css/tools-trace.css' | url }}">
+<div class="casebook-hub tool" data-tool="trace">
+  <header class="casebook-hub__hero">
+    <p class="tool-crumb"><a href="{{ '/tools/' | url }}">Tools</a></p>
+    <h1 class="casebook-hub__title">{{ tools.trace.title }}</h1>
+    <p class="casebook-hub__subtitle">{{ tools.trace.summary }}</p>
+  </header>
+  <details class="tool-how">
+    <summary>Where to get a trace</summary>
+    <ul>
+      <li>Chrome DevTools: open the Performance panel, record while you load the page or use it, stop, then choose Save trace. A <code>.json</code> or <code>.json.gz</code> file both work.</li>
+      <li>Playwright, Chromium only: <code>await browser.startTracing(page)</code>, use the page, then write <code>await browser.stopTracing()</code> to a file.</li>
+      <li>Puppeteer: <code>await page.tracing.start({ path: 'trace.json' })</code>, then <code>await page.tracing.stop()</code>.</li>
+      <li>Lighthouse: <code>lighthouse &lt;url&gt; --save-assets</code> writes a <code>.trace.json</code> beside the report.</li>
+    </ul>
+    <p>Perfetto's own format and Firefox profiles cannot be read here.</p>
+  </details>
+  <details class="tool-how">
+    <summary>What it checks</summary>
+    <ul>
+      <li>Interactions from the browser's <a href="https://w3c.github.io/event-timing/">Event Timing</a> entries, the slowest event of each standing for it, as <a href="https://web.dev/articles/inp">INP</a> counts them. Each is split into the three parts <a href="https://web.dev/articles/optimize-inp">web.dev describes</a>: input delay, processing and presentation delay. Over 200 ms is slow. The browser rounds each duration to 8 ms.</li>
+      <li>Long tasks: tasks on the page's main thread longer than 50 ms, as the <a href="https://w3c.github.io/longtasks/">Long Tasks</a> spec counts them, with the time split into scripting, style, layout, paint, parsing and garbage collection, and the scripts that ran longest. Blocking time adds up the part of each long task over 50 ms.</li>
+      <li>Forced reflows: style or layout work that a script asked for while it ran, grouped by the function that asked.</li>
+      <li>LCP and FCP, timed from the start of the navigation, and CLS as the largest window of shifts with no recent input, as <a href="https://web.dev/articles/cls">web.dev</a> defines it. LCP over 2.5 s and CLS over 0.1 are flagged.</li>
+    </ul>
+    <p>A trace is one run on one machine: lab data. Users' devices and networks can be slower or faster.</p>
+  </details>
+  {{ intake('.json,.gz,application/json,application/gzip', 'trace', [
+    { file: 'trace/shop-trace.json.gz', name: 'the sample trace', label: 'Try a sample trace' }
+  ], 'The sample is a real trace from Chromium, recorded with Playwright on a small made-up shop page: a 140 ms start-up script, a tag from another origin, a banner that pushes the page down, and an Add to basket button that measures 300 rows and then works for 160 ms, tapped while another task runs.') }}
+  <script type="application/json" data-cases>{{ toolCases.trace | dump | replace("<", "\\u003c") | safe }}</script>
+  <div class="tool-out" data-out hidden>
+    <dl class="tool-facts tool-facts--summary" data-facts></dl>
+    <section class="tool-section" aria-labelledby="trace-findings">
+      <h2 class="tool-section__title" id="trace-findings">What it found</h2>
+      <p class="tool-note" data-none hidden>Nothing over the limits: no slow interaction, no long task, LCP and CLS within them.</p>
+      <ol class="tool-findings" data-findings></ol>
+    </section>
+    <section class="tool-section" aria-labelledby="trace-interactions">
+      <h2 class="tool-section__title" id="trace-interactions">Interactions</h2>
+      <div data-interactions></div>
+    </section>
+    <section class="tool-section" aria-labelledby="trace-tasks">
+      <h2 class="tool-section__title" id="trace-tasks">Long tasks</h2>
+      <div class="tool-tables" data-tasks></div>
+    </section>
+    <section class="tool-section" aria-labelledby="trace-reflows">
+      <h2 class="tool-section__title" id="trace-reflows">Forced reflows</h2>
+      <div class="tool-tables" data-reflows></div>
+    </section>
+    <section class="tool-section" aria-labelledby="trace-shifts">
+      <h2 class="tool-section__title" id="trace-shifts">Layout shifts</h2>
+      <div class="tool-tables" data-shifts></div>
+    </section>
+  </div>
+  {{ builtWith(tools.trace, toolCases.titles) }}
+  {{ privacy() }}
+</div>
+<script type="module" src="{{ '/assets/js/tools/trace-page.mjs' | url }}"></script>

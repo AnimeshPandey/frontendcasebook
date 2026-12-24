@@ -1,0 +1,94 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: cases
+title: "Responsive image markup builder"
+description: "Describe how wide an image shows at each screen size and the largest file you have. It writes the srcset, sizes, picture sources, width, height and loading attributes, lists the files to make, and shows which file each screen at 1x, 2x and 3x will ask for. Runs in your browser."
+hubStyles: true
+toolStyles: true
+toolCsp: "connect-src 'self'; form-action 'none'"
+permalink: /tools/images/index.html
+---
+{% from "partials/tools.njk" import privacy, builtWith %}
+<link rel="stylesheet" href="{{ '/assets/css/tools-images.css' | url }}">
+<div class="casebook-hub tool" data-tool="images">
+  <header class="casebook-hub__hero">
+    <p class="tool-crumb"><a href="{{ '/tools/' | url }}">Tools</a></p>
+    <h1 class="casebook-hub__title">{{ tools.images.title }}</h1>
+    <p class="casebook-hub__subtitle">{{ tools.images.summary }}</p>
+  </header>
+  <details class="tool-how">
+    <summary>How it works it out</summary>
+    <ul>
+      <li><code>sizes</code> tells the browser how wide the image will be before the CSS has loaded. The browser uses the first media condition that matches, so the widest breakpoint comes first, as the <a href="https://html.spec.whatwg.org/multipage/images.html#parse-a-sizes-attribute">HTML spec</a> reads the list. With no default width, it assumes <code>100vw</code>.</li>
+      <li>A screen at 2x needs twice the image's width in pixels. The widths offered start at the smallest width the image shows at and stop at the first step that covers the widest one at the density you pick, never wider than your largest file.</li>
+      <li>The table checks the common phone, tablet and desktop widths, plus the width just below each breakpoint, where an image is often at its widest. It shows the smallest file that covers each need; a browser may pick a smaller one, for example to save data.</li>
+      <li><code>width</code> and <code>height</code> give the box its shape before the file arrives. Keep <code>height: auto</code> in your CSS so the image still scales.</li>
+      <li>The image on the first screen loads with <code>fetchpriority="high"</code> and is never lazy. Others are lazy, and can let the browser work out their width with <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/img#sizes"><code>sizes="auto"</code></a>; browsers that don't know it use the rest of the list.</li>
+    </ul>
+  </details>
+  <form class="tool-intake" data-form>
+    <div class="tool-field">
+      <label for="img-pattern">File name, with {w} for the width and {ext} for the format</label>
+      <input id="img-pattern" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" value="/images/hero-{w}.{ext}" data-pattern>
+    </div>
+    <div class="img-row">
+      <div class="tool-field">
+        <label for="img-width">Largest file: width in pixels</label>
+        <input id="img-width" type="number" inputmode="numeric" min="1" step="1" value="2400" data-width>
+      </div>
+      <div class="tool-field">
+        <label for="img-height">Height in pixels</label>
+        <input id="img-height" type="number" inputmode="numeric" min="1" step="1" value="1600" data-height>
+      </div>
+    </div>
+    <fieldset class="tool-levels">
+      <legend>Formats</legend>
+      <label class="tool-check" for="img-ext">Main format
+        <select id="img-ext" data-ext><option value="jpg" selected>JPEG</option><option value="png">PNG</option><option value="webp">WebP</option></select>
+      </label>
+      <label class="tool-check"><input type="checkbox" value="avif" checked data-format> Also AVIF</label>
+      <label class="tool-check"><input type="checkbox" value="webp" checked data-format> Also WebP</label>
+    </fieldset>
+    <fieldset class="tool-levels img-layout">
+      <legend>How wide the image shows</legend>
+      <p class="tool-note" id="img-slot-note">In <code>vw</code> or <code>px</code>: <code>100vw</code>, <code>560px</code>, <code>50vw - 24px</code> or <code>min(100vw - 32px, 1200px)</code>.</p>
+      <ol class="img-rules" data-rules></ol>
+      <button type="button" class="btn btn--ghost" data-add>Add a breakpoint</button>
+    </fieldset>
+    <fieldset class="tool-levels">
+      <legend>Sharpest screen to serve</legend>
+      <label class="tool-check"><input type="radio" name="dpr" value="1"> 1x</label>
+      <label class="tool-check"><input type="radio" name="dpr" value="2" checked> 2x</label>
+      <label class="tool-check"><input type="radio" name="dpr" value="3"> 3x</label>
+    </fieldset>
+    <label class="tool-check"><input type="checkbox" data-lcp checked> It is on the first screen, maybe the LCP element</label>
+    <label class="tool-check"><input type="checkbox" data-auto> Let the browser work out a lazy image's width (sizes="auto")</label>
+    <div class="tool-field">
+      <label for="img-alt">Alt text, empty if the image is decoration</label>
+      <input id="img-alt" type="text" autocomplete="off" value="A monstera in a recycled pot on a sunny sill" data-alt>
+    </div>
+    <p class="tool-status" role="status" data-status></p>
+  </form>
+  <script type="application/json" data-cases>{{ toolCases.images | dump | replace("<", "\\u003c") | safe }}</script>
+  <div class="tool-out" data-out hidden>
+    <section class="tool-section" aria-labelledby="img-markup">
+      <h2 class="tool-section__title" id="img-markup">The markup</h2>
+      <pre class="tool-code" tabindex="0" data-html></pre>
+      <div class="tool-samples"><button type="button" class="btn btn--primary" data-copy>Copy the markup</button></div>
+      <p class="tool-note" role="status" data-copied></p>
+      <dl class="tool-facts tool-facts--summary" data-facts></dl>
+      <div data-notes></div>
+    </section>
+    <section class="tool-section" aria-labelledby="img-warn" data-warn-section>
+      <h2 class="tool-section__title" id="img-warn">Check these</h2>
+      <ol class="tool-findings" data-warnings></ol>
+    </section>
+    <section class="tool-section" aria-labelledby="img-needs">
+      <h2 class="tool-section__title" id="img-needs">What each screen asks for</h2>
+      <div class="tool-tables" data-needs></div>
+    </section>
+  </div>
+  {{ builtWith(tools.images, toolCases.titles) }}
+  {{ privacy("Everything is worked out in this browser, from what you type.") }}
+</div>
+<script type="module" src="{{ '/assets/js/tools/images-page.mjs' | url }}"></script>

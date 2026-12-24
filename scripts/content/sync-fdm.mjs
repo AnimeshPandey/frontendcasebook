@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 export const FDM_TAG = 'v3.1.2';
+export const FDM_SOLUTIONS = 'f8494f10f715fc780b550842d8b47b4bd0c6938e';
 const REPO = 'AnimeshPandey/frontend-design-mastery';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const OUT = path.join(ROOT, 'src/_data/fdm');
@@ -193,6 +194,77 @@ function interviews(dir) {
   });
 }
 
+export function challengeBlocks(ts) {
+  return ts.split(/^(?=describe\()/m).slice(1).map((code) => ({
+    code: code.trimEnd(),
+    tests: [...code.matchAll(/\bit\(\s*(["'`])(.+?)\1/g)].map((m) => m[2]),
+  }));
+}
+
+export function splitDiff(text) {
+  return text.split(/^diff --git a\/\S+ b\//m).slice(1).map((chunk) => {
+    const file = chunk.slice(0, chunk.indexOf('\n'));
+    const diff = chunk.slice(chunk.indexOf('\n@@') + 1).trimEnd();
+    const count = (c) => diff.split('\n').filter((l) => l[0] === c).length;
+    return { file, added: count('+'), removed: count('-'), diff };
+  });
+}
+
+function solutionsDiff(dir) {
+  if (process.env.FDM_DIR) return execFileSync('git', ['-C', process.env.FDM_DIR, 'diff', '--no-color', FDM_TAG, FDM_SOLUTIONS, '--', 'chapters'], { encoding: 'utf8', maxBuffer: 1 << 26 });
+  execFileSync('git', ['-C', dir, 'fetch', '-q', '--depth', '1', 'origin', FDM_SOLUTIONS]);
+  return execFileSync('git', ['-C', dir, 'diff', '--no-color', 'HEAD', FDM_SOLUTIONS, '--', 'chapters'], { encoding: 'utf8', maxBuffer: 1 << 26 });
+}
+
+function challenges(dir, list) {
+  const files = splitDiff(solutionsDiff(dir));
+  return list.map((c) => {
+    const section = (c.body.split(/^## /m).find((s) => s.startsWith('Challenges\n')) || '');
+    const items = [...section.matchAll(/^\d+\. \*\*(.+?)\*\*:? (.+)$/gm)];
+    const blocks = challengeBlocks(read(dir, `${c.dir}/challenges.test.ts`));
+    if (items.length !== blocks.length) throw new Error(`${c.slug}: ${items.length} challenges in README, ${blocks.length} in challenges.test.ts`);
+    const sol = files.filter((f) => f.file.startsWith(`${c.dir}/`)).map((f) => ({ ...f, file: f.file.slice(c.dir.length + 1) }));
+    if (!sol.length) throw new Error(`${c.slug}: no reference solution on ${FDM_SOLUTIONS}`);
+    return {
+      num: c.num,
+      slug: c.slug,
+      title: c.title,
+      part: c.part,
+      run: `npx vitest run --config vitest.challenges.config.ts ${c.slug}`,
+      src: `${BLOB}/${c.dir}`,
+      solutionUrl: `https://github.com/${REPO}/tree/solutions/${c.dir}`,
+      items: items.map((m, i) => ({ title: m[1], task: m[2].replace(/^[a-z]/, (l) => l.toUpperCase()), ...blocks[i] })),
+      solution: sol,
+    };
+  });
+}
+
+const COUNTS = /^(\d+) claims checked: (\d+) correct, (\d+) fixed, (\d+) tightened, (\d+) softened, (\d+) match the demo\.$/m;
+const COUNT_KEYS = ['checked', 'correct', 'fixed', 'tightened', 'softened', 'demo'];
+export function checkRecord(md, slugByNum = {}) {
+  const cell = (c) => rewriteLinks(c.replace(/\\\|/g, '|').replace(/\[([^\]]+)\]\(…\)/g, '$1').trim(), 'docs/checks', slugByNum);
+  return md.split(/^## (?=\d{2,3} · )/m).slice(1).map((sec) => ({
+    num: sec.match(/^\d{2,3}/)[0],
+    ...Object.fromEntries(sec.match(COUNTS).slice(1).map((v, i) => [COUNT_KEYS[i], Number(v)])),
+    claims: [...sec.matchAll(/^\| (\d+) \| (.+) \|$/gm)].map((m) => {
+      const cells = m[2].split(/(?<!\\) \| /).map(cell);
+      if (cells.length !== 5) throw new Error(`check ${sec.slice(0, 6)} claim ${m[1]}: ${cells.length} cells`);
+      const [claim, where, source, verdict, change] = cells;
+      return { n: Number(m[1]), claim, where, source, verdict, change };
+    }),
+  }));
+}
+
+function checks(dir, slugByNum) {
+  const files = fs.readdirSync(path.join(dir, 'docs/checks')).filter((f) => /^part-\d+\.md$/.test(f)).sort();
+  const intro = read(dir, `docs/checks/${files[0]}`);
+  return {
+    verdicts: intro.match(/Verdicts: (.+)$/m)[1].trim(),
+    source: `${TREE}/docs/checks`,
+    chapters: files.flatMap((f) => checkRecord(read(dir, `docs/checks/${f}`), slugByNum).map((r) => ({ ...r, slug: slugByNum[r.num], source: `${BLOB}/docs/checks/${f}` }))),
+  };
+}
+
 const ENGINES = ['chromium', 'firefox', 'webkit'];
 export function glossary(md, slugByNum) {
   return [...md.matchAll(/^- \*\*(.+?)\*\*: (.+)$/gm)].map((m) => ({ name: m[1].trim(), def: rewriteLinks(m[2].trim(), 'docs', slugByNum) }));
@@ -233,6 +305,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     docs: docs(dir, Object.fromEntries(list.map((c) => [c.num, c.slug]))),
     labs: labs(dir, Object.fromEntries(list.map((c) => [c.num, c.slug]))),
     glossary: glossary(read(dir, 'docs/GLOSSARY.md'), Object.fromEntries(list.map((c) => [c.num, c.slug]))),
+    challenges: challenges(dir, list),
+    checks: checks(dir, Object.fromEntries(list.map((c) => [c.num, c.slug]))),
   };
   for (const [k, v] of Object.entries(out)) fs.writeFileSync(path.join(OUT, `${k}.json`), JSON.stringify(v) + '\n');
   fs.rmSync(dir, { recursive: true, force: true });

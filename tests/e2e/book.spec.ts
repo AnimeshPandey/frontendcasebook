@@ -103,3 +103,28 @@ test('case page links to the book', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Go deeper in the book' })).toBeVisible();
   await expect(page.locator('.case-book a[href="/book/08-abort-races-and-stale/"]')).toBeVisible();
 });
+
+test('challenge page: hints and the answer stay closed until opened, and the answer is a diff', async ({ page }) => {
+  await page.goto('/book/challenges/');
+  await page.getByRole('link', { name: /^Hints and the answer\s+for Debounce & Throttle$/ }).click();
+  await expect(page).toHaveURL(/\/book\/challenges\/01-debounce-throttle\/$/);
+  await expect(page.locator('.book-cx__item')).toHaveCount(2);
+  const reveals = page.locator('details.book-reveal');
+  await expect(reveals).toHaveCount(5);
+  for (const d of await reveals.all()) await expect(d).not.toHaveAttribute('open', '');
+  const diff = page.locator('.book-diff ins').first();
+  await expect(diff).toBeHidden();
+  await page.getByText('The reference solution').click();
+  await expect(diff).toBeVisible();
+  await expect(diff).toHaveText(/^\+/);
+});
+
+test('how we know: a chapter links its fact-check record, which shows what changed first', async ({ page }) => {
+  await page.goto('/book/01-debounce-throttle/');
+  await page.getByRole('link', { name: 'Each claim, its source and what changed' }).click();
+  await expect(page).toHaveURL(/\/book\/checks\/01-debounce-throttle\/$/);
+  await expect(page.locator('.book-checks h2').first()).toHaveText('What changed (10)');
+  await expect(page.locator('.book-claim:visible')).toHaveCount(10);
+  await page.getByText('Show the 20 claims').click();
+  await expect(page.locator('.book-claim:visible')).toHaveCount(30);
+});

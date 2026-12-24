@@ -152,6 +152,29 @@
       }
     ]
   },
+  "trace": {
+    "slug": "trace",
+    "title": "Performance trace explainer",
+    "summary": "Drop a trace saved from the DevTools Performance panel. It splits each slow interaction into input delay, processing and presentation delay, and lists long tasks with the scripts that ran, forced reflows, LCP and layout shifts, each linked to its case.",
+    "builtWith": [
+      {
+        "slug": "structured-clone-postmessage",
+        "how": "The trace is unzipped and parsed in a Web Worker, and only the findings come back to the page by structured clone."
+      },
+      {
+        "slug": "inp-long-tasks",
+        "how": "A large trace parses off the main thread, so the page keeps answering taps while it reads; the interaction split follows the case."
+      },
+      {
+        "slug": "rum-vs-lab",
+        "how": "A trace is lab data: one run on one machine. Field data from real users can disagree."
+      },
+      {
+        "slug": "xss-innerhtml-trap",
+        "how": "Every URL and function name from the trace goes into the page as text, never as HTML."
+      }
+    ]
+  },
   "stacking": {
     "slug": "stacking",
     "title": "Stacking context explainer",
@@ -330,6 +353,51 @@
       {
         "slug": "structured-clone-postmessage",
         "how": "The versions are built in a Web Worker and come back by structured clone."
+      }
+    ]
+  },
+  "images": {
+    "slug": "images",
+    "title": "Responsive image markup builder",
+    "summary": "Say how wide an image shows at each screen size and how big your largest file is. It writes srcset, sizes, picture sources, width, height and loading, and shows which file each screen will ask for.",
+    "builtWith": [
+      {
+        "slug": "xss-innerhtml-trap",
+        "how": "The markup it writes is shown as text, and your alt text is escaped before it goes into an attribute."
+      },
+      {
+        "slug": "aspect-ratio-media",
+        "how": "Width and height come from your file, so the box keeps its shape before the image loads, as the case shows."
+      }
+    ]
+  },
+  "fonts": {
+    "slug": "fonts",
+    "title": "Font fallback metrics",
+    "summary": "Drop a web font file. It measures the font and a local fallback such as Arial in your browser, writes the size-adjust and override descriptors that make them take the same space, and proves it on a live preview.",
+    "builtWith": [
+      {
+        "slug": "font-loading-cls",
+        "how": "The descriptors it writes are the fix from the case: a fallback that takes the same space, so nothing moves when the font arrives."
+      },
+      {
+        "slug": "xss-innerhtml-trap",
+        "how": "The family name you type is escaped inside the CSS string, and the CSS is shown as text, never applied."
+      }
+    ]
+  },
+  "pseudo": {
+    "slug": "pseudo",
+    "title": "Pseudo-locale and ICU message tester",
+    "summary": "Paste a strings file or an ICU message. It checks each plural against the language's rules, shows which form each number takes, and writes an en-XA or ar-XB pseudo-locale to test your layout before translation.",
+    "builtWith": [
+      {
+        "slug": "icu-plurals-polish",
+        "how": "The plural check is the case's fix: ask Intl.PluralRules for the category, and give every form the language needs."
+      },
+      {
+        "slug": "xss-innerhtml-trap",
+        "how": "Your strings go into the page as text, never as HTML, even where they hold tags."
       }
     ]
   }

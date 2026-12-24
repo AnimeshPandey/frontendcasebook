@@ -7,7 +7,7 @@ Live at **[frontendcasebook.com](https://frontendcasebook.com/)**.
 
 | Layer | Choice |
 |-------|--------|
-| SSG | Eleventy 11 (`@11ty/eleventy ^2.0.1`) |
+| SSG | Eleventy 2 (`@11ty/eleventy ^2.0.1`) |
 | CSS | Vanilla custom properties; colours from `tokens/tokens.json` |
 | JS | Vanilla ES modules (no bundler, no framework) |
 | Progress | `localStorage` (`casebook-companion-v1`) + hub/case UI via `casebook-progression.js` |

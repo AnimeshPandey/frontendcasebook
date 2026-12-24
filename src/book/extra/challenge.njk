@@ -1,0 +1,61 @@
+---
+pagination:
+  data: fdm.challenges
+  size: 1
+  alias: cx
+  addAllPagesToCollections: true
+layout: layouts/casebook-layout.njk
+navActive: book
+bookStyles: true
+eleventyComputed:
+  title: "Challenges for {{ cx.num }} · {{ cx.title | safe }}: hints and the answer"
+  description: "Two coding challenges that extend chapter {{ cx.num }} of frontend-design-mastery, {{ cx.title | safe }}, each with failing tests, two hints and the reference solution behind a reveal."
+permalink: "/book/challenges/{{ cx.slug }}/index.html"
+---
+{% set idx = fdm.challenges.indexOf(cx) %}{% set prev = fdm.challenges[idx - 1] if idx > 0 else null %}{% set next = fdm.challenges[idx + 1] %}
+{% set heading = 'Challenges: ' ~ cx.num ~ ' · ' ~ cx.title %}{% set source = cx.src ~ '/challenges.test.ts' %}{% set crumb = '<a href="' ~ ('/book/challenges/' | url) ~ '">Challenge board</a>' %}
+{% set lede = 'Each challenge extends the chapter\'s code and has tests that fail until you write it. Open the hints in order, and the answer last.' %}
+{% set added = 0 %}{% for f in cx.solution %}{% set added = added + f.added %}{% endfor %}
+<article class="casebook-hub book book-cx">
+  {% include 'partials/book-head.njk' %}
+  {% for it in cx.items %}
+  <section class="book-cx__item" aria-labelledby="cx-{{ loop.index }}">
+    <h2 id="cx-{{ loop.index }}" class="book__section-title">Challenge {{ loop.index }}: {{ it.title | fdmInline | safe }}</h2>
+    <p>{{ it.task | fdmInline | safe }}</p>
+    <details class="book-reveal">
+      <summary>Hint 1: what the tests check <span class="book-reveal__step">{{ it.tests.length }} {{ 'test' if it.tests.length == 1 else 'tests' }}</span></summary>
+      <p>The tests are named:</p>
+      <ul>{% for t in it.tests %}<li>{{ t }}</li>{% endfor %}</ul>
+    </details>
+    <details class="book-reveal">
+      <summary>Hint 2: the test code</summary>
+      <pre class="book-terminal__out" tabindex="0"><code>{{ it.code }}</code></pre>
+    </details>
+  </section>
+  {% endfor %}
+
+  <section aria-labelledby="cx-run">
+    <h2 id="cx-run" class="book__section-title">Run the tests</h2>
+    <pre class="book-terminal__out" tabindex="0"><code>git clone {{ fdm.meta.repo }}.git
+cd frontend-design-mastery &amp;&amp; npm install
+{{ cx.run }}</code></pre>
+    <p>The tests fail until you add the code to {% for f in cx.solution %}{% if not loop.first %}{{ ' and ' if loop.last else ', ' }}{% endif %}<a href="{{ cx.src }}/{{ f.file }}" rel="noopener"><code>{{ f.file }}</code></a>{% endfor %}. Read <a href="{{ ('/book/' ~ cx.slug ~ '/') | url }}">the chapter</a> first if the starting code is new to you.</p>
+  </section>
+
+  <section aria-labelledby="cx-answer">
+    <h2 id="cx-answer" class="book__section-title">The answer</h2>
+    <details class="book-reveal">
+      <summary>The reference solution <span class="book-reveal__step">{{ added }} lines added</span></summary>
+      <p>From the book's <a href="{{ cx.solutionUrl }}" rel="noopener">solutions branch</a>, as a change to the chapter's code: lines starting with + are added, lines starting with - are removed. It answers both challenges.</p>
+      {% for f in cx.solution %}
+      <p class="book-diff__file"><code>{{ f.file }}</code>: {{ f.added }} added, {{ f.removed }} removed</p>
+      <pre class="book-terminal__out book-diff" tabindex="0"><code>{% for l in f.diff.split('\n') %}{% if l[0] == '+' %}<ins>{{ l }}</ins>{% elif l[0] == '-' %}<del>{{ l }}</del>{% elif l[0] == '@' %}<span class="book-diff__hunk">{{ l }}</span>{% else %}{{ l }}{% endif %}{{ "\n" }}{% endfor %}</code></pre>
+      {% endfor %}
+    </details>
+  </section>
+
+  <nav class="book-pager" aria-label="Challenges">
+    {% if prev %}<a rel="prev" href="{{ ('/book/challenges/' ~ prev.slug ~ '/') | url }}"><span>Previous</span>{{ prev.num }} · {{ prev.title }}</a>{% else %}<span></span>{% endif %}
+    {% if next %}<a rel="next" href="{{ ('/book/challenges/' ~ next.slug ~ '/') | url }}"><span>Next</span>{{ next.num }} · {{ next.title }}</a>{% endif %}
+  </nav>
+</article>

@@ -1,0 +1,44 @@
+---
+pagination:
+  data: fdm.checks.chapters
+  size: 1
+  alias: r
+  addAllPagesToCollections: true
+layout: layouts/casebook-layout.njk
+navActive: book
+bookStyles: true
+eleventyComputed:
+  title: "How we know: the {{ r.checked }} claims in {{ r.num }} · {{ (r.num | bookChapter).title | safe }}"
+  description: "Each checkable claim in chapter {{ r.num }} of frontend-design-mastery, {{ (r.num | bookChapter).title | safe }}, with the primary source it was checked against, the verdict and what changed."
+permalink: "/book/checks/{{ r.slug }}/index.html"
+---
+{% set ch = r.num | bookChapter %}{% set idx = fdm.checks.chapters.indexOf(r) %}{% set prev = fdm.checks.chapters[idx - 1] if idx > 0 else null %}{% set next = fdm.checks.chapters[idx + 1] %}
+{% set heading = 'How we know: ' ~ r.num ~ ' · ' ~ ch.title %}{% set source = r.source %}{% set crumb = '<a href="' ~ ('/book/checks/' | url) ~ '">How we know</a>' %}
+{% set lede = r.checked ~ ' claims in this chapter were checked in December 2026 against a primary source or by running the code: ' ~ r.correct ~ ' correct, ' ~ r.fixed ~ ' fixed, ' ~ r.tightened ~ ' tightened, ' ~ r.softened ~ ' softened and ' ~ r.demo ~ ' match the demo.' %}
+{% set groups = [['What changed', ['fixed', 'tightened', 'softened'], true], ['Correct as written', ['correct'], false], ['Matches the demo or the code', ['matches demo'], false]] %}
+<article class="casebook-hub book book-checks">
+  {% include 'partials/book-head.njk' %}
+  <p>Verdicts: {{ fdm.checks.verdicts | fdmInline | safe }}</p>
+  {% for g in groups %}{% set cs = [] %}{% for c in r.claims %}{% if c.verdict in g[1] %}{% set cs = (cs.push(c), cs) %}{% endif %}{% endfor %}{% if cs.length %}
+  <section aria-labelledby="checks-{{ loop.index }}">
+    <h2 id="checks-{{ loop.index }}" class="book__section-title">{{ g[0] }} ({{ cs.length }})</h2>
+    {% if not g[2] %}<details class="book-reveal"><summary>Show the {{ cs.length }} {{ 'claim' if cs.length == 1 else 'claims' }}</summary>{% endif %}
+    <ol class="book-claims" role="list">
+      {% for c in cs %}
+      <li class="book-claim" id="claim-{{ c.n }}">
+        <p class="book-claim__text"><span class="book-claim__verdict">{{ c.verdict | capitalize }}</span> {{ c.claim | fdmInline | safe }}</p>
+        {% if c.change != 'none' %}<p><span class="book-label">Now:</span> {{ c.change | fdmInline | safe }}</p>{% endif %}
+        <p><span class="book-label">Source:</span> {{ c.source | fdmInline | safe }}</p>
+        <p class="book-claim__where"><span class="book-label">In:</span> {{ c.where | fdmInline | safe }}</p>
+      </li>
+      {% endfor %}
+    </ol>
+    {% if not g[2] %}</details>{% endif %}
+  </section>
+  {% endif %}{% endfor %}
+  <p class="book-source"><a href="{{ ('/book/' ~ r.slug ~ '/') | url }}">Read the chapter: {{ r.num }} · {{ ch.title }}</a></p>
+  <nav class="book-pager" aria-label="Fact checks">
+    {% if prev %}<a rel="prev" href="{{ ('/book/checks/' ~ prev.slug ~ '/') | url }}"><span>Previous</span>{{ prev.num }} · {{ (prev.num | bookChapter).title }}</a>{% else %}<span></span>{% endif %}
+    {% if next %}<a rel="next" href="{{ ('/book/checks/' ~ next.slug ~ '/') | url }}"><span>Next</span>{{ next.num }} · {{ (next.num | bookChapter).title }}</a>{% endif %}
+  </nav>
+</article>

@@ -1,0 +1,74 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: cases
+title: "Font fallback metrics"
+description: "Drop a web font file and get the size-adjust, ascent-override, descent-override and line-gap-override that make a local fallback such as Arial take the same space, so the page does not move when the font arrives. Measured in your browser and proved on a live preview; the file is not uploaded."
+hubStyles: true
+toolStyles: true
+toolCsp: "connect-src 'self'; form-action 'none'"
+permalink: /tools/fonts/index.html
+---
+{% from "partials/tools.njk" import privacy, builtWith %}
+<link rel="stylesheet" href="{{ '/assets/css/tools-fonts.css' | url }}">
+<div class="casebook-hub tool" data-tool="fonts">
+  <header class="casebook-hub__hero">
+    <p class="tool-crumb"><a href="{{ '/tools/' | url }}">Tools</a></p>
+    <h1 class="casebook-hub__title">{{ tools.fonts.title }}</h1>
+    <p class="casebook-hub__subtitle">{{ tools.fonts.summary }}</p>
+  </header>
+  <details class="tool-how">
+    <summary>How it measures</summary>
+    <ul>
+      <li>Your font loads into this page with the <a href="https://developer.mozilla.org/en-US/docs/Web/API/FontFace">FontFace</a> API, so WOFF2, WOFF, TTF and OTF all work. The browser reads the file; this page never parses it.</li>
+      <li><code>size-adjust</code> is how much wider your font sets the sample text than the fallback does, measured with <a href="https://developer.mozilla.org/en-US/docs/Web/API/TextMetrics">canvas text metrics</a>. Change the sample to text in your own language for a closer fit.</li>
+      <li>The ascent, descent and line gap are the ones this browser uses for your font. <a href="https://www.w3.org/TR/css-fonts-5/#size-adjust-desc">CSS Fonts 5</a> scales the overrides by <code>size-adjust</code> too, so each is divided by it.</li>
+      <li>Windows and macOS can read different vertical metrics from the same file, so check the preview on both. A device without the fallback font skips it and uses the next one in your list, without the overrides.</li>
+    </ul>
+  </details>
+  <div class="tool-intake">
+    <label class="tool-drop" data-drop>
+      <input class="tool-drop__input" type="file" accept=".woff2,.woff,.ttf,.otf,font/woff2,font/woff,font/ttf,font/otf" data-file>
+      <span class="tool-drop__title">Choose a font file or drop it here</span>
+      <span class="tool-drop__note">WOFF2, WOFF, TTF or OTF. It is read on this device.</span>
+    </label>
+    <div class="tool-samples">
+      <button type="button" class="btn btn--ghost" data-sample="{{ '/assets/fonts/plus-jakarta-sans-latin.woff2' | url }}" data-name="plus-jakarta-sans-latin.woff2">Try this site's font</button>
+    </div>
+    <p class="tool-note">The sample is Plus Jakarta Sans, a font this site loads. The site's own fallback for it sets <code>size-adjust: 104.07%</code> on Arial, so you can compare.</p>
+    <div class="tool-filters">
+      <div class="tool-field">
+        <label for="font-family">Your font's family name</label>
+        <input id="font-family" type="text" autocomplete="off" spellcheck="false" value="My Font" data-family>
+      </div>
+      <div class="tool-field">
+        <label for="font-fallback">Fallback</label>
+        <select id="font-fallback" data-fallback></select>
+      </div>
+    </div>
+    <label class="tool-paste__label" for="font-text">Sample text</label>
+    <textarea class="tool-paste__box" id="font-text" rows="3" data-text>Every case here begins with a bug a real team shipped, then shows the broken version, the fix and the reason it works. Read one on your phone on the way to work, and try the demo before you get there.</textarea>
+    <p class="tool-status" role="status" data-status></p>
+  </div>
+  <script type="application/json" data-cases>{{ toolCases.fonts | dump | replace("<", "\\u003c") | safe }}</script>
+  <div class="tool-out" data-out hidden>
+    <section class="tool-section" aria-labelledby="font-css">
+      <h2 class="tool-section__title" id="font-css">The CSS</h2>
+      <pre class="tool-code" tabindex="0" data-css></pre>
+      <div class="tool-samples"><button type="button" class="btn btn--primary" data-copy>Copy the CSS</button></div>
+      <p class="tool-note" role="status" data-copied></p>
+      <div data-case></div>
+    </section>
+    <section class="tool-section" aria-labelledby="font-proof">
+      <h2 class="tool-section__title" id="font-proof">Proof: the same paragraph three ways</h2>
+      <p class="tool-note" data-verdict></p>
+      <div class="font-proofs" data-proofs></div>
+    </section>
+    <section class="tool-section" aria-labelledby="font-numbers">
+      <h2 class="tool-section__title" id="font-numbers">What was measured</h2>
+      <div class="tool-tables" data-numbers></div>
+    </section>
+  </div>
+  {{ builtWith(tools.fonts, toolCases.titles) }}
+  {{ privacy("Your font is read in this browser and loaded into this page only.") }}
+</div>
+<script type="module" src="{{ '/assets/js/tools/fonts-page.mjs' | url }}"></script>
