@@ -23,20 +23,20 @@ export function initDemo(root) {
   function renderBroken(vp) {
     vp.innerHTML = `
 <style>.cbk-fv-broken:focus{outline:none!important;}</style>
-<div style="padding:16px;">
-  <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">Tab through these. Can you tell where focus is?</p>
+<div class="dk-p-16">
+  <p class="dk-fs-11 dk-faint dk-m-b10">Tab through these. Can you tell where focus is?</p>
   <div>${ITEMS.map(i => makeEl(i, 'broken')).map(h => h.replace('<button ', '<button class="cbk-fv-broken" ').replace('<a ', '<a class="cbk-fv-broken" ')).join('')}</div>
-  <p style="font-size:11px;color:var(--casebook-accent-ink);margin:10px 0 0;">No visible focus ring. Keyboard users are lost.</p>
+  <p class="dk-fs-11 dk-c-accent-ink dk-m-t10">No visible focus ring. Keyboard users are lost.</p>
 </div>`;
   }
 
   function renderFixed(vp) {
     vp.innerHTML = `
 <style>.cbk-fv-fixed:focus-visible{outline:2px solid var(--casebook-accent);outline-offset:3px;border-radius:6px;}</style>
-<div style="padding:16px;">
-  <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">Tab through: the ring appears for keyboard, hidden for mouse.</p>
+<div class="dk-p-16">
+  <p class="dk-fs-11 dk-faint dk-m-b10">Tab through: the ring appears for keyboard, hidden for mouse.</p>
   <div>${ITEMS.map(i => makeEl(i, 'fixed')).map(h => h.replace('<button ', '<button class="cbk-fv-fixed" ').replace('<a ', '<a class="cbk-fv-fixed" ')).join('')}</div>
-  <p style="font-size:11px;color:var(--casebook-ink-faint);margin:10px 0 0;">Click with mouse → no ring. Tab → ring appears.</p>
+  <p class="dk-fs-11 dk-faint dk-m-t10">Click with mouse → no ring. Tab → ring appears.</p>
 </div>`;
   }
 

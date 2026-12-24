@@ -52,12 +52,12 @@ function setup(vp, mode) {
     <div class="cbk-ths">
       <div data-grid tabindex="0" role="group" aria-label="Plan comparison table. Use the arrow keys to move the reading cursor.">${markup(fixed)}</div>
     </div>
-    <p style="margin:8px 0 0;font-size:12.5px;color:var(--casebook-ink-muted);">Click a cell, or focus the table and use the arrow keys.</p>
+    <p class="dk-m-t8 dk-fs-12-5 dk-muted">Click a cell, or focus the table and use the arrow keys.</p>
     <div class="dk-mt-8 dk-p-10-12 dk-border dk-r-8">
       <div class="dk-fs-12 dk-muted">What a screen reader can tell you about this cell</div>
-      <div data-say aria-live="polite" style="margin-top:2px;font-size:15px;font-weight:600;color:var(--casebook-ink);"></div>
+      <div class="dk-mt-2 dk-fs-15 dk-fw-600 dk-ink" data-say aria-live="polite"></div>
     </div>
-    <p data-score style="margin:8px 0 0;font-size:13px;"></p>`;
+    <p class="dk-m-t8 dk-fs-13" data-score></p>`;
 
   const table = vp.querySelector('[data-table]');
   table.classList.add('t');

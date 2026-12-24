@@ -25,9 +25,9 @@ function draw(ctx, { pad, dx, time, mask }) {
 function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
-    <p style="margin:0;font-size:13px;">${fixed ? 'Baseline and new screenshot: same Docker image, animations off, timestamp masked.' : 'Baseline from a laptop, new screenshot from CI. Nothing is masked.'} The pull request changes the button padding from 12 to 10 px.</p>
+    <p class="dk-m-0 dk-fs-13">${fixed ? 'Baseline and new screenshot: same Docker image, animations off, timestamp masked.' : 'Baseline from a laptop, new screenshot from CI. Nothing is masked.'} The pull request changes the button padding from 12 to 10 px.</p>
     <button class="dk-btn dk-mt-8" type="button" data-run>Run the visual test</button>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px;font-size:12px;">
+    <div class="dk-grid dk-cols-150 dk-gap-8 dk-mt-8 dk-fs-12">
       <figure class="dk-m-0"><canvas class="dk-w-full dk-border" data-a width="${W}" height="${H}"></canvas><figcaption>Baseline</figcaption></figure>
       <figure class="dk-m-0"><canvas class="dk-w-full dk-border" data-b width="${W}" height="${H}"></canvas><figcaption>New</figcaption></figure>
       <figure class="dk-m-0"><canvas class="dk-w-full dk-border" data-d width="${W}" height="${H}"></canvas><figcaption>Diff (red pixels differ)</figcaption></figure>

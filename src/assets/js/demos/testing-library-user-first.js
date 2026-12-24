@@ -5,9 +5,6 @@ const VERSIONS = [
   { label: 'Rebuilt as a div', markup: '<div class="btn-danger">Delete</div>', works: false, note: 'No keyboard focus, not announced as a button' },
   { label: 'Icon only, no label', markup: `<button class="btn-danger">${ICON}</button>`, works: false, note: 'Screen readers announce just "button"' },
 ];
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
-const MONO = 'font-family:var(--casebook-mono,monospace);font-size:12px;';
 
 const isButton = (el) => el.tagName === 'BUTTON' || el.getAttribute('role') === 'button';
 
@@ -49,21 +46,21 @@ export function initDemo(root) {
   const host = root.querySelector('[data-runner]');
   if (!host) return;
   host.innerHTML = `
-    <div style="margin-top:14px;">
-      <button type="button" data-run style="padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);">Run both tests</button>
+    <div class="dk-mt-14">
+      <button class="dk-btn" type="button" data-run>Run both tests</button>
       <div class="dk-overflow-x-auto dk-mt-10" role="region" tabindex="0" aria-label="Test verdicts">
-        <table style="width:100%;min-width:520px;border-collapse:collapse;font-size:12.5px;color:var(--casebook-ink);">
-          <caption style="text-align:left;font-size:12.5px;color:var(--casebook-ink-muted);padding-bottom:6px;">Verdicts of each test against four versions of the Delete button</caption>
+        <table class="dk-w-full dk-min-w-520 dk-collapse dk-fs-12-5 dk-ink">
+          <caption class="dk-text-left dk-fs-12-5 dk-muted dk-p-b-6">Verdicts of each test against four versions of the Delete button</caption>
           <thead><tr class="dk-text-left dk-border-b">
-            <th scope="col" style="padding:6px 8px 6px 0;">Version</th>
+            <th class="dk-p-6-8-6-0" scope="col">Version</th>
             <th class="dk-p-6-8" scope="col">For users</th>
             <th class="dk-p-6-8" scope="col"><code>querySelector('.btn-danger')</code></th>
-            <th scope="col" style="padding:6px 0 6px 8px;"><code>getByRole('button', { name: /delete/i })</code></th>
+            <th class="dk-p-6-0-6-8" scope="col"><code>getByRole('button', { name: /delete/i })</code></th>
           </tr></thead>
           <tbody data-rows></tbody>
         </table>
       </div>
-      <p data-summary role="status" style="margin:8px 0 0;font-size:13px;color:var(--casebook-ink);"></p>
+      <p class="dk-m-t8 dk-fs-13 dk-ink" data-summary role="status"></p>
     </div>`;
 
   const rows = host.querySelector('[data-rows]');
@@ -73,7 +70,7 @@ export function initDemo(root) {
     const right = result.pass === works;
     const verdict = result.pass ? 'Pass' : 'Fail';
     const tag = right ? 'correct' : (result.pass ? 'missed a real bug' : 'false alarm');
-    return `<td style="padding:8px;vertical-align:top;"><strong style="color:${right ? OK : BAD};">${verdict}</strong> <span style="color:${right ? 'var(--casebook-ink-muted)' : BAD};">(${tag})</span>${result.why ? `<div style="${MONO}color:var(--casebook-ink-muted);margin-top:2px;">${result.why}</div>` : ''}</td>`;
+    return `<td class="dk-p-8 dk-va-top"><strong class="${right ? 'dk-ok' : 'dk-bad'}">${verdict}</strong> <span class="${right ? 'dk-muted' : 'dk-bad'}">(${tag})</span>${result.why ? `<div class="dk-mono dk-fs-12 dk-muted dk-mt-2">${result.why}</div>` : ''}</td>`;
   };
 
   const run = () => {
@@ -86,8 +83,8 @@ export function initDemo(root) {
       if (role.pass !== v.works) roleWrong++;
       const escaped = v.markup.replace(/</g, '&lt;').replace(/<svg.*<\/svg>|&lt;svg.*&lt;\/svg>/, '&lt;svg aria-hidden…/>');
       return `<tr class="dk-border-b">
-        <td style="padding:8px 8px 8px 0;vertical-align:top;"><div>${v.label}</div><div style="${MONO}color:var(--casebook-ink-muted);margin-top:2px;">${escaped}</div></td>
-        <td style="padding:8px;vertical-align:top;color:${v.works ? OK : BAD};">${v.note}</td>
+        <td class="dk-p-8-8-8-0 dk-va-top"><div>${v.label}</div><div class="dk-mono dk-fs-12 dk-muted dk-mt-2">${escaped}</div></td>
+        <td class="dk-p-8 dk-va-top ${v.works ? 'dk-ok' : 'dk-bad'}">${v.note}</td>
         ${cell(sel, v.works)}${cell(role, v.works)}
       </tr>`;
     }).join('');

@@ -1,8 +1,5 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
-
 let teardown = null;
 
 const page = (fixed) => {
@@ -65,14 +62,14 @@ function setup(vp, mode) {
       .cbk-hh-list button:focus-visible { outline:2px solid var(--casebook-accent); }
     </style>
     <div class="cbk-hh" data-scroller>${page(fixed)}</div>
-    <div style="display:flex;flex-wrap:wrap;gap:12px 24px;margin-top:12px;">
-      <div style="flex:1 1 220px;min-width:0;">
-        <p style="margin:0 0 4px;font-size:12.5px;font-weight:600;color:var(--casebook-ink);">Headings list (what a screen reader offers)</p>
-        <ol class="cbk-hh-list" data-list style="margin:0;padding:0;list-style:none;font-family:var(--casebook-mono,monospace);color:var(--casebook-ink);"></ol>
+    <div class="dk-flex dk-wrap dk-gap-12-24 dk-mt-12">
+      <div class="dk-flex-1-1-220 dk-min-w-0">
+        <p class="dk-m-b4 dk-fs-12-5 dk-fw-600 dk-ink">Headings list (what a screen reader offers)</p>
+        <ol class="cbk-hh-list dk-m-0 dk-p-0 dk-list-none dk-mono dk-ink" data-list></ol>
       </div>
-      <ul data-checks style="flex:1 1 220px;margin:0;padding:0;list-style:none;font-size:12.5px;color:var(--casebook-ink);"></ul>
+      <ul class="dk-flex-1-1-220 dk-m-0 dk-p-0 dk-list-none dk-fs-12-5 dk-ink" data-checks></ul>
     </div>
-    <p data-status role="status" style="margin:10px 0 0;font-size:13px;color:var(--casebook-ink);"></p>`;
+    <p class="dk-m-t10 dk-fs-13 dk-ink" data-status role="status"></p>`;
 
   const scroller = vp.querySelector('[data-scroller]');
   const status = vp.querySelector('[data-status]');
@@ -85,7 +82,7 @@ function setup(vp, mode) {
   const h1s = heads.filter((h) => level(h) === 1);
   const skip = heads.findIndex((h, i) => i > 0 && level(h) > level(heads[i - 1]) + 1);
   const missing = [...scroller.querySelectorAll('[data-title]')].filter((el) => !/^H[1-6]$/.test(el.tagName));
-  const check = (ok, good, bad) => `<li style="margin:0 0 6px;color:${ok ? OK : BAD};">${ok ? '✓' : '✗'} <span class="dk-ink">${ok ? good : bad}</span></li>`;
+  const check = (ok, good, bad) => `<li class="dk-m-b6 ${ok ? 'dk-ok' : 'dk-bad'}">${ok ? '✓' : '✗'} <span class="dk-ink">${ok ? good : bad}</span></li>`;
   vp.querySelector('[data-checks]').innerHTML = [
     check(h1s.length === 1, 'One h1: the page title', `${h1s.length} h1 elements: ${h1s.map((h) => h.textContent).join(', ')}`),
     check(skip < 0, 'No skipped levels', skip < 0 ? '' : `Level skipped: h${level(heads[skip - 1])} "${heads[skip - 1].textContent}" to h${level(heads[skip])} "${heads[skip].textContent}"`),

@@ -1,6 +1,6 @@
 # 6. Demos share a kit
 
-Status: accepted, 22 Dec 2026 (batch 1), 23 Dec 2026 (batch 2)
+Status: accepted, 22 Dec 2026 (batch 1), 23 Dec 2026 (batch 2), 24 Dec 2026 (batch 3)
 
 ## Context
 
@@ -17,3 +17,5 @@ Each of 261 demos styled its own buttons and status labels inline: 3,302 inline 
 Batch 1 moved 147 demos (404 inline styles). The accepted shift: a button sitting directly in the demo viewport keeps its 6 px block padding, which the old look had zeroed; one-line buttons look the same because of their 48 px minimum height.
 
 Batch 2 replaced 266 raw colours in 58 demos with theme tokens and moved 845 inline styles in 218 demos to 69 utility classes: inline style strings in demos went from 2,898 to 2,053 and raw colours from 361 to 95. The 95 left are values the reader is meant to see, such as contrast pairs, theme values, a fixed avatar palette and the text "Deploy #482". A style attribute moved only when every declaration in it had a utility, and never on a `p`, `label`, `input`, `button` or `a`, which `look-case.css` can style by their inline style.
+
+Batches 3 to 12 go one or two tracks at a time, about 30 demos each. Batch 3 (accessibility, testing and quality) moved 164 inline styles in 26 demos: inline style strings in demos went from 2,016 to 1,852. A declaration with no utility gets one named from it (`margin-left:8px` is `dk-ml-8`); a status colour picked at run time becomes a class toggle (`${ok ? 'dk-ok' : 'dk-bad'}`), which markStates reads as it read the inline colour; a computed width or indent stays inline, and only its static neighbours move. Token buttons became `dk-btn`, unless the demo's script sets their styles. Not moved: raw colours, gradients, declarations the script clears or replaces, and the two touch-target demos, whose inline sizes are the lesson. Each batch is proven by comparing every element's box and 27 computed properties before and after at 375 and 320 px, in the fixed and broken states and after pressing each of the demo's buttons. Batch 3's only differences: buttons' block padding (as in batch 1) and two labels in the colour-contrast demo, now 700 like every demo label. Utilities keep their exact values: nothing is rounded, so a value a case names stays as it was. They stay in the shared bundle, because demos run on case pages, book chapters, the home page and the styleguide, and a demo-only stylesheet would add a second render-blocking request to all of them. Each batch records the bundle's size: batch 3 took `casebook-bundle.css` from 208,483 to 216,213 bytes, 39,557 to 40,521 gzipped (+964).

@@ -21,8 +21,8 @@ const FIELDS = [
 function fieldRow({ id, label, token }, withTokens) {
   return `
     <div class="dk-mb-10">
-      <label for="${id}" style="font-size:12px;color:var(--casebook-ink-muted);display:block;margin-bottom:4px;">${label}</label>
-      <input id="${id}" type="password" ${withTokens ? `autocomplete="${token}"` : ''} style="width:100%;padding:8px 10px;border-radius:6px;border:1px solid var(--casebook-border);background:var(--casebook-bg);color:var(--casebook-ink);font-size:16px;box-sizing:border-box;" />
+      <label class="dk-fs-12 dk-muted dk-block dk-mb-4" for="${id}">${label}</label>
+      <input class="dk-w-full dk-p-8-10 dk-r-6 dk-border dk-bg dk-ink dk-fs-16 dk-border-box" id="${id}" type="password" ${withTokens ? `autocomplete="${token}"` : ''} />
     </div>`;
 }
 
@@ -51,12 +51,12 @@ function simulateAutofill(vp, withTokens) {
 function renderPanel(vp, withTokens) {
   const idPrefix = withTokens ? 'aca-fixed' : 'aca-broken';
   vp.innerHTML = `
-    <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">${withTokens
+    <p class="dk-fs-11 dk-faint dk-m-b10">${withTokens
     ? '✓ autocomplete="current-password" on the first field, "new-password" on the other two.'
     : '✗ No autocomplete attribute on any field. The manager has to guess.'}</p>
     ${FIELDS.map((f) => fieldRow(f, withTokens)).join('')}
-    <button id="${idPrefix}-fill" type="button" style="margin-top:4px;padding:7px 14px;min-height:36px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;">▶ Simulate autofill</button>
-    <div id="${idPrefix}-result" style="font-size:12px;color:var(--casebook-ink-muted);margin-top:10px;min-height:34px;"></div>
+    <button class="dk-btn dk-btn--primary dk-mt-4" id="${idPrefix}-fill" type="button">▶ Simulate autofill</button>
+    <div class="dk-fs-12 dk-muted dk-mt-10 dk-min-h-34" id="${idPrefix}-result"></div>
   `;
   vp.querySelector(`#${idPrefix}-fill`).addEventListener('click', () => {
     vp.querySelector(`#${idPrefix}-result`).innerHTML = simulateAutofill(vp, withTokens).join('<br>');

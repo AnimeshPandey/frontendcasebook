@@ -1,7 +1,4 @@
 import { wireToggleDemo } from './_demo-utils.js';
-
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
 const PARTS = ['Checkout', 'Summary', 'Row', 'Price', 'Label', 'Total', 'Button', 'Coupon', 'Field', 'Hint'];
 const hash = (s, salt) => { let h = 7; for (const c of salt + s) h = Math.imul(h ^ c.charCodeAt(0), 2654435761) >>> 0; return h.toString(36).slice(-5); };
 
@@ -30,15 +27,15 @@ function setup(vp, mode) {
 
   $('[data-run]').addEventListener('click', () => {
     if (fixed) {
-      $('[data-review]').innerHTML = `<pre style="margin:0;padding:8px 10px;border:1px solid ${BAD};border-radius:8px;font-size:12px;white-space:pre-wrap;">✕ shows the order total\n  Expected element to have text content: £42.00\n  Received: £NaN</pre>`;
+      $('[data-review]').innerHTML = `<pre class="dk-m-0 dk-p-8-10 dk-border-bad dk-r-8 dk-fs-12 dk-pre-wrap">✕ shows the order total\n  Expected element to have text content: £42.00\n  Received: £NaN</pre>`;
       out.innerHTML = `<strong class="dk-ok">The bug is the first line of the failure.</strong> The CSS module hashes changed too, and this test never looked at them.`;
       return;
     }
     const lines = diffLines();
     const started = performance.now();
     $('[data-review]').innerHTML = `
-      <p style="margin:0 0 4px;font-size:13px;">› 1 snapshot failed. Press <code>u</code> to update. <span class="dk-faint">(${lines.length} changed lines)</span></p>
-      <pre tabindex="0" aria-label="Snapshot diff" style="margin:0;height:170px;overflow:auto;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;">${lines.map(([s, l]) => `<span style="color:${s === '-' ? BAD : OK};">${s} ${l.replace(/</g, '&lt;')}</span>`).join('\n')}</pre>
+      <p class="dk-m-b4 dk-fs-13">› 1 snapshot failed. Press <code>u</code> to update. <span class="dk-faint">(${lines.length} changed lines)</span></p>
+      <pre class="dk-m-0 dk-h-170 dk-overflow-auto dk-p-8-10 dk-border dk-r-8 dk-fs-12" tabindex="0" aria-label="Snapshot diff">${lines.map(([s, l]) => `<span class="${s === '-' ? 'dk-bad' : 'dk-ok'}">${s} ${l.replace(/</g, '&lt;')}</span>`).join('\n')}</pre>
       <button class="dk-btn dk-mt-6" type="button" data-approve>Approve (jest -u)</button>`;
     out.textContent = 'Review the snapshot diff, then approve it or stop.';
     $('[data-approve]').addEventListener('click', () => {
