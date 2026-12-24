@@ -47,7 +47,8 @@ test.describe('embeds', () => {
     expect(await box.evaluate((t: HTMLTextAreaElement) => t.selectionEnd - t.selectionStart)).toBe((await box.inputValue()).length);
   });
 
-  for (const slug of [SLUG, 'tool-schema-validation-zod']) {
+  // The tallest demo, and the longest title.
+  for (const slug of [SLUG, 'tool-schema-validation-zod', 'design-system-major-version']) {
     for (const width of [320, 375, 768]) {
       test(`framed on another page at ${width}px, ${slug} runs and needs no scrolling inside`, async ({ page, baseURL }) => {
         const code = await copyCode(page, slug);
