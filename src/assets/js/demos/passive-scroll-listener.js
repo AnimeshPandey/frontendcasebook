@@ -4,7 +4,6 @@ const WORK_MS = 200;
 const GESTURE_GAP = 250;
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const MONO = 'font-family:var(--casebook-mono,monospace);font-size:12px;';
 const STORIES = ['Harbour bridge reopens', 'Rail strike called off', 'New library wing opens', 'Heatwave warning lifted', 'City budget passes', 'Ferry fares to rise', 'Stadium vote delayed', 'Night market returns', 'School meals expanded', 'Tram line extension', 'Museum free on Sundays', 'Cycle lanes approved'];
 
 let teardown = null;
@@ -18,22 +17,22 @@ function setup(vp, mode) {
   const passive = mode === 'fixed';
 
   vp.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-bottom:8px;${MONO}color:var(--casebook-ink-muted);">
+    <div class="dk-flex dk-wrap dk-gap-6-14 dk-items-baseline dk-mb-8 dk-mono dk-fs-12 dk-muted">
       <span>feed.addEventListener('wheel', track, { passive: ${passive} })</span>
     </div>
-    <div data-feed tabindex="0" aria-label="Story feed" style="height:280px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--casebook-border);border-radius:10px;background:var(--casebook-surface);color:var(--casebook-ink);font:13.5px/1.4 system-ui,sans-serif;">
+    <div class="dk-h-280 dk-overflow-auto dk-overscroll-contain dk-border dk-r-10 dk-bg-surface dk-ink dk-font-13-5-1-4-system-ui-sans-serif" data-feed tabindex="0" aria-label="Story feed">
       ${Array.from({ length: 36 }, (_, i) => `
         <div class="dk-flex dk-gap-10 dk-items-center dk-p-10-12 dk-border-b">
-          <div aria-hidden="true" style="flex:0 0 48px;height:36px;border-radius:6px;background:hsl(${(i * 47) % 360} 35% 78%);"></div>
+          <div class="dk-flex-0-0-48 dk-h-36 dk-r-6" aria-hidden="true" style="background:hsl(${(i * 47) % 360} 35% 78%);"></div>
           <div><div class="dk-fw-600">${STORIES[i % STORIES.length]}</div><div class="dk-fs-12 dk-muted">Story ${i + 1} · ${2 + (i % 7)} min read</div></div>
         </div>`).join('')}
     </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px;">
-      <div class="dk-p-8-10 dk-border dk-r-8"><div class="dk-fs-12 dk-muted">Scrolls started</div><div data-starts style="font-size:20px;font-weight:700;color:var(--casebook-ink);">0</div></div>
-      <div class="dk-p-8-10 dk-border dk-r-8"><div class="dk-fs-12 dk-muted">Scroll waited for the listener</div><div data-waits style="font-size:20px;font-weight:700;">0</div></div>
-      <div class="dk-p-8-10 dk-border dk-r-8"><div class="dk-fs-12 dk-muted">Main thread busy in the listener</div><div data-busy style="font-size:20px;font-weight:700;color:var(--casebook-ink);">0 ms</div></div>
+    <div class="dk-grid dk-cols-150 dk-gap-8 dk-mt-10">
+      <div class="dk-p-8-10 dk-border dk-r-8"><div class="dk-fs-12 dk-muted">Scrolls started</div><div class="dk-fs-20 dk-fw-700 dk-ink" data-starts>0</div></div>
+      <div class="dk-p-8-10 dk-border dk-r-8"><div class="dk-fs-12 dk-muted">Scroll waited for the listener</div><div class="dk-fs-20 dk-fw-700" data-waits>0</div></div>
+      <div class="dk-p-8-10 dk-border dk-r-8"><div class="dk-fs-12 dk-muted">Main thread busy in the listener</div><div class="dk-fs-20 dk-fw-700 dk-ink" data-busy>0 ms</div></div>
     </div>
-    <p data-note role="status" style="margin:10px 0 0;font-size:13px;color:var(--casebook-ink);">Scroll the feed with a wheel, trackpad or finger.</p>`;
+    <p class="dk-m-t10 dk-fs-13 dk-ink" data-note role="status">Scroll the feed with a wheel, trackpad or finger.</p>`;
 
   const feed = vp.querySelector('[data-feed]');
   const out = { starts: vp.querySelector('[data-starts]'), waits: vp.querySelector('[data-waits]'), busy: vp.querySelector('[data-busy]'), note: vp.querySelector('[data-note]') };

@@ -14,17 +14,17 @@ export function initDemo(root) {
     }
 
     vp.innerHTML = `<div class="dk-p-14-16">
-<p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 12px;">
+<p class="dk-fs-11 dk-faint dk-m-b12">
   ${useRef ? '✓ Updater function: always starts from the latest count' : '✗ Handler created once: it only ever sees 0'}
 </p>
-<div style="display:flex;align-items:center;gap:16px;margin-bottom:14px;">
+<div class="dk-flex dk-items-center dk-gap-16 dk-mb-14">
   <div class="dk-text-center">
-    <p style="margin:0 0 4px;font-size:11px;color:var(--casebook-ink-faint);">Count</p>
-    <p id="cbk-count" style="margin:0;font-size:32px;font-weight:700;color:var(--casebook-ink);">0</p>
+    <p class="dk-m-b4 dk-fs-11 dk-faint">Count</p>
+    <p class="dk-m-0 dk-fs-32 dk-fw-700 dk-ink" id="cbk-count">0</p>
   </div>
-  <div style="display:flex;flex-direction:column;gap:6px;">
-    <button id="cbk-inc" style="padding:7px 16px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:13px;cursor:pointer;min-height:36px;">+1</button>
-    <button id="cbk-reset" style="padding:5px 12px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;color:var(--casebook-ink-muted);">Reset</button>
+  <div class="dk-flex dk-col dk-gap-6">
+    <button class="dk-btn dk-btn--primary" id="cbk-inc">+1</button>
+    <button class="dk-btn" id="cbk-reset">Reset</button>
   </div>
 </div>
 <div class="dk-fs-11 dk-faint" id="cbk-log"></div>

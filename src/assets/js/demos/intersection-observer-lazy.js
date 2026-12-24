@@ -4,7 +4,6 @@ const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
 const CARDS = 30;
 const LOAD_MS = 250;
-const TILE = 'padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;';
 
 let teardown = null;
 
@@ -20,13 +19,13 @@ function setup(vp, mode) {
     <div class="dk-flex dk-wrap dk-gap-8">
       <button class="dk-btn" type="button" data-auto>Scroll to the end for me</button>
     </div>
-    <div data-scroller tabindex="0" aria-label="Product sections" style="margin-top:10px;height:240px;overflow:auto;border:1px solid var(--casebook-border);border-radius:10px;padding:8px;background:var(--casebook-bg);">
-      ${Array.from({ length: CARDS }, (_, i) => `<div data-card="${i + 1}" style="height:72px;margin-bottom:8px;padding:8px 10px;box-sizing:border-box;border:1px solid var(--casebook-border);border-radius:8px;font-size:13px;color:var(--casebook-ink-muted);">Section ${i + 1}</div>`).join('')}
+    <div class="dk-mt-10 dk-h-240 dk-overflow-auto dk-border dk-r-10 dk-p-8 dk-bg" data-scroller tabindex="0" aria-label="Product sections">
+      ${Array.from({ length: CARDS }, (_, i) => `<div class="dk-h-72 dk-mb-8 dk-p-8-10 dk-border-box dk-border dk-r-8 dk-fs-13 dk-muted" data-card="${i + 1}">Section ${i + 1}</div>`).join('')}
     </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;margin-top:8px;font-size:12px;">
-      <div style="${TILE}"><div class="dk-muted">Checks run</div><div class="dk-fs-16 dk-fw-700" data-checks>0</div></div>
-      <div style="${TILE}"><div class="dk-muted">Sections loaded</div><div class="dk-fs-16 dk-fw-700" data-loaded>0</div></div>
-      <div style="${TILE}"><div class="dk-muted">Seen while blank</div><div class="dk-fs-16 dk-fw-700" data-blank>0</div></div>
+    <div class="dk-grid dk-cols-repeat-auto-fit-minmax-110-1fr dk-gap-6 dk-mt-8 dk-fs-12">
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Checks run</div><div class="dk-fs-16 dk-fw-700" data-checks>0</div></div>
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Sections loaded</div><div class="dk-fs-16 dk-fw-700" data-loaded>0</div></div>
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Seen while blank</div><div class="dk-fs-16 dk-fw-700" data-blank>0</div></div>
     </div>`;
 
   const $ = (s) => vp.querySelector(s);

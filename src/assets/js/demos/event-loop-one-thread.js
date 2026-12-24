@@ -11,13 +11,13 @@ export function initDemo(root) {
   function setup(vp, yielding) {
     const box = 'padding:8px 10px;border:1px solid var(--casebook-border);border-radius:6px;min-height:44px;box-sizing:border-box;';
     vp.innerHTML = `<div class="dk-p-14-16">
-<p style="font-size:12px;color:var(--casebook-ink-faint);margin:0 0 10px;">${yielding ? `1.5 seconds of work in ${WORK_MS / CHUNK_MS} pieces of ${CHUNK_MS} ms, with a pause after each.` : '1.5 seconds of work in one piece.'} Press the button, then try to type.</p>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-  <button type="button" data-run style="${box}padding:5px 14px;background:var(--casebook-surface-2);font-size:13px;font-weight:600;cursor:pointer;color:var(--casebook-ink);">Run the work</button>
-  <input type="text" aria-label="Type here while it runs" placeholder="Keep typing" autocomplete="off" style="${box}flex:1;min-width:150px;font-size:16px;background:var(--casebook-surface);color:var(--casebook-ink);">
+<p class="dk-fs-12 dk-faint dk-m-b10">${yielding ? `1.5 seconds of work in ${WORK_MS / CHUNK_MS} pieces of ${CHUNK_MS} ms, with a pause after each.` : '1.5 seconds of work in one piece.'} Press the button, then try to type.</p>
+<div class="dk-flex dk-gap-8 dk-wrap dk-mb-12">
+  <button class="dk-btn dk-border-box" type="button" data-run>Run the work</button>
+  <input class="dk-p-8-10 dk-border dk-r-6 dk-min-h-44 dk-border-box dk-flex-1 dk-min-w-150 dk-fs-16 dk-bg-surface dk-ink" type="text" aria-label="Type here while it runs" placeholder="Keep typing" autocomplete="off">
 </div>
-<p style="margin:0;font-size:12px;color:var(--casebook-ink-muted);">Stopwatch <span data-clock style="display:block;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--casebook-ink);">0 ms</span></p>
-<p data-out aria-live="polite" style="font-size:13px;line-height:1.5;min-height:60px;margin:8px 0 0;color:var(--casebook-ink);">The stopwatch is drawn once per frame. If it stops, the page can't paint.</p>
+<p class="dk-m-0 dk-fs-12 dk-muted">Stopwatch <span class="dk-block dk-fs-26 dk-fw-700 dk-tabular dk-ink" data-clock>0 ms</span></p>
+<p class="dk-fs-13 dk-lh-15 dk-min-h-60 dk-m-t8 dk-ink" data-out aria-live="polite">The stopwatch is drawn once per frame. If it stops, the page can't paint.</p>
 </div>`;
 
     const run = vp.querySelector('[data-run]');

@@ -1,5 +1,3 @@
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
 const DEFAULTS = { range: '30d', region: 'All' };
 
 // React calls a state initializer during the first render, at that line.
@@ -48,7 +46,7 @@ export function initDemo(root) {
           good = false;
           result = `${err.name}: ${err.message}`;
         }
-        rows.push(`<tr class="dk-border-t"><td class="dk-p-4-8">${who}</td><td class="dk-p-4-8">${name}</td><td style="padding:4px 8px;font-weight:600;color:${good ? OK : BAD};overflow-wrap:anywhere;">${result}</td></tr>`);
+        rows.push(`<tr class="dk-border-t"><td class="dk-p-4-8">${who}</td><td class="dk-p-4-8">${name}</td><td class="dk-p-4-8 dk-fw-600 ${good ? 'dk-ok' : 'dk-bad'} dk-break">${result}</td></tr>`);
       }
     }
     out.innerHTML = `<table class="dk-collapse dk-w-full"><thead><tr><th class="dk-text-start dk-p-4-8" scope="col">Visitor</th><th class="dk-text-start dk-p-4-8" scope="col">Version</th><th class="dk-text-start dk-p-4-8" scope="col">What happened</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;

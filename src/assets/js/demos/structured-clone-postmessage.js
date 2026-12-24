@@ -1,6 +1,3 @@
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
-const MONO = 'font-family:var(--casebook-mono,monospace);font-size:12px;';
 
 class Money {
   constructor(cents) { this.cents = cents; }
@@ -57,8 +54,8 @@ export function initDemo(root) {
       <button class="dk-btn" type="button" data-run>Send each field both ways</button>
       <div class="dk-max-w-full dk-overflow-x-auto dk-mt-10">
         <table class="dk-collapse dk-w-full dk-fs-12-5 dk-ink">
-          <caption style="text-align:left;font-weight:700;padding-bottom:6px;">What arrives on the other side</caption>
-          <thead><tr><th scope="col" style="text-align:left;padding:5px 6px;border-bottom:1px solid var(--casebook-border);">Field</th><th scope="col" style="text-align:left;padding:5px 6px;border-bottom:1px solid var(--casebook-border);">JSON round trip</th><th scope="col" style="text-align:left;padding:5px 6px;border-bottom:1px solid var(--casebook-border);">postMessage (structured clone)</th></tr></thead>
+          <caption class="dk-text-left dk-fw-700 dk-p-b-6">What arrives on the other side</caption>
+          <thead><tr><th class="dk-text-left dk-p-5-6 dk-border-b" scope="col">Field</th><th class="dk-text-left dk-p-5-6 dk-border-b" scope="col">JSON round trip</th><th class="dk-text-left dk-p-5-6 dk-border-b" scope="col">postMessage (structured clone)</th></tr></thead>
           <tbody data-rows></tbody>
         </table>
       </div>
@@ -67,10 +64,10 @@ export function initDemo(root) {
         <button class="dk-btn" type="button" data-buf>Copy vs transfer a 32 MB buffer</button>
         <div class="dk-mt-6 dk-fs-12-5 dk-ink" data-bufout></div>
       </div>
-      <p data-status role="status" style="margin:8px 0 0;font-size:12.5px;color:var(--casebook-ink-muted);"></p>
+      <p class="dk-m-t8 dk-fs-12-5 dk-muted" data-status role="status"></p>
     </div>`;
 
-  const cell = ([text, ok]) => `<td style="padding:5px 6px;border-bottom:1px solid var(--casebook-border);overflow-wrap:anywhere;${MONO}color:${ok ? OK : BAD};">${ok ? '✓' : '✗'} ${text.replace(/</g, '&lt;')}</td>`;
+  const cell = ([text, ok]) => `<td class="dk-p-5-6 dk-border-b dk-break dk-mono dk-fs-12 ${ok ? 'dk-ok' : 'dk-bad'}">${ok ? '✓' : '✗'} ${text.replace(/</g, '&lt;')}</td>`;
 
   const run = async () => {
     const rows = [];
@@ -81,7 +78,7 @@ export function initDemo(root) {
       if (key === 'self') value.self = value;
       const json = judge(f, viaJson(value));
       const clone = judge(f, await viaChannel(value));
-      rows.push(`<tr><th scope="row" style="text-align:left;padding:5px 6px;border-bottom:1px solid var(--casebook-border);font-weight:600;">${key} <span class="dk-fw-400 dk-muted">(${label})</span></th>${cell(json)}${cell(clone)}</tr>`);
+      rows.push(`<tr><th class="dk-text-left dk-p-5-6 dk-border-b dk-fw-600" scope="row">${key} <span class="dk-fw-400 dk-muted">(${label})</span></th>${cell(json)}${cell(clone)}</tr>`);
     }
     host.querySelector('[data-rows]').innerHTML = rows.join('');
 
@@ -94,7 +91,7 @@ export function initDemo(root) {
     const m = await viaChannel(toMessage(report));
     const got = m.error ? null : fromMessage(m.value);
     whole.push([`port.postMessage(toMessage(report)), then fromMessage()`, got ? `arrived: ${got.total.format()}, createdAt is a Date: ${got.createdAt instanceof Date}, tags is a Set: ${got.tags instanceof Set}` : m.error.message, !!got && got.createdAt instanceof Date]);
-    host.querySelector('[data-whole]').innerHTML = `<div class="dk-fw-700 dk-mb-4 dk-ink">Sending the whole report</div>` + whole.map(([what, res, ok]) => `<div style="margin:3px 0;"><code style="${MONO}">${what}</code> <span style="color:${ok ? OK : BAD};">${ok ? '✓' : '✗'} ${res}</span></div>`).join('');
+    host.querySelector('[data-whole]').innerHTML = `<div class="dk-fw-700 dk-mb-4 dk-ink">Sending the whole report</div>` + whole.map(([what, res, ok]) => `<div class="dk-m-3-0"><code class="dk-mono dk-fs-12">${what}</code> <span class="${ok ? 'dk-ok' : 'dk-bad'}">${ok ? '✓' : '✗'} ${res}</span></div>`).join('');
     host.querySelector('[data-status]').textContent = 'Every result above came from a real JSON round trip or a real MessageChannel postMessage in this tab.';
   };
 
