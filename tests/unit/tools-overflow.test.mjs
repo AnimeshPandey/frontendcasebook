@@ -42,3 +42,15 @@ test('text cut off with no ellipsis is listed, and nothing else is', () => {
   }
   for (const c of captures.filter((x) => x.scene !== 'cut')) assert.deepEqual(explainOverflow(c).cut, []);
 });
+
+test('the bookmarklet carries every cause and its explanation, and parses as a script', async () => {
+  const { bookmarklet, WHY } = await import('../../src/assets/js/tools/overflow-detective.mjs');
+  const { CAUSES } = await import('../../src/assets/js/tools/overflow.mjs');
+  const url = bookmarklet();
+  assert.ok(url.startsWith('javascript:'));
+  const code = decodeURIComponent(url.slice(11));
+  assert.doesNotThrow(() => new Function(code));
+  for (const [id] of CAUSES) assert.ok(WHY[id] && code.includes(JSON.stringify(id)), id);
+  assert.ok(WHY.wide && WHY.unknown);
+  assert.ok(url.length < 12000, `${url.length} characters`);
+});

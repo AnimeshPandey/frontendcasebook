@@ -24,7 +24,8 @@ files(path.join(DEPLOY, 'assets'), /\.m?js$/).forEach((f) => addKeys(read(f)));
 const hosts = new Set();
 for (const f of files(DEPLOY, /\.html$/)) {
   const html = read(f).replace(/<(pre|code|textarea)\b[\s\S]*?<\/\1>/g, '');
-  for (const s of html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)) addKeys(s[1]);
+  // JSON data blocks never run, so code quoted in them writes nothing.
+  for (const s of html.matchAll(/<script(?![^>]*\b(?:src=|type="application\/(?:ld\+)?json"))[^>]*>([\s\S]*?)<\/script>/g)) addKeys(s[1]);
   for (const m of html.matchAll(/<(?:script|iframe|img|source|video|audio|embed|object|form)\b[^>]*?\b(?:src|action|data|poster)\s*=\s*["']?https?:\/\/([^/"'\s>]+)/g)) {
     if (m[1] !== 'frontendcasebook.com') hosts.add(m[1]);
   }

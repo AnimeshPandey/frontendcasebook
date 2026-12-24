@@ -1,0 +1,36 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: cases
+title: "Spot the bug: a daily frontend puzzle"
+description: "A daily frontend debugging puzzle. One short snippet from a real case's broken code: tap the line with the bug in three tries, then read why it breaks, the fix, and the case that explains it. Plus every past puzzle. No sign-in, nothing leaves your browser."
+hubStyles: true
+toolStyles: true
+toolCsp: "connect-src 'self'; form-action 'none'"
+permalink: /tools/spot/index.html
+---
+{% from "partials/tools.njk" import privacy, builtWith %}
+<link rel="stylesheet" href="{{ '/assets/css/tools-spot.css' | url }}">
+<div class="casebook-hub tool" data-tool="spot">
+  <header class="casebook-hub__hero">
+    <p class="tool-crumb"><a href="{{ '/tools/' | url }}">Tools</a></p>
+    <h1 class="casebook-hub__title">{{ tools.spot.title }}</h1>
+    <p class="casebook-hub__subtitle">{{ tools.spot.summary }}</p>
+  </header>
+  <section class="tool-section spot" aria-labelledby="spot-title">
+    <h2 class="tool-section__title" id="spot-title" data-title>Today's bug</h2>
+    <p class="tool-note" data-ask>Tap the line with the bug. You have three tries. Where the bug spans two lines, either one counts.</p>
+    <ol class="spot-code" data-code></ol>
+    <p class="tool-status" role="status" data-status></p>
+    <div class="spot-reveal" data-reveal hidden></div>
+    <noscript><p class="tool-note">The puzzle needs JavaScript. Every puzzle's case is linked from the <a href="{{ '/tools/' | url }}">tools</a> and the case library.</p></noscript>
+  </section>
+  <section class="tool-section" aria-labelledby="spot-archive">
+    <h2 class="tool-section__title" id="spot-archive">Every puzzle</h2>
+    <p class="tool-note">A new one each day, in this order, starting again after the last. Names show once you have played a puzzle, so the list gives nothing away.</p>
+    <ol class="spot-archive" data-archive></ol>
+  </section>
+  <script type="application/json" data-puzzles>{{ toolCases.spot | dump | replace("<", "\\u003c") | safe }}</script>
+  {{ builtWith(tools.spot, toolCases.titles) }}
+  {{ privacy("The puzzles are part of this page. Your answers stay in this browser's storage, and sharing copies only the squares.") }}
+</div>
+<script type="module" src="{{ '/assets/js/tools/spot-page.mjs' | url }}"></script>

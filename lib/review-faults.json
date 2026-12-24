@@ -1,0 +1,22 @@
+[
+  { "slug": "xss-innerhtml-trap", "spot": "`innerHTML`, `outerHTML`, `insertAdjacentHTML()` or `dangerouslySetInnerHTML` given text from a user, a URL or an API.", "fix": "Use `textContent` or build elements; sanitize with DOMPurify only where HTML is really needed." },
+  { "slug": "oauth-pkce-spa-session", "spot": "An access token, JWT or bearer token written to `localStorage`.", "fix": "Keep tokens in memory, and refresh them through the authorization server." },
+  { "slug": "postmessage-origin-check", "spot": "A `message` listener on `window` that never compares `event.origin`, or compares it with `includes()`, `startsWith()` or `endsWith()`.", "fix": "Return early unless `event.origin` equals the exact origin expected, and check `event.source`." },
+  { "slug": "prototype-pollution-merge", "spot": "A deep merge, clone or set-by-path that copies every key of parsed JSON.", "fix": "Skip `__proto__`, `constructor` and `prototype`, or merge into `Object.create(null)` or a `Map`." },
+  { "slug": "csp-inline-script", "spot": "Inline `<script>` blocks, `on…` attributes or `javascript:` URLs on a site that wants a Content Security Policy.", "fix": "Move the code into files, or allow each inline script that must stay by its hash or nonce." },
+  { "slug": "abort-controller-ghost-updates", "spot": "A `fetch()` in `useEffect` with no cleanup, so a slow, stale response can overwrite a newer one.", "fix": "Abort it with an `AbortController` in the cleanup, or ignore the stale result." },
+  { "slug": "use-effect-runs-twice", "spot": "An effect that subscribes, connects, starts a timer or adds a listener and returns no cleanup.", "fix": "Return a cleanup that undoes exactly what the effect did." },
+  { "slug": "derived-state-anti-pattern", "spot": "`useState` plus a `useEffect` that copies a value worked out from props or other state.", "fix": "Compute it during render, with `useMemo` if it is expensive." },
+  { "slug": "key-prop-identity", "spot": "`key={index}` in a list that can reorder, filter or insert, or `key={Math.random()}`.", "fix": "Use a stable id from the data." },
+  { "slug": "context-rerender-storm", "spot": "A context provider whose `value` is an object or function written inline, or one context holding unrelated state.", "fix": "Split it by concern and memoize each value." },
+  { "slug": "memo-when-it-lies", "spot": "`memo()` on a component that gets a new object, array or arrow function as a prop on every render, or a custom comparison that ignores some props.", "fix": "Pass stable values, or drop `memo` where it never skips." },
+  { "slug": "promise-chain-errors", "spot": "`.catch(() => {})`, a `.then()` that starts a promise without returning it, or a `fetch()` result used without checking `res.ok`.", "fix": "Return every promise, check `res.ok`, and handle the error once, where the user can be told." },
+  { "slug": "this-four-rules", "spot": "A class method passed as a callback, such as `addEventListener('input', this.save)`.", "fix": "Bind it in the constructor, or make it an arrow function field." },
+  { "slug": "testing-library-user-first", "spot": "Tests that find elements by class, test id or `container.querySelector()` when a role and name exist.", "fix": "Query with `getByRole` and the accessible name, and act with `userEvent`." },
+  { "slug": "focus-visible-not-outline-none", "spot": "`outline: none` or `outline: 0` with no `:focus-visible` style in its place.", "fix": "Scope it to `:focus:not(:focus-visible)` and give `:focus-visible` a clear outline." },
+  { "slug": "aspect-ratio-media", "spot": "An `<img>`, `<video>` or `<iframe>` with no `width` and `height` and no `aspect-ratio`.", "fix": "Set both attributes so the browser reserves the space before the file arrives." },
+  { "slug": "image-lazy-above-fold", "spot": "`loading=\"lazy\"` on the hero, logo or any image visible without scrolling.", "fix": "Load it eagerly, and add `fetchpriority=\"high\"` to the likely Largest Contentful Paint image." },
+  { "slug": "viewport-units-mobile", "spot": "`height: 100vh` or `min-height: 100vh` on a full-screen box.", "fix": "Use `100dvh`, with `100vh` just before it as a fallback." },
+  { "slug": "horizontal-scroll-one-pixel", "spot": "`width: 100vw` or `min-width: 100vw`, which includes the scrollbar.", "fix": "Use `100%` or `auto`." },
+  { "slug": "css-transition-gpu", "spot": "A transition or keyframes that animate `width`, `height`, `top`, `left`, `margin` or `padding`.", "fix": "Animate `transform` and `opacity` instead." }
+]
