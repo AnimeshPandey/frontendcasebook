@@ -31,7 +31,7 @@
     }
     var ch = data.chapters[card.chapter] || [];
     deck.innerHTML = '<div class="book-card">' +
-      '<p class="book-card__kicker">' + (ch[0] ? 'Chapter ' + card.chapter + ' · ' + esc(ch[1]) : '') + '</p>' +
+      '<p class="book-card__kicker">' + (ch[0] ? 'Chapter ' + card.chapter + ': ' + esc(ch[1]) : '') + '</p>' +
       '<p class="book-card__q">' + esc(card.q) + '</p>' +
       '<div class="book-card__a" hidden><p>' + esc(card.a) + '</p>' + (card.follow ? '<p class="book-card__follow">Follow-up: ' + esc(card.follow) + '</p>' : '') +
       (ch[0] ? '<p><a href="/book/' + ch[0] + '/">Read the chapter</a></p>' : '') + '</div></div>';
