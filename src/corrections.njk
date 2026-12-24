@@ -1,0 +1,38 @@
+---
+layout: layouts/casebook-layout.njk
+title: Corrections
+description: Every place a Casebook case said something wrong, overstated it or reported a made-up result, with the date it was corrected and what changed.
+permalink: /corrections/index.html
+---
+{% set repo = site.author.github ~ '/frontendcasebook' %}
+<div class="casebook-hub checked">
+  <h1 class="casebook-hub__title">Corrections</h1>
+  <p class="checked__intro">When a check finds that a case said something wrong, claimed more than its source does or reported a result nobody measured, the case is changed and the change is listed here. Every check, including the ones that found nothing to fix, is on <a href="{{ '/checked/' | url }}">Checked against sources</a>. Found a mistake? <a href="{{ '/contact/' | url }}">Tell us</a>.</p>
+
+  <h2 class="checked__h2" id="fact-check">Found by the fact check <span class="checked__count">{{ correctionLog.checks | length }}</span></h2>
+  <ol class="checked__list" role="list">
+    {% for c in correctionLog.checks %}{% set n = c.slug | caseNav %}
+    <li class="checked__row">
+      <p class="checked__head"><time datetime="{{ c.date }}">{{ c.date | readableDate }}</time> <a href="{{ ('/' ~ c.slug ~ '/') | url }}">{{ n.current.title if n else c.slug }}</a></p>
+      <p class="checked__note">{{ c.note | fdmInline | safe }}</p>
+    </li>
+    {% endfor %}
+  </ol>
+
+  {% if correctionLog.git | length %}
+  <h2 class="checked__h2" id="history">Corrections in the site's history <span class="checked__count">{{ correctionLog.git | length }}</span></h2>
+  <p class="checked__intro">Changes made to fix what cases said, from the site's commit log. Each pull request shows the exact text before and after.</p>
+  <ol class="checked__list" role="list">
+    {% for g in correctionLog.git %}{% set live = g.slugs | liveCasesBySlug %}
+    <li class="checked__row">
+      <p class="checked__head"><time datetime="{{ g.date }}">{{ g.date | readableDate }}</time> {{ g.subject }}{% if g.pr %} · <a href="{{ repo }}/pull/{{ g.pr }}">Pull request {{ g.pr }}</a>{% endif %}</p>
+      {% if live | length and live | length <= 6 %}
+      <p class="checked__note">{% for c in live %}<a href="{{ ('/' ~ c.slug ~ '/') | url }}">{{ c.title }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>
+      {% elif live | length %}
+      <p class="checked__note">{{ live | length }} cases changed.</p>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+  {% endif %}
+</div>

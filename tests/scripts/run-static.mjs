@@ -46,6 +46,7 @@ const scripts = [
   'assert-challenges-unlisted.mjs',
   'assert-token-colours.mjs',
   'assert-reader-pages.mjs',
+  'assert-checked-dates.mjs',
 ];
 
 let failed = 0;

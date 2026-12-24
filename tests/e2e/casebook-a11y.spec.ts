@@ -39,6 +39,7 @@ const DEFAULT_PAGES = [
   '/tracks/patterns-ux/',
   '/tracks/patterns-ux/cheatsheet/',
   '/agents/',
+  '/corrections/',
   '/errors/',
   '/resize-observer-loop/',
   '/focus-visible-not-outline-none/',
