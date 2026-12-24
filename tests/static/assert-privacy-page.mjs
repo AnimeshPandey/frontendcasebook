@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // /privacy/ must name every browser storage key the site writes and every outside host a page sends to.
-import { readFileSync, readdirSync } from 'fs';
+import { existsSync, readFileSync, readdirSync } from 'fs';
 import path from 'path';
 import { deployRoot } from './deploy-root.mjs';
 
@@ -18,8 +18,11 @@ const keys = new Set();
 const addKeys = (src) => {
   for (const m of src.matchAll(/(?:local|session)Storage\.(?:get|set|remove)Item\(\s*['"`]([^'"`$]+)['"`]/g)) keys.add(m[1]);
   for (const m of src.matchAll(/\b[A-Z_]*KEY\s*=\s*['"]([a-z][a-z0-9:-]*)['"]/g)) keys.add(m[1]);
+  // Cache Storage names and versioned keys, e.g. the service worker's caches.
+  for (const m of src.matchAll(/['"](casebook-[a-z0-9-]+-v\d+)['"]/g)) keys.add(m[1]);
 };
 files(path.join(DEPLOY, 'assets'), /\.m?js$/).forEach((f) => addKeys(read(f)));
+if (existsSync(path.join(DEPLOY, 'sw.js'))) addKeys(read(path.join(DEPLOY, 'sw.js')));
 
 const hosts = new Set();
 for (const f of files(DEPLOY, /\.html$/)) {
