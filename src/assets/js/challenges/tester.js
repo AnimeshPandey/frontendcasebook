@@ -240,6 +240,7 @@
     delete window.__casebookTest;
     play();
     addEventListener('load', async () => {
+      post('begun');
       listen();
       // Firefox can load a frame before giving it a size, and CSS animations need one.
       do await clock.settle(); while (!innerWidth);

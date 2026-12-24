@@ -6,6 +6,7 @@ const count = (v) => (Number.isFinite(v) ? v : 0);
 
 const SHAPES = {
   ready: () => ({}),
+  begun: () => ({}),
   stuck: (d) => ({ where: text(d.where) }),
   error: (d) => ({ message: text(d.message), file: text(d.file), line: count(d.line) }),
   log: (d) => ({ level: d.level === 'error' || d.level === 'warn' ? d.level : 'log', message: text(d.message) }),
@@ -69,10 +70,12 @@ export function loadRuntime() {
 }
 
 const PATIENCE = 10_000;
-export function runTest(host, parts, { code, tape, tests, test }) {
+export function runTest(host, parts, options, again = false) {
+  const { code, tape, tests, test } = options;
   return new Promise((resolve) => {
     const problems = [];
     let timer;
+    let heard = false;
     const finish = (outcome) => {
       clearTimeout(timer);
       opened.close();
@@ -81,6 +84,7 @@ export function runTest(host, parts, { code, tape, tests, test }) {
     const opened = openFrame(host, parts, {
       title: 'Tests', runtime: code.test, net: code.net, tape, tests, config: { test: test.id, reduced: Boolean(test.reduced) },
       onMessage(message) {
+        heard = true;
         if (message.type === 'error') problems.push(message);
         if (message.type === 'stuck') finish({ pass: false, stuck: message.where });
         if (message.type === 'result') finish(message);
@@ -88,6 +92,13 @@ export function runTest(host, parts, { code, tape, tests, test }) {
     });
     // The same size wherever tests run, unless a test asks for a phone.
     Object.assign(opened.frame.style, { width: `${test.width ?? 800}px`, height: '600px' });
-    timer = setTimeout(() => finish({ pass: false, what: 'The test never finished', expected: 'an answer within 10 seconds', actual: 'nothing', steps: [] }), PATIENCE);
+    timer = setTimeout(() => {
+      // A browser can stall a new frame before it loads, so build it once more.
+      if (!heard && !again) {
+        opened.close();
+        return resolve(runTest(host, parts, options, true));
+      }
+      finish({ pass: false, what: 'The test never finished', expected: 'an answer within 10 seconds', actual: heard ? 'nothing' : 'nothing, not even the page loading', steps: [] });
+    }, PATIENCE);
   });
 }
