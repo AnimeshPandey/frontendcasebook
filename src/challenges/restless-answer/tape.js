@@ -27,9 +27,16 @@ const ANSWER = [
 const SIZES = [3, 7, 1, 12, 5, 9, 2, 14, 4, 6, 11, 8];
 const GAP = 30;
 
+// A tag stays in one piece, so innerHTML += really builds it.
 function pieces(text) {
   const out = [];
-  for (let at = 0, i = 0; at < text.length; at += SIZES[i % SIZES.length], i++) out.push(text.slice(at, at + SIZES[i % SIZES.length]));
+  for (let at = 0, i = 0; at < text.length; i++) {
+    let end = at + SIZES[i % SIZES.length];
+    const open = text.lastIndexOf('<', end - 1);
+    if (open >= at && text.indexOf('>', open) >= end) end = text.indexOf('>', open) + 1;
+    out.push(text.slice(at, end));
+    at = end;
+  }
   return out;
 }
 
