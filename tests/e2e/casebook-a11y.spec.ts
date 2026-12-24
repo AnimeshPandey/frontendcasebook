@@ -52,6 +52,8 @@ const DEFAULT_PAGES = [
   '/styleguide/',
   '/tools/',
   ...Object.keys(tools).map((slug) => `/tools/${slug}/`),
+  '/challenges/',
+  ...['departure-board', 'plant-finder', 'lights-out', 'slow-aquarium', 'restless-answer', 'approve-before-it-sends', 'agent-draws-the-screen'].map((slug) => `/challenges/${slug}/`),
 ];
 const PAGES = process.env.PAGES ? process.env.PAGES.split(",") : DEFAULT_PAGES;
 
