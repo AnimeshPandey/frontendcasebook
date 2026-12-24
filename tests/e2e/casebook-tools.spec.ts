@@ -342,3 +342,85 @@ test('error lookup: a pasted browser message finds the case that explains it', a
   await axeAllThemes(page, '[data-tool]');
   expect(urls).toEqual([]);
 });
+
+test('trace explainer: the sample tap is split in three parts, each finding links its case, and nothing leaves the page', async ({ page }) => {
+  const urls = offSite(page);
+  await page.goto('/tools/trace/');
+  await page.getByRole('button', { name: 'Try a sample trace' }).click();
+  await expect(page.locator('[data-status]')).toHaveText('Read the trace: 2 interactions, 4 long tasks, 5 kinds of finding.');
+  await expect(page.locator('[data-findings] .tool-finding__title')).toHaveText(['1 slow interaction, the slowest 322 ms', '4 long tasks, 338 ms of blocking time', 'Scripts from 1 other origin ran in long tasks', '601 forced reflows, 14.5 ms', 'CLS 0.1215, from 1 shift']);
+  await expect(page.locator('[data-findings] .tool-case a').first()).toHaveAttribute('href', '/inp-long-tasks/');
+  const tap = page.locator('[data-interactions] .tool-finding').first();
+  await expect(tap.locator('.tool-finding__title')).toHaveText('Tap or click at 1.76 s: 322 ms');
+  await expect(tap.locator('.tool-facts dd').nth(0)).toHaveText('93 ms');
+  await expect(tap).toContainText('onAddClick');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  await axeAllThemes(page);
+  expect(urls).toEqual([]);
+});
+
+test('trace explainer: another report gets a plain reason', async ({ page }) => {
+  await page.goto('/tools/trace/');
+  await page.setInputFiles('[data-file]', fixture('lighthouse-13.json'));
+  await expect(page.locator('[data-status]')).toContainText('This is not a performance trace');
+  await expect(page.locator('[data-out]')).toBeHidden();
+});
+
+test('image markup: the default layout gets a picture with sizes in order, and a small file is flagged', async ({ page }) => {
+  const urls = offSite(page);
+  await page.goto('/tools/images/');
+  await expect(page.locator('[data-status]')).toHaveText('9 widths, nothing to check.');
+  const html = page.locator('[data-html]');
+  await expect(html).toContainText('<picture>');
+  await expect(html).toContainText('sizes="(min-width: 1200px) 560px, (min-width: 768px) calc(50vw - 24px), calc(100vw - 32px)"');
+  await expect(html).toContainText('fetchpriority="high"');
+  await page.fill('[data-width]', '900');
+  await expect(page.locator('[data-warnings] .tool-finding__title')).toHaveText(['Your largest file is too small for the sharpest screens']);
+  await page.getByRole('button', { name: 'Add a breakpoint' }).click();
+  await expect(page.locator('[data-rule]')).toHaveCount(4);
+  await page.getByRole('button', { name: /Remove the breakpoint at 1520 px/ }).click();
+  await expect(page.locator('[data-rule]')).toHaveCount(3);
+  await page.locator('[data-lcp]').uncheck();
+  await expect(html).toContainText('loading="lazy"');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  await axeAllThemes(page);
+  expect(urls).toEqual([]);
+});
+
+test('font fallback: the site font against a local fallback, and the overrides make the preview match', async ({ page }) => {
+  const urls = offSite(page);
+  await page.goto('/tools/fonts/');
+  await page.getByRole('button', { name: "Try this site's font" }).click();
+  await expect(page.locator('[data-status]')).toContainText('Measured plus-jakarta-sans-latin.woff2 against');
+  await expect(page.locator('[data-css]')).toContainText('font-family: "Plus Jakarta Sans Fallback";');
+  await expect(page.locator('[data-css]')).toContainText(/size-adjust: \d+(\.\d+)?%;/);
+  expect(Number(await page.locator('[data-out]').getAttribute('data-after'))).toBeLessThanOrEqual(2);
+  await expect(page.locator('.font-proof')).toHaveCount(3);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  await axeAllThemes(page);
+  expect(urls).toEqual([]);
+});
+
+test('font fallback: a file that is not a font gets a plain reason', async ({ page }) => {
+  await page.goto('/tools/fonts/');
+  await page.setInputFiles('[data-file]', fixture('stack-chrome.txt'));
+  await expect(page.locator('[data-status]')).toHaveText('Could not read stack-chrome.txt: this browser could not load it as a font. Use a WOFF2, WOFF, TTF or OTF file.');
+});
+
+test('pseudo-locale tester: the Polish sample is missing two plural forms, and the English one becomes en-XA and ar-XB', async ({ page }) => {
+  const urls = offSite(page);
+  await page.goto('/tools/pseudo/');
+  await page.getByRole('button', { name: 'Try a Polish file' }).click();
+  await expect(page.locator('[data-status]')).toHaveText('Read 6 messages: 3 problems.');
+  await expect(page.locator('[data-findings] .tool-finding__title')).toHaveText(['1 message does not parse', '1 plural leaves out forms Polish needs', '1 select has no other option']);
+  await expect(page.locator('[data-findings] .tool-case a').first()).toHaveAttribute('href', '/icu-plurals-polish/');
+  await expect(page.locator('[data-plurals] tr', { hasText: '22' }).first()).toContainText('few, so other');
+  await page.getByRole('button', { name: 'Try an English file' }).click();
+  await expect(page.locator('[data-pseudo]')).toContainText('"title": "[Ýöûŕ ƀåšķéţ');
+  await page.selectOption('[data-mode]', 'ar-XB');
+  await page.click('[data-go]');
+  await expect(page.locator('[data-preview]')).toHaveAttribute('dir', 'rtl');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  await axeAllThemes(page);
+  expect(urls).toEqual([]);
+});

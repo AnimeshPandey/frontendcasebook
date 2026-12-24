@@ -1,0 +1,81 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: cases
+title: "Pseudo-locale and ICU message tester"
+description: "Paste a strings file or one ICU message. It checks every plural and select against the language's plural rules, shows which form each number takes, and writes an accented, longer en-XA or right-to-left ar-XB pseudo-locale to find hard-coded text, cut-off labels and mirrored layouts before you translate. Runs in your browser."
+hubStyles: true
+toolStyles: true
+toolCsp: "connect-src 'self'; form-action 'none'"
+permalink: /tools/pseudo/index.html
+---
+{% from "partials/tools.njk" import privacy, builtWith %}
+<div class="casebook-hub tool" data-tool="pseudo">
+  <header class="casebook-hub__hero">
+    <p class="tool-crumb"><a href="{{ '/tools/' | url }}">Tools</a></p>
+    <h1 class="casebook-hub__title">{{ tools.pseudo.title }}</h1>
+    <p class="casebook-hub__subtitle">{{ tools.pseudo.summary }}</p>
+  </header>
+  <details class="tool-how">
+    <summary>What it checks and writes</summary>
+    <ul>
+      <li>Messages in <a href="https://unicode-org.github.io/icu/userguide/format_parse/messages/">ICU MessageFormat</a>, the syntax of FormatJS, i18next's ICU plugin and Java: arguments, <code>plural</code> with <code>offset</code> and <code>=0</code>, <code>selectordinal</code>, <code>select</code>, <code>#</code> and apostrophe quoting.</li>
+      <li>The plural forms each language needs come from this browser's <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules"><code>Intl.PluralRules</code></a>, which follows the <a href="https://www.unicode.org/cldr/charts/latest/supplemental/language_plural_rules.html">CLDR plural rules</a>. A missing form falls back to <code>other</code>, so the sentence reads wrong rather than failing.</li>
+      <li>en-XA and ar-XB are the two pseudo-locales <a href="https://developer.android.com/guide/topics/resources/pseudolocales">Android ships</a>: en-XA adds accents, makes text longer and puts brackets round each message; ar-XB turns text right to left. Arguments, plural syntax, HTML tags and entities stay as they are.</li>
+      <li>By default, text grows by the length rule the <a href="https://www.w3.org/International/articles/article-text-size">W3C quotes from IBM</a> for English into European languages: up to 10 characters doubles or more, over 70 grows by 30%.</li>
+    </ul>
+  </details>
+  <div class="tool-intake">
+    <label class="tool-paste__label" for="pseudo-text">A strings file (JSON, or key = value lines) or one message</label>
+    <textarea class="tool-paste__box" id="pseudo-text" rows="9" spellcheck="false" autocomplete="off" autocapitalize="off" data-text></textarea>
+    <div class="tool-filters">
+      <div class="tool-field">
+        <label for="pseudo-locale">The file's language</label>
+        <input id="pseudo-locale" type="text" list="pseudo-locales" value="en" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="pseudo-locale-note" data-locale>
+        <datalist id="pseudo-locales"><option value="en"><option value="pl"><option value="ru"><option value="uk"><option value="cs"><option value="ar"><option value="he"><option value="cy"><option value="ga"><option value="fr"><option value="de"><option value="ja"></datalist>
+      </div>
+      <div class="tool-field">
+        <label for="pseudo-mode">Pseudo-locale</label>
+        <select id="pseudo-mode" data-mode><option value="en-XA" selected>en-XA: accented and longer</option><option value="ar-XB">ar-XB: right to left</option></select>
+      </div>
+      <div class="tool-field">
+        <label for="pseudo-growth">How much longer</label>
+        <select id="pseudo-growth" data-growth><option value="" selected>By length (W3C)</option><option value="1.3">30% longer</option><option value="1.5">50% longer</option><option value="2">Twice as long</option></select>
+      </div>
+    </div>
+    <p class="tool-note" id="pseudo-locale-note">A language tag such as pl, pt-BR or ar. It picks the plural rules to check against.</p>
+    <div class="tool-samples">
+      <button type="button" class="btn btn--primary" data-go>Check and pseudo-localise</button>
+      <button type="button" class="btn btn--ghost" data-sample="{{ '/tools/samples/pseudo/en.json' | url }}" data-locale-of="en">Try an English file</button>
+      <button type="button" class="btn btn--ghost" data-sample="{{ '/tools/samples/pseudo/pl.json' | url }}" data-locale-of="pl">Try a Polish file</button>
+    </div>
+    <p class="tool-note">Both samples are made up for a small plant shop. The Polish one leaves out a plural form, a select without its <code>other</code>, and a message that never closes.</p>
+    <p class="tool-status" role="status" data-status></p>
+  </div>
+  <script type="application/json" data-cases>{{ toolCases.pseudo | dump | replace("<", "\\u003c") | safe }}</script>
+  <div class="tool-out" data-out hidden>
+    <dl class="tool-facts tool-facts--summary" data-facts></dl>
+    <section class="tool-section" aria-labelledby="pseudo-findings">
+      <h2 class="tool-section__title" id="pseudo-findings">What it found</h2>
+      <p class="tool-note" data-none hidden>Every message parses, and every plural has the forms this language needs.</p>
+      <ol class="tool-findings" data-findings></ol>
+    </section>
+    <section class="tool-section" aria-labelledby="pseudo-plurals">
+      <h2 class="tool-section__title" id="pseudo-plurals">Which form each number takes</h2>
+      <div class="tool-tables" data-plurals></div>
+    </section>
+    <section class="tool-section" aria-labelledby="pseudo-out">
+      <h2 class="tool-section__title" id="pseudo-out">The pseudo-locale</h2>
+      <p class="tool-note">Load it as a language in your app and use every screen. Plain English left on screen never went through translation; a missing bracket means the text was cut off; with ar-XB, anything that does not mirror is laid out with left and right instead of start and end.</p>
+      <ul class="tool-reqs" data-preview></ul>
+      <pre class="tool-code" tabindex="0" data-pseudo></pre>
+      <div class="tool-samples">
+        <button type="button" class="btn btn--primary" data-copy>Copy</button>
+        <button type="button" class="btn btn--ghost" data-download>Download</button>
+      </div>
+      <p class="tool-note" role="status" data-copied></p>
+    </section>
+  </div>
+  {{ builtWith(tools.pseudo, toolCases.titles) }}
+  {{ privacy("Everything is checked in this browser, from what you paste.") }}
+</div>
+<script type="module" src="{{ '/assets/js/tools/pseudo-page.mjs' | url }}"></script>

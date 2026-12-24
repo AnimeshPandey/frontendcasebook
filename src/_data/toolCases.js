@@ -26,6 +26,10 @@ module.exports = {
   },
   headers: resolve(map.headers),
   bundle: resolve(map.bundle),
+  trace: resolve(map.trace),
+  images: resolve(map.images),
+  fonts: resolve(map.fonts),
+  pseudo: resolve(map.pseudo),
   errors: {
     groups: messages.filter((g) => live.has(g.slug)).map((g) => ({ ...g, ...link(g.slug) })),
     symptoms: Object.entries(symptoms).filter(([slug]) => live.has(slug)).flatMap(([slug, list]) => list.filter((s) => s.source).map((s) => ({ slug, text: s.text, source: s.source, ...link(slug) }))),
