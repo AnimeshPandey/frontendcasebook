@@ -1,0 +1,77 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: cases
+title: "Architecture decision record builder"
+description: "Write an architecture decision record in the book's template: context with numbers, the options weighed, the decision, its consequences, a fitness function and when to revisit it. It checks for the gaps reviewers ask about and gives you the Markdown file. Runs in your browser; the draft stays on this device."
+hubStyles: true
+toolStyles: true
+toolCsp: "connect-src 'self'; form-action 'none'"
+permalink: /tools/adr/index.html
+---
+{% from "partials/tools.njk" import privacy, builtWith %}
+{% set ch84 = 84 | chapterByNum %}
+<link rel="stylesheet" href="{{ '/assets/css/tools-decide.css' | url }}">
+<div class="casebook-hub tool" data-tool="adr">
+  <header class="casebook-hub__hero">
+    <p class="tool-crumb"><a href="{{ '/tools/' | url }}">Tools</a></p>
+    <h1 class="casebook-hub__title">{{ tools.adr.title }}</h1>
+    <p class="casebook-hub__subtitle">{{ tools.adr.summary }}</p>
+  </header>
+  <details class="tool-how">
+    <summary>The template, and worked records</summary>
+    <ul>
+      <li>The sections are the <a href="{{ '/book/kit/adr-template/' | url }}">book's ADR template</a>, from <a href="{{ ('/book/' ~ ch84.slug ~ '/') | url }}">chapter {{ ch84.num }}, {{ ch84.title }}</a>.</li>
+      <li>Weighing options first? The <a href="{{ '/tools/rendering/' | url }}">rendering strategy picker</a> sends its ranking and matrix here.</li>
+      <li>Your draft is saved in this browser as you type, so a reload keeps it. Clear the form to remove it.</li>
+    </ul>
+    <p class="tool-note">Fourteen worked records from the book:</p>
+    <ul class="decide-adrs">{% for a in fdm.docs.kit.adrs %}<li><a href="{{ ('/book/kit/' ~ a.slug ~ '/') | url }}">{{ a.title }}</a></li>{% endfor %}</ul>
+  </details>
+  <form class="tool-intake decide" data-form>
+    <div class="decide-grid">
+      <div class="tool-field"><label for="adr-num">Number</label><input id="adr-num" type="text" inputmode="numeric" autocomplete="off" data-f="num"></div>
+      <div class="tool-field"><label for="adr-date">Date</label><input id="adr-date" type="date" data-f="date"></div>
+    </div>
+    <div class="tool-field"><label for="adr-title">The decision, in a few words</label><input id="adr-title" type="text" autocomplete="off" data-f="title"></div>
+    <div class="decide-grid">
+      <div class="tool-field"><label for="adr-status">Status</label>
+        <select id="adr-status" data-f="status"><option value="proposed">proposed</option><option value="accepted">accepted</option><option value="superseded">superseded</option></select></div>
+      <div class="tool-field" data-superseded hidden><label for="adr-sup">Superseded by ADR number</label><input id="adr-sup" type="text" inputmode="numeric" autocomplete="off" data-f="supersededBy"></div>
+      <div class="tool-field"><label for="adr-deciders">Deciders</label><input id="adr-deciders" type="text" autocomplete="off" data-f="deciders"></div>
+      <div class="tool-field"><label for="adr-consulted">Consulted</label><input id="adr-consulted" type="text" autocomplete="off" data-f="consulted"></div>
+    </div>
+    <div class="tool-field"><label for="adr-context">Context: the forces at play, with numbers</label><textarea id="adr-context" class="tool-paste__box" rows="5" data-f="context"></textarea></div>
+    <fieldset class="tool-levels">
+      <legend>Options considered</legend>
+      <div data-options></div>
+      <button type="button" class="btn btn--ghost" data-add>Add an option</button>
+    </fieldset>
+    <div class="tool-field"><label for="adr-decision">Decision: the option chosen, why, and what was traded away</label><textarea id="adr-decision" class="tool-paste__box" rows="3" data-f="decision"></textarea></div>
+    <fieldset class="tool-levels">
+      <legend>Consequences</legend>
+      <div class="tool-field"><label for="adr-easier">What gets easier, and for whom</label><input id="adr-easier" type="text" autocomplete="off" data-f="easier"></div>
+      <div class="tool-field"><label for="adr-harder">What gets harder, and who pays</label><input id="adr-harder" type="text" autocomplete="off" data-f="harder"></div>
+      <div class="tool-field"><label for="adr-next">What must be built next, with owners</label><input id="adr-next" type="text" autocomplete="off" data-f="next"></div>
+    </fieldset>
+    <div class="tool-field"><label for="adr-fitness">Fitness function: how you will know it stopped holding</label><textarea id="adr-fitness" class="tool-paste__box" rows="2" data-f="fitness"></textarea></div>
+    <div class="tool-field"><label for="adr-revisit">Revisit when</label><textarea id="adr-revisit" class="tool-paste__box" rows="2" data-f="revisit"></textarea></div>
+    <div class="tool-samples"><button type="button" class="btn btn--ghost" data-clear>Clear the form</button></div>
+    <p class="tool-status" role="status" data-status></p>
+  </form>
+  <section class="tool-section" aria-labelledby="adr-gaps" data-gaps-section>
+    <h2 class="tool-section__title" id="adr-gaps">What a reviewer will ask</h2>
+    <ul class="tool-why" data-gaps></ul>
+  </section>
+  <section class="tool-section" aria-labelledby="adr-md">
+    <h2 class="tool-section__title" id="adr-md">The record</h2>
+    <pre class="tool-code" tabindex="0" data-md></pre>
+    <div class="tool-samples">
+      <button type="button" class="btn btn--primary" data-copy>Copy as Markdown</button>
+      <button type="button" class="btn btn--ghost" data-download>Download the file</button>
+    </div>
+    <p class="tool-note" role="status" data-copied></p>
+  </section>
+  {{ builtWith(tools.adr, toolCases.titles) }}
+  {{ privacy("Everything is worked out in this browser. The draft is kept in this browser's storage until you clear the form.") }}
+</div>
+<script type="module" src="{{ '/assets/js/tools/adr-page.mjs' | url }}"></script>

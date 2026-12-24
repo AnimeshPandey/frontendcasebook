@@ -1,0 +1,83 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: cases
+title: "Rendering strategy picker"
+description: "Weigh client-side rendering, server rendering with hydration, static pages with islands and server components against your own priorities in a weighted decision matrix. It ranks them, shows the smallest change in priorities that would change the answer, and writes the table for your decision record. Starts from the book's worked example; runs in your browser."
+hubStyles: true
+toolStyles: true
+toolCsp: "connect-src 'self'; form-action 'none'"
+permalink: /tools/rendering/index.html
+---
+{% from "partials/tools.njk" import privacy, builtWith %}
+{% set ch84 = 84 | chapterByNum %}{% set ch26 = 26 | chapterByNum %}{% set ch79 = 79 | chapterByNum %}
+<link rel="stylesheet" href="{{ '/assets/css/tools-decide.css' | url }}">
+<div class="casebook-hub tool" data-tool="rendering">
+  <header class="casebook-hub__hero">
+    <p class="tool-crumb"><a href="{{ '/tools/' | url }}">Tools</a></p>
+    <h1 class="casebook-hub__title">{{ tools.rendering.title }}</h1>
+    <p class="casebook-hub__subtitle">{{ tools.rendering.summary }}</p>
+  </header>
+  <details class="tool-how">
+    <summary>How the matrix works</summary>
+    <ul>
+      <li>Each option gets a score from 1 to 5 on each criterion. Each criterion has a weight; the weights are scaled to add up to 1. An option's total is the sum of score times weight.</li>
+      <li>It starts from the worked example in <a href="{{ ('/book/' ~ ch84.slug ~ '/') | url }}">chapter {{ ch84.num }}, {{ ch84.title }}</a>, for product and category pages. The scores there are one team's judgement, not measurements: change them to yours.</li>
+      <li>"What would change the answer" raises and lowers each weight on its own, scaling the others so they still add to 1, and finds the smallest change that puts another option first. A small number means the decision is close, and worth a second look before you write it down.</li>
+      <li>The matrix is saved in this page's address, so Copy a link shares exactly what you see.</li>
+    </ul>
+  </details>
+  <script type="application/json" data-book>{{ ch84.tables[0] | dump | replace("<", "\\u003c") | safe }}</script>
+  <form class="tool-intake decide" data-form>
+    <fieldset class="tool-levels decide-weights">
+      <legend>What matters, and how much</legend>
+      <div class="decide-grid" data-weights></div>
+      <button type="button" class="btn btn--ghost" data-add-criterion>Add a criterion</button>
+    </fieldset>
+    <div data-options></div>
+    <div class="tool-samples">
+      <button type="button" class="btn btn--ghost" data-add-option>Add an option</button>
+      <button type="button" class="btn btn--ghost" data-reset>Start again from the book's example</button>
+    </div>
+    <p class="tool-status" role="status" data-status></p>
+  </form>
+  <div class="tool-out" data-out>
+    <section class="tool-section" aria-labelledby="decide-rank">
+      <h2 class="tool-section__title" id="decide-rank">Ranking</h2>
+      <ol class="decide-rank" data-rank></ol>
+    </section>
+    <section class="tool-section" aria-labelledby="decide-flips">
+      <h2 class="tool-section__title" id="decide-flips">What would change the answer</h2>
+      <ul class="tool-why" data-flips></ul>
+    </section>
+    <section class="tool-section" aria-labelledby="decide-md">
+      <h2 class="tool-section__title" id="decide-md">For your decision record</h2>
+      <pre class="tool-code" tabindex="0" data-md></pre>
+      <div class="tool-samples">
+        <button type="button" class="btn btn--primary" data-copy>Copy as Markdown</button>
+        <button type="button" class="btn btn--ghost" data-link>Copy a link to this matrix</button>
+        <a class="btn btn--ghost" href="{{ '/tools/adr/' | url }}" data-adr>Write the decision record</a>
+      </div>
+      <p class="tool-note" role="status" data-copied></p>
+    </section>
+    <section class="tool-section" aria-labelledby="decide-measured">
+      <h2 class="tool-section__title" id="decide-measured">What the book measured</h2>
+      <p class="tool-note">From the book's chapter demos: a model of a product page, not a field benchmark. Use them to set the performance scores, then check against your own data.</p>
+      {% for pair in [[ch26, ch26.tables[1]], [ch79, ch79.tables[0]]] %}{% set t = pair[1] %}
+      <div class="tool-table-wrap" role="region" tabindex="0" aria-labelledby="decide-t{{ loop.index }}">
+        <table class="tool-table">
+          <caption class="tool-note" id="decide-t{{ loop.index }}">{{ t.title }}, from <a href="{{ ('/book/' ~ pair[0].slug ~ '/') | url }}">chapter {{ pair[0].num }}</a></caption>
+          <thead><tr>{% for hd in t.head %}<th scope="col"{% if not loop.first %} class="tool-num"{% endif %}>{{ hd }}</th>{% endfor %}</tr></thead>
+          <tbody>{% for r in t.rows %}<tr>{% for c in r %}{% if loop.first %}<th scope="row">{{ c }}</th>{% else %}<td class="tool-num">{{ c }}</td>{% endif %}{% endfor %}</tr>{% endfor %}</tbody>
+        </table>
+      </div>
+      {% endfor %}
+      <ul class="tool-built" role="list">
+        {% for slug in ['partial-hydration-islands', 'hydration-two-trees', 'server-components-boundary', 'edge-ssr-cold-start'] %}{% if toolCases.titles[slug] %}<li>Case: <a href="{{ ('/' ~ slug ~ '/') | url }}">{{ toolCases.titles[slug] }}</a></li>{% endif %}{% endfor %}
+        <li>Worked decision record: <a href="{{ '/book/kit/0001-rendering-strategy/' | url }}">ADR 0001, static pages with islands for product and category pages</a></li>
+      </ul>
+    </section>
+  </div>
+  {{ builtWith(tools.rendering, toolCases.titles) }}
+  {{ privacy("Everything is worked out in this browser, from what you choose.") }}
+</div>
+<script type="module" src="{{ '/assets/js/tools/rendering-page.mjs' | url }}"></script>

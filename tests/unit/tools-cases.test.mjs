@@ -76,3 +76,8 @@ test('images, fonts and pseudo finding ids are ones those tools report', async (
   for (const id of Object.keys(map.pseudo)) assert.ok(pseudo.includes(id), `no pseudo finding ${id}`);
   assert.deepEqual(Object.keys(map.fonts), ['font-swap']);
 });
+
+test('the state sorter maps every kind to a case', async () => {
+  const { KINDS } = await import('../../src/assets/js/tools/state.mjs');
+  assert.deepEqual(Object.keys(map.state).sort(), Object.keys(KINDS).sort());
+});

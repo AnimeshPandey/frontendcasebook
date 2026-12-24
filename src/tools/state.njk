@@ -1,0 +1,48 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: cases
+title: "Where should this state live?"
+description: "Sort each piece of state in a frontend feature into derived, server cache, URL, form draft, global client or local UI state, with the owner for each and the case that explains it. Five questions per piece, in the order the book checks them; runs in your browser."
+hubStyles: true
+toolStyles: true
+toolCsp: "connect-src 'self'; form-action 'none'"
+permalink: /tools/state/index.html
+---
+{% from "partials/tools.njk" import privacy, builtWith %}
+{% set ch42 = 42 | chapterByNum %}
+<link rel="stylesheet" href="{{ '/assets/css/tools-decide.css' | url }}">
+<div class="casebook-hub tool" data-tool="state">
+  <header class="casebook-hub__hero">
+    <p class="tool-crumb"><a href="{{ '/tools/' | url }}">Tools</a></p>
+    <h1 class="casebook-hub__title">{{ tools.state.title }}</h1>
+    <p class="casebook-hub__subtitle">{{ tools.state.summary }}</p>
+  </header>
+  <details class="tool-how">
+    <summary>How it sorts</summary>
+    <ul>
+      <li>The questions are checked in order, and the first yes decides the kind. That order comes from <a href="{{ ('/book/' ~ ch42.slug ~ '/') | url }}">chapter {{ ch42.num }}, {{ ch42.title }}</a>.</li>
+      <li>A value you can work out from other state is never stored, even if it also comes from the server: compute it where it is read.</li>
+      <li>Any other yes answers show as notes under the result, because they change how the owner is used.</li>
+      <li>It starts with the chapter's todo example. Rename the pieces and change the answers, or clear the list and start with your own feature.</li>
+    </ul>
+  </details>
+  <form class="tool-intake decide" data-form>
+    <div data-list></div>
+    <div class="tool-samples">
+      <button type="button" class="btn btn--ghost" data-add>Add a piece of state</button>
+      <button type="button" class="btn btn--ghost" data-clear>Clear the list</button>
+      <button type="button" class="btn btn--ghost" data-reset>Start again from the book's example</button>
+    </div>
+    <p class="tool-status" role="status" data-status></p>
+  </form>
+  <script type="application/json" data-cases>{{ toolCases.state | dump | replace("<", "\\u003c") | safe }}</script>
+  <section class="tool-section" aria-labelledby="state-md">
+    <h2 class="tool-section__title" id="state-md">The table, for your design notes</h2>
+    <pre class="tool-code" tabindex="0" data-md></pre>
+    <div class="tool-samples"><button type="button" class="btn btn--primary" data-copy>Copy as Markdown</button></div>
+    <p class="tool-note" role="status" data-copied></p>
+  </section>
+  {{ builtWith(tools.state, toolCases.titles) }}
+  {{ privacy("Everything is worked out in this browser, from what you choose.") }}
+</div>
+<script type="module" src="{{ '/assets/js/tools/state-page.mjs' | url }}"></script>
