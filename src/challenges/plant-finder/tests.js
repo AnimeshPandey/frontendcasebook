@@ -160,7 +160,7 @@ export default [
     },
   },
   {
-    id: 'dropped', stage: 4, case: 'abort-controller-ghost-updates',
+    id: 'dropped', stage: 4, case: 'fetch-race-abort',
     name: 'A search nobody needs any more is cancelled',
     async run(t) {
       await t.type(field(t), 'ro');
