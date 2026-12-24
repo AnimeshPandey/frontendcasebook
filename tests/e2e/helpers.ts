@@ -42,3 +42,14 @@ export async function waitForCaseyCompanion(page: Page) {
 export async function waitForCasebookAuth(page: Page) {
   await page.waitForFunction(() => !!(window as unknown as { CasebookAuth?: unknown }).CasebookAuth);
 }
+
+/** For addInitScript: these cases were finished 7.5 days ago, so are due. */
+export function seedDueReviews(slugs: string[]) {
+  if (sessionStorage.getItem('__due')) return;
+  sessionStorage.setItem('__due', '1');
+  const completedAt = new Date(Date.now() - 7.5 * 86400000).toISOString();
+  localStorage.setItem('casebook-companion-v1', JSON.stringify({
+    v: 1, tone: 'junior', visitedHub: true, casesStarted: [], casesCompleted: slugs, dismissedTips: ['hub-onboarding-tour'],
+    caseProgress: Object.fromEntries(slugs.map((s) => [s, { completedAt }])),
+  }));
+}

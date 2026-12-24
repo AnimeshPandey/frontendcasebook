@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'fs';
 import tokens from '../../lib/tokens.js';
+import liveSlugs from '../fixtures/live-slugs.json' assert { type: 'json' };
+import { seedDueReviews } from './helpers';
 
 const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const { THEMES } = tokens;
@@ -66,12 +68,14 @@ for (const url of PAGES) {
 }
 
 for (const vp of [{ width: 1440, height: 900 }, { width: 375, height: 812 }]) {
-  for (const path of ['/key-prop-identity/', '/', '/library/', '/writing/', '/account/', '/search/?q=react']) {
+  for (const path of ['/key-prop-identity/', '/', '/library/', '/writing/', '/account/', '/search/?q=react', '/review/']) {
     test(`keyboard walk of ${path} at ${vp.width}px: every stop is visible and ringed, and Tab reaches the content`, async ({ page }) => {
       test.setTimeout(120_000);
       await page.setViewportSize(vp);
       await page.emulateMedia({ reducedMotion: 'reduce' });
+      if (path === '/review/') await page.addInitScript(seedDueReviews, liveSlugs.slice(0, 3));
       await page.goto(path, { waitUntil: 'networkidle' });
+      if (path === '/review/') await expect(page.locator('#review-deck')).toBeVisible();
       const problems: string[] = [];
       const stops: string[] = [];
       for (let i = 0; i < 300; i++) {

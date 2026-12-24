@@ -20,7 +20,8 @@
 
   function render() {
     var rest = due.slice(results.length, results.length + 3);
-    if (!rest.length) return summary();
+    var hadFocus = root.contains(document.activeElement);
+    if (!rest.length) return summary(hadFocus);
     stack.innerHTML = rest.map(function (s, i) {
       var c = bySlug[s];
       return '<article class="review-card" style="--i:' + i + '"' + (i ? ' aria-hidden="true"' : '') + '>' +
@@ -31,6 +32,7 @@
     }).reverse().join('');
     status.textContent = 'Card ' + (results.length + 1) + ' of ' + due.length;
     swipe(stack.lastElementChild);
+    if (hadFocus && !root.contains(document.activeElement)) stack.lastElementChild.querySelector('a').focus();
   }
 
   function grade(ok) {
@@ -70,7 +72,7 @@
     el.addEventListener('pointercancel', end);
   }
 
-  function summary() {
+  function summary(hadFocus) {
     actions.hidden = true;
     var again = results.filter(function (r) { return !r.ok; });
     stack.innerHTML = '<div class="review-card review-card--done"><h3 class="review-card__title">' +
@@ -78,6 +80,9 @@
       (again.length ? '<p>Worth a re-read:</p><ul>' + again.map(function (r) { return '<li><a href="' + pre + r.slug + '/">' + esc(bySlug[r.slug].title) + '</a></li>'; }).join('') + '</ul>'
         : '<p>Nothing to re-read. They come back for review after 30 and 90 days.</p>') + '</div>';
     status.textContent = 'Review done';
+    var h = stack.querySelector('h3');
+    h.tabIndex = -1;
+    if (hadFocus) h.focus();
   }
 
   actions.addEventListener('click', function (e) {
