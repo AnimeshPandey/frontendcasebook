@@ -24,6 +24,7 @@ const mvpReferences = require('./src/_data/mvp-references.json');
 const { liveCases, liveCaseCount, caseNav, nextWave, hubGridCases } = require('./lib/case-navigation');
 const { lastCommitDate } = require('./lib/git-dates');
 const { caseyAside } = require('./lib/casey-aside');
+const { trackPaths, takeaways, agentPath } = require('./lib/track-paths');
 
 const tally = (key) => libraryEntries.reduce((n, e) => {
   [].concat(e[key] || []).forEach((k) => n.set(k, (n.get(k) || 0) + 1));
@@ -335,6 +336,9 @@ module.exports = function (eleventyConfig) {
       `![${alt.replace(/&amp;/g, '&').replace(/ \(opens full size\)$/, '')}](${require('./src/_data/site.json').origin}${href})`)
   );
   eleventyConfig.addGlobalData('tracksProgress', tracksProgress);
+  eleventyConfig.addGlobalData('trackPaths', trackPaths());
+  eleventyConfig.addFilter('takeaways', takeaways);
+  eleventyConfig.addGlobalData('agentPath', agentPath());
   eleventyConfig.addGlobalData('tracksProgressTotals', tracksProgressTotals);
   eleventyConfig.addGlobalData('caseReadingStats', caseReadingStats);
   eleventyConfig.addGlobalData('libraryEntries', libraryEntries);

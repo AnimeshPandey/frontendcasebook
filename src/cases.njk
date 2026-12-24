@@ -50,6 +50,7 @@ permalink: /cases/index.html
               {% endif %}
             {% endfor %}
           </select>
+          <a class="hub-toolbar__path" id="hub-track-path" href="{{ '/tracks/' | url }}">Read a track in order</a>
         </div>
         <div class="hub-toolbar__status" aria-live="polite" aria-atomic="true">
           <span class="hub-toolbar__count" id="hub-filter-count"></span>
@@ -284,6 +285,11 @@ permalink: /cases/index.html
       }
     }
     if (clearBtn) clearBtn.hidden = !track;
+    var pathLink = document.getElementById('hub-track-path');
+    if (pathLink) {
+      pathLink.setAttribute('href', pathLink.getAttribute('href').replace(/\/tracks\/.*$/, '/tracks/' + (track && liveVisible ? track + '/' : '')));
+      pathLink.textContent = track && liveVisible ? 'Read this track in order' : 'Read a track in order';
+    }
 
     if (isMore === true) return;
     document.dispatchEvent(new CustomEvent('casey-hub-filter', {

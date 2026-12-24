@@ -43,7 +43,7 @@ assertContains(
 
 assertContains(
   path.join(DEPLOY, 'index.html'),
-  ['data-bench-slot', 'data-bench-from', 'data-symptoms', 'action="/search/"', 'href="/cases/?track=', 'href="/checked/"'],
+  ['data-bench-slot', 'data-bench-from', 'data-symptoms', 'action="/search/"', 'href="/tracks/css-layout/"', 'href="/agents/"', 'href="/checked/"'],
   'casebook-home'
 );
 
