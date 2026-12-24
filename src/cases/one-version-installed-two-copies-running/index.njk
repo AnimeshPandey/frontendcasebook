@@ -1,0 +1,226 @@
+---
+description: "A theme package sent import to one file and require to another, so two copies of its state ran and the date picker stayed light. One module build ran one copy."
+slug: one-version-installed-two-copies-running
+relatedCases:
+  - slug: tree-shaking-side-effects
+  - slug: module-federation-boundary
+  - slug: bundle-analyzer-chunk
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Dark everywhere but the calendar</h2>
+  <div class="tone-junior">
+    <p>
+      Nikolai switched the booking app to dark mode. The header, the search form and the results all turned dark. The date picker popup stayed white.
+    </p>
+    <p>
+      The date picker comes from <code>@acme/calendar</code>, an older package the team wrote years ago. It asks <code>@acme/theme</code> for the current theme, the same package the app uses to set it, and <code>npm ls @acme/theme</code> listed one version, 3.2.0.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Nikolai tried handing the theme over directly: <code>&lt;Calendar theme={dark} /&gt;</code>. The calendar threw <code>TypeError: theme must be a Theme</code>.
+    </p>
+    <p>
+      The object came from <code>createTheme</code> in <code>@acme/theme</code>, and the calendar checks it with <code>theme instanceof Theme</code>, taking <code>Theme</code> from that same package.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The bundle analyzer showed two files from the one <code>@acme/theme</code> folder: <code>index.mjs</code> and <code>index.cjs</code>. The app's <code>import</code> had loaded the first. The calendar, compiled to CommonJS, had loaded the second with <code>require</code>.
+    </p>
+    <p>
+      Each file had run its own top level, so each had its own <code>current</code> theme, set to light, and its own <code>Theme</code> class.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>One package, two entry files</h2>
+  <div class="tone-junior">
+    <p>
+      A package's <code>package.json</code> can send code that uses <code>import</code> to one file and code that uses <code>require</code> to another. Many packages ship both, an ES module build and a CommonJS build, made from the same source.
+    </p>
+    <p>
+      The two files hold the same code, and each one runs on its own when it is loaded. So the app wrote dark into one copy of the theme, and the calendar read light from the other.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>@acme/theme</code> declares <code>"exports": { "import": "./index.mjs", "require": "./index.cjs" }</code>. Node matches these conditions in object order, and its docs say <code>"import"</code> and <code>"require"</code> are always mutually exclusive. Bundlers such as esbuild read the same map.
+    </p>
+    <p>
+      Node's documentation calls this the dual package hazard, and says it is common for an app to load one copy while a dependency loads the other. A class from one copy fails <code>instanceof</code> against the other, and a property set on one copy is missing from the other. esbuild's documentation adds that the package can end up in the bundle twice.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      <code>npm ls</code> and deduplication work on package folders and versions. Here there is one folder and one version, and the split happens later, when each specifier is resolved through <code>exports</code>. A check for duplicate versions in the lockfile passes.
+    </p>
+    <p>
+      Only state and identity split. A package of pure functions loaded twice still works, and costs bytes. The hazard bites when a file holds module-level state, such as a store, a registry or a React context, or exports a class that callers check with <code>instanceof</code>.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>One copy now, one format later</h2>
+  <div class="tone-junior">
+    <p>
+      Orla, who looks after <code>@acme/theme</code>, turned the ES module entry into a thin wrapper. The new <code>wrapper.mjs</code> imports <code>index.cjs</code> and passes on its names. The calendar still requires <code>index.cjs</code>, and the app's import now reaches that same file.
+    </p>
+    <p>
+      One copy of the theme ran, and the calendar opened dark.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      She shipped it as 3.2.1. Every name was still exported from both entry points, so neither Nikolai's app nor Quentin's calendar had to change. In the demo the wrapper loads 2 files and only <code>index.cjs</code> holds state, so 1 copy runs where the dual build ran 2.
+    </p>
+    <p>
+      The price is tree shaking. The app now gets CommonJS code, and esbuild's documentation notes that esbuild doesn't tree-shake CommonJS modules. The theme package is small, so the team accepted that for now.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      For 4.0, Orla plans a single ES module build with <code>"exports": "./index.mjs"</code>. Quentin's calendar keeps its <code>require</code>, which then loads the ES module through <code>require(esm)</code>. Node unflagged that in 23.0.0, 22.12.0 and 20.19.0, and marked it stable in 25.4.0. Bundlers already load ES modules through <code>require</code>.
+    </p>
+    <p>
+      It is a major version because a consumer on an older Node gets <code>ERR_REQUIRE_ESM</code> instead. The module also has to stay free of top-level <code>await</code>, or <code>require</code> throws <code>ERR_REQUIRE_ASYNC_MODULE</code>.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">The app's import loads index.mjs and the calendar's require loads index.cjs, so the calendar reads its own light theme (broken) vs. an ESM wrapper or one ES module build gives both one copy (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Set dark, read it back</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Run the app" in both versions. The app sets the theme to dark, then the calendar opens and reads it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The log shows which file each <code>import</code> and <code>require</code> resolved to, and when a file runs and creates a copy of the theme state. Count the copies: 2 in the broken version, 1 in the fixed one.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      In the fixed version, switch the package shape to "ESM only" and run it again. The wrapper loads 2 files with 1 copy of state, and the ES module build loads 1 file. Each copy is a real closure with its own <code>Theme</code> class, so the <code>instanceof</code> result is computed, and each file runs once and is then cached, as in Node.
+    </p>
+  </div>
+
+  {% demo {"title":"An app imports a theme package and sets dark while a CommonJS calendar requires it, with a dual build (broken) or one copy of the state for both (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo loads a theme package through import and through require, and counts how many copies of its state run.","broken":"Dual build","fixed":"One copy for both","label":"Showing: One copy for both"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      To spot two copies, open the bundle analyzer and search for the package's name. The same package listed twice from one folder, as <code>index.mjs</code> and <code>index.cjs</code>, is this bug. <code>npm ls</code> won't show it, since only one version is installed.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      React context splits the same way. React's documentation says a provider and a reader connect only when they use exactly the same context object, compared with <code>===</code>, and a reader with no matching provider gets the default value. A context created at the top of a dual package exists as two objects.
+    </p>
+    <p>
+      In Node, compare <code>import.meta.resolve('@acme/theme')</code> with <code>require.resolve('@acme/theme')</code>. Two different files mean two copies whenever both are used.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Orla also added a guard that warns when a second copy runs. <code>Symbol.for</code> reads one registry for the whole runtime, so both copies see the same key.
+    </p>
+    <pre class="case-code"><code>// package.json, 3.2.1: import reaches the CommonJS build too
+"exports": {
+  ".": {
+    "import": "./wrapper.mjs",
+    "require": "./index.cjs"
+  }
+}
+
+// wrapper.mjs
+import cjs from './index.cjs';
+const { setTheme, currentTheme, createTheme, Theme } = cjs;
+export { setTheme, currentTheme, createTheme, Theme };
+
+// top of the source both builds come from
+const LOADED = Symbol.for('@acme/theme loaded');
+if (globalThis[LOADED]) console.warn('@acme/theme: a second copy is running');
+globalThis[LOADED] = true;</code></pre>
+    <pre class="case-code"><code>import { createRequire } from 'node:module';
+
+test('import and require share one copy of the theme', async () =&gt; {
+  const esm = await import('@acme/theme');
+  const cjs = createRequire(import.meta.url)('@acme/theme');
+  esm.setTheme(esm.createTheme('dark'));
+  assert.equal(cjs.currentTheme().name, 'dark');
+  assert.ok(esm.createTheme('dark') instanceof cjs.Theme);
+});</code></pre>
+    <p>
+      A package with no module state, and no classes that callers test with <code>instanceof</code>, can keep shipping both builds. The second copy then costs bytes and nothing else.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">The app imports <code>@acme/theme</code> and sets dark. The calendar requires <code>@acme/theme</code> and reads light, though <code>npm ls</code> lists one version. What does the case say happened?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The calendar was built against an older version of the package</button>
+    <button class="case-check__opt" data-correct>The import and the require loaded two files, each with its own state</button>
+    <button class="case-check__opt">The calendar read the theme before the app had a chance to set it</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the package sends import to one file and require to another, and each file runs on its own when it is loaded, so the app wrote dark into one copy and the calendar read light from the other. The hook chapter: npm ls listed one version.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Orla turns the ES module entry into a wrapper that imports <code>index.cjs</code> and re-exports its names. What does the case say this gives?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>One copy of the theme state, at the cost of tree shaking the package</button>
+    <button class="case-check__opt">One copy of the theme state, and the same tree shaking as before</button>
+    <button class="case-check__opt">Two copies still, because the wrapper and index.cjs both run</button>
+  </div>
+  <p class="case-check__why">The story chapter: the app's import now reaches the same index.cjs the calendar requires, so in the demo 2 files load and 1 copy runs. The app now gets CommonJS code, and esbuild's documentation notes that esbuild doesn't tree-shake CommonJS modules.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">For 4.0, <code>@acme/theme</code> ships only an ES module build, and Quentin's CommonJS calendar keeps its <code>require</code>. What does the case say that needs?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Nothing, since require has always been able to load ES modules in Node</button>
+    <button class="case-check__opt">A switch to dynamic import(), since require can never load an ES module</button>
+    <button class="case-check__opt" data-correct>Node 20.19, 22.12 or 23.0 or later, and no top-level await in the module</button>
+  </div>
+  <p class="case-check__why">The story chapter: Node unflagged require(esm) in 23.0.0, 22.12.0 and 20.19.0 and marked it stable in 25.4.0. A consumer on an older Node gets ERR_REQUIRE_ESM, and a module with top-level await makes require throw ERR_REQUIRE_ASYNC_MODULE.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">One installed version can still run as two copies, one for each file the package points to.</div>
+        <div class="tone-mid">Point import and require at one file that holds the state: an ESM wrapper over the CommonJS build, or a single ES module build.</div>
+        <div class="tone-staff">Ship two builds only for stateless code, and check the bundle for two files from one package.</div>
+      </li>
+    </ul>
+  </div>
+</section>

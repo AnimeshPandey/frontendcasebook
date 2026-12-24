@@ -1,0 +1,212 @@
+---
+description: "A reload put an answered approval back on screen, and the email went out twice at 3 of 7 moments. Asking the server and keying the send by interrupt: once in 7."
+slug: the-email-that-went-out-twice
+relatedCases:
+  - slug: idempotency-retry
+  - slug: human-approval-gate-deploy
+  - slug: sse-vs-websocket
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Approved once, sent twice</h2>
+  <div class="tone-junior">
+    <p>
+      A shop's support desk uses an AI agent to write replies, and a person approves each one before it goes out. Greta approved a reply to a customer, Hamid, on her phone. The tab reloaded, and the page asked her to approve the same reply again.
+    </p>
+    <p>
+      She thought her first press had been lost, so she pressed Approve again. Hamid got the email twice.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The agent's run had paused with a question, "Send this reply to Hamid?", and Greta's answer started the run that sent it. While that run was working, the tab reloaded. The page rebuilt itself from a copy it had saved when the question arrived, so the question looked open. Her second answer started another run, which sent the email again.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Nothing crashed. The server's log showed two runs answering the same question with the same yes, and each one sent the email. The page had replayed an answer from an old copy, and the agent had no way to tell a replay from a new decision.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Ask the server, and count each yes once</h2>
+  <div class="tone-junior">
+    <p>
+      A reload wipes everything the page was holding, while the agent on the server keeps working. A copy the page saved earlier shows the run as it was then, so it can show a question that has already been answered.
+    </p>
+    <p>
+      After a reload, ask the server what is still waiting. And make the server treat the same answer, sent twice, as one answer.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In AG-UI, an open protocol between agents and the pages that show them, a run that needs a person ends with <code>RUN_FINISHED</code> carrying the open interrupts. The page answers in the next run on the same thread, with one <code>resume</code> entry for each interrupt. AG-UI's interrupts page states the rule this desk broke: "A resume with the same <code>(threadId, interruptId, status, payload)</code> must be safe to replay."
+    </p>
+    <p>
+      Two changes meet it. After a reload, the page loads the thread from the server, so an answered question stays answered. And the send carries a key made from the thread and the interrupt, <code>t-7:i1</code>, so a replayed answer finds the email already sent.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      AG-UI's 1.0 specification makes checking the answers the job of the consumer, the side that reads the stream, because "the consumer holds the interrupts the closing <code>RUN_FINISHED</code> delivered". It also lets a producer keep nothing between runs and still conform. When the consumer is a browser tab, what it holds goes with the tab, so let your own server read the stream and hold the thread, and let the page show what it holds.
+    </p>
+    <p>
+      The drafts overview in the AG-UI docs still lists the interrupt lifecycle among its current drafts, so read the rules again before you build on them.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>A copy saved at the wrong moment</h2>
+  <div class="tone-junior">
+    <p>
+      Florin built the desk's page. It saved its own copy of the run each time a run finished, so that a reload could draw the page without waiting for the server. He deleted the copy.
+    </p>
+    <p>
+      Now, after a reload, the page asks the server for the thread: the messages, what the agent has done, and any questions still open.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The copy explained Hamid's two emails. Its last save came when the question arrived. Greta's answer started a new run, and the tab reloaded while that run was going, so the restored copy ended at the question.
+    </p>
+    <p>
+      In the team's test of seven reload moments, the demo below, three sent Hamid a second email. One lost the question altogether: the tab reloaded before the question arrived, and the page never showed it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Florin also keyed the send. The agent passes <code>t-7:i1</code> to the mail service as an idempotency key, and the service sends once per key and answers a repeat with the first response. He tried the run id first, and his test still got two emails: each resume asks for a new run with a new id, so the replay brought a new key. The thread and the interrupt id are the same each time the same answer is sent.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">After a reload, the page restores the copy it saved and asks again (broken) vs. the page asks the server what is open, and the send is keyed by thread and interrupt (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Reload in the middle</h2>
+  <div class="tone-junior">
+    <p>
+      Pick a moment from the list, press "Play the run", and count Hamid's emails. The list starts at a bad one: after the email goes, before the page hears about it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The last line reloads the run at all seven moments. In the broken version, three moments send a second email and one sends none. The fixed version sends exactly one email at every moment, and never shows Greta a question the server has already answered.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Then press "Send the same answer again", which stands for a second tab or a page that resends its last request. Without a key it sends again under a new run id. With the key, the server returns the result of the first send. The demo is a script with no model: the moments are fixed in its code, Greta approves every card she is shown, and every count is computed from that.
+    </p>
+  </div>
+
+  {% demo {"title":"A support agent's run, reloaded at one of seven moments, with the page restoring its own saved copy and an unkeyed send (broken) or asking the server and keying the send by thread and interrupt (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo reloads a scripted agent run at one of seven moments and counts the emails a customer gets when the page restores its own copy, and when it asks the server and the send carries a key.","broken":"Restore the saved copy","fixed":"Ask the server, key the send","label":"Showing: Ask the server, key the send"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Beyond one tab</h2>
+  <div class="tone-junior">
+    <p>
+      After a reload, show what the server says happened, such as "Approved by Greta. Sent to Hamid." Then nobody has to guess whether a press was lost. If the page can't reach the server, say so, and show no Approve button until it can.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A tab can reload without anyone touching it. Chrome's Page Lifecycle docs say browsers already discard hidden tabs at times to save resources, and a discarded page has to be reloaded to be used again. The run carries on meanwhile: the AI SDK's docs on resumable streams say refreshing the page only closes the current connection, and warn against overwriting "a newer server-written message with an older client snapshot".
+    </p>
+    <p>
+      Keep a half-typed reply or a scroll position in the tab if you like. Keep the run on the server, and follow it with a stream whose events have ids, so a reconnect catches up from the last one it saw. A second tab on the same thread then shows the same thing, and its card closes when the server says the question is answered.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A key made in the click handler, as you would for a Pay button, protects nothing here: the second press after the reload makes a new one. Build it on the server from what a replay repeats, the thread and the interrupt id.
+    </p>
+    <pre class="case-code"><code>export async function onResume(input, { db, resend }) {
+  for (const entry of input.resume) {
+    if (entry.status !== 'resolved' || entry.payload?.approved !== true) continue;
+    const ask = await db.interrupts.get(input.threadId, entry.interruptId);
+    const call = await db.toolCalls.get(ask.toolCallId);
+    const { data } = await resend.emails.send(call.args, {
+      idempotencyKey: `${input.threadId}:${entry.interruptId}`, // not input.runId: a replay brings a new one
+    });
+    await db.toolResults.put(ask.toolCallId, data);
+  }
+}</code></pre>
+    <pre class="case-code"><code>test('the same resume sent twice sends one email', async () =&gt; {
+  const resend = fakeResend(); // one send per idempotency key, like the real service
+  const input = { threadId: 't-7', runId: 'r2', resume: [{ interruptId: 'i1', status: 'resolved', payload: { approved: true } }] };
+  await onResume(input, { db, resend });
+  await onResume({ ...input, runId: 'r3' }, { db, resend });
+  expect(resend.delivered).toHaveLength(1);
+});</code></pre>
+    <p>
+      Resend keeps a key for 24 hours and answers a repeat with the same response, without sending again. A key reused with a different payload gets a 409, which is the right answer to a second, different decision on a question already answered. The key also covers a crash on the agent's side: in the book chapter's model of 1,000 runs, a checkpoint after each step still did 17 side effects twice, because a crash can land after the send and before the save, and keys brought that to 0.
+    </p>
+    <p>
+      Steps that are safe to repeat, such as reading an order or writing a draft nobody sends, need no key. They still need the page to ask the server, or people approve work that is already done.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">After a reload, Greta's page showed the approval card again, though her answer had already reached the server. What should the page do when it loads?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Rebuild the run from the copy it saved in the browser</button>
+    <button class="case-check__opt" data-correct>Ask the server which questions are still open on the thread</button>
+    <button class="case-check__opt">Disable Approve after the first press, so it can't go twice</button>
+  </div>
+  <p class="case-check__why">The concept chapter: a reload wipes everything the page was holding, and a copy saved earlier shows the run as it was then, so after a reload the page asks the server what is still waiting. A disabled button goes with the rest of the page.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The agent's server sends the email when a resume says yes. A second tab sends the same resume again. What keeps Hamid from getting a second email?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>A key from the thread and interrupt id, sent once by the mail service</button>
+    <button class="case-check__opt">A key from crypto.randomUUID(), made when Greta presses Approve</button>
+    <button class="case-check__opt">The first tab disabling its Approve button once it is pressed</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the send carries a key made from the thread and the interrupt, t-7:i1, so a replayed answer finds the email already sent. The fe-depth chapter adds that a key made in the click handler is new on the second press.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A team keys each send with the run id, as in r2:send. After a reload, the page sends the same resume again, and the email goes out twice. Why?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The mail service forgets each key a few seconds after the send</button>
+    <button class="case-check__opt">The replayed resume changed its payload, so the key didn't match</button>
+    <button class="case-check__opt" data-correct>The replay asks for a new run, so it brings a new run id and key</button>
+  </div>
+  <p class="case-check__why">The story chapter: each resume asks for a new run with a new id, so the replay brought a new key, while the thread and the interrupt id are the same each time the same answer is sent. AG-UI's replay rule names the thread, interrupt, status and payload, and no run id.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">After a reload, ask the server what is still waiting. The page's own copy is already out of date.</div>
+        <div class="tone-mid">Load the thread from the server after a reload, and make the same answer sent twice do the work once.</div>
+        <div class="tone-staff">Let your server hold the open questions, and key each effect by the thread and the interrupt id, which a replay repeats.</div>
+      </li>
+    </ul>
+  </div>
+</section>

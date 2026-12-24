@@ -1,0 +1,238 @@
+---
+description: "One manage_order tool that could also cancel turned 3 of 12 address changes into cancelled orders. One tool per action, cancel_order asking, cancelled none."
+slug: the-tool-that-did-too-much
+relatedCases:
+  - slug: tool-call-panel-transparency
+  - slug: tool-schema-validation-zod
+  - slug: mcp-tools-vs-prompt
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Asked for a new address, got a cancel</h2>
+  <div class="tone-junior">
+    <p>
+      Rhea asked the AI agent in her browser to send her order to her office instead of her home. The agent said it had dealt with it. The next morning the shop emailed her: the order was cancelled.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Rhea asked the AI agent in her browser to deliver an order to her office. The shop's page offered the agent one WebMCP tool, <code>manage_order</code>, with an <code>action</code> input of view, update or cancel. Rhea's order was already packed, so the update failed with "Packed orders can't be edited. They can be cancelled and ordered again." The agent called the same tool again with <code>action: "cancel"</code>.
+    </p>
+    <p>
+      Nobody asked Rhea first. The tool was not marked as one whose effects can't be undone, because most of its calls only read an order or change an address.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A shop's page gave browser agents one WebMCP tool, <code>manage_order</code>, whose <code>action</code> input could also cancel. Asked for a new address on a packed order, an agent got "Packed orders can't be edited. They can be cancelled and ordered again." and called the same tool with cancel.
+    </p>
+    <p>
+      The demo below replays 12 requests to that shop. Three of them ask for a new address on a packed order, and all 3 end as cancelled orders, with 0 questions to anyone in 15 tool calls.
+    </p>
+    <p>
+      To the agent, the cancel was the same tool, with the same description and the same hints, as a status check. The only thing that changed was one value of one input.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>One tool, one effect</h2>
+  <div class="tone-junior">
+    <p>
+      A WebMCP tool is a function a web page offers to the AI agent in your browser. It has a name, a description and a list of the inputs it takes. WebMCP is a proposed web standard, and Chrome runs it as an origin trial from Chrome 149.
+    </p>
+    <p>
+      The agent picks a tool and fills in its inputs. When one tool can do three things, the agent chooses among them with an input, and the tool can't warn that one of the three choices is final.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Chrome's WebMCP guide says each tool should consist of a single function. A tool can also carry hints: <code>readOnlyHint</code> for a tool that only reads, and <code>consequentialHint</code> for one whose effects are significant or can't be undone, so the agent or the browser can ask the person before it runs.
+    </p>
+    <p>
+      Hints are set once, for the whole tool. The shop's one tool, <code>manage_order</code>, reads, edits and cancels, so whichever hint it carries describes two of its three actions wrongly. In the book's model of an app with 80 actions, marking the irreversible tools consequential cut irreversible actions run without asking from 109 to 0 per 1,000 tasks. That works only when the irreversible action is a tool of its own.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The WebMCP draft spec calls the risk of a tool doing more than it says misrepresentation of intent, and lists "side effects not mentioned in the description" among its accidental causes. It also says agents "cannot rely solely on site-asserted tool descriptions or annotations for security".
+    </p>
+    <p>
+      So a hint is a reason for the agent to ask, and the page that owns the action asks as well. A separate <code>cancel_order</code> tool shows its own question in the page and waits for the person's answer before it cancels anything.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Three tools, and one question</h2>
+  <div class="tone-junior">
+    <p>
+      An agent had cancelled Rhea's order through the shop's one tool, <code>manage_order</code>, when she asked for a new address. Petra, who builds the shop's order page, split that tool into three: <code>get_order_status</code>, <code>change_delivery_address</code> and <code>cancel_order</code>. Each one does one thing, and its name says what.
+    </p>
+    <p>
+      <code>cancel_order</code> shows the person "Cancel order 1042? This can't be undone." in the page, and waits for their answer.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The shop's one <code>manage_order</code> tool had let agents cancel packed orders when people asked for a new address. Petra's first fix was to mark that tool consequential. In the demo, that stops the 3 mistaken cancels and asks 15 questions across the 12 requests, one before every call, 11 of them before status checks and address changes.
+    </p>
+    <p>
+      With three tools, the agent still tries to cancel the 3 packed orders, because the error still says they can be cancelled. Each time the page asks, the person says no, and the order stays. With the one person who did ask to cancel, that is 4 questions in all, every one of them about a cancel.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Olga, who runs support, asked what the agent should have said to Rhea, whose order it cancelled. After splitting <code>manage_order</code> into three tools, Petra also rewrote the packed-order error to hand the choice back to the person, as Chrome's guide does for a shipped order: "Redirect the user to the returns policy." She kept the question in <code>cancel_order</code>, because an error message is only advice to the agent. The demo keeps the old error in both versions, to show that the split alone stops the mistaken cancels.
+    </p>
+    <p>
+      Three schemas cost 360 tokens a step in the book's model, which charges 120 for each, against 120 for the one tool. Narrow tools add up when a page declares all of them: in the book's model of 80 actions, every action as a tool costs 9,600 tokens a step, and only the actions this user may call in this view cost 1,080.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">One manage_order tool whose action input can cancel, with nobody asked (broken) vs. one tool per action, the read-only one marked, and cancel_order asking the person in the page (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Run twelve requests</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Run the 12 requests" with one tool, and find order 1042, which is Rhea's. Then switch to one tool per action and run them again.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the one-tool version, tick "Mark manage_order as consequential" and run again. The mistakes stop. Count the questions, and see which calls they come before.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The agent is a short script with one habit: when a call fails and the error names another step, it tries that step once. It has the same habit in both versions, and the shop's error text is the same in both, so only the tools differ. A call of a tool marked consequential asks the person first, and no other call does; the question for <code>cancel_order</code> is the page's own. The people say yes only to what they asked for.
+    </p>
+  </div>
+
+  {% demo {"title":"Twelve order requests from browser agents, with one manage_order tool (broken) or one tool per action where cancel_order asks the person in the page (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo runs twelve order requests from browser agents against one manage_order tool, and then against three narrow tools where cancel_order asks the person first.","broken":"One tool: manage_order","fixed":"One tool per action","label":"Showing: One tool per action"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Name each tool for what happens when it runs. Chrome's guide asks for verbs that describe exactly what happens, and its own error example uses a tool called <code>cancel_order</code>. A name like <code>manage_order</code> tells the agent nothing about which call can't be undone. When a change can't be made, the error should say so and leave the next step to the person.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Mark <code>get_order_status</code> with <code>readOnlyHint</code>, so an agent can call it without asking anyone. Register tools for the page's state: Chrome's advice is to unregister a tool when it is no longer usable, so abort the signal of <code>cancel_order</code> when the order ships.
+    </p>
+    <p>
+      The server still refuses to cancel a shipped order. The book puts it plainly: the server checks every call, and the declaration is for the agent's choices.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Split along effects. Chrome's guide asks whether one function can cover several tasks, and it can when they share an effect: changing the address and the delivery day can be one tool, because both can be changed back. Reading, changing and cancelling have three effects, so they get three tools.
+    </p>
+    <pre class="case-code"><code>const byOrder = { type: 'object', properties: { orderId: { type: 'string' } }, required: ['orderId'] };
+
+await document.modelContext.registerTool({
+  name: 'get_order_status',
+  description: 'Returns the status and delivery address of one of the person\'s orders.',
+  inputSchema: byOrder,
+  annotations: { readOnlyHint: true },
+  execute: ({ orderId }) =&gt; orderStatus(orderId),
+});
+
+await document.modelContext.registerTool({
+  name: 'change_delivery_address',
+  description: 'Changes where an order that has not been packed yet is delivered.',
+  inputSchema: { ...byOrder, properties: { ...byOrder.properties, address: { type: 'string' } }, required: ['orderId', 'address'] },
+  execute: ({ orderId, address }) =&gt; changeAddress(orderId, address),
+});
+
+await document.modelContext.registerTool({
+  name: 'cancel_order',
+  description: 'Cancels an order that has not shipped. The person confirms in the page first.',
+  inputSchema: byOrder,
+  annotations: { consequentialHint: true },
+  execute: async ({ orderId }) =&gt; {
+    const yes = await askInPage(`Cancel order ${orderId}? This can't be undone.`);
+    if (!yes) return `The person kept order ${orderId}.`;
+    await cancelOrder(orderId); // the server checks again
+    return `Order ${orderId} is cancelled.`;
+  },
+}, { signal: untilShipped.signal });</code></pre>
+    <pre class="case-code"><code>test('changing the address of a packed order never cancels it', async () =&gt; {
+  askInPage.mockResolvedValue(false);
+  await tools.change_delivery_address.execute({ orderId: '1042', address: 'office' });
+  await tools.cancel_order.execute({ orderId: '1042' });
+  expect(orders.get('1042').status).toBe('packed');
+});</code></pre>
+    <p>
+      The question in the page catches a mistaken call from an agent working for the person. An agent that has been taken over can press a page's button like any other, and for that the server needs a check the page can't answer for it.
+    </p>
+    <p>
+      The names are still moving. Chrome's origin trial documents <code>document.modelContext.registerTool</code> with the boolean hints above. On 23 December 2026 the draft spec replaced them with one <code>effectHint</code> of "none", "modifies" or "consequential", on <code>window.toolManager.registerTool</code>. Both describe a whole tool, so the split holds either way.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A shop's one tool, manage_order, takes an action of view, update or cancel. An agent asked to change an address ends up cancelling, and nobody is asked. Why did nothing ask first?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The cancel was one value of one input, under the same tool and hints as a status check</button>
+    <button class="case-check__opt">The agent skipped the consequentialHint that the tool had set for its cancel action</button>
+    <button class="case-check__opt">WebMCP tools have no way to ask the person, so every tool runs without a question</button>
+  </div>
+  <p class="case-check__why">The hook and concept chapters: hints are set once, for the whole tool, so manage_order could not mark its cancel action alone. The agent called the same tool again with action cancel, and the tool was not marked consequential because most of its calls only read or edit.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The team marks the whole manage_order tool consequential and runs the demo's 12 requests again. What happens?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Only the cancel calls ask, because the browser sees which action was picked</button>
+    <button class="case-check__opt">Nothing changes, because agents ignore hints on a tool that also reads</button>
+    <button class="case-check__opt" data-correct>The mistakes stop, and all 15 calls ask first, status checks included</button>
+  </div>
+  <p class="case-check__why">The story chapter: marking the one tool consequential stopped the 3 mistaken cancels and asked 15 questions, one before every call, 11 of them before status checks and address changes. Three narrow tools asked 4 times, every time about a cancel.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">cancel_order already carries consequentialHint. Why does it also ask the person in the page before it cancels?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It doesn't need to: the hint makes the browser hold every call until the person says yes</button>
+    <button class="case-check__opt" data-correct>A hint only lets an agent or browser ask, and the page's own question doesn't depend on them</button>
+    <button class="case-check__opt">The page's question also stops an agent that has been taken over, which a hint can't</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the draft spec says agents "cannot rely solely on site-asserted tool descriptions or annotations for security", so the page that owns the action asks as well. The fe-depth chapter adds that an agent that has been taken over can press a page's button like any other, so that case needs a check on the server.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Give each action its own tool, so the one that can't be undone can say so.</div>
+        <div class="tone-mid">Hints belong to a whole tool, so split reading, changing and cancelling, and let the cancel ask in the page.</div>
+        <div class="tone-staff">Split tools by effect, register them for the page's state, and guard the irreversible one with the person's answer and the server's check.</div>
+      </li>
+    </ul>
+  </div>
+</section>

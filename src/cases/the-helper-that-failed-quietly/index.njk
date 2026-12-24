@@ -1,0 +1,223 @@
+---
+description: "One of four helpers timed out, and the summary said 6 problems found, of 10. Typed results and a count made in code said Incomplete: 3 of 4 pages, with a retry."
+slug: the-helper-that-failed-quietly
+relatedCases:
+  - slug: subagent-parallel-tasks
+  - slug: subagent-parallel-race
+  - slug: observability-trace-span-ui
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Six problems found, one page missing</h2>
+  <div class="tone-junior">
+    <p>
+      Tove asked the team's coding agent to check the four checkout pages for accessibility problems before a release. The agent started four helpers, smaller agents that each take one part of a job, gave each one a page, and a few minutes later wrote: "Checked the checkout: 6 problems found."
+    </p>
+    <p>
+      Sven fixed all six, and the release went out. Two days later Uriel, in support, read a message from a customer who pays with the keyboard: they couldn't reach the Pay button. Nobody had checked the payment page, and the summary never said so.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The agent split an accessibility check across four helpers, one per checkout page. The payment helper sent nothing back within its two-minute deadline, so the promise for it was rejected. The code kept the three answers that came back, and the summary step wrote "Checked the checkout: 6 problems found."
+    </p>
+    <p>
+      In the demo's script the four pages have 10 problems. The 4 on the payment page reached no one, and nothing in the summary said a page was missing.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The orchestrator awaited <code>Promise.allSettled</code> over four helpers and kept the entries whose status was <code>fulfilled</code>. One rejection, a timeout, was filtered out before the summary step ran, so the model summarised three quarters of the work as the whole.
+    </p>
+    <p>
+      The trace had no error in it: four helpers started, three closed, and the run finished. A helper still open when its run finishes breaks a rule of the AG-UI protocol, and nothing was checking that rule.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Every helper owes one result</h2>
+  <div class="tone-junior">
+    <p>
+      When a job is split between helpers, each one has to say how its part ended: done, failed, or only partly done. A helper that says nothing counts as failed.
+    </p>
+    <p>
+      This matters because an empty answer and a missing answer look the same in a list. "No problems on the payment page" and "nobody looked at the payment page" need to look different on screen.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Give every helper a typed result: <code>done</code> with its findings, <code>partial</code> with the parts it did not reach, or <code>failed</code> with a reason. The orchestrator turns a timeout or a crash into a <code>failed</code> result, so four helpers always give four entries.
+    </p>
+    <p>
+      Then the summary can count. "3 of 4 pages fully checked" is a number the code works out from the results, and the model that writes the prose is never asked to decide it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      AG-UI 1.0 has events for delegated work. <code>SUBAGENT_ERROR</code> "ends the invocation, not the run", and a parent agent may handle the failure and carry on. The run can then close with <code>RUN_FINISHED</code> and no outcome, which the spec reads as success.
+    </p>
+    <p>
+      So the protocol carries the failure, and saying that the answer is incomplete is the parent's job. Put it in the run's <code>result</code>. A subagent's own finish has two outcomes, success and suspended, and a producer must not send an outcome value the schema does not describe.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>One row per page</h2>
+  <div class="tone-junior">
+    <p>
+      Sven changed two things. Each helper now ends by reporting done, partial or failed, and a helper that never answers counts as failed. The summary shows one row for each page, so a page nobody checked gets a row marked "failed", with its reason and a Retry button.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the demo, with the same timeout, the summary now opens with "Incomplete: 3 of 4 pages fully checked, 6 problems found so far" and a row that reads "Payment: failed, no reply within 2 minutes". Retrying only the payment helper finds its 4 problems, and the headline becomes "Complete: 4 of 4 pages checked, 10 problems found."
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The headline is worked out from the results before the model writes anything, and the model writes the prose under it. The orchestrator also sends <code>SUBAGENT_ERROR</code> for the failed helper and puts <code>complete: false</code> and the missing page in the result of <code>RUN_FINISHED</code>, so the trace, and any dashboard built on it, shows one error where it showed none.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A summary written from whichever helpers answered (broken) vs. one typed result per helper and a headline that counts what is missing (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Make one helper fail</h2>
+  <div class="tone-junior">
+    <p>
+      Pick a page and the way its helper fails, then press "Run the audit". Compare what the summary says with the 10 problems in the script.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Try "Gives up" on the payment page. In the broken version the helper replies politely that it stopped, its promise is fulfilled, and the summary lists "Payment: no problems found".
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The line under the result tries all 12 failures, 4 pages by 3 ways. The broken summary reads as complete in all 12, and its count is right once, by luck: the part nobody checked had no problems. The helpers are a script, with no model and no network.
+    </p>
+  </div>
+
+  {% demo {"title":"Four scripted helpers check four checkout pages and one fails: a summary of the answers that came back (broken) versus a typed result from every helper (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo runs four scripted helpers over four checkout pages, makes one of them fail, and compares a summary of the answers that came back with a summary built from a typed result per helper.","broken":"Answers that came back","fixed":"One result per helper","label":"Showing: One result per helper"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Show what a number covers next to the number. "6 problems on 3 of 4 pages" tells the reader where the gap is, and "6 problems" alone hides it.
+    </p>
+    <p>
+      Give "not checked" its own look and words, apart from "no problems". An empty list should only ever mean that someone looked and found nothing.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Give each helper a deadline, and turn the timeout into a failed result with a reason a person can read. <code>AbortSignal.timeout()</code> returns a signal that aborts with a <code>TimeoutError</code> when the time is up.
+    </p>
+    <p>
+      Offer a retry for the missing part only, and keep the parts that finished. In the demo, retrying the payment page takes the audit from 6 of 10 problems to 10 of 10, and the other three helpers don't run again.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Make the result a tool call the helper has to make, checked against a schema, and treat a reply with no result as <code>failed</code>. A polite "I stopped" note is a fulfilled promise, so <code>Promise.allSettled</code> alone cannot catch it. The function below keeps <code>allSettled</code>, which suits independent helpers; the bug was the filter after it.
+    </p>
+    <pre class="case-code"><code>async function audit(pages) {
+  const settled = await Promise.allSettled(
+    pages.map((page) =&gt; helper(page, { signal: AbortSignal.timeout(120_000) })),
+  );
+  const results = settled.map((s, i) =&gt; {
+    const page = pages[i];
+    if (s.status === 'rejected') return { page, status: 'failed', reason: s.reason?.message ?? 'no reply' };
+    const ok = ['done', 'partial', 'failed'].includes(s.value?.status);
+    return ok ? { page, ...s.value } : { page, status: 'failed', reason: 'no result reported' };
+  });
+  const missing = results.filter((r) =&gt; r.status !== 'done').map((r) =&gt; r.page);
+  const done = pages.length - missing.length;
+  const headline = missing.length
+    ? `Incomplete: ${done} of ${pages.length} pages fully checked`
+    : `Complete: ${done} of ${pages.length} pages checked`;
+  return { results, missing, headline }; // the model writes the prose under the headline
+}</code></pre>
+    <pre class="case-code"><code>test('a helper that times out leaves the audit incomplete, by name', async () =&gt; {
+  helper.mockImplementation(async (page) =&gt; {
+    if (page === 'payment') throw new DOMException('signal timed out', 'TimeoutError');
+    return { status: 'done', problems: [] };
+  });
+  const { headline, missing } = await audit(['cart', 'shipping', 'payment', 'confirmation']);
+  expect(headline).toBe('Incomplete: 3 of 4 pages fully checked');
+  expect(missing).toEqual(['payment']);
+});</code></pre>
+    <p>
+      Record the failure in the trace as well. In OpenTelemetry a span's status defaults to <code>Unset</code>, which means the operation completed without an error, so a helper that gave up looks fine until your code sets <code>Error</code>. The GenAI conventions for agent spans, still at Development status, add <code>error.type</code> when an invocation ends in an error.
+    </p>
+    <p>
+      Some parts are optional, such as a helper that suggests related reading. Mark each part as required or optional before the run, and let only a required part make the result incomplete, or one slow extra will hold every answer at "Incomplete".
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Four helpers each check one checkout page. One times out, and the summary says "Checked the checkout: 6 problems found". What does the fix in the case add?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A longer deadline, so the slow helper always gets to finish</button>
+    <button class="case-check__opt" data-correct>A result from every helper, with the failed one named in the summary</button>
+    <button class="case-check__opt">A second model pass that rereads the summary for mistakes</button>
+  </div>
+  <p class="case-check__why">The concept and story chapters: each helper reports done, partial or failed, a helper that never answers counts as failed, and the summary shows one row per page, so the page nobody checked is named with its reason.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A helper replies "I stopped: the page kept redirecting to sign-in." The broken summary then lists that page with no problems. Why?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Promise.allSettled dropped it, because the helper had failed</button>
+    <button class="case-check__opt">The summary step trusts the newest reply over the older ones</button>
+    <button class="case-check__opt" data-correct>Its promise was fulfilled, and its note listed no problems</button>
+  </div>
+  <p class="case-check__why">The demo and fe-depth chapters: a helper that gives up still returns, so its promise is fulfilled, and a polite note has no problems in it. Only a typed result with the status failed tells it apart from a clean page.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Your agent sends SUBAGENT_ERROR for a failed helper, handles it, and finishes the run. What does AG-UI 1.0 leave to you?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Saying in the run's result that the answer is incomplete</button>
+    <button class="case-check__opt">Nothing, since the run's outcome turns into an error</button>
+    <button class="case-check__opt">Sending RUN_ERROR, because a helper failed inside the run</button>
+  </div>
+  <p class="case-check__why">The concept chapter: SUBAGENT_ERROR ends the invocation, not the run, and a parent may handle it and carry on, so the run can finish with no outcome, which reads as success. Putting what is missing in the run's result is the parent's job.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">An answer with no problems and an answer that never came look the same, so make every helper say how it ended.</div>
+        <div class="tone-mid">Give every helper one result, done, partial or failed, and let code count the missing ones before the model writes.</div>
+        <div class="tone-staff">Send SUBAGENT_ERROR, set the span to Error, and put what is missing in the run's result: the protocol carries the failure, and the headline is yours.</div>
+      </li>
+    </ul>
+  </div>
+</section>

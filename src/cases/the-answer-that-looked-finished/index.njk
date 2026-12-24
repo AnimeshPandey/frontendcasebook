@@ -1,0 +1,221 @@
+---
+description: "A 7-step answer stopped at step 4 on max tokens, and the panel said Answer complete. Reading the stop reason marked it cut off; Continue brought steps 5 to 7."
+slug: the-answer-that-looked-finished
+relatedCases:
+  - slug: streaming-tokens-ui-buffer
+  - slug: structured-output-json
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Four steps and a full stop</h2>
+  <div class="tone-junior">
+    <p>
+      Maren runs a small online shop. She asked the assistant in her hosting dashboard how to move the shop's database to a new server without losing orders. The answer listed four steps, ended with a full stop, and said "Answer complete" underneath.
+    </p>
+    <p>
+      She did all four. Then nobody could place an order, because the shop was still in read-only mode. Turning it off was step 5, and step 5 never arrived.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A dashboard's assistant gave a four-step answer and called it complete, and the model had run out of room. In the demo, the agent server asks the model for at most 60 tokens per reply, the full answer is 94 tokens and 7 steps, and token 60 is the last word of step 4, full stop included.
+    </p>
+    <p>
+      After that everything looked normal. The message closed, the run finished and the connection closed, and the chat panel took that as the end of the answer.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The answer was cut off at the model's token limit, and nothing in the stream was an error. Anthropic's Messages API reports a reply like this as a successful response with <code>stop_reason: "max_tokens"</code>, and OpenAI's Chat Completions as <code>finish_reason: "length"</code>. The value arrives near the end of the stream, and the agent server dropped it on the way to the page.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Ask why the model stopped</h2>
+  <div class="tone-junior">
+    <p>
+      Every reply from a model's API says why the model stopped writing. <code>end_turn</code> means it finished what it had to say. <code>max_tokens</code> means it used up the room the request gave it, wherever it was in the sentence.
+    </p>
+    <p>
+      A cut can land right after a full stop, so the text alone can look finished. The page has to read the reason before it tells anyone the answer is done.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Anthropic's docs say <code>end_turn</code> means the model finished its response on its own and <code>max_tokens</code> means the response reached the limit set in the request, and for that one they advise raising the limit or continuing the response. While streaming, <code>stop_reason</code> is null in <code>message_start</code> and arrives in the <code>message_delta</code> event near the end. OpenAI's <code>finish_reason</code> is <code>stop</code> at a natural stop point or a stop sequence, and <code>length</code> when the token limit in the request was reached.
+    </p>
+    <p>
+      AG-UI's <code>TEXT_MESSAGE_END</code> has no field for a stop reason, and its schema rejects fields it doesn't list, so the agent server has to pass the reason in the event's metadata. The AG-UI spec names metadata as the place for what the protocol doesn't model, and lists finish reasons among them.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Three endings arrive together and mean different things. The connection closing means the bytes stopped: AG-UI's HTTP binding closes the response after the run's last event, however the answer went. <code>RUN_FINISHED</code> means the agent's run didn't fail. Only the stop reason says whether the model finished its thought.
+    </p>
+    <p>
+      AG-UI's events page says that after <code>TEXT_MESSAGE_END</code> the frontend knows the message is complete and nothing more will be added. Even that is about the stream: the 1.0 spec lets a later <code>TEXT_MESSAGE_START</code> with the same id reopen the message and append to it. Neither event says the model finished its thought.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Cut off, and saying so</h2>
+  <div class="tone-junior">
+    <p>
+      Lorenzo, who builds the dashboard's chat panel, changed what it says at the end of an answer. A finished answer still says "Answer complete". An answer that ran out of room says it was cut off and is incomplete, and shows a Continue button.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Nils, who runs the agent server, made it pass the model's stop reason on the event that closes the message: <code>TEXT_MESSAGE_END</code> with the metadata <code>{ "dash.stopReason": "max_tokens" }</code>. The spec asks that keys an app invents carry its own prefix.
+    </p>
+    <p>
+      The panel's new Continue button starts a new run that sends the partial answer back and asks the model to go on, as Anthropic's docs show, and the new text reopens the same message. In the demo, one Continue brings steps 5 to 7, and the answer ends with <code>end_turn</code> after 2 parts.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Lorenzo, who builds the dashboard's chat panel, also changed its default. The panel says "Answer complete" only for <code>end_turn</code>. <code>max_tokens</code> and <code>model_context_window_exceeded</code> say cut off, and any other value, or none at all, says the answer may be incomplete. A stop reason the panel has never seen stays a warning and never turns into a finished answer.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">The panel calls an answer complete when the run finishes (broken) vs. reads the model's stop reason, marks max_tokens as cut off and offers Continue (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Ask for seven steps</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Ask the assistant" in both versions, and read the line under the answer.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Both versions read the same 64 events for the first reply. The only sign of the cut is the stop reason on <code>TEXT_MESSAGE_END</code>, in the last three events under the panel. In the fixed version, press Continue.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Try 30 and 120 as well. At 30 the cut lands in the middle of step 2, the broken panel still says complete, and the fixed one takes 4 parts. At 120 the model finishes in one part and both panels agree. The demo counts a word or a mark as a token, as the book chapter's tokenizer does, and real tokenizers split text differently.
+    </p>
+  </div>
+
+  {% demo {"title":"A 7-step answer streamed with a token limit, read by a chat panel that trusts the end of the run (broken) or one that reads the model's stop reason (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo streams a 7-step answer that stops at the model's token limit, through a chat panel that trusts the end of the run and one that reads the stop reason.","broken":"Done when the run ends","fixed":"Read the stop reason","label":"Showing: Read the stop reason"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      An answer can end early in three ways. The reader pressed Stop, the connection dropped, or the model ran out of room. The page can see the first two for itself. The third arrives looking exactly like a finished answer, so the page has to check the stop reason.
+    </p>
+    <p>
+      A higher limit makes cut-offs rarer, and a long enough answer still reaches it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Map each provider's values to the page's own words in one function, and call it wherever an answer ends. Anthropic's docs suggest a note that tells the reader the text was cut short, and they say to treat <code>model_context_window_exceeded</code> as truncated, like <code>max_tokens</code>. OpenAI's Chat Completions says <code>length</code>, and in its Responses API a cut-short response has the status <code>incomplete</code>, with <code>incomplete_details.reason</code> saying why, such as <code>max_output_tokens</code>.
+    </p>
+    <p>
+      Then say the ending in words. A status region that announces "Answer ready" for a cut-off answer repeats the bug for screen reader users.
+    </p>
+    <pre class="case-code"><code>// agent server: carry the model's reason on the event that closes the message
+let stopReason = null;
+for await (const ev of modelStream) {
+  if (ev.type === 'content_block_delta' &amp;&amp; ev.delta.type === 'text_delta')
+    send({ type: 'TEXT_MESSAGE_CONTENT', messageId, delta: ev.delta.text });
+  if (ev.type === 'message_delta') stopReason = ev.delta.stop_reason;
+}
+send({ type: 'TEXT_MESSAGE_END', messageId, metadata: { 'dash.stopReason': stopReason } });
+
+// page: one map for both providers; anything else is unknown
+const ending = (reason) =&gt;
+  ['end_turn', 'stop'].includes(reason) ? 'complete'
+  : ['max_tokens', 'model_context_window_exceeded', 'length'].includes(reason) ? 'cut-off'
+  : 'unknown';</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Continue has a limit of its own. If the cut lands inside a tool call, Anthropic's docs say to retry the request with a higher <code>max_tokens</code> to get the whole call, so offer a retry there instead of Continue.
+    </p>
+    <p>
+      AG-UI 1.0 names a related ending. A producer that stops a run before it completes, for a reason that isn't a failure, such as a limit it enforces, must send <code>RUN_FINISHED</code> with the <code>cancelled</code> outcome, because a consumer that can't tell it from a completed run "presents partial work as the whole". The spec doesn't say whether a model's own <code>max_tokens</code> stop counts, so read the message's stop reason either way.
+    </p>
+    <pre class="case-code"><code>// Continue: a new run that sends the partial answer back
+messages = [
+  { role: 'user', content: question },
+  { role: 'assistant', content: soFar },
+  { role: 'user', content: 'Please continue from where you left off.' },
+];</code></pre>
+    <pre class="case-code"><code>test('a reply cut at max_tokens is never called complete', () =&gt; {
+  const run = agentRun(1, 0, 60);
+  expect(run.reduce(fixedPanel, newPanel()).state).toBe('cut-off');
+  expect(run.reduce(brokenPanel, newPanel()).state).toBe('complete'); // same 64 events
+});</code></pre>
+    <p>
+      Ship the server change before the page's new default. Until the agent server sends the field, every answer would say it may be incomplete.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">An assistant's answer ends with a full stop, and the stream closed without an error. What tells the page whether the answer is whole?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Whether the last sentence ends with a full stop</button>
+    <button class="case-check__opt" data-correct>The stop reason the model's API sent with it</button>
+    <button class="case-check__opt">Whether the stream closed without any error</button>
+  </div>
+  <p class="case-check__why">The concept chapter: every reply from a model's API says why the model stopped writing, and a cut can land right after a full stop. The hook chapter's answer ended with a full stop and a clean stream, and step 5 never arrived.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">An agent server streams a model's reply to the page as AG-UI events. Where does the fixed panel in the case read the model's stop reason?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">In RUN_FINISHED, whose outcome says how the run ended</button>
+    <button class="case-check__opt">In the delta of the last TEXT_MESSAGE_CONTENT event</button>
+    <button class="case-check__opt" data-correct>In the metadata the server puts on TEXT_MESSAGE_END</button>
+  </div>
+  <p class="case-check__why">The story chapter: the agent server passes the stop reason on the event that closes the message, as metadata on TEXT_MESSAGE_END. The concept chapter adds that the AG-UI spec names metadata as the place for finish reasons.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A provider starts sending a stop reason the chat panel has never seen. What should the panel say about an answer that ends with it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>That it may be incomplete, since only end_turn means finished</button>
+    <button class="case-check__opt">That it is complete, since the reply came back without an error</button>
+    <button class="case-check__opt">Nothing yet, since it should wait for a stop reason it knows</button>
+  </div>
+  <p class="case-check__why">The story chapter: the panel says Answer complete only for end_turn, says cut off for max_tokens and model_context_window_exceeded, and says that any other value, or none, may be incomplete.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A stream that closed cleanly can still hold half an answer. Check why the model stopped.</div>
+        <div class="tone-mid">Carry the stop reason to the page, mark max_tokens as cut off, and offer Continue.</div>
+        <div class="tone-staff">Call an answer complete only on a stop reason that means finished, and treat any other value, or none, as incomplete.</div>
+      </li>
+    </ul>
+  </div>
+</section>

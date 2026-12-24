@@ -1,0 +1,206 @@
+---
+description: "Setting each row's width then reading its height forced 50 layouts a frame in a column drag. Setting all widths first forced 1, and a ResizeObserver none."
+slug: fifty-layouts-to-widen-one-column
+relatedCases:
+  - slug: raf-throttle-scroll
+  - slug: resize-observer-loop
+  - slug: content-visibility-sections
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The column edge that lagged behind the mouse</h2>
+  <div class="tone-junior">
+    <p>
+      Ines builds the ticket grid for a support desk. People drag the edge of the Subject column to make it wider, so long subjects fit on fewer lines. On the team's test page the grid fell behind the mouse and then jumped to catch up.
+    </p>
+    <p>
+      The grid shows 50 rows at a time. Each row is as tall as its subject needs once it wraps, so a wider column makes the long rows shorter and moves every row below them.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In each frame of the drag, one loop did three things for each row: set its width, set its <code>top</code>, and read its <code>offsetHeight</code> to know where the next row starts. That is 50 height reads, each one straight after a write.
+    </p>
+    <p>
+      The book's model puts a cost on it. On a page of 5,000 elements at 2 microseconds an element, those 50 reads force 50 layouts of the whole page: 500 ms of layout in one frame, about thirty times the 16.7 ms a 60 Hz frame has.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Goran recorded a drag in the DevTools Performance panel. Each pointer move ran as one long task full of Layout events, flagged as forced reflows, and each one came from the same line of the grid: <code>top += row.offsetHeight</code>.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>The browser lays out when you ask</h2>
+  <div class="tone-junior">
+    <p>
+      When code changes a style, the browser doesn't work out the new positions on the spot. It notes that the page needs layout and does it once, just before it paints the next frame.
+    </p>
+    <p>
+      Asking for a size changes that. To give a correct <code>offsetHeight</code>, the browser has to lay out right away. Write, read, write, read, and it lays out at every read. This is called layout thrashing.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Reads that force it include <code>offsetWidth</code> and <code>offsetHeight</code>, <code>clientWidth</code>, <code>getBoundingClientRect()</code>, <code>scrollWidth</code>, <code>scrollTop</code>, <code>innerText</code> and often <code>getComputedStyle()</code>. Paul Irish keeps the full list. A read costs nothing extra when nothing has changed since the last layout.
+    </p>
+    <p>
+      So the order decides the count. The same 50 writes and 50 reads force 50 layouts when they alternate and 1 when every write comes first. The book's model makes that 500 ms against 10 ms a frame.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      "Read first, then write" fixes a handler that measures one thing. Inside a loop it isn't enough. Move the read to the top of the loop body, and the read for row 2 still comes after the write for row 1.
+    </p>
+    <p>
+      In the demo that version forces 49 layouts a frame instead of 50. Every height it reads is also one step stale, measured before that row's own width changed. The reads need a loop of their own.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Three loops, then no reads at all</h2>
+  <div class="tone-junior">
+    <p>
+      Henrike split the loop. The first loop sets all 50 widths. The second reads all 50 heights. The third sets each row's position from those heights. In the demo that forces 1 layout a frame instead of 50, and in the book's model it is 10 ms of layout instead of 500.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Goran asked why the drag code measured anything. A <code>ResizeObserver</code> now watches the 50 rows, and the drag handler only writes widths. After the browser's own layout for the frame, the observer hands over each row's new height, and its callback places the rows. The demo counts 0 forced layouts in the drag code.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The callback's writes still cost something. MDN says that after resize notifications the browser works out style and layout again before it paints, so each frame pays for one more layout. The callback must also never change the size of a row it watches, or the observer reports that row again. Moving a row with <code>top</code> leaves its size alone.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Set a row's width, then read its height, for each of 50 rows: 50 forced layouts a frame (broken) vs. every width first, then every height: 1 forced layout, or 0 with a ResizeObserver (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Drag the column in your browser</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Drag the Subject column" in both versions. The demo changes the width of its own 50 rows in your browser and counts each height read that comes straight after a write.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the broken version, tick "Read each row's height before setting its width" and drag again: 49 forced layouts a frame. In the fixed version, tick "Take the heights from a ResizeObserver instead": 0.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The counts come from the demo's own code. The time is your browser's, for that run, on 50 small rows. The milliseconds for a 5,000-element page come from the book's model, which charges 2 microseconds an element and leaves out style and paint.
+    </p>
+  </div>
+
+  {% demo {"title":"A ticket grid of 50 rows dragged wider, setting each row's width and reading its height in turn (broken) or setting every width before reading any height (fixed), with the forced layouts counted","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo widens 50 rows in your browser and counts the forced layouts, first reading each height straight after its width changes, then setting every width before reading any height.","broken":"Read and write each row in turn","fixed":"All writes, then all reads","label":"Showing: All writes, then all reads"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Finding the next one</h2>
+  <div class="tone-junior">
+    <p>
+      Look for a loop that sets a style and reads a size in the same pass. The fix is nearly always the same: all the reads in one place, all the writes in another. In Chrome, the Performance panel's Forced reflow insight points out forced layouts in a recording.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Batching cuts how many layouts a frame pays for. Containment cuts how big each one is. For code you can't reorder, such as a widget from another team, give its box a fixed size and <code>contain: strict</code>. In the book's model the same 50 interleaved layouts then cover 25 elements each: 2.5 ms instead of 500.
+    </p>
+    <p>
+      MDN says <code>strict</code> applies size containment, so the box's size ignores its content. A row whose height comes from its text can't use it. <code>contain: layout paint</code> still isolates the inside, but a change inside can resize the box.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      In the field, the Long Animation Frames API reports <code>forcedStyleAndLayoutDuration</code> for each script in a slow frame, so a loop that thrashes on real pages shows up with its function name. MDN marks it experimental and not Baseline.
+    </p>
+    <pre class="case-code"><code>// Write, then read, then write: 1 forced layout a frame
+for (const row of rows) row.style.width = width;
+const heights = rows.map((row) =&gt; row.offsetHeight);
+let top = 0;
+rows.forEach((row, i) =&gt; { row.style.top = `${top}px`; top += heights[i]; });
+
+// Or no reads in the drag code at all
+const sizes = new Map();
+const observer = new ResizeObserver((entries) =&gt; {
+  for (const e of entries) sizes.set(e.target, e.borderBoxSize[0].blockSize);
+  placeRows(sizes); // moves rows, never resizes them
+});
+rows.forEach((row) =&gt; observer.observe(row));</code></pre>
+    <pre class="case-code"><code>new PerformanceObserver((list) =&gt; {
+  for (const frame of list.getEntries())
+    for (const s of frame.scripts)
+      if (s.forcedStyleAndLayoutDuration &gt; 10) report(s.sourceFunctionName, s.forcedStyleAndLayoutDuration);
+}).observe({ type: 'long-animation-frame', buffered: true });</code></pre>
+    <p>
+      A loop over five elements that runs once on load forces five small layouts and isn't worth restructuring. It matters when the loop runs in every frame, on a large page, or both.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">In every frame of a drag, a grid sets a row's width and then reads that row's <code>offsetHeight</code>, for each of its 50 rows. How many layouts does one frame force?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">1, since the browser lays out once a frame anyway</button>
+    <button class="case-check__opt" data-correct>50, one for each height read that follows a write</button>
+    <button class="case-check__opt">0, since <code>offsetHeight</code> comes from the last frame</button>
+  </div>
+  <p class="case-check__why">The concept chapter: to give a correct size after a style change, the browser has to lay out on the spot, so write, read, write, read lays out at every read. The demo counts 50 forced layouts in each frame.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">In the same loop, a developer moves the height read above the width write, so each row is read before it is changed. What happens?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Nothing is forced, because every read now comes first</button>
+    <button class="case-check__opt">The browser merges the 50 reads into a single layout</button>
+    <button class="case-check__opt" data-correct>It still forces 49 layouts, and each height is a step stale</button>
+  </div>
+  <p class="case-check__why">The concept chapter: inside a loop, the read for row 2 still comes after the write for row 1, so the demo counts 49 forced layouts a frame, and each height is measured before that row's own width changed.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">The drag code now only writes widths, and a <code>ResizeObserver</code> callback receives the heights and places the rows. What must that callback never do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Change the size of a row that it observes</button>
+    <button class="case-check__opt">Write any style, as writes after layout are refused</button>
+    <button class="case-check__opt">Read the entry sizes, as each one forces a layout</button>
+  </div>
+  <p class="case-check__why">The story chapter: the callback may move rows with <code>top</code>, which costs one more layout before paint, but a write that resized an observed row would make the observer report that row again.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Do all the size reads in one place and all the style writes in another, never one after the other in a loop.</div>
+        <div class="tone-mid">The same 50 writes and 50 reads force 50 layouts or 1, and only their order decides which.</div>
+        <div class="tone-staff">Batch to cut the number of layouts, contain to shrink each one, and let a ResizeObserver measure when you can.</div>
+      </li>
+    </ul>
+  </div>
+</section>
