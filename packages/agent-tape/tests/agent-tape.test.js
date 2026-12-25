@@ -31,9 +31,9 @@ const BOOK = {
   resume: [{ events: [[0, { type: 'RUN_STARTED', threadId: 't3', runId: 'r4' }], [10, { type: 'RUN_FINISHED', threadId: 't3', runId: 'r4' }]] }],
 };
 
-async function timed(stream) {
-  const reader = stream.getReader();
+async function timed(make) {
   const begun = performance.now();
+  const reader = make().getReader();
   const chunks = [];
   const times = [];
   try {
@@ -56,7 +56,7 @@ const drain = async (events) => {
 
 test('replays one script byte for byte twice, with its gaps', async () => {
   const runs = [];
-  for (let i = 0; i < 2; i++) runs.push(await timed(toSSE(createAgent(BOOK).start({ text: 'Where is my order?' }))));
+  for (let i = 0; i < 2; i++) runs.push(await timed(() => toSSE(createAgent(BOOK).start({ text: 'Where is my order?' }))));
   const [a, b] = runs.map((r) => Buffer.concat(r.chunks));
   assert.ok(a.equals(b), 'both replays are the same bytes');
   assert.equal(a.toString(), ORDER.map(([, e], i) => sse({ ...e, seq: i + 1 })).join(''));
@@ -77,7 +77,7 @@ test('toStream gives the events as objects, and cancelling stops the run', async
 
 test('a dropped connection errors the stream, and reconnect picks up after the last event', async () => {
   const agent = createAgent(BOOK);
-  const first = await timed(toSSE(agent.start('drop')));
+  const first = await timed(() => toSSE(agent.start('drop')));
   assert.equal(first.chunks.length, 3);
   assert.equal(first.error?.name, 'ConnectionLost');
   near(first.at, ORDER[3][0], 'the drop lands when event 4 was due');
@@ -117,7 +117,7 @@ test('mockFetch serves the tape to fetch as server-sent events', async () => {
   const fetch = mockFetch(createAgent(BOOK));
   const res = await fetch('/api/agent/start', { method: 'POST', body: JSON.stringify({ text: 'my order' }) });
   assert.equal(res.headers.get('content-type'), 'text/event-stream');
-  const direct = Buffer.concat((await timed(toSSE(createAgent(BOOK).start({ text: 'my order' })))).chunks).toString();
+  const direct = Buffer.concat((await timed(() => toSSE(createAgent(BOOK).start({ text: 'my order' })))).chunks).toString();
   assert.equal(await res.text(), direct, 'fetch reads the same bytes as toSSE');
 
   const stop = new AbortController();
@@ -131,7 +131,7 @@ test('mockFetch serves the tape to fetch as server-sent events', async () => {
 
 test('a stream saved by Stream Recorder replays with the same events and gaps', async () => {
   const saved = recorded.agent.start;
-  const run = await timed(toStream(createAgent(recorded.agent).start({})));
+  const run = await timed(() => toStream(createAgent(recorded.agent).start({})));
   assert.deepEqual(run.chunks.map(({ seq, ...e }) => e), saved.map(([, e]) => e));
   run.times.forEach((t, i) => near(t, saved[i][0], `event ${i + 1}`));
   assert.ok(Math.max(...gaps(saved.map(([t]) => t))) > 700, 'the recording keeps its 0.8 s pause');
