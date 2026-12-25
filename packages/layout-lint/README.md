@@ -8,13 +8,6 @@ Each report gives the cause and links the [Frontend Casebook](https://frontendca
 
 It needs no baseline screenshots: the rules are box geometry, so the first run is useful.
 
-```sh
-npm i -D @frontendcasebook/layout-lint playwright
-npx playwright install chromium
-npx layout-lint http://localhost:5173/ http://localhost:5173/settings
-npx layout-lint http://localhost:5173/users --worst-case "**/api/**"
-```
-
 On a small page that puts the user's name in a flex row, with `--widths 320 --variants "No spaces,Right to left"`:
 
 ```
@@ -26,6 +19,13 @@ http://localhost:5173/users, worst case: Right to left
   No layout faults at 320 px.
 
 1 layout fault.
+```
+
+```sh
+npm i -D @frontendcasebook/layout-lint playwright
+npx playwright install chromium
+npx layout-lint http://localhost:5173/ http://localhost:5173/settings
+npx layout-lint http://localhost:5173/users --worst-case "**/api/**"
 ```
 
 ## Options
