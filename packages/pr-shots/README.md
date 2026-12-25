@@ -58,4 +58,12 @@ const md = markdown(rows, { intro: 'Same page and data on main and this branch.'
 - Signing in and mocking responses. Use a test account in the app you point it at, or put a stubbing step in your app's preview mode. Say "stubbed" in the caption when a state is not real.
 - Pixel diffs. Each pair is checked for identical bytes only, and a person reads the images. For pixel-level regression tests see [the visual regression case](https://frontendcasebook.com/visual-regression-percy/).
 
-Needs Playwright with Chromium in your project (`npm i -D playwright && npx playwright install chromium`). No other dependencies; Node 20.19 or later. MIT licensed. Report a problem at https://github.com/AnimeshPandey/frontendcasebook/issues.
+Needs Playwright with Chromium in your project (`npm i -D playwright && npx playwright install chromium`). No other dependencies; Node 20.19 or later.
+
+## Safety and support
+
+- It opens the addresses you give it in your own Playwright browser, starts and then stops the `--before-cmd` and `--after-cmd` commands you give it, and writes only into the `--out` folder. Nothing is uploaded: you drop the PNGs into the pull request yourself. No runtime dependencies: Playwright is a peer.
+- From 0.1.1, each release is published by `.github/workflows/publish-pr-shots.yml` from a tag named `pr-shots-v<version>`, through npm trusted publishing with provenance: the npm page shows the commit and workflow it was built from, and no token is stored.
+- Report a security problem privately through the [security policy](https://github.com/AnimeshPandey/frontendcasebook/security/policy). Anything else: [open an issue](https://github.com/AnimeshPandey/frontendcasebook/issues).
+
+MIT licence.

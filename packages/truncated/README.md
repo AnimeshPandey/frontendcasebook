@@ -51,4 +51,10 @@ function Name({ text }) {
 
 Under jsdom, which has no layout, `isClipped` is false unless your test sets `scrollWidth` and `clientWidth`.
 
-MIT licensed. Report a problem at https://github.com/AnimeshPandey/frontendcasebook/issues.
+## Safety and support
+
+- It runs in your page and sends nothing anywhere. No runtime dependencies: React is an optional peer, needed only for `useIsClipped`.
+- From 0.1.1, each release is published by `.github/workflows/publish-truncated.yml` from a tag named `truncated-v<version>`, through npm trusted publishing with provenance: the npm page shows the commit and workflow it was built from, and no token is stored.
+- Report a security problem privately through the [security policy](https://github.com/AnimeshPandey/frontendcasebook/security/policy). Anything else: [open an issue](https://github.com/AnimeshPandey/frontendcasebook/issues).
+
+MIT licence.

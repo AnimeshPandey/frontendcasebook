@@ -56,4 +56,10 @@ test('the user list survives long names', async ({ page }) => {
 
 The same checks run in the browser at [frontendcasebook.com/tools/overflow](https://frontendcasebook.com/tools/overflow/) and the worst-case data at [/tools/fixtures](https://frontendcasebook.com/tools/fixtures/).
 
+## Safety and support
+
+- It opens the addresses you give it in your own Playwright browser and sends nothing anywhere. No runtime dependencies: Playwright is a peer.
+- From 0.1.1, each release is published by `.github/workflows/publish-layout-lint.yml` from a tag named `layout-lint-v<version>`, through npm trusted publishing with provenance: the npm page shows the commit and workflow it was built from, and no token is stored.
+- Report a security problem privately through the [security policy](https://github.com/AnimeshPandey/frontendcasebook/security/policy). Anything else: [open an issue](https://github.com/AnimeshPandey/frontendcasebook/issues).
+
 MIT licence.

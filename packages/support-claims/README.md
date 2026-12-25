@@ -65,10 +65,12 @@ const results = check({ files: new Map([['docs/guide.md', text]]), claims, ignor
 // [{ file, quote, key, verdict: 'ok' | 'refresh' | 'changed' | 'gone' | 'unlisted' | 'no-key', notes }]
 ```
 
-## Privacy
+## Safety and support
 
-Your files never leave your machine. Without `--data`, the command makes two GET requests, to registry.npmjs.org for the latest web-features version and to unpkg.com for its `data.json` (about 5 MB). No runtime dependencies; Node 20.19 or later.
+- Your files never leave your machine. Without `--data`, the command makes two GET requests, to registry.npmjs.org for the latest web-features version and to unpkg.com for its `data.json` (about 5 MB). `--write` edits only the claims file. No runtime dependencies; Node 20.19 or later.
+- From 0.1.1, each release is published by `.github/workflows/publish-support-claims.yml` from a tag named `support-claims-v<version>`, through npm trusted publishing with provenance: the npm page shows the commit and workflow it was built from, and no token is stored.
+- Report a security problem privately through the [security policy](https://github.com/AnimeshPandey/frontendcasebook/security/policy). Anything else: [open an issue](https://github.com/AnimeshPandey/frontendcasebook/issues).
 
 The same check runs every week on the [Frontend Casebook](https://frontendcasebook.com/) cases, over 23 claims.
 
-MIT licensed. Report a problem at https://github.com/AnimeshPandey/frontendcasebook/issues.
+MIT licence.
