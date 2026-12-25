@@ -32,7 +32,7 @@ export function initDemo(root) {
       const [label, fn] = c.check;
       return { id: c.id, label, exact, v1: !!fn(parse(c.v1)), v2: !!fn(parse(c.v2)) };
     });
-    const mark = (ok) => (ok ? `<span class="dk-ok">✓</span>` : `<span class="dk-bad">✕</span>`);
+    const mark = (ok) => (ok ? `<span class="dk-ok" data-no-mark>✓</span>` : `<span class="dk-bad" data-no-mark>✕</span>`);
     const exactFails = rows.filter((r) => !r.exact).length;
     const regressions = rows.filter((r) => r.v1 && !r.v2);
     runner.querySelector('[data-out]').innerHTML = `

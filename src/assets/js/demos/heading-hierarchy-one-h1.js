@@ -82,7 +82,7 @@ function setup(vp, mode) {
   const h1s = heads.filter((h) => level(h) === 1);
   const skip = heads.findIndex((h, i) => i > 0 && level(h) > level(heads[i - 1]) + 1);
   const missing = [...scroller.querySelectorAll('[data-title]')].filter((el) => !/^H[1-6]$/.test(el.tagName));
-  const check = (ok, good, bad) => `<li class="dk-m-b6 ${ok ? 'dk-ok' : 'dk-bad'}">${ok ? '✓' : '✗'} <span class="dk-ink">${ok ? good : bad}</span></li>`;
+  const check = (ok, good, bad) => `<li class="dk-m-b6 ${ok ? 'dk-ok' : 'dk-bad'}" data-no-mark>${ok ? '✓' : '✗'} <span class="dk-ink">${ok ? good : bad}</span></li>`;
   vp.querySelector('[data-checks]').innerHTML = [
     check(h1s.length === 1, 'One h1: the page title', `${h1s.length} h1 elements: ${h1s.map((h) => h.textContent).join(', ')}`),
     check(skip < 0, 'No skipped levels', skip < 0 ? '' : `Level skipped: h${level(heads[skip - 1])} "${heads[skip - 1].textContent}" to h${level(heads[skip])} "${heads[skip].textContent}"`),

@@ -54,7 +54,7 @@ function setup(vp, mode) {
           <input class="dk-mt-3" type="checkbox" data-task="${t}" ${on ? 'checked' : ''}>
           <span><span style="${on ? 'text-decoration:line-through;' : ''}">${t}</span>${busy ? ' <span class="dk-fs-11-5 dk-muted">Saving…</span>' : ''}${err ? `<br><span class="dk-fs-12 dk-bad">Couldn't complete: ${err}.</span> <button type="button" data-retry="${t}" style="${BTN}padding:1px 8px;font-size:12px;">Try again</button>` : ''}</span>
         </label>
-        <div class="dk-p-6-0 dk-border-t dk-text-right ${server[t] ? 'dk-ok' : 'dk-muted'}">${server[t] ? '✓ done' : 'open'}</div>`;
+        <div class="dk-p-6-0 dk-border-t dk-text-right ${server[t] ? 'dk-ok' : 'dk-muted'}" data-no-mark>${server[t] ? '✓ done' : 'open'}</div>`;
     }).join('');
     if (keep) vp.querySelector(`[data-task="${keep}"]`)?.focus({ preventScroll: true });
     const dis = TASKS.filter((t) => !pending.has(t) && onScreen(t) !== server[t]).length;

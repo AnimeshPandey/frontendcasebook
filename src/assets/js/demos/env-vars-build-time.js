@@ -47,7 +47,7 @@ function setupBroken(vp) {
       <div class="dk-mono-ui dk-fs-11-5 dk-bg-surface-2 dk-border dk-r-6 dk-p-10 dk-mb-6">
         const API_URL = "${bakedUrl}"; <span class="dk-faint">// baked in at build time</span>
       </div>
-      <p class="dk-fs-11-5 dk-m-0 ${mismatch ? 'dk-bad' : 'dk-faint'} ${mismatch ? 'dk-fw-600' : 'dk-fw-400'}">
+      <p class="dk-fs-11-5 dk-m-0 ${mismatch ? 'dk-bad' : 'dk-faint'} ${mismatch ? 'dk-fw-600' : 'dk-fw-400'}" data-no-mark>
         ${mismatch
           ? `✗ Running in production, but this build still talks to ${bakedUrl}: wrong backend.`
           : `Currently talking to ${bakedUrl} (matches this environment by coincidence).`}

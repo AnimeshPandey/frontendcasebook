@@ -40,7 +40,7 @@ function renderBroken(vp) {
       log.innerHTML += `<p class="dk-m-b6 dk-ink">Sending task to Billing Agent…</p>`;
       const delay2 = PRM ? 0 : 700;
       setTimeout(() => {
-        log.innerHTML += `<p class="dk-m-0 dk-bad">✗ Billing Agent rejected the task: its only skill is <code>invoice-lookup</code> (read-only). Nothing was refunded, and the UI still shows "Submitted".</p>`;
+        log.innerHTML += `<p class="dk-m-0 dk-bad" data-no-mark>✗ Billing Agent rejected the task: its only skill is <code>invoice-lookup</code> (read-only). Nothing was refunded, and the UI still shows "Submitted".</p>`;
         btn.disabled = false;
       }, delay2);
     }, delay);
@@ -80,7 +80,7 @@ function renderFixed(vp) {
 
         const delay3 = PRM ? 0 : 600;
         setTimeout(() => {
-          log.innerHTML += `<p class="dk-m-0 ${authOk ? 'dk-ok' : 'dk-bad'}">${authOk ? '✓' : '✗'} Auth check: orchestrator holds ${HELD_CREDENTIAL} → ${match.name} requires ${match.auth}, ${authOk ? 'match, routing task.' : 'mismatch, blocked.'}</p>`;
+          log.innerHTML += `<p class="dk-m-0 ${authOk ? 'dk-ok' : 'dk-bad'}" data-no-mark>${authOk ? '✓' : '✗'} Auth check: orchestrator holds ${HELD_CREDENTIAL} → ${match.name} requires ${match.auth}, ${authOk ? 'match, routing task.' : 'mismatch, blocked.'}</p>`;
           btn.disabled = false;
         }, delay3);
       }, delay2);

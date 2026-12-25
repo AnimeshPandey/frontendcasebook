@@ -28,7 +28,7 @@ function setup(vp, mode) {
     const text = context.join(' ');
     const results = QUIZ.map(([q, a]) => [q, a, text.includes(a)]);
     const right = results.filter((r) => r[2]).length;
-    $('[data-out]').innerHTML = `${results.map(([q, a, ok]) => `${ok ? `<span class="dk-ok">✓</span>` : `<span class="dk-bad">✕</span>`} ${q} ${ok ? a : "Doesn't know."}`).join('<br>')}<br><strong class="${right === 5 ? 'dk-ok' : 'dk-bad'}">${right} of 5 right</strong>, using about ${tokens(context)} tokens of context (the full chat is about ${tokens(TURNS)}).`;
+    $('[data-out]').innerHTML = `${results.map(([q, a, ok]) => `${ok ? `<span class="dk-ok" data-no-mark>✓</span>` : `<span class="dk-bad" data-no-mark>✕</span>`} ${q} ${ok ? a : "Doesn't know."}`).join('<br>')}<br><strong class="${right === 5 ? 'dk-ok' : 'dk-bad'}">${right} of 5 right</strong>, using about ${tokens(context)} tokens of context (the full chat is about ${tokens(TURNS)}).`;
   };
 
   $('[data-run]').addEventListener('click', () => {

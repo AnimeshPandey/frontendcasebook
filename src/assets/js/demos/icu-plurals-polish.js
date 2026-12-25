@@ -24,7 +24,7 @@ function setup(vp, mode) {
     const items = COUNTS.map((n) => {
       const shown = fixed ? right(n) : english(n);
       const bad = shown !== right(n);
-      return `<li class="dk-p-4-8 dk-r-6" style="border:1px solid ${bad ? BAD : 'var(--casebook-border)'};">${shown}${bad ? ` <span class="dk-bad">✗ should be ${right(n)}</span>` : ''} <span class="dk-fs-12">(${pl.select(n)})</span></li>`;
+      return `<li class="dk-p-4-8 dk-r-6" style="border:1px solid ${bad ? BAD : 'var(--casebook-border)'};">${shown}${bad ? ` <span class="dk-bad" data-no-mark>✗ should be ${right(n)}</span>` : ''} <span class="dk-fs-12">(${pl.select(n)})</span></li>`;
     }).join('');
     const wrong = fixed ? 0 : wrongUpTo100();
     vp.querySelector('[data-out]').innerHTML = `${fixed

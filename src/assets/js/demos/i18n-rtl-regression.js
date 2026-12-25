@@ -94,7 +94,7 @@ function setup(vp, mode) {
     vp.querySelectorAll('[data-pane]').forEach((sec) => {
       const rows = measure(sec);
       fails += rows.filter(([, ok]) => !ok).length;
-      sec.querySelector('[data-checks]').innerHTML = rows.map(([t, ok]) => `<li class="${ok ? 'dk-ok' : 'dk-bad'}">${ok ? '✓' : '✗'} ${t}</li>`).join('');
+      sec.querySelector('[data-checks]').innerHTML = rows.map(([t, ok]) => `<li class="${ok ? 'dk-ok' : 'dk-bad'}" data-no-mark>${ok ? '✓' : '✗'} ${t}</li>`).join('');
     });
     const total = vp.querySelector('[data-total]');
     total.textContent = fails ? `${fails} layout problems across the two languages.` : 'Both languages lay out correctly.';

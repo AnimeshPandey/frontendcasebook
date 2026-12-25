@@ -36,7 +36,7 @@ function setup(vp, mode) {
     if (fixed) {
       return `<div class="${err ? 'dk-p-6-0-6-10' : 'dk-p-6-0'}" data-field="${id}" style="${err ? `border-left:4px solid var(--casebook-critical);` : ''};">
         <label for="vr-${id}" style="font-weight:600;">${label}${optional ? ' <span class="dk-fw-400 dk-muted">(optional)</span>' : ''}</label>
-        ${err ? `<p class="dk-m-t4 dk-bad dk-fw-700" id="vr-${id}-err" data-red>⚠︎ <span class="vr-sr">Error: </span>${msg}</p>` : ''}
+        ${err ? `<p class="dk-m-t4 dk-bad dk-fw-700" id="vr-${id}-err" data-red data-no-mark>⚠︎ <span class="vr-sr">Error: </span>${msg}</p>` : ''}
         <input class="dk-block dk-border-box dk-w-full dk-mt-4 dk-p-6-8 dk-font-inherit dk-fs-16 dk-r-6 dk-bg dk-ink" id="vr-${id}" value="${val}" ${err ? `aria-invalid="true" aria-describedby="vr-${id}-err"` : ''} style="border:${err ? `2px solid var(--casebook-critical)` : '1px solid var(--casebook-border)'};">
       </div>`;
     }
