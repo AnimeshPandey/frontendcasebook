@@ -61,10 +61,11 @@ test('the ticket counter passes once moves 3 to 5 are written, and only the chan
   expect(await check(page, 'ticket', done)).toEqual({ failed: [], all: 6 });
 });
 
-test('a rejection nobody handles fails a check that would pass', async ({ page }) => {
-  const unhandled = read('scoreboard/show.js').replace(', () => {});', ');');
-  const outcome = await check(page, 'scoreboard', unhandled);
-  expect(outcome.failed).toContain('oneAtATime');
+test('a rejection nobody handles fails a check that would pass, unless it is an AbortError', async ({ page }) => {
+  const show = read('scoreboard/show.js');
+  const thrown = show.replace('() => {}); // 5', "() => {}); // 5\n  Promise.reject(new TypeError('nobody caught this'));");
+  expect((await check(page, 'scoreboard', thrown)).failed).toContain('oneAtATime');
+  expect((await check(page, 'scoreboard', show.replace(', () => {});', ');'))).failed).toEqual([]);
 });
 
 test('no axe violations, and nothing wider than the page, before and after a part is opened', async ({ page, browserName }) => {
