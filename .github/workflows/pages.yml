@@ -18,6 +18,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      indexnow: ${{ steps.indexnow.outputs.urls }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -64,6 +66,20 @@ jobs:
           find _site -type f \( -name '*.html' -o -name '*.js' \) -print0 \
             | xargs -0 sed -i "s|__AP_BUILD_ID__|${BUILD_ID}|g; s|__AP_BUILD_TIME__|${BUILD_TIME}|g"
 
+      - name: List the URLs this deploy adds or updates, for IndexNow
+        id: indexnow
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        run: |
+          curl -fsSL https://frontendcasebook.com/sitemap.xml -o "$RUNNER_TEMP/sitemap-live.xml"
+          python3 - "$RUNNER_TEMP/sitemap-live.xml" _site/sitemap.xml >> "$GITHUB_OUTPUT" <<'PY'
+          import json, re, sys
+          def pairs(path):
+              return [(re.search(r"<loc>([^<]+)", u)[1], (re.findall(r"<lastmod>([^<]+)", u) or [""])[0]) for u in re.findall(r"<url>(.*?)</url>", open(path).read(), re.S)]
+          live = set(pairs(sys.argv[1]))
+          print("urls=" + json.dumps([loc for loc, lm in pairs(sys.argv[2]) if (loc, lm) not in live]))
+          PY
+
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
         with:
@@ -80,12 +96,13 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v4
 
-      - name: Ping IndexNow (Bing, Yandex, Seznam, Naver)
+      - name: Ping IndexNow with the URLs this deploy added or updated (Bing, Yandex, Seznam, Naver)
         continue-on-error: true
+        env:
+          urls: ${{ needs.build.outputs.indexnow }}
         run: |
+          if [ -z "$urls" ] || [ "$urls" = "[]" ]; then echo "IndexNow: no new or updated URLs"; exit 0; fi
+          echo "IndexNow: $urls"
           sleep 30
-          since=$(date -u -d '2 days ago' +%F)
-          urls=$(curl -fsSL https://frontendcasebook.com/sitemap.xml | python3 -c 'import sys, re, json; print(json.dumps([m[0] for m in re.findall(r"<loc>([^<]+)</loc>\s*<lastmod>([^<]+)</lastmod>", sys.stdin.read()) if m[1][:10] >= sys.argv[1]]))' "$since")
-          if [ "$urls" = "[]" ]; then echo "IndexNow: nothing changed since $since"; exit 0; fi
           jq -nc --argjson u "$urls" '{host:"frontendcasebook.com",key:"1f59019b8442a437558b7b02ec8632c6",keyLocation:"https://frontendcasebook.com/1f59019b8442a437558b7b02ec8632c6.txt",urlList:$u}' \
             | curl -sS -o /dev/null -w 'IndexNow HTTP %{http_code}\n' -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' --data-binary @-
