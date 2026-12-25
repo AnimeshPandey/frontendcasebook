@@ -2,6 +2,25 @@
 
 One command for the files frontend audits and builds produce. It reads each file, says what is wrong in plain English, gives the fix, and links the [Frontend Casebook](https://frontendcasebook.com/) case that shows the bug and the fix running.
 
+On a Lighthouse 13 report (first three of its findings):
+
+```text
+$ npx @frontendcasebook/explain lighthouse-13.json
+Lighthouse 13.9.0, mobile, http://127.0.0.1:8799/: Performance 60, Accessibility 31, Best Practices 96, SEO 82, Agentic Browsing 50
+
+  ✗ Render-blocking requests (Est savings of 5,320 ms)
+    Requests are blocking the page’s initial render, which may delay LCP. Deferring or inlining can move these network requests out of the critical path.
+    Case: https://frontendcasebook.com/critical-css-myth/
+
+  ✗ Use efficient cache lifetimes (Est savings of 1,967 KiB)
+    A long cache lifetime can speed up repeat visits to your page. Learn more about caching.
+    Case: https://frontendcasebook.com/cache-control-static/
+
+  ✗ LCP request discovery
+    Optimize LCP by making the LCP image discoverable from the HTML immediately, and avoiding lazy-loading
+    Case: https://frontendcasebook.com/lcp-not-hero-image/
+```
+
 ```sh
 npx @frontendcasebook/explain report.json
 npx @frontendcasebook/explain stats.json --budget 150 --fail-on big-chunk,duplicate
