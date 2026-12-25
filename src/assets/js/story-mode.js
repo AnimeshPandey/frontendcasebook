@@ -2,7 +2,7 @@
   'use strict';
   if (window.CasebookStory) return;
 
-  var SKIP = { references: 1, next: 1 };
+  var SKIP = { references: 1, next: 1, 'fix-it': 1 };
   var INTERACTIVE = 'a, button, input, select, textarea, label, summary, [tabindex], .case-demo';
   var dlg, bar, stage, head, status, count, casey, bubble, backBtn, nextBtn, opener;
   var beats = [], chapters = [], i = 0, moved = null, hints = [], tone = 'junior';

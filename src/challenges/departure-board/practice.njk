@@ -1,0 +1,169 @@
+---
+title: "Practise the board: change only what changed"
+description: "A full example, two half-finished versions and a broken one, each with checks you can run here, before stages 2 and 3 of the departure board."
+---
+{% set dir = 'challenges/departure-board/practice' %}
+<article class="challenge ch-ladder">
+  <header class="case-cover">
+    <p class="case-cover__track">Practice for <a href="{{ '/challenges/departure-board/' | url }}">The departure board</a></p>
+    <h1 class="case-cover__title">Change only what changed</h1>
+    <div class="case-cover__meta">
+      <span>Three small signs</span>
+      <span>Five moves</span>
+      <span>Checks you can run</span>
+    </div>
+  </header>
+
+  {% include 'partials/case-tone-switcher.njk' %}
+
+  <section aria-labelledby="ld-why">
+    <h2 id="ld-why">Why this page</h2>
+    <p>The departure board fails without one skill: <strong>change only what changed, even when a change lands halfway through the last one.</strong> Here it is on three smaller signs, a scoreboard, a lift and a ticket counter. The same five moves solve all three, so you learn the moves and not the picture.</p>
+    <p>Nobody has to climb this, and using it is never held against you. Climb as far as you need, then go back to the board.</p>
+    <p class="tone-junior">Start at the full example. Then write the missing parts of the lift and the ticket counter, then do stages 2 and 3 of the board.</p>
+    <p class="tone-mid">Start at <a href="#ld-fault">the scoreboard that flashes</a>. Then the ticket counter, then the board up to stage 4.</p>
+    <p class="tone-staff">Go straight to the board. Come back for <a href="#ld-decision">the decision at the end</a>.</p>
+    <p class="ch-quiet">Anyone can open any part. The notes change with the reading level you pick above.</p>
+  </section>
+
+  <section aria-labelledby="ld-1">
+    <p class="ch-label">1 of 4: a full example</p>
+    <h2 id="ld-1">The scoreboard</h2>
+    <p>One number on a wall. When the score changes, the old digit folds away and the new one appears. The digit starts as <code>&lt;b data-now="3"&gt;3&lt;/b&gt;</code>.</p>
+    {% practice dir, 'scoreboard' %}
+    <div class="tone-junior">
+      <table class="ch-moves">
+        <thead><tr><th scope="col">Move</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">1. Same? Stop</th><td>If the score is still 3, there is nothing to do. Without this line the digit folds for no reason.</td></tr>
+          <tr><th scope="row">2. Remember what is wanted</th><td>We write down the new score now, and show it later.</td></tr>
+          <tr><th scope="row">3. Stop the last fold</th><td>If the digit is already folding, stop it. Two folds on one digit would fight.</td></tr>
+          <tr><th scope="row">4. Fold</th><td>Turn the digit until it is edge-on, for 300 ms.</td></tr>
+          <tr><th scope="row">5. Write it when the fold ends</th><td>Now swap the number. The empty function at the end means "if it was cancelled, do nothing".</td></tr>
+        </tbody>
+      </table>
+      <p><strong>Ask yourself:</strong> the score goes 3, 4, 3 very quickly. Which numbers do you see, and why?</p>
+      <details><summary>Answer</summary><p>Only 3. The fold to 4 was cancelled before it wrote anything.</p></details>
+    </div>
+    <div class="tone-mid">
+      <table class="ch-moves">
+        <thead><tr><th scope="col">Move</th><th scope="col">What to notice</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">1. Same? Stop</th><td>The check is against the last <em>requested</em> value, not the one on screen. Mid-fold, those two differ.</td></tr>
+          <tr><th scope="row">2. Remember what is wanted</th><td>Set before the fold, so a third call compares with the second and not with the first.</td></tr>
+          <tr><th scope="row">3. Stop the last fold</th><td>Cancelling also rejects <code>finished</code>, which is what stops the old value being written.</td></tr>
+          <tr><th scope="row">4. Fold</th><td>Transform only, so no layout work.</td></tr>
+          <tr><th scope="row">5. Write it when the fold ends</th><td>Without that second function, every interruption is an unhandled rejection.</td></tr>
+        </tbody>
+      </table>
+      <p><strong>Ask yourself:</strong> swap moves 3 and 4. What breaks?</p>
+      <details><summary>Answer</summary><p>Everything. The fold is cancelled as soon as it starts, so the new score never appears, and <code>lands</code> fails.</p></details>
+    </div>
+    <div class="tone-staff">
+      <table class="ch-moves">
+        <thead><tr><th scope="col">Move</th><th scope="col">The decision in it</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">1. Same? Stop</th><td>This line makes the call safe to repeat, so callers can send the whole state every time.</td></tr>
+          <tr><th scope="row">2. Remember what is wanted</th><td>The wanted value lives in one place. The picture follows it.</td></tr>
+          <tr><th scope="row">3. Stop the last fold</th><td>Newest wins. Say that out loud: a queue would be a different product decision.</td></tr>
+          <tr><th scope="row">4. Fold</th><td>Duration is a budget. Updates faster than this mean nothing ever settles.</td></tr>
+          <tr><th scope="row">5. Write it when the fold ends</th><td>The write is tied to the fold, not to a clock beside it, so the two cannot drift.</td></tr>
+        </tbody>
+      </table>
+      <p><strong>Ask yourself:</strong> when would you rather show every score in turn?</p>
+      <details><summary>Answer</summary><p>When each step matters by itself, such as a bid history. Then you need a queue, and a rule for when it gets too long.</p></details>
+    </div>
+  </section>
+
+  <section aria-labelledby="ld-2">
+    <p class="ch-label">2 of 4: half finished</p>
+    <h2 id="ld-2">The lift</h2>
+    <p>The sign above a lift door shows the floor. The lift passes a floor every 200 ms, which is quicker than one fold. Moves 1 to 4 are given. <strong>You write move 5.</strong></p>
+    {% practice dir, 'lift' %}
+    <table class="ch-moves">
+      <thead><tr><th scope="col">If you try</th><th scope="col">The checks say</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>el.textContent = next</code></th><td><code>waits</code> fails: the new floor shows before the old one has folded.</td></tr>
+        <tr><th scope="row"><code>setTimeout(…, 300)</code></th><td><code>overlap</code> fails: a floor the lift has passed comes back. Cancelling the fold does not cancel the timer.</td></tr>
+        <tr><th scope="row">Move 5 from the scoreboard</th><td>Every check passes.</td></tr>
+      </tbody>
+    </table>
+    <p><strong>Ask yourself:</strong> at 200 ms a floor, what does the sign show between floors 3 and 9? Is that what you want above a real lift? Press <strong>Send the lift to 9</strong> in the preview to see.</p>
+    <details><summary>Answer</summary><p>It stays on 3 until the lift stops, because every fold is cancelled before it ends. The code does what it promises, and the sign is still wrong for this job. Make the fold shorter than the gap, or change the digit without a fold while the lift is moving.</p></details>
+  </section>
+
+  <section aria-labelledby="ld-3">
+    <p class="ch-label">3 of 4: half finished</p>
+    <h2 id="ld-3">The ticket counter</h2>
+    <p>"Now serving 0198." Four digits, and only the ones that change may move. Moves 1 and 2 are given, and so is the loop over the digits. <strong>You write moves 3, 4 and 5.</strong> Going from 0198 to 0199 moves one digit. Going from 0199 to 0200 moves three.</p>
+    {% practice dir, 'ticket' %}
+    <p class="tone-junior"><strong>Ask yourself:</strong> why does the first 0 never move?</p>
+    <details class="tone-junior"><summary>Answer</summary><p>Move 1 returns before anything else happens.</p></details>
+    <p class="tone-mid"><strong>Ask yourself:</strong> the counter reaches 9999 and someone takes the next ticket. What does the sign say?</p>
+    <details class="tone-mid"><summary>Answer</summary><p>It folds to 1000, and then <code>show</code> throws, because <code>10000</code> has five digits and the sign has four. Decide what the sign should do before you fix it.</p></details>
+    <p class="tone-staff"><strong>Ask yourself:</strong> the first two moves were given to you. Could a caller skip them and still look right in a demo?</p>
+    <details class="tone-staff"><summary>Answer</summary><p>Yes, if every update changes every digit. That is why the check goes from 0198 to 0199.</p></details>
+  </section>
+
+  <section aria-labelledby="ld-4">
+    <p class="ch-label">4 of 4: on your own</p>
+    <h2 id="ld-4">The board</h2>
+    <p>Stages 2 and 3 of <a href="{{ '/challenges/departure-board/' | url }}">the departure board</a>, with nothing filled in. What is new there: 31 flaps in every row, a delay that grows from left to right, and a change that can land while a flap is still waiting for its turn.</p>
+  </section>
+
+  <section aria-labelledby="ld-fault">
+    <p class="ch-label">Mid: a way in</p>
+    <h2 id="ld-fault" tabindex="-1">The scoreboard that flashes</h2>
+    <p>"Sometimes the wrong score flashes up for a moment. We cannot reproduce it." Find the line that is missing, write the shortest sequence of calls that shows the fault, and say why nobody could reproduce it.</p>
+    {% practice dir, 'broken' %}
+    <details><summary>Answer</summary><p>Move 3 is missing. Call <code>show(el, '4')</code>, then <code>show(el, '5')</code> 150 ms later: the first fold still ends and writes 4, and 5 follows 150 ms after. Clicking by hand, people wait for one fold to end before starting the next. Only <code>overlap</code> and <code>oneAtATime</code> fail, so a test that makes one change at a time passes.</p></details>
+  </section>
+
+  <section aria-labelledby="ld-decision">
+    <p class="ch-label">Staff: a way in</p>
+    <h2 id="ld-decision" tabindex="-1">Two answers, one decision</h2>
+    <p>After the board, compare two ways to handle an update that lands mid-fold. Both are correct code.</p>
+    <table class="ch-moves">
+      <thead><tr><th scope="col"></th><th scope="col">Newest wins</th><th scope="col">Show each in turn</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Good for</th><td>Anything that shows how things are <em>now</em></td><td>Anything where each step matters</td></tr>
+        <tr><th scope="row">Fails when</th><td>Updates come faster than a fold: nothing ever lands</td><td>Updates come faster than a fold: it falls further behind</td></tr>
+        <tr><th scope="row">Costs</th><td>A cancel</td><td>A queue, a length limit, and a rule for what to drop</td></tr>
+      </tbody>
+    </table>
+    <p>Write three sentences for the station manager: which one the board uses, what people on the platform will notice, and what would change your mind. A good answer says "a platform number must never be old" before it says anything about code.</p>
+  </section>
+
+  <section aria-labelledby="ld-checks">
+    <h2 id="ld-checks">The checks</h2>
+    <p>The same ids on every sign, so a failure means the same thing each time. <code>same</code> passes on the half-finished versions before you write anything: it is a guard. An error the page did not handle, such as a promise that rejects with nobody to catch it, fails a check that would otherwise pass. An <code>AbortError</code> is the exception: cancelling a fold or a fetch gives one on purpose, so the checks let it go even when nobody catches it.</p>
+    <table class="ch-moves">
+      <thead><tr><th scope="col">Id</th><th scope="col">It checks</th><th scope="col">Catches</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>same</code></th><td>{{ ladder.names.same }}</td><td>No move 1</td></tr>
+        <tr><th scope="row"><code>waits</code></th><td>{{ ladder.names.waits }}</td><td>Writing too early</td></tr>
+        <tr><th scope="row"><code>lands</code></th><td>{{ ladder.names.lands }}</td><td>No move 5</td></tr>
+        <tr><th scope="row"><code>overlap</code></th><td>{{ ladder.names.overlap }}</td><td><code>setTimeout</code>, or no cancel</td></tr>
+        <tr><th scope="row"><code>oneAtATime</code></th><td>{{ ladder.names.oneAtATime }}</td><td>No move 3</td></tr>
+        <tr><th scope="row"><code>onlyChanged</code></th><td>{{ ladder.names.onlyChanged }}</td><td>Redrawing every digit</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section aria-labelledby="ld-shape">
+    <h2 id="ld-shape">Why it is built this way</h2>
+    <ul>
+      <li>In <a href="https://eric.ed.gov/?id=EJ658398" rel="noopener noreferrer">Renkl, Atkinson, Maier and Staley (2002)</a>, filling in less and less of a worked example helped people solve problems close to the example. For problems that look quite different, the result was less clear. The groups were small: 20, 54 and 45 students.</li>
+      <li>In <a href="https://eric.ed.gov/?id=EJ880294" rel="noopener noreferrer">Salden, Aleven, Schwonke and Renkl (2010)</a>, help that faded with each student's understanding did better than help that faded at a fixed pace. That is why there are three ways in, and why any part can be opened.</li>
+      <li>Both points come from the published summaries, not the full papers, and neither study is about interviews. Taking away the last move first is our choice.</li>
+    </ul>
+    <p class="ch-quiet">The code on this page is <a href="https://github.com/AnimeshPandey/frontendcasebook/blob/main/src/challenges/LICENSE">MIT licensed</a>. Keep what you write.</p>
+  </section>
+</article>
+<script type="module">
+document.addEventListener('click', (e) => {
+  const button = e.target.closest('.case-tone__btn[data-tone]');
+  if (button) window.CasebookTone?.setTone(button.dataset.tone);
+});
+document.addEventListener('DOMContentLoaded', () => window.CasebookTone?.syncUI());
+</script>
