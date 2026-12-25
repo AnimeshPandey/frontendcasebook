@@ -157,9 +157,9 @@ const LOOK = {
 const OPTIONS = [['any', 'Any number at once'], ['fifo', '6 at a time, in the order asked'], ['nearest', '6 at a time, nearest the centre first, cancelling tiles left behind']];
 const fmt = (n) => n.toLocaleString('en');
 const pct = (n) => `${(n * 100).toFixed(3)}%`;
-const swatch = (s) => `<span style="display:inline-block;width:12px;height:12px;margin-right:4px;vertical-align:-2px;box-sizing:border-box;${LOOK[s]}"></span>`;
+const swatch = (s) => `<span class="dk-inline-block dk-w-12 dk-h-12 dk-mr-4 dk-vertical-align-2 dk-border-box" style="${LOOK[s]};"></span>`;
 
-const box = (x, y, w, h, look) => `<span style="position:absolute;left:${pct(x)};top:${pct(y)};width:${pct(w)};height:${pct(h)};box-sizing:border-box;${look}"></span>`;
+const box = (x, y, w, h, look) => `<span class="dk-absolute dk-border-box" style="left:${pct(x)};top:${pct(y)};width:${pct(w)};height:${pct(h)};${look};"></span>`;
 
 // Tiles straddle the screen edge, so the on-screen layer is clipped to the screen.
 function drawMap(el, s) {
@@ -173,7 +173,7 @@ function drawMap(el, s) {
   });
   const screen = s.tiles.filter(([, , state]) => state === 'shown' || state === 'blank')
     .map(([x, y, state]) => box((x * TILE - sl) / PAN.w, (y * TILE - st) / PAN.h, TILE / PAN.w, TILE / PAN.h, LOOK[state]));
-  el.innerHTML = `${around.join('')}<span style="position:absolute;left:${pct(TILE / W)};top:${pct(TILE / H)};width:${pct(PAN.w / W)};height:${pct(PAN.h / H)};overflow:hidden;background:var(--casebook-bg);">${screen.join('')}</span>`
+  el.innerHTML = `${around.join('')}<span class="dk-absolute dk-overflow-hidden dk-bg" style="left:${pct(TILE / W)};top:${pct(TILE / H)};width:${pct(PAN.w / W)};height:${pct(PAN.h / H)};">${screen.join('')}</span>`
     + box(TILE / W, TILE / H, PAN.w / W, PAN.h / H, 'border:2px solid var(--casebook-ink);');
 }
 
@@ -183,7 +183,7 @@ function setup(vp, mode, ui) {
     <p class="dk-m-0 dk-fs-13">A 1024 × 768 map at zoom 12 is dragged for ${fmt(PAN.frames)} frames, with flings and reversals. Each tile arrives 6 to 12 frames after its download starts. ${fixed ? 'The map asks for the tiles on screen and for one ring of tiles around them.' : 'The map asks for a tile only once it is on screen.'}</p>
     <fieldset class="dk-min-w-0 dk-m-t8 dk-p-0 dk-border-0 dk-fs-13">
       <legend class="dk-p-0 dk-fw-700">Downloads at a time</legend>
-      ${OPTIONS.map(([v, t]) => `<label style="display:flex;flex-wrap:nowrap;gap:8px;align-items:center;min-height:32px;"><input class="dk-flex-none dk-m-0 dk-accent" type="radio" name="bmt-limit" value="${v}"${v === ui.limit ? ' checked' : ''}><span class="dk-flex-1 dk-min-w-0">${t}</span></label>`).join('')}
+      ${OPTIONS.map(([v, t]) => `<label class="dk-flex dk-gap-8 dk-items-center" style="flex-wrap:nowrap;min-height:32px;"><input class="dk-flex-none dk-m-0 dk-accent" type="radio" name="bmt-limit" value="${v}"${v === ui.limit ? ' checked' : ''}><span class="dk-flex-1 dk-min-w-0">${t}</span></label>`).join('')}
     </fieldset>
     <button class="dk-btn dk-mt-8" type="button" data-run>Drag the map</button>
     <div class="dk-mt-8 dk-fs-13 dk-lh-15" data-out role="status"></div>
@@ -210,15 +210,15 @@ function setup(vp, mode, ui) {
     const top = Math.max(1, ...bars(none.frames), ...bars(ring.frames));
     view.hidden = false;
     view.innerHTML = `
-      <div data-map aria-hidden="true" style="position:relative;width:100%;max-width:360px;aspect-ratio:6 / 5;overflow:hidden;margin-top:10px;border:1px solid var(--casebook-border);background:var(--casebook-bg);"></div>
-      <p style="display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 0;font-size:12px;color:var(--casebook-ink-muted);"><span>Outlined box: the screen</span><span>${swatch('blank')}blank on screen</span><span>${swatch('coming')}on the way</span><span>${swatch('shown')}loaded</span></p>
+      <div class="dk-relative dk-w-full dk-max-w-360 dk-aspect-ratio-6-5 dk-overflow-hidden dk-mt-10 dk-border dk-bg" data-map aria-hidden="true"></div>
+      <p class="dk-flex dk-wrap dk-gap-4-12 dk-m-t6 dk-fs-12 dk-muted"><span>Outlined box: the screen</span><span>${swatch('blank')}blank on screen</span><span>${swatch('coming')}on the way</span><span>${swatch('shown')}loaded</span></p>
       <label class="dk-block dk-mt-8">Frame <span data-fnum></span>
-        <input type="range" data-frame min="1" max="${PAN.frames}" value="${peak + 1}" style="display:block;width:100%;height:32px;margin:4px 0 0;accent-color:var(--casebook-accent);">
+        <input class="dk-block dk-w-full dk-h-32 dk-m-t4 dk-accent" type="range" data-frame min="1" max="${PAN.frames}" value="${peak + 1}">
       </label>
       <p class="dk-m-t4" data-cap></p>
       <p class="dk-mt-10 dk-mb-4 dk-fs-12 dk-muted">Blank tiles on screen, 30 frames to a bar, same scale in both versions. The first bar is the first screen loading.</p>
-      <div aria-hidden="true" style="display:flex;align-items:flex-end;gap:1px;height:48px;border-bottom:1px solid var(--casebook-border);">${bars(mine.frames).map((v) => `<span style="flex:1;min-width:0;height:${((100 * v) / top).toFixed(1)}%;background:var(--casebook-critical);"></span>`).join('')}</div>
-      <div aria-hidden="true" style="position:relative;height:6px;overflow:hidden;"><span data-mark style="position:absolute;top:0;width:2px;height:6px;background:var(--casebook-ink);"></span></div>
+      <div class="dk-flex dk-items-flex-end dk-gap-1 dk-h-48 dk-border-b" aria-hidden="true">${bars(mine.frames).map((v) => `<span class="dk-flex-1 dk-min-w-0 dk-bg-critical" style="height:${((100 * v) / top).toFixed(1)}%;"></span>`).join('')}</div>
+      <div class="dk-relative dk-h-6 dk-overflow-hidden" aria-hidden="true"><span class="dk-absolute dk-top-0 dk-w-2 dk-h-6 dk-bg-ink" data-mark></span></div>
       ${PRM ? '' : '<button class="dk-btn dk-mt-8" type="button" data-play>Play the drag</button>'}`;
 
     const map = view.querySelector('[data-map]');

@@ -37,7 +37,7 @@ function spark(values) {
 
 function setup(vp, mode) {
   vp.innerHTML = `
-    <p style="margin:0;font-size:13px;">It's 15:30. Support says checkout is slow on phones. Deploy #482 went out at 14:00.</p>
+    <p class="dk-m-0 dk-fs-13">It's 15:30. Support says checkout is slow on phones. Deploy #482 went out at 14:00.</p>
     <button class="dk-btn dk-mt-8" type="button" data-open>Open the RUM dashboard</button>
     <div class="dk-mt-8 dk-overflow-x-auto" data-dash></div>
     <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
@@ -49,7 +49,7 @@ function setup(vp, mode) {
     const before = data.filter((v) => v.hour < DEPLOY);
     if (mode === 'broken') {
       const hourly = Array.from({ length: 16 }, (_, h) => mean(data.filter((v) => v.hour === h).map((v) => v.lcp)));
-      $('[data-dash]').innerHTML = `<div class="dk-border dk-r-8 dk-p-8-10"><div style="font-size:12px;opacity:.8;">Average LCP, all pages, all devices, today</div><div style="font-size:26px;font-weight:700;color:${OK};">${sec(mean(data.map((v) => v.lcp)))}</div>${spark(hourly)}</div>`;
+      $('[data-dash]').innerHTML = `<div class="dk-border dk-r-8 dk-p-8-10"><div class="dk-fs-12 dk-opacity-8">Average LCP, all pages, all devices, today</div><div class="dk-fs-26 dk-fw-700 dk-ok">${sec(mean(data.map((v) => v.lcp)))}</div>${spark(hourly)}</div>`;
       $('[data-out]').innerHTML = `The average went from ${sec(mean(before.map((v) => v.lcp)))} before the deploy to ${sec(mean(recent.map((v) => v.lcp)))} after. <strong class="dk-bad">Nothing here points at checkout</strong>, so the team closed the tab and started reading logs.`;
       return;
     }
@@ -62,9 +62,9 @@ function setup(vp, mode) {
     rows.sort((a, b) => b.now - b.was - (a.now - a.was));
     const top = rows[0];
     $('[data-dash]').innerHTML = `<table class="dk-collapse dk-w-full dk-fs-12-5">
-      <caption style="text-align:start;font-size:12px;opacity:.8;padding-bottom:4px;">p75 LCP by page and device, since deploy #482 vs. before</caption>
-      <thead><tr><th class="dk-text-start dk-p-4-6" scope="col">Page, device</th><th scope="col" style="text-align:end;padding:4px 6px;">Before</th><th scope="col" style="text-align:end;padding:4px 6px;">Since 14:00</th></tr></thead>
-      <tbody>${rows.map((r) => `<tr><td style="${TD}text-align:start;">${r.tpl}, ${r.mobile ? 'mobile' : 'desktop'}</td><td style="${TD}">${sec(r.was)}</td><td style="${TD}color:${color(r.now)};font-weight:${r === top ? 700 : 400};">${sec(r.now)}</td></tr>`).join('')}</tbody></table>`;
+      <caption class="dk-text-start dk-fs-12 dk-opacity-8 dk-p-b-4">p75 LCP by page and device, since deploy #482 vs. before</caption>
+      <thead><tr><th class="dk-text-start dk-p-4-6" scope="col">Page, device</th><th class="dk-text-end dk-p-4-6" scope="col">Before</th><th class="dk-text-end dk-p-4-6" scope="col">Since 14:00</th></tr></thead>
+      <tbody>${rows.map((r) => `<tr><td style="${TD}text-align:start;">${r.tpl}, ${r.mobile ? 'mobile' : 'desktop'}</td><td class="dk-p-4-6 dk-border-t dk-text-end">${sec(r.was)}</td><td class="dk-p-4-6 dk-border-t dk-text-end" style="color:${color(r.now)};font-weight:${r === top ? 700 : 400};">${sec(r.now)}</td></tr>`).join('')}</tbody></table>`;
     $('[data-out]').innerHTML = `<strong class="dk-bad">Checkout on mobile: p75 LCP ${sec(top.now)} since the deploy, up from ${sec(top.was)}.</strong> Sorted by change, it's the first row, and 2.5 s and 4 s are the good and poor lines.`;
   });
 }

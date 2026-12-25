@@ -21,12 +21,12 @@ function setup(vp, mode) {
   const ttfb = plan.reduce((a, s) => a + s[2], 0);
   vp.innerHTML = `
     <button class="dk-btn" type="button" data-load>Load the product page</button>
-    <div data-track style="position:relative;height:96px;margin:10px 8px 0;">
-      <div style="position:absolute;left:0;right:0;top:41px;height:2px;background:var(--casebook-border);"></div>
-      ${p.x.map((x, i) => `<span aria-hidden="true" style="position:absolute;left:${x}%;top:35px;width:14px;height:14px;margin-left:${i === 0 ? 0 : i === 2 ? -14 : -7}px;border-radius:50%;background:var(--casebook-ink);"></span><span style="position:absolute;${i === 2 ? 'right:0;text-align:end;' : `left:${x}%;`}${i === 1 ? 'top:0;transform:translateX(-50%);text-align:center;' : 'top:56px;'}font-size:11.5px;line-height:1.3;width:104px;">${p.names[i].replace(', ', ',<br>')}</span>`).join('')}
-      <span data-dot aria-hidden="true" style="position:absolute;left:0;top:36px;width:12px;height:12px;border-radius:50%;background:var(--casebook-accent);opacity:0;"></span>
+    <div class="dk-relative dk-h-96 dk-m-10-8-0" data-track>
+      <div class="dk-absolute dk-left-0 dk-right-0 dk-top-41 dk-h-2 dk-bg-border"></div>
+      ${p.x.map((x, i) => `<span class="dk-absolute dk-top-35 dk-w-14 dk-h-14 dk-r-full dk-bg-ink" aria-hidden="true" style="left:${x}%;margin-left:${i === 0 ? 0 : i === 2 ? -14 : -7}px;"></span><span class="dk-absolute dk-lh-1-3 dk-w-104" style="${i === 2 ? 'right:0;text-align:end;' : `left:${x}%;`}${i === 1 ? 'top:0;transform:translateX(-50%);text-align:center;' : 'top:56px;'}font-size:11.5px;">${p.names[i].replace(', ', ',<br>')}</span>`).join('')}
+      <span class="dk-absolute dk-left-0 dk-top-36 dk-w-12 dk-h-12 dk-r-full dk-bg-accent dk-opacity-0" data-dot aria-hidden="true"></span>
     </div>
-    <ol data-log style="margin:6px 0 0;padding-inline-start:20px;font-size:12.5px;line-height:1.6;"></ol>
+    <ol class="dk-m-t6 dk-p-is-20 dk-fs-12-5 dk-lh-16" data-log></ol>
     <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
   const track = $('[data-track]');

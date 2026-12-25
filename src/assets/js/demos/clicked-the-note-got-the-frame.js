@@ -171,7 +171,7 @@ function setup(vp, mode) {
       ? 'The editor checks shapes from the last drawn to the first, and maps the point into each shape\'s own space before comparing it with the width and height.'
       : 'The editor checks shapes in the order it drew them, and takes the first whose upright box holds the point. The dashed line shows the box it used.'}</p>
     <p class="dk-m-t6 dk-fs-12 dk-muted" id="cnf-keys-${mode}">Click a shape. By keyboard: Tab to the board, move the crosshair with the arrow keys (Shift for bigger steps), and press Enter to click.</p>
-    <canvas data-board tabindex="0" role="application" aria-label="Whiteboard with a frame, three notes and one tilted note" aria-describedby="cnf-keys-${mode}" width="${Math.round(W * dpr)}" height="${Math.round(H * dpr)}" style="display:block;width:100%;max-width:480px;height:auto;margin-top:8px;touch-action:manipulation;"></canvas>
+    <canvas class="dk-block dk-w-full dk-max-w-480 dk-h-auto dk-mt-8 dk-touch-action-manipulation" data-board tabindex="0" role="application" aria-label="Whiteboard with a frame, three notes and one tilted note" aria-describedby="cnf-keys-${mode}" width="${Math.round(W * dpr)}" height="${Math.round(H * dpr)}"></canvas>
     <button class="dk-btn dk-mt-8" type="button" data-run>Try six clicks</button>
     <div class="dk-mt-8 dk-fs-13 dk-lh-15 dk-break" data-out role="status">Nothing selected yet.</div>`;
   const canvas = vp.querySelector('[data-board]');

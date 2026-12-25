@@ -1,7 +1,6 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
 const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const PARTS = [
   ['Header', 9], ['Hero', 14], ['Logo wall', 6], ['Feature: Sync', 8], ['Feature: Share', 8], ['Feature: Search', 8],
@@ -14,12 +13,12 @@ function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
     <button class="dk-btn" type="button" data-load>Load the page</button>
-    <div data-page style="margin-top:8px;height:230px;overflow:auto;border:1px solid var(--casebook-border);border-radius:8px;padding:6px;font-size:12.5px;">
+    <div class="dk-mt-8 dk-h-230 dk-overflow-auto dk-border dk-r-8 dk-p-6 dk-fs-12-5" data-page>
       ${PARTS.map(([name, , role]) => role === 'pricing'
-        ? `<div data-part style="border:1px dashed var(--casebook-border);border-radius:6px;padding:6px;margin-bottom:4px;">Pricing: <strong data-price>£12 a month</strong> <button type="button" data-yearly style="${BTN}min-height:32px;margin-inline-start:6px;">Switch to yearly</button></div>`
+        ? `<div class="dk-border-dashed dk-r-6 dk-p-6 dk-mb-4" data-part>Pricing: <strong data-price>£12 a month</strong> <button type="button" data-yearly style="${BTN}min-height:32px;margin-inline-start:6px;">Switch to yearly</button></div>`
         : role === 'newsletter'
-          ? `<div data-part data-news style="border:1px dashed var(--casebook-border);border-radius:6px;padding:6px;margin-bottom:4px;">Newsletter <input aria-label="Email" placeholder="you@example.com" style="font:inherit;font-size:12px;padding:4px;border:1px solid var(--casebook-border);border-radius:4px;"></div>`
-          : `<div data-part style="border:1px dashed var(--casebook-border);border-radius:6px;padding:6px;margin-bottom:4px;">${name}</div>`).join('')}
+          ? `<div class="dk-border-dashed dk-r-6 dk-p-6 dk-mb-4" data-part data-news>Newsletter <input class="dk-font-inherit dk-fs-12 dk-p-4 dk-border dk-r-4" aria-label="Email" placeholder="you@example.com"></div>`
+          : `<div class="dk-border-dashed dk-r-6 dk-p-6 dk-mb-4" data-part>${name}</div>`).join('')}
     </div>
     <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
@@ -33,7 +32,7 @@ function setup(vp, mode) {
       const delay = Math.round(performance.now() - e.timeStamp);
       yearly = !yearly;
       $('[data-price]').textContent = yearly ? '£120 a year' : '£12 a month';
-      $('[data-out]').innerHTML = `The toggle answered <strong style="color:${delay > 200 ? BAD : OK};">${delay} ms</strong> after your tap.`;
+      $('[data-out]').innerHTML = `The toggle answered <strong class="${delay > 200 ? 'dk-bad' : 'dk-ok'}">${delay} ms</strong> after your tap.`;
     });
   };
   const mark = (el, on) => { el.style.borderStyle = 'solid'; el.style.borderColor = on ? OK : 'var(--casebook-border)'; };
