@@ -337,6 +337,49 @@ test('the review prompt carries the code, the failures and the checklist', async
   for (const part of ['const mine', 'Every train has a row of 31 flaps', 'Ask me questions', 'The table is still a table.', 'The manager rings']) expect(text).toContain(part);
 });
 
+test('your runs replay one at a time, and one button deletes them', async ({ page }) => {
+  await page.goto(PAGE);
+  const tests: { id: string; name: string; stage: number }[] = await page.evaluate(() => JSON.parse(document.getElementById('challenge-data')!.textContent!).tests);
+  const one = tests.filter((t) => t.stage === 1).map((t) => t.id);
+  const upToTwo = tests.filter((t) => t.stage <= 2);
+  const minute = 60_000;
+  const runs = [
+    { at: 0, stage: 1, passed: [], files: { 'main.js': 'let a = 1;' } },
+    { at: 4 * minute, stage: 1, passed: one.slice(1), files: { 'main.js': 'let a = 1;\nlet b = 2;' } },
+    { at: 10 * minute, stage: 2, passed: one, files: { 'main.js': 'let a = 3;\nlet b = 2;' } },
+  ];
+  await page.evaluate(([key, value]) => localStorage.setItem(key, value), [KEY, JSON.stringify({ 'departure-board': { runs, opened: 2, view: 2, files: { 'main.js': 'const mine = 1;' } } })]);
+  await page.reload();
+  const changes = $(page, 'replay-changes');
+  await $(page, 'replay').locator('summary').click();
+  await expect($(page, 'replay-summary')).toHaveText(`3 runs over 10 minutes. Stage 2 took 6 of them. \u201c${tests.find((t) => t.id === one[0])!.name}\u201d failed 2 times.`);
+  await expect($(page, 'replay-run')).toHaveText(`Run 3 of 3, stage 2, 10 minutes in: ${one.length} of ${upToTwo.length} tests passed. Failed: ${upToTwo.filter((t) => t.stage === 2).map((t) => t.name).join('; ')}.`);
+  await expect(changes.locator('del')).toHaveText('\u2212 let a = 1;');
+  await expect(changes.locator('ins')).toHaveText('+ let a = 3;');
+  await $(page, 'replay-pick').focus();
+  await page.keyboard.press('Home');
+  await expect($(page, 'replay-run')).toContainText('Run 1 of 3, stage 1, 0 minutes in: 0 of');
+  await expect(changes).toContainText('Changes from the starter code:');
+  await expect(changes.locator('ins')).toHaveText('+ let a = 1;');
+  await page.keyboard.press('ArrowRight');
+  await expect(changes).toContainText('Changes since run 1:');
+  await expect(changes.locator('ins')).toHaveText('+ let b = 2;');
+  await expect(changes.locator('del')).toHaveCount(0);
+  page.once('dialog', (d) => d.dismiss());
+  await $(page, 'replay-delete').click();
+  expect((await saved(page)).runs).toHaveLength(3);
+  page.once('dialog', (d) => d.accept());
+  await $(page, 'replay-delete').click();
+  await expect($(page, 'replay')).toBeHidden();
+  expect(await saved(page)).toMatchObject({ runs: [], files: { 'main.js': 'const mine = 1;' } });
+
+  await start(page, 'type');
+  await run(page, /of \d+ passed/);
+  await expect($(page, 'replay')).toBeVisible();
+  await $(page, 'replay').locator('summary').click();
+  await expect($(page, 'replay-summary')).toHaveText(/^1 run\./);
+});
+
 test('starting again asks first, then clears everything', async ({ page }) => {
   await start(page, 'type', { 'main.js': 'const mine = 1;' });
   page.once('dialog', (d) => d.dismiss());
