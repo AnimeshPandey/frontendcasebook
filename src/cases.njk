@@ -317,9 +317,12 @@ permalink: /cases/index.html
   var newDays = parseInt(grid && grid.dataset.newDays, 10) || 14;
   var cutoff = Date.now() - newDays * 24 * 60 * 60 * 1000;
   var liveItems = document.querySelectorAll('#hub-grid [data-status="live"][data-published-at]');
+  var shared = {};
+  liveItems.forEach(function (li) { shared[li.dataset.publishedAt] = (shared[li.dataset.publishedAt] || 0) + 1; });
   liveItems.forEach(function (li) {
     var pub = new Date(li.dataset.publishedAt).getTime();
-    if (!isNaN(pub) && pub >= cutoff) {
+    // A time four or more cases share is a bulk import, not news.
+    if (!isNaN(pub) && pub >= cutoff && shared[li.dataset.publishedAt] < 4) {
       var meta = li.querySelector('.case-card__meta');
       if (!meta) return;
       var badge = document.createElement('span');

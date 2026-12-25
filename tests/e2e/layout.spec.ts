@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { layoutAudit } from '../lib/layout-audit.js';
+import tools from '../../src/_data/tools.json' assert { type: 'json' };
 
 // ponytail: the portfolio's scripts/sweep.mjs sizes and page types, so CI fails where the sweep would.
 const SIZES = '280x653,320x568,344x882,360x640,375x812,390x844,412x915,430x932,480x800,540x720,600x960,653x280,667x375,720x1280,768x1024,820x1180,844x390,853x1280,912x1368,932x430,1024x600,1024x1366,1180x820,1280x720,1366x768,1440x900,1536x864,1920x1080,2560x1440'
@@ -46,6 +47,8 @@ const PAGES = process.env.PAGES ? process.env.PAGES.split(",") : [
   '/agents/',
   '/corrections/',
   '/interview/two-weeks/',
+  '/tools/',
+  ...Object.keys(tools).map((slug) => `/tools/${slug}/`),
 ];
 
 // Decided exceptions; the test at the end checks each still holds.
