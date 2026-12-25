@@ -9,6 +9,17 @@ const { THEMES } = tokens;
 
 test.use({ viewport: { width: 375, height: 812 } });
 
+test('the top bar and the phone menu link the tools, marked current on a tool page', async ({ page }) => {
+  await page.goto('/cases/');
+  await expect(page.locator('#mobile-nav').getByRole('link', { name: 'Tools', includeHidden: true })).toHaveAttribute('href', '/tools/');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/tools/budget/');
+  const nav = page.getByRole('navigation', { name: 'Casebook navigation' });
+  await expect(nav.getByRole('link', { name: 'Tools' })).toHaveAttribute('aria-current', 'page');
+  await expect(nav.getByRole('link', { name: 'Cases' })).not.toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('#mobile-nav').getByRole('link', { name: 'Tools', includeHidden: true })).toHaveAttribute('aria-current', 'page');
+});
+
 async function axeAllThemes(page: Page, scope = '.tool') {
   await page.evaluate(() => document.querySelectorAll('.tool details').forEach((d) => ((d as HTMLDetailsElement).open = true)));
   if (!(await page.evaluate(() => 'axe' in window))) await page.addScriptTag({ content: axeSource });

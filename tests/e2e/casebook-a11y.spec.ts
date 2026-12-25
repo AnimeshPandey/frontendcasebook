@@ -3,6 +3,7 @@ import { readFileSync } from 'fs';
 import tokens from '../../lib/tokens.js';
 import liveSlugs from '../fixtures/live-slugs.json' assert { type: 'json' };
 import { seedDueReviews } from './helpers';
+import tools from '../../src/_data/tools.json' assert { type: 'json' };
 
 const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const { THEMES } = tokens;
@@ -48,6 +49,8 @@ const DEFAULT_PAGES = [
   '/mcp-host-client-server/',
   '/embed/key-prop-identity/',
   '/styleguide/',
+  '/tools/',
+  ...Object.keys(tools).map((slug) => `/tools/${slug}/`),
 ];
 const PAGES = process.env.PAGES ? process.env.PAGES.split(",") : DEFAULT_PAGES;
 

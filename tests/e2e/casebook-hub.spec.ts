@@ -170,6 +170,25 @@ test('shared controls are styled on pages that do not load the hub styles', asyn
   await expect(page.locator('#case-story-btn')).not.toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
 });
 
+test('"New" marks a case that went live alone in the last 14 days, not a launch batch', async ({ page }) => {
+  const day = 24 * 60 * 60 * 1000;
+  await page.goto('/cases/');
+  const times = await page.locator('#hub-grid > li[data-status="live"][data-published-at]').evaluateAll((els) => els.map((el) => (el as HTMLElement).dataset.publishedAt!));
+  const count = (t: string) => times.filter((x) => x === t).length;
+  const batch = times.reduce((a, b) => (count(b) > count(a) ? b : a));
+  const latest = times.filter((t) => count(t) === 1).sort().at(-1)!;
+  expect(count(batch), 'the built hub has a launch batch to test with').toBeGreaterThan(3);
+  const badge = (t: string) => page.locator(`#hub-grid > li[data-published-at="${t}"] .case-card__badge--new`);
+
+  await page.clock.setFixedTime(new Date(Date.parse(batch) + day));
+  await page.goto('/cases/');
+  await expect(badge(batch)).toHaveCount(0);
+
+  await page.clock.setFixedTime(new Date(Date.parse(latest) + day));
+  await page.goto('/cases/');
+  await expect(badge(latest)).toHaveCount(1);
+});
+
 test('badges on case cards pass contrast', async ({ page }) => {
   await page.goto('/cases/');
   await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });

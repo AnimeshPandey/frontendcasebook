@@ -20,6 +20,12 @@ test('a chapter opens on a live case demo, and a chart below the screen grows on
   await expect(chart).not.toHaveAttribute('data-grow', '');
 });
 
+test("a demo's monospaced readout uses the site's code font, not the browser default", async ({ page }) => {
+  await page.goto('/book/01-debounce-throttle/');
+  const code = await page.locator('main code').first().evaluate((el) => getComputedStyle(el).fontFamily);
+  await expect(page.locator('.book-try .dk-mono').first()).toHaveCSS('font-family', code);
+});
+
 test('a chapter with no matching case demo has no demo section', async ({ page }) => {
   await page.goto('/book/16-drag-drop-reorder/');
   await expect(page.locator('.book-try')).toHaveCount(0);
