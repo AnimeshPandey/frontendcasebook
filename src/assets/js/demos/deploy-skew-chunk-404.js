@@ -35,7 +35,7 @@ function setup(vp, mode) {
       setTimeout(() => {
         if (vp._run !== run) return;
         const li = document.createElement('li');
-        li.style.cssText = `display:grid;grid-template-columns:3rem 1fr;gap:8px;${tone === 'bad' ? `color:${BAD};font-weight:600;` : tone === 'ok' ? `color:${OK};` : ''}`;
+        li.style.cssText = `display:grid;grid-template-columns:3rem 1fr;gap:8px;${tone === 'bad' ? `color:${BAD};font-weight:600;` : tone === 'ok' ? `color:${OK};` : ''}`; if (tone === 'bad' || tone === 'ok') li.dataset.mark = tone;
         li.innerHTML = `<span class="dk-tabular dk-muted">${time}</span><span>${text}</span>`;
         $('[data-log]').append(li);
         if (i === steps.length - 1) {

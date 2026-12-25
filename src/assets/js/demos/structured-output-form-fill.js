@@ -45,7 +45,7 @@ function setup(vp, mode) {
   const mark = (name, text, color) => {
     const el = form.elements[name];
     el.style.outline = `2px solid ${color}`;
-    el.closest('label').insertAdjacentHTML('beforeend', `<span class="dk-block dk-fs-12" data-note style="color:${color};">${text}</span>`);
+    el.closest('label').insertAdjacentHTML('beforeend', `<span class="dk-block dk-fs-12" data-note style="color:${color};" data-mark="${({ [OK]: 'ok', [WARN]: 'warn', [BAD]: 'bad' })[color]}">${text}</span>`);
   };
 
   $('[data-fill]').addEventListener('click', () => {

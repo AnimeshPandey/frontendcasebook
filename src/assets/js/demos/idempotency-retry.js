@@ -50,7 +50,7 @@ function setup(vp, mode) {
   const log = (t0, text, color) => {
     const li = document.createElement('li');
     li.textContent = `+${((performance.now() - t0) / 1000).toFixed(1)} s ${text}`;
-    if (color) li.style.color = color;
+    if (color) { li.style.color = color; li.dataset.mark = color === OK ? 'ok' : 'bad'; }
     logEl.append(li);
   };
 

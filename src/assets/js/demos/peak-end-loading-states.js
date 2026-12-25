@@ -100,9 +100,9 @@ function setup(vp, mode) {
       } else panel.innerHTML = report;
       $('[data-total]').textContent = `${(total / 1000).toFixed(1)} s`;
       $('[data-stall]').textContent = `${(longest / 1000).toFixed(1)} s`;
-      $('[data-stall]').style.color = longest > 1000 ? BAD : OK;
+      $('[data-stall]').style.color = longest > 1000 ? BAD : OK; $('[data-stall]').dataset.mark = longest > 1000 ? 'bad' : 'ok';
       $('[data-end]').textContent = fixed ? 'A clear finish and a summary' : 'Content swapped in, no message';
-      $('[data-end]').style.color = fixed ? OK : BAD;
+      $('[data-end]').style.color = fixed ? OK : BAD; $('[data-end]').dataset.mark = fixed ? 'ok' : 'bad';
       showRatings();
     };
 

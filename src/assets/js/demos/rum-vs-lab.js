@@ -3,6 +3,7 @@ import { wireToggleDemo } from './_demo-utils.js';
 const OK = 'var(--casebook-ok)';
 const WARN = 'var(--casebook-warn)';
 const BAD = 'var(--casebook-critical)';
+const mark = (c) => ({ [OK]: ' data-mark="ok"', [WARN]: ' data-mark="warn"', [BAD]: ' data-mark="bad"' })[c] || '';
 const LAB = 'var(--casebook-accent)';
 const LAB_LCP = 1.9;
 const GROUPS = [['Desktop', 1.7], ['Mid-range phone', 2.6], ['Low-end phone', 3.8]];
@@ -72,9 +73,9 @@ function setup(vp, mode) {
     const seg = GROUPS.map(([name], g) => {
       const xs = data.filter((d) => d.g === g).map((d) => d.lcp);
       const v = xs.length ? p75(xs) : 0;
-      return `<tr class="dk-border-t"><td class="dk-p-3-8">${name}</td><td class="dk-p-3-8">${xs.length}</td><td class="dk-p-3-8 dk-fw-600" style="color:${rate(v)[1]};">${xs.length ? `${v.toFixed(1)} s` : '-'}</td></tr>`;
+      return `<tr class="dk-border-t"><td class="dk-p-3-8">${name}</td><td class="dk-p-3-8">${xs.length}</td><td class="dk-p-3-8 dk-fw-600" style="color:${rate(v)[1]};"${mark(rate(v)[1])}>${xs.length ? `${v.toFixed(1)} s` : '-'}</td></tr>`;
     }).join('');
-    $('[data-out]').innerHTML = `Field p75 LCP: <strong style="color:${colour};">${field.toFixed(1)} s, ${label}</strong>.
+    $('[data-out]').innerHTML = `Field p75 LCP: <strong style="color:${colour};"${mark(colour)}>${field.toFixed(1)} s, ${label}</strong>.
       <table class="dk-collapse dk-mt-6 dk-fs-12-5"><thead><tr><th class="dk-text-start dk-p-3-8" scope="col">Segment</th><th class="dk-text-start dk-p-3-8" scope="col">Visits</th><th class="dk-text-start dk-p-3-8" scope="col">p75 LCP</th></tr></thead><tbody>${seg}</tbody></table>`;
   };
 
