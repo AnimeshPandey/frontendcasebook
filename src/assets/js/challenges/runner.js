@@ -67,8 +67,8 @@ document.addEventListener('visibilitychange', () => {
 
 function currentFiles() {
   if (state.mode !== 'blocks') return { ...data.starter, ...state.files };
-  const { base } = data.stages[state.view - 1];
-  return { ...data.starter, 'main.js': blocks ? assemble(base, blocks.lines()) : base };
+  const { base, styles } = data.stages[state.view - 1];
+  return { ...data.starter, ...(styles && { 'styles.css': styles }), 'main.js': blocks ? assemble(base, blocks.lines()) : base };
 }
 
 function showFile(name) {
@@ -173,6 +173,7 @@ function drawNav() {
 
 function showStage(n, focus) {
   state.view = n;
+  if (data.dark) $('dark').checked = n >= data.dark;
   for (const el of $$('stage')) el.classList.toggle('is-current', Number(el.dataset.stage) === n);
   drawNav();
   drawBlocks();
@@ -206,11 +207,18 @@ function openPreview(parts, code) {
   closeFrames();
   $('preview-empty').hidden = true;
   const reduced = $('calm').checked;
+  const dark = lightsOut();
+  $('preview').classList.toggle('is-dark', dark);
+  if (data.dark) {
+    $('dark-panel').hidden = !dark;
+    showFocus({ text: '' });
+    $('dark-said').textContent = 'Nothing yet.';
+  }
   const open = (which, titleText, onMessage) => new Promise((done) => {
     const timer = setTimeout(() => done('slow'), 4000);
     const answer = (value) => { clearTimeout(timer); done(value); };
     const frame = openFrame($('preview'), which, {
-      title: titleText, runtime: code.preview, tape: data.tape, config: { reduced },
+      title: titleText, runtime: dark ? code.dark : code.preview, net: code.net, tape: data.tape, config: { reduced },
       onMessage(message) {
         if (message.type === 'ready') answer('ready');
         if (message.type === 'stuck') answer('stuck');
@@ -219,7 +227,7 @@ function openPreview(parts, code) {
     });
     live.push(frame);
   });
-  const mine = open(parts, 'Your board', (message) => {
+  const mine = open(parts, `Your ${data.noun}`, (message) => {
     if (message.type === 'stuck') {
       closeFrames();
       setRunning(false);
@@ -227,12 +235,22 @@ function openPreview(parts, code) {
     }
     if (message.type === 'error') showProblem(message);
     if (message.type === 'log') addLog(message);
+    if (message.type === 'focus') showFocus(message);
+    if (message.type === 'said') $('dark-said').textContent = message.text;
   });
-  if (!$('compare').checked) return mine;
+  if (!$('compare').checked || dark) return mine;
   $('preview').classList.add('is-comparing');
   $('preview').classList.toggle('is-difference', $('difference').checked);
-  const theirs = open(demoParts, 'The finished board, laid over yours');
+  const theirs = open(demoParts, `The finished ${data.noun}, laid over yours`);
   return mine.then((first) => (first === 'stuck' ? first : theirs.then(() => first)));
+}
+
+const lightsOut = () => Boolean(data.dark) && $('dark').checked;
+function showFocus({ text, x = 0, y = 0, w = 0, h = 0 }) {
+  if (!data.dark) return;
+  $('dark-focus').textContent = text || 'Nothing has focus. Press Tab in the preview, or Next.';
+  $('dark-ring').hidden = !text;
+  Object.assign($('dark-ring').style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
 }
 
 const stuckText = (where) => `The loop at ${where} was still going after 1.5 seconds, so it was stopped.`;
@@ -412,8 +430,8 @@ async function watch(outcome, until) {
     $('watch-back').setAttribute('aria-disabled', at <= 1);
     $('watch-next').setAttribute('aria-disabled', at >= steps);
   };
-  live.push(openFrame($('preview'), last.parts, {
-    title: 'Watch the failed test', runtime: code.test, tape: data.tape, tests: data.testSource,
+  const watched = openFrame($('preview'), last.parts, {
+    title: 'Watch the failed test', runtime: code.test, net: code.net, tape: data.tape, tests: data.testSource,
     config: { watch: true, test: test.id, reduced: Boolean(test.reduced), until: still },
     onMessage(message) {
       if (message.type === 'step') {
@@ -429,7 +447,9 @@ async function watch(outcome, until) {
         $('watch-diff').hidden = false;
       }
     },
-  }));
+  });
+  watched.frame.style.width = test.width ? `${test.width}px` : '';
+  live.push(watched);
   if (until === undefined) {
     const panel = root.querySelector('[data-panel="preview"]');
     panel.focus({ preventScroll: true });
@@ -441,7 +461,7 @@ function stopWatching(refresh = true) {
   if (!watching) return;
   watching = null;
   closeFrames();
-  $('preview-title').textContent = 'Your board';
+  $('preview-title').textContent = `Your ${data.noun}`;
   $('preview-tools').hidden = false;
   $('watch').hidden = true;
   if (refresh) refreshPreview();
@@ -578,7 +598,7 @@ async function openDemo() {
   const code = await loadRuntime();
   return new Promise((done) => {
     demo = openFrame($('demo'), demoParts, {
-      title: 'The finished board', runtime: code.preview, tape: data.tape, config: { reduced: calmSite() },
+      title: `The finished ${data.noun}`, runtime: code.preview, net: code.net, tape: data.tape, config: { reduced: calmSite() },
       onMessage: (message) => message.type === 'ready' && done(),
     });
   });
@@ -590,8 +610,8 @@ async function playDemo() {
   if (played) await openDemo();
   played = true;
   demo.go();
-  $('demo-status').textContent = 'Playing. It takes about 14 seconds.';
-  await pause(14_000);
+  $('demo-status').textContent = `Playing. It takes about ${data.demoSeconds} seconds.`;
+  await pause(data.demoSeconds * 1000);
   button.removeAttribute('aria-disabled');
   button.textContent = 'Play it again';
   $('demo-status').textContent = '';
@@ -600,7 +620,7 @@ async function playDemo() {
 const press = (el, fn) => el.addEventListener('click', () => { if (el.getAttribute('aria-disabled') !== 'true') fn(); });
 
 function wire() {
-  press($('demo-play'), playDemo);
+  if ($('demo-play')) press($('demo-play'), playDemo);
   press($('begin'), () => begin(false));
   press($('begin-interview'), () => begin(true));
   press($('run'), run);
@@ -623,6 +643,10 @@ function wire() {
     });
   }
   $('calm').addEventListener('change', refreshPreview);
+  if (data.dark) {
+    $('dark').addEventListener('change', refreshPreview);
+    for (const button of $$('reader')) press(button, () => live[0]?.send('reader', { move: Number(button.dataset.reader) }));
+  }
   $('compare').addEventListener('change', () => {
     $('compare-tools').hidden = !$('compare').checked;
     refreshPreview();
@@ -666,5 +690,5 @@ document.addEventListener('DOMContentLoaded', () => {
   syncLevel();
   wire();
   welcomeBack();
-  openDemo().catch(() => { $('demo-status').textContent = 'The finished board did not load.'; });
+  openDemo().catch(() => { $('demo-status').textContent = `The finished ${data.noun} did not load.`; });
 });

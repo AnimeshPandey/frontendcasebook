@@ -6,11 +6,14 @@ const count = (v) => (Number.isFinite(v) ? v : 0);
 
 const SHAPES = {
   ready: () => ({}),
+  begun: () => ({}),
   stuck: (d) => ({ where: text(d.where) }),
   error: (d) => ({ message: text(d.message), file: text(d.file), line: count(d.line) }),
   log: (d) => ({ level: d.level === 'error' || d.level === 'warn' ? d.level : 'log', message: text(d.message) }),
   step: (d) => ({ index: count(d.index), label: text(d.label), clock: count(d.clock) }),
   still: () => ({}),
+  focus: (d) => ({ text: text(d.text), x: count(d.x), y: count(d.y), w: count(d.w), h: count(d.h) }),
+  said: (d) => ({ text: text(d.text) }),
   result: (d) => ({
     pass: d.pass === true,
     what: text(d.what),
@@ -46,6 +49,7 @@ export function openFrame(host, parts, { config = {}, title, onMessage, ...rest 
   return {
     frame,
     go: () => frame.contentWindow?.postMessage({ token, type: 'go' }, '*'),
+    send: (type, data) => frame.contentWindow?.postMessage({ ...data, token, type }, '*'),
     close() {
       removeEventListener('message', listen);
       frame.remove();
@@ -53,36 +57,48 @@ export function openFrame(host, parts, { config = {}, title, onMessage, ...rest 
   };
 }
 
-const RUNTIME = ['frame.js', 'clock.js', '../../vendor/accessible-name.js', 'tester.js'];
+const RUNTIME = ['frame.js', 'clock.js', '../../vendor/accessible-name.js', 'tester.js', 'net.js', 'dark.js'];
 let runtime;
 export function loadRuntime() {
   runtime ??= Promise.all(RUNTIME.map(async (file) => {
     const res = await fetch(new URL(file, import.meta.url));
     if (!res.ok) throw new Error(`${file}: ${res.status}`);
     return res.text();
-  })).then(([frame, ...rest]) => ({ preview: frame, test: [frame, ...rest].join('\n') }));
+  })).then(([frame, clock, names, tester, net, dark]) => ({ preview: frame, dark: [frame, names, dark].join('\n'), test: [frame, clock, names, tester].join('\n'), net }));
   runtime.catch(() => { runtime = null; });
   return runtime;
 }
 
 const PATIENCE = 10_000;
-export function runTest(host, parts, { code, tape, tests, test }) {
+export function runTest(host, parts, options, again = false) {
+  const { code, tape, tests, test } = options;
   return new Promise((resolve) => {
     const problems = [];
     let timer;
+    let heard = false;
     const finish = (outcome) => {
       clearTimeout(timer);
       opened.close();
       resolve({ id: test.id, problems, ...outcome });
     };
     const opened = openFrame(host, parts, {
-      title: 'Tests', runtime: code.test, tape, tests, config: { test: test.id, reduced: Boolean(test.reduced) },
+      title: 'Tests', runtime: code.test, net: code.net, tape, tests, config: { test: test.id, reduced: Boolean(test.reduced) },
       onMessage(message) {
+        heard = true;
         if (message.type === 'error') problems.push(message);
         if (message.type === 'stuck') finish({ pass: false, stuck: message.where });
         if (message.type === 'result') finish(message);
       },
     });
-    timer = setTimeout(() => finish({ pass: false, what: 'The test never finished', expected: 'an answer within 10 seconds', actual: 'nothing', steps: [] }), PATIENCE);
+    // The same size wherever tests run, unless a test asks for a phone.
+    Object.assign(opened.frame.style, { width: `${test.width ?? 800}px`, height: '600px' });
+    timer = setTimeout(() => {
+      // A browser can stall a new frame before it loads, so build it once more.
+      if (!heard && !again) {
+        opened.close();
+        return resolve(runTest(host, parts, options, true));
+      }
+      finish({ pass: false, what: 'The test never finished', expected: 'an answer within 10 seconds', actual: heard ? 'nothing' : 'nothing, not even the page loading', steps: [] });
+    }, PATIENCE);
   });
 }

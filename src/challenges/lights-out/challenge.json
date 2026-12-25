@@ -1,0 +1,152 @@
+{
+  "level": "Mid",
+  "area": "Accessibility, state",
+  "minutes": 60,
+  "goal": { "junior": 1, "mid": 3, "staff": 5 },
+  "demo": "staff",
+  "noun": "seat map",
+  "dark": 2,
+  "demoText": "This is the finished seat map. Choose seats with the mouse or the keyboard; at four seconds C6 sells, and holding B5 finds it already taken.",
+  "open": ["main.js", "hall.js"],
+  "given": ["hall.js"],
+  "cases": ["focus-visible-not-outline-none", "keyboard-trap-escape", "aria-live-polite-errors", "optimistic-lock-version", "optimistic-ui-rollback"],
+  "brief": "People pick seats on a map of the hall. Most do it with a mouse and it is fine. Last week a customer who cannot see the map rang up and said it was just a hundred buttons called \"button\". Let people choose up to six seats and see the total. Then the lights go off: from stage 2 the preview goes dark, and you see only where focus is and what a screen reader would say.",
+  "unclear": "One thing is left unclear on purpose: whether sold seats should be reachable by keyboard. There are reasons both ways. This challenge says yes, so people can tell how full a row is. In an interview, ask anyway.",
+  "stages": [
+    {
+      "title": "Choose seats",
+      "text": "Press to choose, press again to give back. Give every seat a name that starts like \"Row C, seat 7\". Sold seats cannot be chosen. At most six; a seventh is refused with a reason. The total is right: rows A to F cost £8.50, G and H cost £11.50.",
+      "hints": [
+        "What happens to `chosen` on the second press?",
+        "Keep a `Set` of chosen seats, and draw every seat from it.",
+        "`chosen.has(id) ? chosen.delete(id) : chosen.add(id)`, real `<button>`s, and `aria-pressed` for the state."
+      ],
+      "phone": {
+        "base": "stages/1.js",
+        "question": {
+          "kind": "Spot it",
+          "ask": "In the starter, which line makes the total wrong after a seat is given back?",
+          "options": [
+            { "text": "`seat.classList.toggle('mine');`" },
+            { "text": "`chosen.push(row + n);`", "right": true },
+            { "text": "`line.append(seat);`" }
+          ],
+          "why": "A second press adds the seat to the list again instead of taking it out, so the count only grows. A `Set` that the press adds to or deletes from keeps one entry per seat."
+        }
+      }
+    },
+    {
+      "title": "Lights out",
+      "text": "The preview goes dark. The seat map is one stop for `Tab`. Arrows move between seats, `Home` and `End` go to the ends of the row, and `Space` or `Enter` chooses. Each seat says its row, number, price and state. Now choose C7 and C8 without seeing them.",
+      "hints": [
+        "Press `Tab` and count the stops.",
+        "One seat has `tabindex=\"0\"`, all the others `-1`.",
+        "On an arrow key, move the `0` to the next seat and focus it."
+      ],
+      "phone": {
+        "base": "stages/2.js",
+        "fn": "onKey(event, current, row, col)",
+        "blocks": [
+          "const step = { ArrowRight: [0, 1], ArrowLeft: [0, -1], ArrowDown: [1, 0], ArrowUp: [-1, 0] }[event.key];",
+          "if (!step) return;",
+          "event.preventDefault();",
+          "const next = seatAt(row + step[0], col + step[1]);",
+          "if (!next) return;",
+          "current.tabIndex = -1;",
+          "next.tabIndex = 0;",
+          "next.focus();"
+        ],
+        "extra": ["next.click();", "if (next.sold) return;"]
+      }
+    },
+    {
+      "title": "Someone was faster",
+      "text": "Seats can sell while you look. If one of yours goes, take it out, correct the total and say so. Focus must not be lost. The same applies when **Hold** comes back with seats that are taken, and pressing **Hold** twice sends one request.",
+      "hints": [
+        "What has focus after you redraw?",
+        "Change the seat in place. Never replace it.",
+        "Set the state, paint that one seat, then say what changed."
+      ],
+      "phone": {
+        "base": "stages/3.js",
+        "fn": "onSold(seat)",
+        "blocks": [
+          "sold.add(seat);",
+          "const wasMine = chosen.delete(seat);",
+          "paint(seat);",
+          "paintTotal();",
+          "if (wasMine) say('Seat ' + seat + ' has just been sold. It is no longer yours.');"
+        ],
+        "extra": ["hall.replaceChildren(); drawAll();"]
+      }
+    },
+    {
+      "title": "A rule from the manager",
+      "text": "\"People leave single empty seats nobody will buy.\" Stop a choice that leaves one empty seat on its own, and tell people which seat to add or change. Allow it when they cannot avoid it. A block is four seats between aisles or walls, and a gap is a run of empty seats in a block, as it was before this person chose. A choice that leaves exactly one empty seat inside a gap is refused, unless the gap had exactly one seat more than they chose there. Check when they press **Hold**, not on each press.",
+      "hints": [
+        "Try it on paper with four squares.",
+        "Look at each gap before and after the choice.",
+        "Find runs of empty seats of length 1, and skip gaps with exactly one seat more than were chosen."
+      ],
+      "phone": {
+        "base": "solutions/junior/main.js",
+        "question": {
+          "ask": "When should the lonely seat rule be checked?",
+          "options": [
+            { "text": "On every press" },
+            { "text": "When a seat sells" },
+            { "text": "When **Hold** is pressed", "right": true }
+          ],
+          "why": "People pass through bad states on the way to good ones. Choosing D2 and then D1 leaves D1 alone for a moment. Checking at **Hold** judges the choice they meant."
+        }
+      }
+    },
+    {
+      "title": "On a phone",
+      "text": "Seats are at least 44 px. The hall is wider than the screen, so the map scrolls in its own box. Row letters stay in view, and the focused seat is never hidden behind them. It also works at 200% zoom.",
+      "hints": [
+        "Focus a seat on the left after scrolling right.",
+        "Tell the scroll box how much of it the letters cover.",
+        "`position: sticky` on the letters, and `scroll-padding-left` on the box."
+      ],
+      "phone": {
+        "base": "solutions/junior/main.js",
+        "styles": "solutions/junior/styles.css",
+        "question": {
+          "ask": "Which property keeps a focused seat out from under the row letters?",
+          "options": [
+            { "text": "`z-index`" },
+            { "text": "`scroll-padding-left`", "right": true },
+            { "text": "`overflow-x: auto`" }
+          ],
+          "why": "Focus scrolls a seat into view, but the box does not know the letters cover its left edge. `scroll-padding-left` tells it, so the seat stops beside the letter instead of under it."
+        }
+      }
+    }
+  ],
+  "rubric": [
+    { "area": "Correct", "junior": "Choose, give back, and the total is right.", "mid": "Conflicts are handled and nothing is lost.", "staff": "The manager's rule is exact, and so is its exception." },
+    { "area": "Access", "junior": "Real buttons with names.", "mid": "You can finish with the lights out.", "staff": "You can explain the pattern you chose, and what a screen reader says." },
+    { "area": "Code", "junior": "One source of truth for what is chosen.", "mid": "The rules are functions with no page code in them.", "staff": "Another hall shape needs only new data." },
+    { "area": "Words", "junior": "A clear total.", "mid": "It says what was lost.", "staff": "Every refusal says what to do next." },
+    { "area": "Explains", "junior": "Why a `div` was wrong.", "mid": "Why focus moved or stayed.", "staff": "When the rule annoys people, and how you would find out." }
+  ],
+  "mistakes": [
+    "`aria-label` on a `div` with no role.",
+    "Skipping sold seats with the arrows, so nobody can tell how full the row is.",
+    "`disabled` on sold buttons, which takes them out of focus and can drop focus when one sells.",
+    "Announcing every move. The seat's own name already does that.",
+    "Refusing lonely seats while people are still choosing."
+  ],
+  "followUps": [
+    { "ask": "Two people press the same seat at once. Who decides?", "covers": "The server. The page shows a guess and corrects it." },
+    { "ask": "How long should a hold last, and how do you show it?", "covers": "Long enough to pay. Show the time left, and warn before it ends with a way to get more time." },
+    { "ask": "A hall has 3,000 seats. What changes?", "covers": "Choose an area first. Draw what is in view, and keep keyboard movement working across what is not drawn." },
+    { "ask": "Is the lonely seat rule good for everyone?", "covers": "No. Someone using a wheelchair, or alone, may need that seat. Offer a way round it." }
+  ],
+  "answers": {
+    "junior": "Buttons with `aria-pressed`, a `Set`, one `paint` function that changes a seat in place, and one seat in the Tab order.",
+    "mid": "The other right pattern: a `grid` with one tabbable `gridcell`, `aria-selected` for chosen, and the keys handled on the cells. Seats are kept in a map by id, and changes are applied in place.",
+    "staff": "Toggle buttons in a labelled group per row. The rules (`canChoose`, `lonelySeats`, `total`) take plain data and have no page code in them. The page turns events into calls and results into sentences. Row letters are `position: sticky`, and the scroll box has `scroll-padding-left` equal to their width."
+  }
+}

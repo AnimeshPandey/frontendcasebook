@@ -1,0 +1,152 @@
+{
+  "level": "Mid",
+  "area": "Data and state",
+  "minutes": 60,
+  "goal": { "junior": 2, "mid": 3, "staff": 5 },
+  "demo": "staff",
+  "noun": "finder",
+  "demoText": "This is the finished finder, answering from the same scripted network as the tests. Type `ro` and then `se` quickly, search for `fern` twice, or try `zzz`.",
+  "open": ["main.js"],
+  "given": [],
+  "cases": ["fetch-race-abort", "debounce-vs-throttle-search", "command-palette-keyboard", "stale-while-revalidate"],
+  "brief": "A garden centre wants staff to look up plants while a customer waits. They type, they pick, the price shows. The shop's wifi is poor: some replies take ages, and some never come. The box works when you type slowly. Nobody types slowly with a customer waiting. `get` from `casebook/net` asks the shop's server, which answers from a script: the same delays and failures every time.",
+  "unclear": "One thing is left unclear on purpose: whether a single letter should search. In an interview, ask, then pick something and say why.",
+  "stages": [
+    {
+      "title": "The last word wins",
+      "text": "The list always matches what is in the box now, however late a reply is. Do not ask for every letter: wait until typing has paused for 200 ms. An empty box shows no list. Names show exactly as the server gives them, angle brackets and all.",
+      "hints": [
+        "Type `ro`, then `se`, and watch which reply lands last.",
+        "Give each search a number, and ignore replies that are not the latest.",
+        "`const mine = ++latest;` before you ask, then `if (mine !== latest) return;` when the reply lands."
+      ],
+      "phone": {
+        "base": "stages/1.js",
+        "fn": "search(text)",
+        "blocks": [
+          "const mine = ++latest;",
+          "clearTimeout(timer);",
+          "if (!text) return show([]);",
+          "timer = setTimeout(async () => {",
+          "const plants = await get('/plants?q=' + encodeURIComponent(text));",
+          "if (mine === latest) show(plants);",
+          "}, 200);"
+        ],
+        "extra": ["if (plants.length) show(plants);", "latest = mine;"]
+      }
+    },
+    {
+      "title": "Say what is going on",
+      "text": "If a reply takes longer than 300 ms, show \"Looking…\". If nothing matches, say so and name the search. If it fails, say so and offer **Try again**. While a new search runs, keep the old list on screen but make it look out of date.",
+      "hints": [
+        "How many true or false flags do you have?",
+        "One `state` that is `idle`, `loading`, `done` or `failed`.",
+        "Start a 300 ms timer with the search, and clear it when the reply lands."
+      ],
+      "phone": {
+        "base": "stages/2.js",
+        "question": {
+          "kind": "Spot it",
+          "ask": "Run straight after a key press, which line would make fast searches flicker?",
+          "options": [
+            { "text": "`status.textContent = 'Looking…';`", "right": true },
+            { "text": "`clearTimeout(slow);`" },
+            { "text": "`const mine = ++latest;`" }
+          ],
+          "why": "Saying \"Looking…\" at once shows it even when the reply lands 100 ms later, so it flashes on and off. Waiting 300 ms first means a quick reply never shows it."
+        }
+      }
+    },
+    {
+      "title": "Hands on the keyboard",
+      "text": "Down and Up move through the list, `Enter` picks, `Escape` closes the list and then clears the box. Picking fills the box and shows the price. A screen reader user can do all of it, and hears how many plants were found once the results settle.",
+      "hints": [
+        "Where is keyboard focus meant to be?",
+        "In the box. The highlight is a pointer to an option's id.",
+        "`box.setAttribute('aria-activedescendant', option.id)`, with `role=\"combobox\"` on the box and `role=\"option\"` on each plant."
+      ],
+      "phone": {
+        "base": "stages/3.js",
+        "question": {
+          "kind": "Spot it",
+          "ask": "Which line takes keyboard focus away from the box?",
+          "options": [
+            { "text": "`box.setAttribute('aria-activedescendant', option.id);`" },
+            { "text": "`option.focus();`", "right": true },
+            { "text": "`option.setAttribute('aria-selected', 'true');`" }
+          ],
+          "why": "In a combobox, focus stays in the box so typing keeps working. `aria-activedescendant` tells the screen reader which option is highlighted, without moving focus."
+        }
+      }
+    },
+    {
+      "title": "Poor wifi",
+      "text": "\"Staff search the same five plants all day.\" A search already answered appears at once, without asking again. A search nobody needs any more is cancelled. A failure is never remembered.",
+      "hints": [
+        "What is the same about two searches for rose?",
+        "Keep finished answers by search text, and cancel the rest.",
+        "A `Map` of answers, and a `new AbortController()` for each search, passed to `get` as `{ signal }`."
+      ],
+      "phone": {
+        "base": "stages/4.js",
+        "fn": "async ask(text)",
+        "blocks": [
+          "if (answers.has(text)) return answers.get(text);",
+          "current?.abort();",
+          "current = new AbortController();",
+          "const plants = await get(path(text), { signal: current.signal });",
+          "answers.set(text, plants);",
+          "return plants;"
+        ],
+        "extra": ["answers.set(text, get(path(text)));"]
+      }
+    },
+    {
+      "title": "Wrong plant, angry customer",
+      "text": "\"I went to tap Rose and the list changed under my thumb. I sold them Rosemary.\" What a person presses is what they get, even if new results arrive between press and release.",
+      "hints": [
+        "Which event fires first: the press, the reply or the click?",
+        "Decide on the press, act on the release, and hold new results in between.",
+        "`pointerdown` stores the plant; results that land wait until `pointerup`."
+      ],
+      "phone": {
+        "base": "solutions/junior/main.js",
+        "question": {
+          "kind": "Spot it",
+          "ask": "Which event is too late to decide which plant was meant?",
+          "options": [
+            { "text": "`pointerdown`" },
+            { "text": "`mousedown`" },
+            { "text": "`click`", "right": true }
+          ],
+          "why": "A click arrives after the release, and by then the list may have changed under the finger. Store the plant on the press, and keep new results waiting until the release."
+        }
+      }
+    }
+  ],
+  "rubric": [
+    { "area": "Correct", "junior": "The last search wins.", "mid": "All four states show, and nothing flickers.", "staff": "Press and release agree, and errors are never cached." },
+    { "area": "Code", "junior": "Searching and drawing are separate functions.", "mid": "One state value, not a tangle of flags.", "staff": "The search logic has no page code in it and could be reused." },
+    { "area": "Access", "junior": "The box has a label.", "mid": "The whole combobox works by keyboard.", "staff": "Tried with a screen reader, and you can say what it said." },
+    { "area": "Network", "junior": "It waits for a pause.", "mid": "It cancels what is not needed.", "staff": "You can say how long an answer stays good, and how large the store may grow." },
+    { "area": "Explains", "junior": "Why the first version was wrong.", "mid": "Why waiting for a pause does not fix the race.", "staff": "What to watch once it is live." }
+  ],
+  "mistakes": [
+    "Believing the pause fixes the race. It makes it rarer, which is worse: now it happens only to customers.",
+    "Cancelling the request but showing an error for the cancellation.",
+    "Clearing the list at the start of each search, so the page jumps.",
+    "Using `blur` to close the list. It fires before `click` and swallows the choice.",
+    "Marking the typed letters by putting tags into the name as a string."
+  ],
+  "followUps": [
+    { "ask": "Is cancelling enough without the number?", "covers": "Nearly. A reply can finish before the cancel is seen, and other sources may not support cancelling. The number is cheap." },
+    { "ask": "How long would you keep answers?", "covers": "Prices change. Minutes, with a limit on how many, and a refresh in the background." },
+    { "ask": "50,000 plants, and the shop goes offline. What changes?", "covers": "Search a local copy, and say how old it is." },
+    { "ask": "How would you know this works in shops?", "covers": "Time from the last key to results, the share of failed searches, and searches that end with no pick." }
+  ],
+  "answers": {
+    "junior": "A counter, two timers and `textContent`. Every search gets a number, and a reply only draws if its number is still the latest.",
+    "mid": "`createSearch({ ask, onChange })` holds the state and the timers. The page code only draws a state and turns keys into calls.",
+    "staff": "The same, with the store and the cancelling inside `ask`, so the state code knows about neither. While a pointer is down, new states wait in a one-place queue and apply on release. The press stores the plant's id, not its position."
+  }
+}

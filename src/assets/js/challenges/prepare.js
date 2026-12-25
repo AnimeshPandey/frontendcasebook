@@ -7,6 +7,7 @@ export const MAX_BYTES = 100 * 1024;
 export const MAIN = 'main.js';
 
 const LOOPS = new Set(['WhileStatement', 'DoWhileStatement', 'ForStatement', 'ForInStatement', 'ForOfStatement']);
+const LIBRARY = ['casebook/net'];
 const GIVEN_IMPORT = /\b(from|import)(\s*)(['"])\.\/(?:starter\/)?([\w.-]+)\3/g;
 const id = (name) => `casebook-files/${name}`;
 const list = (names) => names.filter((n) => n.endsWith('.js')).join(', ');
@@ -54,8 +55,11 @@ export function prepareModule(file, source, names) {
       else edits.push([body.start, 0, `{${check}`], [body.end, 0, '}']);
     }
     const from = /^(Import(Declaration|Expression)|Export(Named|All)Declaration)$/.test(node.type) ? node.source : null;
-    if (from?.type === 'Literal') {
+    if (from?.type === 'Literal' && !LIBRARY.includes(from.value)) {
       const name = String(from.value).replace(/^\.\//, '');
+      if (String(from.value).startsWith('casebook')) {
+        throw new CodeError(`There is no "${from.value}". The helpers are ${LIBRARY.join(', ')}.`, file, from.loc.start.line);
+      }
       if (!String(from.value).startsWith('./')) {
         throw new CodeError(`"${from.value}" can't be imported here. Only this challenge's own files can: ${list(names)}.`, file, from.loc.start.line);
       }
@@ -98,8 +102,8 @@ const inScript = (code) => code.replace(/<(?=\/script|!--)/gi, '\\x3C');
 // No nonce here: browsers pass one on to imports, which would let code load modules from anywhere.
 const POLICY = "default-src 'none'; script-src 'unsafe-inline' data:; worker-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'";
 
-export function buildDocument({ modules, html, css }, { runtime, tape, tests, config }) {
-  const imports = { 'casebook-tape': dataUrl('tape.js', prepareGiven(tape)), 'casebook-tests': dataUrl('tests.js', tests ?? 'export default []') };
+export function buildDocument({ modules, html, css }, { runtime, net = '', tape, tests, config }) {
+  const imports = { 'casebook-tape': dataUrl('tape.js', prepareGiven(tape)), 'casebook-tests': dataUrl('tests.js', tests ?? 'export default []'), 'casebook/net': dataUrl('net.js', net) };
   for (const [name, code] of Object.entries(modules)) imports[id(name)] = dataUrl(name, code);
   const json = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">

@@ -98,6 +98,31 @@ test.describe('the answers', () => {
     expect(outcome).toMatchObject({ pass: true });
   });
 
+  test('a test frame that never says a word is built once more', async ({ page }) => {
+    test.setTimeout(60_000);
+    await openLab(page);
+    const { outcome, frames } = await page.evaluate(async (main) => {
+      const { lab } = window as any;
+      const { data } = lab;
+      const real = window.addEventListener;
+      let frames = 0;
+      // The first frame's messages never reach the page, as when a browser stalls it.
+      window.addEventListener = function (this: Window, type: string, fn: EventListenerOrEventListenerObject, opts?: boolean | AddEventListenerOptions) {
+        if (type === 'message' && ++frames === 1) return;
+        return real.call(this, type, fn, opts);
+      } as typeof window.addEventListener;
+      const host = document.createElement('div');
+      host.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:1px;overflow:hidden;opacity:0';
+      document.body.append(host);
+      const parts = lab.prepareFiles({ ...data.starter, 'main.js': main }, { trusted: data.given });
+      const outcome = await lab.runTest(host, parts, { code: lab.code, tape: data.tape, tests: data.testSource, test: data.tests[0] });
+      window.addEventListener = real;
+      return { outcome, frames };
+    }, staff);
+    expect(frames).toBe(2);
+    expect(outcome).toMatchObject({ pass: true });
+  });
+
   test('other right answers pass', async ({ page }) => {
     const right: Record<string, Record<string, string>> = {
       'a CSS animation and a class': withCssAnimation(),
