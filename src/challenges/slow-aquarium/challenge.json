@@ -1,0 +1,153 @@
+{
+  "level": "Senior",
+  "area": "Debugging, performance",
+  "minutes": 60,
+  "goal": { "junior": 2, "mid": 4, "staff": 5 },
+  "demo": "staff",
+  "noun": "tank",
+  "longest": true,
+  "demoText": "This is the fixed tank. Add a few hundred fish, then press **Count by kind**: the fish keep swimming while it counts, and **Cancel** stops it.",
+  "open": ["main.js", "note.md"],
+  "given": ["classify.js"],
+  "cases": ["inp-long-tasks", "event-delegation-one-listener", "css-transition-gpu", "raf-throttle-scroll", "playwright-trace-debug"],
+  "brief": "A dentist has this fish tank on a screen in the waiting room. Staff add and remove fish for fun. In the morning it is lovely. By the afternoon it stutters, and by closing time the buttons stop responding. They turn it off and on again every day. Find out why. Do not rewrite it from nothing: the dentist likes it as it is.",
+  "unclear": "The code has several faults and the page does not say how many. Find them before you fix anything, and decide which one the dentist actually felt.",
+  "stages": [
+    {
+      "title": "Find the leak",
+      "text": "Add and remove fish, five times over. Afterwards nothing may be left running, and the count must be right. Then write one sentence in `note.md` on how you found it.",
+      "hints": [
+        "Remove every fish. What is still running?",
+        "What a fish starts, it must stop.",
+        "A `remove()` that clears the timer, drops the listener and takes the fish out of the list."
+      ],
+      "phone": {
+        "base": "stages/1.js",
+        "fn": "removeOldest(n)",
+        "blocks": [
+          "for (const f of fish.splice(0, n)) {",
+          "clearInterval(f.timer);",
+          "window.removeEventListener('resize', f.onResize);",
+          "f.el.remove();",
+          "}",
+          "info.textContent = fish.length + ' fish';"
+        ],
+        "extra": ["fish.slice(0, n).forEach((f) => f.el.remove());", "f.el.style.display = 'none';"]
+      }
+    },
+    {
+      "title": "One loop",
+      "text": "All fish move in a single animation loop. The tank is measured once, and again only when its size changes.",
+      "hints": [
+        "Look at the order of writing and measuring in `swim`.",
+        "Measure once, then write for everyone.",
+        "One `requestAnimationFrame` loop over the list, and a `ResizeObserver` for the width."
+      ],
+      "phone": {
+        "base": "stages/2.js",
+        "question": {
+          "kind": "Spot it",
+          "ask": "In the starter, which line makes the browser lay the page out again for every fish?",
+          "options": [
+            { "text": "`this.x += this.speed;`" },
+            { "text": "`this.el.style.left = this.x + 'px';`" },
+            { "text": "`if (this.x > tank.offsetWidth - this.el.offsetWidth || this.x < 0)`", "right": true }
+          ],
+          "why": "Writing `left` changes the layout, and reading `offsetWidth` straight after makes the browser work it out again at once. With fifty fish that happens fifty times a frame. Measure the tank once, then only write."
+        }
+      }
+    },
+    {
+      "title": "Keep it swimming",
+      "text": "**Count by kind** takes the same work, but the fish keep moving and the buttons keep answering. Show progress, and let people cancel: the button becomes **Cancel** while it runs. Fish added or removed during the count do not break it.",
+      "hints": [
+        "Who else needs the main thread while it counts?",
+        "Do a little, let the page draw, carry on.",
+        "`await` the next frame every few fish, and check for cancel before each one."
+      ],
+      "phone": {
+        "base": "stages/3.js",
+        "fn": "async census(signal)",
+        "blocks": [
+          "const list = [...fish];",
+          "for (let i = 0; i < list.length; i++) {",
+          "if (signal.aborted) return;",
+          "kinds.set(list[i], classify(list[i]));",
+          "if (i % 8 === 7) await nextFrame();",
+          "}",
+          "show(list.filter((f) => fish.includes(f)).map((f) => kinds.get(f)));"
+        ],
+        "extra": ["await Promise.resolve();", "show([...kinds.values()]);"]
+      }
+    },
+    {
+      "title": "The dentist has a bigger idea",
+      "text": "\"Could we have a thousand? Oh, and the screen is on all night with nobody there.\" Make 1,000 fish work. Nothing runs when the page is hidden, and when it comes back the fish carry on without a jump. With reduced motion on, fish stay still but can still be added, removed and counted.",
+      "hints": [
+        "What is the loop for when nobody looks?",
+        "Stop it, and do not count the time away.",
+        "`visibilitychange`, and a limit on the time one frame may move a fish."
+      ],
+      "phone": {
+        "base": "solutions/junior/main.js",
+        "files": { "index.html": "solutions/junior/index.html", "styles.css": "solutions/junior/styles.css" },
+        "question": {
+          "kind": "Spot it",
+          "ask": "The page was hidden for a minute, and when it came back every fish jumped. Which value was wrong?",
+          "options": [
+            { "text": "The tank's width" },
+            { "text": "The time since the last frame", "right": true },
+            { "text": "The speed of each fish" }
+          ],
+          "why": "A hidden page gets no frames, so the first frame back says a whole minute has passed and every fish moves a minute's worth. Start counting again when the page is shown, and cap the time one frame may use."
+        }
+      }
+    },
+    {
+      "title": "Write it down",
+      "text": "Fill in `note.md`: an incident note of up to 150 words. What people saw, the cause, how you proved it, the fix, and one thing that would have caught it before the dentist did.",
+      "hints": [
+        "What number would have shown this on day one?",
+        "Compare counts before and after.",
+        "Live timers after removing everything."
+      ],
+      "phone": {
+        "base": "solutions/junior/main.js",
+        "files": { "index.html": "solutions/junior/index.html", "styles.css": "solutions/junior/styles.css", "note.md": "solutions/junior/note.md" },
+        "question": {
+          "ask": "Which number would have shown the leak on the first day?",
+          "options": [
+            { "text": "Frames per second on a fast laptop" },
+            { "text": "Live timers after removing every fish", "right": true },
+            { "text": "The number of fish on screen" }
+          ],
+          "why": "A fast laptop hides the slowdown for hours, and the fish on screen looked right. Timers still running after every fish is gone is a number that is wrong from the first Remove."
+        }
+      }
+    }
+  ],
+  "rubric": [
+    { "area": "Finds", "junior": "The leak.", "mid": "All seven faults, in order of effect.", "staff": "Which one people felt, and how you know." },
+    { "area": "Proves", "junior": "Tests pass.", "mid": "A number before and after each fix.", "staff": "A measurement someone else can repeat." },
+    { "area": "Fixes", "junior": "Small, named changes.", "mid": "Keeps the structure the dentist likes.", "staff": "Fixes kept apart, so each could be undone." },
+    { "area": "Responsive", "junior": "Knows what blocks the page.", "mid": "Work in small pieces, with cancel.", "staff": "When a worker is right, and what it costs." },
+    { "area": "Explains", "junior": "What was wrong.", "mid": "Why it got worse over the day.", "staff": "A guard that stops it coming back." }
+  ],
+  "mistakes": [
+    "Starting with `transform` because it is well known. It helps, and it is not why the tank dies by five o'clock.",
+    "Rewriting it in canvas before finding the leak, and taking the leak along.",
+    "`await Promise.resolve()` as a pause. The page still cannot draw.",
+    "Measuring on a fast laptop and stopping there."
+  ],
+  "followUps": [
+    { "ask": "Would you move the count to a worker?", "covers": "Yes if the work grows. Fish must be sent as plain data, and a worker takes time to start." },
+    { "ask": "How would you catch this in a test run?", "covers": "Add, remove, and compare live timers and listeners. Or heap snapshots for a build you suspect." },
+    { "ask": "The tank must run for a month.", "covers": "Nothing that only grows, a check on itself, and a planned reload at night as a safety net, said openly." },
+    { "ask": "When is canvas right?", "covers": "When measurement shows drawing is the limit, and nothing needs focus, text or names." }
+  ],
+  "answers": {
+    "junior": "The `Fish` class stays. `stop()` removes the fish, Remove takes fish out of the list, one `requestAnimationFrame` loop moves them all with `transform`, and the tank is measured once with a `ResizeObserver` for changes. The count yields a frame every eight fish.",
+    "mid": "`createTank` owns the list, the loop and the size. A fish is plain data: id, kind, speed, position. `census(list, signal)` is an async function that takes an `AbortSignal`.",
+    "staff": "The same, with the loop started and stopped by one function, `restReasons`, that knows every reason to be still: no fish, a hidden page, reduced motion. The note keeps the symptom, the cause and the guard apart."
+  }
+}

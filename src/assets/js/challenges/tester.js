@@ -76,6 +76,47 @@
     if (from !== document.body) { tell(from, 'blur', false, to); tell(from, 'focusout', true, to); }
     if (focused) { tell(to, 'focus', false, from); tell(to, 'focusin', true, from); }
   };
+  // Listeners on window and document are the ones a page forgets to take off.
+  const listeners = [];
+  const capture = (o) => Boolean(typeof o === 'object' ? o?.capture : o);
+  const find = (on, type, fn, o) => listeners.findIndex((l) => l[0] === on && l[1] === type && l[2] === fn && l[3] === capture(o));
+  for (const on of [window, document]) {
+    const { addEventListener: add, removeEventListener: remove } = on;
+    on.addEventListener = (type, fn, o) => {
+      const entry = [on, type, fn, capture(o)];
+      if (fn && !o?.once && find(on, type, fn, o) < 0) {
+        listeners.push(entry);
+        o?.signal?.addEventListener('abort', () => { const at = listeners.indexOf(entry); if (at >= 0) listeners.splice(at, 1); }, { once: true });
+      }
+      add.call(on, type, fn, o);
+    };
+    on.removeEventListener = (type, fn, o) => {
+      const at = find(on, type, fn, o);
+      if (at >= 0) listeners.splice(at, 1);
+      remove.call(on, type, fn, o);
+    };
+  }
+
+  let reads = 0;
+  const measured = (proto, name) => {
+    const real = Object.getOwnPropertyDescriptor(proto, name);
+    if (real.get) Object.defineProperty(proto, name, { ...real, get() { reads += 1; return real.get.call(this); } });
+    else proto[name] = function (...args) { reads += 1; return real.value.apply(this, args); };
+  };
+  for (const name of ['offsetWidth', 'offsetHeight', 'offsetTop', 'offsetLeft']) measured(HTMLElement.prototype, name);
+  for (const name of ['clientWidth', 'clientHeight', 'scrollWidth', 'scrollHeight', 'scrollTop', 'scrollLeft', 'getBoundingClientRect', 'getClientRects']) measured(Element.prototype, name);
+  measured(window, 'getComputedStyle');
+
+  let hidden = false;
+  Object.defineProperty(Document.prototype, 'hidden', { configurable: true, get: () => hidden });
+  Object.defineProperty(Document.prototype, 'visibilityState', { configurable: true, get: () => (hidden ? 'hidden' : 'visible') });
+  const seen = async (on) => {
+    hidden = !on;
+    clock.hide(hidden);
+    document.dispatchEvent(new Event('visibilitychange'));
+    await clock.settle();
+  };
+
   for (const Kind of [HTMLElement, SVGElement]) {
     Kind.prototype.focus = function focus(options) {
       if (!this.isConnected || !this.matches(FOCUSABLE) || !shown(this)) return;
@@ -222,6 +263,11 @@
     },
     requests: (part = '') => (window.__casebookRequests ?? []).filter((r) => `${r.method} ${r.path}`.includes(part)).map((r) => ({ ...r })),
     said: () => [...heard],
+    count: () => ({ ...clock.count(), listeners: listeners.length }),
+    reads: () => { const n = reads; reads = 0; return n; },
+    file: (name) => cfg.files?.[name] ?? '',
+    async hide() { waited = 0; step('Hide the page'); await seen(false); },
+    async show() { waited = 0; step('Show the page again'); await seen(true); },
     equal(actual, expected, what) {
       waited = 0;
       step(`Check ${what}`);
@@ -244,6 +290,7 @@
       listen();
       // Firefox can load a frame before giving it a size, and CSS animations need one.
       do await clock.settle(); while (!innerWidth);
+      await clock.paint();
       const result = { pass: true, steps };
       try {
         await test.run(t);
