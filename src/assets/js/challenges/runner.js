@@ -220,7 +220,7 @@ function openPreview(parts, code) {
     const timer = setTimeout(() => done('slow'), 4000);
     const answer = (value) => { clearTimeout(timer); done(value); };
     const frame = openFrame($('preview'), which, {
-      title: titleText, runtime: dark ? code.dark : code.preview, net: code.net, tape: data.tape, config: { reduced, longest: data.longest },
+      title: titleText, runtime: dark ? code.dark : code.preview, net: code.net, agent: code.agent, tape: data.tape, config: { reduced, longest: data.longest },
       onMessage(message) {
         if (message.type === 'ready') answer('ready');
         if (message.type === 'stuck') answer('stuck');
@@ -265,7 +265,7 @@ async function refreshPreview() {
   if (!last || busy) return;
   stopWatching(false);
   clearLogs();
-  await openPreview(last.parts, await loadRuntime());
+  await openPreview(last.parts, await loadRuntime(data));
   live.forEach((frame) => frame.go());
 }
 
@@ -381,7 +381,7 @@ async function run() {
     last = { parts, files, outcomes };
     setRunning(true);
     await pause(30);
-    const code = await loadRuntime();
+    const code = await loadRuntime(data);
     const tests = data.tests.filter((t) => t.stage <= state.view);
     let stuck = (await openPreview(parts, code)) === 'stuck';
     for (const test of tests) {
@@ -430,14 +430,14 @@ async function watch(outcome, until) {
   $('preview-tools').hidden = true;
   $('watch').hidden = false;
   $('watch-diff').hidden = true;
-  const code = await loadRuntime();
+  const code = await loadRuntime(data);
   const line = (at, label) => {
     $('watch-step').textContent = `Step ${at} of ${steps}: ${label}`;
     $('watch-back').setAttribute('aria-disabled', at <= 1);
     $('watch-next').setAttribute('aria-disabled', at >= steps);
   };
   const watched = openFrame($('preview'), last.parts, {
-    title: 'Watch the failed test', runtime: code.test, net: code.net, tape: data.tape, tests: data.testSource,
+    title: 'Watch the failed test', runtime: code.test, net: code.net, agent: code.agent, tape: data.tape, tests: data.testSource,
     config: { watch: true, test: test.id, reduced: Boolean(test.reduced), until: still },
     onMessage(message) {
       if (message.type === 'step') {
@@ -541,7 +541,7 @@ async function begin(timed) {
   const button = timed ? $('begin-interview') : $('begin');
   button.setAttribute('aria-disabled', 'true');
   try {
-    await Promise.all([loadParser(), loadRuntime()]);
+    await Promise.all([loadParser(), loadRuntime(data)]);
   } catch {
     button.removeAttribute('aria-disabled');
     return tell($('start-notice'), 'The editor did not load. Check your connection and press the button again.');
@@ -602,10 +602,10 @@ async function copyPrompt() {
 let demo = null;
 async function openDemo() {
   demo?.close();
-  const code = await loadRuntime();
+  const code = await loadRuntime(data);
   return new Promise((done) => {
     demo = openFrame($('demo'), demoParts, {
-      title: `The finished ${data.noun}`, runtime: code.preview, net: code.net, tape: data.tape, config: { reduced: calmSite() },
+      title: `The finished ${data.noun}`, runtime: code.preview, net: code.net, agent: code.agent, tape: data.tape, config: { reduced: calmSite() },
       onMessage: (message) => message.type === 'ready' && done(),
     });
   });

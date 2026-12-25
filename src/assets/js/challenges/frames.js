@@ -59,15 +59,20 @@ export function openFrame(host, parts, { config = {}, title, onMessage, ...rest 
 }
 
 const RUNTIME = ['frame.js', 'clock.js', '../../vendor/accessible-name.js', 'tester.js', 'net.js', 'dark.js'];
+const fetchText = async (file) => {
+  const res = await fetch(new URL(file, import.meta.url));
+  if (!res.ok) throw new Error(`${file}: ${res.status}`);
+  return res.text();
+};
 let runtime;
-export function loadRuntime() {
-  runtime ??= Promise.all(RUNTIME.map(async (file) => {
-    const res = await fetch(new URL(file, import.meta.url));
-    if (!res.ok) throw new Error(`${file}: ${res.status}`);
-    return res.text();
-  })).then(([frame, clock, names, tester, net, dark]) => ({ preview: frame, dark: [frame, names, dark].join('\n'), test: [frame, clock, names, tester].join('\n'), net }));
+let agent;
+export function loadRuntime({ agent: wanted = false } = {}) {
+  runtime ??= Promise.all(RUNTIME.map(fetchText)).then(([frame, clock, names, tester, net, dark]) => ({ preview: frame, dark: [frame, names, dark].join('\n'), test: [frame, clock, names, tester].join('\n'), net }));
   runtime.catch(() => { runtime = null; });
-  return runtime;
+  if (!wanted) return runtime;
+  agent ??= fetchText('agent.js');
+  agent.catch(() => { agent = null; });
+  return Promise.all([runtime, agent]).then(([code, text]) => ({ ...code, agent: text }));
 }
 
 const PATIENCE = 10_000;
@@ -83,7 +88,7 @@ export function runTest(host, parts, options, again = false) {
       resolve({ id: test.id, problems, ...outcome });
     };
     const opened = openFrame(host, parts, {
-      title: 'Tests', runtime: code.test, net: code.net, tape, tests, config: { test: test.id, reduced: Boolean(test.reduced) },
+      title: 'Tests', runtime: code.test, net: code.net, agent: code.agent, tape, tests, config: { test: test.id, reduced: Boolean(test.reduced) },
       onMessage(message) {
         heard = true;
         if (message.type === 'error') problems.push(message);

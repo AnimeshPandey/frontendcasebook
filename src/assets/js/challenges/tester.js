@@ -262,6 +262,15 @@
       await clock.settle();
     },
     requests: (part = '') => (window.__casebookRequests ?? []).filter((r) => `${r.method} ${r.path}`.includes(part)).map((r) => ({ ...r })),
+    agent: (kind = '') => (window.__casebookAgent ?? []).filter((call) => call.kind.startsWith(kind)).map((call) => structuredClone(call)),
+    async scroll(el, top) {
+      waited = 0;
+      step(top === 0 ? 'Scroll up to the top' : `Scroll to ${top} px from the top`);
+      point(el);
+      el.scrollTop = top;
+      el.dispatchEvent(new Event('scroll'));
+      await clock.settle();
+    },
     said: () => [...heard],
     count: () => ({ ...clock.count(), listeners: listeners.length }),
     reads: () => { const n = reads; reads = 0; return n; },

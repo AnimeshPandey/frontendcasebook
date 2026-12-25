@@ -1,0 +1,155 @@
+{
+  "level": "Mid",
+  "area": "Agentic AI: streaming",
+  "minutes": 60,
+  "goal": { "junior": 2, "mid": 4, "staff": 5 },
+  "demo": "staff",
+  "noun": "trail helper",
+  "demoText": "This is the finished trail helper, playing the same recorded answer as the tests. Press **Ask**, scroll up while it writes, or ask about a **train**, a **tunnel**, or how **long** the walk is.",
+  "open": ["main.js"],
+  "given": ["markdown.js"],
+  "cases": ["streaming-tokens-ui-buffer", "markdown-render-sanitize", "sse-vs-websocket", "prompt-injection-ui-input", "aria-live-polite-errors"],
+  "brief": "A hiking club has an assistant that answers questions about trails. The answers are long, and they arrive a few letters at a time. People scroll up to re-read the first step and the page drags them back down. On the train the line drops and the answer just stops. Make it something you could read while it is still being written. There is no model and no key: `start` from `casebook/agent` plays a recorded answer as [AG-UI](https://docs.ag-ui.com/concepts/events) events, the same way every time.",
+  "unclear": "One thing is left unclear on purpose: what Stop should do with the text already there. Stage 5 answers it.",
+  "stages": [
+    {
+      "title": "Show it, and stop it",
+      "text": "The question appears at once, then the answer grows as it arrives. While it runs, **Ask** becomes **Stop**. After **Stop**, no more text appears. One question at a time. Keep the `answer` class on each answer: the styles and the tests use it.",
+      "hints": [
+        "What does the loop do after **Stop**?",
+        "One `AbortController` per answer.",
+        "`start(input, { signal })`, and check `signal.aborted` before adding text."
+      ],
+      "phone": {
+        "base": "stages/1.js",
+        "files": { "index.html": "solutions/junior/index.html", "styles.css": "solutions/junior/styles.css" },
+        "question": {
+          "kind": "Spot it",
+          "ask": "**Stop** calls `controller.abort()`. Which part lets that reach the stream?",
+          "options": [
+            { "text": "`button.textContent = 'Stop';`" },
+            { "text": "`start({ text: question }, { signal })`", "right": true },
+            { "text": "`log.scrollTop = log.scrollHeight;`" }
+          ],
+          "why": "The signal is how the stream hears about **Stop**. Once it is aborted, the next read fails with an `AbortError`, the loop ends and nothing more is added. Without it, the pieces keep coming and only the button changes."
+        }
+      }
+    },
+    {
+      "title": "Let people read",
+      "text": "Follow the new text only while the reader is at the bottom. If they scroll up, stay exactly where they are. Show a **Jump to latest** button while there is new text below. It takes them down and starts following again.",
+      "hints": [
+        "When is the question \"am I at the bottom?\" asked?",
+        "Before adding text, not after.",
+        "`const following = el.scrollHeight - el.scrollTop - el.clientHeight < 40;`"
+      ],
+      "phone": {
+        "base": "stages/2.js",
+        "files": { "index.html": "solutions/junior/index.html", "styles.css": "solutions/junior/styles.css" },
+        "fn": "add(text)",
+        "blocks": [
+          "const gap = log.scrollHeight - log.scrollTop - log.clientHeight;",
+          "const following = gap < 40;",
+          "draw(text);",
+          "if (following) log.scrollTop = log.scrollHeight;",
+          "else jump.hidden = false;"
+        ],
+        "extra": ["log.scrollIntoView({ block: 'end' });"]
+      }
+    },
+    {
+      "title": "Half-arrived formatting",
+      "text": "Use `markdown.js`, but never let people see `**`, a lone backtick or half a link. Finished parts must not be rebuilt, so text a reader has selected stays selected. Nothing in the answer can run: no scripts, and no links except `https:`.",
+      "hints": [
+        "What is the last block doing?",
+        "Finished blocks are done. Only the last one changes.",
+        "Redraw the last block, and hold back an unfinished ending."
+      ],
+      "phone": {
+        "base": "stages/3.js",
+        "files": { "index.html": "solutions/junior/index.html", "styles.css": "solutions/junior/styles.css" },
+        "question": {
+          "kind": "Spot it",
+          "ask": "A reader selects the first paragraph while the answer is still arriving. Which drawing line would keep clearing their selection?",
+          "options": [
+            { "text": "`live.replaceWith(next);`" },
+            { "text": "`answer.replaceChildren(...blocks(text).map(toElement));`", "right": true },
+            { "text": "`answer.append(next);`" }
+          ],
+          "why": "It throws away every paragraph and builds them all again for each piece, and a selection cannot outlive the text it was on. Only the last block is still changing, so only that one needs drawing again."
+        }
+      }
+    },
+    {
+      "title": "The train goes into a tunnel",
+      "text": "When the line drops, keep the text, say \"Reconnecting…\" and carry on from where it stopped. No letter is repeated or lost. Wait 1, 2, then 4 seconds between tries. If three tries in a row fail, say so and offer **Try again**. A dropped stream fails with an error named `ConnectionLost`, and `reconnect({ runId, after }, { signal })` from `casebook/agent` picks the run up after event number `after`, though it may resend some events you already have. Each event carries a `seq` number, added by this helper rather than by AG-UI. The numbers only go up, but not always by one. Ask about a **train** to lose the line once, or a **tunnel** to lose it for good.",
+      "hints": [
+        "Read the `seq` numbers after reconnecting.",
+        "Remember the last one you used.",
+        "`if (event.seq <= last) continue;`"
+      ],
+      "phone": {
+        "base": "stages/4.js",
+        "files": { "index.html": "solutions/junior/index.html", "styles.css": "solutions/junior/styles.css" },
+        "fn": "async read(events)",
+        "blocks": [
+          "for await (const event of events) {",
+          "if (event.seq <= last) continue;",
+          "last = event.seq;",
+          "tries = 0;",
+          "handle(event);",
+          "}"
+        ],
+        "extra": ["last++;", "text = '';"]
+      }
+    },
+    {
+      "title": "Legal calls",
+      "text": "\"Stop must mean stop, and an unfinished answer must never look finished.\" A stopped answer keeps its text and is labelled \"You stopped this answer\". One that ran out of room is labelled \"This answer was cut short\" and offers **Continue**. A finished one has no label. On this tape, the `metadata.finishReason` of the `RUN_FINISHED` event is `'length'` when the answer ran out of room. **Continue** asks again with `start({ text, continue: true })`, which carries on from the paragraph that was cut. Ask how **long** the walk is to see one.",
+      "hints": [
+        "How many ways can an answer end?",
+        "Finished, stopped, cut short, lost, failed.",
+        "One `ending` value, and one label for each."
+      ],
+      "phone": {
+        "base": "solutions/junior/main.js",
+        "files": { "index.html": "solutions/junior/index.html", "styles.css": "solutions/junior/styles.css" },
+        "question": {
+          "ask": "Which of these endings has no label?",
+          "options": [
+            { "text": "Stopped by the reader" },
+            { "text": "Cut short because it ran out of room" },
+            { "text": "Finished", "right": true },
+            { "text": "Lost when the line dropped" }
+          ],
+          "why": "Only a finished answer is whole, so only it may look as if nothing happened. Each of the others says what happened, so nobody takes part of an answer for all of it."
+        }
+      }
+    }
+  ],
+  "rubric": [
+    { "area": "Correct", "junior": "Streams, stops, and does not fight the reader.", "mid": "No broken marks, no repeated letters.", "staff": "Every ending is true." },
+    { "area": "Safe", "junior": "No `innerHTML`.", "mid": "Links checked against a list of what is allowed.", "staff": "Treats the model's words as someone else's text, everywhere." },
+    { "area": "Cost", "junior": "Works.", "mid": "Redraws one block.", "staff": "Draws once per frame however fast pieces arrive, and can say why." },
+    { "area": "Access", "junior": "Can be stopped by keyboard.", "mid": "Two short announcements.", "staff": "Has listened to it." },
+    { "area": "Explains", "junior": "Why the page jumped.", "mid": "Why pieces are not words.", "staff": "What to record when answers fail in the real world." }
+  ],
+  "mistakes": [
+    "Checking for the bottom after adding the text, when the new text has already pushed it away.",
+    "Closing unfinished marks with a guess, so bold text flickers on and off.",
+    "Blocking `javascript:` by searching for that word. Allow `https:` and nothing else.",
+    "Restarting the answer after a drop and showing a different one.",
+    "Showing a cut-off answer with the same look as a finished one."
+  ],
+  "followUps": [
+    { "ask": "Pieces arrive 200 times a second. What do you do?", "covers": "Collect them and draw once per frame." },
+    { "ask": "Where should the number of the last event live, so a reload can carry on?", "covers": "With the run, in storage or in the address. And the server must be able to replay." },
+    { "ask": "The answer contains an image link to another site. Show it?", "covers": "Not by default. Loading it can send data out in the address." },
+    { "ask": "How do you test this without a model?", "covers": "Like here: recorded events with awkward cuts, drops and repeats." }
+  ],
+  "answers": {
+    "junior": "One `AbortController` per answer, and the bottom checked before each piece is added. Each piece redraws only the last block from `markdown.js`, with any unfinished mark held back, and links that are not `https:` become plain text. One loop reads the events, skips any `seq` it has had, and reconnects after 1, 2 and 4 seconds. How that loop ends picks the label.",
+    "mid": "`createReader({ onText, onEnd, onRetry })` deals with events, numbers and reconnecting, and knows nothing about the page. `createAnswer(element)` deals with blocks: it keeps the text, splits it with `blocks()`, and redraws only the last one with its unfinished ending held back. The page code joins the two and owns the button and the scrolling.",
+    "staff": "The same, with pieces collected and drawn once per frame, however fast they arrive. Each answer has one `ending` value, and its label is drawn from that value alone, so the two cannot disagree. Two endings offer a next step: **Continue** asks for the rest of a cut answer, and **Try again** picks up a dropped run where it stopped. Links that stay get `rel=\"noreferrer\"`, and a reader at the bottom stays there when the window is resized."
+  }
+}
