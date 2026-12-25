@@ -3,7 +3,7 @@
   var deck = document.querySelector('[data-deck]'), actions = document.querySelector('[data-deck-actions]');
   if (!deck) return;
   var data, queue = [], card, flipped = false, state = load();
-  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function reduce() { return window.CasebookPrefs ? CasebookPrefs.reducedMotion() : matchMedia('(prefers-reduced-motion: reduce)').matches; }
 
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
@@ -57,7 +57,7 @@
     save();
     if (!ok) queue.splice(Math.min(3, queue.length), 0, card);
     var el = deck.firstChild;
-    if (reduce || !el.animate) return next();
+    if (reduce() || !el.animate) return next();
     el.animate([{ transform: el.style.transform || 'none', opacity: 1 }, { transform: 'translateX(' + (ok ? 120 : -120) + '%) rotate(' + (ok ? 12 : -12) + 'deg)', opacity: 0 }],
       { duration: 220, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }).onfinish = next;
   }

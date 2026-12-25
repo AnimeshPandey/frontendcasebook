@@ -64,6 +64,22 @@ test('flashcards: flip then grade moves to the next card', async ({ page }) => {
   await expect(page.locator('[data-cards-count]')).toHaveText('0 due, 15 new');
 });
 
+test('flashcards: the site Motion setting stops the card flying out', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('casebook-prefs-v1', JSON.stringify({ motion: 'reduce' }));
+    const animate = Element.prototype.animate;
+    window.__flights = 0;
+    Element.prototype.animate = function (...a) { if (this.closest('[data-deck]')) window.__flights++; return animate.apply(this, a); };
+  });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/book/cards/');
+  const first = await page.locator('.book-card__q').textContent();
+  await page.getByRole('button', { name: /Show answer/ }).click();
+  await page.getByRole('button', { name: /Knew it/ }).click();
+  await expect(page.locator('.book-card__q')).not.toHaveText(first || '');
+  expect(await page.evaluate(() => window.__flights)).toBe(0);
+});
+
 test('drill: hint, answer, rating, and the rating lands in the flashcards schedule', async ({ page }) => {
   await page.goto('/book/drill/');
   const q = page.locator('.book-card__q');
