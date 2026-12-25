@@ -303,6 +303,21 @@ test('the interview keeps time, hides hints and holds the answers', async ({ pag
   await expect($(page, 'answers-list')).toBeVisible();
 });
 
+test('the page holds still while the editor loads', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'phones start with blocks');
+  await page.route('**/vendor/codemirror.js', async (route) => {
+    await new Promise((done) => setTimeout(done, 1_000));
+    await route.continue();
+  });
+  await page.goto(PAGE);
+  await $(page, 'begin-interview').click();
+  const blocks = page.locator('[data-mode="blocks"]');
+  await expect(blocks).toBeVisible();
+  const before = (await blocks.boundingBox())!.y;
+  await expect(page.locator('.cm-content')).toBeVisible();
+  expect((await blocks.boundingBox())!.y).toBe(before);
+});
+
 test('in an interview, passing a stage brings the next one', async ({ page }) => {
   await page.goto(PAGE);
   await $(page, 'begin-interview').click();

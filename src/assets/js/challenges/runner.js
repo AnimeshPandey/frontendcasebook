@@ -120,6 +120,7 @@ async function setMode(mode) {
   }
   state.mode = mode;
   root.classList.toggle('is-typing', mode === 'type');
+  root.classList.toggle('is-blocks', mode === 'blocks');
   $('typing').hidden = mode !== 'type';
   for (const button of $$('mode')) button.setAttribute('aria-pressed', button.dataset.mode === mode);
   drawBlocks();
