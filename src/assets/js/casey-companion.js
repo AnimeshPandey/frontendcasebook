@@ -10,6 +10,7 @@
 
   var STORAGE_KEY = 'casebook-companion-v1';
   var NAP_AFTER_MS = 120000;
+  var PERK_MS = 1400;
   var TONE_KEY = 'casebook-tone';
   var VISITED_KEY = 'casebook-visited';
 
@@ -873,16 +874,18 @@
 
     var lastActive = Date.now();
     var napping = false;
+    var wakingUntil = 0;
     var voiceOn = false;
     function wakeUp() {
       lastActive = Date.now();
       if (!napping) return;
       napping = false;
+      wakingUntil = lastActive + PERK_MS;
       setPose('perk', { force: true });
       setTimeout(function () {
         if (napping) return;
         setPose(currentChapter ? chapterPose(currentChapter, !!getHint(caseyData, currentChapter, currentTone)) : 'idle', { force: true });
-      }, 1400);
+      }, PERK_MS);
     }
     ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (t) {
       window.addEventListener(t, wakeUp, { passive: true });
@@ -911,7 +914,7 @@
           function () { return currentTone; },
           cards,
           function () {
-            if (napping) return null;
+            if (napping || Date.now() < wakingUntil) return null;
             if (!currentChapter) return 'idle';
             var hint = getHint(caseyData, currentChapter, currentTone);
             return chapterPose(currentChapter, !!hint);
@@ -1218,7 +1221,7 @@
         function () { return currentTone; },
         cards,
         function () {
-          if (napping) return null;
+          if (napping || Date.now() < wakingUntil) return null;
           if (!currentChapter) return 'idle';
           var hint = getHint(caseyData, currentChapter, currentTone);
           return chapterPose(currentChapter, !!hint);

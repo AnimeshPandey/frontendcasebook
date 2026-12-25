@@ -1,3 +1,5 @@
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { test, expect } from '@playwright/test';
 import { resetCasebookStorage, waitForCaseyCompanion } from './helpers';
 
@@ -89,5 +91,24 @@ test.describe('Casey delight', () => {
     await page.keyboard.press('Shift');
     await page.clock.runFor(500);
     await expect(avatar).toHaveAttribute('src', /\/perk\.webp/);
+  });
+
+  test('a blink does not cut the wake-up perk short', async ({ page }) => {
+    const cfg = JSON.parse(readFileSync(join(__dirname, '../../src/assets/casey/casey-interactions.json'), 'utf8'));
+    for (const rule of cfg.interactions) if (rule.id === 'blink') Object.assign(rule, { intervalMsMin: 100, intervalMsMax: 100, durationMs: 1 });
+    await page.route('**/casey-interactions.json', (route) => route.fulfill({ json: cfg }));
+    await page.clock.install();
+    await page.goto(CASE);
+    await waitForCaseyCompanion(page);
+    const avatar = page.locator('[data-casey-avatar]').first();
+    await expect(avatar).toHaveClass(/casey-breathing/, { timeout: 15_000 });
+    await page.clock.runFor(126_000);
+    await expect(avatar).toHaveAttribute('src', /\/sleep\.webp/);
+    await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1_000));
+    await page.keyboard.press('Shift');
+    await page.clock.runFor(1_000);
+    await expect(avatar).toHaveAttribute('src', /\/perk\.webp/);
+    await page.clock.runFor(500);
+    await expect(avatar).not.toHaveAttribute('src', /\/perk\.webp/);
   });
 });
