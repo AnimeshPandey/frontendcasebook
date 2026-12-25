@@ -12,7 +12,7 @@ permalink: /open-source/index.html
 <div class="casebook-hub tool">
   <header class="casebook-hub__hero">
     <h1 class="casebook-hub__title">Open source</h1>
-    <p class="casebook-hub__subtitle">The checks behind the cases, as tools you can run on your own code: npm packages for your terminal and CI, and plugins for Claude Code. Every finding links the case that shows the bug and the fix.</p>
+    <p class="casebook-hub__subtitle">The checks behind the cases, as tools you can run on your own code: npm packages for your terminal and CI, a GitHub Action for pull requests, and plugins for Claude Code. Every finding links the case that shows the bug and the fix.</p>
   </header>
   <h2 class="tool-group">npm packages</h2>
   <ul class="tool-list" role="list">
@@ -38,9 +38,21 @@ permalink: /open-source/index.html
   </li>
   {% endfor %}
   </ul>
+  <h2 class="tool-group">GitHub Action</h2>
+  <ul class="tool-list" role="list">
+  {% for p in opensource.actions %}
+  <li class="tool-list__item tool-section" id="{{ p.id }}">
+    <h3 class="tool-section__title">{{ p.title }}: <code>{{ p.name }}</code></h3>
+    <p>{{ p.summary }}</p>
+    <pre class="tool-code"><code>{{ p.run }}</code></pre>
+    <p class="tool-note">{{ p.reads }} MIT. <a href="{{ p.repo }}#readme">Source and README</a></p>
+  </li>
+  {% endfor %}
+  </ul>
   <h2 class="tool-group">How to trust them</h2>
   <ul class="tool-built">
     <li>Each package reads only what you give it and sends nothing anywhere. The exceptions: explain's <code>--url</code> makes one HEAD request to the address you type; support-claims, without <code>--data</code>, downloads the current web-features data from the npm registry and unpkg; layout-lint and pr-shots open the addresses you give them in your own browser.</li>
+    <li>The GitHub Action runs on your own runner: it installs the lint rules with ESLint and Stylelint, and uses the job token only to list a pull request's files.</li>
     <li>No package has a runtime dependency, so installing one adds one package to your tree.</li>
     <li>The source and tests are public, and each rule or check links the case that explains it, so you can see why it fires before you trust it.</li>
     <li>Report a security problem privately through the <a href="{{ opensource.security }}">security policy</a>; anything else goes in an issue on the repository.</li>

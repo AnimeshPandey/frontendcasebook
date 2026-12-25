@@ -1,0 +1,25 @@
+name: Explain MCP server tests
+
+on:
+  push:
+    branches: ["main"]
+    paths: ["packages/explain-mcp/**", "packages/explain/**", "src/assets/js/tools/**", "lib/tool-cases.json", "lib/log-signatures.json", "lib/error-messages.json", "tests/fixtures/tools/**", ".github/workflows/explain-mcp.yml"]
+  pull_request:
+    paths: ["packages/explain-mcp/**", "packages/explain/**", "src/assets/js/tools/**", "lib/tool-cases.json", "lib/log-signatures.json", "lib/error-messages.json", "tests/fixtures/tools/**", ".github/workflows/explain-mcp.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/explain-mcp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm test
