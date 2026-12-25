@@ -1,9 +1,9 @@
-# eslint-plugin-casebook
+# @frontendcasebook/eslint-plugin
 
 ESLint and Stylelint rules for faults that [The Frontend Casebook](https://frontendcasebook.com/) documents. Each rule reports the broken code its case shows, accepts the fix and the exceptions that case allows, and ends its message with a link to the case.
 
 ```sh
-npm install --save-dev eslint-plugin-casebook
+npm install --save-dev @frontendcasebook/eslint-plugin
 ```
 
 It needs Node 20.19 or later, ESLint 9 or later for the ESLint rules, and Stylelint 16 or later for the Stylelint rules.
@@ -38,13 +38,13 @@ jobs:
       - run: npx casebook-lint src
 ```
 
-It needs `eslint-plugin-casebook`, `eslint` and `stylelint` in your dev dependencies. Pass `--format text` for plain lines instead.
+It needs `@frontendcasebook/eslint-plugin`, `eslint` and `stylelint` in your dev dependencies. Pass `--format text` for plain lines instead.
 
 ## ESLint
 
 ```js
 // eslint.config.js
-import casebook from 'eslint-plugin-casebook';
+import casebook from '@frontendcasebook/eslint-plugin';
 
 export default [
   { files: ['**/*.jsx'], languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } } },
@@ -57,8 +57,8 @@ The first entry lets ESLint's default parser read JSX, which the React rules nee
 ```js
 export default [
   {
-    plugins: { casebook },
-    rules: { 'casebook/fetch-in-effect-needs-cleanup': 'error' },
+    plugins: { '@frontendcasebook': casebook },
+    rules: { '@frontendcasebook/fetch-in-effect-needs-cleanup': 'error' },
   },
 ];
 ```
@@ -78,7 +78,7 @@ export default [
 
 ```js
 // stylelint.config.js
-import { recommended } from 'eslint-plugin-casebook/stylelint';
+import { recommended } from '@frontendcasebook/eslint-plugin/stylelint';
 
 export default recommended;
 ```
@@ -86,22 +86,22 @@ export default recommended;
 Or register the plugins and name the rules:
 
 ```js
-import plugins from 'eslint-plugin-casebook/stylelint';
+import plugins from '@frontendcasebook/eslint-plugin/stylelint';
 
 export default {
   plugins,
-  rules: { 'casebook/no-100vh': true },
+  rules: { '@frontendcasebook/no-100vh': true },
 };
 ```
 
 | Rule | Reports | Accepts | Case |
 |---|---|---|---|
-| `casebook/outline-none-needs-focus-visible` | `outline: none`, `outline: 0` or `outline-style: none` in any rule, `* { outline: none }` included | the same inside `:focus:not(:focus-visible)` | [:focus-visible vs outline: none](https://frontendcasebook.com/focus-visible-not-outline-none/) |
-| `casebook/no-100vh` | `100vh` in a height, min-height, max-height or block-size | `100vh` followed in the same rule by the same property in `dvh`, `svh` or `lvh` | [100vh on Mobile (Address Bar)](https://frontendcasebook.com/viewport-units-mobile/) |
-| `casebook/no-100vw` | `100vw` in a width, min-width or inline-size | `100%`, `auto`, and `100vw` in a max-width | [The One Pixel That Broke the Layout](https://frontendcasebook.com/horizontal-scroll-one-pixel/) |
-| `casebook/content-visibility-needs-intrinsic-size` | `content-visibility: auto` with no `contain-intrinsic-size`, `-height` or `-block-size` in the same rule | `content-visibility: hidden` | [content-visibility for Long Pages](https://frontendcasebook.com/content-visibility-sections/) |
-| `casebook/no-layout-animation` | transitions of `left`, `right`, `top`, `bottom`, `inset`, `width`, `height`, `margin` or `padding`, and keyframes that set them | `transform`, `opacity`, colours, shadows and `all` | [transform/opacity vs layout properties](https://frontendcasebook.com/css-transition-gpu/) |
-| `casebook/will-change-from-script` | `will-change` other than `auto` in a stylesheet | `will-change: auto` | [will-change: Use Sparingly](https://frontendcasebook.com/will-change-sparingly/) |
+| `@frontendcasebook/outline-none-needs-focus-visible` | `outline: none`, `outline: 0` or `outline-style: none` in any rule, `* { outline: none }` included | the same inside `:focus:not(:focus-visible)` | [:focus-visible vs outline: none](https://frontendcasebook.com/focus-visible-not-outline-none/) |
+| `@frontendcasebook/no-100vh` | `100vh` in a height, min-height, max-height or block-size | `100vh` followed in the same rule by the same property in `dvh`, `svh` or `lvh` | [100vh on Mobile (Address Bar)](https://frontendcasebook.com/viewport-units-mobile/) |
+| `@frontendcasebook/no-100vw` | `100vw` in a width, min-width or inline-size | `100%`, `auto`, and `100vw` in a max-width | [The One Pixel That Broke the Layout](https://frontendcasebook.com/horizontal-scroll-one-pixel/) |
+| `@frontendcasebook/content-visibility-needs-intrinsic-size` | `content-visibility: auto` with no `contain-intrinsic-size`, `-height` or `-block-size` in the same rule | `content-visibility: hidden` | [content-visibility for Long Pages](https://frontendcasebook.com/content-visibility-sections/) |
+| `@frontendcasebook/no-layout-animation` | transitions of `left`, `right`, `top`, `bottom`, `inset`, `width`, `height`, `margin` or `padding`, and keyframes that set them | `transform`, `opacity`, colours, shadows and `all` | [transform/opacity vs layout properties](https://frontendcasebook.com/css-transition-gpu/) |
+| `@frontendcasebook/will-change-from-script` | `will-change` other than `auto` in a stylesheet | `will-change: auto` | [will-change: Use Sparingly](https://frontendcasebook.com/will-change-sparingly/) |
 
 ## When a rule is wrong for one line
 
@@ -113,11 +113,11 @@ Each case names situations where the reported code is right:
 Turn the rule off for that line and say why, as the key prop case asks:
 
 ```js
-// eslint-disable-next-line casebook/no-index-key -- static list, never reordered
+// eslint-disable-next-line @frontendcasebook/no-index-key -- static list, never reordered
 ```
 
 ```css
-/* stylelint-disable-next-line casebook/no-layout-animation -- the accordion has to push content down */
+/* stylelint-disable-next-line @frontendcasebook/no-layout-animation -- the accordion has to push content down */
 ```
 
 `no-html-from-data` is the noisiest rule by design: the innerHTML case asks for a review of every value that reaches an HTML sink. On this site's own scripts it reports 592 places in 252 files, 242 of them demo files that build their markup from internal state.
@@ -127,6 +127,7 @@ Turn the rule off for that line and say why, as the key prop case asks:
 - The ESLint rules read the code as written. A value passed through a variable or another module is not followed. For example, `no-html-from-data` cannot tell that a variable holds escaped text, and `no-index-key` only sees keys written inside the `.map()` callback.
 - The tests parse JavaScript and JSX with ESLint's default parser. The rules use only standard ESTree nodes, but they have not been tested with `typescript-eslint`'s parser.
 - The Stylelint rules read one stylesheet at a time, so a `:focus-visible` style in another file does not count.
+- `no-index-key` and `context-value-memo` overlap `eslint-plugin-react`'s `react/no-array-index-key` and `react/jsx-no-constructed-context-values`. If you use both plugins, turn one of each pair off.
 
 ## Tests
 
@@ -135,6 +136,10 @@ npm test
 ```
 
 The tests run ESLint's `RuleTester` and Stylelint's `lint()` on the code each case shows: its broken code must be reported, and its fix and allowed exceptions must not be. A third test checks that every rule links a case that is live in `src/_data/manifest.json`.
+
+## Releases
+
+A tag named `eslint-plugin-v<version>`, matching `version` in `package.json`, runs `.github/workflows/publish-eslint-plugin.yml`, which publishes to npm through trusted publishing, with no stored token.
 
 ## Licence
 

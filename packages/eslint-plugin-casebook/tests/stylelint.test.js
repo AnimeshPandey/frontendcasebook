@@ -10,7 +10,7 @@ async function warnings(ruleName, code) {
 
 // Each rule: the case's broken code is reported once per fault, its fix and allowed exceptions are not.
 const cases = {
-  'casebook/outline-none-needs-focus-visible': {
+  '@frontendcasebook/outline-none-needs-focus-visible': {
     bad: ['* { outline: none }', '*:focus { outline: none }', '.cbk-fv-broken:focus { outline: none !important; }', 'button { outline: 0; }', 'a { outline-style: none; }'],
     good: [
       `*:focus:not(:focus-visible) {
@@ -24,7 +24,7 @@ const cases = {
       '.ring:focus-visible { outline: 2px solid transparent; box-shadow: 0 0 0 3px var(--ring); }',
     ],
   },
-  'casebook/no-100vh': {
+  '@frontendcasebook/no-100vh': {
     bad: ['.checkout { height: 100vh; }', '.shell { min-height: calc(100vh - 64px); }', '.app { min-height: 100dvh; min-height: 100vh; }'],
     good: [
       `.checkout {
@@ -35,7 +35,7 @@ const cases = {
       '.bar { height: 50vh; width: 100vh; }',
     ],
   },
-  'casebook/no-100vw': {
+  '@frontendcasebook/no-100vw': {
     bad: [`/* ✗ 100vw counts the space under a classic scrollbar */
 .hero {
   width: 100vw;       /* 1000px, but only 985px is free */
@@ -43,7 +43,7 @@ const cases = {
 }`, '.band { min-width: 100vw; }'],
     good: ['.hero { width: 100%;        /* always fits the content area */ }', '.bleed { width: auto; }', '.x { height: 100vw; }', '.menu { width: 360px; max-width: calc(100vw - 16px); }'],
   },
-  'casebook/content-visibility-needs-intrinsic-size': {
+  '@frontendcasebook/content-visibility-needs-intrinsic-size': {
     bad: ['.entry { content-visibility: auto; }'],
     good: [
       `.entry {
@@ -54,7 +54,7 @@ const cases = {
       '.entry { content-visibility: auto; contain-intrinsic-height: auto 300px; }',
     ],
   },
-  'casebook/no-layout-animation': {
+  '@frontendcasebook/no-layout-animation': {
     bad: [
       `@keyframes cbk-ctg-left {
   0%   { left: 4px; }
@@ -76,7 +76,7 @@ const cases = {
       '.x { transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1); }',
     ],
   },
-  'casebook/will-change-from-script': {
+  '@frontendcasebook/will-change-from-script': {
     bad: ['.cbk-wc .card { will-change: transform, opacity; }', '* { will-change: transform; }'],
     good: ['.card { will-change: auto; }', '.card { transform: translateY(0); transition: transform 200ms; }'],
   },
@@ -87,7 +87,7 @@ for (const [rule, { bad, good }] of Object.entries(cases)) {
     for (const code of bad) {
       const w = await warnings(rule, code);
       assert.equal(w.length, 1, `${code}\n${w.join('\n')}`);
-      assert.match(w[0], /See https:\/\/frontendcasebook\.com\/[a-z0-9-]+\/ \(casebook\//);
+      assert.match(w[0], /See https:\/\/frontendcasebook\.com\/[a-z0-9-]+\/ \(@frontendcasebook\//);
     }
   });
   test(`${rule} accepts the case's fix`, async () => {

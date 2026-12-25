@@ -27,8 +27,8 @@ const faulty = {
 test('reports each fault with its file, line and case link, and fails', () => {
   const r = run(project(faulty), ['src']);
   assert.equal(r.status, 1);
-  assert.match(r.stdout, /^src\/Login\.jsx:2:3 .+https:\/\/frontendcasebook\.com\/oauth-pkce-spa-session\/ \(casebook\/no-token-in-local-storage\)$/m);
-  assert.match(r.stdout, /^src\/app\.css:1:9 .+https:\/\/frontendcasebook\.com\/viewport-units-mobile\/.* \(casebook\/no-100vh\)$/m);
+  assert.match(r.stdout, /^src\/Login\.jsx:2:3 .+https:\/\/frontendcasebook\.com\/oauth-pkce-spa-session\/ \(@frontendcasebook\/no-token-in-local-storage\)$/m);
+  assert.match(r.stdout, /^src\/app\.css:1:9 .+https:\/\/frontendcasebook\.com\/viewport-units-mobile\/.* \(@frontendcasebook\/no-100vh\)$/m);
   assert.match(r.stdout, /^2 faults in 2 files\.$/m);
 });
 
@@ -42,12 +42,20 @@ test('skips node_modules when given the whole project', () => {
 test('on GitHub Actions it writes annotations the pull request shows on each line', () => {
   const r = run(project(faulty), ['src'], { GITHUB_ACTIONS: 'true' });
   assert.equal(r.status, 1);
-  assert.match(r.stdout, /^::warning file=src\/Login\.jsx,line=2,col=3,title=casebook\/no-token-in-local-storage::.+oauth-pkce-spa-session/m);
-  assert.match(r.stdout, /^::warning file=src\/app\.css,line=1,col=9,title=casebook\/no-100vh::/m);
+  assert.match(r.stdout, /^::warning file=src\/Login\.jsx,line=2,col=3,title=@frontendcasebook\/no-token-in-local-storage::.+oauth-pkce-spa-session/m);
+  assert.match(r.stdout, /^::warning file=src\/app\.css,line=1,col=9,title=@frontendcasebook\/no-100vh::/m);
 });
 
 test('clean code passes', () => {
   const r = run(project({ 'a.js': "sessionStorage.setItem('theme', 'dark');\n", 'a.css': '.a { height: 100dvh; }\n' }));
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /^No Casebook faults in 2 files\.$/m);
+});
+
+test('skips a file outside the folder it runs from, without counting it as a fault', () => {
+  const outside = path.join(project(faulty), 'src/Login.jsx');
+  const r = run(project({ 'a.js': "sessionStorage.setItem('theme', 'dark');\n" }), [outside, 'a.js']);
+  assert.equal(r.status, 0, r.stdout);
+  assert.doesNotMatch(r.stdout, /undefined|ignored/);
+  assert.match(r.stdout, /^No Casebook faults in 1 file\.$/m);
 });
