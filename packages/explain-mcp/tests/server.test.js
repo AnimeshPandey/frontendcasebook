@@ -1,7 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 
@@ -84,11 +86,14 @@ test('an unknown message says no case covers it, without inventing one', async (
 });
 
 test('bad input is a tool error the model can read, not a crash', async () => {
+  const bad = join(tmpdir(), `explain-mcp-${process.pid}.json.gz`);
+  writeFileSync(bad, Buffer.from([0x1f, 0x8b, 0, 0, 1, 2, 3]));
   for (const [tool, args, msg] of [
     ['explain_axe', {}, /either text or path/],
     ['explain_axe', { text: 'x', path: 'y' }, /either text or path/],
     ['explain_axe', { path: '/no/such/file.json' }, /No file at/],
     ['explain_lighthouse', { path: fx('axe-two-pages.json') }, /looks like axe output.*explain_axe/],
+    ['explain_trace', { path: bad }, /not valid gzip/],
   ]) {
     const r = await call(tool, args);
     assert.equal(r.isError, true, tool);

@@ -49,8 +49,15 @@ function read({ text, path }) {
   const stat = statSync(path, { throwIfNoEntry: false });
   if (!stat?.isFile()) throw new ToolError(`No file at ${path}.`);
   if (stat.size > MAX_MB * 1024 * 1024) throw new ToolError(`${path} is over ${MAX_MB} MB. Pass the part that matters.`);
-  const buf = readFileSync(path);
-  return { text: (buf[0] === 0x1f && buf[1] === 0x8b ? gunzipSync(buf) : buf).toString('utf8'), name: basename(path) };
+  let buf = readFileSync(path);
+  if (buf[0] === 0x1f && buf[1] === 0x8b) {
+    try {
+      buf = gunzipSync(buf, { maxOutputLength: MAX_MB * 1024 * 1024 });
+    } catch {
+      throw new ToolError(`${path} is not valid gzip, or unpacks to over ${MAX_MB} MB.`);
+    }
+  }
+  return { text: buf.toString('utf8'), name: basename(path) };
 }
 
 function render(r) {
