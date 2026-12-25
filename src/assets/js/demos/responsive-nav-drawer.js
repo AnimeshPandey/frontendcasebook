@@ -58,7 +58,7 @@ function setup(vp, mode) {
   const drawer = $('[data-drawer]');
   const backdrop = $('[data-backdrop]');
   const openBtn = $('[data-open]');
-  const set = (k, text, bad) => { const el = $(`[data-${k}]`); el.textContent = text; el.style.color = bad ? BAD : OK; };
+  const set = (k, text, bad) => { const el = $(`[data-${k}]`); el.textContent = text; el.style.color = bad ? BAD : OK; el.dataset.mark = bad ? 'bad' : 'ok'; };
   let before = 0;
   let isOpen = false;
 

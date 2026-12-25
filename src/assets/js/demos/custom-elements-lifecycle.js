@@ -86,14 +86,14 @@ function setup(vp, mode) {
       const r = t.rate();
       const out = t.querySelector('[data-rate]');
       out.textContent = `${r.toFixed(1)} ticks/s`;
-      out.style.color = r > 1.4 ? BAD : 'var(--casebook-ink-muted)';
+      out.style.color = r > 1.4 ? BAD : 'var(--casebook-ink-muted)'; if (r > 1.4) out.dataset.mark = 'bad'; else delete out.dataset.mark;
     });
     const expected = list.querySelectorAll(tag).length;
     $('[data-timers]').textContent = `${timers.size} for ${expected} ticker${expected === 1 ? '' : 's'}`;
-    $('[data-timers]').style.color = timers.size > expected ? BAD : OK;
+    $('[data-timers]').style.color = timers.size > expected ? BAD : OK; $('[data-timers]').dataset.mark = timers.size > expected ? 'bad' : 'ok';
     $('[data-req]').textContent = String(requests);
     $('[data-orphan]').textContent = String(orphanRequests);
-    $('[data-orphan]').style.color = orphanRequests ? BAD : OK;
+    $('[data-orphan]').style.color = orphanRequests ? BAD : OK; $('[data-orphan]').dataset.mark = orphanRequests ? 'bad' : 'ok';
   };
   const ui = setInterval(paint, 500);
   teardown = () => { clearInterval(ui); timers.forEach((_, id) => clearInterval(id)); timers.clear(); };

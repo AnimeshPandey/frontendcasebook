@@ -40,7 +40,7 @@ function setup(vp, mode) {
   const frames = vp.querySelectorAll('[data-frame]');
   const a = vp.querySelector('[data-a]');
   const b = vp.querySelector('[data-b]');
-  const line = (el, text, bad) => { el.innerHTML = text; el.style.color = bad ? BAD : OK; };
+  const line = (el, text, bad) => { el.innerHTML = text; el.style.color = bad ? BAD : OK; el.dataset.mark = bad ? 'bad' : 'ok'; };
 
   const update = () => {
     const w = Number(range.value);

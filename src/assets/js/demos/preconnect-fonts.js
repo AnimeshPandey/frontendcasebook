@@ -87,10 +87,10 @@ function setup(vp, mode) {
         <div class="dk-relative dk-h-10 dk-bg-border dk-r-2">${row.parts.map(([a, z, k]) => `<span class="dk-absolute dk-top-0 dk-bottom-0" style="left:${pct(a)};width:${pct(z - a)};background:${color[k]};"></span>`).join('')}</div>
       </div>`).join('') + `<div class="dk-absolute dk-top-0 dk-bottom-0 dk-border-left-2-dashed-ok" aria-hidden="true" style="left:${pct(p.ready)};"></div>`;
     $('[data-vis]').textContent = `${(p.ready / 1000).toFixed(2)} s`;
-    $('[data-vis]').style.color = p.ready > 1500 ? BAD : OK;
+    $('[data-vis]').style.color = p.ready > 1500 ? BAD : OK; $('[data-vis]').dataset.mark = p.ready > 1500 ? 'bad' : 'ok';
     $('[data-conns]').textContent = p.conns;
     $('[data-waste]').textContent = p.wasted ? `${p.wasted} ms` : 'None';
-    $('[data-waste]').style.color = p.wasted ? BAD : OK;
+    $('[data-waste]').style.color = p.wasted ? BAD : OK; $('[data-waste]').dataset.mark = p.wasted ? 'bad' : 'ok';
     $('[data-headnote]').textContent = p.swap ? `Invisible for 3 s, then shown in a fallback font, then swapped at ${(p.ready / 1000).toFixed(2)} s.` : `Invisible until the font arrives at ${(p.ready / 1000).toFixed(2)} s.`;
     return p;
   };

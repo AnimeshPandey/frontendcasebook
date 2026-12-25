@@ -44,7 +44,7 @@ function setup(vp, mode) {
     out.textContent = good
       ? `${forward ? 'Next' : 'Previous'} moved ${Math.abs(Math.round(moved))} px ${forward ? 'forward' : 'back'}.`
       : `${forward ? 'Next' : 'Previous'} ${moved === 0 ? 'did nothing' : 'moved the wrong way'}.`;
-    out.style.color = good ? OK : BAD;
+    out.style.color = good ? OK : BAD; out.dataset.mark = good ? 'ok' : 'bad';
     read();
   };
 
@@ -53,7 +53,7 @@ function setup(vp, mode) {
     fill();
     read();
     $('[data-status]').textContent = 'Press Next.';
-    $('[data-status]').style.color = '';
+    $('[data-status]').style.color = ''; delete $('[data-status]').dataset.mark;
   }));
   $('[data-next]').addEventListener('click', () => go(true));
   $('[data-prev]').addEventListener('click', () => go(false));

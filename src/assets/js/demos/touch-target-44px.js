@@ -2,6 +2,7 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
+const mark = (c) => ({ [OK]: ' data-mark="ok"', [BAD]: ' data-mark="bad"' })[c] || '';
 const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const TAPS = 200;
 const SPREAD = 7;
@@ -48,7 +49,7 @@ function setup(vp, mode) {
       </div>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;margin-top:4px;font-size:12px;">
-      ${[['edit', 'Hit Edit', OK], ['del', 'Hit Delete', BAD], ['miss', 'Hit nothing', 'var(--casebook-ink-muted)']].map(([k, l, c]) => `<div style="padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="color:var(--casebook-ink-muted);">${l}</div><div data-n="${k}" style="font-size:16px;font-weight:700;color:${c};">-</div></div>`).join('')}
+      ${[['edit', 'Hit Edit', OK], ['del', 'Hit Delete', BAD], ['miss', 'Hit nothing', 'var(--casebook-ink-muted)']].map(([k, l, c]) => `<div style="padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;"><div style="color:var(--casebook-ink-muted);">${l}</div><div data-n="${k}" style="font-size:16px;font-weight:700;color:${c};"${mark(c)}>-</div></div>`).join('')}
     </div>
     <p data-status role="status" style="margin:8px 0 0;font-size:12.5px;color:var(--casebook-ink-muted);"></p>`;
 

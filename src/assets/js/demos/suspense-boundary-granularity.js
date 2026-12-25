@@ -85,9 +85,9 @@ function setup(vp, mode) {
         $('[data-first]').textContent = `${(firstAt / 1000).toFixed(1)} s`;
       }
       $('[data-pops]').textContent = pops;
-      $('[data-pops]').style.color = pops > 3 ? BAD : OK;
+      $('[data-pops]').style.color = pops > 3 ? BAD : OK; $('[data-pops]').dataset.mark = pops > 3 ? 'bad' : 'ok';
       $('[data-shift]').textContent = `${Math.round(shift)} px`;
-      $('[data-shift]').style.color = shift > 2 ? BAD : OK;
+      $('[data-shift]').style.color = shift > 2 ? BAD : OK; $('[data-shift]').dataset.mark = shift > 2 ? 'bad' : 'ok';
       if (shown.size === Object.keys(W).length) $('[data-status]').textContent = `Everything visible after ${((lastReveal - t0) / 1000).toFixed(1)} s.`;
     };
 

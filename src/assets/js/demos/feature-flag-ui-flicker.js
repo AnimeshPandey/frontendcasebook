@@ -59,7 +59,7 @@ function setupBroken(vp) {
       const after = para.getBoundingClientRect().top;
       const shift = Math.round(after - before);
       status.textContent = `Flag arrived after paint: layout shifted ${shift}px under the reader`;
-      status.style.color = 'var(--casebook-critical)';
+      status.style.color = 'var(--casebook-critical)'; status.dataset.mark = 'bad';
       const banner = vp.querySelector('#cbk-ffl-banner');
       if (banner && !PRM) {
         banner.animate(
@@ -68,7 +68,7 @@ function setupBroken(vp) {
         );
       }
     };
-    status.style.color = 'var(--casebook-ink-faint)';
+    status.style.color = 'var(--casebook-ink-faint)'; delete status.dataset.mark;
     setTimeout(insert, PRM ? 50 : 700);
   });
 }
@@ -85,7 +85,7 @@ function setupFixed(vp) {
 
   btn.addEventListener('click', () => {
     status.textContent = 'Flag resolved before paint: 0px shift';
-    status.style.color = 'var(--casebook-ink-faint)';
+    status.style.color = 'var(--casebook-ink-faint)'; delete status.dataset.mark;
   });
 }
 

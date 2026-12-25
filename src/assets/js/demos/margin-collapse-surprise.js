@@ -63,7 +63,7 @@ function setup(vp, mode) {
     const [a, b] = results;
     const same = a.intro === b.intro && a.inside === b.inside && a.between === b.between;
     const out = vp.querySelector('[data-summary]');
-    out.style.color = same ? OK : BAD;
+    out.style.color = same ? OK : BAD; out.dataset.mark = same ? 'ok' : 'bad';
     out.textContent = same
       ? 'Same components, same spacing under a block or a flex parent.'
       : `Same components, different spacing. Under the block parent the heading's margin escapes the card (${a.inside}px inside), and under flex nothing collapses (${b.between}px between cards).`;

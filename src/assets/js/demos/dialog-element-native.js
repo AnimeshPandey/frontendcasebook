@@ -73,7 +73,7 @@ function setup(vp, mode) {
     const el = document.activeElement;
     const inside = box.contains(el);
     readout.textContent = `Focus is on: ${label(el)}${inside ? '' : ' (BEHIND the modal)'}`;
-    readout.style.color = inside ? 'var(--casebook-ink-faint)' : 'var(--casebook-critical)';
+    readout.style.color = inside ? 'var(--casebook-ink-faint)' : 'var(--casebook-critical)'; if (inside) delete readout.dataset.mark; else readout.dataset.mark = 'bad';
     return inside;
   };
   on(document, 'focusin', () => {

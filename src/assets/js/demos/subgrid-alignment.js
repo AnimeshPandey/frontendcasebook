@@ -69,7 +69,7 @@ function setup(vp, mode) {
       });
       const off = Math.round(spread);
       const text = !shared.length ? 'One card per row' : off ? `Off by ${off}px` : 'Line up';
-      return `<div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">${label}</div><div class="dk-fs-15 dk-fw-700" style="color:${!shared.length ? 'var(--casebook-ink)' : off ? BAD : OK};">${text}</div></div>`;
+      return `<div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">${label}</div><div class="dk-fs-15 dk-fw-700" style="color:${!shared.length ? 'var(--casebook-ink)' : off ? BAD : OK};"${!shared.length ? '' : ` data-mark="${off ? 'bad' : 'ok'}"`}>${text}</div></div>`;
     }).join('');
   };
 

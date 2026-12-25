@@ -2,6 +2,7 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
+const mark = (c) => ({ [OK]: ' data-mark="ok"', [BAD]: ' data-mark="bad"' })[c] || '';
 export const STEPS = [
   { name: 'Find two leads' },
   { name: "Draft Ana's email" },
@@ -58,7 +59,7 @@ function setup(vp, mode) {
       return ['once', OK];
     };
     vp.querySelector('[data-out]').innerHTML = `
-      <ol class="dk-m-0 dk-pl-1-5rem dk-grid dk-gap-2">${STEPS.map((s, i) => { const [t, c] = label(s, i); return `<li><span class="dk-flex dk-between dk-gap-8"><span>${s.name}</span><span style="color:${c};">${t}</span></span></li>`; }).join('')}</ol>
+      <ol class="dk-m-0 dk-pl-1-5rem dk-grid dk-gap-2">${STEPS.map((s, i) => { const [t, c] = label(s, i); return `<li><span class="dk-flex dk-between dk-gap-8"><span>${s.name}</span><span style="color:${c};"${mark(c)}>${t}</span></span></li>`; }).join('')}</ol>
       <p class="dk-m-t8">${fixed
         ? `<strong class="dk-ok">Each lead got one email.</strong> The run picked up at the step that was cut off.`
         : `<strong class="dk-bad">Ana and Ben both got the same email twice.</strong> Ana's entry is in the CRM twice as well.`}</p>

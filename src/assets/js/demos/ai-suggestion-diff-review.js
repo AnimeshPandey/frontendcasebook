@@ -24,7 +24,7 @@ function renderBroken(vp) {
     const cents = null; // still loading
     const price = cents == null ? undefined : (cents / 100).toFixed(2);
     vp.querySelector('#cbk-diff-price').textContent = '$' + price; // "$undefined", the real bug
-    vp.querySelector('#cbk-diff-result').style.color = 'var(--casebook-critical)';
+    vp.querySelector('#cbk-diff-result').style.color = 'var(--casebook-critical)'; vp.querySelector('#cbk-diff-result').dataset.mark = 'bad';
   });
 }
 

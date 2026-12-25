@@ -98,7 +98,7 @@ function setup(vp, mode) {
     });
     const total = vp.querySelector('[data-total]');
     total.textContent = fails ? `${fails} layout problems across the two languages.` : 'Both languages lay out correctly.';
-    total.style.color = fails ? BAD : OK;
+    total.style.color = fails ? BAD : OK; total.dataset.mark = fails ? 'bad' : 'ok';
   };
   ro = new ResizeObserver(render);
   ro.observe(vp.querySelector('.cbk-rtl'));

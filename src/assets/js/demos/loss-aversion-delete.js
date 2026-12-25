@@ -54,7 +54,7 @@ function setup(vp, mode) {
     list.innerHTML = live.map((p) => `<li class="dk-flex dk-between dk-items-center dk-gap-8 dk-p-8-0 dk-border-b dk-fs-13 dk-ink"><span><strong>${p.name}</strong><br><span class="dk-fs-12 dk-muted">${meta(p)}</span></span><button type="button" data-del="${p.name}" aria-label="Delete ${p.name}" style="${BTN}padding:4px 10px;font-size:12px;">Delete</button></li>`).join('');
     $('[data-trash]').innerHTML = trash.length ? `<p class="dk-m-10-0-4 dk-fs-12 dk-fw-700 dk-muted">Recently deleted, kept for 30 days</p>` + trash.map((p) => `<div class="dk-flex dk-between dk-items-center dk-gap-8 dk-fs-12-5 dk-muted dk-p-3-0">${p.name}<button type="button" data-restore="${p.name}" style="${BTN}padding:3px 9px;font-size:12px;">Restore</button></div>`).join('') : '';
     $('[data-lost]').textContent = lost ? `${lost}, no way back` : '0';
-    $('[data-lost]').style.color = lost ? BAD : OK;
+    $('[data-lost]').style.color = lost ? BAD : OK; $('[data-lost]').dataset.mark = lost ? 'bad' : 'ok';
   };
 
   const show = (on) => { overlay.hidden = !on; overlay.style.display = on ? 'grid' : 'none'; };

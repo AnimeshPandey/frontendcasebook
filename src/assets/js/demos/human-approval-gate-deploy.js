@@ -17,7 +17,7 @@ function renderBroken(vp) {
   `;
   vp.querySelector('#cbk-appr-propose').addEventListener('click', () => {
     const log = vp.querySelector('#cbk-appr-log');
-    log.style.color = 'var(--casebook-critical)';
+    log.style.color = 'var(--casebook-critical)'; log.dataset.mark = 'bad';
     log.textContent =
       `Proposing: ${PROPOSED_ACTION.tool}(${PROPOSED_ACTION.params.flag}: ${PROPOSED_ACTION.params.from} → ${PROPOSED_ACTION.params.to})\n` +
       `EXECUTED IMMEDIATELY: no review step. Live now.`;

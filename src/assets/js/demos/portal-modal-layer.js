@@ -44,13 +44,13 @@ function setup(vp, mode) {
   const $ = (s) => vp.querySelector(s);
   const portal = $('[data-portal]');
   const log = (html, ok) => {
-    $('[data-log]').insertAdjacentHTML('beforeend', `<li style="margin:2px 0;color:${ok === undefined ? 'var(--casebook-ink)' : ok ? OK : BAD};">${html}</li>`);
+    $('[data-log]').insertAdjacentHTML('beforeend', `<li style="margin:2px 0;color:${ok === undefined ? 'var(--casebook-ink)' : ok ? OK : BAD};"${ok === undefined ? '' : ` data-mark="${ok ? 'ok' : 'bad'}"`}>${html}</li>`);
   };
   const metrics = () => {
     $('[data-ran]').textContent = `${stats.ran} of ${stats.tries}`;
-    $('[data-ran]').style.color = stats.ran < stats.tries ? BAD : OK;
+    $('[data-ran]').style.color = stats.ran < stats.tries ? BAD : OK; $('[data-ran]').dataset.mark = stats.ran < stats.tries ? 'bad' : 'ok';
     $('[data-acc]').textContent = stats.accidental;
-    $('[data-acc]').style.color = stats.accidental ? BAD : OK;
+    $('[data-acc]').style.color = stats.accidental ? BAD : OK; $('[data-acc]').dataset.mark = stats.accidental ? 'bad' : 'ok';
   };
 
   const openFile = (i, why) => {

@@ -35,7 +35,7 @@ Cross-Origin-Embedder-Policy: require-corp</pre>
     <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {
     const p = page(fixed);
-    const row = (x, good, bad) => `<li style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;"><span>${x.name}</span><span style="color:${x.ok ? OK : BAD};">${x.ok ? good : bad}</span>${fixed && x.how ? `<span style="grid-column:1/-1;font-size:12px;color:var(--casebook-ink-muted);overflow-wrap:anywhere;">${x.how}</span>` : ''}</li>`;
+    const row = (x, good, bad) => `<li style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;"><span>${x.name}</span><span style="color:${x.ok ? OK : BAD};" data-mark="${x.ok ? 'ok' : 'bad'}">${x.ok ? good : bad}</span>${fixed && x.how ? `<span style="grid-column:1/-1;font-size:12px;color:var(--casebook-ink-muted);overflow-wrap:anywhere;">${x.how}</span>` : ''}</li>`;
     vp.querySelector('[data-out]').innerHTML = `
       <p style="margin:0 0 4px;"><code>crossOriginIsolated</code> is now true: the filter gets its 8 threads.</p>
       <ul role="list" style="list-style:none;padding:0;margin:0;display:grid;gap:4px;">

@@ -2,6 +2,7 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
+const mark = (c) => ({ [OK]: ' data-mark="ok"', [BAD]: ' data-mark="bad"' })[c] || '';
 const ROWS = 1000;
 const BATCH = 100;
 const DROP_AT = 6;
@@ -84,7 +85,7 @@ function setup(vp, mode) {
     <div class="dk-mt-8 dk-fs-13 dk-lh-16" data-out role="status"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {
     const r = importTwice(fixed);
-    const li = (k, v, c) => `<li class="dk-flex dk-between dk-gap-12"><span>${k}</span><strong style="${c ? `color:${c};` : ''}">${v}</strong></li>`;
+    const li = (k, v, c) => `<li class="dk-flex dk-between dk-gap-12"><span>${k}</span><strong style="${c ? `color:${c};` : ''}"${mark(c)}>${v}</strong></li>`;
     vp.querySelector('[data-out]').innerHTML = `
       <ul class="dk-list-none dk-m-0 dk-p-0 dk-grid dk-gap-2" role="list">
         ${fixed ? li('Bad rows found before sending', n(r.bad.length)) : ''}

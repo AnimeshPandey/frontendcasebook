@@ -2,6 +2,7 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
+const mark = (c) => ({ [OK]: ' data-mark="ok"', [BAD]: ' data-mark="bad"' })[c] || '';
 const BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const RANGES = { '7d': 'Last 7 days', '30d': 'Last 30 days', '90d': 'Last 90 days', '12m': 'Last 12 months' };
 const URL_LAG = 350;
@@ -54,17 +55,17 @@ function setup(vp, mode) {
       b.style.color = on ? 'var(--casebook-bg)' : 'var(--casebook-ink)';
     });
     $('[data-wrong]').textContent = `${wrong} time${wrong === 1 ? '' : 's'}`;
-    $('[data-wrong]').style.color = wrong ? BAD : OK;
+    $('[data-wrong]').style.color = wrong ? BAD : OK; $('[data-wrong]').dataset.mark = wrong ? 'bad' : 'ok';
     $('[data-fetch]').textContent = String(fetches);
     if (picked) {
       $('[data-end]').textContent = RANGES[range].replace('Last ', '');
-      $('[data-end]').style.color = range === picked ? OK : BAD;
+      $('[data-end]').style.color = range === picked ? OK : BAD; $('[data-end]').dataset.mark = range === picked ? 'ok' : 'bad';
     }
   };
 
   const log = (writer, label, value, ignored) => {
     const s = ((performance.now() - t0) / 1000).toFixed(2);
-    $('[data-log]').insertAdjacentHTML('beforeend', `<li><span class="dk-muted">${s} s</span> <strong style="color:${WRITER[writer]};">${label}</strong> ${ignored ? `asked for ${RANGES[value].replace('Last ', '')}: ignored, you already picked` : `→ ${RANGES[value].replace('Last ', '')}`}</li>`);
+    $('[data-log]').insertAdjacentHTML('beforeend', `<li><span class="dk-muted">${s} s</span> <strong style="color:${WRITER[writer]};"${mark(WRITER[writer])}>${label}</strong> ${ignored ? `asked for ${RANGES[value].replace('Last ', '')}: ignored, you already picked` : `→ ${RANGES[value].replace('Last ', '')}`}</li>`);
   };
 
   const write = (writer, label, value) => {
@@ -110,7 +111,7 @@ function setup(vp, mode) {
     $('[data-log]').innerHTML = '';
     $('[data-qs]').textContent = '?range=7d';
     $('[data-end]').textContent = '-';
-    $('[data-end]').style.color = '';
+    $('[data-end]').style.color = ''; delete $('[data-end]').dataset.mark;
     paint();
   };
 

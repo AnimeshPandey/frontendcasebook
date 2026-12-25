@@ -84,7 +84,7 @@ ${SOURCE[mode]}</code></pre>
       const w = found.filter(([rule]) => r.rules[rule] === 'warn').reduce((n, [, c]) => n + c, 0);
       errors += e;
       warnings += w;
-      return [file, 'Linted', `<span style="color:${e ? BAD : w ? WARN : OK};">${n(e, 'error')}, ${n(w, 'warning')}</span>`];
+      return [file, 'Linted', `<span style="color:${e ? BAD : w ? WARN : OK};" data-mark="${e ? 'bad' : w ? 'warn' : 'ok'}">${n(e, 'error')}, ${n(w, 'warning')}</span>`];
     });
     vp.querySelector('[data-out]').innerHTML = `<table class="dk-collapse dk-w-full dk-fs-12-5"><thead><tr><th class="dk-text-start dk-p-4-6" scope="col">File</th><th class="dk-text-start dk-p-4-6" scope="col">ESLint</th><th class="dk-text-start dk-p-4-6" scope="col">Problems</th></tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td class="dk-p-4-6 dk-border-t dk-va-top">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>
       <p class="dk-m-t6">Total: <strong>${n(errors, 'error')}, ${n(warnings, 'warning')}</strong>${missed ? ` · <strong class="dk-bad">${missed} real problems in a file nobody linted</strong>` : ''}</p>`;

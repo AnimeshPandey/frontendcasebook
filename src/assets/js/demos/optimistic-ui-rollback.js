@@ -59,7 +59,7 @@ function setup(vp, mode) {
     if (keep) vp.querySelector(`[data-task="${keep}"]`)?.focus({ preventScroll: true });
     const dis = TASKS.filter((t) => !pending.has(t) && onScreen(t) !== server[t]).length;
     $('[data-dis]').textContent = dis;
-    $('[data-dis]').style.color = dis ? BAD : OK;
+    $('[data-dis]').style.color = dis ? BAD : OK; $('[data-dis]').dataset.mark = dis ? 'bad' : 'ok';
     $('[data-told]').textContent = shown;
   };
 

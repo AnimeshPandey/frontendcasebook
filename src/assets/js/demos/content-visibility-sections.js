@@ -57,7 +57,7 @@ function setup(vp, useContain) {
     if (Math.abs(toHeight - fromHeight) > JUMP_TOLERANCE_PX) {
       jumps++;
       jumpsEl.textContent = `Layout jumps detected: ${jumps}`;
-      jumpsEl.style.color = 'var(--casebook-critical)';
+      jumpsEl.style.color = 'var(--casebook-critical)'; jumpsEl.dataset.mark = 'bad';
       scroller.style.boxShadow = 'inset 0 0 0 2px var(--casebook-critical)';
       setTimeout(() => { scroller.style.boxShadow = 'none'; }, 180);
     }
@@ -103,7 +103,7 @@ function setup(vp, useContain) {
     if (rafId) cancelAnimationFrame(rafId);
     jumps = 0;
     jumpsEl.textContent = 'Layout jumps detected: 0';
-    jumpsEl.style.color = '';
+    jumpsEl.style.color = ''; delete jumpsEl.dataset.mark;
     scroller.scrollTop = 0;
 
     const target = scroller.scrollHeight - scroller.clientHeight;

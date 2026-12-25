@@ -50,14 +50,14 @@ function setup(vp, mode) {
     busy(WORK_MS);
     out.starts.textContent = starts;
     out.waits.textContent = waits;
-    out.waits.style.color = waits ? BAD : OK;
+    out.waits.style.color = waits ? BAD : OK; out.waits.dataset.mark = waits ? 'bad' : 'ok';
     out.busy.textContent = `${starts * WORK_MS} ms`;
     out.note.textContent = passive
       ? `The listener still ran for ${WORK_MS} ms each time, but the browser scrolled without waiting for it.`
       : `Each scroll start waited about ${WORK_MS} ms for a listener that never cancels anything.`;
   };
 
-  out.waits.style.color = OK;
+  out.waits.style.color = OK; out.waits.dataset.mark = 'ok';
   for (const type of ['wheel', 'touchstart', 'touchmove']) {
     feed.addEventListener(type, track, { passive, signal: ac.signal });
   }

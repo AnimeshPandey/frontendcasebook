@@ -49,7 +49,7 @@ function setupBroken(vp) {
     if (hidden) {
       hidden.addEventListener('click', () => {
         log.textContent = 'Click landed on the hidden "Disable 2FA" button, not the visible decoy. 2FA disabled.';
-        log.style.color = 'var(--casebook-critical)';
+        log.style.color = 'var(--casebook-critical)'; log.dataset.mark = 'bad';
       });
     }
   }
@@ -82,7 +82,7 @@ function setupFixed(vp) {
 
   decoy.addEventListener('click', () => {
     log.textContent = 'Decoy clicked: nothing else happened. Refused to display in a frame because an ancestor violates the following Content Security Policy directive: "frame-ancestors \'self\'".';
-    log.style.color = 'var(--casebook-accent-ink)';
+    log.style.color = 'var(--casebook-accent-ink)'; delete log.dataset.mark;
   });
 }
 

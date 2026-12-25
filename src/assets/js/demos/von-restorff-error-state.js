@@ -56,7 +56,7 @@ function setup(vp, mode) {
       <div class="dk-grid dk-cols-repeat-auto-fit-minmax-170-1fr dk-gap-0-14">${FIELDS.map(fieldHtml).join('')}</div>`;
     const reds = vp.querySelectorAll('[data-form] [data-red], [data-form] [data-err]').length + (fixed ? 0 : FIELDS.length);
     vp.querySelector('[data-reds]').textContent = reds;
-    vp.querySelector('[data-reds]').style.color = reds > 3 ? RED_TEXT : OK;
+    vp.querySelector('[data-reds]').style.color = reds > 3 ? RED_TEXT : OK; vp.querySelector('[data-reds]').dataset.mark = reds > 3 ? 'bad' : 'ok';
   };
 
   vp.innerHTML = `
@@ -87,12 +87,12 @@ function setup(vp, mode) {
       const s = ((performance.now() - t0) / 1000).toFixed(1);
       times[mode] = `${s} s${misses ? ` and ${misses} wrong` : ''}`;
       $('[data-time]').textContent = `${s} s`;
-      $('[data-time]').style.color = s > 2 ? RED_TEXT : OK;
+      $('[data-time]').style.color = s > 2 ? RED_TEXT : OK; $('[data-time]').dataset.mark = s > 2 ? 'bad' : 'ok';
       report();
     } else {
       misses++;
       $('[data-miss]').textContent = misses;
-      $('[data-miss]').style.color = RED_TEXT;
+      $('[data-miss]').style.color = RED_TEXT; $('[data-miss]').dataset.mark = 'bad';
     }
   };
 
@@ -104,9 +104,9 @@ function setup(vp, mode) {
     found = false;
     render();
     $('[data-time]').textContent = '…';
-    $('[data-time]').style.color = '';
+    $('[data-time]').style.color = ''; delete $('[data-time]').dataset.mark;
     $('[data-miss]').textContent = '0';
-    $('[data-miss]').style.color = OK;
+    $('[data-miss]').style.color = OK; $('[data-miss]').dataset.mark = 'ok';
     t0 = performance.now();
     if (fixed) $('[data-summary]').focus();
   }, { signal: ac.signal });

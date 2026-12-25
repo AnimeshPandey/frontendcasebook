@@ -2,6 +2,7 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
+const mark = (c) => ({ [OK]: ' data-mark="ok"', [BAD]: ' data-mark="bad"' })[c] || '';
 const TABS = 8;
 const MAX_H1 = 6;
 let runs = 0;
@@ -63,7 +64,7 @@ function setup(vp, mode) {
     if (!app) return;
     list.innerHTML = app.tabs.map((t) => {
       const [text, color] = !t.open ? ['closed', 'var(--casebook-ink-muted)'] : t.stream ? [fixed ? 'has the stream' : 'own stream', fixed ? OK : 'inherit'] : fixed ? ['gets messages from it', 'inherit'] : ['no connection left', BAD];
-      return `<li class="dk-p-6-8 dk-border dk-r-6 dk-fs-12 dk-lh-1-4"><strong>Tab ${t.id}</strong><br><span style="color:${color};">${text}</span></li>`;
+      return `<li class="dk-p-6-8 dk-border dk-r-6 dk-fs-12 dk-lh-1-4"><strong>Tab ${t.id}</strong><br><span style="color:${color};"${mark(color)}>${text}</span></li>`;
     }).join('');
     const streams = app.tabs.filter((t) => t.stream).length;
     const sounds = app.tabs.reduce((n, t) => n + t.sounds, 0);
