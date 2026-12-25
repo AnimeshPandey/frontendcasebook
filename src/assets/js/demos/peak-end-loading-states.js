@@ -70,7 +70,7 @@ function setup(vp, mode) {
         const pct = Math.round((t / TOTAL) * 100);
         panel.querySelector('[data-fill]').style.width = `${pct}%`;
         const items = STEPS.map(([name, a, z]) => {
-          if (t >= z) return `<li class="dk-ok">✓ ${name}</li>`;
+          if (t >= z) return `<li class="dk-ok" data-no-mark>✓ ${name}</li>`;
           if (t < a) return `<li class="dk-muted">${name}</li>`;
           if (name.startsWith('Joining')) {
             const rows = Math.round(((t - a) / (z - a)) * ROWS / 10000) * 10000;

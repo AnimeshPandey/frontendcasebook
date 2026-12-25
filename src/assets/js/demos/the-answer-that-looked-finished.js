@@ -127,9 +127,9 @@ function setup(vp, mode, ui) {
     $('[data-answer]').textContent = p.text;
     const foot = $('[data-foot]');
     if (p.state === 'writing') foot.innerHTML = '<span class="dk-muted">Writing…</span>';
-    else if (p.state === 'complete') foot.innerHTML = '<span class="dk-ok dk-fw-700">✓ Answer complete</span>';
-    else if (p.state === 'cut-off') foot.innerHTML = `<span class="dk-warn dk-fw-700">⚠ Cut off at the ${ui.limit}-token limit. This answer is incomplete.</span>${btn('Continue', 'data-continue')}`;
-    else if (p.state === 'unknown') foot.innerHTML = '<span class="dk-warn dk-fw-700">⚠ This answer may be incomplete.</span>';
+    else if (p.state === 'complete') foot.innerHTML = '<span class="dk-ok dk-fw-700" data-no-mark>✓ Answer complete</span>';
+    else if (p.state === 'cut-off') foot.innerHTML = `<span class="dk-warn dk-fw-700" data-no-mark>⚠ Cut off at the ${ui.limit}-token limit. This answer is incomplete.</span>${btn('Continue', 'data-continue')}`;
+    else if (p.state === 'unknown') foot.innerHTML = '<span class="dk-warn dk-fw-700" data-no-mark>⚠ This answer may be incomplete.</span>';
     const more = foot.querySelector('[data-continue]');
     if (more) more.addEventListener('click', () => play(agentRun(p.parts + 1, p.tokens, ui.limit)));
     if (!run || p.state === 'writing') return;

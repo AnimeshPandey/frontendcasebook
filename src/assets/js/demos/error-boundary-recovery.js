@@ -22,7 +22,7 @@ function widgetPanel(lastMount) {
 function fallbackPanel({ withRetry, retryHandlerId }) {
   return `
     <div style="border:1px solid var(--casebook-critical);border-radius:8px;padding:12px;background:rgba(178,59,59,0.08);">
-      <p class="dk-fs-13 dk-fw-600 dk-bad dk-m-b6">⚠︎ Something went wrong.</p>
+      <p class="dk-fs-13 dk-fw-600 dk-bad dk-m-b6" data-no-mark>⚠︎ Something went wrong.</p>
       ${withRetry
         ? `<button class="dk-btn dk-btn--primary" id="${retryHandlerId}">Try again</button>`
         : `<p class="dk-fs-12 dk-muted dk-m-0">No reset wired up. Reload the page to see this widget again.</p>`}

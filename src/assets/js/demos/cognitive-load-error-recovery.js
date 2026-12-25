@@ -22,7 +22,7 @@ function setup(vp, mode) {
     ${FIELDS.map((f) => `<div class="dk-mb-12">
       <label class="dk-block dk-fs-12 dk-muted dk-mb-3" for="${f.id}" style="font-weight:600;">${f.label}</label>
       <input class="dk-w-full dk-border-box dk-p-7-10 dk-border dk-r-6 dk-bg-surface dk-ink dk-font-inherit dk-fs-13" id="${f.id}" type="${f.type}" value="${f.val}" autocomplete="off">
-      <p class="dk-fs-12 dk-bad dk-m-3-0-0" id="${f.id}-err"></p>
+      <p class="dk-fs-12 dk-bad dk-m-3-0-0" id="${f.id}-err" data-no-mark></p>
     </div>`).join('')}
     <button class="dk-btn dk-btn--primary" type="submit">Submit</button>
     <p class="dk-m-t10 dk-fs-13" data-out role="status"></p>

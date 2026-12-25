@@ -90,7 +90,7 @@ function setup(vp, mode) {
     <div class="dk-mt-8 dk-fs-13 dk-lh-16" data-out role="status"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {
     const s = session(fixed ? createRga : () => createIndexDoc());
-    const row = (who, t) => `<li class="dk-grid dk-cols-3rem-minmax-0-1fr dk-gap-8"><span>${who}</span><span><code class="dk-break">${esc(t)}</code> ${t === WANT ? `<span class="dk-ok">✓</span>` : `<span class="dk-bad">✗</span>`}</span></li>`;
+    const row = (who, t) => `<li class="dk-grid dk-cols-3rem-minmax-0-1fr dk-gap-8"><span>${who}</span><span><code class="dk-break">${esc(t)}</code> ${t === WANT ? `<span class="dk-ok" data-no-mark>✓</span>` : `<span class="dk-bad" data-no-mark>✗</span>`}</span></li>`;
     const agree = s.outcomes.get(WANT) || 0;
     vp.querySelector('[data-out]').innerHTML = `<ul class="dk-list-none dk-p-0 dk-m-0 dk-grid dk-gap-4" role="list">${row('Ana', s.ana)}${row('Ben', s.ben)}${row('Cleo', s.cleo)}</ul>
       <p class="dk-m-t8">${fixed

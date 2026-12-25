@@ -17,7 +17,7 @@ function setup(vp, mode) {
     <p class="dk-m-0 dk-fs-13">You're in a shared office with the TV on. Press "Play the room". ${fixed ? 'Hold the mic button, or hold Space on it, while <strong>You</strong> is speaking. Release to send; press Escape or slide off to cancel.' : 'The mic is always listening.'}</p>
     <div class="dk-flex dk-wrap dk-gap-8 dk-mt-8 dk-items-center">
       <button class="dk-btn" type="button" data-play>Play the room</button>
-      ${fixed ? `<button type="button" data-mic aria-pressed="false" style="${BTN}flex:1 1 100%;touch-action:none;user-select:none;">🎙 Hold to talk</button>` : `<span class="dk-fs-13 dk-bad">● Listening</span>`}
+      ${fixed ? `<button type="button" data-mic aria-pressed="false" style="${BTN}flex:1 1 100%;touch-action:none;user-select:none;">🎙 Hold to talk</button>` : `<span class="dk-fs-13 dk-bad" data-no-mark>● Listening</span>`}
     </div>
     <div class="dk-h-6 dk-mt-8 dk-bg-border dk-r-3" aria-hidden="true"><div class="dk-h-full dk-w-0 dk-bg-accent dk-r-3" data-bar></div></div>
     <ol class="dk-m-t6 dk-p-is-20 dk-fs-12-5 dk-lh-1-7" data-room>${ROOM.map(([, , who, text]) => `<li><strong>${who}:</strong> ${text}</li>`).join('')}</ol>

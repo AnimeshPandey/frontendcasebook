@@ -82,7 +82,7 @@ function setup(vp, mode) {
   vp.querySelector('[data-run]').addEventListener('click', () => {
     const r = runCache(strategy);
     const all = { none: runCache('none'), everything: runCache('everything'), tags: runCache('tags') };
-    const cards = SCREENS.map((q, i) => `<li class="dk-p-6-8 dk-r-6 dk-fs-12" style="border:1px solid ${r.stale[i] ? BAD : 'var(--casebook-border)'};"><strong>${q.name}</strong><br>${r.stale[i] ? `<span class="dk-bad">✗ stale</span>` : `<span class="dk-ok">✓ current</span>`}, ${r.perScreen[i]} refetch${r.perScreen[i] === 1 ? '' : 'es'}</li>`).join('');
+    const cards = SCREENS.map((q, i) => `<li class="dk-p-6-8 dk-r-6 dk-fs-12" style="border:1px solid ${r.stale[i] ? BAD : 'var(--casebook-border)'};"><strong>${q.name}</strong><br>${r.stale[i] ? `<span class="dk-bad" data-no-mark>✗ stale</span>` : `<span class="dk-ok" data-no-mark>✓ current</span>`}, ${r.perScreen[i]} refetch${r.perScreen[i] === 1 ? '' : 'es'}</li>`).join('');
     const rows = [['Refetch nothing', all.none], ['Refetch everything', all.everything], ['Refetch by tag', all.tags]]
       .map(([k, v]) => `<tr><th class="dk-text-left dk-fw-400 dk-p-2-12-2-0" scope="row">${k}</th><td class="dk-text-right dk-p-r-12 dk-tabular">${v.refetches}</td><td class="dk-text-right dk-tabular">${v.staleReads}</td></tr>`).join('');
     const staleNow = r.stale.filter(Boolean).length;

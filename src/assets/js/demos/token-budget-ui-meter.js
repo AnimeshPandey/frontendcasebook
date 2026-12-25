@@ -28,7 +28,7 @@ function setup(vp, mode) {
       if (!fixed) {
         const hot = pct > 0.5;
         if (hot) warnings += 1;
-        $('[data-meter]').innerHTML = `<div class="dk-flex dk-between"><span class="${hot ? 'dk-bad' : 'dk-c-inherit'}" style="font-weight:${hot ? 700 : 400};">${hot ? '⚠︎ ' : ''}${used().toLocaleString('en-GB')} / ${WINDOW.toLocaleString('en-GB')} tokens (${Math.round(pct * 100)}%)</span></div><div class="dk-h-8 dk-bg-border dk-r-4"><div class="dk-h-full ${hot ? 'dk-bg-critical' : 'dk-bg-ink'} dk-r-4" style="width:${Math.min(100,pct * 100)}%;"></div></div>`;
+        $('[data-meter]').innerHTML = `<div class="dk-flex dk-between"><span class="${hot ? 'dk-bad' : 'dk-c-inherit'}" style="font-weight:${hot ? 700 : 400};" data-no-mark>${hot ? '⚠︎ ' : ''}${used().toLocaleString('en-GB')} / ${WINDOW.toLocaleString('en-GB')} tokens (${Math.round(pct * 100)}%)</span></div><div class="dk-h-8 dk-bg-border dk-r-4"><div class="dk-h-full ${hot ? 'dk-bg-critical' : 'dk-bg-ink'} dk-r-4" style="width:${Math.min(100,pct * 100)}%;"></div></div>`;
       } else if (pct > 0.7) {
         const left = Math.max(0, Math.floor((WINDOW * 0.95 - used()) / 6000));
         $('[data-meter]').innerHTML = `<span>Room for about ${left} more long messages. Older messages will be summarised when space runs out; your pinned note stays.</span>`;

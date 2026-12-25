@@ -11,12 +11,12 @@ function rowHTML(s, applied, reviewing, i) {
   const pct = Math.round(s.confidence * 100);
   let statusHTML;
   if (applied) {
-    statusHTML = '<span class="dk-ok">✓ Applied</span>';
+    statusHTML = '<span class="dk-ok" data-no-mark>✓ Applied</span>';
   } else if (reviewing) {
     statusHTML = `<span><span class="dk-warn">Needs review</span><button class="dk-btn dk-ml-6" type="button" data-act="accept" data-i="${i}">Accept</button><button class="dk-btn dk-ml-6" type="button" data-act="reject" data-i="${i}">Reject</button></span>`;
   } else {
     // broken mode drops the score, like the integration it models
-    statusHTML = '<span class="dk-ok">✓ Applied</span>';
+    statusHTML = '<span class="dk-ok" data-no-mark>✓ Applied</span>';
     return `<div class="dk-flex dk-between dk-items-center dk-p-8-10 dk-border dk-r-6 dk-mb-6 dk-fs-12">
     <span>${s.label}</span>
     ${statusHTML}

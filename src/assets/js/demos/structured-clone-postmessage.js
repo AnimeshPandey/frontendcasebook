@@ -67,7 +67,7 @@ export function initDemo(root) {
       <p class="dk-m-t8 dk-fs-12-5 dk-muted" data-status role="status"></p>
     </div>`;
 
-  const cell = ([text, ok]) => `<td class="dk-p-5-6 dk-border-b dk-break dk-mono dk-fs-12 ${ok ? 'dk-ok' : 'dk-bad'}">${ok ? '✓' : '✗'} ${text.replace(/</g, '&lt;')}</td>`;
+  const cell = ([text, ok]) => `<td class="dk-p-5-6 dk-border-b dk-break dk-mono dk-fs-12 ${ok ? 'dk-ok' : 'dk-bad'}" data-no-mark>${ok ? '✓' : '✗'} ${text.replace(/</g, '&lt;')}</td>`;
 
   const run = async () => {
     const rows = [];
@@ -91,7 +91,7 @@ export function initDemo(root) {
     const m = await viaChannel(toMessage(report));
     const got = m.error ? null : fromMessage(m.value);
     whole.push([`port.postMessage(toMessage(report)), then fromMessage()`, got ? `arrived: ${got.total.format()}, createdAt is a Date: ${got.createdAt instanceof Date}, tags is a Set: ${got.tags instanceof Set}` : m.error.message, !!got && got.createdAt instanceof Date]);
-    host.querySelector('[data-whole]').innerHTML = `<div class="dk-fw-700 dk-mb-4 dk-ink">Sending the whole report</div>` + whole.map(([what, res, ok]) => `<div class="dk-m-3-0"><code class="dk-mono dk-fs-12">${what}</code> <span class="${ok ? 'dk-ok' : 'dk-bad'}">${ok ? '✓' : '✗'} ${res}</span></div>`).join('');
+    host.querySelector('[data-whole]').innerHTML = `<div class="dk-fw-700 dk-mb-4 dk-ink">Sending the whole report</div>` + whole.map(([what, res, ok]) => `<div class="dk-m-3-0"><code class="dk-mono dk-fs-12">${what}</code> <span class="${ok ? 'dk-ok' : 'dk-bad'}" data-no-mark>${ok ? '✓' : '✗'} ${res}</span></div>`).join('');
     host.querySelector('[data-status]').textContent = 'Every result above came from a real JSON round trip or a real MessageChannel postMessage in this tab.';
   };
 
