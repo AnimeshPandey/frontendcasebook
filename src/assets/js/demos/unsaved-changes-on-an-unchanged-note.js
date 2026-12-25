@@ -205,7 +205,7 @@ function sessionReport(fixed) {
     ? status('Same as the saved copy: no "Unsaved changes", and history stores nothing.', 'ok')
     : status('Differs from the saved copy: "Unsaved changes" shows, and history stores a new version.', 'bad');
   return `
-    <ol class="dk-m-0 ${MUTED}" style="padding-left:20px;">${steps}</ol>
+    <ol class="dk-m-0 ${MUTED} dk-pl-20">${steps}</ol>
     <p class="dk-m-t10">What Hana sees${r.looksSame ? ', the same as before her edits' : ''}:</p>
     <div class="${BOX} dk-fw-400">${rendered(r.html)}</div>
     <p class="dk-m-t10">Saved copy:</p>

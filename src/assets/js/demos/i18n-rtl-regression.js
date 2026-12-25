@@ -86,15 +86,15 @@ function setup(vp, mode) {
       .cbk-rtl ${CSS[mode].replace(/}(?=.)/g, '} .cbk-rtl ')}
     </style>
     <div class="cbk-rtl">${PANES.map((p) => pane(p, fixed)).join('')}</div>
-    <p style="margin:8px 0 0;font-family:var(--casebook-mono,monospace);font-size:12px;color:var(--casebook-ink-muted);overflow-wrap:anywhere;">${CSS[mode].replace(/</g, '&lt;')}</p>
-    <p data-total style="margin:6px 0 0;font-size:13px;"></p>`;
+    <p class="dk-m-t8 dk-mono dk-fs-12 dk-muted dk-break">${CSS[mode].replace(/</g, '&lt;')}</p>
+    <p class="dk-m-t6 dk-fs-13" data-total></p>`;
 
   const render = () => {
     let fails = 0;
     vp.querySelectorAll('[data-pane]').forEach((sec) => {
       const rows = measure(sec);
       fails += rows.filter(([, ok]) => !ok).length;
-      sec.querySelector('[data-checks]').innerHTML = rows.map(([t, ok]) => `<li style="color:${ok ? OK : BAD};">${ok ? '✓' : '✗'} ${t}</li>`).join('');
+      sec.querySelector('[data-checks]').innerHTML = rows.map(([t, ok]) => `<li class="${ok ? 'dk-ok' : 'dk-bad'}">${ok ? '✓' : '✗'} ${t}</li>`).join('');
     });
     const total = vp.querySelector('[data-total]');
     total.textContent = fails ? `${fails} layout problems across the two languages.` : 'Both languages lay out correctly.';

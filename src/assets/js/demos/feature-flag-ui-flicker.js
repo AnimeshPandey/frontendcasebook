@@ -19,11 +19,11 @@ import { PRM } from './_demo-utils.js';
 
 function articleMarkup(withBannerNow) {
   return `
-    <div style="padding:6px 4px;">
-      <div id="cbk-ffl-page" style="border:1px solid var(--casebook-border);border-radius:8px;padding:14px;background:var(--casebook-bg);max-width:420px;">
+    <div class="dk-p-6-4">
+      <div class="dk-border dk-r-8 dk-p-14 dk-bg dk-max-w-420" id="cbk-ffl-page">
         <div id="cbk-ffl-banner-slot"></div>
-        <h3 style="margin:0 0 6px;font-size:14px;">Q3 Release Notes</h3>
-        <p id="cbk-ffl-para" style="margin:0;font-size:12.5px;line-height:1.6;color:var(--casebook-ink-muted);">
+        <h3 class="dk-m-b6 dk-fs-14">Q3 Release Notes</h3>
+        <p class="dk-m-0 dk-fs-12-5 dk-lh-16 dk-muted" id="cbk-ffl-para">
           This section is what the reader is looking at. If a banner is inserted above it later, this paragraph, and everything below it, moves down by exactly the banner's height.
         </p>
       </div>
@@ -36,7 +36,7 @@ function articleMarkup(withBannerNow) {
     </div>`;
 }
 
-const BANNER_HTML = `<div id="cbk-ffl-banner" style="background:color-mix(in srgb, var(--casebook-accent) 18%, var(--casebook-surface-2));border:1px solid var(--casebook-accent);border-radius:6px;padding:8px 10px;margin-bottom:10px;font-size:11.5px;">
+const BANNER_HTML = `<div class="dk-bg-color-mix-in-srgb-accent-18pct-surface-2 dk-border-1-solid-accent dk-r-6 dk-p-8-10 dk-mb-10 dk-fs-11-5" id="cbk-ffl-banner">
   New pricing is here: <strong>see what changed</strong>
 </div>`;
 

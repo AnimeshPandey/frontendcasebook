@@ -1,6 +1,3 @@
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
-const TD = 'padding:4px 6px;border-top:1px solid var(--casebook-border);text-align:end;';
 const ROUTES = ['home', 'search', 'checkout', 'account'];
 const ALL = ROUTES;
 const MODS = [
@@ -48,12 +45,12 @@ export function initDemo(root) {
   host.querySelector('[data-run]').addEventListener('click', () => {
     const before = vendorChunks();
     const after = graphChunks();
-    const rows = ROUTES.map((r) => `<tr><th scope="row" style="text-align:start;padding:4px 6px;border-top:1px solid var(--casebook-border);font-weight:500;">/${r}</th><td style="${TD}color:${BAD};">${perRoute(before, r)} KB</td><td style="${TD}color:${OK};">${perRoute(after, r)} KB</td><td style="${TD}">${afterBump(before, '@shop/date', r)} → ${afterBump(after, '@shop/date', r)}</td></tr>`).join('');
+    const rows = ROUTES.map((r) => `<tr><th class="dk-text-start dk-p-4-6 dk-border-t dk-fw-500" scope="row">/${r}</th><td class="dk-p-4-6 dk-border-t dk-text-end dk-bad">${perRoute(before, r)} KB</td><td class="dk-p-4-6 dk-border-t dk-text-end dk-ok">${perRoute(after, r)} KB</td><td class="dk-p-4-6 dk-border-t dk-text-end">${afterBump(before, '@shop/date', r)} → ${afterBump(after, '@shop/date', r)}</td></tr>`).join('');
     host.querySelector('[data-out]').innerHTML = `
       <table class="dk-collapse dk-w-full">
-        <thead><tr><th class="dk-text-start dk-p-4-6" scope="col">Route</th><th scope="col" style="text-align:end;padding:4px 6px;">Vendor chunk</th><th scope="col" style="text-align:end;padding:4px 6px;">Graph split</th><th scope="col" style="text-align:end;padding:4px 6px;">After a date bump</th></tr></thead>
+        <thead><tr><th class="dk-text-start dk-p-4-6" scope="col">Route</th><th class="dk-text-end dk-p-4-6" scope="col">Vendor chunk</th><th class="dk-text-end dk-p-4-6" scope="col">Graph split</th><th class="dk-text-end dk-p-4-6" scope="col">After a date bump</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
-      <p style="margin:6px 0 0;">The last column is what returning visitors download again after a small change to <code>@shop/date</code>, in KB. The vendor build made ${Object.keys(before).length} shared chunk of ${size(before.vendor)} KB. The graph build made ${Object.keys(after).length} chunks: ${Object.entries(after).map(([k, v]) => `${k} (${size(v)} KB)`).join(', ')}. Sizes are sample gzipped figures.</p>`;
+      <p class="dk-m-t6">The last column is what returning visitors download again after a small change to <code>@shop/date</code>, in KB. The vendor build made ${Object.keys(before).length} shared chunk of ${size(before.vendor)} KB. The graph build made ${Object.keys(after).length} chunks: ${Object.entries(after).map(([k, v]) => `${k} (${size(v)} KB)`).join(', ')}. Sizes are sample gzipped figures.</p>`;
   });
 }

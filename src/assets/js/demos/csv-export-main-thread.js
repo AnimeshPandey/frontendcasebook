@@ -56,15 +56,15 @@ self.onmessage = function (e) {
 `;
 
 function heartbeatMarkup() {
-  return `<span id="cbk-heartbeat-dot" aria-hidden="true" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--casebook-accent);margin-right:6px;"></span>Main thread heartbeat: <strong id="cbk-heartbeat-count">0</strong> <span class="dk-faint">(ticks ~10x/sec while the main thread is free)</span>`;
+  return `<span class="dk-inline-block dk-w-8 dk-h-8 dk-r-full dk-bg-accent dk-mr-6" id="cbk-heartbeat-dot" aria-hidden="true"></span>Main thread heartbeat: <strong id="cbk-heartbeat-count">0</strong> <span class="dk-faint">(ticks ~10x/sec while the main thread is free)</span>`;
 }
 
 function setupBroken(vp) {
   vp.innerHTML = `
     <div class="dk-fs-12 dk-m-b10">${heartbeatMarkup()}</div>
     <div class="dk-fs-11 dk-faint dk-m-b10">✗ Building the CSV synchronously on the main thread</div>
-    <button id="cbk-csv-run" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:10px;">Export rows to CSV</button>
-    <div id="cbk-csv-log" style="font-size:11.5px;font-family:var(--casebook-mono, monospace);color:var(--casebook-ink-faint);padding:8px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;min-height:90px;white-space:pre-line;">Click "Export rows to CSV". Watch the heartbeat above while it runs.</div>
+    <button class="dk-btn dk-btn--primary dk-mb-10" id="cbk-csv-run">Export rows to CSV</button>
+    <div class="dk-fs-11-5 dk-mono dk-faint dk-p-8-10 dk-bg-surface-2 dk-border dk-r-6 dk-min-h-90 dk-pre-line" id="cbk-csv-log">Click "Export rows to CSV". Watch the heartbeat above while it runs.</div>
   `;
   const log = vp.querySelector('#cbk-csv-log');
   const btn = vp.querySelector('#cbk-csv-run');
@@ -93,9 +93,9 @@ function setupFixed(vp) {
   vp.innerHTML = `
     <div class="dk-fs-12 dk-m-b10">${heartbeatMarkup()}</div>
     <div class="dk-fs-11 dk-faint dk-m-b10">✓ Building the CSV inside a Web Worker</div>
-    <button id="cbk-csv-run" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:10px;">Export rows to CSV</button>
+    <button class="dk-btn dk-btn--primary dk-mb-10" id="cbk-csv-run">Export rows to CSV</button>
     <button id="cbk-csv-cancel" style="padding:7px 14px;background:var(--casebook-surface-2);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:10px;margin-left:8px;" disabled>Cancel export</button>
-    <div id="cbk-csv-log" style="font-size:11.5px;font-family:var(--casebook-mono, monospace);color:var(--casebook-ink-faint);padding:8px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;min-height:90px;white-space:pre-line;">Click "Export rows to CSV". Watch the heartbeat above while it runs.</div>
+    <div class="dk-fs-11-5 dk-mono dk-faint dk-p-8-10 dk-bg-surface-2 dk-border dk-r-6 dk-min-h-90 dk-pre-line" id="cbk-csv-log">Click "Export rows to CSV". Watch the heartbeat above while it runs.</div>
   `;
   const log = vp.querySelector('#cbk-csv-log');
   const runBtn = vp.querySelector('#cbk-csv-run');

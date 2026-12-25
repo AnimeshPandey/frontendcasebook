@@ -1,7 +1,4 @@
 import { wireToggleDemo } from './_demo-utils.js';
-
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
 const ROWS = 10000;
 const BLOCK = 50;
 const US_PER_FORMULA = 5;
@@ -61,12 +58,12 @@ function setup(vp, mode) {
   const fixed = mode === 'fixed';
   const sheet = makeSheet();
   vp.innerHTML = `
-    <p style="margin:0;font-size:13px;">A quote sheet with ${ROWS.toLocaleString('en')} rows. Each row has a price and a quantity, and formulas turn them into local currency, tax, a subtotal every ${BLOCK} rows, one grand total and that total in the home currency: ${sheet.formulas.toLocaleString('en')} formulas. ${fixed ? 'An edit recalculates only the cells that depend on it, inputs before the formulas that read them.' : 'Any edit recalculates every formula.'}</p>
+    <p class="dk-m-0 dk-fs-13">A quote sheet with ${ROWS.toLocaleString('en')} rows. Each row has a price and a quantity, and formulas turn them into local currency, tax, a subtotal every ${BLOCK} rows, one grand total and that total in the home currency: ${sheet.formulas.toLocaleString('en')} formulas. ${fixed ? 'An edit recalculates only the cells that depend on it, inputs before the formulas that read them.' : 'Any edit recalculates every formula.'}</p>
     <div class="dk-flex dk-wrap dk-gap-8 dk-mt-8">
       <button class="dk-btn" type="button" data-run>Change one price</button>
       <button class="dk-btn" type="button" data-rate>Change the exchange rate</button>
     </div>
-    <p style="margin:8px 0 0;font-size:13px;">Grand total: <strong data-total>${money(sheet.cells[sheet.total].value)}</strong> · home currency: <strong data-home>${money(sheet.cells[sheet.home].value)}</strong></p>
+    <p class="dk-m-t8 dk-fs-13">Grand total: <strong data-total>${money(sheet.cells[sheet.total].value)}</strong> · home currency: <strong data-home>${money(sheet.cells[sheet.home].value)}</strong></p>
     <div class="dk-mt-4 dk-fs-13 dk-lh-16" data-out role="status"></div>`;
   const edit = (cell, value, what) => {
     sheet.cells[cell].value = value;
@@ -75,7 +72,7 @@ function setup(vp, mode) {
     const slow = ms > 16;
     vp.querySelector('[data-total]').textContent = money(sheet.cells[sheet.total].value);
     vp.querySelector('[data-home]').textContent = money(sheet.cells[sheet.home].value);
-    vp.querySelector('[data-out]').innerHTML = `<strong style="color:${slow ? BAD : OK};">${what}: ${n.toLocaleString('en')} formulas recalculated.</strong> If each takes ${US_PER_FORMULA} µs, that is ${ms < 0.1 ? 'under 0.1' : ms < 10 ? ms.toFixed(1) : Math.round(ms)} ms${slow ? `, about ${Math.round(ms / 16.7)} frames with typing frozen` : ', well inside one frame'}.${fixed && slow ? ' Every formula here depends on the rate, so an edit like this belongs in a Web Worker.' : ''}`;
+    vp.querySelector('[data-out]').innerHTML = `<strong class="${slow ? 'dk-bad' : 'dk-ok'}">${what}: ${n.toLocaleString('en')} formulas recalculated.</strong> If each takes ${US_PER_FORMULA} µs, that is ${ms < 0.1 ? 'under 0.1' : ms < 10 ? ms.toFixed(1) : Math.round(ms)} ms${slow ? `, about ${Math.round(ms / 16.7)} frames with typing frozen` : ', well inside one frame'}.${fixed && slow ? ' Every formula here depends on the rate, so an edit like this belongs in a Web Worker.' : ''}`;
   };
   let bump = 0;
   vp.querySelector('[data-run]').addEventListener('click', () => { bump++; edit(sheet.price[41], 50 + bump * 10, 'One price changed'); });

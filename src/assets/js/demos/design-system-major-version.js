@@ -26,14 +26,14 @@ function tileHTML(app, state) {
     native:   { bg: 'color-mix(in srgb, var(--casebook-accent) 12%, var(--casebook-surface-2))', border: 'var(--casebook-accent)', icon: '✓', label: 'already v3-ready: size="sm"' },
   }[state];
   return `
-    <div style="background:${styles.bg};border:1px solid ${styles.border};border-radius:6px;padding:8px 10px;font-size:11.5px;">
-      <div style="font-weight:600;margin-bottom:2px;">${styles.icon} ${app}</div>
-      <div style="color:var(--casebook-ink);line-height:1.4;">${styles.label}</div>
+    <div class="dk-r-6 dk-p-8-10 dk-fs-11-5" style="background:${styles.bg};border:1px solid ${styles.border};">
+      <div class="dk-fw-600 dk-mb-2">${styles.icon} ${app}</div>
+      <div class="dk-ink dk-lh-1-4">${styles.label}</div>
     </div>`;
 }
 
 function grid(states) {
-  return `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;">${
+  return `<div class="dk-grid dk-cols-repeat-auto-fill-minmax-140-1fr dk-gap-8">${
     APPS.map((a) => tileHTML(a, states[a])).join('')
   }</div>`;
 }
@@ -46,12 +46,12 @@ function setupBroken(vp) {
   function paint() {
     const downCount = Object.values(states).filter((s) => s === 'broken').length;
     vp.innerHTML = `
-      <div style="padding:6px 4px;">
-        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
+      <div class="dk-p-6-4">
+        <div class="dk-flex dk-gap-10 dk-items-center dk-wrap dk-mb-12">
           <button id="cbk-dsv-ship" type="button" ${shipped ? 'disabled' : ''} style="padding:7px 14px;background:${shipped ? 'var(--casebook-border)' : 'var(--casebook-accent)'};color:${shipped ? 'var(--casebook-ink)' : 'var(--casebook-accent-contrast)'};border:none;border-radius:6px;font-size:12px;cursor:${shipped ? 'default' : 'pointer'};min-height:36px;">
             ${shipped ? 'v3.0.0 shipped' : 'Ship v3.0.0 (hard cutover)'}
           </button>
-          <span style="font-size:11.5px;color:${downCount ? 'var(--casebook-critical)' : 'var(--casebook-ink-faint)'};font-weight:${downCount ? '600' : '400'};">
+          <span class="dk-fs-11-5 ${downCount ? 'dk-bad' : 'dk-faint'} ${downCount ? 'dk-fw-600' : 'dk-fw-400'}">
             ${shipped ? `${downCount} of ${APPS.length} apps down` : 'All apps running v2 API'}
           </span>
         </div>
@@ -79,8 +79,8 @@ function setupFixed(vp) {
     const total = migrationOrder.length;
     const done = migratedCount >= total;
     vp.innerHTML = `
-      <div style="padding:6px 4px;">
-        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
+      <div class="dk-p-6-4">
+        <div class="dk-flex dk-gap-10 dk-items-center dk-wrap dk-mb-12">
           <button id="cbk-dsv-codemod" type="button" ${done ? 'disabled' : ''} style="padding:7px 14px;background:${done ? 'var(--casebook-border)' : 'var(--casebook-accent)'};color:${done ? 'var(--casebook-ink)' : 'var(--casebook-accent-contrast)'};border:none;border-radius:6px;font-size:12px;cursor:${done ? 'default' : 'pointer'};min-height:36px;">
             ${done ? 'All apps migrated' : 'Run codemod on next app'}
           </button>

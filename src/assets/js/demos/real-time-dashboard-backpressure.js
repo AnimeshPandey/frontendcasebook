@@ -11,7 +11,7 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <button class="dk-btn" type="button" data-start>Open the live prices feed</button>
     <table class="dk-collapse dk-w-full dk-mt-8 dk-fs-12-5 dk-tabular">
-      <tbody data-rows>${SYMBOLS.map((s) => `<tr><th scope="row" style="text-align:start;padding:2px 6px;font-weight:500;">${s}</th><td data-p="${s}" style="text-align:end;padding:2px 6px;">-</td></tr>`).join('')}</tbody>
+      <tbody data-rows>${SYMBOLS.map((s) => `<tr><th class="dk-text-start dk-p-2-6 dk-fw-500" scope="row">${s}</th><td class="dk-text-end dk-p-2-6" data-p="${s}">-</td></tr>`).join('')}</tbody>
     </table>
     <div class="dk-mt-6 dk-fs-12-5" aria-hidden="true" data-meter></div>
     <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
