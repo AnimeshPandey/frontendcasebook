@@ -2,6 +2,28 @@
 
 ESLint and Stylelint rules for faults that [The Frontend Casebook](https://frontendcasebook.com/) documents. Each rule reports the broken code its case shows, accepts the fix and the exceptions that case allows, and ends its message with a link to the case.
 
+On this component:
+
+```jsx
+import { useEffect, useState } from 'react';
+
+export function Results({ query }) {
+  const [items, setItems] = useState([]);
+  useEffect(() => {
+    fetch(`/api/search?q=${query}`).then((r) => r.json()).then(setItems);
+  }, [query]);
+  return <ul>{items.map((item, i) => <li key={i}>{item.name}</li>)}</ul>;
+}
+```
+
+`npx casebook-lint src` prints:
+
+```text
+src/Results.jsx:6:5 This effect fetches but returns no cleanup, so a slow response for old props can land after a newer one, or after unmount. Pass an AbortController signal to fetch and return () => controller.abort(). See https://frontendcasebook.com/fetch-race-abort/ (@frontendcasebook/fetch-in-effect-needs-cleanup)
+src/Results.jsx:8:42 An index key ties each item's state to its position, so deleting or sorting moves state to the wrong row. Use a stable id from the data. See https://frontendcasebook.com/key-prop-identity/ (@frontendcasebook/no-index-key)
+2 faults in 1 file.
+```
+
 ```sh
 npm install --save-dev @frontendcasebook/eslint-plugin
 ```

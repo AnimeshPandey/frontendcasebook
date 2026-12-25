@@ -3,7 +3,6 @@ import { parseArgs } from 'node:util';
 import { statSync } from 'node:fs';
 import path from 'node:path';
 import casebook from '../index.js';
-import { recommended } from '../stylelint/index.js';
 
 const USAGE = `Usage: casebook-lint [paths...] [--format text|github]
 
@@ -44,6 +43,7 @@ if (eslint) {
   }
 }
 if (stylelint) {
+  const { recommended } = await import('../stylelint/index.js');
   const files = paths.flatMap((p) => (isDir(p) ? [`${p.replace(/\/$/, '')}/**/*.css`] : /\.css$/.test(p) ? [p] : []));
   const { results } = files.length ? await stylelint.lint({ files, config: recommended, allowEmptyInput: true }) : { results: [] };
   for (const r of results) {

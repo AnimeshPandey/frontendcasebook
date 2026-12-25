@@ -2,11 +2,6 @@
 
 When a Vitest config sets `environment: 'jsdom'` for the whole suite, every test file pays for a DOM, even the ones that only test a date formatter. On a cold worker jsdom takes a few hundred milliseconds to a few seconds per file. `vitest-env-audit` finds the files that never needed it.
 
-```sh
-npm i -D @frontendcasebook/vitest-env-audit
-npx vitest-env-audit
-```
-
 On this package's test fixture, four files under `environment: 'jsdom'`:
 
 ```
@@ -22,6 +17,11 @@ Run again with --write to add "// @vitest-environment node" to each, or move the
   src/dom.test.js: document is not defined
 
 1 file already picks its environment with a @vitest-environment comment, left as it is.
+```
+
+```sh
+npm i -D @frontendcasebook/vitest-env-audit
+npx vitest-env-audit
 ```
 
 ## How it decides

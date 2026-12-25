@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, mkdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -58,4 +58,16 @@ test('skips a file outside the folder it runs from, without counting it as a fau
   assert.equal(r.status, 0, r.stdout);
   assert.doesNotMatch(r.stdout, /undefined|ignored/);
   assert.match(r.stdout, /^No Casebook faults in 1 file\.$/m);
+});
+
+test('runs the ESLint rules in a project that has ESLint but no Stylelint', () => {
+  const pkg = new URL('..', import.meta.url).pathname;
+  const dir = project({ 'src/Login.jsx': faulty['src/Login.jsx'] });
+  const copy = path.join(dir, 'node_modules/@frontendcasebook/eslint-plugin');
+  cpSync(pkg, copy, { recursive: true, filter: (src) => !src.includes(`${path.sep}node_modules`) && !src.includes(`${path.sep}tests`) });
+  symlinkSync(path.join(pkg, 'node_modules/eslint'), path.join(dir, 'node_modules/eslint'));
+  const r = spawnSync(process.execPath, [path.join(copy, 'bin/casebook-lint.js'), 'src'], { cwd: dir, encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: '' } });
+  assert.equal(r.status, 1, r.stderr);
+  assert.match(r.stdout, /no-token-in-local-storage/);
+  assert.match(r.stdout, /^1 fault in 1 file\.$/m);
 });
