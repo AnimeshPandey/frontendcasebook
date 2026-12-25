@@ -33,7 +33,7 @@ function setup(vp, mode) {
       <button class="dk-btn" type="button" data-post>Post review</button>
       <button class="dk-btn" type="button" data-chat>Open chat</button>
     </div>
-    <div class="dk-mt-10 dk-p-8-10 dk-min-h-24 dk-border dk-r-8 dk-fs-13 dk-ink" data-reviews aria-label="Posted reviews"></div>
+    <div class="dk-mt-10 dk-p-8-10 dk-min-h-24 dk-border dk-r-8 dk-fs-13 dk-ink" data-reviews role="group" aria-label="Posted reviews"></div>
     <pre class="dk-m-t10 dk-p-8-10 dk-border dk-r-8 dk-fs-12 dk-overflow-auto"><code>${mode === 'broken'
       ? 'const cfg = window.cbDemoConfig || { cdn: \'https://cdn.shop.example\' };\nloadScript(cfg.cdn + \'/chat.js\');'
       : 'import { CONFIG } from \'./config.js\';\nloadScript(CONFIG.cdn + \'/chat.js\');'}</code></pre>
