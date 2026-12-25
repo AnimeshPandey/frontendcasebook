@@ -145,7 +145,7 @@ function setup(vp, mode, ui) {
     <select id="tsbtkr-at" data-at class="dk-block dk-w-full dk-border-box dk-mt-4 dk-p-6-8 dk-r-6 dk-border dk-bg dk-ink dk-font-inherit">
       ${SHARES.map((s) => `<option value="${s}"${s === ui.share ? ' selected' : ''}>${s * 100}% of the way through (${sec(stopTime(m.chunks, s))})</option>`).join('')}
     </select>
-    ${fixed ? `<label class="dk-flex dk-items-center dk-gap-8 dk-mt-8 dk-fs-13 dk-lh-15"><input type="checkbox" data-listens class="dk-accent"${ui.listens ? ' checked' : ''}> The server cancels its call to the model when the request closes</label>` : ''}
+    ${fixed ? `<label class="dk-flex dk-items-center dk-gap-8 dk-mt-8 dk-fs-13 dk-lh-15"><input type="checkbox" data-listens class="dk-accent dk-flex-none"${ui.listens ? ' checked' : ''}><span class="dk-flex-1 dk-min-w-0">The server cancels its call to the model when the request closes</span></label>` : ''}
     <div class="dk-flex dk-wrap dk-gap-8 dk-mt-8">${btn('Ask, then press Stop', 'data-run', true)}</div>
     <div class="dk-m-t10 dk-p-10 dk-r-8 dk-border dk-bg-surface-2">
       <p class="dk-m-0 dk-fs-12 dk-muted">On Saskia's screen</p>

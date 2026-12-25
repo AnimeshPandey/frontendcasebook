@@ -176,7 +176,7 @@ function setup(vp, fixed, state) {
     </label>
     ${fixed ? `<fieldset class="dk-m-t10 dk-p-8-10 dk-border dk-r-8 dk-fs-13" data-kinds>
       <legend class="dk-fw-600">When a plugin activates</legend>
-      ${['event', 'paintFirst', 'afterStartup'].map((k) => `<label class="dk-flex dk-items-start dk-gap-6 dk-mt-4 dk-break"><input class="dk-flex-none dk-accent" type="radio" name="plugin-activation" value="${k}"${k === state.kind ? ' checked' : ''}><span>${LABEL[k]}</span></label>`).join('')}
+      ${['event', 'paintFirst', 'afterStartup'].map((k) => `<label class="dk-flex dk-items-center dk-gap-6 dk-mt-4 dk-break"><input class="dk-flex-none dk-accent" type="radio" name="plugin-activation" value="${k}"${k === state.kind ? ' checked' : ''}><span class="dk-flex-1 dk-min-w-0">${LABEL[k]}</span></label>`).join('')}
     </fieldset>` : ''}
     <div class="dk-mt-10 dk-flex dk-wrap dk-gap-8">${btn('Start the editor', 'data-run', true)}${btn('Compare all four', 'data-compare')}</div>
     <div class="dk-mt-10" data-chart hidden aria-hidden="true">
