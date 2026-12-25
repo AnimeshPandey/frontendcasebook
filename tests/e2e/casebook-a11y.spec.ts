@@ -25,6 +25,7 @@ const DEFAULT_PAGES = [
   '/whats-new/',
   '/links/',
   '/glossary/',
+  '/open-source/',
   '/glossary/#images',
   '/book/',
   '/book/01-debounce-throttle/',

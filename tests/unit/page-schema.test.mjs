@@ -42,3 +42,14 @@ test('sitemap extras skip noindex, hand-listed, case, writing and repeated pages
   assert.deepEqual(urls, [['/book/kit/x/', '0.5'], ['/tools/har/', '0.7']]);
   assert.equal(pageKey('/tools/har/'), 'tools-har');
 });
+
+test('the open source page lists each package and plugin as source code', () => {
+  const opensource = { packagesRepo: 'https://github.com/o/r/tree/main/packages/', pluginsRepo: 'https://github.com/o/p', packages: [{ name: '@x/lint', summary: 's', folder: 'lint' }], plugins: [{ id: 'cb', name: 'cb', summary: 's', license: 'CC BY 4.0' }] };
+  const [hub] = pageSchema({ schema: 'CollectionPage', list: 'opensource', name: 'Open source', path: '/open-source/' }, { opensource });
+  const items = hub.mainEntity.itemListElement.map((i) => i.item);
+  assert.deepEqual(items.map((i) => [i['@type'], i.name, i.codeRepository]), [
+    ['SoftwareSourceCode', '@x/lint', 'https://github.com/o/r/tree/main/packages/lint'],
+    ['SoftwareSourceCode', 'cb', 'https://github.com/o/p/tree/main/plugins/cb'],
+  ]);
+  assert.equal(items[1].license, 'https://creativecommons.org/licenses/by/4.0/');
+});

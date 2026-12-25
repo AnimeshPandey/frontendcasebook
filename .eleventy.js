@@ -415,6 +415,14 @@ module.exports = function (eleventyConfig) {
 
   /* Escape < for JSON-LD inline scripts */
   const pageSchemaLib = require('./lib/page-schema');
+  const lintDir = path.join(__dirname, 'packages/eslint-plugin-casebook');
+  const caseRules = {};
+  for (const f of fs.readdirSync(path.join(lintDir, 'rules'))) {
+    const m = fs.readFileSync(path.join(lintDir, 'rules', f), 'utf8').match(/meta\('([a-z0-9-]+)'/);
+    if (m) (caseRules[m[1]] ||= []).push(`@frontendcasebook/${f.replace(/\.js$/, '')}`);
+  }
+  for (const [, rule, slug] of fs.readFileSync(path.join(lintDir, 'stylelint/index.js'), 'utf8').matchAll(/rule\('([a-z0-9-]+)', '([a-z0-9-]+)'/g)) (caseRules[slug] ||= []).push(`@frontendcasebook/${rule}`);
+  eleventyConfig.addGlobalData('caseRules', caseRules);
   eleventyConfig.addFilter('pageSchema', pageSchemaLib.pageSchema);
   eleventyConfig.addFilter('pageOg', pageSchemaLib.pageOg);
   eleventyConfig.addFilter('breadcrumb', pageSchemaLib.breadcrumb);

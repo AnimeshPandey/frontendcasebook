@@ -44,4 +44,10 @@ If every file fails in node with the same error, a setup file probably touches `
 
 Needs Vitest 3 or later. Tested with Vitest 5.1 and jsdom 31.
 
+## Safety and support
+
+- It runs your own Vitest twice and sends nothing anywhere. `--write` edits only the files it lists. No runtime dependencies: Vitest is a peer.
+- From 0.1.1, each release is published by `.github/workflows/publish-vitest-env-audit.yml` from a tag named `vitest-env-audit-v<version>`, through npm trusted publishing with provenance: the npm page shows the commit and workflow it was built from, and no token is stored.
+- Report a security problem privately through the [security policy](https://github.com/AnimeshPandey/frontendcasebook/security/policy). Anything else: [open an issue](https://github.com/AnimeshPandey/frontendcasebook/issues).
+
 MIT licence.
