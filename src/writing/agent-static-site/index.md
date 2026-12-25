@@ -65,6 +65,8 @@ Allow: /
 
 Naming crawlers one by one is optional when the `*` group already allows everything. The Casebook lists five by name and the portfolio lists none, and the five crawlers I tested got the same 200 from both.
 
+*Update, 26 December 2026:* both sites now say `ai-train=no` and disallow the five tokens whose documented use is training (GPTBot, ClaudeBot, CCBot, Google-Extended and Applebot-Extended). Search and answer crawlers, and fetches a person asks for, are still allowed.
+
 ### Link the plain-text versions
 
 If you have Markdown copies of your pages, say so in the HTML. The [llms.txt proposal](https://llmstxt.org/) suggests two links, one from each page to its Markdown and one to the site's `llms.txt`:

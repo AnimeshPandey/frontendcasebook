@@ -6,7 +6,7 @@
  *   - Hub has WebSite + ItemList schema
  *   - A sample case page has LearningResource + BreadcrumbList schema
  *   - BreadcrumbList does not contain ?track= query URLs (broken breadcrumb regression)
- *   - Account page carries robots noindex, and robots.txt blocks no path
+ *   - Account page carries robots noindex, and robots.txt blocks only training crawlers
  *   - Internal links use folder URLs, never index.html
  */
 import { readFileSync, readdirSync, existsSync } from 'fs';
@@ -87,8 +87,16 @@ if (accountHtml && !/noindex/.test(accountHtml)) {
 
 // A page blocked in robots.txt hides its noindex from crawlers
 const robots = readFileSync(path.join(DEPLOY, 'robots.txt'), 'utf8');
-for (const [, blocked] of robots.matchAll(/^Disallow:[ \t]*(\S+)/gim)) {
-  errors.push(`robots.txt: Disallow ${blocked} (use noindex on the page instead)`);
+const TRAINING = ['GPTBot', 'ClaudeBot', 'CCBot', 'Google-Extended', 'Applebot-Extended'];
+for (const group of robots.split(/\n\s*\n/)) {
+  const agents = [...group.matchAll(/^User-agent:[ \t]*(\S+)/gim)].map((m) => m[1]);
+  if (agents.length && agents.every((a) => TRAINING.includes(a))) continue;
+  for (const [, blocked] of group.matchAll(/^Disallow:[ \t]*(\S+)/gim)) {
+    errors.push(`robots.txt: Disallow ${blocked} for ${agents.join(', ')} (use noindex on the page instead)`);
+  }
+}
+for (const a of TRAINING) {
+  if (!new RegExp(`^User-agent:[ \\t]*${a}\\s*$`, 'im').test(robots)) errors.push(`robots.txt: no Disallow group for the training crawler ${a}`);
 }
 
 // ── Links use the canonical URL ───────────────────────────────────────────────
