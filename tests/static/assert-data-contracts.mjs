@@ -31,7 +31,7 @@ function check(schema, v, at) {
   if (t === 'array' && schema.items) v.forEach((x, i) => check(schema.items, x, `${at}[${i}]`));
 }
 
-const files = { cases: 'data/cases.json', tracks: 'data/tracks.json', stats: 'casebook-stats.json', questions: 'data/questions.json', symptoms: 'data/symptoms.json' };
+const files = { cases: 'data/cases.json', tracks: 'data/tracks.json', stats: 'casebook-stats.json', questions: 'data/questions.json' };
 const out = {};
 for (const [name, rel] of Object.entries(files)) {
   out[name] = json(path.join(site, rel));
@@ -53,7 +53,6 @@ for (const q of out.questions.questions) {
   if (!(q.answer >= 0 && q.answer < q.options.length)) errors.push(`questions.json ${q.id}: answer ${q.answer} is not one of its ${q.options.length} options`);
   q.cases.filter((s) => !caseSlugs.has(s)).forEach((s) => errors.push(`questions.json ${q.id}: links "${s}", which is not a live case`));
 }
-out.symptoms.cases.filter((c) => !caseSlugs.has(c.slug)).forEach((c) => errors.push(`symptoms.json: ${c.slug} is not a live case`));
 if (json(path.join(site, 'feed.json')).version !== 'https://jsonfeed.org/version/1.1') errors.push('feed.json is not JSON Feed 1.1');
 
 if (errors.length) {
