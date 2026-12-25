@@ -1,7 +1,4 @@
 import { wireToggleDemo } from './_demo-utils.js';
-
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
 const TASK_MS = 200;
 const TASKS = 3;
 
@@ -19,14 +16,14 @@ function setup(vp, mode) {
     <div class="dk-flex dk-wrap dk-gap-8">
       <button class="dk-btn" type="button" data-reload>Reload the page</button>
     </div>
-    <div style="position:relative;margin-top:10px;padding:12px 12px 64px;border:1px solid var(--casebook-border);border-radius:10px;background:var(--casebook-bg);">
-      <label style="display:block;font-size:12.5px;color:var(--casebook-ink-muted);">Search products
-        <input data-search type="search" autocomplete="off" style="display:block;box-sizing:border-box;width:100%;margin-top:4px;padding:8px;font:inherit;font-size:16px;border:1px solid var(--casebook-border);border-radius:8px;background:var(--casebook-bg);color:var(--casebook-ink);">
+    <div class="dk-relative dk-mt-10 dk-p-12-12-64 dk-border dk-r-10 dk-bg">
+      <label class="dk-block dk-fs-12-5 dk-muted">Search products
+        <input class="dk-block dk-border-box dk-w-full dk-mt-4 dk-p-8 dk-font-inherit dk-fs-16 dk-border dk-r-8 dk-bg dk-ink" data-search type="search" autocomplete="off">
       </label>
-      <p data-load style="margin:8px 0 0;font-size:12.5px;color:var(--casebook-ink-muted);">Page loaded.</p>
+      <p class="dk-m-t8 dk-fs-12-5 dk-muted" data-load>Page loaded.</p>
       <button type="button" data-chat aria-label="Chat with support" style="position:absolute;inset-inline-end:12px;bottom:12px;width:44px;height:44px;border-radius:50%;border:0;background:var(--casebook-accent);color:var(--casebook-accent-contrast);font-size:18px;cursor:pointer;">💬</button>
     </div>
-    <p data-wait role="status" style="margin:8px 0 0;font-size:13px;color:var(--casebook-ink);">Type into the search box to measure input delay.</p>`;
+    <p class="dk-m-t8 dk-fs-13 dk-ink" data-wait role="status">Type into the search box to measure input delay.</p>`;
 
   const $ = (s) => vp.querySelector(s);
   let worst = 0;
@@ -48,7 +45,7 @@ function setup(vp, mode) {
     const wait = Math.max(0, performance.now() - e.timeStamp);
     worst = Math.max(worst, wait);
     const out = $('[data-wait]');
-    out.innerHTML = `Your last keystroke waited <strong style="color:${wait > 100 ? BAD : OK};">${Math.round(wait)} ms</strong> before the page could respond. Worst so far: ${Math.round(worst)} ms.`;
+    out.innerHTML = `Your last keystroke waited <strong class="${wait > 100 ? 'dk-bad' : 'dk-ok'}">${Math.round(wait)} ms</strong> before the page could respond. Worst so far: ${Math.round(worst)} ms.`;
   });
 
   $('[data-reload]').addEventListener('click', () => {

@@ -2,7 +2,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const TILE = 'padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;';
 const PAGE = 8;
 const WHO = ['Priya', 'Kai', 'Ana', 'Sam', 'Lee', 'Noor'];
 const DID = ['edited', 'commented on', 'shared', 'renamed a task in', 'added a file to'];
@@ -31,14 +30,14 @@ function setup(vp, mode) {
       <button class="dk-btn" type="button" data-new>3 new events arrive</button>
       <button class="dk-btn" type="button" data-del>Delete an event you've seen</button>
     </div>
-    <p data-req style="margin:8px 0 0;font-size:12px;color:var(--casebook-ink-muted);overflow-wrap:anywhere;"></p>
-    <ol data-feed tabindex="0" aria-label="Activity feed" style="position:relative;margin:8px 0 0;padding:4px 10px 4px 12px;list-style:none;max-height:270px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--casebook-border);border-radius:10px;background:var(--casebook-bg);font-size:12.5px;color:var(--casebook-ink);"></ol>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-top:8px;font-size:12px;">
-      <div style="${TILE}"><div class="dk-muted">Events shown twice</div><div class="dk-fs-18 dk-fw-700" data-dup>0</div></div>
-      <div style="${TILE}"><div class="dk-muted">Events never shown</div><div class="dk-fs-18 dk-fw-700" data-skip>0</div></div>
-      <div style="${TILE}"><div class="dk-muted">Requests</div><div class="dk-fs-18 dk-fw-700" data-n>0</div></div>
+    <p class="dk-m-t8 dk-fs-12 dk-muted dk-break" data-req></p>
+    <ol class="dk-relative dk-m-t8 dk-p-4-10-4-12 dk-list-none dk-max-h-270 dk-overflow-auto dk-overscroll-contain dk-border dk-r-10 dk-bg dk-fs-12-5 dk-ink" data-feed tabindex="0" aria-label="Activity feed"></ol>
+    <div class="dk-grid dk-cols-120 dk-gap-6 dk-mt-8 dk-fs-12">
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Events shown twice</div><div class="dk-fs-18 dk-fw-700" data-dup>0</div></div>
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Events never shown</div><div class="dk-fs-18 dk-fw-700" data-skip>0</div></div>
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Requests</div><div class="dk-fs-18 dk-fw-700" data-n>0</div></div>
     </div>
-    <p data-status role="status" style="margin:8px 0 0;font-size:12.5px;color:var(--casebook-ink-muted);"></p>`;
+    <p class="dk-m-t8 dk-fs-12-5 dk-muted" data-status role="status"></p>`;
 
   const $ = (s) => vp.querySelector(s);
   const feed = $('[data-feed]');
@@ -52,13 +51,13 @@ function setup(vp, mode) {
       if (dup) dups++;
       seen.add(id);
       const gone = !exists.has(id);
-      return `<li data-i="${i}" style="display:flex;gap:8px;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--casebook-border);${dup ? `background:rgba(204,75,60,.08);` : ''}">
+      return `<li class="dk-flex dk-gap-8 dk-between dk-p-5-0 dk-border-b" data-i="${i}" style="${dup ? `background:rgba(204,75,60,.08);` : ''};">
         <span style="${gone ? 'text-decoration:line-through;color:var(--casebook-ink-muted);' : ''}">${text(id)}</span>
-        <span style="flex:none;font-size:11.5px;color:${dup ? BAD : 'var(--casebook-ink-muted)'};">${dup ? 'shown again ' : ''}evt_${id}</span></li>`;
+        <span class="dk-flex-none dk-fs-11-5 ${dup ? 'dk-bad' : 'dk-muted'}">${dup ? 'shown again ' : ''}evt_${id}</span></li>`;
     }).join('');
     const low = shown.length ? Math.min(...shown) : top;
     const missing = server.filter((e) => e.id <= top && e.id >= low && !seen.has(e.id)).map((e) => e.id);
-    if (missing.length) feed.insertAdjacentHTML('beforeend', missing.map((id) => `<li style="padding:5px 0;color:${BAD};border-bottom:1px solid var(--casebook-border);">Never shown: ${text(id)} <span class="dk-fs-11-5">evt_${id}</span></li>`).join(''));
+    if (missing.length) feed.insertAdjacentHTML('beforeend', missing.map((id) => `<li class="dk-p-5-0 dk-bad dk-border-b">Never shown: ${text(id)} <span class="dk-fs-11-5">evt_${id}</span></li>`).join(''));
     $('[data-dup]').textContent = dups;
     $('[data-dup]').style.color = dups ? BAD : OK;
     $('[data-skip]').textContent = missing.length;

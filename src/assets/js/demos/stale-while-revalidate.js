@@ -30,18 +30,18 @@ function setup(vp, mode) {
       Network:
       ${Object.keys(NET).map((k) => `<button type="button" data-net="${k}" aria-pressed="${k === net}" style="${BTN}padding:4px 10px;font-size:12.5px;">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}
     </div>
-    <p style="margin:8px 0 0;font-size:12px;color:var(--casebook-ink-muted);">${fixed ? 'Render the saved copy of <code>/api/shell</code>, fetch in the background, then update the page.' : 'Wait for <code>/api/shell</code> on every load before showing anything.'}</p>
+    <p class="dk-m-t8 dk-fs-12 dk-muted">${fixed ? 'Render the saved copy of <code>/api/shell</code>, fetch in the background, then update the page.' : 'Wait for <code>/api/shell</code> on every load before showing anything.'}</p>
     <div class="dk-mt-10 dk-border dk-r-10 dk-overflow-hidden">
       <div class="dk-flex dk-between dk-items-center dk-gap-8 dk-p-8-10 dk-border-b dk-bg">
         <strong class="dk-fs-13 dk-ink">Acme workspace</strong>
         <span class="dk-fs-12 dk-muted" data-pill role="status"></span>
       </div>
-      <div style="display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);min-height:170px;">
-        <nav aria-label="Projects" style="padding:8px 10px;border-right:1px solid var(--casebook-border);"><ul class="dk-list-none dk-m-0 dk-p-0 dk-fs-13 dk-ink" data-list></ul></nav>
+      <div class="dk-grid dk-cols-minmax-0-170-minmax-0-1fr dk-min-h-170">
+        <nav class="dk-p-8-10 dk-border-r" aria-label="Projects"><ul class="dk-list-none dk-m-0 dk-p-0 dk-fs-13 dk-ink" data-list></ul></nav>
         <div class="dk-p-10 dk-fs-13 dk-muted" data-main></div>
       </div>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;margin-top:8px;font-size:12px;">
+    <div class="dk-grid dk-cols-140 dk-gap-6 dk-mt-8 dk-fs-12">
       <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Last reload: projects visible after</div><div class="dk-fs-18 dk-fw-700" data-ttc>-</div></div>
       <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Time spent looking at a skeleton</div><div class="dk-fs-18 dk-fw-700" data-waited>0 ms</div></div>
       <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Requests sent</div><div class="dk-fs-18 dk-fw-700" data-req>0</div></div>
@@ -60,12 +60,12 @@ function setup(vp, mode) {
   });
 
   const skeleton = () => {
-    list.innerHTML = Array.from({ length: 4 }, () => '<li aria-hidden="true" style="height:12px;margin:9px 0;border-radius:4px;background:var(--casebook-border);"></li>').join('');
-    main.innerHTML = '<div aria-hidden="true" style="height:12px;width:60%;border-radius:4px;background:var(--casebook-border);"></div>';
+    list.innerHTML = Array.from({ length: 4 }, () => '<li class="dk-h-12 dk-m-9-0 dk-r-4 dk-bg-border" aria-hidden="true"></li>').join('');
+    main.innerHTML = '<div class="dk-h-12 dk-w-60pct dk-r-4 dk-bg-border" aria-hidden="true"></div>';
     main.setAttribute('aria-busy', 'true');
   };
   const render = (data, fresh = []) => {
-    list.innerHTML = data.projects.map((p) => `<li style="padding:5px 0;">${p}${fresh.includes(p) ? ' <span style="font-size:11px;font-weight:700;color:var(--casebook-bg);background:' + OK + ';border-radius:4px;padding:1px 5px;">New</span>' : ''}</li>`).join('');
+    list.innerHTML = data.projects.map((p) => `<li class="dk-p-5-0">${p}${fresh.includes(p) ? ' <span class="dk-fs-11 dk-fw-700 dk-c-bg dk-bg-ok-v2 dk-r-4 dk-p-1-5">New</span>' : ''}</li>`).join('');
     main.removeAttribute('aria-busy');
     main.innerHTML = `<span class="dk-ink">${data.projects.length} projects, ${data.unread} unread updates.</span>`;
   };

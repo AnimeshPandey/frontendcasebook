@@ -38,24 +38,24 @@ function setup(vp, mode) {
     <div class="dk-flex dk-wrap dk-gap-8">
       <button class="dk-btn" type="button" data-run>Load the page</button>
     </div>
-    <div data-rows style="display:grid;gap:5px;margin-top:10px;font-size:12px;color:var(--casebook-ink);"></div>
-    <div data-axis style="display:flex;justify-content:space-between;margin-top:4px;margin-inline-start:128px;font-size:11.5px;color:var(--casebook-ink-muted);"></div>
-    <p data-out role="status" style="margin:10px 0 0;font-size:13px;color:var(--casebook-ink);"></p>`;
+    <div class="dk-grid dk-gap-5 dk-mt-10 dk-fs-12 dk-ink" data-rows></div>
+    <div class="dk-flex dk-between dk-mt-4 dk-margin-inline-start-128 dk-fs-11-5 dk-muted" data-axis></div>
+    <p class="dk-m-t10 dk-fs-13 dk-ink" data-out role="status"></p>`;
 
   const $ = (s) => vp.querySelector(s);
   $('[data-run]').addEventListener('click', () => {
     const rows = plan(mode);
-    $('[data-rows]').innerHTML = rows.map((r) => `<div style="display:grid;grid-template-columns:120px 1fr;gap:8px;align-items:center;">
+    $('[data-rows]').innerHTML = rows.map((r) => `<div class="dk-grid dk-cols-120-1fr dk-gap-8 dk-items-center">
         <span style="${r.hero ? 'font-weight:700;' : ''}">${r.name}</span>
-        <span style="position:relative;height:12px;background:color-mix(in srgb,var(--casebook-border) 50%,transparent);border-radius:3px;">
-          <span data-bar style="position:absolute;top:0;bottom:0;left:${(r.start / SPAN) * 100}%;width:0;background:${r.hero ? (r.end > 1.5 ? BAD : OK) : 'var(--casebook-ink-muted)'};border-radius:3px;${PRM ? '' : 'transition:width .6s ease-out;'}" data-w="${((r.end - r.start) / SPAN) * 100}"></span>
+        <span class="dk-relative dk-h-12 dk-bg-color-mix-in-srgb-border-50pct-transparent dk-r-3">
+          <span class="dk-absolute dk-top-0 dk-bottom-0 dk-w-0 dk-r-3" data-bar style="left:${(r.start / SPAN) * 100}%;background:${r.hero ? (r.end > 1.5 ? BAD : OK) : 'var(--casebook-ink-muted)'};${PRM ? '':'transition:width .6s ease-out;'};" data-w="${((r.end - r.start) / SPAN) * 100}"></span>
         </span>
       </div>`).join('');
     $('[data-axis]').innerHTML = ['0 s', '1 s', '2 s', '3 s'].map((l) => `<span>${l}</span>`).join('');
     requestAnimationFrame(() => vp.querySelectorAll('[data-bar]').forEach((b) => { b.style.width = `${b.dataset.w}%`; }));
     const hero = rows.find((r) => r.hero);
     const last = Math.max(...rows.map((r) => r.end));
-    $('[data-out]').innerHTML = `LCP: the hero image finished at <strong style="color:${hero.end > 1.5 ? BAD : OK};">${hero.end.toFixed(2)} s</strong>. All six chunks were ready by ${last.toFixed(2)} s${mode === 'fixed' ? ', fetched after the page had loaded' : ''}.`;
+    $('[data-out]').innerHTML = `LCP: the hero image finished at <strong class="${hero.end > 1.5 ? 'dk-bad' : 'dk-ok'}">${hero.end.toFixed(2)} s</strong>. All six chunks were ready by ${last.toFixed(2)} s${mode === 'fixed' ? ', fetched after the page had loaded' : ''}.`;
   });
 }
 

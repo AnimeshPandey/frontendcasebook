@@ -3,7 +3,7 @@ import { wireToggleDemo, PRM } from './_demo-utils.js';
 function setup(vp, eager) {
   vp.innerHTML = `
     <div class="dk-p-14-16">
-      <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 12px;">
+      <p class="dk-fs-11 dk-faint dk-m-b12">
         ${eager
           ? '✓ Hero: loading="eager" fetchpriority="high". Starts immediately, scheduled first'
           : '✗ Hero: loading="lazy". Fetch waits for layout + intersection check'}
@@ -13,18 +13,18 @@ function setup(vp, eager) {
           <span>Hero image (above the fold)</span>
           <span class="dk-fw-600 dk-ink" id="cbk-lcp-hero-time"></span>
         </div>
-        <div style="position:relative;height:16px;background:var(--casebook-surface-2);border-radius:4px;overflow:hidden;">
-          <div id="cbk-lcp-hero-bar" style="height:100%;width:0%;background:${eager ? 'var(--casebook-accent)' : 'var(--broken)'};"></div>
+        <div class="dk-relative dk-h-16 dk-bg-surface-2 dk-r-4 dk-overflow-hidden">
+          <div class="dk-h-full dk-w-0pct ${eager ? 'dk-bg-accent' : 'dk-bg-broken'}" id="cbk-lcp-hero-bar"></div>
         </div>
       </div>
-      <div style="margin-bottom:12px;">
+      <div class="dk-mb-12">
         <div class="dk-fs-11 dk-muted dk-mb-4">Below-fold images (still lazy either way)</div>
-        <div style="position:relative;height:10px;background:var(--casebook-surface-2);border-radius:4px;overflow:hidden;">
-          <div id="cbk-lcp-below-bar" style="height:100%;width:0%;background:var(--casebook-ink-faint);"></div>
+        <div class="dk-relative dk-h-10 dk-bg-surface-2 dk-r-4 dk-overflow-hidden">
+          <div class="dk-h-full dk-w-0pct dk-bg-ink-faint" id="cbk-lcp-below-bar"></div>
         </div>
       </div>
-      <p id="cbk-lcp-status" style="font-size:12px;color:var(--casebook-ink-muted);min-height:34px;margin:0 0 10px;">Ready.</p>
-      <button id="cbk-lcp-run" style="padding:6px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:34px;">▶ Load page</button>
+      <p class="dk-fs-12 dk-muted dk-min-h-34 dk-m-b10" id="cbk-lcp-status">Ready.</p>
+      <button class="dk-btn dk-btn--primary" id="cbk-lcp-run">▶ Load page</button>
     </div>`;
 
   const heroBar = vp.querySelector('#cbk-lcp-hero-bar');

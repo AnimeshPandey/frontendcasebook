@@ -1,6 +1,6 @@
 # 6. Demos share a kit
 
-Status: accepted, 22 Dec 2026 (batch 1), 23 Dec 2026 (batch 2), 24 Dec 2026 (batches 3 to 5), 25 Dec 2026 (batch 6)
+Status: accepted, 22 Dec 2026 (batch 1), 23 Dec 2026 (batch 2), 24 Dec 2026 (batches 3 to 5), 25 Dec 2026 (batches 6 and 7)
 
 ## Context
 
@@ -25,3 +25,5 @@ Batch 4 (browser and DOM, JavaScript) moved 142 inline styles in 21 demos: inlin
 Batch 5 (CSS layout, animation and motion) moved 105 inline styles in 20 demos: 1,701 to 1,596. Its only difference is buttons' block padding again. One demo found its column with a `[style*="flex:1"]` selector, which now reads a `data-col` attribute instead; no other demo selects on its own inline styles. Bundle: 222,586 to 227,842 bytes, 41,361 to 42,053 gzipped (+692).
 
 Batch 6 (React, state and architecture) moved 171 inline styles in 24 demos: 1,596 to 1,425. Its only difference is buttons' block padding again. A token button that does not set `cursor:pointer` itself stays inline, because `dk-btn` would give it a pointer cursor. Bundle: 228,222 to 231,567 bytes, 42,111 to 42,540 gzipped (+429).
+
+Batch 7 (performance and Core Web Vitals, networking) moved 183 inline styles in 25 demos: 1,425 to 1,242. Its only difference is buttons' block padding again. A declaration now also stays inline when the script clears a longhand of it or a shorthand over it: `content-visibility-sections` clears `padding-top` on reveal, which an inline `padding` lost but a `dk-p-14-16` class would not. A check of every demo for that pattern found one earlier case, from batch 2: that demo's jump counter clears its colour on Reset and now returns to `dk-faint`, its colour on load, where it used to inherit the darker text colour. It is kept. Bundle: 231,567 to 238,178 bytes, 42,540 to 43,374 gzipped (+834).

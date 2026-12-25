@@ -58,27 +58,27 @@ function timeThisDevice() {
 function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
-    <p style="margin:0;font-size:13px;">A product page with a 3D viewer: ${(FULL.kb / 1000).toFixed(1)} MB, half of it JavaScript. ${VISITS.toLocaleString('en')} people open it on laptops, mid-range phones and phones with 1 GB of memory. ${fixed ? `Everyone gets the ${LITE.kb} KB page with photos first. If that page ran and downloaded quickly, the 3D viewer loads after it.` : 'Everyone gets all of it.'}</p>
+    <p class="dk-m-0 dk-fs-13">A product page with a 3D viewer: ${(FULL.kb / 1000).toFixed(1)} MB, half of it JavaScript. ${VISITS.toLocaleString('en')} people open it on laptops, mid-range phones and phones with 1 GB of memory. ${fixed ? `Everyone gets the ${LITE.kb} KB page with photos first. If that page ran and downloaded quickly, the 3D viewer loads after it.` : 'Everyone gets all of it.'}</p>
     <button class="dk-btn dk-mt-8" type="button" data-run>Serve ${VISITS.toLocaleString('en')} visits</button>
     <div class="dk-mt-8 dk-fs-13 dk-lh-16" data-out role="status"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {
     const r = serve(fixed ? 'lite' : 'full');
     const c = fixed ? OK : BAD;
-    const cell = (k, v, color) => `<div><dt class="dk-fs-12 dk-muted">${k}</dt><dd style="margin:0;font-size:18px;font-weight:700;${color ? `color:${color};` : ''}">${v}</dd></div>`;
+    const cell = (k, v, color) => `<div><dt class="dk-fs-12 dk-muted">${k}</dt><dd class="dk-m-0 dk-fs-18 dk-fw-700" style="${color ? `color:${color};` : ''};">${v}</dd></div>`;
     let device = '';
     if (fixed) {
       const ms = timeThisDevice();
       const save = Boolean(navigator.connection && navigator.connection.saveData);
       const fast = ms < 15 && !save;
-      device = `<p style="margin:8px 0 0;"><strong>Your device:</strong> a short test loop took ${ms < 1 ? 'under 1' : Math.round(ms)} ms${save ? ', and Save-Data is on' : ''}. This page would ${fast ? 'load the 3D viewer for you' : 'keep you on the photos'}.</p>`;
+      device = `<p class="dk-m-t8"><strong>Your device:</strong> a short test loop took ${ms < 1 ? 'under 1' : Math.round(ms)} ms${save ? ', and Save-Data is on' : ''}. This page would ${fast ? 'load the 3D viewer for you' : 'keep you on the photos'}.</p>`;
     }
     vp.querySelector('[data-out]').innerHTML = `
-      <dl style="margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:8px;">
+      <dl class="dk-m-0 dk-grid dk-cols-repeat-auto-fit-minmax-9rem-1fr dk-gap-8">
         ${cell('Three in four load within', `${r.p75.toFixed(1)} s`, c)}
         ${cell('Tabs that ran out of memory', r.crashed.toLocaleString('en'), c)}
         ${cell('Got the 3D viewer', `${Math.round(r.rich * 100)}%`)}
       </dl>
-      <p style="margin:8px 0 0;">${fixed
+      <p class="dk-m-t8">${fixed
         ? 'Nobody waits for the viewer, and only devices that proved they could run it download it.'
         : `The ${r.crashed.toLocaleString('en')} people on 1 GB phones saw the tab reload itself, and then crash again.`}</p>${device}`;
   });

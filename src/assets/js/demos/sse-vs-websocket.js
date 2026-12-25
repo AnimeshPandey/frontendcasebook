@@ -24,13 +24,13 @@ function setup(vp, mode) {
       <button class="dk-btn" type="button" data-run>Stream a deploy with a network drop</button>
       <button class="dk-btn" type="button" data-drop disabled>Drop the connection now</button>
     </div>
-    <p style="margin:8px 0 0;font-size:12px;color:var(--casebook-ink-muted);">${sse ? '<code>new EventSource("/deploys/381/events")</code>, server sends <code>id:</code> and <code>retry: 1000</code>' : '<code>new WebSocket("wss://…/deploys/381")</code> with a hand-written reconnect after 1 s'}</p>
-    <p data-conn role="status" style="margin:8px 0 0;font-size:13px;font-weight:600;color:var(--casebook-ink);">Not connected</p>
-    <ol data-log aria-label="Deploy log" style="margin:8px 0 0;padding:8px 10px 8px 34px;min-height:200px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12.5px;line-height:1.45;color:var(--casebook-ink);"></ol>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;margin-top:8px;font-size:12px;">
+    <p class="dk-m-t8 dk-fs-12 dk-muted">${sse ? '<code>new EventSource("/deploys/381/events")</code>, server sends <code>id:</code> and <code>retry: 1000</code>' : '<code>new WebSocket("wss://…/deploys/381")</code> with a hand-written reconnect after 1 s'}</p>
+    <p class="dk-m-t8 dk-fs-13 dk-fw-600 dk-ink" data-conn role="status">Not connected</p>
+    <ol class="dk-m-t8 dk-p-8-10-8-34 dk-min-h-200 dk-border dk-r-8 dk-fs-12-5 dk-lh-1-45 dk-ink" data-log aria-label="Deploy log"></ol>
+    <div class="dk-grid dk-cols-140 dk-gap-6 dk-mt-8 dk-fs-12">
       <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Log lines shown</div><div class="dk-fs-18 dk-fw-700" data-got>-</div></div>
       <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Lost during the drop</div><div class="dk-fs-18 dk-fw-700" data-missed>-</div></div>
-      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Reconnect logic you maintain</div><div style="font-size:14px;font-weight:700;color:${sse ? OK : BAD};">${sse ? 'Built in; server keeps a short buffer' : 'Retry loop, resume protocol'}</div></div>
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Reconnect logic you maintain</div><div class="dk-fs-14 dk-fw-700 ${sse ? 'dk-ok' : 'dk-bad'}">${sse ? 'Built in; server keeps a short buffer' : 'Retry loop, resume protocol'}</div></div>
     </div>`;
 
   const $ = (s) => vp.querySelector(s);
@@ -58,7 +58,7 @@ function setup(vp, mode) {
       seen.add(ev.id);
       lastId = Math.max(lastId, ev.id);
       const warn = ev.text.startsWith('Warning');
-      logEl.insertAdjacentHTML('beforeend', `<li value="${ev.id}" style="margin:1px 0;${warn ? 'font-weight:700;' : ''}">${ev.text}${replayed ? ` <span style="font-size:11px;color:${OK};">(replayed)</span>` : ''}</li>`);
+      logEl.insertAdjacentHTML('beforeend', `<li class="dk-m-1-0" value="${ev.id}" style="${warn ? 'font-weight:700;' : ''};">${ev.text}${replayed ? ` <span class="dk-fs-11 dk-ok">(replayed)</span>` : ''}</li>`);
     };
     const connect = () => {
       if (!live()) return;
@@ -104,7 +104,7 @@ function setup(vp, mode) {
       const lost = EVENTS.map((t, i) => ({ id: i + 1, text: t })).filter((e) => !seen.has(e.id));
       lost.forEach((e) => {
         const after = [...logEl.children].find((li) => Number(li.value) > e.id);
-        const html = `<li value="${e.id}" style="margin:1px 0;color:${BAD};">Never arrived: ${e.text}</li>`;
+        const html = `<li class="dk-m-1-0 dk-bad" value="${e.id}">Never arrived: ${e.text}</li>`;
         if (after) after.insertAdjacentHTML('beforebegin', html); else logEl.insertAdjacentHTML('beforeend', html);
       });
       $('[data-got]').textContent = `${seen.size} of ${EVENTS.length}`;

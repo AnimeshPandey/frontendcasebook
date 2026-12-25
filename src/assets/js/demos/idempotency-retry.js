@@ -1,7 +1,4 @@
 import { wireToggleDemo } from './_demo-utils.js';
-
-const MONO = 'font-family:var(--casebook-mono,monospace);font-size:12px;';
-const PANEL = 'padding:10px 12px;border:1px solid var(--casebook-border);border-radius:10px;background:var(--casebook-surface-2);';
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
 const TIMEOUT = 1000;
@@ -25,23 +22,23 @@ function setup(vp, mode) {
   let confirmations = 0;
 
   vp.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:13px;color:var(--casebook-ink);">
+    <div class="dk-flex dk-wrap dk-gap-8-16 dk-items-center dk-fs-13 dk-ink">
       <button class="dk-btn" type="button" data-place>Place order · $42.00</button>
-      <label style="display:flex;gap:6px;align-items:center;"><input type="checkbox" data-lose checked> Lose the first response</label>
-      <label style="display:flex;gap:6px;align-items:center;"><input type="checkbox" data-slow> Slow server (2.5 s)</label>
+      <label class="dk-flex dk-gap-6 dk-items-center"><input type="checkbox" data-lose checked> Lose the first response</label>
+      <label class="dk-flex dk-gap-6 dk-items-center"><input type="checkbox" data-slow> Slow server (2.5 s)</label>
       <button class="dk-btn" type="button" data-reset>Reset</button>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px;margin-top:10px;">
-      <div style="${PANEL}">
+    <div class="dk-grid dk-cols-repeat-auto-fit-minmax-min-100pct-250-1fr dk-gap-10 dk-mt-10">
+      <div class="dk-p-10-12 dk-border dk-r-10 dk-bg-surface-2">
         <div class="dk-fs-12-5 dk-fw-600 dk-mb-6 dk-ink">App (client log)</div>
-        <ol data-log style="margin:0;padding-left:18px;${MONO}color:var(--casebook-ink-muted);min-height:120px;"></ol>
+        <ol class="dk-m-0 dk-pl-18 dk-mono dk-fs-12 dk-muted dk-min-h-120" data-log></ol>
       </div>
-      <div style="${PANEL}">
+      <div class="dk-p-10-12 dk-border dk-r-10 dk-bg-surface-2">
         <div class="dk-fs-12-5 dk-fw-600 dk-mb-6 dk-ink">Server (orders created)</div>
-        <ul data-orders style="margin:0;padding-left:18px;${MONO}color:var(--casebook-ink-muted);min-height:120px;"></ul>
+        <ul class="dk-m-0 dk-pl-18 dk-mono dk-fs-12 dk-muted dk-min-h-120" data-orders></ul>
       </div>
     </div>
-    <p data-result role="status" style="margin:10px 0 0;font-size:13.5px;color:var(--casebook-ink);"></p>`;
+    <p class="dk-m-t10 dk-fs-13-5 dk-ink" data-result role="status"></p>`;
 
   const placeBtn = vp.querySelector('[data-place]');
   const lose = vp.querySelector('[data-lose]');
@@ -58,10 +55,10 @@ function setup(vp, mode) {
   };
 
   const report = () => {
-    ordersEl.innerHTML = orders.map((o) => `<li>#${o.id} · $42.00${o.key ? ` · key ${o.key.slice(0, 8)}…` : ''}</li>`).join('') || '<li style="list-style:none;margin-left:-18px;">None yet</li>';
+    ordersEl.innerHTML = orders.map((o) => `<li>#${o.id} · $42.00${o.key ? ` · key ${o.key.slice(0, 8)}…` : ''}</li>`).join('') || '<li class="dk-list-none dk-ml-18">None yet</li>';
     if (!confirmations && !orders.length) { result.textContent = ''; return; }
     const extra = orders.length > confirmations;
-    result.innerHTML = `Confirmations shown: <strong>${confirmations}</strong>. Orders charged on the server: <strong style="color:${extra || orders.length > 1 ? BAD : OK};">${orders.length}</strong>.${orders.length > 1 ? ' The customer paid more than once.' : ''}`;
+    result.innerHTML = `Confirmations shown: <strong>${confirmations}</strong>. Orders charged on the server: <strong class="${extra || orders.length > 1 ? 'dk-bad' : 'dk-ok'}">${orders.length}</strong>.${orders.length > 1 ? ' The customer paid more than once.' : ''}`;
   };
 
   const serverReceive = (key) => {

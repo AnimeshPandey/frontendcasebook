@@ -37,9 +37,9 @@ function debounceTimes(keys) {
 }
 
 function lane(label, times, t0, span, color, active) {
-  const dots = times.map((t) => `<span style="position:absolute;left:${((t - t0) / span) * 100}%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:${color};"></span>`).join('');
-  return `<div style="display:grid;grid-template-columns:118px 1fr 28px;align-items:center;gap:8px;font-size:12px;margin:4px 0;${active ? 'font-weight:600;color:var(--casebook-ink);' : 'color:var(--casebook-ink-faint);'}">
-    <span>${label}</span><span style="position:relative;height:14px;border-bottom:1px dashed var(--casebook-border);">${dots}</span><span style="text-align:right;">${times.length}</span></div>`;
+  const dots = times.map((t) => `<span class="dk-absolute dk-top-50pct dk-w-8 dk-h-8 dk-m-4-0-0-4 dk-r-full" style="left:${((t - t0) / span) * 100}%;background:${color};"></span>`).join('');
+  return `<div class="dk-grid dk-cols-118-1fr-28 dk-items-center dk-gap-8 dk-fs-12 dk-m-y4" style="${active ? 'font-weight:600;color:var(--casebook-ink);' : 'color:var(--casebook-ink-faint);'};">
+    <span>${label}</span><span class="dk-relative dk-h-14 dk-border-bottom-1-dashed-border">${dots}</span><span class="dk-text-right">${times.length}</span></div>`;
 }
 
 function setup(vp, mode) {
@@ -51,13 +51,13 @@ function setup(vp, mode) {
 
   vp.innerHTML = `
     <div class="dk-flex dk-gap-8 dk-wrap dk-mb-10">
-      <input id="cbk-dvt-q" type="search" autocomplete="off" aria-label="Search articles" placeholder="Search articles"
-        style="flex:1 1 200px;padding:9px 12px;border:1px solid var(--casebook-border);border-radius:8px;font-size:14px;background:var(--casebook-bg);color:var(--casebook-ink);">
+      <input class="dk-flex-1-1-200 dk-p-9-12 dk-border dk-r-8 dk-fs-14 dk-bg dk-ink" id="cbk-dvt-q" type="search" autocomplete="off" aria-label="Search articles" placeholder="Search articles"
+       >
       <button type="button" id="cbk-dvt-auto" class="case-demo__btn">Type it for me</button>
     </div>
-    <p id="cbk-dvt-stats" style="margin:0 0 8px;font-size:12.5px;font-family:var(--casebook-mono,monospace);color:var(--casebook-ink-muted);"></p>
-    <p id="cbk-dvt-for" style="margin:0 0 4px;font-size:13px;font-weight:600;"></p>
-    <ul id="cbk-dvt-results" style="margin:0 0 12px;padding-left:18px;font-size:13px;min-height:44px;color:var(--casebook-ink-muted);"></ul>
+    <p class="dk-m-b8 dk-fs-12-5 dk-mono dk-muted" id="cbk-dvt-stats"></p>
+    <p class="dk-m-b4 dk-fs-13 dk-fw-600" id="cbk-dvt-for"></p>
+    <ul class="dk-m-b12 dk-pl-18 dk-fs-13 dk-min-h-44 dk-muted" id="cbk-dvt-results"></ul>
     <div id="cbk-dvt-timeline" aria-hidden="true"></div>`;
 
   const input = vp.querySelector('#cbk-dvt-q');
@@ -83,7 +83,7 @@ function setup(vp, mode) {
     const deb = debounceTimes(keyTimes);
     const thr = throttleTimes(keyTimes);
     const span = Math.max(...deb, ...thr, keyTimes.at(-1)) - t0 + 120;
-    timeline.innerHTML = `<p style="margin:0 0 4px;font-size:11.5px;color:var(--casebook-ink-faint);">Last burst: when each strategy fires (dots) for the same keystrokes</p>` +
+    timeline.innerHTML = `<p class="dk-m-b4 dk-fs-11-5 dk-faint">Last burst: when each strategy fires (dots) for the same keystrokes</p>` +
       lane('Every keystroke', keyTimes, t0, span, 'var(--broken)', mode === 'broken') +
       lane(`Throttle ${WAIT}ms`, thr, t0, span, 'var(--casebook-ink-faint)', false) +
       lane(`Debounce ${WAIT}ms`, deb, t0, span, 'var(--casebook-accent)', mode === 'fixed');

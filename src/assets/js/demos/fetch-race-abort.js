@@ -16,9 +16,9 @@ function fakeSearch(q, signal) {
 
 function resultList(query, reqId, stale) {
   const items = RESULTS[query];
-  const note = stale ? ` <span style="color:var(--casebook-critical);font-size:12px;">(stale: request #${reqId})</span>` : '';
-  return `<p style="font-size:12px;color:var(--casebook-ink-faint);margin:0 0 6px;">Results for "${query}", ${items.length} found${note}</p>
-${items.map(i => `<div style="padding:5px 8px;border-radius:4px;font-size:12px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);margin-bottom:4px;">${i}</div>`).join('')}`;
+  const note = stale ? ` <span class="dk-bad dk-fs-12">(stale: request #${reqId})</span>` : '';
+  return `<p class="dk-fs-12 dk-faint dk-m-b6">Results for "${query}", ${items.length} found${note}</p>
+${items.map(i => `<div class="dk-p-5-8 dk-r-4 dk-fs-12 dk-bg-surface-2 dk-border dk-mb-4">${i}</div>`).join('')}`;
 }
 
 export function initDemo(root) {
@@ -29,12 +29,12 @@ export function initDemo(root) {
     const btn = 'padding:5px 14px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;font-size:13px;cursor:pointer;min-height:44px;color:var(--casebook-ink);';
 
     vp.innerHTML = `<div class="dk-p-14-16">
-<p style="font-size:12px;color:var(--casebook-ink-faint);margin:0 0 10px;">Short searches are the slow ones here: "re" takes 1.8 s, "react" takes 0.5 s. The network is faked with a timer.</p>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-  <button type="button" data-run style="${btn}font-weight:600;">Type "react" quickly</button>
-  ${Object.keys(RESULTS).map(q => `<button type="button" class="cbk-srch" data-q="${q}" style="${btn}">"${q}"</button>`).join('')}
+<p class="dk-fs-12 dk-faint dk-m-b10">Short searches are the slow ones here: "re" takes 1.8 s, "react" takes 0.5 s. The network is faked with a timer.</p>
+<div class="dk-flex dk-gap-8 dk-wrap dk-mb-12">
+  <button class="dk-btn" type="button" data-run>Type "react" quickly</button>
+  ${Object.keys(RESULTS).map(q => `<button type="button" class="cbk-srch dk-btn" data-q="${q}">"${q}"</button>`).join('')}
 </div>
-<div id="cbk-sr-results" aria-live="polite" style="min-height:190px;"></div>
+<div class="dk-min-h-190" id="cbk-sr-results" aria-live="polite"></div>
 <div class="dk-mt-8 dk-fs-12 dk-lh-16 dk-muted" id="cbk-sr-log"></div>
 </div>`;
 

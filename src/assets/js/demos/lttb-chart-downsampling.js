@@ -1,7 +1,4 @@
 import { wireToggleDemo } from './_demo-utils.js';
-
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
 const N = 1_000_000;
 const TARGET = 2000;
 const SPIKES = 20;
@@ -75,7 +72,7 @@ export function score(v, spikes, idx) {
 function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
-    <p style="margin:0;font-size:13px;">A dashboard asks for ${N.toLocaleString('en')} latency readings and draws them in a chart about ${TARGET.toLocaleString('en')} pixels wide, so it keeps ${TARGET.toLocaleString('en')} points. Twenty of the readings are real spikes, the reason anyone opens this chart. ${fixed ? 'The chart keeps points with Largest-Triangle-Three-Buckets (LTTB): in each bucket of about 500 readings, the one that changes the line\'s shape most.' : 'The chart keeps every 500th reading.'}</p>
+    <p class="dk-m-0 dk-fs-13">A dashboard asks for ${N.toLocaleString('en')} latency readings and draws them in a chart about ${TARGET.toLocaleString('en')} pixels wide, so it keeps ${TARGET.toLocaleString('en')} points. Twenty of the readings are real spikes, the reason anyone opens this chart. ${fixed ? 'The chart keeps points with Largest-Triangle-Three-Buckets (LTTB): in each bucket of about 500 readings, the one that changes the line\'s shape most.' : 'The chart keeps every 500th reading.'}</p>
     <button class="dk-btn dk-mt-8" type="button" data-run>Load ${N.toLocaleString('en')} points and draw</button>
     <div class="dk-mt-8 dk-fs-13 dk-lh-16" data-out role="status"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {
@@ -87,15 +84,15 @@ function setup(vp, mode) {
     const n = s.kept.filter(Boolean).length;
     const y = (x) => (100 - ((x - s.lo) / (s.hi - s.lo)) * 96 - 2).toFixed(1);
     const pts = idx.map((i, k) => `${k},${y(v[i])}`).join(' ');
-    const marks = s.kept.map((k) => `<span style="display:inline-block;width:10px;height:10px;margin:1px;border-radius:50%;${k ? `background:${OK};` : `border:2px solid ${BAD};box-sizing:border-box;`}"></span>`).join('');
+    const marks = s.kept.map((k) => `<span class="dk-inline-block dk-w-10 dk-h-10 dk-m-1 dk-r-full" style="${k ? `background:var(--casebook-ok);` : `border:2px solid var(--casebook-critical);box-sizing:border-box;`};"></span>`).join('');
     vp.querySelector('[data-out]').innerHTML = `
-      <p style="margin:0 0 2px;">Top of the chart: ${Math.round(s.hi).toLocaleString('en')} ms</p>
-      <svg viewBox="0 0 ${TARGET} 100" preserveAspectRatio="none" role="img" aria-label="Latency chart drawn from ${TARGET.toLocaleString('en')} points, showing ${n} of ${SPIKES} spikes" style="display:block;width:100%;height:120px;border:1px solid var(--casebook-border);border-radius:6px;">
+      <p class="dk-m-0-0-2">Top of the chart: ${Math.round(s.hi).toLocaleString('en')} ms</p>
+      <svg class="dk-block dk-w-full dk-h-120 dk-border dk-r-6" viewBox="0 0 ${TARGET} 100" preserveAspectRatio="none" role="img" aria-label="Latency chart drawn from ${TARGET.toLocaleString('en')} points, showing ${n} of ${SPIKES} spikes">
         <polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
       </svg>
-      <p style="margin:6px 0 2px;">Spikes on the chart, kept or lost:</p>
-      <div aria-hidden="true" style="line-height:0;">${marks}</div>
-      <p style="margin:6px 0 0;">${fixed
+      <p class="dk-m-6-0-2">Spikes on the chart, kept or lost:</p>
+      <div class="dk-lh-0" aria-hidden="true">${marks}</div>
+      <p class="dk-m-t6">${fixed
         ? `<strong class="dk-ok">${n} of ${SPIKES} spikes drawn</strong>, and ${Math.round(s.range * 100)}% of the data's range shows.`
         : `<strong class="dk-bad">${n} of ${SPIKES} spikes drawn.</strong> The chart shows ${Math.round(s.range * 100)}% of the data's range and looks calm through the incident.`} Picking the points took ${Math.max(1, Math.round(ms))} ms.</p>`;
   });
