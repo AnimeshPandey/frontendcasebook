@@ -20,10 +20,10 @@ function setup(vp, mode) {
     <pre class="dk-m-0 dk-p-8-10 dk-border dk-r-8 dk-fs-12 dk-overflow-auto"><code>${fixed
       ? "// LikeButton.tsx\n'use client';\nexport function LikeButton({ postId, initialLikes }) { … }\n\n// page.tsx (a Server Component)\n&lt;LikeButton postId={post.id} initialLikes={post.likes} /&gt;"
       : "// page.tsx\n'use client'; // added so LikeButton could use useState\nimport { marked } from 'marked';\nimport { highlight } from 'highlighter';\n…"}</code></pre>
-    <ul class="dk-list-none dk-m-t8 dk-p-0 dk-fs-12-5">${TREE.map((n) => `<li style="padding:3px 0 3px ${n.depth * 18}px;"><span style="display:inline-block;min-width:110px;">${n.name}</span> <span data-no-mark style="padding:1px 6px;border-radius:4px;font-size:11.5px;border:1px solid ${client(n) ? BAD : OK};color:${client(n) ? BAD : OK};">${client(n) ? 'client' : 'server'}</span>${n.imports.filter(([, k]) => k).map(([m, k]) => ` <span class="dk-faint">+ ${m} ${k} KB</span>`).join('')}</li>`).join('')}</ul>
+    <ul class="dk-list-none dk-m-t8 dk-p-0 dk-fs-12-5">${TREE.map((n) => `<li style="padding:3px 0 3px ${n.depth * 18}px;"><span class="dk-inline-block dk-min-w-110">${n.name}</span> <span class="dk-p-1-6 dk-r-4 dk-fs-11-5 ${client(n) ? 'dk-bad' : 'dk-ok'}" data-no-mark style="border:1px solid ${client(n) ? BAD : OK};">${client(n) ? 'client' : 'server'}</span>${n.imports.filter(([, k]) => k).map(([m, k]) => ` <span class="dk-faint">+ ${m} ${k} KB</span>`).join('')}</li>`).join('')}</ul>
     <div class="dk-flex dk-wrap dk-gap-8 dk-mt-8 dk-items-center">
       <button class="dk-btn" type="button" data-like>♥ <span data-n>12</span></button>
-      ${fixed ? '<label style="font-size:13px;display:flex;gap:6px;align-items:center;"><input type="checkbox" data-fn> Pass <code>onLike</code> from the server page</label>' : ''}
+      ${fixed ? '<label class="dk-fs-13 dk-flex dk-gap-6 dk-items-center"><input type="checkbox" data-fn> Pass <code>onLike</code> from the server page</label>' : ''}
     </div>
     <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
@@ -35,7 +35,7 @@ function setup(vp, mode) {
   $('[data-like]').addEventListener('click', () => { likes += 1; $('[data-n]').textContent = likes; });
   $('[data-fn]')?.addEventListener('change', (e) => {
     $('[data-out]').innerHTML = e.target.checked
-      ? `<strong class="dk-bad">The server render fails:</strong> <code style="white-space:normal;">${ERROR}</code> Props that cross the boundary have to be serializable, so pass the post id and let LikeButton call a Server Function.`
+      ? `<strong class="dk-bad">The server render fails:</strong> <code class="dk-ws-normal">${ERROR}</code> Props that cross the boundary have to be serializable, so pass the post id and let LikeButton call a Server Function.`
       : summary();
   });
 }

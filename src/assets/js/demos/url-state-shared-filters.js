@@ -69,7 +69,7 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
-    <p style="margin:0;font-size:13px;">A shop's search page keeps its filters in the URL. ${fixed ? 'Typing pushes one history entry, then replaces it on each keystroke. Opening a link parses every value as untrusted input and falls back to the default when a value is unknown or out of range.' : 'Typing pushes a history entry on every keystroke. Opening a link reads the values as they are.'}</p>
+    <p class="dk-m-0 dk-fs-13">A shop's search page keeps its filters in the URL. ${fixed ? 'Typing pushes one history entry, then replaces it on each keystroke. Opening a link parses every value as untrusted input and falls back to the default when a value is unknown or out of range.' : 'Typing pushes a history entry on every keystroke. Opening a link reads the values as they are.'}</p>
     <div class="dk-flex dk-wrap dk-gap-8 dk-mt-8">
       <button class="dk-btn" type="button" data-run>Type “${QUERY}”</button>
       <button class="dk-btn" type="button" data-open>Open an old shared link</button>
@@ -83,14 +83,14 @@ function setup(vp, mode) {
     const draw = (n) => {
       const s = typeQuery(QUERY.slice(0, n), fixed);
       const tail = s.slice(-3).map((e) => `<li><code class="dk-break">${esc(e)}</code></li>`).join('');
-      out.innerHTML = `<p style="margin:0;">History entries: <strong class="dk-tabular">${s.length}</strong>. Last three:</p><ol role="list" style="margin:4px 0 0;padding-left:1.25rem;font-size:12px;">${tail}</ol>`;
+      out.innerHTML = `<p class="dk-m-0">History entries: <strong class="dk-tabular">${s.length}</strong>. Last three:</p><ol class="dk-m-t4 dk-pl-1-25rem dk-fs-12" role="list">${tail}</ol>`;
     };
     const done = () => {
       draw(QUERY.length);
       const backs = stack.length - 1;
       out.insertAdjacentHTML('beforeend', fixed
-        ? `<p style="margin:6px 0 0;"><strong class="dk-ok">${backs} presses of Back return to the home page.</strong> One for the search page with the query, one for the search page as it was before typing.</p>`
-        : `<p style="margin:6px 0 0;"><strong class="dk-bad">${backs} presses of Back return to the home page.</strong> Each press removes one letter from the query.</p>`);
+        ? `<p class="dk-m-t6"><strong class="dk-ok">${backs} presses of Back return to the home page.</strong> One for the search page with the query, one for the search page as it was before typing.</p>`
+        : `<p class="dk-m-t6"><strong class="dk-bad">${backs} presses of Back return to the home page.</strong> Each press removes one letter from the query.</p>`);
     };
     if (PRM) return done();
     let n = 0;
@@ -101,11 +101,11 @@ function setup(vp, mode) {
     const parsed = fixed ? fromSearch(OLD_LINK) : naiveParse(OLD_LINK);
     const shown = fixed ? parsed : { ...parsed, min: Number(parsed.min), max: Number(parsed.max), rating: Number(parsed.rating) };
     const found = results(shown);
-    out.innerHTML = `<p style="margin:0;">Link: <code class="dk-break">${esc(OLD_LINK)}</code></p>
-      <p style="margin:4px 0 0;">Filters read: <code class="dk-break">${esc(JSON.stringify(parsed))}</code></p>
+    out.innerHTML = `<p class="dk-m-0">Link: <code class="dk-break">${esc(OLD_LINK)}</code></p>
+      <p class="dk-m-t4">Filters read: <code class="dk-break">${esc(JSON.stringify(parsed))}</code></p>
       ${fixed
-        ? `<p style="margin:6px 0 0;"><strong class="dk-ok">${found.length} results:</strong> ${found.map((r) => r[0]).join(', ')}. The renamed category, the bad prices, rating and sort fall back to defaults, the duplicate brand is dropped, and the page rewrites the address to <code>${esc(toSearch(parsed))}</code>.</p>`
-        : `<p style="margin:6px 0 0;"><strong class="dk-bad">${found.length} results.</strong> The category <code>sneakers</code> was renamed months ago, a rating of <code>abc</code> becomes <code>NaN</code> and fails every comparison, and the sort is a script tag that only escaping keeps off the page.</p>`}`;
+        ? `<p class="dk-m-t6"><strong class="dk-ok">${found.length} results:</strong> ${found.map((r) => r[0]).join(', ')}. The renamed category, the bad prices, rating and sort fall back to defaults, the duplicate brand is dropped, and the page rewrites the address to <code>${esc(toSearch(parsed))}</code>.</p>`
+        : `<p class="dk-m-t6"><strong class="dk-bad">${found.length} results.</strong> The category <code>sneakers</code> was renamed months ago, a rating of <code>abc</code> becomes <code>NaN</code> and fails every comparison, and the sort is a script tag that only escaping keeps off the page.</p>`}`;
   });
 }
 

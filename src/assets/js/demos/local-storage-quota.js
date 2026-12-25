@@ -48,11 +48,11 @@ function shell() {
       <button id="cbk-lsq-add" type="button" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">Add draft entry</button>
       <button id="cbk-lsq-reset" type="button" style="padding:7px 14px;background:var(--casebook-surface-2);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">Reset</button>
     </div>
-    <div id="cbk-lsq-bar-wrap" style="height:8px;border-radius:4px;background:var(--casebook-surface-2);overflow:hidden;margin-bottom:6px;">
-      <div id="cbk-lsq-bar" style="height:100%;width:0%;background:var(--casebook-accent);transition:width .2s;"></div>
+    <div class="dk-h-8 dk-r-4 dk-bg-surface-2 dk-overflow-hidden dk-mb-6" id="cbk-lsq-bar-wrap">
+      <div class="dk-h-full dk-w-0pct dk-bg-accent dk-transition-width-2s" id="cbk-lsq-bar"></div>
     </div>
     <div class="dk-fs-11-5 dk-faint dk-mb-10" id="cbk-lsq-status">0 entries · Draft saved ✓</div>
-    <div id="cbk-lsq-log" style="font-size:11.5px;font-family:var(--casebook-mono, monospace);color:var(--casebook-ink-faint);padding:8px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;min-height:90px;white-space:pre-line;">Click "Add draft entry". This demo uses a small simulated quota (${SIMULATED_QUOTA} chars) so you can hit it in a few clicks.</div>
+    <div class="dk-fs-11-5 dk-mono dk-faint dk-p-8-10 dk-bg-surface-2 dk-border dk-r-6 dk-min-h-90 dk-pre-line" id="cbk-lsq-log">Click "Add draft entry". This demo uses a small simulated quota (${SIMULATED_QUOTA} chars) so you can hit it in a few clicks.</div>
   `;
 }
 

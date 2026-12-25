@@ -5,20 +5,20 @@ const clock = timeZone => new Date().toLocaleTimeString('en-GB', { hour: '2-digi
 export function initDemo(root) {
   function setup(vp, fixed) {
     const serverZone = clock('UTC') === clock() ? 'America/New_York' : 'UTC';
-    const card = time => `<div data-card style="padding:12px 14px;border:1px solid var(--casebook-border);border-radius:6px;background:var(--casebook-surface-2);">
-<p style="font-size:14px;margin:0 0 8px;color:var(--casebook-ink);">Updated: <strong data-time>${time}</strong></p>
-<label style="display:block;font-size:12px;color:var(--casebook-ink-muted);">Search orders
-<input type="text" autocomplete="off" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:8px 10px;min-height:44px;font-size:16px;border:1px solid var(--casebook-border);border-radius:6px;background:var(--casebook-surface);color:var(--casebook-ink);"></label></div>`;
+    const card = time => `<div class="dk-p-12-14 dk-border dk-r-6 dk-bg-surface-2" data-card>
+<p class="dk-fs-14 dk-m-b8 dk-ink">Updated: <strong data-time>${time}</strong></p>
+<label class="dk-block dk-fs-12 dk-muted">Search orders
+<input class="dk-block dk-w-full dk-border-box dk-mt-4 dk-p-8-10 dk-min-h-44 dk-fs-16 dk-border dk-r-6 dk-bg-surface dk-ink" type="text" autocomplete="off"></label></div>`;
 
     const btn = 'padding:5px 14px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;font-size:13px;cursor:pointer;min-height:44px;color:var(--casebook-ink);';
     vp.innerHTML = `<div class="dk-p-14-16">
-<p style="font-size:12px;color:var(--casebook-ink-faint);margin:0 0 10px;">This HTML came from a server whose clock is on ${serverZone === 'UTC' ? 'UTC' : 'New York time'}. React hasn't loaded yet. Type something in the box, then load it.</p>
+<p class="dk-fs-12 dk-faint dk-m-b10">This HTML came from a server whose clock is on ${serverZone === 'UTC' ? 'UTC' : 'New York time'}. React hasn't loaded yet. Type something in the box, then load it.</p>
 <div data-host></div>
 <div class="dk-flex dk-gap-8 dk-wrap dk-mt-12">
   <button type="button" data-hydrate style="${btn}font-weight:600;">Load React</button>
-  <button type="button" data-reset style="${btn}">Start again</button>
+  <button class="dk-btn" type="button" data-reset>Start again</button>
 </div>
-<p data-out aria-live="polite" style="font-size:13px;line-height:1.5;margin:12px 0 0;color:var(--casebook-ink);"></p>
+<p class="dk-fs-13 dk-lh-15 dk-m-t12 dk-ink" data-out aria-live="polite"></p>
 </div>`;
 
     const host = vp.querySelector('[data-host]');

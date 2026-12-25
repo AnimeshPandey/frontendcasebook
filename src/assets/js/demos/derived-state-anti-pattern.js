@@ -27,12 +27,12 @@ function mount(vp, broken) {
     <pre class="dk-fs-11 dk-mono dk-bg-surface-2 dk-border dk-r-6 dk-p-8-10 dk-m-b10 dk-overflow-x-auto">${broken
       ? 'useEffect(() =&gt; setShown(items.filter(match)), [query]); // items missing'
       : 'const shown = items.filter(match); // computed every render'}</pre>
-    <label style="display:block;font-size:12px;margin-bottom:8px;">Search
-      <input type="search" data-q style="display:block;width:100%;max-width:280px;margin-top:4px;padding:6px 8px;border:1px solid var(--casebook-border);border-radius:6px;background:var(--casebook-surface);color:inherit;font:inherit;min-height:36px;">
+    <label class="dk-block dk-fs-12 dk-mb-8">Search
+      <input class="dk-block dk-w-full dk-max-w-280 dk-mt-4 dk-p-6-8 dk-border dk-r-6 dk-bg-surface dk-c-inherit dk-font-inherit dk-min-h-36" type="search" data-q>
     </label>
     <ul class="dk-list-none dk-m-b8 dk-p-0 dk-grid dk-gap-4" data-rows></ul>
-    <p data-total style="font-size:13px;font-weight:600;margin:0 0 4px;"></p>
-    <p data-status role="status" style="font-size:12px;color:var(--casebook-ink-faint);margin:0;"></p>`;
+    <p class="dk-fs-13 dk-fw-600 dk-m-b4" data-total></p>
+    <p class="dk-fs-12 dk-faint dk-m-0" data-status role="status"></p>`;
 
   const rowsEl = vp.querySelector('[data-rows]');
   const totalEl = vp.querySelector('[data-total]');
@@ -49,7 +49,7 @@ function mount(vp, broken) {
       <li class="dk-flex dk-items-center dk-gap-8 dk-p-4-8 dk-border dk-r-6">
         <span class="dk-flex-1 dk-min-w-0 dk-break">${esc(r.name)}</span>
         <span class="dk-mono">${money(r.amount)}</span>
-        <button type="button" data-del="${r.id}" aria-label="Delete ${esc(r.name)}" style="min-height:32px;min-width:32px;border:1px solid var(--casebook-border);border-radius:6px;background:var(--casebook-surface-2);color:inherit;cursor:pointer;">✕</button>
+        <button class="dk-btn dk-min-w-32" type="button" data-del="${r.id}" aria-label="Delete ${esc(r.name)}">✕</button>
       </li>`).join('') || '<li class="dk-fs-12 dk-faint">No rows</li>';
     totalEl.textContent = 'Total: ' + money(rows.reduce((s, r) => s + r.amount, 0));
     statusEl.textContent = stale.length

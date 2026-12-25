@@ -14,42 +14,42 @@ function tree(html) {
 
 function setupBroken(vp) {
   vp.innerHTML = `
-    <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 8px;">✗ Grouped by technical layer, saved-searches' 5 files are split across 4 folders, interleaved with 2 other features</p>
+    <p class="dk-fs-11 dk-faint dk-m-b8">✗ Grouped by technical layer, saved-searches' 5 files are split across 4 folders, interleaved with 2 other features</p>
     ${tree(
 `src/
 ├── components/
-│   ├── <mark style="background:none;color:var(--casebook-accent-ink);">SavedSearchList.jsx</mark>
+│   ├── <mark class="dk-bg-none dk-c-accent-ink">SavedSearchList.jsx</mark>
 │   ├── PriceAlertBanner.jsx
-│   ├── <mark style="background:none;color:var(--casebook-accent-ink);">SavedSearchCard.jsx</mark>
+│   ├── <mark class="dk-bg-none dk-c-accent-ink">SavedSearchCard.jsx</mark>
 │   └── RecentViewsStrip.jsx
 ├── hooks/
-│   ├── <mark style="background:none;color:var(--casebook-accent-ink);">useSavedSearches.js</mark>
+│   ├── <mark class="dk-bg-none dk-c-accent-ink">useSavedSearches.js</mark>
 │   ├── usePriceAlerts.js
 │   └── useRecentViews.js
 ├── utils/
 │   ├── formatPriceAlert.js
-│   ├── <mark style="background:none;color:var(--casebook-accent-ink);">formatSavedSearchLabel.js</mark>
+│   ├── <mark class="dk-bg-none dk-c-accent-ink">formatSavedSearchLabel.js</mark>
 │   └── formatRecentView.js
 └── services/
-    ├── <mark style="background:none;color:var(--casebook-accent-ink);">savedSearchApi.js</mark>
+    ├── <mark class="dk-bg-none dk-c-accent-ink">savedSearchApi.js</mark>
     └── priceAlertApi.js`
     )}
-    <p style="font-size:11px;color:var(--casebook-ink-faint);margin:8px 0 0;">Highlighted = saved-searches' files. To delete the feature: open 4 folders, find 5 files, hope nothing else imports them.</p>
+    <p class="dk-fs-11 dk-faint dk-m-t8">Highlighted = saved-searches' files. To delete the feature: open 4 folders, find 5 files, hope nothing else imports them.</p>
   `;
 }
 
 function setupFixed(vp) {
   vp.innerHTML = `
-    <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 8px;">✓ Grouped by feature, saved-searches' 5 files live together, deletable as one folder</p>
+    <p class="dk-fs-11 dk-faint dk-m-b8">✓ Grouped by feature, saved-searches' 5 files live together, deletable as one folder</p>
     ${tree(
 `src/
 ├── features/
-│   ├── <mark style="background:none;color:var(--casebook-accent-ink);">saved-searches/</mark>
-│   │   ├── <mark style="background:none;color:var(--casebook-accent-ink);">SavedSearchList.jsx</mark>
-│   │   ├── <mark style="background:none;color:var(--casebook-accent-ink);">SavedSearchCard.jsx</mark>
-│   │   ├── <mark style="background:none;color:var(--casebook-accent-ink);">useSavedSearches.js</mark>
-│   │   ├── <mark style="background:none;color:var(--casebook-accent-ink);">formatSavedSearchLabel.js</mark>
-│   │   └── <mark style="background:none;color:var(--casebook-accent-ink);">savedSearchApi.js</mark>
+│   ├── <mark class="dk-bg-none dk-c-accent-ink">saved-searches/</mark>
+│   │   ├── <mark class="dk-bg-none dk-c-accent-ink">SavedSearchList.jsx</mark>
+│   │   ├── <mark class="dk-bg-none dk-c-accent-ink">SavedSearchCard.jsx</mark>
+│   │   ├── <mark class="dk-bg-none dk-c-accent-ink">useSavedSearches.js</mark>
+│   │   ├── <mark class="dk-bg-none dk-c-accent-ink">formatSavedSearchLabel.js</mark>
+│   │   └── <mark class="dk-bg-none dk-c-accent-ink">savedSearchApi.js</mark>
 │   ├── price-alerts/
 │   │   ├── PriceAlertBanner.jsx
 │   │   ├── usePriceAlerts.js
@@ -62,7 +62,7 @@ function setupFixed(vp) {
 └── shared/
     └── (only components/utils used by 2+ features)`
     )}
-    <p style="font-size:11px;color:var(--casebook-ink-faint);margin:8px 0 0;">Highlighted = saved-searches' files. To delete the feature: delete features/saved-searches/.</p>
+    <p class="dk-fs-11 dk-faint dk-m-t8">Highlighted = saved-searches' files. To delete the feature: delete features/saved-searches/.</p>
   `;
 }
 

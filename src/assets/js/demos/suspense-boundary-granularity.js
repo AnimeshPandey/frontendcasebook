@@ -2,7 +2,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
-const TILE = 'padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;';
 const THROTTLE = 300;
 const W = {
   k1: { ms: 300, html: '<div class="dk-fs-11-5 dk-muted">Revenue</div><div class="dk-fs-18 dk-fw-700">$84.2k</div>' },
@@ -10,9 +9,9 @@ const W = {
   k3: { ms: 650, html: '<div class="dk-fs-11-5 dk-muted">Refunds</div><div class="dk-fs-18 dk-fw-700">1.2%</div>' },
   c1: { ms: 1800, html: '<div class="dk-fs-11-5 dk-muted">Sales by week</div>' },
   c2: { ms: 1400, html: '<div class="dk-fs-11-5 dk-muted">Top products</div>' },
-  act: { ms: 2400, html: '<div class="dk-fs-11-5 dk-muted">Recent activity</div><div style="line-height:1.7;font-size:12px;">Priya refunded #4821<br>Kai shipped 14 orders<br>Ana updated the Q4 prices<br>Sam added 2 products</div>' },
+  act: { ms: 2400, html: '<div class="dk-fs-11-5 dk-muted">Recent activity</div><div class="dk-lh-1-7 dk-fs-12">Priya refunded #4821<br>Kai shipped 14 orders<br>Ana updated the Q4 prices<br>Sam added 2 products</div>' },
 };
-const BARS = (n) => `<div aria-hidden="true" style="display:flex;align-items:flex-end;gap:4px;height:84px;margin-top:8px;">${Array.from({ length: n }, (_, i) => `<span style="flex:1;height:${30 + ((i * 37) % 60)}%;background:var(--casebook-accent);border-radius:2px;"></span>`).join('')}</div>`;
+const BARS = (n) => `<div class="dk-flex dk-items-flex-end dk-gap-4 dk-h-84 dk-mt-8" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<span class="dk-flex-1 dk-bg-accent dk-r-2" style="height:${30 + ((i * 37) % 60)}%;"></span>`).join('')}</div>`;
 W.c1.html += BARS(8);
 W.c2.html += BARS(5);
 const GROUPS = { broken: [['k1'], ['k2'], ['k3'], ['c1'], ['c2'], ['act']], fixed: [['k1', 'k2', 'k3'], ['c1', 'c2'], ['act']] };
@@ -30,27 +29,27 @@ function setup(vp, mode) {
 
   vp.innerHTML = `
     <button class="dk-btn" type="button" data-load>Open the dashboard</button>
-    <p style="margin:8px 0 0;font-size:12px;color:var(--casebook-ink-muted);">${fixed ? 'Three boundaries: the numbers, the charts, the activity list. Fallbacks are the size of what replaces them.' : 'One &lt;Suspense&gt; per widget, each with a small spinner.'}</p>
+    <p class="dk-m-t8 dk-fs-12 dk-muted">${fixed ? 'Three boundaries: the numbers, the charts, the activity list. Fallbacks are the size of what replaces them.' : 'One &lt;Suspense&gt; per widget, each with a small spinner.'}</p>
     <div class="dk-mt-8 dk-p-10 dk-border dk-r-10 dk-fs-13 dk-ink" data-dash>
       <div class="dk-fw-700 dk-mb-8">Store overview</div>
-      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;">${box('k1')}${box('k2')}${box('k3')}</div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px;">${box('c1')}${box('c2')}</div>
+      <div class="dk-grid dk-cols-repeat-3-minmax-0-1fr dk-gap-8">${box('k1')}${box('k2')}${box('k3')}</div>
+      <div class="dk-grid dk-cols-150 dk-gap-8 dk-mt-8">${box('c1')}${box('c2')}</div>
       <div class="dk-mt-8">${box('act')}</div>
-      <p style="margin:8px 0 0;font-size:12px;color:var(--casebook-ink-muted);">Last updated just now</p>
+      <p class="dk-m-t8 dk-fs-12 dk-muted">Last updated just now</p>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-top:8px;font-size:12px;">
-      <div style="${TILE}"><div class="dk-muted">Separate pop-ins</div><div class="dk-fs-18 dk-fw-700" data-pops>-</div></div>
-      <div style="${TILE}"><div class="dk-muted">Content pushed around</div><div class="dk-fs-18 dk-fw-700" data-shift>-</div></div>
-      <div style="${TILE}"><div class="dk-muted">Numbers readable at</div><div class="dk-fs-18 dk-fw-700" data-first>-</div></div>
+    <div class="dk-grid dk-cols-120 dk-gap-6 dk-mt-8 dk-fs-12">
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Separate pop-ins</div><div class="dk-fs-18 dk-fw-700" data-pops>-</div></div>
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Content pushed around</div><div class="dk-fs-18 dk-fw-700" data-shift>-</div></div>
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Numbers readable at</div><div class="dk-fs-18 dk-fw-700" data-first>-</div></div>
     </div>
-    <p data-status role="status" style="margin:8px 0 0;font-size:12.5px;color:var(--casebook-ink-muted);"></p>`;
+    <p class="dk-m-t8 dk-fs-12-5 dk-muted" data-status role="status"></p>`;
 
   const $ = (s) => vp.querySelector(s);
   const el = (id) => vp.querySelector(`[data-w="${id}"]`);
   const skH = {};
   if (fixed) Object.keys(W).forEach((id) => { el(id).innerHTML = W[id].html; skH[id] = el(id).clientHeight - 16; });
   const fallback = (id) => (fixed
-    ? `<div aria-hidden="true" style="height:${skH[id]}px;border-radius:4px;background:var(--casebook-border);opacity:.5;"></div>`
+    ? `<div class="dk-r-4 dk-bg-border dk-opacity-5" aria-hidden="true" style="height:${skH[id]}px;"></div>`
     : '<div class="dk-fs-12 dk-muted">Loading…</div>');
 
   const load = () => {

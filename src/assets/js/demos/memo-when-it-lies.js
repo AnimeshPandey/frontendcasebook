@@ -1,6 +1,4 @@
 const FILTERS = ['Last 7 days', 'Last 14 days', 'Last 30 days', 'Last 90 days', 'Last year', 'All time'];
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
 const ROW_STYLE = { padding: 8 };
 
 const shallowEqual = (a, b) => {
@@ -57,21 +55,21 @@ export function initDemo(root) {
   if (!host) return;
   const renders = FILTERS.length - 1;
   host.innerHTML = `
-    <div style="margin-top:14px;">
-      <button type="button" data-run style="padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);">Run</button>
+    <div class="dk-mt-14">
+      <button class="dk-btn" type="button" data-run>Run</button>
       <div class="dk-overflow-x-auto dk-mt-10" role="region" tabindex="0" aria-label="Render counts">
-        <table style="width:100%;min-width:520px;border-collapse:collapse;font-size:12.5px;color:var(--casebook-ink);">
-          <caption style="text-align:left;color:var(--casebook-ink-muted);padding-bottom:6px;">A row through ${renders} parent re-renders, each with a new filter, then one click</caption>
+        <table class="dk-w-full dk-min-w-520 dk-collapse dk-fs-12-5 dk-ink">
+          <caption class="dk-text-left dk-muted dk-p-b-6">A row through ${renders} parent re-renders, each with a new filter, then one click</caption>
           <thead><tr class="dk-text-left dk-border-b">
-            <th scope="col" style="padding:6px 8px 6px 0;">Version</th>
+            <th class="dk-p-6-8-6-0" scope="col">Version</th>
             <th class="dk-p-6-8" scope="col">Re-renders skipped</th>
             <th class="dk-p-6-8" scope="col">Prop comparisons</th>
-            <th scope="col" style="padding:6px 0 6px 8px;">Click sees filter</th>
+            <th class="dk-p-6-0-6-8" scope="col">Click sees filter</th>
           </tr></thead>
           <tbody data-rows></tbody>
         </table>
       </div>
-      <p data-summary role="status" style="margin:8px 0 0;font-size:13px;color:var(--casebook-ink);"></p>
+      <p class="dk-m-t8 dk-fs-13 dk-ink" data-summary role="status"></p>
     </div>`;
 
   host.querySelector('[data-run]').addEventListener('click', () => {
@@ -80,10 +78,10 @@ export function initDemo(root) {
       const stale = r.seen !== r.current;
       const wasted = v.label !== 'No memo' && r.skips === 0;
       return `<tr class="dk-border-b">
-        <td style="padding:8px 8px 8px 0;vertical-align:top;"><div>${v.label}</div><div style="font-family:var(--casebook-mono,monospace);font-size:11.5px;color:var(--casebook-ink-muted);">${v.note.replace(/</g, '&lt;')}</div></td>
-        <td style="padding:8px;vertical-align:top;color:${wasted ? BAD : 'inherit'};">${r.skips} of ${renders}${wasted ? ' (memo never hit)' : ''}</td>
-        <td style="padding:8px;vertical-align:top;">${r.compares}</td>
-        <td style="padding:8px 0 8px 8px;vertical-align:top;color:${stale ? BAD : OK};font-weight:600;">${r.seen}${stale ? ` (stale; current is ${r.current})` : ''}</td>
+        <td class="dk-p-8-8-8-0 dk-va-top"><div>${v.label}</div><div class="dk-mono dk-fs-11-5 dk-muted">${v.note.replace(/</g, '&lt;')}</div></td>
+        <td class="dk-p-8 dk-va-top ${wasted ? 'dk-bad' : 'dk-c-inherit'}">${r.skips} of ${renders}${wasted ? ' (memo never hit)' : ''}</td>
+        <td class="dk-p-8 dk-va-top">${r.compares}</td>
+        <td class="dk-p-8-0-8-8 dk-va-top ${stale ? 'dk-bad' : 'dk-ok'} dk-fw-600">${r.seen}${stale ? ` (stale; current is ${r.current})` : ''}</td>
       </tr>`;
     }).join('');
     host.querySelector('[data-summary]').textContent = 'Inline props: memo compared every time and skipped nothing. Custom compare: skipped everything and kept a stale handler. Stable props: skipped everything with a current handler.';

@@ -73,14 +73,14 @@ function shell(mode) {
     : '✓ Every load also writes into a real IndexedDB object store. Reload reads that back first.'}
     </div>
     <div class="dk-flex dk-gap-8 dk-wrap dk-items-center dk-mb-10">
-      <button id="cbk-idb-load" type="button" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">Load projects</button>
-      <button id="cbk-idb-reload" type="button" style="padding:7px 14px;background:var(--casebook-surface-2);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">Simulate reload</button>
-      <label style="display:flex;align-items:center;gap:6px;font-size:12px;">
+      <button class="dk-btn dk-btn--primary" id="cbk-idb-load" type="button">Load projects</button>
+      <button class="dk-btn" id="cbk-idb-reload" type="button">Simulate reload</button>
+      <label class="dk-flex dk-items-center dk-gap-6 dk-fs-12">
         <input id="cbk-idb-offline" type="checkbox"> Go offline
       </label>
     </div>
-    <ul id="cbk-idb-list" style="list-style:none;margin:0 0 10px;padding:0;min-height:60px;font-size:12.5px;"></ul>
-    <div id="cbk-idb-log" style="font-size:11.5px;font-family:var(--casebook-mono, monospace);color:var(--casebook-ink-faint);padding:8px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;min-height:70px;white-space:pre-line;">Click "Load projects" to fetch the list.</div>
+    <ul class="dk-list-none dk-m-b10 dk-p-0 dk-min-h-60 dk-fs-12-5" id="cbk-idb-list"></ul>
+    <div class="dk-fs-11-5 dk-mono dk-faint dk-p-8-10 dk-bg-surface-2 dk-border dk-r-6 dk-min-h-70 dk-pre-line" id="cbk-idb-log">Click "Load projects" to fetch the list.</div>
   `;
 }
 

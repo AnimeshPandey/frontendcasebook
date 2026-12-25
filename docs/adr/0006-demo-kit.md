@@ -1,6 +1,6 @@
 # 6. Demos share a kit
 
-Status: accepted, 22 Dec 2026 (batch 1), 23 Dec 2026 (batch 2), 24 Dec 2026 (batches 3 to 5)
+Status: accepted, 22 Dec 2026 (batch 1), 23 Dec 2026 (batch 2), 24 Dec 2026 (batches 3 to 5), 25 Dec 2026 (batch 6)
 
 ## Context
 
@@ -23,3 +23,5 @@ Batches 3 to 12 go one or two tracks at a time, about 30 demos each. Batch 3 (ac
 Batch 4 (browser and DOM, JavaScript) moved 142 inline styles in 21 demos: inline style strings in demos went from 1,843 to 1,701. Its only difference is buttons' block padding again. Checkbox labels that set their own height keep it inline, because the house rule for checkbox labels outranks a utility. Bundle: 217,268 to 222,586 bytes, 40,726 to 41,361 gzipped (+635).
 
 Batch 5 (CSS layout, animation and motion) moved 105 inline styles in 20 demos: 1,701 to 1,596. Its only difference is buttons' block padding again. One demo found its column with a `[style*="flex:1"]` selector, which now reads a `data-col` attribute instead; no other demo selects on its own inline styles. Bundle: 222,586 to 227,842 bytes, 41,361 to 42,053 gzipped (+692).
+
+Batch 6 (React, state and architecture) moved 171 inline styles in 24 demos: 1,596 to 1,425. Its only difference is buttons' block padding again. A token button that does not set `cursor:pointer` itself stays inline, because `dk-btn` would give it a pointer cursor. Bundle: 228,222 to 231,567 bytes, 42,111 to 42,540 gzipped (+429).
