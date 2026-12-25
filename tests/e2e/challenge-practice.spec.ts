@@ -45,6 +45,11 @@ test('the lift fails until move 5 is written, in the ways its table says', async
   expect((await check(page, 'lift', without.replace('});\n}', '});\n  el.textContent = next;\n}'))).failed).toContain('waits');
   expect((await check(page, 'lift', without.replace('});\n}', '});\n  setTimeout(() => { el.textContent = next; }, 300);\n}'))).failed).toEqual(['overlap']);
   expect(await check(page, 'lift', without.replace('});\n}', `});\n  ${MOVE_5}\n}`))).toEqual({ failed: [], all: 5 });
+  const preview = page.locator('[data-practice]').nth(RUNG.lift).frameLocator('.ch-practice__screen iframe');
+  await preview.getByRole('button', { name: 'Send the lift to 9' }).click();
+  await page.waitForTimeout(700);
+  await expect(preview.locator('[data-now]')).toHaveText('3');
+  await expect(preview.locator('[data-now]')).toHaveText('9', { timeout: 5_000 });
 });
 
 test('the ticket counter passes once moves 3 to 5 are written, and only the changed digits move', async ({ page }) => {
