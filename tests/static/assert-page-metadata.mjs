@@ -62,7 +62,7 @@ for (const file of readdirSync(DEPLOY, { recursive: true })) {
   rows.push([file.replace(/index\.html$/, '') || '/', main.join('+') || '-', og.includes('casey-share-premium') ? 'default' : 'own', all]);
 }
 
-const EXPECT = { 'tools/': 'CollectionPage', 'tools/axe/': 'WebApplication', 'tools/predict/': 'Quiz', 'quiz/': 'Quiz', 'book/drill/': 'LearningResource', 'book/': 'CollectionPage', 'book/01-debounce-throttle/': 'TechArticle', 'fetch-race-abort/': 'TechArticle', 'errors/': 'CollectionPage', 'glossary/': 'DefinedTermSet' };
+const EXPECT = { 'tools/': 'CollectionPage', 'tools/axe/': 'WebApplication', 'tools/predict/': 'LearningResource', 'quiz/': 'LearningResource', 'book/quiz/': 'LearningResource', 'book/drill/': 'LearningResource', 'book/': 'CollectionPage', 'book/01-debounce-throttle/': 'TechArticle', 'fetch-race-abort/': 'TechArticle', 'errors/': 'CollectionPage', 'glossary/': 'DefinedTermSet' };
 for (const [page, type] of Object.entries(EXPECT)) {
   const row = rows.find(([p]) => p === page);
   if (!row || !row[3].includes(type)) errors.push(`${page}: no ${type} JSON-LD`);
