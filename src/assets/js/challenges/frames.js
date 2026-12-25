@@ -71,9 +71,9 @@ export function loadRuntime({ agent: wanted = false } = {}) {
   runtime ??= Promise.all(RUNTIME.map(fetchText)).then(([frame, clock, names, tester, net, dark]) => ({ preview: frame, dark: [frame, names, dark].join('\n'), test: [frame, clock, names, tester].join('\n'), net }));
   runtime.catch(() => { runtime = null; });
   if (!wanted) return runtime;
-  agent ??= fetchText('agent.js');
+  agent ??= Promise.all([fetchText('agent.js'), fetchText('agent-tape.js')]);
   agent.catch(() => { agent = null; });
-  return Promise.all([runtime, agent]).then(([code, text]) => ({ ...code, agent: text }));
+  return Promise.all([runtime, agent]).then(([code, [adapter, player]]) => ({ ...code, agent: { adapter, player } }));
 }
 
 const PATIENCE = 10_000;
