@@ -7,6 +7,7 @@ Other sites read these files, so their shape is a promise. The JSON Schema besid
 | `/data/cases.json` | [cases.schema.json](cases.schema.json) | anmshpndy.com build |
 | `/data/tracks.json` | [tracks.schema.json](tracks.schema.json) | anmshpndy.com build |
 | `/data/questions.json` | [questions.schema.json](questions.schema.json) | the quiz builder at `/quiz/`, in the browser |
+| `/data/symptoms.json` | [symptoms.schema.json](symptoms.schema.json) | the `find-case` skill in the casebook plugin |
 | `/casebook-stats.json` | [stats.schema.json](stats.schema.json) | anmshpndy.com home page, in the browser |
 | `/feed.json` | [JSON Feed 1.1](https://www.jsonfeed.org/version/1.1/) | feed readers |
 
