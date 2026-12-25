@@ -438,7 +438,7 @@ async function watch(outcome, until) {
   };
   const watched = openFrame($('preview'), last.parts, {
     title: 'Watch the failed test', runtime: code.test, net: code.net, agent: code.agent, tape: data.tape, tests: data.testSource,
-    config: { watch: true, test: test.id, reduced: Boolean(test.reduced), until: still },
+    config: { watch: true, test: test.id, reduced: Boolean(test.reduced), until: still, variant: test.variant },
     onMessage(message) {
       if (message.type === 'step') {
         watching.at = message.index + 1;

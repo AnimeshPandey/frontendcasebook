@@ -52,12 +52,15 @@ const DEFAULT_PAGES = [
   '/styleguide/',
   '/tools/',
   ...Object.keys(tools).map((slug) => `/tools/${slug}/`),
+  '/challenges/',
+  ...['departure-board', 'plant-finder', 'lights-out', 'slow-aquarium', 'restless-answer', 'approve-before-it-sends', 'agent-draws-the-screen'].map((slug) => `/challenges/${slug}/`),
 ];
 const PAGES = process.env.PAGES ? process.env.PAGES.split(",") : DEFAULT_PAGES;
 
 for (const url of PAGES) {
   test(`axe: ${url} has no WCAG 2.2 AA violations in any theme`, async ({ page }) => {
-    test.setTimeout(120_000);
+    // A challenge page carries its model answers, and one axe run there takes ~20 s.
+    test.setTimeout(120_000 + THEMES.length * 30_000);
     await page.goto(url, { waitUntil: 'networkidle' });
     await page.addScriptTag({ content: axeSource });
     await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; animation: none !important; }' });

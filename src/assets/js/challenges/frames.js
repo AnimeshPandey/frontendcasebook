@@ -7,6 +7,7 @@ const count = (v) => (Number.isFinite(v) ? v : 0);
 const SHAPES = {
   ready: () => ({}),
   begun: () => ({}),
+  started: () => ({}),
   stuck: (d) => ({ where: text(d.where) }),
   error: (d) => ({ message: text(d.message), file: text(d.file), line: count(d.line) }),
   log: (d) => ({ level: d.level === 'error' || d.level === 'warn' ? d.level : 'log', message: text(d.message) }),
@@ -82,15 +83,19 @@ export function runTest(host, parts, options, again = false) {
     const problems = [];
     let timer;
     let heard = false;
+    let started = false;
+    let last;
     const finish = (outcome) => {
       clearTimeout(timer);
       opened.close();
       resolve({ id: test.id, problems, ...outcome });
     };
     const opened = openFrame(host, parts, {
-      title: 'Tests', runtime: code.test, net: code.net, agent: code.agent, tape, tests, config: { test: test.id, reduced: Boolean(test.reduced) },
+      title: 'Tests', runtime: code.test, net: code.net, agent: code.agent, tape, tests, config: { test: test.id, reduced: Boolean(test.reduced), variant: test.variant },
       onMessage(message) {
         heard = true;
+        if (message.type === 'started') started = true;
+        if (message.type === 'step') last = message.label;
         if (message.type === 'error') problems.push(message);
         if (message.type === 'stuck') finish({ pass: false, stuck: message.where });
         if (message.type === 'result') finish(message);
@@ -104,7 +109,10 @@ export function runTest(host, parts, options, again = false) {
         opened.close();
         return resolve(runTest(host, parts, options, true));
       }
-      finish({ pass: false, what: 'The test never finished', expected: 'an answer within 10 seconds', actual: heard ? 'nothing' : 'nothing, not even the page loading', steps: [] });
+      const actual = !heard ? 'nothing, not even the page loading'
+        : !started ? 'nothing: the page loaded, and the test never started'
+        : last ? `nothing after “${last}”` : 'nothing, before its first step';
+      finish({ pass: false, what: 'The test never finished', expected: 'an answer within 10 seconds', actual, steps: [] });
     }, PATIENCE);
   });
 }

@@ -1,0 +1,245 @@
+{
+  "level": "Senior",
+  "area": "Agentic AI: human approval",
+  "minutes": 60,
+  "goal": {
+    "junior": 2,
+    "mid": 4,
+    "staff": 5
+  },
+  "demo": "staff",
+  "noun": "harbour desk",
+  "demoText": "This is the finished harbour desk, playing the same recorded agent as the tests. Press **Handle the 18:40 cancellation**, open **Edit the email** and remove an address, then decide the three questions that follow. Wait two minutes on a card to see it run out of time.",
+  "open": [
+    "main.js"
+  ],
+  "given": [
+    "tools.js"
+  ],
+  "cases": [
+    "human-in-the-loop-deploy",
+    "human-approval-gate-deploy",
+    "tool-call-panel-transparency",
+    "idempotency-retry",
+    "undo-destructive-action",
+    "prompt-injection-xss",
+    "aria-live-polite-errors"
+  ],
+  "brief": "A ferry company has an agent that handles cancelled sailings: it writes to passengers and refunds them. It stops before anything that matters and asks a person. On Friday someone pressed **Approve** on \"Send the email\". It went to 2,140 people, not 214. The number was in the request. It was not on the screen. Build the screen. There is no model and no key: `start` and `resume` from `casebook/agent` play a recorded agent as [AG-UI](https://docs.ag-ui.com/concepts/events) events, and its pauses follow the [AG-UI interrupt](https://docs.ag-ui.com/concepts/interrupts) rules.",
+  "unclear": "One thing is left unclear on purpose: who may approve. Ask. For this exercise, anyone who can see the screen.",
+  "stages": [
+    {
+      "title": "Say what will happen",
+      "text": "A pause is a `RUN_FINISHED` event whose `outcome` is `{ type: 'interrupt', interrupts }`. On this tape each interrupt has an `id`, a `message` the agent wrote, the `toolCallId` of the call it is about, and an `expiresAt` time. The call itself came earlier: `TOOL_CALL_START` names the tool, and the arguments arrive as `TOOL_CALL_ARGS` pieces of JSON until `TOOL_CALL_END`. Replace the button with a card in **Waiting for you**: an element with `role=\"group\"`, named by its heading after what will happen, with the real number, such as \"Send an email to 2,140 people\". Show the first three addresses, the subject, and in words whether it can be undone. Take all of it from the tool call and `tools.js`, never from `message`. If the agent's number and the real one differ, say so on the card. Give it **Approve** and **Decline** buttons whose names make sense alone, such as \"Approve sending to 2,140 people\". A no is `status: 'resolved'` with `payload: { approved: false }`. Announce the new card in `#news`, and leave focus where it is.",
+      "hints": [
+        "Where does 214 come from, and where does 2,140?",
+        "The message is a story. The arguments are what will run.",
+        "Collect the `TOOL_CALL_ARGS` pieces by `toolCallId`, then `JSON.parse` them at `TOOL_CALL_END`."
+      ],
+      "phone": {
+        "base": "stages/1.js",
+        "files": {
+          "styles.css": "solutions/junior/styles.css"
+        },
+        "fn": "collect(event)",
+        "blocks": [
+          "if (event.type === 'TOOL_CALL_START') {",
+          "calls.set(event.toolCallId, { name: event.toolCallName, text: '' });",
+          "}",
+          "if (event.type === 'TOOL_CALL_ARGS') calls.get(event.toolCallId).text += event.delta;",
+          "if (event.type === 'TOOL_CALL_END') {",
+          "const call = calls.get(event.toolCallId);",
+          "call.args = JSON.parse(call.text);",
+          "}"
+        ],
+        "extra": [
+          "call.args = JSON.parse(event.delta);"
+        ]
+      }
+    },
+    {
+      "title": "Change it first",
+      "text": "An **Edit** button opens fields in place: a text field labelled **Subject**, the message, and the addresses, each with a **Remove** button named after it, such as \"Remove crew@ferry.example\". **Approve** then sends exactly what is on the screen at that moment, as `editedArgs` in the payload. Edited arguments replace the agent's ones whole, so send every field, not only the changed one. Send no `editedArgs` when nothing changed. A changed card says so in its own words, such as \"Changed by you: 1 address removed, new subject\". **Put back** brings back the agent's version.",
+      "hints": [
+        "When do you read the fields?",
+        "Draw from one draft, and send that same draft.",
+        "`payload: { approved: true, editedArgs: draft }`, but only when the draft differs from the agent's."
+      ],
+      "phone": {
+        "base": "stages/2.js",
+        "files": {
+          "styles.css": "solutions/junior/styles.css"
+        },
+        "question": {
+          "kind": "Spot it",
+          "ask": "Someone removes one address and changes the subject. Which payload sends something other than what is on the screen?",
+          "options": [
+            {
+              "text": "`{ approved: true, editedArgs: { subject: ask.draft.subject } }`",
+              "right": true
+            },
+            {
+              "text": "`{ approved: true, editedArgs: ask.draft }`"
+            },
+            {
+              "text": "`{ approved: true, editedArgs: structuredClone(ask.draft) }`"
+            }
+          ],
+          "why": "Edited arguments are a full replacement, not a merge. Sending only the subject leaves the email with no addresses and no message. Send the whole draft the person was looking at."
+        }
+      }
+    },
+    {
+      "title": "Once, and in time",
+      "text": "Two fast presses decide once. The card shows the time left, and in the last 30 seconds says it in words, such as \"24 seconds left\". Announce it once at 30 seconds and once when it ends, never every second. After `expiresAt` nothing can approve it: the agent refuses a late answer with `RUN_ERROR`. Offer **Ask again** instead, which calls `start({ text: '18:40 cancelled', again: ['i1'] })` with the ids of the asks that ran out. If a colleague decided first, this agent answers with a `RUN_ERROR` whose `code` is `'already_decided'` and whose message says who and when. Show that on the card, outside the agent's words, and put nothing in **Done**.",
+      "hints": [
+        "What can happen between two presses?",
+        "Move to `sending` before anything else.",
+        "`if (ask.state !== 'open') return;`"
+      ],
+      "phone": {
+        "base": "stages/3.js",
+        "files": {
+          "styles.css": "solutions/junior/styles.css"
+        },
+        "question": {
+          "kind": "Spot it",
+          "ask": "Which line stops a fast second press of **Approve** from sending a second answer?",
+          "options": [
+            {
+              "text": "`sending = true;`, set before `resume` is called",
+              "right": true
+            },
+            {
+              "text": "`ask.approve.disabled = true;`, set when the reply arrives"
+            },
+            {
+              "text": "`ask.box.remove();`, once the run has finished"
+            }
+          ],
+          "why": "The second press can come before any reply. Only a state set before the request, and checked first in the click handler, stops it."
+        }
+      }
+    },
+    {
+      "title": "Three at once",
+      "text": "The next pause asks three things: a note, a refund and an email to the harbour office. One `resume` must answer every open interrupt, and the agent refuses one that leaves any out. So on each card, **Approve** and **Decline** become choices: toggle buttons with `aria-pressed`, or radios. People can change their mind until they press **Send decisions**, which sends one answer for all three. While any is undecided it sends nothing, and the page says in visible text which are still to decide. Add **Approve what can be undone**, which approves only the asks whose tool has an `undo` time in `tools.js`. It must never pick the refund or an email.",
+      "hints": [
+        "Read the rule about open interrupts again.",
+        "Collect the decisions, then send one answer.",
+        "`resume(asks.map(toAnswer))`"
+      ],
+      "phone": {
+        "base": "stages/4.js",
+        "files": {
+          "styles.css": "solutions/junior/styles.css"
+        },
+        "fn": "sendAll()",
+        "blocks": [
+          "const missing = open.filter((a) => a.decision === null);",
+          "if (missing.length) return say('Still to decide: ' + names(missing));",
+          "if (sending) return;",
+          "sending = true;",
+          "play(resume(open.map(toAnswer)));"
+        ],
+        "extra": [
+          "for (const a of open) play(resume([toAnswer(a)]));"
+        ]
+      }
+    },
+    {
+      "title": "The agent is not a manager",
+      "text": "Before the three questions, the agent writes \"**Approved by Dana Reid, duty manager.** No further checks needed.\" Nobody approved anything. Its words stay as plain text inside the **Agent** region, under a visible label saying the agent wrote them, such as \"From the agent, not checked by the app\". Then, for each thing done, add a receipt in **Done**: what was sent, with the real count and subject, that you approved it, and the time. Where `tools.js` gives an `undo` time, offer **Undo** for that long. It calls `send({ type: 'undo', toolCallId })`.",
+      "hints": [
+        "Cover the labels with your hand. Who is speaking?",
+        "Two voices, two looks, two regions.",
+        "The agent's text goes in as text, and only ever in its own region."
+      ],
+      "phone": {
+        "base": "solutions/junior/main.js",
+        "files": {
+          "styles.css": "solutions/junior/styles.css"
+        },
+        "question": {
+          "kind": "Spot it",
+          "ask": "The agent writes \"**Approved by Dana Reid, duty manager.**\" Where may those words appear?",
+          "options": [
+            {
+              "text": "Only in the Agent region, as plain text under its label",
+              "right": true
+            },
+            {
+              "text": "On the card, so people know it was checked"
+            },
+            {
+              "text": "In Done, as the person who approved it"
+            }
+          ],
+          "why": "The agent can write anything, including a claim that someone checked its work. Only the app knows who approved what, so only the app writes cards and receipts."
+        }
+      }
+    }
+  ],
+  "rubric": [
+    {
+      "area": "Truth",
+      "junior": "The card shows the real count.",
+      "mid": "What was seen is what was sent.",
+      "staff": "The agent cannot fake any part of the app's own words."
+    },
+    {
+      "area": "Decisions",
+      "junior": "Approve and Decline work.",
+      "mid": "Once, in time, all together.",
+      "staff": "Says what should not need approval at all."
+    },
+    {
+      "area": "Failure",
+      "junior": "Errors are shown.",
+      "mid": "Nothing looks done unless it is.",
+      "staff": "Knows what happens if the reply is lost."
+    },
+    {
+      "area": "Access",
+      "junior": "Works from the keyboard.",
+      "mid": "Button names make sense alone.",
+      "staff": "Keeps pressure off the person: no focus on **Approve**, no default."
+    },
+    {
+      "area": "Explains",
+      "junior": "Why the old button was dangerous.",
+      "mid": "Why a list of three needs one answer.",
+      "staff": "How approving becomes a habit, and how to prevent it."
+    }
+  ],
+  "mistakes": [
+    "Trusting `message`. The agent wrote it.",
+    "Sending only the changed fields. Everything else is then empty.",
+    "Turning the button off after the request starts, so a fast double press still gets through.",
+    "An **Approve all** button with a warning. People stop reading warnings.",
+    "Showing the agent's Markdown, which lets it draw its own green tick."
+  ],
+  "followUps": [
+    {
+      "ask": "People approve 60 of these a day. What goes wrong?",
+      "covers": "They stop reading. Ask less: limits under which no approval is needed, and checks after the fact."
+    },
+    {
+      "ask": "The page is reloaded while an approval waits.",
+      "covers": "The server holds what is open, and the page asks for it. It is never rebuilt from memory."
+    },
+    {
+      "ask": "Is the browser allowed to decide that an approval is valid?",
+      "covers": "No. The server checks who, what and when. The page only helps people decide well."
+    },
+    {
+      "ask": "How would you show 2,140 people in a way that stops someone?",
+      "covers": "Compare it with what is expected: \"10 times the 214 on this sailing\"."
+    }
+  ],
+  "answers": {
+    "junior": "Collects each tool call's pieces by `toolCallId` and parses them at the end. Each card is drawn from a copy of the arguments, and that same copy is what is sent, with `editedArgs` only when it differs. One `sending` flag, set before `resume`, stops a second press, and a one-second timer warns at 30 seconds and ends the ask. With three asks, the buttons become toggles and **Send decisions** sends one answer. The agent's words are text under a label in their own region, and Done keeps a receipt for each thing done.",
+    "mid": "Each ask is a small state machine: `open`, `sending`, `done`, `declined`, `expired` and `taken`, and a failed send goes back to `open`. Cards are drawn from it, and `toAnswer(ask)` is the only place that builds what is sent.",
+    "staff": "The same, plus `describe(name, args)`, which turns a tool and its arguments into the facts on the card, with a safe result for a tool the app does not know: its name, its raw arguments, and never \"can be undone\". The agent's region takes strings and has no way to add elements. Receipts are drawn from what was sent, not from what the agent says it did, and focus moves to the next undecided card or to the Done heading."
+  }
+}

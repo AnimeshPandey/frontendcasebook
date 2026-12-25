@@ -1,12 +1,15 @@
 import { test, expect, type Page } from '@playwright/test';
 import fs from 'fs';
 import path from 'path';
+import tokens from '../../lib/tokens.js';
 
 // The departure board has its own, deeper spec in challenge-runner.spec.ts.
 const ROOT = path.join(__dirname, '../../src/challenges');
 const SLUGS = fs.readdirSync(ROOT).filter((f) => f !== 'departure-board' && fs.existsSync(path.join(ROOT, f, 'challenge.json')));
 const REPEAT = Number(process.env.CHALLENGE_REPEAT || 1);
 const LEVELS = ['junior', 'mid', 'staff'];
+const axeSource = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
+const { THEMES } = tokens;
 
 type Outcome = { id: string; pass: boolean; stuck?: string; what: string; expected: string; actual: string; problems: { message: string }[] };
 type Test = { id: string; stage: number; guard?: boolean };
@@ -74,8 +77,9 @@ for (const slug of SLUGS) {
       }
     });
 
-    test('the page itself runs the staff answer green, focus and clicks included', async ({ page }) => {
-      test.setTimeout(120_000);
+    test('the page itself runs the staff answer green, focus and clicks included', async ({ page, browserName }) => {
+      // axe runs once a theme, and each run is slow on a busy machine.
+      test.setTimeout(120_000 + THEMES.length * 30_000);
       await page.addInitScript(([key, value]) => {
         if (!sessionStorage.getItem('seeded')) localStorage.setItem(key, value);
         sessionStorage.setItem('seeded', '1');
@@ -94,6 +98,19 @@ for (const slug of SLUGS) {
       await expect(page.locator('[data-summary]')).toContainText(`${total} of ${total} passed`);
       expect(await page.evaluate(() => (window as any).stolen ?? 0), 'times focus went into a test frame').toBe(0);
       await expect(page.locator('[data-run]'), 'the tests left focus where the reader had it').toBeFocused();
+      // axe itself crashes the Firefox tab on challenge pages.
+      if (browserName === 'firefox') return;
+      await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; animation: none !important; }' });
+      // axe calls a target under the sticky timer too small, so judge from the top, not where the clicks left the page.
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+      await page.evaluate(axeSource);
+      const found: string[] = [];
+      for (const theme of THEMES) {
+        await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme);
+        const { violations } = await page.evaluate(() => (window as any).axe.run(document, { iframes: false, runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } }));
+        for (const v of violations) for (const n of v.nodes.slice(0, 3)) found.push(`[${theme}] ${v.id}: ${n.target.join(' ')} ${n.any?.[0]?.message ?? ''}`);
+      }
+      expect(found, found.join('\n')).toEqual([]);
     });
 
     test('every model answer passes every test', async ({ page }) => {
