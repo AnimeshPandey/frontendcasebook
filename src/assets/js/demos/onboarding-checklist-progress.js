@@ -1,7 +1,4 @@
 import { wireToggleDemo, PRM } from './_demo-utils.js';
-
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
 const TASKS = {
   broken: [
     ['Connect your data warehouse', 20],
@@ -29,11 +26,11 @@ function setup(vp, mode) {
   const tasks = TASKS[mode].map(([label, min, done]) => ({ label, min, done: !!done }));
   vp.innerHTML = `
     <div class="dk-p-10 dk-border dk-r-8">
-      <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;">
-        <strong style="font-size:14px;">Get started</strong>
+      <div class="dk-flex dk-between dk-gap-8 dk-items-baseline">
+        <strong class="dk-fs-14">Get started</strong>
         <span class="dk-fs-13" data-count></span>
       </div>
-      <div aria-hidden="true" style="height:8px;margin:6px 0 8px;border-radius:4px;background:var(--casebook-border);overflow:hidden;"><div data-bar style="height:100%;width:0;background:${OK};${PRM ? '' : 'transition:width .3s ease-out;'}"></div></div>
+      <div class="dk-h-8 dk-m-6-0-8 dk-r-4 dk-bg-border dk-overflow-hidden" aria-hidden="true"><div class="dk-h-full dk-w-0 dk-bg-ok" data-bar style="${PRM ? '':'transition:width .3s ease-out;'};"></div></div>
       <ul class="dk-list-none dk-m-0 dk-p-0" data-list></ul>
       ${fixed ? `<button class="dk-btn dk-mt-6" type="button" data-hide>Hide this checklist</button>` : ''}
     </div>
@@ -54,7 +51,7 @@ function setup(vp, mode) {
     const next = tasks.find((t) => !t.done);
     if (!next && fixed) vp.firstElementChild.hidden = true;
     $('[data-out]').innerHTML = next
-      ? `Progress <strong style="color:${done ? OK : BAD};">${pct}%</strong>. The next task takes about <strong style="color:${next.min > 5 ? BAD : OK};">${next.min} ${next.min === 1 ? 'minute' : 'minutes'}</strong>: ${next.label}.${fixed && done === 2 ? ' The two ticked steps were really done at sign-up.' : ''}`
+      ? `Progress <strong class="${done ? 'dk-ok' : 'dk-bad'}">${pct}%</strong>. The next task takes about <strong class="${next.min > 5 ? 'dk-bad' : 'dk-ok'}">${next.min} ${next.min === 1 ? 'minute' : 'minutes'}</strong>: ${next.label}.${fixed && done === 2 ? ' The two ticked steps were really done at sign-up.' : ''}`
       : `<strong class="dk-ok">All done.</strong>${fixed ? ' The checklist hides itself now.' : ' The checklist stays on every page until someone deletes it.'}`;
   };
   $('[data-hide]')?.addEventListener('click', () => { $('[data-out]').textContent = 'Hidden. It comes back from the Help menu, with your progress kept.'; vp.firstElementChild.hidden = true; });

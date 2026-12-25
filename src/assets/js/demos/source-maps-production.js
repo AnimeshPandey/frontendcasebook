@@ -75,7 +75,7 @@ build: { sourcemap: ${publicMap ? 'true' : "'hidden'"} }${publicMap ? '' : '\n//
       <button class="dk-btn" type="button" data-error>Trigger the checkout error</button>
       <button class="dk-btn" type="button" data-snoop>Open DevTools as a stranger</button>
     </div>
-    <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;color:var(--casebook-ink);word-break:break-word;"></div>`;
+    <div class="dk-mt-8 dk-fs-13 dk-lh-16 dk-ink dk-break-word" data-out role="status"></div>`;
 
   const $ = (s) => vp.querySelector(s);
   $('[data-error]').addEventListener('click', () => {

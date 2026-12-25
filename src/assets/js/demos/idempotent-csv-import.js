@@ -79,14 +79,14 @@ const n = (v) => v.toLocaleString('en');
 function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
-    <p style="margin:0;font-size:13px;">A file of ${n(ROWS)} contacts, ${ROWS / 50} of them with a broken email address, goes up in batches of ${BATCH}. The train enters a tunnel after batch ${DROP_AT}: the server saved it, but its answer never arrived. ${fixed ? 'The page checked the file before sending anything, and each batch carries a key made from the file and the batch number.' : 'The page shows an error, so the person imports the file again.'}</p>
+    <p class="dk-m-0 dk-fs-13">A file of ${n(ROWS)} contacts, ${ROWS / 50} of them with a broken email address, goes up in batches of ${BATCH}. The train enters a tunnel after batch ${DROP_AT}: the server saved it, but its answer never arrived. ${fixed ? 'The page checked the file before sending anything, and each batch carries a key made from the file and the batch number.' : 'The page shows an error, so the person imports the file again.'}</p>
     <button class="dk-btn dk-mt-8" type="button" data-run>Import, lose the connection, import again</button>
     <div class="dk-mt-8 dk-fs-13 dk-lh-16" data-out role="status"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {
     const r = importTwice(fixed);
-    const li = (k, v, c) => `<li style="display:flex;justify-content:space-between;gap:12px;"><span>${k}</span><strong style="${c ? `color:${c};` : ''}">${v}</strong></li>`;
+    const li = (k, v, c) => `<li class="dk-flex dk-between dk-gap-12"><span>${k}</span><strong style="${c ? `color:${c};` : ''}">${v}</strong></li>`;
     vp.querySelector('[data-out]').innerHTML = `
-      <ul role="list" style="list-style:none;margin:0;padding:0;display:grid;gap:2px;">
+      <ul class="dk-list-none dk-m-0 dk-p-0 dk-grid dk-gap-2" role="list">
         ${fixed ? li('Bad rows found before sending', n(r.bad.length)) : ''}
         ${li('Page thinks it saved, first try', n(r.confirmed))}
         ${li('Server really saved, first try', n(r.afterFirst))}
@@ -94,7 +94,7 @@ function setup(vp, mode) {
         ${li('Saved twice', n(r.twice), r.twice ? BAD : OK)}
         ${fixed ? '' : li('Saved with a broken email', n(r.badSaved), BAD)}
       </ul>
-      <p style="margin:8px 0 0;">${fixed
+      <p class="dk-m-t8">${fixed
         ? `<strong class="dk-ok">Every good row is there once.</strong> On the second try the server recognised the first ${DROP_AT} keys, such as <code>${r.key}:0</code>, and answered without saving again. The bad rows start at line ${r.bad[0].line}, and the person can download them, fix them and import only those.`
         : `<strong class="dk-bad">${n(r.twice)} contacts are in there twice.</strong> Nobody did anything odd: the page said it failed, so they tried again.`}</p>`;
   });

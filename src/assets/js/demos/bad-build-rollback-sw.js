@@ -44,12 +44,12 @@ function setup(vp, mode) {
   const fixed = mode === 'fixed';
   let replace = true;
   vp.innerHTML = `
-    <p style="margin:0;font-size:13px;">${BROWSERS} browsers are running a build that leaks access tokens. You deploy the fix. ${FLEET.filter((b) => b.worker).length} of them have a service worker that shows the saved copy of the app first. ${fixed ? 'Every tab asks the server every 5 minutes if its build has been withdrawn, and reloads if it has.' : 'Nothing tells the open tabs.'}</p>
-    ${fixed ? `<label style="display:flex;gap:8px;align-items:center;min-height:40px;margin-top:4px;font-size:13px;"><input type="checkbox" data-sw checked style="width:18px;height:18px;flex:none;"> Also ship a service worker that takes over at once</label>` : ''}
-    <label style="display:block;margin-top:8px;font-size:13px;">Time: <strong data-when></strong>
-      <input type="range" data-t min="0" max="${TIMES.length - 1}" value="0" style="display:block;width:100%;height:32px;margin:4px 0 0;accent-color:var(--casebook-accent);"></label>
-    <div data-grid aria-hidden="true" style="display:grid;grid-template-columns:repeat(20,1fr);gap:3px;margin-top:8px;"></div>
-    <p data-out role="status" style="margin:8px 0 0;font-size:13px;line-height:1.5;"></p>`;
+    <p class="dk-m-0 dk-fs-13">${BROWSERS} browsers are running a build that leaks access tokens. You deploy the fix. ${FLEET.filter((b) => b.worker).length} of them have a service worker that shows the saved copy of the app first. ${fixed ? 'Every tab asks the server every 5 minutes if its build has been withdrawn, and reloads if it has.' : 'Nothing tells the open tabs.'}</p>
+    ${fixed ? `<label class="dk-flex dk-gap-8 dk-items-center dk-mt-4 dk-fs-13" style="min-height:40px;"><input class="dk-w-18 dk-h-18 dk-flex-none" type="checkbox" data-sw checked> Also ship a service worker that takes over at once</label>` : ''}
+    <label class="dk-block dk-mt-8 dk-fs-13">Time: <strong data-when></strong>
+      <input class="dk-block dk-w-full dk-h-32 dk-m-t4 dk-accent" type="range" data-t min="0" max="${TIMES.length - 1}" value="0"></label>
+    <div class="dk-grid dk-cols-repeat-20-1fr dk-gap-3 dk-mt-8" data-grid aria-hidden="true"></div>
+    <p class="dk-m-t8 dk-fs-13 dk-lh-15" data-out role="status"></p>`;
   const $ = (s) => vp.querySelector(s);
   const render = () => {
     const t = TIMES[$('[data-t]').value];
@@ -58,11 +58,11 @@ function setup(vp, mode) {
     const n = on.filter(Boolean).length;
     $('[data-when]').textContent = t.label;
     $('[data-t]').setAttribute('aria-valuetext', t.label);
-    $('[data-grid]').innerHTML = on.map((bad) => `<span style="aspect-ratio:1;border-radius:2px;background:${bad ? BAD : 'transparent'};border:1px solid ${bad ? BAD : OK};"></span>`).join('');
+    $('[data-grid]').innerHTML = on.map((bad) => `<span class="dk-aspect-ratio-1 dk-r-2 ${bad ? 'dk-bg-critical' : 'dk-bg-transparent'}" style="border:1px solid ${bad ? BAD : OK};"></span>`).join('');
     const why = !fixed ? 'Open tabs keep it, and the service worker shows the old copy again on the next visit.'
       : replace ? 'The first reload installs the new worker, and the second one loads the fix. The rest closed the tab before that, and get the fix when they come back.'
         : 'Tabs with a service worker reload into the same saved copy, every 5 minutes.';
-    $('[data-out]').innerHTML = `<strong style="color:${n ? BAD : OK};">${n} of ${BROWSERS} would still run the bad build.</strong> ${t.h ? (n ? why : 'Everyone has the fix.') : ''}`;
+    $('[data-out]').innerHTML = `<strong class="${n ? 'dk-bad' : 'dk-ok'}">${n} of ${BROWSERS} would still run the bad build.</strong> ${t.h ? (n ? why : 'Everyone has the fix.') : ''}`;
   };
   $('[data-t]').addEventListener('input', render);
   $('[data-sw]')?.addEventListener('change', (e) => { replace = e.target.checked; render(); });

@@ -1,6 +1,4 @@
 import { wireToggleDemo } from './_demo-utils.js';
-
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const SEATS = 8;
 const PLANS = [
   { id: 'starter', name: 'Starter', yearly: (n) => n * 10 * 12, sso: false, label: '$10 per user / month, billed monthly', perks: ['Unlimited projects', 'Email support', '10 GB storage', 'Guest access'] },
@@ -14,14 +12,14 @@ function setup(vp, mode) {
   const fixed = mode === 'fixed';
   const cell = (v) => (v === true ? '✓' : v === false ? '✕' : v);
   vp.innerHTML = `
-    <p style="margin:0;font-size:13px;"><strong>Your task:</strong> your team of ${SEATS} needs single sign-on. Pick the plan that costs least per year. Press "Start" first.</p>
+    <p class="dk-m-0 dk-fs-13"><strong>Your task:</strong> your team of ${SEATS} needs single sign-on. Pick the plan that costs least per year. Press "Start" first.</p>
     <button class="dk-btn dk-mt-8" type="button" data-start>Start</button>
     <div class="dk-mt-8 dk-fs-12 dk-overflow-x-auto" data-plans>${fixed
       ? `<table class="dk-collapse dk-w-full">
-          <thead><tr><th scope="col" style="text-align:start;padding:4px;">For ${SEATS} users</th>${PLANS.map((p) => `<th scope="col" style="padding:4px 2px;text-align:center;">${p.name}<br><span class="dk-fw-400">$${p.yearly(SEATS).toLocaleString('en-US')}<br>a year</span></th>`).join('')}</tr></thead>
-          <tbody>${ROWS.map(([label, f]) => `<tr><th scope="row" style="text-align:start;padding:4px 2px;border-top:1px solid var(--casebook-border);font-weight:500;">${label}</th>${PLANS.map((p) => `<td style="text-align:center;padding:4px 2px;border-top:1px solid var(--casebook-border);">${cell(f(p))}</td>`).join('')}</tr>`).join('')}
-          <tr><td></td>${PLANS.map((p) => `<td style="text-align:center;padding:4px 2px;"><button type="button" data-pick="${p.id}" aria-label="Choose ${p.name}" style="${BTN}min-height:36px;padding:6px 4px;">Choose</button></td>`).join('')}</tr></tbody></table>`
-      : `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;">${PLANS.map((p) => `<div style="border:1px solid var(--casebook-border);border-radius:8px;padding:8px;${p.id === 'business' ? 'border-width:2px;' : ''}"><strong>${p.name}</strong>${p.id === 'business' ? ' <span class="dk-fs-11">Most powerful</span>' : ''}<div>${p.label}</div><ul style="margin:6px 0;padding-inline-start:18px;">${p.perks.map((x) => `<li>${x}</li>`).join('')}</ul><button type="button" data-pick="${p.id}" style="${BTN}min-height:36px;">Choose ${p.name}</button></div>`).join('')}</div>`}</div>
+          <thead><tr><th class="dk-text-start dk-p-4" scope="col">For ${SEATS} users</th>${PLANS.map((p) => `<th class="dk-p-4-2 dk-text-center" scope="col">${p.name}<br><span class="dk-fw-400">$${p.yearly(SEATS).toLocaleString('en-US')}<br>a year</span></th>`).join('')}</tr></thead>
+          <tbody>${ROWS.map(([label, f]) => `<tr><th class="dk-text-start dk-p-4-2 dk-border-t dk-fw-500" scope="row">${label}</th>${PLANS.map((p) => `<td class="dk-text-center dk-p-4-2 dk-border-t">${cell(f(p))}</td>`).join('')}</tr>`).join('')}
+          <tr><td></td>${PLANS.map((p) => `<td class="dk-text-center dk-p-4-2"><button class="dk-btn" type="button" data-pick="${p.id}" aria-label="Choose ${p.name}">Choose</button></td>`).join('')}</tr></tbody></table>`
+      : `<div class="dk-grid dk-cols-150 dk-gap-8">${PLANS.map((p) => `<div class="dk-border dk-r-8 dk-p-8" style="${p.id === 'business' ? 'border-width:2px;' : ''};"><strong>${p.name}</strong>${p.id === 'business' ? ' <span class="dk-fs-11">Most powerful</span>' : ''}<div>${p.label}</div><ul class="dk-m-6-0 dk-p-is-18">${p.perks.map((x) => `<li>${x}</li>`).join('')}</ul><button class="dk-btn" type="button" data-pick="${p.id}">Choose ${p.name}</button></div>`).join('')}</div>`}</div>
     <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
   let t0 = 0;

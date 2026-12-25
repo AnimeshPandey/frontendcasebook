@@ -29,8 +29,8 @@ function setup(vp, mode) {
   build: …
   deploy: { needs: build, uses: actions/deploy-pages }</code></pre>
     <button class="dk-btn dk-mt-8" type="button" data-run>Push A, B and C</button>
-    <svg data-chart viewBox="0 0 340 120" role="img" aria-label="Timeline of three workflow runs" style="display:block;width:100%;max-width:560px;margin-top:8px;"></svg>
-    <div role="log" aria-label="Deploy log"><ol data-log style="margin:4px 0 0;padding-inline-start:20px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></ol></div>
+    <svg class="dk-block dk-w-full dk-max-w-560 dk-mt-8" data-chart viewBox="0 0 340 120" role="img" aria-label="Timeline of three workflow runs"></svg>
+    <div role="log" aria-label="Deploy log"><ol class="dk-m-t4 dk-p-is-20 dk-fs-13 dk-lh-16 dk-ink" data-log></ol></div>
     <div class="dk-mt-4 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
 
   const $ = (s) => vp.querySelector(s);

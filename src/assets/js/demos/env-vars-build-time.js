@@ -23,8 +23,8 @@ const URLS = {
 
 function shell(bodyHTML) {
   return `
-    <div style="padding:6px 4px;">
-      <div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:var(--casebook-ink-faint);margin-bottom:8px;">
+    <div class="dk-p-6-4">
+      <div class="dk-mono-ui dk-fs-11 dk-faint dk-mb-8">
         Build ID: ${BUILD_ID}, dist/app.${BUILD_ID}.js (unchanged across deploys)
       </div>
       ${bodyHTML}
@@ -44,10 +44,10 @@ function setupBroken(vp) {
   function paint() {
     const mismatch = currentEnv === 'production';
     vp.innerHTML = shell(`
-      <div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;padding:10px;margin-bottom:6px;">
+      <div class="dk-mono-ui dk-fs-11-5 dk-bg-surface-2 dk-border dk-r-6 dk-p-10 dk-mb-6">
         const API_URL = "${bakedUrl}"; <span class="dk-faint">// baked in at build time</span>
       </div>
-      <p style="font-size:11.5px;margin:0;color:${mismatch ? 'var(--casebook-critical)' : 'var(--casebook-ink-faint)'};font-weight:${mismatch ? '600' : '400'};">
+      <p class="dk-fs-11-5 dk-m-0 ${mismatch ? 'dk-bad' : 'dk-faint'} ${mismatch ? 'dk-fw-600' : 'dk-fw-400'}">
         ${mismatch
           ? `✗ Running in production, but this build still talks to ${bakedUrl}: wrong backend.`
           : `Currently talking to ${bakedUrl} (matches this environment by coincidence).`}
@@ -67,10 +67,10 @@ function setupFixed(vp) {
 
   function paint() {
     vp.innerHTML = shell(`
-      <div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;padding:10px;margin-bottom:6px;">
+      <div class="dk-mono-ui dk-fs-11-5 dk-bg-surface-2 dk-border dk-r-6 dk-p-10 dk-mb-6">
         const API_URL = await fetch('/config.json').then(r =&gt; r.json()).then(c =&gt; c.apiUrl);
       </div>
-      <p style="font-size:11.5px;margin:0;color:${fetching ? 'var(--casebook-ink-faint)' : 'var(--casebook-accent-ink)'};font-weight:${fetching ? '400' : '600'};">
+      <p class="dk-fs-11-5 dk-m-0 ${fetching ? 'dk-faint' : 'dk-c-accent-ink'} ${fetching ? 'dk-fw-400' : 'dk-fw-600'}">
         ${fetching ? 'Fetching /config.json…' : `✓ Correct backend for this environment: ${resolvedUrl}`}
       </p>`);
     vp.querySelectorAll('.cbk-evb-env').forEach((btn) => {

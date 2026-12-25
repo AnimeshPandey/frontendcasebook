@@ -1,6 +1,4 @@
 import { wireToggleDemo } from './_demo-utils.js';
-
-const BAD = 'var(--casebook-critical)';
 const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const STEPS = [
   { id: 'details', label: 'Details', fields: [['name', 'Full name', 'Dana Reyes'], ['email', 'Email', 'dana@co.uk']] },
@@ -12,7 +10,6 @@ const MACHINE = {
   address: { NEXT: 'review', BACK: 'details' },
   review: { BACK: 'address', SUBMIT: 'done' },
 };
-const INPUT = 'display:block;width:100%;box-sizing:border-box;min-height:36px;margin-top:2px;padding:4px 8px;font:inherit;font-size:13px;border:1px solid var(--casebook-border);border-radius:6px;background:var(--casebook-bg);color:var(--casebook-ink);';
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 function setup(vp, mode) {
@@ -25,8 +22,8 @@ function setup(vp, mode) {
 
   vp.innerHTML = `
     <div class="dk-flex dk-gap-6 dk-items-center dk-p-6-8 dk-border dk-r-8 dk-fs-12">
-      <button type="button" data-back aria-label="Browser back" style="${BTN}min-height:32px;padding:2px 10px;">← Back</button>
-      <code data-url style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></code>
+      <button class="dk-btn" type="button" data-back aria-label="Browser back">← Back</button>
+      <code class="dk-overflow-hidden dk-text-overflow-ellipsis dk-nowrap" data-url></code>
     </div>
     <div class="dk-mt-8 dk-p-10 dk-border dk-r-8" data-app></div>
     <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
@@ -44,16 +41,16 @@ function setup(vp, mode) {
 
   const draw = () => {
     $('[data-url]').textContent = history[history.length - 1];
-    if (left) { $('[data-app]').innerHTML = '<p style="margin:0;font-size:13px;">Pricing page. Plans from £9 a month.</p>'; return; }
-    if (step === 'done') { $('[data-app]').innerHTML = `<p style="margin:0;font-size:13px;">Account created for ${esc(answers.name || '(no name)')}.</p>`; return; }
+    if (left) { $('[data-app]').innerHTML = '<p class="dk-m-0 dk-fs-13">Pricing page. Plans from £9 a month.</p>'; return; }
+    if (step === 'done') { $('[data-app]').innerHTML = `<p class="dk-m-0 dk-fs-13">Account created for ${esc(answers.name || '(no name)')}.</p>`; return; }
     const cur = STEPS.find((s) => s.id === step);
     const tabs = STEPS.map((s, i) => {
       const can = !fixed || visited.has(s.id);
       return `<button type="button" data-tab="${s.id}" ${can ? '' : 'disabled'} aria-current="${s.id === step ? 'step' : 'false'}" style="${BTN}min-height:32px;padding:2px 8px;${s.id === step ? 'font-weight:700;border-color:currentColor;' : ''}${can ? '' : 'opacity:.45;cursor:not-allowed;'}">${i + 1}. ${s.label}</button>`;
     }).join('');
     const body = cur.fields.length
-      ? cur.fields.map(([k, label, ph]) => `<label style="display:block;margin-top:6px;font-size:12px;">${label}<input data-f="${k}" value="${esc(answers[k])}" placeholder="${ph}" style="${INPUT}"></label>`).join('')
-      : `<dl style="margin:6px 0 0;font-size:13px;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;">${Object.entries(answers).map(([k, v]) => `<dt>${k}</dt><dd style="margin:0;color:${v ? 'inherit' : BAD};">${v ? esc(v) : 'missing'}</dd>`).join('')}</dl>`;
+      ? cur.fields.map(([k, label, ph]) => `<label class="dk-block dk-mt-6 dk-fs-12">${label}<input class="dk-block dk-w-full dk-border-box dk-min-h-36 dk-mt-2 dk-p-4-8 dk-font-inherit dk-fs-13 dk-border dk-r-6 dk-bg dk-ink" data-f="${k}" value="${esc(answers[k])}" placeholder="${ph}"></label>`).join('')
+      : `<dl class="dk-m-t6 dk-fs-13 dk-grid dk-cols-auto-1fr dk-gap-2-10">${Object.entries(answers).map(([k, v]) => `<dt>${k}</dt><dd class="dk-m-0 ${v ? 'dk-c-inherit' : 'dk-bad'}">${v ? esc(v) : 'missing'}</dd>`).join('')}</dl>`;
     $('[data-app]').innerHTML = `<div class="dk-flex dk-gap-4 dk-wrap" role="group" aria-label="Steps">${tabs}</div>${body}
       <div class="dk-flex dk-gap-6 dk-mt-10">
         ${step !== 'details' ? `<button class="dk-btn" type="button" data-prev>Previous</button>` : ''}

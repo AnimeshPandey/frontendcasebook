@@ -1,6 +1,4 @@
 import { wireToggleDemo } from './_demo-utils.js';
-
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const TOTAL = 480;
 const PAGE = 12;
 const ITEMS = ['Oak desk', 'Floor lamp', 'Wool rug', 'Bookshelf', 'Armchair', 'Side table'];
@@ -16,7 +14,7 @@ function setup(vp, mode) {
       <button class="dk-btn" type="button" data-open>Open the last item, then Back</button>
     </div>
     <div class="dk-mt-6 dk-fs-12">URL: <code data-url></code></div>
-    <div data-scroll tabindex="0" aria-label="Search results, scrollable" style="margin-top:6px;height:260px;overflow:auto;overflow-anchor:none;border:1px solid var(--casebook-border);border-radius:8px;">
+    <div class="dk-mt-6 dk-h-260 dk-overflow-auto dk-overflow-anchor-none dk-border dk-r-8" data-scroll tabindex="0" aria-label="Search results, scrollable">
       <ol class="dk-list-none dk-m-0 dk-p-0" data-list></ol>
       <div class="dk-p-8" data-more></div>
       <footer class="dk-p-10 dk-border-t dk-fs-12" data-foot>Footer: <a href="#returns" onclick="return false">Returns</a> · <a href="#contact" onclick="return false">Contact</a> · <a href="#careers" onclick="return false">Careers</a></footer>
@@ -35,8 +33,8 @@ function setup(vp, mode) {
     while (list.children.length > loaded) list.lastChild.remove();
     $('[data-url]').textContent = fixed ? `/search?q=home&page=${page()}` : '/search?q=home';
     $('[data-more]').innerHTML = fixed && loaded < TOTAL
-      ? `<button type="button" data-load style="${BTN}width:100%;">Load more (showing ${loaded} of ${TOTAL})</button>`
-      : '<span data-sentinel style="display:block;height:1px;"></span>';
+      ? `<button class="dk-btn dk-w-full" type="button" data-load>Load more (showing ${loaded} of ${TOTAL})</button>`
+      : '<span class="dk-block dk-h-1" data-sentinel></span>';
     $('[data-load]')?.addEventListener('click', () => { loaded = Math.min(TOTAL, loaded + PAGE); draw(); });
   };
   draw();
