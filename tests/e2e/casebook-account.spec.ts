@@ -8,14 +8,12 @@ test.afterEach(() => api.close());
 
 /** The build ships with sign-in off; this serves pages as they will be with it on. */
 async function openSignIn(context: BrowserContext) {
-  // Chrome asks before a rewritten page may call 127.0.0.1.
+  // Chrome asks before the page may call the API on 127.0.0.1.
   await context.grantPermissions(['local-network-access']);
-  await context.route((url) => url.port === new URL(test.info().project.use.baseURL!).port, async (route) => {
-    if (route.request().resourceType() !== 'document') return route.fallback();
-    const response = await route.fetch();
-    const body = (await response.text()).replace('<html ', `<html data-api="${api.url}" `);
-    await route.fulfill({ response, body });
-  });
+  // Set before the deferred auth script reads it; routing stalled under load.
+  await context.addInitScript((url) => {
+    document.addEventListener('readystatechange', () => { document.documentElement.dataset.api = url; }, { once: true });
+  }, api.url);
 }
 async function requestLink(page: Page, email: string) {
   await page.goto('/account/');
@@ -137,6 +135,7 @@ test.describe('Casebook account', () => {
 
   test('resetting while signed in clears the account too, and it stays cleared', async ({ page }) => {
     await page.goto(await requestLink(page, 'reset@casebook.dev'));
+    await expect(page.locator('#account-signed-in')).toBeVisible();
     await page.goto('/inp-long-tasks/');
     await page.evaluate(() => (window as any).CaseyCompanion.recordEvent('case-completed', { slug: 'inp-long-tasks' }));
     await page.goto('/cases/');
@@ -152,6 +151,7 @@ test.describe('Casebook account', () => {
 
   test('a reset made offline still counts once the reader is back', async ({ page, context }) => {
     await page.goto(await requestLink(page, 'offline@casebook.dev'));
+    await expect(page.locator('#account-signed-in')).toBeVisible();
     await page.goto('/inp-long-tasks/');
     await page.evaluate(() => (window as any).CaseyCompanion.recordEvent('case-completed', { slug: 'inp-long-tasks' }));
     await page.goto('/cases/');
