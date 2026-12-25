@@ -1,7 +1,4 @@
 import { wireToggleDemo } from './_demo-utils.js';
-
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
 // sent: the audit request as it left the browser, or null if it never did.
 export const ACTIONS = [
   { did: 'Sam opened the customer list', how: 'nothing unusual', sent: 'Sam opened the customer list' },
@@ -35,7 +32,7 @@ function setup(vp, mode) {
   const fixed = mode === 'fixed';
   const canHash = Boolean(window.crypto && crypto.subtle);
   vp.innerHTML = `
-    <p style="margin:0;font-size:13px;">Sam does four things in a customer database. ${fixed ? 'The server writes a log entry as it handles each API call, and it builds the export file itself, so the browser has nothing to report.' : 'After each one, the app in the browser sends an audit event, the way it sends analytics.'}</p>
+    <p class="dk-m-0 dk-fs-13">Sam does four things in a customer database. ${fixed ? 'The server writes a log entry as it handles each API call, and it builds the export file itself, so the browser has nothing to report.' : 'After each one, the app in the browser sends an audit event, the way it sends analytics.'}</p>
     <div class="dk-flex dk-wrap dk-gap-8 dk-mt-8">
       <button class="dk-btn" type="button" data-run>Do four things</button>
       ${fixed && canHash ? `<button class="dk-btn" type="button" data-tamper hidden>Edit the log as a database admin</button>` : ''}
@@ -46,11 +43,11 @@ function setup(vp, mode) {
   let log = [];
   const draw = (tail) => {
     const right = ACTIONS.filter((a, i) => (log[i] ? log[i].line : null) === a.did).length;
-    out.innerHTML = `<ol style="margin:0;padding-left:1.4rem;display:grid;gap:8px;">${ACTIONS.map((a, i) => {
+    out.innerHTML = `<ol class="dk-m-0 dk-pl-1-4rem dk-grid dk-gap-8">${ACTIONS.map((a, i) => {
       const line = log[i] ? log[i].line : null;
       const good = line === a.did;
-      return `<li><strong>${a.did}</strong>${fixed ? '' : `<br><span class="dk-fs-12 dk-muted">${a.how}</span>`}<br><span style="color:${good ? OK : BAD};">Log: ${line ? esc(line) : 'no entry'}</span>${log[i] && log[i].hash ? `<br><code class="dk-fs-12">${log[i].hash.slice(0, 12)}</code>` : ''}</li>`;
-    }).join('')}</ol><p style="margin:8px 0 0;">${tail || `<strong style="color:${right === ACTIONS.length ? OK : BAD};">${right} of ${ACTIONS.length} actions are in the log as they happened.</strong> ${fixed ? 'An action that reached the server is an action that was logged.' : 'One entry blames Ana, and the server has no way to tell.'}${fixed && canHash ? ' Each entry also carries a hash of itself and the entry before it.' : ''}`}</p>`;
+      return `<li><strong>${a.did}</strong>${fixed ? '' : `<br><span class="dk-fs-12 dk-muted">${a.how}</span>`}<br><span class="${good ? 'dk-ok' : 'dk-bad'}">Log: ${line ? esc(line) : 'no entry'}</span>${log[i] && log[i].hash ? `<br><code class="dk-fs-12">${log[i].hash.slice(0, 12)}</code>` : ''}</li>`;
+    }).join('')}</ol><p class="dk-m-t8">${tail || `<strong class="${right === ACTIONS.length ? 'dk-ok' : 'dk-bad'}">${right} of ${ACTIONS.length} actions are in the log as they happened.</strong> ${fixed ? 'An action that reached the server is an action that was logged.' : 'One entry blames Ana, and the server has no way to tell.'}${fixed && canHash ? ' Each entry also carries a hash of itself and the entry before it.' : ''}`}</p>`;
   };
   vp.querySelector('[data-run]').addEventListener('click', async () => {
     if (!fixed) log = ACTIONS.map((a) => (a.sent ? { line: a.sent } : null));

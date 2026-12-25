@@ -34,7 +34,7 @@ function setup(vp, mode) {
       <button class="dk-btn" type="button" data-steal disabled>Attacker redeems the leaked code</button>
       <button class="dk-btn" type="button" data-app disabled>App redeems the code</button>
     </div>
-    <div role="log" aria-label="OAuth steps"><ol data-log style="margin:10px 0 0;padding-inline-start:20px;font-size:13px;line-height:1.6;color:var(--casebook-ink);word-break:break-word;"></ol></div>
+    <div role="log" aria-label="OAuth steps"><ol class="dk-m-t10 dk-p-is-20 dk-fs-13 dk-lh-16 dk-ink dk-break-word" data-log></ol></div>
     <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
 
   const $ = (s) => vp.querySelector(s);

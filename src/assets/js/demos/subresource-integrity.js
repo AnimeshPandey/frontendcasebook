@@ -10,13 +10,13 @@ const sri = async (text) => 'sha384-' + b64(await crypto.subtle.digest('SHA-384'
 async function setup(vp, mode) {
   const pinned = await sri(ORIGINAL);
   vp.innerHTML = `
-    <label style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--casebook-ink);min-height:40px;">
-      <input type="checkbox" data-hacked style="width:20px;height:20px;"> The CDN has been compromised
+    <label class="dk-flex dk-gap-8 dk-items-center dk-fs-13 dk-ink" style="min-height:40px;">
+      <input class="dk-w-20 dk-h-20" type="checkbox" data-hacked> The CDN has been compromised
     </label>
     <pre class="dk-m-t6 dk-p-8-10 dk-border dk-r-8 dk-fs-12 dk-overflow-auto"><code>&lt;script src="${URL_}"${mode === 'fixed' ? `\n  integrity="${pinned.slice(0, 22)}…"\n  crossorigin="anonymous"` : ''}&gt;&lt;/script&gt;</code></pre>
     <button class="dk-btn dk-mt-8" type="button" data-load>Load checkout</button>
     <div class="dk-mt-10" data-checkout></div>
-    <div data-out role="status" style="margin-top:8px;font-size:13px;line-height:1.6;color:var(--casebook-ink);word-break:break-word;"></div>`;
+    <div class="dk-mt-8 dk-fs-13 dk-lh-16 dk-ink dk-break-word" data-out role="status"></div>`;
 
   const $ = (s) => vp.querySelector(s);
   $('[data-load]').addEventListener('click', async () => {
@@ -25,8 +25,8 @@ async function setup(vp, mode) {
     const blocked = mode === 'fixed' && got !== pinned;
     const skimming = !blocked && served !== ORIGINAL;
     $('[data-checkout]').innerHTML = blocked
-      ? `<p style="margin:0;padding:10px;border:1px dashed var(--casebook-border);border-radius:8px;font-size:13px;color:var(--casebook-ink);">Card payments are unavailable right now. You can still pay by bank transfer.</p>`
-      : `<label style="display:block;font-size:13px;color:var(--casebook-ink);">Card number<input data-card inputmode="numeric" autocomplete="off" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;min-height:40px;padding:6px 8px;border:1px solid var(--casebook-border);border-radius:6px;font:inherit;background:var(--casebook-bg);color:var(--casebook-ink);"></label>`;
+      ? `<p class="dk-m-0 dk-p-10 dk-border-dashed dk-r-8 dk-fs-13 dk-ink">Card payments are unavailable right now. You can still pay by bank transfer.</p>`
+      : `<label class="dk-block dk-fs-13 dk-ink">Card number<input class="dk-block dk-w-full dk-border-box dk-mt-4 dk-min-h-40 dk-p-6-8 dk-border dk-r-6 dk-font-inherit dk-bg dk-ink" data-card inputmode="numeric" autocomplete="off"></label>`;
     let sent = 0;
     const report = () => {
       $('[data-out]').innerHTML = blocked

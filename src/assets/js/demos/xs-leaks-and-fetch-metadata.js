@@ -67,7 +67,7 @@ const MUTED = 'dk-fs-12 dk-muted';
 const PRE = 'dk-m-t8 dk-p-8-10 dk-border dk-r-8 dk-fs-12 dk-pre-wrap dk-break dk-mono';
 const ROW = 'dk-p-6-0 dk-border-t';
 
-const boxes = (known) => `<p class="dk-m-t8 dk-flex dk-wrap dk-gap-6" aria-hidden="true">${[...CODE].map((_, i) => `<span style="display:inline-block;min-width:2ch;padding:4px 8px;text-align:center;border:1px solid var(--casebook-border);border-radius:6px;font-family:var(--casebook-mono, monospace);">${known[i] ?? '?'}</span>`).join('')}</p>`;
+const boxes = (known) => `<p class="dk-m-t8 dk-flex dk-wrap dk-gap-6" aria-hidden="true">${[...CODE].map((_, i) => `<span class="dk-inline-block dk-min-w-2ch dk-p-4-8 dk-text-center dk-border dk-r-6 dk-mono">${known[i] ?? '?'}</span>`).join('')}</p>`;
 
 function stepText({ tried, hit }, i) {
   if (hit === null) return `Digit ${i + 1}: 0 to 9 all fired error, so the quiz page gave up.`;

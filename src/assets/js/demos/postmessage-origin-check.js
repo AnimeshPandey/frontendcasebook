@@ -15,15 +15,15 @@ export function initDemo(root) {
     <div class="dk-flex dk-wrap dk-gap-8 dk-mt-12">
       <button class="dk-btn" type="button" data-send>Deliver all four messages</button>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:10px;">
+    <div class="dk-grid dk-cols-repeat-auto-fit-minmax-230-1fr dk-gap-10 dk-mt-10">
       ${['broken', 'fixed'].map((k) => `
         <div class="dk-p-10 dk-border dk-r-8 dk-fs-12-5 dk-ink dk-min-w-0" data-side="${k}">
           <div class="dk-fw-700 dk-mb-6">${k === 'broken' ? 'No origin check' : 'Origin, source and shape checked'}</div>
-          <ol data-log style="margin:0;padding-left:18px;line-height:1.5;"></ol>
+          <ol class="dk-m-0 dk-pl-18 dk-lh-15" data-log></ol>
           <div class="dk-mt-8 dk-fw-700" data-sum></div>
         </div>`).join('')}
     </div>
-    <p data-status role="status" style="margin:8px 0 0;font-size:12.5px;color:var(--casebook-ink-muted);"></p>`;
+    <p class="dk-m-t8 dk-fs-12-5 dk-muted" data-status role="status"></p>`;
 
   const frames = {};
   for (const id of ['help', 'ad', 'popup']) {
