@@ -5,7 +5,8 @@ import { explain as lighthouse } from './lib/lighthouse.mjs';
 import { explain as axe } from './lib/axe.mjs';
 import { explainHar, TEXT as HAR } from './lib/har.mjs';
 import { explainHeaders } from './lib/headers.mjs';
-import { explainBundle, overBudget, DEFAULT_KB, TEXT as BUNDLE } from './lib/bundle.mjs';
+import { explainBundle, modelOf, overBudget, DEFAULT_KB, TEXT as BUNDLE } from './lib/bundle.mjs';
+import { matcher, chainOf, short, FORBID_TEXT, EAGER_TEXT } from './guard.js';
 import { explainTrace, TEXT as TRACE } from './lib/trace.mjs';
 import { createLog } from './lib/logs.mjs';
 
@@ -14,7 +15,7 @@ export const caseUrl = (slug) => (slug ? `https://frontendcasebook.com/${slug}/`
 const plain = (s = '') => s.replace(/\s*\[Learn more[^\]]*\]\([^)]+\)\.?/gi, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/`/g, '').trim();
 const label = (x) => (/^\d+$/.test(x.name) ? `Chunk ${x.name}` : x.name ?? x.origin ?? x.url ?? x.path ?? x.short);
 const names = (items = []) => items.slice(0, 5).map(label).filter(Boolean);
-const finding = (tool, id, text, extra = {}) => ({ tool, id, level: 'fix', ...text, ...extra, case: caseUrl(CASES[tool]?.[id]) });
+const finding = (tool, id, text, { slug, ...extra } = {}) => ({ tool, id, level: 'fix', ...text, ...extra, case: caseUrl(CASES[tool]?.[id] ?? slug) });
 
 export function kindOf(text) {
   let j;
@@ -47,11 +48,12 @@ const READ = {
     const r = explainHeaders(text);
     return { summary: `Headers, status ${r.status ?? 'unknown'}`, findings: r.findings.map((f) => finding('headers', f.id, { title: plain(f.title), why: plain(f.why), fix: plain(f.fix) }, { level: f.level })) };
   },
-  bundle(text, { budget = DEFAULT_KB } = {}) {
+  bundle(text, { budget = DEFAULT_KB, forbid = [], eagerKb } = {}) {
     const r = explainBundle(text);
     const big = overBudget(r.chunks, budget);
     const list = [...(big.length ? [{ id: 'big-chunk', items: big }] : []), ...r.findings.filter((f) => f.id !== 'big-chunk')];
-    return { summary: `${r.tool}, ${r.chunkCount} chunks, ${r.moduleCount} modules`, findings: list.map((f) => finding('bundle', f.id, BUNDLE[f.id](f, budget), { items: names(f.items) })) };
+    const findings = list.map((f) => finding('bundle', f.id, BUNDLE[f.id](f, budget), { items: names(f.items) }));
+    return { summary: `${r.tool}, ${r.chunkCount} chunks, ${r.moduleCount} modules`, findings: [...guard(text, r, forbid, eagerKb), ...findings] };
   },
   trace(text) {
     const r = explainTrace(JSON.parse(text));
@@ -68,6 +70,30 @@ const READ = {
     };
   },
 };
+
+function guard(text, r, forbid, eagerKb) {
+  const out = [];
+  if (forbid.length) {
+    const { m } = modelOf(text);
+    const match = matcher(forbid);
+    const hits = new Map();
+    for (const x of m.modules.values()) {
+      const p = !x.removed && x.chunks.size && match(x.path);
+      if (p) hits.set(p, [...(hits.get(p) ?? []), x]);
+    }
+    for (const [p, mods] of hits) {
+      const chain = chainOf(mods[0].path, (id) => [...(m.modules.get(id)?.importers ?? [])]).map(short).join(' → ');
+      out.push(finding('bundle', 'forbidden', FORBID_TEXT(p, mods.length), { fails: true, slug: 'bundle-analyzer-chunk', items: [`Imported through: ${chain}`, ...mods.slice(0, 4).map((x) => short(x.path))] }));
+    }
+  }
+  if (eagerKb) {
+    const initial = r.chunks.filter((c) => c.initial);
+    const gz = initial.length > 0 && initial.every((c) => c.gzip != null);
+    const kb = Math.round(initial.reduce((n, c) => n + (gz ? c.gzip : c.bytes), 0) / 1024);
+    if (kb > eagerKb) out.push(finding('bundle', 'eager-budget', EAGER_TEXT(kb, eagerKb, gz), { fails: true, slug: 'bundle-budget-ci-gate', items: names(initial) }));
+  }
+  return out;
+}
 
 // ponytail: files are read whole; stream logs through openAsBlob if multi-GB files matter
 export function explainText(text, { name = 'input', kind = kindOf(text), ...opts } = {}) {

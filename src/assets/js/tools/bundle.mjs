@@ -222,10 +222,14 @@ export function readBundle(text) {
   return { data: j, skipped };
 }
 
-export function explainBundle(input) {
+export function modelOf(input) {
   const { data, skipped } = typeof input === 'string' ? readBundle(input) : { data: input, skipped: 0 };
   const format = detect(data);
-  const m = format === 'webpack' ? fromWebpack(data) : format === 'esbuild' ? fromEsbuild(data) : fromVisualizer(data);
+  return { m: format === 'webpack' ? fromWebpack(data) : format === 'esbuild' ? fromEsbuild(data) : fromVisualizer(data), format, skipped };
+}
+
+export function explainBundle(input) {
+  const { m, format, skipped } = modelOf(input);
   const modules = [...m.modules.values()];
   const kept = modules.filter((x) => !x.removed && x.chunks.size);
   for (const x of kept) for (const c of x.chunks) m.chunks.get(c) && m.chunks.get(c).modules++;

@@ -26,8 +26,38 @@ The format is detected from the content.
 - `--fail-on <ids>`: exit 1 when a finding matches. Use `any`, or ids such as `big-chunk` or `har:chunk-404`. Notes, such as "this HAR contains cookies", never fail.
 - `--json`: print the results as JSON for other tools.
 - `--url <url>`: fetch one URL's response headers with a HEAD request and check them. You can repeat it.
+- `--forbid <patterns>` and `--budget-eager <kb>`: see Bundle guard below. These fail the build without `--fail-on`.
 
-Exit codes: 0 means nothing matched `--fail-on`, 1 means something matched, and 2 means a file could not be read.
+Exit codes: 0 means nothing fails, 1 means a finding matched `--fail-on` or the bundle guard, and 2 means a file could not be read.
+
+## Bundle guard
+
+Fail the build when something that must never ship reaches production, such as a mock service worker, axe-core, devtools or test fixtures, or when the first page load gets too heavy. Each failure names the import chain that pulled the module in.
+
+```sh
+npx @frontendcasebook/explain stats.json --forbid msw,@axe-core/*,**/__mocks__/** --budget-eager 150
+```
+
+Or inside the build, with no stats file:
+
+```js
+// vite.config.js (or rollup.config.js)
+import { bundleGuard } from '@frontendcasebook/explain/vite';
+
+export default {
+  plugins: [bundleGuard({ forbid: ['msw', '@axe-core/*', '**/__mocks__/**'], eagerKb: 150 })],
+};
+```
+
+```
+msw is in the build (3 modules)
+  Imported through: src/main.tsx → src/app.tsx → src/mocks/browser.ts → msw/lib/browser/index.mjs
+```
+
+- **Patterns:** a bare name (`msw`) or scoped wildcard (`@axe-core/*`) matches that package in `node_modules`. Anything else with a `/` is a path glob.
+- **What counts:** only modules that still have code in a chunk after tree-shaking.
+- **The budget:** `eagerKb` is the gzip size of the entry chunks plus the chunks they import statically. Lazy chunks don't count.
+- **Tested with:** Rollup 5.2 and Rolldown 1.6, which Vite 8 uses.
 
 ## In code
 
