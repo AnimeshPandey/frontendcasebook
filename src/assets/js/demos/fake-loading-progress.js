@@ -23,13 +23,13 @@ export const PAIR = { people: 22, score: 0.27 };
 export const lead = Math.round(PAIR.people * PAIR.score);
 
 const curve = (f) => Array.from({ length: 61 }, (_, i) => `${(i / 60 * 56).toFixed(1)},${(30 - f(i / 60) * 28).toFixed(1)}`).join(' ');
-const spark = (b) => `<svg viewBox="0 0 56 32" width="56" height="32" aria-hidden="true" style="flex:none;border-left:1px solid var(--casebook-border);border-bottom:1px solid var(--casebook-border);"><polyline points="${curve(b.f)}" fill="none" stroke="var(--casebook-accent)" stroke-width="2"/></svg>`;
+const spark = (b) => `<svg class="dk-flex-none dk-border-left-1-solid-border dk-border-b" viewBox="0 0 56 32" width="56" height="32" aria-hidden="true"><polyline points="${curve(b.f)}" fill="none" stroke="var(--casebook-accent)" stroke-width="2"/></svg>`;
 const BTN = 'padding:8px 14px;min-height:44px;border:1px solid var(--casebook-border);border-radius:7px;background:var(--casebook-surface-2);color:var(--casebook-ink);font:inherit;font-size:13px;cursor:pointer;';
 const SMALL = 'margin:0 0 10px;font-size:13px;line-height:1.55;color:var(--casebook-ink-muted);';
 
-const track = (id) => `<div style="margin-bottom:12px;">
+const track = (id) => `<div class="dk-mb-12">
   <div class="dk-flex dk-between dk-fs-13 dk-ink dk-mb-4"><span>Upload ${id}</span><span class="dk-tabular" data-pct="${id}">waiting</span></div>
-  <div role="progressbar" aria-label="Upload ${id}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-track="${id}" style="height:12px;border-radius:6px;background:var(--casebook-border);overflow:hidden;"><div style="height:100%;width:100%;transform:scaleX(0);transform-origin:left;background:var(--casebook-accent);"></div></div>
+  <div class="dk-h-12 dk-r-6 dk-bg-border dk-overflow-hidden" role="progressbar" aria-label="Upload ${id}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-track="${id}"><div class="dk-h-full dk-w-full dk-transform-scalex-0 dk-transform-origin-left dk-bg-accent"></div></div>
 </div>`;
 
 export function initDemo(root) {
@@ -57,11 +57,11 @@ export function initDemo(root) {
   function renderGuess(vp) {
     run++;
     vp.innerHTML = `<div class="dk-p-14-16">
-      <p style="${SMALL}">Two uploads run one after the other. Watch both, then say which one felt faster.</p>
+      <p class="dk-m-b10 dk-fs-13 dk-lh-1-55 dk-muted">Two uploads run one after the other. Watch both, then say which one felt faster.</p>
       ${track('A')}${track('B')}
       <div class="dk-flex dk-wrap dk-gap-8" data-ask><button class="dk-btn" type="button" data-play>Play both</button><button type="button" data-skip style="${BTN}background:none;border-color:transparent;text-decoration:underline;">Skip, just show me</button></div>
       <p data-live aria-live="polite" style="${SMALL}margin:10px 0 0;"></p>
-      <div data-result tabindex="-1" style="outline-offset:4px;"></div>
+      <div class="dk-outline-offset-4" data-result tabindex="-1"></div>
     </div>`;
     const ask = vp.querySelector('[data-ask]');
     const live = vp.querySelector('[data-live]');
@@ -86,12 +86,12 @@ export function initDemo(root) {
     vp.querySelector('[data-again]').addEventListener('click', () => { renderGuess(vp); vp.querySelector('[data-play]').focus(); });
     vp.querySelector('[data-live]').textContent = '';
     const out = vp.querySelector('[data-result]');
-    out.innerHTML = `<p style="font-size:16px;line-height:1.45;margin:14px 0 8px;color:var(--casebook-ink);"><strong>Both took ${SECONDS} seconds.</strong>${guess ? ` You said: ${guess}.` : ''}</p>
-      <p style="${SMALL}">A stalled around 75%. B moved at one pace. In the study, ${PAIR.people} people compared these two, and ${lead} more chose the steady bar than the stalling one. That gap is too small to prove anything alone, so look at all nine bars they compared:</p>
-      ${GROUPS.map(([g, title]) => `<p style="margin:14px 0 6px;font-size:13px;font-weight:700;color:var(--casebook-ink);">${title}</p><ul style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px 14px;">${BARS.filter((b) => b.group === g).map((b) => `<li style="display:flex;gap:10px;align-items:center;font-size:13px;line-height:1.35;color:var(--casebook-ink);">${spark(b)}<span>${b.name}<br><span class="dk-muted">${b.does}</span></span></li>`).join('')}</ul>`).join('')}
-      <p style="${SMALL}margin-top:14px;">Each small chart runs left to right in time, and up is more done. The three slower bars are the only ones that pause near the end.</p>
-      <p style="${SMALL}"><strong>What to do:</strong> a stall near the end costs you. If you can't tell how much is left, don't show a number.</p>
-      <p style="${SMALL}margin-bottom:0;">Limits: ${PAIR.people} people from two research labs, one length of wait, and no spinner in the test. Source: <a href="https://www.chrisharrison.net/projects/progressbars/ProgBarHarrison.pdf" rel="noopener noreferrer">Harrison et al., 2007</a>.</p>`;
+    out.innerHTML = `<p class="dk-fs-16 dk-lh-1-45 dk-m-14-0-8 dk-ink"><strong>Both took ${SECONDS} seconds.</strong>${guess ? ` You said: ${guess}.` : ''}</p>
+      <p class="dk-m-b10 dk-fs-13 dk-lh-1-55 dk-muted">A stalled around 75%. B moved at one pace. In the study, ${PAIR.people} people compared these two, and ${lead} more chose the steady bar than the stalling one. That gap is too small to prove anything alone, so look at all nine bars they compared:</p>
+      ${GROUPS.map(([g, title]) => `<p class="dk-m-14-0-6 dk-fs-13 dk-fw-700 dk-ink">${title}</p><ul class="dk-list-none dk-m-0 dk-p-0 dk-grid dk-cols-repeat-auto-fill-minmax-190-1fr dk-gap-8-14">${BARS.filter((b) => b.group === g).map((b) => `<li class="dk-flex dk-gap-10 dk-items-center dk-fs-13 dk-lh-1-35 dk-ink">${spark(b)}<span>${b.name}<br><span class="dk-muted">${b.does}</span></span></li>`).join('')}</ul>`).join('')}
+      <p class="dk-m-b10 dk-fs-13 dk-lh-1-55 dk-muted dk-mt-14">Each small chart runs left to right in time, and up is more done. The three slower bars are the only ones that pause near the end.</p>
+      <p class="dk-m-b10 dk-fs-13 dk-lh-1-55 dk-muted"><strong>What to do:</strong> a stall near the end costs you. If you can't tell how much is left, don't show a number.</p>
+      <p class="dk-m-b10 dk-fs-13 dk-lh-1-55 dk-muted dk-mb-0">Limits: ${PAIR.people} people from two research labs, one length of wait, and no spinner in the test. Source: <a href="https://www.chrisharrison.net/projects/progressbars/ProgBarHarrison.pdf" rel="noopener noreferrer">Harrison et al., 2007</a>.</p>`;
     out.focus({ preventScroll: true });
   }
 
@@ -100,9 +100,9 @@ export function initDemo(root) {
     const still = reduced();
     vp.innerHTML = `<div class="dk-p-14-16">
       ${still ? '' : '<style>@keyframes cbk-pulse{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}</style>'}
-      <p style="margin:0 0 6px;color:var(--casebook-ink);">Processing payment… <span class="dk-tabular" data-sec>0s</span></p>
-      <div style="height:12px;border-radius:6px;background:var(--casebook-border);overflow:hidden;"><div style="height:100%;width:40%;border-radius:6px;background:var(--casebook-accent);${still ? '' : 'animation:cbk-pulse 1.6s ease-in-out infinite;'}"></div></div>
-      <p style="${SMALL}margin:12px 0 0;">No percentage, because nothing here knows one. The words and the seconds are both true, and they stay true however long it takes.</p>
+      <p class="dk-m-b6 dk-ink">Processing payment… <span class="dk-tabular" data-sec>0s</span></p>
+      <div class="dk-h-12 dk-r-6 dk-bg-border dk-overflow-hidden"><div class="dk-h-full dk-w-40pct dk-r-6 dk-bg-accent" style="${still ? '':'animation:cbk-pulse 1.6s ease-in-out infinite;'};"></div></div>
+      <p class="dk-m-b10 dk-fs-13 dk-lh-1-55 dk-muted dk-m-t12">No percentage, because nothing here knows one. The words and the seconds are both true, and they stay true however long it takes.</p>
     </div>`;
     const t0 = Date.now();
     const id = setInterval(() => {

@@ -1,6 +1,4 @@
 import { wireToggleDemo } from './_demo-utils.js';
-
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const UPLINK = 2_000_000 / 8;
 // Claude's standard tier: long edge and visual tokens of 28x28 px.
 export function fitToModel(W, H, edge = 1568, maxTokens = 1568) {
@@ -40,9 +38,9 @@ function setup(vp, mode) {
   vp.innerHTML = `
     <div class="dk-flex dk-wrap dk-gap-8 dk-items-center">
       <button class="dk-btn" type="button" data-sample>Attach a sample photo</button>
-      <label style="font-size:13px;max-width:100%;">Or choose your own: <input type="file" accept="image/*" data-file style="font:inherit;font-size:12px;max-width:100%;"></label>
+      <label class="dk-fs-13 dk-max-w-full">Or choose your own: <input class="dk-font-inherit dk-fs-12 dk-max-w-full" type="file" accept="image/*" data-file></label>
     </div>
-    <div data-composer style="margin-top:8px;min-height:90px;padding:8px;border:1px solid var(--casebook-border);border-radius:8px;font-size:13px;display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;">Message the assistant…</div>
+    <div class="dk-mt-8 dk-min-h-90 dk-p-8 dk-border dk-r-8 dk-fs-13 dk-flex dk-gap-8 dk-items-flex-start dk-wrap" data-composer>Message the assistant…</div>
     <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
   const box = $('[data-composer]');
@@ -67,12 +65,12 @@ function setup(vp, mode) {
       const done = await upload(file.size, (p) => { box.textContent = `Uploading… ${Math.round(p * 100)}% (no preview yet)`; });
       if (!done) return;
       const url = URL.createObjectURL(file);
-      box.innerHTML = `<img src="${url}" alt="Attached photo" style="max-height:80px;border-radius:6px;">`;
+      box.innerHTML = `<img class="dk-max-h-80 dk-r-6" src="${url}" alt="Attached photo">`;
       out.innerHTML = `<strong class="dk-bad">The preview appeared after ${((performance.now() - started) / 1000).toFixed(1)} s</strong>, once all ${mb(file.size)} had gone up at a simulated 2 Mbps. The original goes with whatever metadata the camera saved, and the model shrinks a 12-megapixel 4:3 photo to ${fitToModel(4032, 3024).join('×')} anyway.`;
       return;
     }
     const url = URL.createObjectURL(file);
-    box.innerHTML = `<figure class="dk-m-0 dk-relative"><img src="${url}" alt="Attached photo" style="max-height:80px;border-radius:6px;display:block;"><figcaption class="dk-fs-12" data-cap>Preparing…</figcaption></figure><button type="button" data-remove style="${BTN}min-height:32px;">Remove</button>`;
+    box.innerHTML = `<figure class="dk-m-0 dk-relative"><img class="dk-max-h-80 dk-r-6 dk-block" src="${url}" alt="Attached photo"><figcaption class="dk-fs-12" data-cap>Preparing…</figcaption></figure><button class="dk-btn" type="button" data-remove>Remove</button>`;
     await box.querySelector('img').decode().catch(() => {});
     const shown = performance.now() - started;
     $('[data-remove]').addEventListener('click', () => { vp._run = Symbol(); URL.revokeObjectURL(url); box.textContent = 'Message the assistant…'; out.textContent = 'Photo removed.'; });

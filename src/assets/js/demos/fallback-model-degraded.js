@@ -28,20 +28,20 @@ function simulateSummarizeRequest() {
 
 function shell() {
   return `
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
-      <button id="cbk-fmd-run" type="button" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">Summarize</button>
-      <button id="cbk-fmd-reset" type="button" style="padding:7px 14px;background:var(--casebook-surface-2);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">Reset</button>
+    <div class="dk-flex dk-gap-8 dk-wrap dk-items-center dk-mb-12">
+      <button class="dk-btn dk-btn--primary" id="cbk-fmd-run" type="button">Summarize</button>
+      <button class="dk-btn" id="cbk-fmd-reset" type="button">Reset</button>
     </div>
-    <div id="cbk-fmd-panel" style="border:1px solid var(--casebook-border);border-radius:8px;padding:14px;min-height:120px;font-size:13px;"></div>
+    <div class="dk-border dk-r-8 dk-p-14 dk-min-h-120 dk-fs-13" id="cbk-fmd-panel"></div>
   `;
 }
 
 function renderIdle(panel) {
-  panel.innerHTML = `<p style="color:var(--casebook-ink-faint);margin:0;">Click "Summarize" to request an AI summary of a sample meeting note.</p>`;
+  panel.innerHTML = `<p class="dk-faint dk-m-0">Click "Summarize" to request an AI summary of a sample meeting note.</p>`;
 }
 
 function renderLoading(panel, label) {
-  panel.innerHTML = `<p style="margin:0;display:flex;align-items:center;gap:8px;">
+  panel.innerHTML = `<p class="dk-m-0 dk-flex dk-items-center dk-gap-8">
     <span style="width:14px;height:14px;border:2px solid var(--casebook-border);border-top-color:var(--casebook-accent);border-radius:50%;display:inline-block;animation:cbk-fmd-spin 0.8s linear infinite;"></span>
     ${label}
   </p>
@@ -56,7 +56,7 @@ function runBroken(panel, runBtn) {
   // itself receives no handling whatsoever, matching production.
   simulateSummarizeRequest()
     .then(() => {
-      panel.innerHTML = `<p style="margin:0;">✓ Summary ready.</p>`;
+      panel.innerHTML = `<p class="dk-m-0">✓ Summary ready.</p>`;
       runBtn.disabled = false;
     })
     .catch(() => {
@@ -77,7 +77,7 @@ async function runFixed(panel, runBtn) {
     );
     try {
       await simulateSummarizeRequest();
-      panel.innerHTML = `<p style="margin:0;">✓ Summary ready.</p>`;
+      panel.innerHTML = `<p class="dk-m-0">✓ Summary ready.</p>`;
       runBtn.disabled = false;
       return;
     } catch (err) {
@@ -90,12 +90,12 @@ async function runFixed(panel, runBtn) {
   }
 
   panel.innerHTML = `
-    <p style="margin:0 0 8px;color:var(--casebook-critical);">Couldn't generate a summary (${lastError.message}). Retries exhausted.</p>
-    <div style="border:1px dashed var(--casebook-border);border-radius:6px;padding:10px;margin-bottom:8px;">
+    <p class="dk-m-b8 dk-bad">Couldn't generate a summary (${lastError.message}). Retries exhausted.</p>
+    <div class="dk-border-dashed dk-r-6 dk-p-10 dk-mb-8">
       <div class="dk-fs-11 dk-faint dk-mb-4">Fallback. Raw notes:</div>
       <div>${NOTES}</div>
     </div>
-    <button id="cbk-fmd-retry" type="button" style="padding:6px 12px;background:var(--casebook-surface-2);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;">Retry</button>
+    <button class="dk-btn" id="cbk-fmd-retry" type="button">Retry</button>
   `;
   runBtn.disabled = false;
   panel.querySelector('#cbk-fmd-retry').addEventListener('click', () => runFixed(panel, runBtn));

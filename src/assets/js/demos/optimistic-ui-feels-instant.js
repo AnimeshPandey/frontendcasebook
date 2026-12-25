@@ -3,7 +3,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 const MESSAGES = ['Deploy notes for Friday', 'Design review moved to 3pm', 'New laptop request form'];
 const LATENCIES = [300, 900, 2000];
 const BTN = 'display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:8px;font-size:18px;cursor:pointer;background:var(--casebook-bg);border:1px solid var(--casebook-border);';
-const MONO = 'font-family:var(--casebook-mono,monospace);font-size:12px;';
 
 let teardown = null;
 
@@ -22,30 +21,30 @@ function setup(vp, mode) {
   let failNext = false;
 
   vp.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:10px;font-size:13px;color:var(--casebook-ink);">
-      <label style="display:flex;gap:6px;align-items:center;">Server latency
+    <div class="dk-flex dk-wrap dk-gap-10-16 dk-items-center dk-mb-10 dk-fs-13 dk-ink">
+      <label class="dk-flex dk-gap-6 dk-items-center">Server latency
         <select class="dk-font-inherit dk-p-4-6 dk-r-6 dk-border dk-bg dk-ink" data-latency>
           ${LATENCIES.map((ms) => `<option value="${ms}" ${ms === 900 ? 'selected' : ''}>${ms} ms</option>`).join('')}
         </select>
       </label>
-      <label style="display:flex;gap:6px;align-items:center;cursor:pointer;"><input type="checkbox" data-fail> Fail the next request</label>
+      <label class="dk-flex dk-gap-6 dk-items-center dk-pointer"><input type="checkbox" data-fail> Fail the next request</label>
     </div>
-    <table style="width:100%;border-collapse:collapse;font-size:13.5px;color:var(--casebook-ink);">
+    <table class="dk-w-full dk-collapse dk-fs-13-5 dk-ink">
       <thead><tr class="dk-fs-12 dk-muted dk-text-left">
-        <th scope="col" style="padding:4px 6px;font-weight:500;">Message</th>
-        <th scope="col" style="padding:4px 6px;font-weight:500;">Star</th>
-        <th scope="col" style="padding:4px 6px;font-weight:500;">Server</th>
+        <th class="dk-p-4-6 dk-fw-500" scope="col">Message</th>
+        <th class="dk-p-4-6 dk-fw-500" scope="col">Star</th>
+        <th class="dk-p-4-6 dk-fw-500" scope="col">Server</th>
       </tr></thead>
       <tbody>${MESSAGES.map((m, i) => `
         <tr class="dk-border-t">
-          <td style="padding:6px;">${m}</td>
-          <td style="padding:6px;"><button type="button" data-star="${i}" aria-pressed="false" aria-label="Star: ${m}" style="${BTN}"></button></td>
-          <td data-server="${i}" style="padding:6px;${MONO}color:var(--casebook-ink-muted);"></td>
+          <td class="dk-p-6">${m}</td>
+          <td class="dk-p-6"><button type="button" data-star="${i}" aria-pressed="false" aria-label="Star: ${m}" style="${BTN}"></button></td>
+          <td class="dk-p-6 dk-mono dk-fs-12 dk-muted" data-server="${i}"></td>
         </tr>`).join('')}
       </tbody>
     </table>
-    <div data-status role="status" style="min-height:40px;margin-top:10px;font-size:13px;"></div>
-    <p data-timing style="margin:4px 0 0;${MONO}color:var(--casebook-ink-muted);"></p>`;
+    <div class="dk-min-h-40 dk-mt-10 dk-fs-13" data-status role="status"></div>
+    <p class="dk-m-t4 dk-mono dk-fs-12 dk-muted" data-timing></p>`;
 
   const latencySel = vp.querySelector('[data-latency]');
   const failBox = vp.querySelector('[data-fail]');
@@ -89,7 +88,7 @@ function setup(vp, mode) {
   });
 
   const fail = (i, retry) => {
-    status.innerHTML = `<span style="color:var(--casebook-critical);">Couldn't ${retry ? 'star' : 'unstar'} "${MESSAGES[i]}". The server refused.</span> <button type="button" data-retry="${i}" style="margin-left:6px;padding:3px 10px;border-radius:6px;font:inherit;font-size:12.5px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);">Try again</button>`;
+    status.innerHTML = `<span class="dk-bad">Couldn't ${retry ? 'star' : 'unstar'} "${MESSAGES[i]}". The server refused.</span> <button type="button" data-retry="${i}" style="margin-left:6px;padding:3px 10px;border-radius:6px;font:inherit;font-size:12.5px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);">Try again</button>`;
   };
 
   const tap = async (i, t0) => {

@@ -25,12 +25,12 @@ function setup(vp, mode) {
       <button type="button" data-send style="${BTN}position:relative;overflow:hidden;min-width:9.5em;"><span data-bar aria-hidden="true" style="position:absolute;inset:0 auto 0 0;width:0;background:rgba(184,86,47,.18);"></span><span class="dk-relative" data-label>Send next prompt</span></button>
       <button class="dk-btn" type="button" data-burst>Send all 6 quickly</button>
     </div>
-    <p style="margin:8px 0 0;font-size:12px;color:var(--casebook-ink-muted);">Simulated API: ${LIMIT} requests per ${WINDOW / 1000} seconds, then 429 with Retry-After.</p>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:10px;">
-      <ol data-list aria-label="Prompts" style="margin:0;padding:10px 10px 10px 28px;min-height:150px;border:1px solid var(--casebook-border);border-radius:10px;font-size:13px;color:var(--casebook-ink);"></ol>
+    <p class="dk-m-t8 dk-fs-12 dk-muted">Simulated API: ${LIMIT} requests per ${WINDOW / 1000} seconds, then 429 with Retry-After.</p>
+    <div class="dk-grid dk-cols-repeat-auto-fit-minmax-230-1fr dk-gap-10 dk-mt-10">
+      <ol class="dk-m-0 dk-p-10-10-10-28 dk-min-h-150 dk-border dk-r-10 dk-fs-13 dk-ink" data-list aria-label="Prompts"></ol>
       <div>
-        <div data-toasts aria-live="polite" style="display:grid;gap:6px;min-height:${fixed ? 0 : 60}px;"></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;font-size:12px;">
+        <div class="dk-grid dk-gap-6" data-toasts aria-live="polite" style="min-height:${fixed ? 0 : 60}px;"></div>
+        <div class="dk-grid dk-cols-1fr-1fr dk-gap-6 dk-mt-8 dk-fs-12">
           <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Requests sent</div><div class="dk-fs-18 dk-fw-700" data-req>0</div></div>
           <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">429 responses</div><div class="dk-fs-18 dk-fw-700" data-429>0</div></div>
           <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Error toasts shown</div><div class="dk-fs-18 dk-fw-700" data-toastn>0</div></div>
@@ -38,7 +38,7 @@ function setup(vp, mode) {
         </div>
       </div>
     </div>
-    <p data-status role="status" style="margin:8px 0 0;font-size:13px;color:var(--casebook-ink);"></p>`;
+    <p class="dk-m-t8 dk-fs-13 dk-ink" data-status role="status"></p>`;
 
   const $ = (s) => vp.querySelector(s);
   const list = $('[data-list]');
@@ -64,7 +64,7 @@ function setup(vp, mode) {
 
   const icon = { queued: '○ waiting', sending: '… sending', sent: '✓ answered', failed: '✗ failed' };
   const render = () => {
-    list.innerHTML = msgs.map((m) => `<li style="margin:3px 0;"><span>${m.text}</span> <span style="color:${m.state === 'sent' ? OK : m.state === 'failed' ? BAD : 'var(--casebook-ink-muted)'};font-size:12px;">${icon[m.state]}${m.tries > 1 ? `, attempt ${m.tries}` : ''}</span></li>`).join('');
+    list.innerHTML = msgs.map((m) => `<li class="dk-m-3-0"><span>${m.text}</span> <span class="dk-fs-12" style="color:${m.state === 'sent' ? OK : m.state === 'failed' ? BAD : 'var(--casebook-ink-muted)'};">${icon[m.state]}${m.tries > 1 ? `, attempt ${m.tries}` : ''}</span></li>`).join('');
     $('[data-req]').textContent = stats.req;
     $('[data-429]').textContent = stats.r429;
     $('[data-429]').style.color = stats.r429 > 1 ? BAD : 'var(--casebook-ink)';
@@ -78,7 +78,7 @@ function setup(vp, mode) {
   const toast = () => {
     stats.toasts++;
     const box = $('[data-toasts]');
-    box.insertAdjacentHTML('afterbegin', `<div style="padding:7px 10px;border-radius:6px;background:var(--casebook-critical);color:var(--on-state);font-size:12.5px;">Something went wrong. Please try again.</div>`);
+    box.insertAdjacentHTML('afterbegin', `<div class="dk-p-7-10 dk-r-6 dk-bg-critical dk-c-on-state dk-fs-12-5">Something went wrong. Please try again.</div>`);
     while (box.children.length > 3) box.lastElementChild.remove();
   };
 

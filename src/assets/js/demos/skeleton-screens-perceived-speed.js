@@ -1,17 +1,16 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
 const WAIT_MS = 2000;
-const CARD = 'height:148px;box-sizing:border-box;padding:16px;display:flex;flex-direction:column;gap:10px;border:1px solid var(--casebook-border);border-radius:8px;background:var(--casebook-surface);';
 
-const bar = (w, h = 12) => `<div class="cbk-skel" style="width:${w};height:${h}px;border-radius:6px;"></div>`;
+const bar = (w, h = 12) => `<div class="cbk-skel dk-r-6" style="width:${w};height:${h}px;"></div>`;
 
-const spinner = (still) => `<div style="height:56px;display:flex;align-items:center;justify-content:center;">
+const spinner = (still) => `<div class="dk-h-56 dk-flex dk-items-center dk-justify-center">
   <div style="width:28px;height:28px;border:3px solid var(--casebook-border);border-top-color:var(--casebook-accent);border-radius:50%;${still ? '' : 'animation:cbk-spin .8s linear infinite;'}"></div></div>`;
 
-const skeleton = `<div style="${CARD}">${bar('45%', 18)}${bar('92%')}${bar('78%')}${bar('35%', 32)}</div>`;
+const skeleton = `<div class="dk-h-148 dk-border-box dk-p-16 dk-flex dk-col dk-gap-10 dk-border dk-r-8 dk-bg-surface">${bar('45%', 18)}${bar('92%')}${bar('78%')}${bar('35%', 32)}</div>`;
 
-const content = `<div style="${CARD}color:var(--casebook-ink);font-size:13px;line-height:1.5;">
-  <strong style="font-size:15px;">Weekly orders</strong><span>1,284 orders, 42 more than last week. Most of them came in on Friday evening.</span></div>`;
+const content = `<div class="dk-h-148 dk-border-box dk-p-16 dk-flex dk-col dk-gap-10 dk-border dk-r-8 dk-bg-surface dk-ink dk-fs-13 dk-lh-15">
+  <strong class="dk-fs-15">Weekly orders</strong><span>1,284 orders, 42 more than last week. Most of them came in on Friday evening.</span></div>`;
 
 export function initDemo(root) {
   let timer;
@@ -23,11 +22,11 @@ export function initDemo(root) {
 @keyframes cbk-shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
 .cbk-skel{background:linear-gradient(90deg,var(--casebook-surface-2) 25%,var(--casebook-border) 50%,var(--casebook-surface-2) 75%);background-size:200% 100%;${still ? '' : 'animation:cbk-shimmer 1.8s ease-in-out infinite;'}}
 </style>
-<div style="padding:16px;">
+<div class="dk-p-16">
   <div data-slot aria-busy="true">${loader}</div>
-  <p data-below style="margin:12px 0 0;font-size:13px;color:var(--casebook-ink);">Imagine you're reading this line while the card loads.</p>
-  <p role="status" style="margin:8px 0 12px;min-height:1.4em;font-size:12px;color:var(--casebook-ink-muted);">Loading…</p>
-  <button type="button" data-again style="padding:8px 16px;min-height:44px;border:1px solid var(--casebook-border);border-radius:6px;background:var(--casebook-surface-2);color:var(--casebook-ink);font-size:13px;cursor:pointer;">Load again</button>
+  <p class="dk-m-t12 dk-fs-13 dk-ink" data-below>Imagine you're reading this line while the card loads.</p>
+  <p class="dk-m-8-0-12 dk-min-h-1-4em dk-fs-12 dk-muted" role="status">Loading…</p>
+  <button class="dk-btn" type="button" data-again>Load again</button>
 </div>`;
     const below = vp.querySelector('[data-below]');
     const before = below.offsetTop;

@@ -7,18 +7,16 @@ const SUGGESTIONS = [
   { label: 'Categorize as "Refund eligible"', confidence: 0.61 },
 ];
 const THRESHOLD = 0.8;
-
-const BTN = 'padding:4px 10px;min-height:32px;margin-left:6px;border:1px solid var(--casebook-border);border-radius:6px;background:var(--casebook-surface-2);color:var(--casebook-ink);font:inherit;cursor:pointer;';
 function rowHTML(s, applied, reviewing, i) {
   const pct = Math.round(s.confidence * 100);
   let statusHTML;
   if (applied) {
-    statusHTML = '<span style="color:var(--casebook-ok);">✓ Applied</span>';
+    statusHTML = '<span class="dk-ok">✓ Applied</span>';
   } else if (reviewing) {
-    statusHTML = `<span><span style="color:var(--casebook-warn);">Needs review</span><button type="button" data-act="accept" data-i="${i}" style="${BTN}">Accept</button><button type="button" data-act="reject" data-i="${i}" style="${BTN}">Reject</button></span>`;
+    statusHTML = `<span><span class="dk-warn">Needs review</span><button class="dk-btn dk-ml-6" type="button" data-act="accept" data-i="${i}">Accept</button><button class="dk-btn dk-ml-6" type="button" data-act="reject" data-i="${i}">Reject</button></span>`;
   } else {
     // broken mode drops the score, like the integration it models
-    statusHTML = '<span style="color:var(--casebook-ok);">✓ Applied</span>';
+    statusHTML = '<span class="dk-ok">✓ Applied</span>';
     return `<div class="dk-flex dk-between dk-items-center dk-p-8-10 dk-border dk-r-6 dk-mb-6 dk-fs-12">
     <span>${s.label}</span>
     ${statusHTML}
@@ -32,21 +30,21 @@ function rowHTML(s, applied, reviewing, i) {
 
 function renderBroken(vp) {
   vp.innerHTML = `
-    <p style="font-size:12px;color:var(--casebook-ink-faint);margin:0 0 10px;">Every suggestion applies immediately, regardless of confidence.</p>
+    <p class="dk-fs-12 dk-faint dk-m-b10">Every suggestion applies immediately, regardless of confidence.</p>
     ${SUGGESTIONS.map((s) => rowHTML(s, false, false)).join('')}
   `;
 }
 
 function renderFixed(vp) {
   vp.innerHTML = `
-    <p style="font-size:12px;color:var(--casebook-ink-faint);margin:0 0 10px;">Only suggestions at or above ${Math.round(THRESHOLD * 100)}% confidence apply automatically.</p>
+    <p class="dk-fs-12 dk-faint dk-m-b10">Only suggestions at or above ${Math.round(THRESHOLD * 100)}% confidence apply automatically.</p>
     <div data-rows></div>
   `;
   const state = SUGGESTIONS.map((s) => (s.confidence >= THRESHOLD ? 'applied' : 'review'));
   const rows = vp.querySelector('[data-rows]');
   const draw = () => {
     rows.innerHTML = SUGGESTIONS.map((s, i) => (state[i] === 'rejected'
-      ? `<div style="padding:8px 10px;border:1px dashed var(--casebook-border);border-radius:6px;margin-bottom:6px;font-size:12px;color:var(--casebook-ink-faint);"><s>${s.label}</s> rejected</div>`
+      ? `<div class="dk-p-8-10 dk-border-dashed dk-r-6 dk-mb-6 dk-fs-12 dk-faint"><s>${s.label}</s> rejected</div>`
       : rowHTML(s, state[i] === 'applied', state[i] === 'review', i))).join('');
   };
   rows.addEventListener('click', (e) => {
