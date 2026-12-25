@@ -19,7 +19,9 @@ async function check(page: Page, rung: keyof typeof RUNG | number, code?: string
   }
   if (code !== undefined) {
     await block.locator('.cm-content').click();
-    await page.keyboard.press('ControlOrMeta+a');
+    // CodeMirror binds select-all to Cmd on any iPhone, whatever the host.
+    const apple = await page.evaluate(() => /Mac/.test(navigator.platform) || /Mobile\/\w+/.test(navigator.userAgent));
+    await page.keyboard.press(apple ? 'Meta+a' : 'Control+a');
     await page.keyboard.insertText(code);
   }
   await block.getByRole('button', { name: 'Run the checks' }).click();
