@@ -37,10 +37,10 @@ function setup(vp, mode) {
 
   const paint = () => {
     $('[data-checks]').textContent = checks.toLocaleString();
-    $('[data-checks]').style.color = checks > 200 ? BAD : OK;
+    $('[data-checks]').style.color = checks > 200 ? BAD : OK; $('[data-checks]').dataset.mark = checks > 200 ? 'bad' : 'ok';
     $('[data-loaded]').textContent = `${loaded.size} of ${CARDS}`;
     $('[data-blank]').textContent = String(blank.size);
-    $('[data-blank]').style.color = blank.size ? BAD : OK;
+    $('[data-blank]').style.color = blank.size ? BAD : OK; $('[data-blank]').dataset.mark = blank.size ? 'bad' : 'ok';
   };
 
   const load = (card) => {

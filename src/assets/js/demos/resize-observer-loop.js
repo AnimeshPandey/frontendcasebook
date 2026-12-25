@@ -50,10 +50,10 @@ function setup(vp, mode) {
   const paint = () => {
     const w = Math.round(side.getBoundingClientRect().width);
     $('[data-actual]').textContent = `${w} px`;
-    $('[data-actual]').style.color = w === chosen() ? OK : BAD;
+    $('[data-actual]').style.color = w === chosen() ? OK : BAD; $('[data-actual]').dataset.mark = w === chosen() ? 'ok' : 'bad';
     $('[data-cb]').textContent = callbacks;
     $('[data-err]').textContent = errors;
-    $('[data-err]').style.color = errors ? BAD : OK;
+    $('[data-err]').style.color = errors ? BAD : OK; $('[data-err]').dataset.mark = errors ? 'bad' : 'ok';
     $('[data-status]').textContent = `Saved width: ${saved}${saved === '-' ? '' : ' px'}.`;
   };
 

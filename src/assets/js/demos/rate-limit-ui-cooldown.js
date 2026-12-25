@@ -67,9 +67,9 @@ function setup(vp, mode) {
     list.innerHTML = msgs.map((m) => `<li class="dk-m-3-0"><span>${m.text}</span> <span class="dk-fs-12" style="color:${m.state === 'sent' ? OK : m.state === 'failed' ? BAD : 'var(--casebook-ink-muted)'};">${icon[m.state]}${m.tries > 1 ? `, attempt ${m.tries}` : ''}</span></li>`).join('');
     $('[data-req]').textContent = stats.req;
     $('[data-429]').textContent = stats.r429;
-    $('[data-429]').style.color = stats.r429 > 1 ? BAD : 'var(--casebook-ink)';
+    $('[data-429]').style.color = stats.r429 > 1 ? BAD : 'var(--casebook-ink)'; if (stats.r429 > 1) $('[data-429]').dataset.mark = 'bad'; else delete $('[data-429]').dataset.mark;
     $('[data-toastn]').textContent = stats.toasts;
-    $('[data-toastn]').style.color = stats.toasts ? BAD : OK;
+    $('[data-toastn]').style.color = stats.toasts ? BAD : OK; $('[data-toastn]').dataset.mark = stats.toasts ? 'bad' : 'ok';
     const done = msgs.filter((m) => m.state === 'sent').length;
     $('[data-done]').textContent = `${done} of ${msgs.length}`;
     if (msgs.length && done === msgs.length && !pending) $('[data-status]').textContent = `All ${done} answered after ${((performance.now() - t0) / 1000).toFixed(1)} s.`;

@@ -68,7 +68,7 @@ function setup(vp, mode) {
       hitches++;
       cooldown = 4;
       out.hitches.textContent = hitches;
-      out.hitches.style.color = BAD;
+      out.hitches.style.color = BAD; out.hitches.dataset.mark = 'bad';
     }
     vs = [vs[1], nv];
     lastX = nx;

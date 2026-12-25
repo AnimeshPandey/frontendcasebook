@@ -72,7 +72,7 @@ function setup(vp, mode, key = 'normal', reported = []) {
 
   const found = problems(vp.querySelector('[data-card]').textContent.replace(/\s+/g, ' '), raw);
   const pOut = vp.querySelector('[data-problems]');
-  pOut.style.color = found.length ? BAD : OK;
+  pOut.style.color = found.length ? BAD : OK; pOut.dataset.mark = found.length ? 'bad' : 'ok';
   pOut.innerHTML = found.length ? found.join('<br>') : 'Nothing';
   vp.querySelector('[data-reported]').innerHTML = reported.length
     ? `${reported.length}: ${reported.map((r) => `<span class="dk-mono dk-fs-12">${r}</span>`).join(', ')}`

@@ -68,13 +68,13 @@ export function initDemo(root) {
         const harmful = did && (!m.trusted || (k === 'broken' && m.data.type === 'resize' && m.data.height > 800));
         if (did) acted[k]++;
         if (harmful) untrustedActed[k]++;
-        log(k, `<span class="dk-muted">${m.who}, origin <code>${esc(m.from)}</code></span><br><strong style="color:${harmful ? BAD : did ? OK : 'var(--casebook-ink)'};">${results[k]}</strong>`);
+        log(k, `<span class="dk-muted">${m.who}, origin <code>${esc(m.from)}</code></span><br><strong style="color:${harmful ? BAD : did ? OK : 'var(--casebook-ink)'};"${harmful ? ' data-mark="bad"' : did ? ' data-mark="ok"' : ''}>${results[k]}</strong>`);
       }
     }
     for (const k of ['broken', 'fixed']) {
       const s = host.querySelector(`[data-side="${k}"] [data-sum]`);
       s.textContent = `Acted on ${acted[k]} of 4. Harmful: ${untrustedActed[k]}.`;
-      s.style.color = untrustedActed[k] ? BAD : OK;
+      s.style.color = untrustedActed[k] ? BAD : OK; s.dataset.mark = untrustedActed[k] ? 'bad' : 'ok';
     }
     host.querySelector('[data-status]').textContent = 'Each message is a real MessageEvent with the origin a browser would set. The harmful actions are described, not performed.';
   });

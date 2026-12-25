@@ -46,7 +46,7 @@ export function initDemo(root) {
   const settle = (sink) => {
     const r = results[sink];
     if (ran[sink]) {
-      r.innerHTML = '<span style="color:var(--casebook-critical);font-weight:600;">Injected code ran.</span> In a real page it would run as the signed-in user.';
+      r.innerHTML = '<span style="color:var(--casebook-critical);font-weight:600;" data-mark="bad">Injected code ran.</span> In a real page it would run as the signed-in user.';
     } else {
       r.textContent = 'Nothing ran.';
     }

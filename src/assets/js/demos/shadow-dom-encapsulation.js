@@ -55,7 +55,7 @@ function setup(vp, mode) {
     const pink = s.textTransform === 'uppercase';
     const t = getComputedStyle($('[data-page-title]'));
     const leaked = t.backgroundColor !== 'rgba(0, 0, 0, 0)';
-    const li = (bad, text) => `<li style="color:${bad ? BAD : OK};">${text}</li>`;
+    const li = (bad, text) => `<li style="color:${bad ? BAD : OK};" data-mark="${bad ? 'bad' : 'ok'}">${text}</li>`;
     $('[data-report]').innerHTML = [
       li(pink, pink ? 'Send button: the page\'s <code>button</code> rule reached in (pink, uppercase).' : 'Send button: only the widget\'s own styles apply.'),
       li(leaked, leaked ? 'Page heading: the widget\'s <code>.fw-title</code> rule leaked out and restyled it.' : 'Page heading: untouched by the widget.'),

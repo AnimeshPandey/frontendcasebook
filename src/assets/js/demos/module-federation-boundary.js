@@ -49,7 +49,7 @@ function setup(vp, mode) {
   $('[data-load]').addEventListener('click', () => {
     const r = loadCart($('[data-react]').checked, $('[data-session]').checked);
     $('[data-header]').textContent = r.html;
-    $('[data-header]').style.color = r.ok ? OK : BAD;
+    $('[data-header]').style.color = r.ok ? OK : BAD; $('[data-header]').dataset.mark = r.ok ? 'ok' : 'bad';
     $('[data-out]').innerHTML = `Loaded: ${r.loaded.join(', ')}.<br>${r.why}`;
   });
 }

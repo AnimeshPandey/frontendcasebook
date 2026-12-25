@@ -77,14 +77,14 @@ function setup(vp, mode) {
       const { rowH, colH } = headersFor(cell);
       say.textContent = [rowH, colH, text].filter(Boolean).join(', ');
     }
-    say.style.color = cell.tagName === 'TD' && !headersFor(cell).rowH ? BAD : 'var(--casebook-ink)';
+    say.style.color = cell.tagName === 'TD' && !headersFor(cell).rowH ? BAD : 'var(--casebook-ink)'; if (cell.tagName === 'TD' && !headersFor(cell).rowH) say.dataset.mark = 'bad'; else delete say.dataset.mark;
   };
 
   const dataCells = [...table.querySelectorAll('td')].filter((td) => fixed || (td.parentElement.rowIndex > 0 && td.cellIndex > 0));
   const linked = dataCells.filter((td) => { const h = headersFor(td); return h.rowH && h.colH; }).length;
   const score = vp.querySelector('[data-score]');
   score.textContent = `Data cells linked to both of their headers: ${linked} of ${dataCells.length}. Table name: ${table.querySelector('caption') ? '"Plan comparison"' : 'none'}.`;
-  score.style.color = linked === dataCells.length && table.caption ? OK : BAD;
+  score.style.color = linked === dataCells.length && table.caption ? OK : BAD; score.dataset.mark = linked === dataCells.length && table.caption ? 'ok' : 'bad';
 
   table.addEventListener('click', (e) => {
     const cell = e.target.closest('td, th');

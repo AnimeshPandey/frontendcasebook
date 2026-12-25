@@ -76,7 +76,7 @@ function setup(vp, mode) {
   const push = (msg, bad) => {
     const li = document.createElement('li');
     li.textContent = msg;
-    if (bad) li.style.color = 'var(--casebook-critical)';
+    if (bad) { li.style.color = 'var(--casebook-critical)'; li.dataset.mark = 'bad'; }
     log.append(li);
     while (log.children.length > 5) log.firstElementChild.remove();
   };

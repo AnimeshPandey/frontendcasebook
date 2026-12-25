@@ -44,7 +44,7 @@ function setup(vp, mode) {
   const menu = vp.querySelector('[data-menu]');
   const more = vp.querySelector('[data-more]');
   const out = { count: vp.querySelector('[data-count]'), mem: vp.querySelector('[data-mem]'), menu: vp.querySelector('[data-menu-ok]') };
-  const set = (el, text, ok) => { el.textContent = text; el.style.color = ok ? OK : BAD; };
+  const set = (el, text, ok) => { el.textContent = text; el.style.color = ok ? OK : BAD; el.dataset.mark = ok ? 'ok' : 'bad'; };
 
   const measure = () => {
     const promoted = cards.filter((c) => getComputedStyle(c).willChange !== 'auto');
@@ -52,11 +52,11 @@ function setup(vp, mode) {
     const bytes = promoted.reduce((s, c) => s + c.offsetWidth * c.offsetHeight * dpr * dpr * 4, 0);
     set(out.count, `${promoted.length} of ${cards.length}`, promoted.length === 0);
     set(out.mem, `${(bytes / 1048576).toFixed(1)} MB`, bytes === 0);
-    if (menu.hidden) { set(out.menu, 'Menu closed', true); out.menu.style.color = 'var(--casebook-ink-muted)'; return; }
+    if (menu.hidden) { set(out.menu, 'Menu closed', true); out.menu.style.color = 'var(--casebook-ink-muted)'; delete out.menu.dataset.mark; return; }
     const r = vp.querySelector('[data-last]').getBoundingClientRect();
     const x = r.left + r.width / 2;
     const y = r.top + r.height / 2;
-    if (y < 0 || y > innerHeight) { set(out.menu, 'Scroll to check', true); out.menu.style.color = 'var(--casebook-ink-muted)'; return; }
+    if (y < 0 || y > innerHeight) { set(out.menu, 'Scroll to check', true); out.menu.style.color = 'var(--casebook-ink-muted)'; delete out.menu.dataset.mark; return; }
     const ok = menu.contains(document.elementFromPoint(x, y));
     set(out.menu, ok ? 'Yes' : 'No, a card covers it', ok);
   };

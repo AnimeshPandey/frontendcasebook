@@ -48,7 +48,7 @@ function setup(vp, mode) {
     const rows = SHOW.map((md) => {
       const t = occurrence(dayIndex(md), fixed);
       const ny = hm(t, NY);
-      return `<tr><td class="dk-p-4-10-4-0 dk-border-b dk-tabular">${label(t)}</td><td class="dk-p-4-10-4-0 dk-border-b dk-tabular" style="${ny === '09:00' ? '' : `color:var(--casebook-critical);font-weight:600;`};">${ny}</td><td class="dk-p-4-10-4-0 dk-border-b dk-tabular">${hm(t, LDN)}</td></tr>`;
+      return `<tr><td class="dk-p-4-10-4-0 dk-border-b dk-tabular">${label(t)}</td><td class="dk-p-4-10-4-0 dk-border-b dk-tabular" style="${ny === '09:00' ? '' : `color:var(--casebook-critical);font-weight:600;`};"${ny === '09:00' ? '' : ' data-mark="bad"'}>${ny}</td><td class="dk-p-4-10-4-0 dk-border-b dk-tabular">${hm(t, LDN)}</td></tr>`;
     }).join('');
     $('[data-table]').innerHTML = `<table class="dk-collapse dk-fs-12-5"><thead><tr><th class="dk-p-4-10-4-0 dk-border-b dk-tabular dk-text-left" scope="col">Day</th><th class="dk-p-4-10-4-0 dk-border-b dk-tabular dk-text-left" scope="col">New York</th><th class="dk-p-4-10-4-0 dk-border-b dk-tabular dk-text-left" scope="col">London</th></tr></thead><tbody>${rows}</tbody></table>`;
     $('[data-out]').innerHTML = fixed

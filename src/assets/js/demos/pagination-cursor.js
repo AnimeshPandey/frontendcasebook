@@ -59,9 +59,9 @@ function setup(vp, mode) {
     const missing = server.filter((e) => e.id <= top && e.id >= low && !seen.has(e.id)).map((e) => e.id);
     if (missing.length) feed.insertAdjacentHTML('beforeend', missing.map((id) => `<li class="dk-p-5-0 dk-bad dk-border-b">Never shown: ${text(id)} <span class="dk-fs-11-5">evt_${id}</span></li>`).join(''));
     $('[data-dup]').textContent = dups;
-    $('[data-dup]').style.color = dups ? BAD : OK;
+    $('[data-dup]').style.color = dups ? BAD : OK; $('[data-dup]').dataset.mark = dups ? 'bad' : 'ok';
     $('[data-skip]').textContent = missing.length;
-    $('[data-skip]').style.color = missing.length ? BAD : OK;
+    $('[data-skip]').style.color = missing.length ? BAD : OK; $('[data-skip]').dataset.mark = missing.length ? 'bad' : 'ok';
     $('[data-n]').textContent = requests;
     const li = firstNew >= 0 && feed.querySelector(`[data-i="${firstNew}"]`);
     if (li) feed.scrollTop = li.offsetTop - 4;

@@ -64,12 +64,12 @@ function setup(vp, mode) {
       if (!live()) return;
       if (!up) {
         conn.textContent = `Reconnect failed, network still down. Retrying in ${RETRY / 1000} s…`;
-        conn.style.color = BAD;
+        conn.style.color = BAD; conn.dataset.mark = 'bad';
         later(connect, RETRY);
         return;
       }
       open = true;
-      conn.style.color = OK;
+      conn.style.color = OK; conn.dataset.mark = 'ok';
       if (sse && lastId) {
         const missed = buffer.filter((e) => e.id > lastId);
         conn.textContent = `Reconnected. Sent Last-Event-ID: ${lastId}, server replayed ${missed.length} event${missed.length === 1 ? '' : 's'}.`;
@@ -82,7 +82,7 @@ function setup(vp, mode) {
       up = false;
       dropBtn.disabled = true;
       conn.textContent = `Connection lost. Retrying in ${RETRY / 1000} s…`;
-      conn.style.color = BAD;
+      conn.style.color = BAD; conn.dataset.mark = 'bad';
       later(() => { up = true; }, DROP_FOR);
       later(connect, RETRY);
     };
@@ -108,10 +108,10 @@ function setup(vp, mode) {
         if (after) after.insertAdjacentHTML('beforebegin', html); else logEl.insertAdjacentHTML('beforeend', html);
       });
       $('[data-got]').textContent = `${seen.size} of ${EVENTS.length}`;
-      $('[data-got]').style.color = seen.size === EVENTS.length ? OK : BAD;
+      $('[data-got]').style.color = seen.size === EVENTS.length ? OK : BAD; $('[data-got]').dataset.mark = seen.size === EVENTS.length ? 'ok' : 'bad';
       $('[data-missed]').textContent = lost.length ? `${lost.length}, including the warning` : '0';
       if (lost.length && !lost.some((e) => e.text.startsWith('Warning'))) $('[data-missed]').textContent = String(lost.length);
-      $('[data-missed]').style.color = lost.length ? BAD : OK;
+      $('[data-missed]').style.color = lost.length ? BAD : OK; $('[data-missed]').dataset.mark = lost.length ? 'bad' : 'ok';
     }
   };
 

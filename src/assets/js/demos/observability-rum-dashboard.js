@@ -3,6 +3,7 @@ import { wireToggleDemo } from './_demo-utils.js';
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
 const WARN = 'var(--casebook-warn)';
+const mark = (c) => ({ [OK]: ' data-mark="ok"', [WARN]: ' data-mark="warn"', [BAD]: ' data-mark="bad"' })[c] || '';
 const TD = 'padding:4px 6px;border-top:1px solid var(--casebook-border);text-align:end;';
 const TEMPLATES = [['home', 0.35], ['product', 0.35], ['search', 0.18], ['checkout', 0.12]];
 const BASE = { home: 1500, product: 1800, search: 1400, checkout: 1700 };
@@ -64,7 +65,7 @@ function setup(vp, mode) {
     $('[data-dash]').innerHTML = `<table class="dk-collapse dk-w-full dk-fs-12-5">
       <caption class="dk-text-start dk-fs-12 dk-opacity-8 dk-p-b-4">p75 LCP by page and device, since deploy #482 vs. before</caption>
       <thead><tr><th class="dk-text-start dk-p-4-6" scope="col">Page, device</th><th class="dk-text-end dk-p-4-6" scope="col">Before</th><th class="dk-text-end dk-p-4-6" scope="col">Since 14:00</th></tr></thead>
-      <tbody>${rows.map((r) => `<tr><td style="${TD}text-align:start;">${r.tpl}, ${r.mobile ? 'mobile' : 'desktop'}</td><td class="dk-p-4-6 dk-border-t dk-text-end">${sec(r.was)}</td><td class="dk-p-4-6 dk-border-t dk-text-end" style="color:${color(r.now)};font-weight:${r === top ? 700 : 400};">${sec(r.now)}</td></tr>`).join('')}</tbody></table>`;
+      <tbody>${rows.map((r) => `<tr><td style="${TD}text-align:start;">${r.tpl}, ${r.mobile ? 'mobile' : 'desktop'}</td><td class="dk-p-4-6 dk-border-t dk-text-end">${sec(r.was)}</td><td class="dk-p-4-6 dk-border-t dk-text-end" style="color:${color(r.now)};font-weight:${r === top ? 700 : 400};"${mark(color(r.now))}>${sec(r.now)}</td></tr>`).join('')}</tbody></table>`;
     $('[data-out]').innerHTML = `<strong class="dk-bad">Checkout on mobile: p75 LCP ${sec(top.now)} since the deploy, up from ${sec(top.was)}.</strong> Sorted by change, it's the first row, and 2.5 s and 4 s are the good and poor lines.`;
   });
 }

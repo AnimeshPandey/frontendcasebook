@@ -50,7 +50,7 @@ function setup(vp, mode) {
   $('[data-check]').addEventListener('click', async (e) => {
     const btn = e.currentTarget;
     btn.disabled = true;
-    lines.forEach((l) => { l.style.color = ''; l.style.background = ''; });
+    lines.forEach((l) => { l.style.color = ''; delete l.dataset.mark; l.style.background = ''; });
     $('[data-status]').textContent = 'Scrolling to every position and recording where it comes to rest…';
     const seen = new Set();
     const rests = new Set();
@@ -67,12 +67,12 @@ function setup(vp, mode) {
     }
     if (ac.signal.aborted) return;
     box.scrollTop = 0;
-    lines.forEach((l, i) => { if (!seen.has(i)) { l.style.color = BAD; l.style.background = 'rgba(204,75,60,.08)'; } });
+    lines.forEach((l, i) => { if (!seen.has(i)) { l.style.color = BAD; l.dataset.mark = 'bad'; l.style.background = 'rgba(204,75,60,.08)'; } });
     const feeOk = seen.has(FEE);
     $('[data-reach]').textContent = `${seen.size} of ${lines.length}`;
-    $('[data-reach]').style.color = seen.size === lines.length ? OK : BAD;
+    $('[data-reach]').style.color = seen.size === lines.length ? OK : BAD; $('[data-reach]').dataset.mark = seen.size === lines.length ? 'ok' : 'bad';
     $('[data-fee]').textContent = feeOk ? 'Yes' : 'No';
-    $('[data-fee]').style.color = feeOk ? OK : BAD;
+    $('[data-fee]').style.color = feeOk ? OK : BAD; $('[data-fee]').dataset.mark = feeOk ? 'ok' : 'bad';
     $('[data-rest]').textContent = rests.size > 12 ? 'Anywhere' : `${rests.size} positions`;
     $('[data-status]').textContent = seen.size === lines.length
       ? 'Every line can be read. Snapping still helps near section starts.'

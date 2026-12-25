@@ -32,7 +32,7 @@ function view(vp, durable) {
     <div class="dk-overflow-x-auto" tabindex="0" role="region" aria-label="Runs after the redeploy">
       <table class="dk-collapse dk-fs-0-8125rem dk-min-w-100pct">
         <thead><tr><th class="dk-p-6-4 dk-border-b dk-text-left">Ticket</th><th class="dk-p-6-4 dk-border-b dk-text-left">Done at deploy</th><th class="dk-p-6-4 dk-border-b dk-text-left">Step on record</th><th class="dk-p-6-4 dk-border-b dk-text-left">Run again</th><th class="dk-p-6-4 dk-border-b dk-text-left">Replies</th></tr></thead>
-        <tbody>${rows.map((r) => `<tr><td class="dk-p-6-4 dk-border-b dk-text-left">#${r.id}${r.sendTimedOut ? ', send timed out' : ''}</td><td class="dk-p-6-4 dk-border-b dk-text-left">${r.doneAtDeploy} of 3</td><td class="dk-p-6-4 dk-border-b dk-text-left">${r.stepNow}</td><td class="dk-p-6-4 dk-border-b dk-text-left">${r.rerun}</td><td class="dk-p-6-4 dk-border-b dk-text-left" style="${r.delivered > 1 ? 'color:var(--casebook-critical);font-weight:700;' : ''};">${r.delivered}</td></tr>`).join('')}</tbody>
+        <tbody>${rows.map((r) => `<tr><td class="dk-p-6-4 dk-border-b dk-text-left">#${r.id}${r.sendTimedOut ? ', send timed out' : ''}</td><td class="dk-p-6-4 dk-border-b dk-text-left">${r.doneAtDeploy} of 3</td><td class="dk-p-6-4 dk-border-b dk-text-left">${r.stepNow}</td><td class="dk-p-6-4 dk-border-b dk-text-left">${r.rerun}</td><td class="dk-p-6-4 dk-border-b dk-text-left" style="${r.delivered > 1 ? 'color:var(--casebook-critical);font-weight:700;' : ''};"${r.delivered > 1 ? ' data-mark="bad"' : ''}>${r.delivered}</td></tr>`).join('')}</tbody>
       </table>
     </div>`;
 }

@@ -53,16 +53,16 @@ function setup(vp, mode) {
 
   const metrics = () => {
     $('[data-peak]').textContent = stats.peak;
-    $('[data-peak]').style.color = stats.peak > MAX ? BAD : OK;
+    $('[data-peak]').style.color = stats.peak > MAX ? BAD : OK; $('[data-peak]').dataset.mark = stats.peak > MAX ? 'bad' : 'ok';
     $('[data-said]').textContent = stats.said;
-    $('[data-said]').style.color = stats.said > 3 ? BAD : OK;
+    $('[data-said]').style.color = stats.said > 3 ? BAD : OK; $('[data-said]').dataset.mark = stats.said > 3 ? 'bad' : 'ok';
     if (stats.peak) {
       $('[data-covered]').textContent = stats.covered ? 'Yes' : 'No';
-      $('[data-covered]').style.color = stats.covered ? BAD : OK;
+      $('[data-covered]').style.color = stats.covered ? BAD : OK; $('[data-covered]').dataset.mark = stats.covered ? 'bad' : 'ok';
     }
     if (stats.errSeen !== null) {
       $('[data-err]').textContent = stats.errSeen ? 'Yes' : 'No, it disappeared';
-      $('[data-err]').style.color = stats.errSeen ? OK : BAD;
+      $('[data-err]').style.color = stats.errSeen ? OK : BAD; $('[data-err]').dataset.mark = stats.errSeen ? 'ok' : 'bad';
     }
   };
   const say = (text) => {

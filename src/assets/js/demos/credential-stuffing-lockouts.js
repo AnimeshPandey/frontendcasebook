@@ -2,6 +2,7 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
+const mark = (c) => ({ [OK]: ' data-mark="ok"', [BAD]: ' data-mark="bad"' })[c] || '';
 export const PAIRS = 20000;
 export const PEOPLE = 8000;
 const ADDRESSES = 2500;
@@ -63,7 +64,7 @@ function setup(vp, mode) {
   vp.querySelector('[data-run]').addEventListener('click', async () => {
     const d = day(fixed);
     const q = await rangeQuery('password123');
-    const row = (label, value, color = 'inherit') => `<div class="dk-flex dk-between dk-gap-12 dk-p-4-0 dk-border-t"><dt>${label}</dt><dd class="dk-m-0 dk-fw-700" style="color:${color};">${value.toLocaleString('en-US')}</dd></div>`;
+    const row = (label, value, color = 'inherit') => `<div class="dk-flex dk-between dk-gap-12 dk-p-4-0 dk-border-t"><dt>${label}</dt><dd class="dk-m-0 dk-fw-700" style="color:${color};"${mark(color)}>${value.toLocaleString('en-US')}</dd></div>`;
     vp.querySelector('[data-out]').innerHTML = `
       <dl class="dk-m-0">
         ${row('Stolen pairs that work here', d.matched)}

@@ -2,6 +2,7 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
+const mark = (c) => ({ [OK]: ' data-mark="ok"', [BAD]: ' data-mark="bad"' })[c] || '';
 const VISITS = 10000;
 const FULL = { kb: 2400, js: 1200, mb: 700 };
 const LITE = { kb: 300, js: 90, mb: 160 };
@@ -64,7 +65,7 @@ function setup(vp, mode) {
   vp.querySelector('[data-run]').addEventListener('click', () => {
     const r = serve(fixed ? 'lite' : 'full');
     const c = fixed ? OK : BAD;
-    const cell = (k, v, color) => `<div><dt class="dk-fs-12 dk-muted">${k}</dt><dd class="dk-m-0 dk-fs-18 dk-fw-700" style="${color ? `color:${color};` : ''};">${v}</dd></div>`;
+    const cell = (k, v, color) => `<div><dt class="dk-fs-12 dk-muted">${k}</dt><dd class="dk-m-0 dk-fs-18 dk-fw-700" style="${color ? `color:${color};` : ''};"${mark(color)}>${v}</dd></div>`;
     let device = '';
     if (fixed) {
       const ms = timeThisDevice();

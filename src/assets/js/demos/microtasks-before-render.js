@@ -52,12 +52,12 @@ export function initDemo(root) {
   btn.addEventListener('click', async () => {
     btn.disabled = true;
     summary.textContent = 'Running…';
-    cells.forEach((c) => { c.textContent = '…'; c.style.color = 'var(--casebook-ink-muted)'; });
+    cells.forEach((c) => { c.textContent = '…'; c.style.color = 'var(--casebook-ink-muted)'; delete c.dataset.mark; });
     for (const [i, [, wait]] of APPROACHES.entries()) {
       let painted = 0;
       for (let n = 0; n < RUNS; n++) painted += await once(wait);
       cells[i].textContent = `${painted} of ${RUNS}`;
-      cells[i].style.color = painted === RUNS ? OK : painted ? WAIT : BAD;
+      cells[i].style.color = painted === RUNS ? OK : painted ? WAIT : BAD; cells[i].dataset.mark = painted === RUNS ? 'ok' : painted ? 'warn' : 'bad';
       cells[i].style.fontWeight = '600';
     }
     label.textContent = 'Idle';

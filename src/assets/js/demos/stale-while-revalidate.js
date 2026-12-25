@@ -72,7 +72,7 @@ function setup(vp, mode) {
   const visible = (start) => {
     const ms = Math.round(performance.now() - start);
     $('[data-ttc]').textContent = `${ms.toLocaleString()} ms`;
-    $('[data-ttc]').style.color = ms > 1000 ? BAD : OK;
+    $('[data-ttc]').style.color = ms > 1000 ? BAD : OK; $('[data-ttc]').dataset.mark = ms > 1000 ? 'bad' : 'ok';
   };
 
   const load = async () => {
@@ -84,7 +84,7 @@ function setup(vp, mode) {
       visible(start);
       shown = true;
       pill.textContent = 'Checking for updates…';
-      pill.style.color = 'var(--casebook-ink-muted)';
+      pill.style.color = 'var(--casebook-ink-muted)'; delete pill.dataset.mark;
     } else {
       skeleton();
       pill.textContent = '';
@@ -98,24 +98,24 @@ function setup(vp, mode) {
       render(data, fixed ? fresh : []);
       if (fixed) {
         pill.textContent = fresh.length ? `Updated: ${fresh.length} new project${fresh.length > 1 ? 's' : ''}` : 'Up to date';
-        pill.style.color = OK;
+        pill.style.color = OK; pill.dataset.mark = 'ok';
       }
     } catch {
       if (id !== loadId || ac.signal.aborted) return;
       if (!shown) stats.waited += performance.now() - start;
       if (shown) {
         pill.textContent = `Offline. Showing the copy saved ${Math.round((Date.now() - cache.at) / 1000)} s ago.`;
-        pill.style.color = BAD;
+        pill.style.color = BAD; pill.dataset.mark = 'bad';
       } else {
         list.innerHTML = '';
         main.removeAttribute('aria-busy');
         main.innerHTML = `<span class="dk-bad">Couldn't load your workspace. Check your connection and reload.</span>`;
         $('[data-ttc]').textContent = 'never';
-        $('[data-ttc]').style.color = BAD;
+        $('[data-ttc]').style.color = BAD; $('[data-ttc]').dataset.mark = 'bad';
       }
     }
     $('[data-waited]').textContent = `${Math.round(stats.waited).toLocaleString()} ms`;
-    $('[data-waited]').style.color = stats.waited > 1000 ? BAD : 'var(--casebook-ink)';
+    $('[data-waited]').style.color = stats.waited > 1000 ? BAD : 'var(--casebook-ink)'; if (stats.waited > 1000) $('[data-waited]').dataset.mark = 'bad'; else delete $('[data-waited]').dataset.mark;
   };
 
   $('[data-reload]').addEventListener('click', load, { signal: ac.signal });

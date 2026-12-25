@@ -45,7 +45,7 @@ export function initDemo(root) {
     made[k] += ROWS;
   };
 
-  const line = (label, value, ok) => `<div class="dk-flex dk-between dk-gap-8 dk-p-3-0 dk-border-b"><span class="dk-muted">${label}</span><strong class="dk-text-right" style="color:${ok === undefined ? 'var(--casebook-ink)' : ok ? OK : BAD};">${value}</strong></div>`;
+  const line = (label, value, ok) => `<div class="dk-flex dk-between dk-gap-8 dk-p-3-0 dk-border-b"><span class="dk-muted">${label}</span><strong class="dk-text-right" style="color:${ok === undefined ? 'var(--casebook-ink)' : ok ? OK : BAD};"${ok === undefined ? '' : ` data-mark="${ok ? 'ok' : 'bad'}"`}>${value}</strong></div>`;
 
   function show() {
     let detached = 0;

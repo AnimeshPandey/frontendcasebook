@@ -108,12 +108,12 @@ export function initDemo(root) {
     const results = [];
     for (const impl of IMPLS) results.push({ impl, r: await runIn(impl.id, json.value) });
     host.querySelector('[data-rows]').innerHTML = results.map(({ impl, r }) => {
-      if (r.error) return `<tr style="border-bottom:1px solid var(--casebook-border);"><td style="padding:8px 8px 8px 0;">${impl.label}</td><td colspan="3" style="padding:8px;color:${BAD};">${esc(r.error)}</td></tr>`;
+      if (r.error) return `<tr style="border-bottom:1px solid var(--casebook-border);"><td style="padding:8px 8px 8px 0;">${impl.label}</td><td colspan="3" style="padding:8px;color:${BAD};" data-mark="bad">${esc(r.error)}</td></tr>`;
       const bad = r.added.length > 0;
       return `<tr style="border-bottom:1px solid var(--casebook-border);">
         <td style="padding:8px 8px 8px 0;">${impl.label}</td>
-        <td style="padding:8px;font-weight:600;color:${r.isAdmin === undefined ? OK : BAD};">${r.isAdmin === undefined ? 'No' : `Yes: ${esc(JSON.stringify(r.isAdmin))}`}</td>
-        <td style="padding:8px;${MONO}color:${bad ? BAD : OK};">${bad ? esc(r.added.join(', ')) : 'nothing'}</td>
+        <td style="padding:8px;font-weight:600;color:${r.isAdmin === undefined ? OK : BAD};" data-mark="${r.isAdmin === undefined ? 'ok' : 'bad'}">${r.isAdmin === undefined ? 'No' : `Yes: ${esc(JSON.stringify(r.isAdmin))}`}</td>
+        <td style="padding:8px;${MONO}color:${bad ? BAD : OK};" data-mark="${bad ? 'bad' : 'ok'}">${bad ? esc(r.added.join(', ')) : 'nothing'}</td>
         <td style="padding:8px 0 8px 8px;${MONO}">${esc(r.settings)}</td>
       </tr>`;
     }).join('');
