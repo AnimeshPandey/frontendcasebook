@@ -310,3 +310,34 @@ const chunkOut = (c) => ({ name: c.name, files: c.files, bytes: c.bytes, gzip: c
 export function overBudget(chunks, kb) {
   return chunks.filter((c) => c.bytes > kb * 1024).map(chunkOut);
 }
+
+const nf = new Intl.NumberFormat('en-GB');
+const plural = (n, one, many) => `${nf.format(n)} ${n === 1 ? one : many}`;
+
+export const TEXT = {
+  'big-chunk': (f, kb) => ({
+    title: `${plural(f.items.length, 'chunk', 'chunks')} over ${nf.format(kb)} KB`,
+    why: `Each one is downloaded, parsed and compiled before its code can run. ${f.items.filter((c) => c.initial).length ? `${plural(f.items.filter((c) => c.initial).length, 'loads', 'load')} on first page load.` : 'They load only when your code asks for them, so they slow the screen that needs them.'}`,
+    fix: 'Split it where the import graph allows, load rarely used parts with import(), and put the limit in CI so the next increase fails the build.',
+  }),
+  'vendor-chunk': (f) => ({
+    title: 'A catch-all vendor chunk on first page load',
+    why: 'Every page downloads all of it, and any dependency update changes its hash, so returning visitors download the whole chunk again.',
+    fix: 'Remove the catch-all rule and let the bundler split by the import graph. Group by hand only what every route needs and rarely changes, such as React.',
+  }),
+  duplicate: (f) => ({
+    title: `${plural(f.items.length, 'package ships', 'packages ship')} more than once`,
+    why: 'Each copy ships its own code, usually because two dependencies ask for different versions. A library that keeps state, such as a store or a context, also gets two separate copies of that state.',
+    fix: 'Run npm ls with the package name, or pnpm why, to see who asks for which. Then align the versions, or force one with overrides (npm), resolutions (Yarn) or pnpm.overrides if the versions are compatible.',
+  }),
+  'one-import': (f) => ({
+    title: 'One or two imports bring in a whole library',
+    why: 'Importing from a package\'s main entry can pull in every file it re-exports, unless the bundler knows the rest has no side effects.',
+    fix: 'Import from a narrower entry, such as one function or one locale file, and check whether the package declares "sideEffects": false.',
+  }),
+  'side-effects': (f) => ({
+    title: 'Files kept although nothing from them is used',
+    why: 'webpack reports which exports your code uses. These files ship with none of theirs used. With no "sideEffects" field, a bundler must assume that importing a file does something, so it keeps every file the package entry imports.',
+    fix: 'In your own packages, add "sideEffects": false to package.json, or list only the files that do have side effects. For other packages, import the files you use directly.',
+  }),
+};

@@ -5,8 +5,23 @@ const JWT = /eyJ[\w-]{5,}\.eyJ[\w-]{5,}\.[\w-]{5,}/g;
 const PAIR = /([?&;](?:[\w.-]*[_.-])?(?:key|apikey|api_key|token|access_token|secret|client_secret|signature|sig|password)=)[^&\s"'`#<>]+/gi;
 const STATIC = /\.(?:m?js|css|woff2?|ttf|otf|png|jpe?g|gif|webp|avif|svg|ico)$/i;
 const HASHED = /[.-][0-9a-f]{6,}\.|[.-][A-Za-z0-9_-]{8}\.(?:m?js|css)$/;
-const TEXT = /^(?:text\/|application\/(?:json|javascript|x-javascript|ecmascript|xml|manifest\+json)|image\/svg)/i;
+const TEXT_TYPE = /^(?:text\/|application\/(?:json|javascript|x-javascript|ecmascript|xml|manifest\+json)|image\/svg)/i;
 export const R = '[redacted]';
+export const TEXT = {
+  sensitive: ['Requests that carry cookies or credentials', 'Cookie, Set-Cookie and Authorization headers hold sessions. Anyone with this file can use them until they expire, so strip them before you share it.'],
+  'url-key': ['Keys and tokens in request URLs', 'Anything the browser sends can be read in DevTools by whoever uses the page, and URLs also end up in server logs, history and Referer headers.'],
+  'chunk-404': ['JavaScript files that returned 404', 'Often a lazy-loaded chunk from an older build that a deploy deleted while a tab still pointed at it.'],
+  failed: ['Other failed requests', 'Responses with a 4xx or 5xx status.'],
+  cache: ['Hashed files without a long cache lifetime', 'A file whose name changes with its content can be cached for a year. Without that, repeat visits fetch or revalidate it again.'],
+  validators: ['Static files with no cache lifetime and no validator', 'With no max-age, ETag or Last-Modified, the browser cannot ask whether its copy is still good, so it downloads the file again.'],
+  uncompressed: ['Text sent without compression', 'Text over 1.4 KB with no Content-Encoding. gzip or Brotli usually shrink text to a fraction of its size. Dev servers often skip compression, so check a production HAR.'],
+  'big-js': ['JavaScript files over 200 KB transferred', 'Bigger than the whole-page budget the bundle budgets case uses. Every byte is downloaded, parsed and compiled before it runs.'],
+  'third-party-js': ['Scripts from other origins', 'Each runs with your page\'s full access and competes with your code for the main thread.'],
+  preflight: ['CORS preflights', 'An OPTIONS request sent before the real one: an extra round trip whenever the browser has no cached answer.'],
+  duplicate: ['The same request sent more than once', 'The same method and URL requested again in this capture. Sometimes deliberate; often two components fetching the same data.'],
+  slow: ['Slow server responses', 'More than 600 ms between sending the request and the first byte back, the threshold Lighthouse\'s server response time audit uses.'],
+};
+
 export const ORDER = ['sensitive', 'url-key', 'chunk-404', 'failed', 'cache', 'validators', 'uncompressed', 'big-js', 'third-party-js', 'preflight', 'duplicate', 'slow'];
 
 const header = (list, name) => list.find((h) => h.name.toLowerCase() === name)?.value ?? null;
@@ -93,7 +108,7 @@ export function explainHar(json) {
       if (!header(r.headers || [], 'etag') && !header(r.headers || [], 'last-modified') && !(age > 0)) add('validators', e);
     }
     const enc = header(r.headers || [], 'content-encoding');
-    if (r.status === 200 && TEXT.test(type) && (r.content?.size ?? 0) > 1400 && (!enc || enc === 'identity')) add('uncompressed', e, `${type.split(';')[0]}`);
+    if (r.status === 200 && TEXT_TYPE.test(type) && (r.content?.size ?? 0) > 1400 && (!enc || enc === 'identity')) add('uncompressed', e, `${type.split(';')[0]}`);
     if (r.status < 400 && (/javascript|ecmascript/i.test(type) || /\.m?js$/i.test(path))) {
       if (size > 200 * 1024) add('big-js', e);
       if (site && originOf(q.url) !== site) add('third-party-js', e, originOf(q.url));

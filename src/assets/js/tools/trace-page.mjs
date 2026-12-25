@@ -1,4 +1,5 @@
 import { h, fill, intake, run, caseMap, caseLine } from './shared.mjs';
+import { TEXT } from './trace.mjs';
 
 const root = document.querySelector('[data-tool="trace"]');
 const $ = (s) => root.querySelector(s);
@@ -39,54 +40,32 @@ const key = () => h('ul', { class: 'trace-key', 'aria-hidden': 'true' },
   h('li', {}, h('i', { class: 'trace-phases__work' }), 'Processing'),
   h('li', {}, h('i', { class: 'trace-phases__paint' }), 'Presentation delay'));
 
-function biggest(i) {
-  return [['inputDelay', i.inputDelay], ['processing', i.processing], ['presentation', i.presentation]].sort((a, b) => b[1] - a[1])[0][0];
-}
 
-const FIX = {
-  inputDelay: 'Most of the time went before your handler started: other tasks held the main thread. Break those tasks up and yield between them, and defer start-up work the first screen does not need.',
-  processing: 'Most of the time went in your event handlers. Do the visible update first and move the rest after the next paint, by yielding with scheduler.yield() or setTimeout, or move it off the main thread.',
-  presentation: 'Most of the time went after your handlers, drawing the next frame. Change less of the page at once, avoid reading layout after changing styles, and keep off-screen parts cheap with content-visibility.',
-};
 
 const COPY = {
   'slow-interaction': (f) => ({
-    title: `${plural(f.items.length, 'slow interaction', 'slow interactions')}, the slowest ${msOf(f.items[0].duration)}`,
-    why: 'An interaction over 200 ms feels slow, and INP reports the slowest of a visit. Input delay is the main thread busy with something else, processing is your event handlers, presentation delay is the style, layout and paint of the next frame.',
-    fix: FIX[biggest(f.items[0])],
+    ...TEXT['slow-interaction'](f),
     body: h('ul', { class: 'tool-reqs' }, f.items.map((i) => h('li', { class: 'tool-req' }, h('p', { class: 'tool-req__line' }, h('b', {}, `${EVENT[i.type] || i.type} at ${sec(i.start)}`), `: ${msOf(i.duration)}`),
       h('p', { class: 'tool-note' }, `Input delay ${msOf(i.inputDelay)}, processing ${msOf(i.processing)}, presentation delay ${msOf(i.presentation)}.`)))),
   }),
   'long-task': (f, r) => ({
-    title: `${plural(f.items.length, 'long task', 'long tasks')}, ${msOf(r.blocking)} of blocking time`,
-    why: 'While a task runs, the page cannot answer a tap or a key press, so anything over 50 ms delays the next interaction.',
-    fix: 'Split the work into smaller tasks and yield between them, defer what the first screen does not need, and move heavy computation into a Web Worker.',
+    ...TEXT['long-task'](f, r),
     body: h('ul', { class: 'tool-reqs' }, f.items.slice(0, 10).map((t) => h('li', { class: 'tool-req' }, h('p', { class: 'tool-req__line' }, h('b', {}, msOf(t.duration)), ` at ${sec(t.start)}`), h('p', { class: 'tool-note' }, 'Longest script: ', ...where(t.top[0]))))),
   }),
   'third-party': (f) => ({
-    title: `Scripts from ${plural(f.items.length, 'other origin', 'other origins')} ran in long tasks`,
-    why: 'Tags and widgets from other sites run on your main thread, in the same queue as your own code.',
-    fix: 'Load them after the page is usable, with defer or on the first interaction, put a facade in front of heavy embeds, and remove the ones nobody reads.',
+    ...TEXT['third-party'](f),
     body: h('ul', { class: 'tool-reqs' }, f.items.map((o) => h('li', { class: 'tool-req' }, h('p', { class: 'tool-req__line' }, h('b', {}, brk(o.origin)), `: ${msOf(o.ms)} of script in ${plural(o.tasks, 'long task', 'long tasks')}`)))),
   }),
   'forced-reflow': (f, r) => ({
-    title: `${plural(r.reflows.count, 'forced reflow', 'forced reflows')}, ${msOf(r.reflows.ms)}`,
-    why: 'Reading a layout value such as offsetHeight or getBoundingClientRect() after changing styles makes the browser work out style and layout at once, inside your script. In a loop it happens on every pass.',
-    fix: 'Read every value you need first, then make all the changes, or make the changes in requestAnimationFrame.',
+    ...TEXT['forced-reflow'](f, r),
     body: scriptList(f.items.slice(0, 10).map((c) => ({ ...c, ms: c.ms }))),
   }),
   lcp: ([l]) => ({
-    title: `Largest Contentful Paint at ${sec(l.ms)}`,
-    why: `The largest thing on the first screen, ${l.type === 'text' ? 'a block of text' : l.type === 'image' ? 'an image' : 'an element'}, painted after the 2.5 s limit for a good LCP.`,
-    fix: l.type === 'text'
-      ? 'Text waits for render-blocking CSS and fonts. Inline the CSS the first screen needs and keep the font from hiding text while it loads.'
-      : 'Put the image in the HTML where the preload scanner can find it, give it fetchpriority="high", and never lazy-load it.',
+    ...TEXT['lcp']([l]),
     body: l.url ? h('p', { class: 'tool-note' }, 'Image: ', brk(l.url)) : null,
   }),
   'layout-shift': (f, r) => ({
-    title: `CLS ${r.metrics.cls.score}, from ${plural(f.items.length, 'shift', 'shifts')}`,
-    why: 'Content moved while nobody was typing or tapping, and the shifts in one window add up to more than 0.1.',
-    fix: 'Reserve space for whatever arrives late: width and height on images and embeds, a min-height for banners and ads, and fallback font metrics for web fonts.',
+    ...TEXT['layout-shift'](f, r),
     body: h('ul', { class: 'tool-reqs' }, f.items.slice(0, 10).map((s) => h('li', { class: 'tool-req' }, h('p', { class: 'tool-req__line' }, h('b', {}, `${s.score}`), ` at ${sec(s.start)}, ${plural(s.nodes, 'element', 'elements')} moved`)))),
   }),
 };
