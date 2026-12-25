@@ -51,3 +51,11 @@ test('clean code passes', () => {
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /^No Casebook faults in 2 files\.$/m);
 });
+
+test('skips a file outside the folder it runs from, without counting it as a fault', () => {
+  const outside = path.join(project(faulty), 'src/Login.jsx');
+  const r = run(project({ 'a.js': "sessionStorage.setItem('theme', 'dark');\n" }), [outside, 'a.js']);
+  assert.equal(r.status, 0, r.stdout);
+  assert.doesNotMatch(r.stdout, /undefined|ignored/);
+  assert.match(r.stdout, /^No Casebook faults in 1 file\.$/m);
+});

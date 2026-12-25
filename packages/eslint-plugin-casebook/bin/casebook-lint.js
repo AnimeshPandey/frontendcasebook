@@ -35,6 +35,7 @@ if (eslint) {
     overrideConfigFile: true,
     overrideConfig: [{ files: ['**/*.jsx'], languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } } }, casebook.configs.recommended],
     errorOnUnmatchedPattern: false,
+    warnIgnored: false,
   });
   const targets = paths.filter((p) => isDir(p) || /\.[cm]?jsx?$/.test(p));
   for (const r of targets.length ? await linter.lintFiles(targets) : []) {
