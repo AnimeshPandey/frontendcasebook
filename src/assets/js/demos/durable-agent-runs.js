@@ -46,7 +46,7 @@ export function everyCrash(durable) {
 function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
-    <p style="margin:0;font-size:13px;">A sales agent writes to two leads in ${STEPS.length} steps. The server restarts for a deploy just after Ben's email goes out, before the run can save that it did. ${fixed ? 'A journal records each finished step, and every email and CRM entry carries a key, so the service ignores a repeat.' : 'The run then starts again from the top.'}</p>
+    <p class="dk-m-0 dk-fs-13">A sales agent writes to two leads in ${STEPS.length} steps. The server restarts for a deploy just after Ben's email goes out, before the run can save that it did. ${fixed ? 'A journal records each finished step, and every email and CRM entry carries a key, so the service ignores a repeat.' : 'The run then starts again from the top.'}</p>
     <button class="dk-btn dk-mt-8" type="button" data-run>Run it through a restart</button>
     <div class="dk-mt-8 dk-fs-13 dk-lh-16" data-out role="status"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {
@@ -58,11 +58,11 @@ function setup(vp, mode) {
       return ['once', OK];
     };
     vp.querySelector('[data-out]').innerHTML = `
-      <ol style="margin:0;padding-left:1.5rem;display:grid;gap:2px;">${STEPS.map((s, i) => { const [t, c] = label(s, i); return `<li><span class="dk-flex dk-between dk-gap-8"><span>${s.name}</span><span style="color:${c};">${t}</span></span></li>`; }).join('')}</ol>
-      <p style="margin:8px 0 0;">${fixed
+      <ol class="dk-m-0 dk-pl-1-5rem dk-grid dk-gap-2">${STEPS.map((s, i) => { const [t, c] = label(s, i); return `<li><span class="dk-flex dk-between dk-gap-8"><span>${s.name}</span><span style="color:${c};">${t}</span></span></li>`; }).join('')}</ol>
+      <p class="dk-m-t8">${fixed
         ? `<strong class="dk-ok">Each lead got one email.</strong> The run picked up at the step that was cut off.`
         : `<strong class="dk-bad">Ana and Ben both got the same email twice.</strong> Ana's entry is in the CRM twice as well.`}</p>
-      <p style="margin:6px 0 0;">Then the demo restarted the server at each of the ${all.total} possible moments, before and after every save: ${all.bad} of ${all.total} runs repeated an email or a CRM entry, and a restart redid ${all.redone.toFixed(1)} steps on average.</p>`;
+      <p class="dk-m-t6">Then the demo restarted the server at each of the ${all.total} possible moments, before and after every save: ${all.bad} of ${all.total} runs repeated an email or a CRM entry, and a restart redid ${all.redone.toFixed(1)} steps on average.</p>`;
   });
 }
 

@@ -1,7 +1,4 @@
 import { wireToggleDemo } from './_demo-utils.js';
-
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
 const QUESTION = 'How do I make a delete button?';
 const DOCS = [
   { id: 'button-v1', version: 1, title: 'Button (v1, removed)', text: 'For a delete button, use the Button with variant="danger". Button variants: default, primary, danger.' },
@@ -34,9 +31,9 @@ function answerFrom(chunks) {
 function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
-    <p style="margin:0;font-size:13px;">A docs assistant answers questions about your design system. Its index holds the current v2 docs and the old v1 pages.</p>
+    <p class="dk-m-0 dk-fs-13">A docs assistant answers questions about your design system. Its index holds the current v2 docs and the old v1 pages.</p>
     <button class="dk-btn dk-mt-8" type="button" data-ask>Ask: "${QUESTION}"</button>
-    <ol data-chunks style="margin:8px 0 0;padding-inline-start:20px;font-size:12px;line-height:1.5;"></ol>
+    <ol class="dk-m-t8 dk-p-is-20 dk-fs-12 dk-lh-15" data-chunks></ol>
     <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink dk-break" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
 
@@ -49,7 +46,7 @@ function setup(vp, mode) {
     const escCode = code.replace(/</g, '&lt;');
     $('[data-out]').innerHTML = fixed
       ? `Answer: use <code>${escCode}</code>${extra}. Sources: ${chunks.map((c) => c.title).join(', ')}.<br><strong class="dk-ok">Props check passed:</strong> <code>${prop}</code> is a prop of Button in v2.`
-      : `Answer: use <code>${escCode}</code>.<br><strong style="color:${valid ? OK : BAD};">Props check failed:</strong> <code>${prop}</code> isn't a prop of Button in v2. The top match was the removed v1 page, and the answer gave no source to check.`;
+      : `Answer: use <code>${escCode}</code>.<br><strong class="${valid ? 'dk-ok' : 'dk-bad'}">Props check failed:</strong> <code>${prop}</code> isn't a prop of Button in v2. The top match was the removed v1 page, and the answer gave no source to check.`;
   });
 }
 

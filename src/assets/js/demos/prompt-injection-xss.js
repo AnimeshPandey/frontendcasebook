@@ -45,7 +45,7 @@ function audit(html) {
 function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
-    <p style="margin:0;font-size:13px;">The user asked the assistant to summarise a web page. The page hid instructions in white text, and the model followed them. Earlier in the chat, the user said: "${HISTORY}".</p>
+    <p class="dk-m-0 dk-fs-13">The user asked the assistant to summarise a web page. The page hid instructions in white text, and the model followed them. Earlier in the chat, the user said: "${HISTORY}".</p>
     <button class="dk-btn dk-mt-8" type="button" data-render>Render the reply</button>
     <div class="dk-mt-8 dk-p-8-10 dk-border dk-r-8 dk-fs-13 dk-lh-16 dk-break" data-chat></div>
     <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;

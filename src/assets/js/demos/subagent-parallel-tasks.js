@@ -43,9 +43,9 @@ function setup(vp, mode) {
   const total = Math.max(...plan.map((t) => t.end));
   const scale = 12;
   vp.innerHTML = `
-    <p style="margin:0;font-size:13px;">Five frontend tasks go to subagents, each in its own context. ${fixed ? 'Tasks that share a file wait for each other.' : 'All five start at once.'}</p>
+    <p class="dk-m-0 dk-fs-13">Five frontend tasks go to subagents, each in its own context. ${fixed ? 'Tasks that share a file wait for each other.' : 'All five start at once.'}</p>
     <button class="dk-btn dk-mt-8" type="button" data-run>Run the tasks</button>
-    <div class="dk-mt-8 dk-grid dk-gap-4 dk-fs-12" data-gantt>${plan.map((t) => `<div><div>${t.name} <span style="opacity:.75;">(${t.files.join(', ')})</span></div><div style="position:relative;height:10px;background:var(--casebook-border);border-radius:5px;"><span data-bar="${t.id}" style="position:absolute;inset-block:0;left:${(t.start / scale) * 100}%;width:0;max-width:${(t.min / scale) * 100}%;background:var(--casebook-accent);border-radius:5px;"></span></div></div>`).join('')}</div>
+    <div class="dk-mt-8 dk-grid dk-gap-4 dk-fs-12" data-gantt>${plan.map((t) => `<div><div>${t.name} <span class="dk-opacity-75">(${t.files.join(', ')})</span></div><div class="dk-relative dk-h-10 dk-bg-border dk-r-5"><span class="dk-absolute dk-inset-block-0 dk-w-0 dk-bg-accent dk-r-5" data-bar="${t.id}" style="left:${(t.start / scale) * 100}%;max-width:${(t.min / scale) * 100}%;"></span></div></div>`).join('')}</div>
     <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
 

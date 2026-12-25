@@ -54,7 +54,6 @@ export function frame(run, i) {
 }
 
 const SMALL = 'margin:0;font-size:13px;line-height:1.55;color:var(--casebook-ink-muted);';
-const BTN = 'padding:8px 14px;min-height:44px;min-width:84px;border:1px solid var(--casebook-border);border-radius:7px;background:var(--casebook-surface-2);color:var(--casebook-ink);font:inherit;font-size:13px;cursor:pointer;';
 const END = {
   paste: () => `<strong>No answer.</strong> The log that shows the cause did not fit, because 24,000 tokens of files went in first. Some tools cut or summarise older text at this point instead of refusing.`,
   fetch: (f) => `<strong>Answered, with ${num(WINDOW - f.used)} tokens of room left.</strong> Look at the total, though. The ${f.calls} calls sent ${num(f.sent)} tokens between them, about as many as the one big paste, because each call sends everything before it again. Fetching did not save tokens here. It kept room for the log, and it took more trips.`,
@@ -68,24 +67,24 @@ export function initDemo(root) {
     const steps = RUNS[run];
     const lanes = ['You', 'Model', 'Tools'];
     vp.innerHTML = `<div class="dk-p-14-16">
-      <div style="display:flex;align-items:center;gap:12px;">
-        <button type="button" data-play style="${BTN}">Play</button>
-        <input type="range" min="0" max="${steps.length - 1}" value="0" aria-label="Step in the run" style="flex:1;min-width:0;height:44px;margin:0;accent-color:var(--casebook-accent);">
+      <div class="dk-flex dk-items-center dk-gap-12">
+        <button class="dk-btn dk-min-w-84" type="button" data-play>Play</button>
+        <input class="dk-flex-1 dk-min-w-0 dk-h-44 dk-m-0 dk-accent" type="range" min="0" max="${steps.length - 1}" value="0" aria-label="Step in the run">
         <span class="dk-fs-13 dk-tabular dk-muted" data-step aria-hidden="true"></span>
       </div>
-      <div aria-hidden="true" style="display:grid;grid-template-columns:44px ${steps.map((s) => `${s.secs}fr`).join(' ')};gap:3px 2px;margin:8px 0 12px;font-size:12px;line-height:18px;color:var(--casebook-ink-muted);">
-        ${lanes.map((l, r) => `<span style="grid-row:${r + 1};grid-column:1;">${l}</span>`).join('')}
-        ${steps.map((s, i) => `<span data-bar="${i}" style="grid-row:${lanes.indexOf(s.who) + 1};grid-column:${i + 2};border-radius:3px;background:var(--casebook-accent);"></span>`).join('')}
+      <div class="dk-grid dk-gap-3-2 dk-m-8-0-12 dk-fs-12 dk-lh-18 dk-muted" aria-hidden="true" style="grid-template-columns:44px ${steps.map((s) => `${s.secs}fr`).join(' ')};">
+        ${lanes.map((l, r) => `<span class="dk-grid-column-1" style="grid-row:${r + 1};">${l}</span>`).join('')}
+        ${steps.map((s, i) => `<span class="dk-r-3 dk-bg-accent" data-bar="${i}" style="grid-row:${lanes.indexOf(s.who) + 1};grid-column:${i + 2};"></span>`).join('')}
       </div>
-      <p data-say style="margin:0 0 14px;min-height:4.5em;font-size:14px;line-height:1.5;color:var(--casebook-ink);"></p>
-      <p style="display:flex;justify-content:space-between;gap:8px;margin:0 0 4px;font-size:13px;color:var(--casebook-ink);"><span>Window</span><span data-used style="text-align:right;font-variant-numeric:tabular-nums;"></span></p>
-      <div aria-hidden="true" style="position:relative;display:flex;gap:1px;height:22px;background:var(--casebook-border);border-radius:4px;overflow:hidden;">
+      <p class="dk-m-b14 dk-min-h-4-5em dk-fs-14 dk-lh-15 dk-ink" data-say></p>
+      <p class="dk-flex dk-between dk-gap-8 dk-m-b4 dk-fs-13 dk-ink"><span>Window</span><span class="dk-text-right dk-tabular" data-used></span></p>
+      <div class="dk-relative dk-flex dk-gap-1 dk-h-22 dk-bg-border dk-r-4 dk-overflow-hidden" aria-hidden="true">
         ${Object.keys(KINDS).map((k) => `<span data-seg="${k}" style="background:${KINDS[k][1]};"></span>`).join('')}
-        <span style="position:absolute;top:0;bottom:0;left:${WINDOW / SCALE * 100}%;width:3px;background:var(--casebook-ink);"></span>
+        <span class="dk-absolute dk-top-0 dk-bottom-0 dk-w-3 dk-bg-ink" style="left:${WINDOW / SCALE * 100}%;"></span>
       </div>
-      <ul data-parts style="list-style:none;margin:8px 0 0;padding:0;min-height:88px;font-size:13px;line-height:22px;color:var(--casebook-ink);"></ul>
+      <ul class="dk-list-none dk-m-t8 dk-p-0 dk-min-h-88 dk-fs-13 dk-lh-22 dk-ink" data-parts></ul>
       <p data-sent style="${SMALL}margin-top:8px;font-variant-numeric:tabular-nums;"></p>
-      <p data-end style="margin:12px 0 0;font-size:14px;line-height:1.5;color:var(--casebook-ink);"></p>
+      <p class="dk-m-t12 dk-fs-14 dk-lh-15 dk-ink" data-end></p>
       <p style="${SMALL}margin-top:12px;">A made-up run with a small window, so the limit is easy to see. The upright line in the bar is the limit.</p>
     </div>`;
     const $ = (sel) => vp.querySelector(sel);
@@ -100,7 +99,7 @@ export function initDemo(root) {
       vp.querySelectorAll('[data-bar]').forEach((b) => { b.style.opacity = +b.dataset.bar === i ? 1 : +b.dataset.bar < i ? 0.45 : 0.12; });
       $('[data-used]').textContent = `${num(f.used)} of ${num(WINDOW)}${f.used > WINDOW ? `, ${num(f.used - WINDOW)} over` : ''}`;
       vp.querySelectorAll('[data-seg]').forEach((s) => { s.style.width = `${f.parts[s.dataset.seg] / SCALE * 100}%`; });
-      $('[data-parts]').innerHTML = Object.entries(f.parts).filter(([, n]) => n).map(([k, n]) => `<li class="dk-flex dk-items-center dk-gap-8"><span aria-hidden="true" style="width:11px;height:11px;border-radius:2px;background:${KINDS[k][1]};"></span><span class="dk-flex-1">${KINDS[k][0]}</span><span class="dk-tabular">${num(n)}</span></li>`).join('');
+      $('[data-parts]').innerHTML = Object.entries(f.parts).filter(([, n]) => n).map(([k, n]) => `<li class="dk-flex dk-items-center dk-gap-8"><span class="dk-w-11 dk-h-11 dk-r-2" aria-hidden="true" style="background:${KINDS[k][1]};"></span><span class="dk-flex-1">${KINDS[k][0]}</span><span class="dk-tabular">${num(n)}</span></li>`).join('');
       $('[data-sent]').textContent = f.calls ? `Sent to the model so far: ${num(f.sent)} tokens in ${f.calls} call${f.calls === 1 ? '' : 's'}.` : 'Nothing sent to the model yet.';
       $('[data-end]').innerHTML = f.last ? END[run](f) : '';
       slider.setAttribute('aria-valuetext', `Step ${i + 1} of ${steps.length}. ${f.who}. ${f.say}`);

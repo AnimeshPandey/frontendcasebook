@@ -1,8 +1,4 @@
 import { wireToggleDemo } from './_demo-utils.js';
-
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
-const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const WINDOW = 8;
 const FACTS = {
   2: 'Remember: my dog is called Biscuit.',
@@ -22,7 +18,7 @@ const summarise = (turns) => turns.filter((t) => t.startsWith('Remember:')).map(
 function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
-    <p style="margin:0;font-size:13px;">A 30-message chat planning a birthday party. Five messages state facts the assistant should keep. The assistant only sees ${fixed ? `a summary of older messages plus the last ${WINDOW}` : `the last ${WINDOW} messages`}.</p>
+    <p class="dk-m-0 dk-fs-13">A 30-message chat planning a birthday party. Five messages state facts the assistant should keep. The assistant only sees ${fixed ? `a summary of older messages plus the last ${WINDOW}` : `the last ${WINDOW} messages`}.</p>
     <button class="dk-btn dk-mt-8" type="button" data-run>Run the chat, then quiz it</button>
     <div class="dk-mt-8 dk-fs-12-5" data-memory></div>
     <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
@@ -32,19 +28,19 @@ function setup(vp, mode) {
     const text = context.join(' ');
     const results = QUIZ.map(([q, a]) => [q, a, text.includes(a)]);
     const right = results.filter((r) => r[2]).length;
-    $('[data-out]').innerHTML = `${results.map(([q, a, ok]) => `${ok ? `<span class="dk-ok">✓</span>` : `<span class="dk-bad">✕</span>`} ${q} ${ok ? a : "Doesn't know."}`).join('<br>')}<br><strong style="color:${right === 5 ? OK : BAD};">${right} of 5 right</strong>, using about ${tokens(context)} tokens of context (the full chat is about ${tokens(TURNS)}).`;
+    $('[data-out]').innerHTML = `${results.map(([q, a, ok]) => `${ok ? `<span class="dk-ok">✓</span>` : `<span class="dk-bad">✕</span>`} ${q} ${ok ? a : "Doesn't know."}`).join('<br>')}<br><strong class="${right === 5 ? 'dk-ok' : 'dk-bad'}">${right} of 5 right</strong>, using about ${tokens(context)} tokens of context (the full chat is about ${tokens(TURNS)}).`;
   };
 
   $('[data-run]').addEventListener('click', () => {
     const recent = TURNS.slice(-WINDOW);
     if (!fixed) {
-      $('[data-memory]').innerHTML = `<details><summary>What the assistant sees (${WINDOW} messages)</summary><ol start="${TURNS.length - WINDOW + 1}" style="margin:4px 0;padding-inline-start:24px;">${recent.map((t) => `<li>${t}</li>`).join('')}</ol></details>`;
+      $('[data-memory]').innerHTML = `<details><summary>What the assistant sees (${WINDOW} messages)</summary><ol class="dk-m-y4 dk-p-is-24" start="${TURNS.length - WINDOW + 1}">${recent.map((t) => `<li>${t}</li>`).join('')}</ol></details>`;
       quiz(recent);
       return;
     }
     const memory = summarise(TURNS.slice(0, -WINDOW));
     const draw = () => {
-      $('[data-memory]').innerHTML = `<strong>What I remember</strong> <span class="dk-fs-12">(you can remove anything)</span><ul data-facts style="margin:4px 0;padding-inline-start:18px;">${memory.map((f, i) => `<li>${f} <button type="button" data-forget="${i}" aria-label="Forget: ${f}" style="${BTN}min-height:28px;padding:2px 8px;font-size:12px;">Forget</button></li>`).join('')}</ul><details><summary>Plus the last ${WINDOW} messages</summary><ol start="${TURNS.length - WINDOW + 1}" style="margin:4px 0;padding-inline-start:24px;">${recent.map((t) => `<li>${t}</li>`).join('')}</ol></details>`;
+      $('[data-memory]').innerHTML = `<strong>What I remember</strong> <span class="dk-fs-12">(you can remove anything)</span><ul class="dk-m-y4 dk-p-is-18" data-facts>${memory.map((f, i) => `<li>${f} <button class="dk-btn" type="button" data-forget="${i}" aria-label="Forget: ${f}">Forget</button></li>`).join('')}</ul><details><summary>Plus the last ${WINDOW} messages</summary><ol class="dk-m-y4 dk-p-is-24" start="${TURNS.length - WINDOW + 1}">${recent.map((t) => `<li>${t}</li>`).join('')}</ol></details>`;
       vp.querySelectorAll('[data-forget]').forEach((b) => b.addEventListener('click', () => { memory.splice(+b.dataset.forget, 1); draw(); quiz([...memory, ...recent]); }));
     };
     draw();

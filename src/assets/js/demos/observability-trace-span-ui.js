@@ -1,6 +1,4 @@
 import { wireToggleDemo } from './_demo-utils.js';
-
-const BAD = 'var(--casebook-critical)';
 const SPANS = [
   { id: 'run', name: 'agent.run', start: 0, end: 9200, depth: 0 },
   { id: 'plan', name: 'llm.plan', start: 0, end: 700, depth: 1 },
@@ -30,10 +28,10 @@ function setup(vp, mode) {
   const fixed = mode === 'fixed';
   const row = 'display:block;width:100%;text-align:start;font:inherit;background:none;border:0;color:inherit;cursor:pointer;padding:2px 0;min-height:24px;';
   vp.innerHTML = `
-    <p style="margin:0;font-size:13px;"><strong>Your task:</strong> an agent run took 9.2 s. Press Start, then click the step that made it slow.</p>
+    <p class="dk-m-0 dk-fs-13"><strong>Your task:</strong> an agent run took 9.2 s. Press Start, then click the step that made it slow.</p>
     <button class="dk-btn dk-mt-8" type="button" data-start>Start</button>
-    <div data-panel style="margin-top:8px;font-size:11.5px;font-family:var(--casebook-mono, monospace);border:1px solid var(--casebook-border);border-radius:8px;padding:6px;max-height:230px;overflow:auto;">${fixed
-      ? `<div class="dk-fs-11 dk-mb-4">trace 4bf92f35 · ${TOTAL / 1000} s</div>${SPANS.map((s) => `<button type="button" data-pick="${s.id}" style="${row}"><span style="display:block;padding-inline-start:${s.depth * 10}px;">${s.name} <span style="opacity:.75;">${((s.end - s.start) / 1000).toFixed(1)} s</span></span><span aria-hidden="true" style="display:block;height:6px;margin-inline-start:${(s.start / TOTAL) * 100}%;width:${Math.max(1, ((s.end - s.start) / TOTAL) * 100)}%;background:${s.end - s.start > 4000 ? BAD : 'var(--casebook-accent)'};border-radius:3px;"></span></button>`).join('')}`
+    <div class="dk-mt-8 dk-fs-11-5 dk-mono dk-border dk-r-8 dk-p-6 dk-max-h-230 dk-overflow-auto" data-panel>${fixed
+      ? `<div class="dk-fs-11 dk-mb-4">trace 4bf92f35 · ${TOTAL / 1000} s</div>${SPANS.map((s) => `<button type="button" data-pick="${s.id}" style="${row}"><span class="dk-block" style="padding-inline-start:${s.depth * 10}px;">${s.name} <span class="dk-opacity-75">${((s.end - s.start) / 1000).toFixed(1)} s</span></span><span class="dk-block dk-h-6 ${s.end - s.start > 4000 ? 'dk-bg-critical' : 'dk-bg-accent'} dk-r-3" aria-hidden="true" style="margin-inline-start:${(s.start / TOTAL) * 100}%;width:${Math.max(1,((s.end - s.start) / TOTAL) * 100)}%;"></span></button>`).join('')}`
       : flatLog().map(([t, id, text]) => `<button type="button" data-pick="${id}" style="${row}">${clock(t)} ${text}</button>`).join('')}</div>
     <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);

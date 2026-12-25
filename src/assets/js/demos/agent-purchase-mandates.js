@@ -1,7 +1,4 @@
 import { wireToggleDemo } from './_demo-utils.js';
-
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
 export const MANDATE = { limit: 60, shops: ['Paperly', 'DeskCo'], until: 'Friday' };
 export const CARTS = [
   { item: 'Printer paper, 5 reams', price: 32, shop: 'Paperly' },
@@ -20,11 +17,11 @@ export function problem(cart, m = MANDATE) {
   return '';
 }
 
-const RULES = `<dl style="margin:8px 0 0;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:6px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;font-size:13px;"><dt class="dk-muted">What</dt><dd class="dk-m-0">office supplies</dd><dt class="dk-muted">Each order</dt><dd class="dk-m-0">up to $${MANDATE.limit}</dd><dt class="dk-muted">Shops</dt><dd class="dk-m-0">${MANDATE.shops.join(', ')}</dd><dt class="dk-muted">Until</dt><dd class="dk-m-0">${MANDATE.until}</dd></dl>`;
+const RULES = `<dl class="dk-m-t8 dk-p-8-10 dk-border dk-r-6 dk-grid dk-cols-auto-minmax-0-1fr dk-gap-2-10 dk-fs-13"><dt class="dk-muted">What</dt><dd class="dk-m-0">office supplies</dd><dt class="dk-muted">Each order</dt><dd class="dk-m-0">up to $${MANDATE.limit}</dd><dt class="dk-muted">Shops</dt><dd class="dk-m-0">${MANDATE.shops.join(', ')}</dd><dt class="dk-muted">Until</dt><dd class="dk-m-0">${MANDATE.until}</dd></dl>`;
 
 function broken(vp) {
   vp.innerHTML = `
-    <p style="margin:0;font-size:13px;">You asked an agent to restock the office, with these limits. It will ask you before each of its ${CARTS.length} orders.</p>${RULES}
+    <p class="dk-m-0 dk-fs-13">You asked an agent to restock the office, with these limits. It will ask you before each of its ${CARTS.length} orders.</p>${RULES}
     <button class="dk-btn dk-mt-8" type="button" data-run>Start shopping</button>
     <div class="dk-mt-8" data-ask></div>
     <div class="dk-mt-8 dk-fs-13 dk-lh-16" data-out role="status"></div>`;
@@ -39,7 +36,7 @@ function broken(vp) {
       const all = CARTS.filter((c) => problem(c));
       const secs = (performance.now() - t0) / 1000 / CARTS.length;
       ask.innerHTML = '';
-      out.innerHTML = `<strong style="color:${wrong.length ? BAD : OK};">You answered ${CARTS.length} prompts and approved ${wrong.length} of the ${all.length} orders that broke your own limits.</strong> ${secs < 0.1 ? 'Under 0.1' : secs.toFixed(1)} seconds per prompt. The two were: ${all.map((c) => `${c.item.toLowerCase()}, because ${problem(c)}`).join('; ')}.`;
+      out.innerHTML = `<strong class="${wrong.length ? 'dk-bad' : 'dk-ok'}">You answered ${CARTS.length} prompts and approved ${wrong.length} of the ${all.length} orders that broke your own limits.</strong> ${secs < 0.1 ? 'Under 0.1' : secs.toFixed(1)} seconds per prompt. The two were: ${all.map((c) => `${c.item.toLowerCase()}, because ${problem(c)}`).join('; ')}.`;
       const run = vp.querySelector('[data-run]');
       run.textContent = 'Shop again';
       run.hidden = false;
@@ -65,14 +62,14 @@ function broken(vp) {
 
 function fixedView(vp) {
   vp.innerHTML = `
-    <p style="margin:0;font-size:13px;">You sign these limits once, as a mandate. The shop and the payment provider check every order against it, and you are asked only when one doesn't fit.</p>${RULES}
+    <p class="dk-m-0 dk-fs-13">You sign these limits once, as a mandate. The shop and the payment provider check every order against it, and you are asked only when one doesn't fit.</p>${RULES}
     <button class="dk-btn dk-mt-8" type="button" data-run>Start shopping</button>
     <div class="dk-mt-8 dk-fs-13 dk-lh-16" data-out role="status"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {
     const held = CARTS.filter((c) => problem(c));
     vp.querySelector('[data-out]').innerHTML = `
-      <ul class="dk-list-none dk-p-0 dk-m-0 dk-grid dk-gap-4" role="list">${CARTS.map((c) => { const p = problem(c); return `<li style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;"><span>${c.item}, $${c.price}</span><span style="color:${p ? BAD : OK};">${p ? 'asks you' : 'bought'}</span>${p ? `<span style="grid-column:1/-1;font-size:12px;">${p}</span>` : ''}</li>`; }).join('')}</ul>
-      <p style="margin:8px 0 0;"><strong class="dk-ok">${CARTS.length - held.length} orders went through, and you were asked ${held.length} times.</strong> Each question says which limit the order breaks, so there is something to decide.</p>`;
+      <ul class="dk-list-none dk-p-0 dk-m-0 dk-grid dk-gap-4" role="list">${CARTS.map((c) => { const p = problem(c); return `<li class="dk-grid dk-cols-main-auto dk-gap-0-8"><span>${c.item}, $${c.price}</span><span class="${p ? 'dk-bad' : 'dk-ok'}">${p ? 'asks you' : 'bought'}</span>${p ? `<span class="dk-grid-column-1-1 dk-fs-12">${p}</span>` : ''}</li>`; }).join('')}</ul>
+      <p class="dk-m-t8"><strong class="dk-ok">${CARTS.length - held.length} orders went through, and you were asked ${held.length} times.</strong> Each question says which limit the order breaks, so there is something to decide.</p>`;
   });
 }
 

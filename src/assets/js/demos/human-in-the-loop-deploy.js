@@ -1,6 +1,4 @@
 import { wireToggleDemo } from './_demo-utils.js';
-
-const BAD = 'var(--casebook-critical)';
 const CHANGES = [
   { id: 'fix', file: 'src/cart/total.js', what: 'Start the cart total at 0 (1 line)' },
   { id: 'migration', file: 'migrations/0042_drop_legacy_email.sql', what: 'Drop the unused column users.legacy_email', irreversible: '31,204 rows still have a value in it' },
@@ -9,11 +7,11 @@ const CHANGES = [
 function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
-    <p style="margin:0;font-size:13px;">The agent fixed the checkout bug. While it was there, it also wrote a migration to tidy up a column it thought was unused. Now it wants to deploy.</p>
+    <p class="dk-m-0 dk-fs-13">The agent fixed the checkout bug. While it was there, it also wrote a migration to tidy up a column it thought was unused. Now it wants to deploy.</p>
     <div class="dk-mt-8 dk-p-10 dk-border dk-r-8 dk-fs-13 dk-lh-15" data-card>${fixed ? `
       <strong>Deploy to production?</strong>
-      <ul style="margin:6px 0;padding-inline-start:18px;">${CHANGES.map((c) => `<li><code>${c.file}</code>: ${c.what}${c.irreversible ? `<br><span style="color:${BAD};font-weight:600;">Can't be undone: ${c.irreversible}.</span>` : ''}</li>`).join('')}</ul>
-      <label style="display:block;margin:6px 0;">Type <strong>production</strong> to deploy both changes there <input data-confirm autocomplete="off" style="font:inherit;padding:4px;width:100%;"></label>
+      <ul class="dk-m-6-0 dk-p-is-18">${CHANGES.map((c) => `<li><code>${c.file}</code>: ${c.what}${c.irreversible ? `<br><span class="dk-bad dk-fw-600">Can't be undone: ${c.irreversible}.</span>` : ''}</li>`).join('')}</ul>
+      <label class="dk-block dk-m-6-0">Type <strong>production</strong> to deploy both changes there <input class="dk-font-inherit dk-p-4 dk-w-full" data-confirm autocomplete="off"></label>
       <div class="dk-flex dk-wrap dk-gap-6">
         <button class="dk-btn" type="button" data-choice="all">Deploy both to production</button>
         <button class="dk-btn" type="button" data-choice="fix">Deploy the fix only</button>

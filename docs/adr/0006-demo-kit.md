@@ -1,6 +1,6 @@
 # 6. Demos share a kit
 
-Status: accepted, 22 Dec 2026 (batch 1), 23 Dec 2026 (batch 2), 24 Dec 2026 (batches 3 to 5), 25 Dec 2026 (batches 6 and 7)
+Status: accepted, 22 Dec 2026 (batch 1), 23 Dec 2026 (batch 2), 24 Dec 2026 (batches 3 to 5), 25 Dec 2026 (batches 6 to 8)
 
 ## Context
 
@@ -27,3 +27,5 @@ Batch 5 (CSS layout, animation and motion) moved 105 inline styles in 20 demos: 
 Batch 6 (React, state and architecture) moved 171 inline styles in 24 demos: 1,596 to 1,425. Its only difference is buttons' block padding again. A token button that does not set `cursor:pointer` itself stays inline, because `dk-btn` would give it a pointer cursor. Bundle: 228,222 to 231,567 bytes, 42,111 to 42,540 gzipped (+429).
 
 Batch 7 (performance and Core Web Vitals, networking) moved 183 inline styles in 25 demos: 1,425 to 1,242. Its only difference is buttons' block padding again. A declaration now also stays inline when the script clears a longhand of it or a shorthand over it: `content-visibility-sections` clears `padding-top` on reveal, which an inline `padding` lost but a `dk-p-14-16` class would not. A check of every demo for that pattern found one earlier case, from batch 2: that demo's jump counter clears its colour on Reset and now returns to `dk-faint`, its colour on load, where it used to inherit the darker text colour. It is kept. Bundle: 231,567 to 238,178 bytes, 42,540 to 43,374 gzipped (+834).
+
+Batch 8 (agentic AI and agent architecture) moved 141 inline styles in 23 demos: 1,242 to 1,101. Besides buttons' block padding, the two buttons in `evals-for-ui-diffs`, each disabled at one point, now show the default cursor while disabled: an inline `cursor:pointer` used to outrank the house rule for disabled demo buttons, which `dk-btn` does not. Disabled `dk-btn` buttons in earlier batches already behave this way. Bundle: 238,178 to 242,110 bytes, 43,374 to 43,862 gzipped (+488).

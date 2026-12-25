@@ -11,10 +11,10 @@ function setup(vp, mode) {
   vp._run = Symbol();
   const fixed = mode === 'fixed';
   vp.innerHTML = `
-    <p style="margin:0;font-size:13px;">Each question fans out to three subagents: Docs, Code and Issues. You ask one question, then change your mind ${ASK_GAP} ms later.</p>
+    <p class="dk-m-0 dk-fs-13">Each question fans out to three subagents: Docs, Code and Issues. You ask one question, then change your mind ${ASK_GAP} ms later.</p>
     <button class="dk-btn dk-mt-8" type="button" data-ask>Ask two questions quickly</button>
     <div class="dk-mt-8 dk-fs-13 dk-fw-600" data-q></div>
-    <dl data-results style="margin:4px 0 0;display:grid;grid-template-columns:auto 1fr;gap:2px 8px;font-size:12.5px;"></dl>
+    <dl class="dk-m-t4 dk-grid dk-cols-auto-1fr dk-gap-2-8 dk-fs-12-5" data-results></dl>
     <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
   const $ = (s) => vp.querySelector(s);
 

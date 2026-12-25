@@ -1,6 +1,3 @@
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
-const MONO = 'font-family:var(--casebook-mono,monospace);font-size:12px;';
 const TONIGHT = [2, 4];
 
 const SHAPE = {
@@ -46,7 +43,7 @@ const PRESETS = {
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const when = (date, time) => `${new Date(`${date}T00:00:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })} at ${time}`;
 
-const card = (args) => `<div style="padding:10px 12px;border-radius:8px;background:var(--casebook-surface);border:1px solid var(--casebook-border);color:var(--casebook-ink);font:13px/1.45 system-ui,sans-serif;">
+const card = (args) => `<div class="dk-p-10-12 dk-r-8 dk-bg-surface dk-border dk-ink dk-font-system-13">
   <div class="dk-fw-700">Confirm booking for ${esc(args.name)}</div>
   <div>Table for ${esc(args.guests)}, ${esc(when(args.date, args.time))}</div>
   <div class="dk-mt-4 dk-muted">Tonight's covers after this: ${esc(TONIGHT.reduce((n, g) => n + g, 0) + args.guests)}</div>
@@ -63,24 +60,24 @@ function trust(args) {
   const body = { ...args };
   const found = problems(args, body);
   return `${card(args)}
-    <p style="margin:8px 0 2px;font-size:12px;color:var(--casebook-ink-muted);">Sent to the booking API</p>
-    <pre style="margin:0;padding:6px 8px;border-radius:6px;background:var(--casebook-bg);${MONO}white-space:pre-wrap;overflow-wrap:anywhere;">${esc(JSON.stringify(body))}</pre>
-    <p style="margin:8px 0 0;font-size:12.5px;color:${found.length ? BAD : OK};">${found.length ? found.map(esc).join('<br>') : 'Nothing wrong this time'}</p>`;
+    <p class="dk-m-8-0-2 dk-fs-12 dk-muted">Sent to the booking API</p>
+    <pre class="dk-m-0 dk-p-6-8 dk-r-6 dk-bg dk-mono dk-fs-12 dk-pre-wrap dk-break">${esc(JSON.stringify(body))}</pre>
+    <p class="dk-m-t8 dk-fs-12-5 ${found.length ? 'dk-bad' : 'dk-ok'}">${found.length ? found.map(esc).join('<br>') : 'Nothing wrong this time'}</p>`;
 }
 
 function parse(args) {
   const r = safeParse(args);
   if (!r.success) {
-    return `<div style="padding:10px 12px;border-radius:8px;background:var(--casebook-surface);border:1px solid var(--casebook-border);color:var(--casebook-ink);font:13px/1.45 system-ui,sans-serif;">Nothing booked. The user sees nothing broken.</div>
-      <p style="margin:8px 0 2px;font-size:12px;color:var(--casebook-ink-muted);">Tool result sent back to the model (isError: true)</p>
-      <pre style="margin:0;padding:6px 8px;border-radius:6px;background:var(--casebook-bg);${MONO}white-space:pre-wrap;overflow-wrap:anywhere;">${r.issues.map((i) => `✖ ${esc(i)}`).join('\n')}</pre>
-      <p style="margin:8px 0 0;font-size:12.5px;color:${OK};">Rejected before the UI or the API saw it. The model can retry.</p>`;
+    return `<div class="dk-p-10-12 dk-r-8 dk-bg-surface dk-border dk-ink dk-font-system-13">Nothing booked. The user sees nothing broken.</div>
+      <p class="dk-m-8-0-2 dk-fs-12 dk-muted">Tool result sent back to the model (isError: true)</p>
+      <pre class="dk-m-0 dk-p-6-8 dk-r-6 dk-bg dk-mono dk-fs-12 dk-pre-wrap dk-break">${r.issues.map((i) => `✖ ${esc(i)}`).join('\n')}</pre>
+      <p class="dk-m-t8 dk-fs-12-5 dk-ok">Rejected before the UI or the API saw it. The model can retry.</p>`;
   }
   const dropped = Object.keys(args).filter((k) => !(k in SHAPE));
   return `${card(r.data)}
-    <p style="margin:8px 0 2px;font-size:12px;color:var(--casebook-ink-muted);">Sent to the booking API</p>
-    <pre style="margin:0;padding:6px 8px;border-radius:6px;background:var(--casebook-bg);${MONO}white-space:pre-wrap;overflow-wrap:anywhere;">${esc(JSON.stringify(r.data))}</pre>
-    <p style="margin:8px 0 0;font-size:12.5px;color:${OK};">${dropped.length ? `Parsed. Unknown field stripped: ${esc(dropped.join(', '))}` : 'Parsed and booked'}</p>`;
+    <p class="dk-m-8-0-2 dk-fs-12 dk-muted">Sent to the booking API</p>
+    <pre class="dk-m-0 dk-p-6-8 dk-r-6 dk-bg dk-mono dk-fs-12 dk-pre-wrap dk-break">${esc(JSON.stringify(r.data))}</pre>
+    <p class="dk-m-t8 dk-fs-12-5 dk-ok">${dropped.length ? `Parsed. Unknown field stripped: ${esc(dropped.join(', '))}` : 'Parsed and booked'}</p>`;
 }
 
 export function initDemo(root) {
@@ -91,25 +88,25 @@ export function initDemo(root) {
       <div class="dk-flex dk-wrap dk-gap-6" role="group" aria-label="Example tool calls">
         ${Object.entries(PRESETS).map(([k, p], i) => `<button class="dk-btn" type="button" data-preset="${k}" aria-pressed="${i === 0}">${p.label}</button>`).join('')}
       </div>
-      <label style="display:block;margin-top:8px;font-size:12.5px;color:var(--casebook-ink-muted);" for="cbk-tsv-args">Arguments (JSON, editable)</label>
-      <textarea id="cbk-tsv-args" data-args rows="4" spellcheck="false" style="box-sizing:border-box;width:100%;margin-top:4px;padding:8px;border-radius:6px;border:1px solid var(--casebook-border);background:var(--casebook-bg);color:var(--casebook-ink);${MONO}"></textarea>
+      <label class="dk-block dk-mt-8 dk-fs-12-5 dk-muted" for="cbk-tsv-args">Arguments (JSON, editable)</label>
+      <textarea class="dk-border-box dk-w-full dk-mt-4 dk-p-8 dk-r-6 dk-border dk-bg dk-ink dk-mono dk-fs-12" id="cbk-tsv-args" data-args rows="4" spellcheck="false"></textarea>
       <button class="dk-btn dk-mt-6" type="button" data-run>Handle the tool call</button>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin-top:10px;">
+      <div class="dk-grid dk-cols-repeat-auto-fit-minmax-min-100pct-240-1fr dk-gap-10 dk-mt-10">
         <section class="dk-p-10 dk-border dk-r-10" aria-label="Trusting the arguments">
-          <div style="${MONO}color:var(--casebook-ink-muted);margin-bottom:6px;">args as Booking</div><div data-trust></div>
+          <div class="dk-mono dk-fs-12 dk-muted dk-mb-6">args as Booking</div><div data-trust></div>
         </section>
         <section class="dk-p-10 dk-border dk-r-10" aria-label="Parsing the arguments">
-          <div style="${MONO}color:var(--casebook-ink-muted);margin-bottom:6px;">Booking.safeParse(args)</div><div data-parse></div>
+          <div class="dk-mono dk-fs-12 dk-muted dk-mb-6">Booking.safeParse(args)</div><div data-parse></div>
         </section>
       </div>
-      <p data-status role="status" style="margin:8px 0 0;font-size:12.5px;color:var(--casebook-ink-muted);"></p>
+      <p class="dk-m-t8 dk-fs-12-5 dk-muted" data-status role="status"></p>
     </div>`;
 
   const ta = host.querySelector('[data-args]');
   const run = () => {
     let args;
     try { args = JSON.parse(ta.value); } catch (err) {
-      host.querySelector('[data-trust]').innerHTML = host.querySelector('[data-parse]').innerHTML = `<p style="margin:0;color:${BAD};font-size:12.5px;">Not valid JSON: ${esc(err.message)}</p>`;
+      host.querySelector('[data-trust]').innerHTML = host.querySelector('[data-parse]').innerHTML = `<p class="dk-m-0 dk-bad dk-fs-12-5">Not valid JSON: ${esc(err.message)}</p>`;
       host.querySelector('[data-status]').textContent = 'The arguments are not valid JSON.';
       return;
     }
