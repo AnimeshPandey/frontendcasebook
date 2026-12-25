@@ -1,7 +1,7 @@
 export const LONG = 'Maria-Fernanda Castellanos-Villanueva de la Torre, Head of Platform Reliability and Incident Response (EMEA)';
 export const TOKEN = 'q9Xc2LmP8vRt4KsW1nYb7HdJ3fGa6ZeU0oTi5yQwBxNlMkVjCuSrApDgEhq9Xc2LmP8vRt4KsW1nYb7HdJ3f';
 const EMAIL = 'maria-fernanda.castellanos-villanueva@platform-reliability.example-of-a-long-domain.co.uk';
-const URL_ = `https://exports.example-of-a-long-domain.co.uk/v2/workspaces/7731/reports/${TOKEN}.csv`;
+const URL_ = `https://exports.example-of-a-long-domain.co.uk/v2/projects/7731/exports/${TOKEN}.csv`;
 const WORLD = 'Zoë Ñúñez 李小龍 👩🏽‍💻 Ελένη 🚀';
 const RTL = 'محمد عبد الرحمن، مدير الموثوقية';
 const MANY = 40;
