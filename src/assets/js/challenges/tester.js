@@ -19,7 +19,7 @@
       if (steps.length === cfg.until) throw STILL;
       steps.push(label);
     }
-    if (cfg.watch) post('step', { index: steps.length - 1, label, clock: clock.now() });
+    post('step', { index: steps.length - 1, label, clock: clock.now() });
   };
 
   const LIVE = '[role=status],[role=alert],[role=log],output,[aria-live]:not([aria-live=off])';
@@ -300,6 +300,7 @@
       // Firefox can load a frame before giving it a size, and CSS animations need one.
       do await clock.settle(); while (!innerWidth);
       await clock.paint();
+      post('started');
       const result = { pass: true, steps };
       try {
         await test.run(t);

@@ -142,6 +142,15 @@ test.describe('the answers', () => {
     expect(outcome).toMatchObject({ pass: true });
   });
 
+  test('a test that never finishes names the last step it took', async ({ page }) => {
+    test.setTimeout(60_000);
+    await openLab(page);
+    const tests = "export default [{ id: 'hangs', name: 'Hangs', async run(t) { await t.tick(100); await new Promise(() => {}); } }];";
+    const [outcome] = await runAll(page, {}, { tape: 'export default {}', tests, ids: ['hangs'] });
+    expect(outcome).toMatchObject({ pass: false, what: 'The test never finished' });
+    expect(outcome.actual).toMatch(/^nothing after “Wait /);
+  });
+
   test('other right answers pass', async ({ page }) => {
     const right: Record<string, Record<string, string>> = {
       'a CSS animation and a class': withCssAnimation(),
