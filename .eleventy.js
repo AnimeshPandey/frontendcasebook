@@ -495,6 +495,7 @@ module.exports = function (eleventyConfig) {
     });
   };
   eleventyConfig.addFilter('fdmMarkdown', (s) => headingIds(rowHeaders(fdmMd.render(String(s || '')))).replace(/<table>/g, '<table tabindex="0">').replace(/<em>(Hint|Follow-up):<\/em>/g, '<span class="book-label">$1:</span>'));
+  eleventyConfig.addFilter('fdmBookLinks', (s) => String(s || '').replace(/https:\/\/github\.com\/AnimeshPandey\/frontend-design-mastery\/tree\/[^/]+\/chapters\/part-\d+\/([a-z0-9-]+)\//g, (u, slug) => (fdmChapters.some((c) => c.slug === slug) ? `${site.url}book/${slug}/` : u)));
   eleventyConfig.addFilter('fdmInline', (s) => fdmMd.renderInline(String(s || '')));
   eleventyConfig.addFilter('metaText', (s, max = 160) => {
     const t = String(s || '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[`*_]/g, '').replace(/\s+/g, ' ').trim();
