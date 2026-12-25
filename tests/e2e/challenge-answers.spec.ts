@@ -78,7 +78,8 @@ for (const slug of SLUGS) {
     });
 
     test('the page itself runs the staff answer green, focus and clicks included', async ({ page, browserName }) => {
-      test.setTimeout(120_000);
+      // axe runs once a theme, and each run is slow on a busy machine.
+      test.setTimeout(120_000 + THEMES.length * 30_000);
       await page.addInitScript(([key, value]) => {
         if (!sessionStorage.getItem('seeded')) localStorage.setItem(key, value);
         sessionStorage.setItem('seeded', '1');
