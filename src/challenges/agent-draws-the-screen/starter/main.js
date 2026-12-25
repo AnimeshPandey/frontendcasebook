@@ -6,7 +6,7 @@ document.querySelector('#go').onclick = async () => {
   for await (const event of start({ text: 'Find me a bike' })) {
     if (event.type === 'CUSTOM' && event.name === 'screen') {
       const { id, type, props } = event.value;
-      screen.innerHTML += `<${type} id="${id}">${props?.text ?? ''}</${type}>`;
+      screen.insertAdjacentHTML('beforeend', `<${type} id="${id}">${props?.text ?? ''}</${type}>`);
     }
   }
 };
