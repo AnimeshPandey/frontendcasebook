@@ -100,6 +100,8 @@ for (const slug of SLUGS) {
       // axe itself crashes the Firefox tab on challenge pages.
       if (browserName === 'firefox') return;
       await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; animation: none !important; }' });
+      // axe calls a target under the sticky timer too small, so judge from the top, not where the clicks left the page.
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
       await page.evaluate(axeSource);
       const found: string[] = [];
       for (const theme of THEMES) {
