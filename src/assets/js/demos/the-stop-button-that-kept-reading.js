@@ -149,7 +149,7 @@ function setup(vp, mode, ui) {
     <div class="dk-flex dk-wrap dk-gap-8 dk-mt-8">${btn('Ask, then press Stop', 'data-run', true)}</div>
     <div class="dk-m-t10 dk-p-10 dk-r-8 dk-border dk-bg-surface-2">
       <p class="dk-m-0 dk-fs-12 dk-muted">On Saskia's screen</p>
-      <div data-answer class="dk-m-t4 dk-fs-12 dk-lh-15 dk-mono dk-pre-wrap dk-break dk-ink dk-max-h-180 dk-overflow-y-auto"></div>
+      <div data-answer class="dk-m-t4 dk-fs-12 dk-lh-15 dk-mono dk-pre-wrap dk-break dk-ink dk-max-h-180 dk-overflow-y-auto" tabindex="0" role="region" aria-label="The answer on screen"></div>
       <p data-note class="dk-m-t6 dk-fs-12 dk-fw-700"></p>
     </div>
     <div class="dk-m-t10 dk-p-10 dk-r-8 dk-border">
