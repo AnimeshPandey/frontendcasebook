@@ -1,20 +1,18 @@
 import { CodeError, loadParser, prepareFiles } from './prepare.js';
 import { loadRuntime, openFrame, runTest } from './frames.js';
 
-const NO_TAPE = 'export default {}';
 const make = (tag, props = {}, ...kids) => {
   const el = Object.assign(document.createElement(tag), props);
   el.append(...kids);
   return el;
 };
-const { source, names } = JSON.parse(document.getElementById('practice-checks')?.textContent ?? '{}');
 
-function outcomeLine(id, outcome) {
+function outcomeLine(id, name, outcome) {
   // An error in the page fails a check that would pass, such as a rejection nobody handled.
   const pass = outcome.pass && !outcome.problems.length;
   const why = outcome.stuck ? 'It never finished.' : outcome.problems[0]?.message ?? `${outcome.what}: expected ${outcome.expected}, got ${outcome.actual}.`;
   return [pass, make('li', { className: pass ? 'is-passed' : 'is-failed' },
-    make('p', {}, make('span', { className: 'ch-mark', textContent: pass ? '\u2713 ' : '\u2717 ', ariaHidden: 'true' }), make('code', { textContent: id }), ` ${names[id]}${pass ? '' : ' (failed)'}`),
+    make('p', {}, make('span', { className: 'ch-mark', textContent: pass ? '\u2713 ' : '\u2717 ', ariaHidden: 'true' }), make('code', { textContent: id }), ` ${name}${pass ? '' : ' (failed)'}`),
     ...(pass ? [] : [make('p', { className: 'ch-quiet', textContent: why })]))];
 }
 
@@ -35,7 +33,7 @@ async function open(block, button) {
   let preview = null;
   const show = (parts) => {
     preview?.close();
-    preview = openFrame(screen, parts, { title: data.title, runtime: code.preview, tape: NO_TAPE, onMessage() {} });
+    preview = openFrame(screen, parts, { title: data.title, runtime: code.preview, net: code.net, tape: data.tape, onMessage() {} });
   };
   let busy = false;
   const editor = createEditor(host, {
@@ -56,7 +54,7 @@ async function open(block, button) {
       show(parts);
       let passed = 0;
       for (const id of data.checks) {
-        const [pass, line] = outcomeLine(id, await runTest(tests, parts, { code, tape: NO_TAPE, tests: source, test: { id } }));
+        const [pass, line] = outcomeLine(id, data.names[id], await runTest(tests, parts, { code, tape: data.tape, tests: data.source, test: { id } }));
         passed += pass;
         results.append(line);
       }
@@ -88,8 +86,3 @@ for (const block of document.querySelectorAll('[data-practice]')) {
   });
 }
 
-document.addEventListener('click', (e) => {
-  const button = e.target.closest('.case-tone__btn[data-tone]');
-  if (button) window.CasebookTone?.setTone(button.dataset.tone);
-});
-document.addEventListener('DOMContentLoaded', () => window.CasebookTone?.syncUI());

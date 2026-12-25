@@ -2,6 +2,7 @@
 description: The exact pattern to cancel in-flight fetch requests and prevent stale-data updates in any async fetch context.
 slug: fetch-race-abort
 story: true
+practice: true
 relatedCases:
   - slug: debounce-vs-throttle-search
   - slug: event-loop-one-thread
@@ -208,6 +209,18 @@ input.addEventListener('input', async (e) =&gt; {
   <div class="tone-staff"><p>The demo fakes the network with timers, so your Network panel stays empty. One detail to copy: each search keeps its own <code>signal</code> in a local variable. Check a shared <code>controller</code> after the <code>await</code> instead and you're reading the newest one, which was never aborted.</p></div>
 
   {% demo {"title":"Try it: fetch cancellation","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong>","broken":"Broken (no cancel)","fixed":"Fixed (AbortController)","label":"Showing: Fixed, AbortController"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: Fix it yourself ── #}
+<section class="case-chapter" data-chapter="fix-it">
+  <h2>Fix it yourself</h2>
+  <p>This search has the bug from the start of the case: every reply replaces the list, so the slow reply for "ro" lands after the reply for "rose". Change <code>search.js</code> until every check passes. The network here is a script, and the shorter the word, the slower its reply.</p>
+  {% practice 'cases/fetch-race-abort/fix', 'search' %}
+  <details>
+    <summary>One way to pass every check</summary>
+    {{ 'cases/fetch-race-abort/fix/answer.js' | srcFile | highlightCode('answer.js') | safe }}
+    <p>Each search aborts the one before it and keeps its own <code>signal</code>. The <code>catch</code> ignores only an <code>AbortError</code>, so a real failure still shows. Ignoring an old reply would pass the first three checks, but its request keeps using the network, which is what <code>cancelled</code> catches.</p>
+  </details>
 </section>
 
 {# ── Chapter: FE Depth ── #}

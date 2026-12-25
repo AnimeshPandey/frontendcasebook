@@ -7,6 +7,7 @@ const tokens = require('./lib/tokens');
 const components = require('./lib/components');
 const caseSource = require('./lib/case-source');
 const { chaptersForCase } = require('./lib/fdm-links');
+const { loadPractice } = require('./lib/challenges');
 const path = require('path');
 const nunjucks = require('nunjucks');
 const site = require('./src/_data/site.json');
@@ -319,6 +320,7 @@ module.exports = function (eleventyConfig) {
 
   for (const dir of ['starter', 'solutions', 'stages', 'practice']) eleventyConfig.ignores.add(`src/challenges/*/${dir}/**`);
   eleventyConfig.ignores.add('src/assets/casey/**/*.md');
+  eleventyConfig.ignores.add('src/cases/*/fix/**');
 
   /* ── Global data ── */
   eleventyConfig.addFilter('trackLabel', trackLabel);
@@ -386,6 +388,18 @@ module.exports = function (eleventyConfig) {
   /* ── Collections ── */
   eleventyConfig.addPlugin(syntaxHighlight, { preAttributes: { tabindex: 0 } });
   eleventyConfig.addFilter('highlightCode', (code, file) => syntaxHighlight.pairedShortcode(code.trim(), file.split('.').pop()));
+  eleventyConfig.addFilter('srcFile', (file) => fs.readFileSync(path.join(__dirname, 'src', file), 'utf8'));
+  // A runnable "fix it yourself" block; practice.js turns it into an editor when asked.
+  eleventyConfig.addShortcode('practice', (dir, id) => {
+    const rung = loadPractice(dir).rungs[id];
+    if (!rung) throw new Error(`No practice "${id}" in ${dir}`);
+    const url = eleventyConfig.getFilter('url');
+    return `<div class="ch-practice" data-practice>
+<script type="application/json" data-practice-data>${JSON.stringify(rung).replace(/</g, '\\u003c')}</script>
+<div data-practice-code>${syntaxHighlight.pairedShortcode(rung.files[rung.edit].trim(), rung.edit.split('.').pop())}</div>
+<div class="ch-row ch-js-only"><button type="button" class="btn btn--ghost" data-practice-open>Try it here</button><p class="ch-quiet" data-practice-note role="status"></p></div>
+</div><script>document.documentElement.classList.add('ch-js');</script><script type="module" src="${url('/assets/js/challenges/practice.js')}"></script>`;
+  });
   let md;
   eleventyConfig.amendLibrary('md', (lib) => { md = caseSource.codeFences(lib); });
   eleventyConfig.addPairedShortcode('casey', (content, kind) => caseyAside(md, content, kind));

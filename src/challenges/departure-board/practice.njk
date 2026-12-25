@@ -2,18 +2,7 @@
 title: "Practise the board: change only what changed"
 description: "A full example, two half-finished versions and a broken one, each with checks you can run here, before stages 2 and 3 of the departure board."
 ---
-{% macro block(rung) %}
-<div class="ch-practice" data-practice>
-  <script type="application/json" data-practice-data>{{ rung | jsonLd | safe }}</script>
-  <div data-practice-code>{{ rung.files['show.js'] | highlightCode('show.js') | safe }}</div>
-  <div class="ch-row ch-js-only">
-    <button type="button" class="btn btn--ghost" data-practice-open>Try it here</button>
-    <p class="ch-quiet" data-practice-note role="status"></p>
-  </div>
-</div>
-{% endmacro %}
-{% set r = ladder.rungs %}
-<script>document.documentElement.classList.add('ch-js');</script>
+{% set dir = 'challenges/departure-board/practice' %}
 <article class="challenge ch-ladder">
   <header class="case-cover">
     <p class="case-cover__track">Practice for <a href="{{ '/challenges/departure-board/' | url }}">The departure board</a></p>
@@ -41,7 +30,7 @@ description: "A full example, two half-finished versions and a broken one, each 
     <p class="ch-label">1 of 4: a full example</p>
     <h2 id="ld-1">The scoreboard</h2>
     <p>One number on a wall. When the score changes, the old digit folds away and the new one appears. The digit starts as <code>&lt;b data-now="3"&gt;3&lt;/b&gt;</code>.</p>
-    {{ block(r.scoreboard) }}
+    {% practice dir, 'scoreboard' %}
     <div class="tone-junior">
       <table class="ch-moves">
         <thead><tr><th scope="col">Move</th><th scope="col">What it does</th></tr></thead>
@@ -90,7 +79,7 @@ description: "A full example, two half-finished versions and a broken one, each 
     <p class="ch-label">2 of 4: half finished</p>
     <h2 id="ld-2">The lift</h2>
     <p>The sign above a lift door shows the floor. The lift passes a floor every 200 ms, which is quicker than one fold. Moves 1 to 4 are given. <strong>You write move 5.</strong></p>
-    {{ block(r.lift) }}
+    {% practice dir, 'lift' %}
     <table class="ch-moves">
       <thead><tr><th scope="col">If you try</th><th scope="col">The checks say</th></tr></thead>
       <tbody>
@@ -107,7 +96,7 @@ description: "A full example, two half-finished versions and a broken one, each 
     <p class="ch-label">3 of 4: half finished</p>
     <h2 id="ld-3">The ticket counter</h2>
     <p>"Now serving 0198." Four digits, and only the ones that change may move. Moves 1 and 2 are given, and so is the loop over the digits. <strong>You write moves 3, 4 and 5.</strong> Going from 0198 to 0199 moves one digit. Going from 0199 to 0200 moves three.</p>
-    {{ block(r.ticket) }}
+    {% practice dir, 'ticket' %}
     <p class="tone-junior"><strong>Ask yourself:</strong> why does the first 0 never move?</p>
     <details class="tone-junior"><summary>Answer</summary><p>Move 1 returns before anything else happens.</p></details>
     <p class="tone-mid"><strong>Ask yourself:</strong> the counter reaches 9999 and someone takes the next ticket. What does the sign say?</p>
@@ -126,7 +115,7 @@ description: "A full example, two half-finished versions and a broken one, each 
     <p class="ch-label">Mid: a way in</p>
     <h2 id="ld-fault" tabindex="-1">The scoreboard that flashes</h2>
     <p>"Sometimes the wrong score flashes up for a moment. We cannot reproduce it." Find the line that is missing, write the shortest sequence of calls that shows the fault, and say why nobody could reproduce it.</p>
-    {{ block(r.broken) }}
+    {% practice dir, 'broken' %}
     <details><summary>Answer</summary><p>Move 3 is missing. Call <code>show(el, '4')</code>, then <code>show(el, '5')</code> 150 ms later: the first fold still ends and writes 4, and 5 follows 150 ms after. Clicking by hand, people wait for one fold to end before starting the next. Only <code>overlap</code> and <code>oneAtATime</code> fail, so a test that makes one change at a time passes.</p></details>
   </section>
 
@@ -151,12 +140,12 @@ description: "A full example, two half-finished versions and a broken one, each 
     <table class="ch-moves">
       <thead><tr><th scope="col">Id</th><th scope="col">It checks</th><th scope="col">Catches</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><code>same</code></th><td>{{ ladder.checks.names.same }}</td><td>No move 1</td></tr>
-        <tr><th scope="row"><code>waits</code></th><td>{{ ladder.checks.names.waits }}</td><td>Writing too early</td></tr>
-        <tr><th scope="row"><code>lands</code></th><td>{{ ladder.checks.names.lands }}</td><td>No move 5</td></tr>
-        <tr><th scope="row"><code>overlap</code></th><td>{{ ladder.checks.names.overlap }}</td><td><code>setTimeout</code>, or no cancel</td></tr>
-        <tr><th scope="row"><code>oneAtATime</code></th><td>{{ ladder.checks.names.oneAtATime }}</td><td>No move 3</td></tr>
-        <tr><th scope="row"><code>onlyChanged</code></th><td>{{ ladder.checks.names.onlyChanged }}</td><td>Redrawing every digit</td></tr>
+        <tr><th scope="row"><code>same</code></th><td>{{ ladder.names.same }}</td><td>No move 1</td></tr>
+        <tr><th scope="row"><code>waits</code></th><td>{{ ladder.names.waits }}</td><td>Writing too early</td></tr>
+        <tr><th scope="row"><code>lands</code></th><td>{{ ladder.names.lands }}</td><td>No move 5</td></tr>
+        <tr><th scope="row"><code>overlap</code></th><td>{{ ladder.names.overlap }}</td><td><code>setTimeout</code>, or no cancel</td></tr>
+        <tr><th scope="row"><code>oneAtATime</code></th><td>{{ ladder.names.oneAtATime }}</td><td>No move 3</td></tr>
+        <tr><th scope="row"><code>onlyChanged</code></th><td>{{ ladder.names.onlyChanged }}</td><td>Redrawing every digit</td></tr>
       </tbody>
     </table>
   </section>
@@ -171,5 +160,10 @@ description: "A full example, two half-finished versions and a broken one, each 
     <p class="ch-quiet">The code on this page is <a href="https://github.com/AnimeshPandey/frontendcasebook/blob/main/src/challenges/LICENSE">MIT licensed</a>. Keep what you write.</p>
   </section>
 </article>
-<script type="application/json" id="practice-checks">{{ ladder.checks | jsonLd | safe }}</script>
-<script type="module" src="{{ '/assets/js/challenges/practice.js' | url }}"></script>
+<script type="module">
+document.addEventListener('click', (e) => {
+  const button = e.target.closest('.case-tone__btn[data-tone]');
+  if (button) window.CasebookTone?.setTone(button.dataset.tone);
+});
+document.addEventListener('DOMContentLoaded', () => window.CasebookTone?.syncUI());
+</script>

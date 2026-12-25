@@ -11,8 +11,8 @@ const { THEMES } = tokens;
 const RUNG = { scoreboard: 0, lift: 1, ticket: 2, broken: 3 };
 const MOVE_5 = 'fold.finished.then(() => { el.textContent = next; }, () => {});';
 
-async function check(page: Page, rung: keyof typeof RUNG, code?: string) {
-  const block = page.locator('[data-practice]').nth(RUNG[rung]);
+async function check(page: Page, rung: keyof typeof RUNG | number, code?: string) {
+  const block = page.locator('[data-practice]').nth(typeof rung === 'number' ? rung : RUNG[rung]);
   if (await block.getByRole('button', { name: 'Try it here' }).isVisible()) {
     await block.getByRole('button', { name: 'Try it here' }).click();
     await expect(block.locator('.cm-content')).toBeVisible();
@@ -112,4 +112,22 @@ test('the departure board links here beside the hints of stages 2 and 3', async 
   const links = page.locator('[data-stage] .ch-practice-link a');
   await expect(links).toHaveCount(2);
   for (const stage of ['2', '3']) await expect(page.locator(`[data-stage="${stage}"] .ch-practice-link`)).toHaveCount(1);
+});
+
+test.describe('fix it yourself, inside a case', () => {
+  const FIX = path.join(__dirname, '../../src/cases/fetch-race-abort/fix');
+  const fix = (f: string) => fs.readFileSync(path.join(FIX, f), 'utf8');
+  test.beforeEach(async ({ page }) => { await page.goto('/fetch-race-abort/'); });
+
+  test('the starter shows a late reply, and the answer on the page passes every check', async ({ page }) => {
+    expect(await check(page, 0)).toEqual({ failed: ['late-reply', 'emptied', 'cancelled'], all: 4 });
+    expect(await check(page, 0, fix('answer.js'))).toEqual({ failed: [], all: 4 });
+  });
+
+  test('ignoring an old reply passes, except the check that it was cancelled', async ({ page }) => {
+    const ignore = fix('search.js')
+      .replace('export async function search(text, list) {', 'let latest = 0;\n\nexport async function search(text, list) {\n  const mine = ++latest;')
+      .replace('  list.replaceChildren(...plants.map(item));', '  if (mine === latest) list.replaceChildren(...plants.map(item));');
+    expect(await check(page, 0, ignore)).toEqual({ failed: ['cancelled'], all: 4 });
+  });
 });
