@@ -45,6 +45,8 @@ claude mcp add casebook-explain -- npx -y @frontendcasebook/explain-mcp
 
 **Claude Desktop:** the same `mcpServers` block as Cursor, in `claude_desktop_config.json`.
 
+Clients that browse the [MCP Registry](https://registry.modelcontextprotocol.io) find it as `io.github.AnimeshPandey/explain-mcp`; `server.json` is its entry there.
+
 Then ask, for example, "Explain the Lighthouse report in reports/home.json" or "What does this error mean?" with the message pasted.
 
 ## Tools
