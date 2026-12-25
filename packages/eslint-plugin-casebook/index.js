@@ -18,7 +18,7 @@ const rules = {
   'context-value-memo': contextValueMemo,
 };
 
-const plugin = { meta: { name: '@frontendcasebook/eslint-plugin', version: '0.1.0' }, rules, configs: {} };
+const plugin = { meta: { name: '@frontendcasebook/eslint-plugin', version: '0.1.1' }, rules, configs: {} };
 plugin.configs.recommended = {
   plugins: { '@frontendcasebook': plugin },
   rules: Object.fromEntries(Object.keys(rules).map((r) => [`@frontendcasebook/${r}`, 'warn'])),

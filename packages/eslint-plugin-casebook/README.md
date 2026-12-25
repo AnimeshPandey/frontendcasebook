@@ -141,6 +141,12 @@ The tests run ESLint's `RuleTester` and Stylelint's `lint()` on the code each ca
 
 A tag named `eslint-plugin-v<version>`, matching `version` in `package.json`, runs `.github/workflows/publish-eslint-plugin.yml`, which publishes to npm through trusted publishing, with no stored token.
 
+## Safety and support
+
+- It reads only the files ESLint or Stylelint hand it and sends nothing anywhere. No runtime dependencies: ESLint and Stylelint are peers your project already has.
+- From 0.1.1, each release is published by `.github/workflows/publish-eslint-plugin.yml` from a tag named `eslint-plugin-v<version>`, through npm trusted publishing with provenance: the npm page shows the commit and workflow it was built from, and no token is stored.
+- Report a security problem privately through the [security policy](https://github.com/AnimeshPandey/frontendcasebook/security/policy). Anything else: [open an issue](https://github.com/AnimeshPandey/frontendcasebook/issues).
+
 ## Licence
 
 MIT, see [LICENSE](LICENSE). The rest of the Frontend Casebook repository has its own terms.

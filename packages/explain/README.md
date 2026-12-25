@@ -72,6 +72,12 @@ Each finding has `tool`, `id`, `level` (`fix` or `note`), `title`, `why`, and wh
 
 Everything runs on your machine. The only network request is the `--url` HEAD request you ask for. HAR files hold cookies and tokens, so strip them before you share one.
 
+## Safety and support
+
+- No runtime dependencies, so installing it adds one package.
+- From 0.1.1, each release is published by `.github/workflows/publish-explain.yml` from a tag named `explain-v<version>`, through npm trusted publishing with provenance: the npm page shows the commit and workflow it was built from, and no token is stored.
+- Report a security problem privately through the [security policy](https://github.com/AnimeshPandey/frontendcasebook/security/policy). Anything else: [open an issue](https://github.com/AnimeshPandey/frontendcasebook/issues).
+
 The same code runs the browser tools at [frontendcasebook.com/tools](https://frontendcasebook.com/tools/).
 
 MIT licence. The cases it links to are © Animesh Pandey.
