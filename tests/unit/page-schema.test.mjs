@@ -25,6 +25,13 @@ test('a tool is a free WebApplication with no invented ratings', () => {
   assert.equal(crumbs.itemListElement[1].name, 'Tools');
 });
 
+test('a quiz page without questions in its HTML is a LearningResource, not a Google Quiz', () => {
+  const [quiz] = pageSchema({ schema: 'Quiz', name: 'Quiz builder', path: '/quiz/' });
+  assert.equal(quiz['@type'], 'LearningResource');
+  assert.equal(quiz.learningResourceType, 'Quiz');
+  assert.ok(!('hasPart' in quiz));
+});
+
 test('a hub lists its items; an unknown page falls back to WebPage', () => {
   const tools = { har: { slug: 'har', title: 'HAR doctor' }, axe: { slug: 'axe', title: 'axe results explainer' } };
   const [hub] = pageSchema({ schema: 'CollectionPage', list: 'tools', name: 'Tools', path: '/tools/' }, { tools });
