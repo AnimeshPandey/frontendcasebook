@@ -1,0 +1,227 @@
+---
+description: "frame-ancestors still let 1,522 of 10,000 attempts authorize, all double-click swaps. A press-again check stopped every one; a disabled button locked out 363."
+slug: the-second-click-landed-on-authorize
+relatedCases:
+  - slug: clickjacking-frame-ancestors
+  - slug: csrf-cookie-samesite
+  - slug: oauth-pkce-spa
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>A double-click that approved an app</h2>
+  <div class="tone-junior">
+    <p>
+      Xenia tests the sign-in pages that Wanda's team builds. She sent Wanda a link to a page that said "Double-click to prove you're human", and Wanda double-clicked.
+    </p>
+    <p>
+      The page closed on the first click. Her second click landed on a real Authorize button on the team's own consent page, and a test app called Test Notes could now read her files.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Xenia's link opened a new window, and a script in it sent the original tab to the consent page for her test app. The "double-click" button closed the new window on <code>mousedown</code>, the moment the mouse button went down, so the second click landed on whatever sat under the pointer in the tab underneath: Authorize.
+    </p>
+    <p>
+      The consent page sent <code>frame-ancestors 'none'</code> and <code>X-Frame-Options: DENY</code>, and the session cookie was <code>SameSite=Lax</code>. None of it applied. The consent page was an ordinary tab, signed in as usual, and nothing was framed.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Attackers aim this at consent pages because one click gives an app access to the account. Paulos Yibelo, the researcher who described the attack, points out that by the time a person notices and revokes the app, it may already have acted.
+    </p>
+    <p>
+      In the book's model of 10,000 attempts on a consent page, <code>frame-ancestors</code> stops every framed overlay and sandboxed frame that would have worked, and leaves 1,522. All 1,522 are double-click swaps.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Ask what happened before the click</h2>
+  <div class="tone-junior">
+    <p>
+      A page can't tell which window a person meant to click. It can tell whether they did anything on this page first, such as moving the mouse or pressing a key.
+    </p>
+    <p>
+      The swap's click comes a split second after the page appears, with nothing before it. A page that notices this can ask "Press Authorize again to confirm" instead of acting on the click.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Paulos Yibelo, the researcher who described the attack, suggests disabling sensitive buttons until the mouse moves or Tab is pressed. The book's chapter 130 offers a gentler check: a click with no mouse move or key press since the page appeared shows a "press again" prompt, and a press at least 500 ms after the prompt goes through.
+    </p>
+    <p>
+      The swap's quick clicks are spent on the prompt. A person who moved the mouse first never sees it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The CSP Level 3 spec shows why the headers can't help. Its <code>frame-ancestors</code> check returns "Allowed" as soon as it finds the page is not inside a frame, so a top-level tab passes before any source in the list is read. The check has to live in the page: a click with no mouse move or key press since the page appeared asks to press again.
+    </p>
+    <p>
+      OWASP's cheat sheet sets a limit on the fix: a mouse move or key press alone doesn't show that the person approves the action. The check is an extra layer, and high-risk actions still need transaction authorization enforced on the server.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The fix that locked Amara out</h2>
+  <div class="tone-junior">
+    <p>
+      Wanda added a script published by Paulos Yibelo, the researcher who described the attack. Authorize now started disabled and turned on at the first mouse move or Tab press, and Xenia's double-click page stopped working.
+    </p>
+    <p>
+      A week later Amara wrote to support. She uses a screen reader and couldn't approve any app. Her screen reader can press a button from its own reading cursor, without moving the mouse or pressing Tab, and a disabled button can't be pressed at all.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the book's model of 10,000 people a day on the consent page, the disabled button stopped all 1,522 swaps and locked out 363 people who use a screen reader or voice control. OWASP's cheat sheet warns against this: don't require every user to move a mouse or press a key.
+    </p>
+    <p>
+      Wanda replaced it with the press-again check. In the same model, 0 swaps authorize, 0 people are locked out, and the same 363 press Authorize twice.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Amara, who uses a screen reader, was locked out by the first fix, a button disabled until a mouse move or Tab. Two details made the press-again check work for her. The prompt goes into a <code>role="status"</code> region, so her screen reader reads "Press Authorize again" aloud. Without it, her first press would seem to do nothing. And the check resets when the page becomes visible or the window gets focus, because that is the moment a swap reveals the page.
+    </p>
+    <p>
+      Like Yibelo's script, the check runs only where <code>(hover: hover)</code> matches, so the 2,488 people on touch screens in the book's model never see it. Yibelo reports a double-tap version on phones, which this leaves open.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A click on Authorize 40 ms after the page appears goes through (broken) vs. a click with no mouse move or key press first asks to press again, and a press 500 ms or more after the prompt goes through (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Three visitors and a day of traffic</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Run the consent page" in both versions. Follow Xenia's double-click page, Wanda on a mouse, and Amara with her screen reader.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The totals under the list run the book's model in your browser: 10,000 attempts on the page, and 10,000 people a day. Compare how many swaps authorize with how many people press twice.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The timings come from the book chapter's challenge tests: clicks 40 and 150 ms after the page appears, a mouse move at 300 ms, presses at 2,000 and 3,500 ms. The fixed version also runs the disabled button on the same people, to show the 363 it would lock out.
+    </p>
+  </div>
+
+  {% demo {"title":"A consent page that accepts the first click on Authorize (broken) or asks to press again when no mouse move or key press came first (fixed), with a double-click swap, a mouse user, a screen reader user and a day of 10,000 people","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo runs a double-click swap, a mouse user and a screen reader user through a consent page that accepts the first click, and then through one that asks to press again.","broken":"First click counts","fixed":"Press again after no gesture","label":"Showing: Press again after no gesture"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Keep the button enabled, and say what the second press will do. "Press Authorize again to let Test Notes read your files" names the app and the action, so the second press is a real choice. A disabled button gives no reason and no way through.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Reset the check on both <code>visibilitychange</code> and the window's <code>focus</code> event. A swap can reveal the page by closing a tab in front of it or a window on top of it, so listen for both.
+    </p>
+    <p>
+      Keep <code>frame-ancestors</code> as well. In a framed overlay the person's mouse crosses the hidden frame on its way to the decoy, the frame sees a mouse move, and the check lets the click through. Each defense covers the attack the other misses.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <pre class="case-code"><code>const MIN_GAP_MS = 500;
+const hover = matchMedia('(hover: hover)').matches; // as in the researcher's script; touch-only devices skip it
+let gesture = false;
+let promptAt = null;
+const reset = () =&gt; { gesture = false; promptAt = null; hint.textContent = ''; };
+
+addEventListener('focus', reset);
+document.addEventListener('visibilitychange', () =&gt; { if (!document.hidden) reset(); });
+document.addEventListener('pointermove', () =&gt; { gesture = true; });
+document.addEventListener('keydown', () =&gt; { gesture = true; });
+
+authorize.addEventListener('click', (event) =&gt; {
+  if (!hover || gesture) return;
+  if (promptAt !== null &amp;&amp; event.timeStamp - promptAt &gt;= MIN_GAP_MS) return;
+  event.preventDefault();
+  if (promptAt === null) {
+    promptAt = event.timeStamp;
+    hint.textContent = 'Press Authorize again to let Test Notes read your files.'; // hint has role="status"
+  }
+});</code></pre>
+    <pre class="case-code"><code>test('a double-click swap is spent on the prompt', () =&gt; {
+  const swap = [{ t: 0, type: 'focus' }, { t: 40, type: 'click' }, { t: 150, type: 'click' }];
+  expect(gate(swap, 'again')).toEqual({ accepted: [], prompted: [40] });
+});
+
+test('a screen reader user gets through on the second press', () =&gt; {
+  const amara = [{ t: 0, type: 'focus' }, { t: 2000, type: 'click' }, { t: 3500, type: 'click' }];
+  expect(gate(amara, 'again')).toEqual({ accepted: [3500], prompted: [2000] });
+  expect(gate(amara, 'disable').accepted).toEqual([]);
+});</code></pre>
+    <p>
+      For the riskiest actions, such as deleting a workspace or moving money, ask for a passkey and check it on the server. In the book's model a passkey on every consent adds a step for all 10,000 people a day, so keep it for those.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A consent page sends frame-ancestors 'none' and X-Frame-Options: DENY. A double-click page still gets a click on its Authorize button. Why don't the headers stop it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The consent page is open in its own tab, so nothing frames it</button>
+    <button class="case-check__opt">The attacker's page removes the headers before the browser reads them</button>
+    <button class="case-check__opt">Browsers skip both headers for any page that window.open created</button>
+  </div>
+  <p class="case-check__why">The hook chapter: the consent page was an ordinary tab, signed in as usual, and nothing was framed. The concept chapter adds that the frame-ancestors check returns "Allowed" as soon as it finds the page is not inside a frame.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Authorize stays disabled until a mouse move or a Tab press. In the book's model of 10,000 people a day, what happens to people who use a screen reader or voice control?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">They get through, because a screen reader always sends a Tab first</button>
+    <button class="case-check__opt">They get through, because assistive tech can press a disabled button</button>
+    <button class="case-check__opt" data-correct>363 of them can't press Authorize, since no move or Tab comes first</button>
+  </div>
+  <p class="case-check__why">The story chapter: a screen reader can press a button from its own reading cursor without moving the mouse or pressing Tab, and a disabled button can't be pressed at all, so the disabled button locked out 363 people a day.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Which actions should ask for a passkey, checked on the server, rather than a second press of the button?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Every consent, because a gesture check can always be fooled</button>
+    <button class="case-check__opt" data-correct>The riskiest, like deleting a workspace, since it adds a step for everyone</button>
+    <button class="case-check__opt">None, because a second press already shows that the person approves</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: in the book's model a passkey on every consent adds a step for all 10,000 people a day, so keep it for actions such as deleting a workspace or moving money. The concept chapter quotes OWASP: a mouse move or key press alone doesn't show that the person approves.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A click that comes right after a page appears may have been meant for another window.</div>
+        <div class="tone-mid">Framing headers can't see a swap in a top-level tab, so ask for a second press when no mouse move or key press came first.</div>
+        <div class="tone-staff">Ask again instead of disabling, reset on focus and visibility, keep frame-ancestors, and save passkeys for the riskiest actions.</div>
+      </li>
+    </ul>
+  </div>
+</section>

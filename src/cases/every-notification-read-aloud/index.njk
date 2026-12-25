@@ -1,0 +1,234 @@
+---
+description: "Reading each notification aloud cut off 82 of 109, and 4 of 5 urgent ones. One count per burst, urgent ones alone: 36 announcements, all 5 heard."
+slug: every-notification-read-aloud
+relatedCases:
+  - slug: aria-live-polite-errors
+  - slug: toast-stack-limit
+  - slug: streaming-tokens-ui-buffer
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Cut off by the next one</h2>
+  <div class="tone-junior">
+    <p>
+      Hollis answers help desk tickets with a screen reader, which reads the page aloud. The help desk also reads out every new notification the moment it arrives: replies, new tickets, comments.
+    </p>
+    <p>
+      In the demo's replay of one afternoon, a warning that ticket 4439 was due in 10 minutes arrived at 10:37. The next notification arrived a moment later and cut the warning off at once.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The panel put each notification into a <code>role="alert"</code> region as it arrived. An assertive update generally interrupts whatever the screen reader is saying, so in a burst every notification cut off the one before.
+    </p>
+    <p>
+      Over the demo's 30 minutes, 82 of 109 notifications were cut off, and only 1 of the 5 urgent ones was heard to the end.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The alert region was the second version. The first used <code>role="status"</code>, which is polite, and cut nothing off. Every notification waited its turn instead.
+    </p>
+    <p>
+      In the demo's biggest burst, 15 notifications in 3.6 seconds, the urgent one came last and was read 21.6 seconds after it arrived. Making everything assertive swapped a long queue for a stream of interruptions.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>One voice, so count the burst</h2>
+  <div class="tone-junior">
+    <p>
+      A live region is a part of the page that a screen reader reads aloud when its text changes. A polite one waits for a pause. An assertive one interrupts.
+    </p>
+    <p>
+      A screen reader has one voice and says one thing at a time. Every extra announcement either waits behind the others or cuts one off. So when notifications come in a burst, say how many there are, once, and keep the details in the panel.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      WAI-ARIA 1.2 says polite updates are presented at "the next graceful opportunity", such as the end of a sentence, and assertive ones immediately. <code>role="status"</code> is polite and <code>role="alert"</code> is assertive.
+    </p>
+    <p>
+      The fix waits until 1 second passes with no new notification, then puts one count, such as "14 new notifications", in a status region. Urgent notifications go word for word into a separate alert region, so they are the only thing that interrupts.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The book's chapter models this with one speech channel, 1.8 seconds per message and 1.2 seconds per count. Over its 30 minutes, announcing every event took 196.2 seconds of speech, and a notification was heard 3901 ms after it arrived on average. A count after 1 second of quiet took 31 announcements and 37.2 seconds, with nothing lost.
+    </p>
+    <p>
+      The book's model is polite only. The demo adds urgent notifications and an assertive region that cuts off whatever is being said, which is how MDN describes an assertive change in general. WAI-ARIA 1.2 also lets a screen reader clear its queue when an assertive change arrives.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Two regions and a timer</h2>
+  <div class="tone-junior">
+    <p>
+      Elif, who built the panel, stopped reading each notification aloud. The panel still lists every one. When a burst ends, the screen reader says one short count, and Hollis opens the panel when ready.
+    </p>
+    <p>
+      Only urgent notifications, such as a ticket about to miss its deadline, are read word for word, and at once.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Elif put two empty regions in the first render: <code>role="status"</code> for the count and <code>role="alert"</code> for urgent notifications. Each routine notification restarts a 1-second timer, and when the timer fires, the status region gets "14 new notifications". An urgent one goes straight into the alert region.
+    </p>
+    <p>
+      In the demo's replay that is 36 announcements instead of 109 and 46.2 seconds of speech. None were cut off, and all 5 urgent notifications were heard to the end as soon as they arrived.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Greer, who had switched everything to <code>role="alert"</code>, asked what happens when an urgent notification lands while a count is being read. With 1 in 20 urgent, it never does in the demo. With 1 in 10, urgent messages cut off two counts, and 94 of 99 routine notifications are counted aloud.
+    </p>
+    <p>
+      The team kept the unread total in the panel's heading, so a count that gets cut off loses nothing the panel does not show.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Every notification read aloud as it arrives, each one cutting off the one before (broken) vs. one polite count per burst, with only urgent ones assertive and word for word (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Replay the 30 minutes</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Replay the 30 minutes" in the broken version and read the list of urgent notifications under the result. Then do the same in the fixed version.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the broken version, switch to <code>role="status"</code> and replay. Nothing is cut off now. Look at how long the urgent notification in the biggest burst waits.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      In the fixed version, set urgent notifications to 1 in 10. Two counts are cut off. The model gives every message 1.8 seconds and every count 1.2, whatever their length, and lets an assertive message stop anything being said. Real screen readers differ, so treat the counts as the model's.
+    </p>
+  </div>
+
+  {% demo {"title":"109 notifications over 30 minutes, each read aloud as it arrives in an alert or status region (broken) or counted once per burst with only urgent ones read word for word (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo replays 30 minutes of notifications through one simulated screen reader voice, announcing each one, then counting bursts and reading only urgent ones.","broken":"Read each one aloud","fixed":"One count, urgent alone","label":"Showing: One count, urgent alone"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Building the two regions</h2>
+  <div class="tone-junior">
+    <p>
+      Keep the notifications themselves in the panel, where they can be read at the user's own pace. Leave the list itself out of any live region, or every new item is read aloud. The count only says there is something to look at.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Put both regions in the first render, empty, and only ever change their text. <code>role="status"</code> already has <code>aria-atomic="true"</code>, so "15 new notifications" is read whole even when only the number changed.
+    </p>
+    <p>
+      Replacing one region's text for every notification looks quieter and loses messages: in the book's model it dropped 55 of the 109, each overwritten before the screen reader reached it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A quiet timer never fires on a feed that never pauses for a second. Cap the wait, for example a count at least every 5 seconds while a burst goes on. Two urgent messages a moment apart would cut each other off too, so join them into one. The sample below leaves both out.
+    </p>
+    <pre class="case-code"><code>&lt;!-- in the first render, empty --&gt;
+&lt;div role="status" id="count"&gt;&lt;/div&gt;
+&lt;div role="alert" id="urgent"&gt;&lt;/div&gt;</code></pre>
+    <pre class="case-code"><code>const count = document.getElementById('count');
+const urgent = document.getElementById('urgent');
+let pending = 0;
+let timer;
+
+export function notify(n) {
+  panel.add(n);
+  if (n.urgent) {
+    urgent.textContent = n.text;
+    return;
+  }
+  pending++;
+  clearTimeout(timer);
+  timer = setTimeout(() =&gt; {
+    count.textContent = `${pending} new notification${pending === 1 ? '' : 's'}`;
+    pending = 0;
+  }, 1000);
+}</code></pre>
+    <pre class="case-code"><code>test('a burst of 15 becomes one count, and the urgent one is said at once', () =&gt; {
+  vi.useFakeTimers();
+  for (let i = 0; i &lt; 15; i++) {
+    notify({ text: `n${i}`, urgent: i === 14 });
+    vi.advanceTimersByTime(250);
+  }
+  expect(urgent.textContent).toBe('n14');
+  vi.advanceTimersByTime(1000);
+  expect(count.textContent).toBe('14 new notifications');
+});</code></pre>
+    <p>
+      Newer browsers also have <code>ariaNotify()</code>, which tells the screen reader what to say with no region in the page: <code>document.ariaNotify(text, { priority: 'high' })</code>. It is in the WAI-ARIA 1.3 editor's draft and shipped in Chrome 141, Firefox 150 and Safari 27. It takes one string and a priority of normal or high, so the batching above is still yours to write.
+    </p>
+    <p>
+      A panel that gets a few notifications an hour may need none of this: one polite region and one notification at a time is enough until bursts appear.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A help desk puts every new notification into a role="alert" region. Fifteen arrive within four seconds. What happens in the case's demo?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Each one is read in full, one after another, in the order they came</button>
+    <button class="case-check__opt" data-correct>Each one cuts off the one before, so most are heard only in part</button>
+    <button class="case-check__opt">They wait in a queue and are read once the user stops reading</button>
+  </div>
+  <p class="case-check__why">The hook chapter: an assertive update interrupts whatever the screen reader is saying, so in a burst each notification cut off the one before. Over the demo's 30 minutes, 82 of 109 were cut off, and 4 of the 5 urgent ones.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">In the fixed panel, what does a screen reader user hear for a burst of routine notifications?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>One count, such as "14 new notifications", once 1 s passes with no new one</button>
+    <button class="case-check__opt">Each notification from a polite region, read in turn as it arrives</button>
+    <button class="case-check__opt">Only the newest one, since each replaces the region's text</button>
+  </div>
+  <p class="case-check__why">The story chapter: each routine notification restarts a 1-second timer, and when it fires the status region gets one count. The concept chapter gives the book's numbers: announcing every event took 196.2 s of speech, and a count after 1 s of quiet took 37.2 s. The fe-depth chapter adds that replacing the text dropped 55 of 109.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">With 1 in 10 notifications urgent, the fixed demo cuts off 2 counts. What causes it, and what does the team keep for it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The 1 s quiet timer is too short, so the team raises it to 5 s</button>
+    <button class="case-check__opt">Two urgent messages overlap, and the second one cuts off the first</button>
+    <button class="case-check__opt" data-correct>An urgent message interrupts a count, so the heading keeps the unread total</button>
+  </div>
+  <p class="case-check__why">The story chapter: with 1 in 10 urgent, urgent messages cut off two counts, so 94 of 99 routine notifications are counted aloud, and the team kept the unread total in the panel's heading. All 10 urgent ones are still heard to the end.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A screen reader says one thing at a time, so say a burst once and keep the details in the panel.</div>
+        <div class="tone-mid">Count routine notifications after a quiet second in a polite region, and put only urgent ones in an assertive one.</div>
+        <div class="tone-staff">Batch by time instead of by event, cap the wait, and keep the unread total on screen for when a count is cut off.</div>
+      </li>
+    </ul>
+  </div>
+</section>

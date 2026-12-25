@@ -1,0 +1,227 @@
+---
+description: "Reset, sign-up and sign-in timing told a script which of 100,000 addresses were customers: 20,002. Same answer, same time and details by email: 0 named."
+slug: three-forms-built-the-phishing-list
+relatedCases:
+  - slug: autocomplete-attributes
+  - slug: rate-limit-ui-cooldown
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Only the shop knew that address</h2>
+  <div class="tone-junior">
+    <p>
+      Bruno buys bike parts from one online shop. One morning an email arrived that looked like it came from that shop: "We couldn't take your last payment. Sign in within 24 hours to keep your account." The link led to a copy of the shop's sign-in page.
+    </p>
+    <p>
+      Bruno gives every shop its own email address, and this one had only ever gone to the bike shop. Whoever sent the email knew Bruno was a customer. Bruno forwarded it to Celia, who answers the shop's support email.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A phishing email reached a bike shop's customers, Bruno among them, at an address Bruno had given only to the shop. Celia in support first suspected a stolen customer database. Emil, the shop's developer, found no sign of one. What Emil found was a script that had sent 100,000 email addresses to the "Forgot your password?" form.
+    </p>
+    <p>
+      The form answered "No account with that email" for strangers and "We've sent you a reset link" for customers. In the book's model, which this case's demo runs, that picked out 20,002 customers with not one wrong guess. The phishing emails went to that list.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A shop's password reset form told a script which of 100,000 addresses had accounts, and the list fed a phishing campaign. The reset form was one of three ways in. Sign-up said "That email is already registered". Sign-in said "Wrong email or password" to everyone, and took longer to say it for a customer's address.
+    </p>
+    <p>
+      Each of the three hands over a customer list on its own, so closing one leaves the script the other two.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>One answer for every address</h2>
+  <div class="tone-junior">
+    <p>
+      A form that answers customers and strangers differently works as a free lookup: give it an address, and it tells you whether that person has an account. This is called account enumeration.
+    </p>
+    <p>
+      The fix is to give every address the same answer, and to send anything personal to the address itself. Only the owner of the inbox can read what arrives there.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      OWASP's Authentication Cheat Sheet says that for sign-in, password reset and recovery an app "must respond with a generic error message" whether or not the account exists, and that it "should respond (both HTTP and HTML) in a generic manner". That covers the status code and the JSON body as well as the words on screen.
+    </p>
+    <p>
+      The same page says account registration "should also be taken into consideration". Sign-up can say "Check your email to finish signing up" to everyone, and the email does the telling: a link for a new address, "You already have an account" for an existing one.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Matching words still leave the clock. OWASP's example of a "quick exit" sign-in hashes the password only when the user exists, so a customer's address takes longer to reject. In the book's model, hashing adds 80 ms against 40 ms of network noise, and the script times three sign-ins per address. That names 19,218 customers, with 3,305 wrong guesses.
+    </p>
+    <p>
+      A random delay only makes the script time more sign-ins, because averaging is how it already gets past 40 ms of noise. Do the same work for every address instead: hash against a dummy hash when there is no account, and, in the words of OWASP's Forgot Password Cheat Sheet, use "asynchronous calls" so that sending the email doesn't change how long the answer takes.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>All three forms in one release</h2>
+  <div class="tone-junior">
+    <p>
+      Emil changed all three forms at once. The reset form now says "If that email has an account, we have sent it a link." Sign-up always says "Check your email to finish signing up." Sign-in says "Wrong email or password" and takes the same time for every address.
+    </p>
+    <p>
+      Customers who sign in with the right password see no change. Only wrong passwords, reset requests and new sign-ups get the new answers.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The team's first attempt had changed only the reset message. Emil ran a script like the attacker's against a test copy of the shop, and sign-up still named every customer. So the release covered all three forms.
+    </p>
+    <p>
+      A test now sends each form a customer's address and an address with no account, and fails if the status, the body or the length of the two answers differ. A second test times many sign-ins for each address and compares the averages, since a single pair of timings is mostly noise.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Celia worried about customers who forget they already have an account. Before, sign-up told them on screen. Now they have to open their inbox, where an email says "You already have an account" with a sign-in link and a reset link.
+    </p>
+    <p>
+      The book names this as the price of uniform answers: a slightly worse sign-up for people who forgot they had an account. The team took it, because the other choice was a customer list for anyone with a script.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Reset, sign-up and sign-in timing answer customers and strangers differently (broken) vs. one message, one response time and the details sent by email (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Run the script against three forms</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Run the script" in both versions. Each form gets two addresses, Bruno's and one with no account, and you can compare the two answers line by line.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The script then checks 100,000 addresses the same way. In the broken version, look at the sign-in row: the words match, only the time differs, and it still names 19,218 customers.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The counts come from the book's model: one in five addresses belongs to a customer, and the timing check averages three sign-ins per address. Timing is noisy, so 3,305 of its names are strangers, while the two messages make no mistakes at all.
+    </p>
+  </div>
+
+  {% demo {"title":"An attacker's script checks addresses against a shop's password reset, sign-in and sign-up forms that answer customers and strangers differently (broken) or the same (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo sends a customer's address and an unknown address to a shop's reset, sign-in and sign-up forms, then checks 100,000 addresses.","broken":"Each form tells","fixed":"Same answer, same time","label":"Showing: Same answer, same time"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Check what the form sends back, as well as what it shows. A page can show the neutral message while the response underneath is a 200 for customers and a 403 for strangers. OWASP warns that "the HTTP response code may differ" even when the page looks the same, and a script reads the response, never the page.
+    </p>
+    <p>
+      So the page should show the message the server sends, with no branch of its own for "no account".
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The same question hides in other places. A sign-up field that checks "is this email taken?" as you type answers it for every address a script sends. So does a message that says an account is locked: OWASP lists "The account is locked or disabled" among the cases that get the generic message.
+    </p>
+    <p>
+      OWASP's testing guide adds the length: the app "should respond with the same error message and length" to every wrong request.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The neutral forms send an email for each request, so a script can use them to fill someone's inbox. OWASP's Forgot Password Cheat Sheet warns of "thousands of password reset requests per hour for a given account" and suggests limits per account. Put the lookup, the limit and the email in a background job, so the answer is the same whether or not an email goes out. OWASP's testing guide notes that sending the email inside the request "can add several hundred milliseconds" to it.
+    </p>
+    <pre class="case-code"><code>const DUMMY_HASH = await hashPassword(crypto.randomUUID());
+
+export async function signIn({ email, password }) {
+  const user = await users.findByEmail(email);
+  const ok = await verifyPassword(user?.passwordHash ?? DUMMY_HASH, password); // hash every time
+  if (!user || !ok) return { status: 401, body: { message: 'Wrong email or password.' } };
+  return { status: 200, body: { next: '/account' }, session: user.id };
+}
+
+export async function requestReset({ email }) {
+  await jobs.add('password-reset', { email }); // the job looks up, limits and sends
+  return { status: 202, body: { message: 'If that email has an account, we have sent it a link.' } };
+}
+
+export async function signUp({ email }) {
+  await jobs.add('sign-up', { email }); // a link to finish, or "you already have an account"
+  return { status: 202, body: { message: 'Check your email to finish signing up.' } };
+}</code></pre>
+    <pre class="case-code"><code>test('a customer and a stranger get the same answer from every form', async () =&gt; {
+  for (const form of [signIn, requestReset, signUp]) {
+    const customer = await form({ email: 'bruno@example.com', password: 'wrong' });
+    const stranger = await form({ email: 'no-account@example.com', password: 'wrong' });
+    expect(stranger).toEqual(customer);
+  }
+});</code></pre>
+    <p>
+      Where usernames are public anyway, as on a forum with profile pages, a generic message about usernames protects little, and OWASP's testing guide notes that some applications "do not consider usernames sensitive". A shop's customer emails are another matter: they were the whole phishing list.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A shop's reset form says "No account with that email" to strangers and "We've sent you a link" to customers. What does the case change it to?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Show nothing on the page, and return the result only in the JSON</button>
+    <button class="case-check__opt" data-correct>One message for every address: if it has an account, it got a link</button>
+    <button class="case-check__opt">Keep both messages, and put a puzzle in front of the reset form</button>
+  </div>
+  <p class="case-check__why">The story chapter: the reset form now says "If that email has an account, we have sent it a link." The concept chapter adds that the app should respond "(both HTTP and HTML) in a generic manner", so an answer hidden in the JSON still tells a script, and a puzzle leaves the two messages for anyone who solves it.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Every form shows the same words for every address, yet in the demo a script still names 19,218 customers, with 3,305 wrong guesses. What is it reading?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The status code, which still differs between the two kinds of address</button>
+    <button class="case-check__opt">A hidden field in the page that still holds the account's real status</button>
+    <button class="case-check__opt" data-correct>How long sign-in takes, as the password is hashed only for real accounts</button>
+  </div>
+  <p class="case-check__why">The concept chapter: OWASP's quick exit hashes the password only when the user exists, so a customer's address takes longer to reject. Hashing adds 80 ms against 40 ms of noise, which is why some guesses are wrong; a status code or a hidden field would name customers with no wrong guesses at all.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">The reset and sign-up forms now give every address the same answer and send the details by email. What new risk does the case raise, and how is it handled?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>A script can fill an inbox, so a background job limits emails per address</button>
+    <button class="case-check__opt">People forget their account, so sign-up checks "email taken" as they type</button>
+    <button class="case-check__opt">Email slows the reply, so it is sent before answering, and only to customers</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: the neutral forms send an email per request, and OWASP warns of "thousands of password reset requests per hour for a given account". The limit lives in the background job so the answer stays the same. An as-you-type check asks the same question again, and sending inside the request adds time that shows who is a customer.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">If a form answers customers and strangers differently, anyone can ask it who your customers are.</div>
+        <div class="tone-mid">Give sign-in, reset and sign-up one message and one response time, and let the email say the rest.</div>
+        <div class="tone-staff">Match the status, body, length and timing as well as the words, and limit the emails the neutral forms send.</div>
+      </li>
+    </ul>
+  </div>
+</section>

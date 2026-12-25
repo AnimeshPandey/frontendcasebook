@@ -59,7 +59,7 @@ relatedCases: []
   </div>
   <div class="tone-staff">
     <p>
-      On the server they checked the origin and the relying party ID in every response, and made each challenge single-use with a five-minute lifetime, so a captured response could not be replayed later.
+      On the server they checked the origin against a list of their own sign-in hosts, and the relying party ID, in every response, and made each challenge single-use with a five-minute lifetime, so a captured response could not be replayed later.
     </p>
   </div>
 </section>
@@ -118,7 +118,8 @@ const cred = await navigator.credentials.get({
 
 // server: reject a response signed for any other origin or a reused challenge
 const client = JSON.parse(utf8(cred.response.clientDataJSON));
-if (client.origin !== 'https://example.com' &amp;&amp; !client.origin.endsWith('.example.com')) throw new Error('wrong origin');
+const SIGN_IN_ORIGINS = new Set(['https://example.com', 'https://app.example.com', 'https://help.example.com']); // no wildcard: a taken-over subdomain would pass
+if (!SIGN_IN_ORIGINS.has(client.origin)) throw new Error('wrong origin');
 if (!(await challenges.consume(client.challenge))) throw new Error('unknown or reused challenge'); // single-use, 5 min</code></pre>
     <pre class="case-code"><code>test('a response from the look-alike host is refused', async () =&gt; {
   const res = await verify(fakeAssertion({ origin: 'https://example-login.com' }));

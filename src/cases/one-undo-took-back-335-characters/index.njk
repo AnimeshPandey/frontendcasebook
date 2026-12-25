@@ -1,0 +1,225 @@
+---
+description: "One undo with a 2 s window took back 335 characters, parts of five sentences. Ending steps at a space, a 1 s pause or a cursor jump kept each to 9 or fewer."
+slug: one-undo-took-back-335-characters
+relatedCases:
+  - slug: undo-destructive-action
+  - slug: debounce-vs-throttle-search
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>One press, 335 characters</h2>
+  <div class="tone-junior">
+    <p>
+      Tobias is writing a long article in his team's web editor. He ends a sentence, decides its last word is wrong, and presses Ctrl+Z once to take it back.
+    </p>
+    <p>
+      The word goes, and so does everything else he wrote in the last 51 seconds: the end of one sentence and the four after it. In the demo's replay that is 335 characters for one press.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Tobias's editor puts keystrokes into undo steps, and one Ctrl+Z takes back one step. A key joins the current step if it comes within 2 seconds of the key before it.
+    </p>
+    <p>
+      In the demo's replay of the book's typing model, a step began in the middle of a sentence, after a pause of just over 3 seconds. His pauses at the next four full stops were 1.2 to 1.5 seconds, all inside the window, so the step kept growing. When he pressed Ctrl+Z after the fifth, it took back 335 characters.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Ronan had set the 2 second window a month earlier, because the editor used to keep one step per keystroke. Taking back the sentence Tobias had just ended would have taken 94 presses, one per character.
+    </p>
+    <p>
+      Both rules group keys by the clock alone. A time window ties the size of a step to typing speed: the faster someone writes and the shorter their pauses, the more one press removes.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>End a step where a word ends</h2>
+  <div class="tone-junior">
+    <p>
+      An undo step is the piece of work one Ctrl+Z takes back. Most people expect it to be about one word.
+    </p>
+    <p>
+      So the editor ends a step after each space. It also ends one when the person stops typing for more than a second, and when they move the cursor and type somewhere else.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The rule that fixed it comes from the book: a key joins the current step unless the key before it was a space or more than 1 second has passed since it.
+    </p>
+    <p>
+      Over the book's replay of 3,003 keystrokes, that rule gives 515 steps of 5.8 characters on average and never more than 9: one word with its space or full stop. A 500 ms window gives 68 steps of up to 94 characters, a whole sentence. A 2 second window gives 32 steps of up to 335.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The time limit stays as a cap, so a pause of more than a second starts a new step even in the middle of a word. The cursor check covers a quick fix made inside that second.
+    </p>
+    <p>
+      In the demo, 0.8 seconds after his full stop, Tobias moves back two words and types "not". Without the cursor check, the next undo takes back "not " together with the sentence's last word and full stop: 12 characters, in two places. With the check, it takes back the 4 characters he just added.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Count the characters per press</h2>
+  <div class="tone-junior">
+    <p>
+      Carys looks after the editor. She changed one rule: a step now ends after a space, after a pause of more than a second, or when the cursor jumps somewhere else.
+    </p>
+    <p>
+      The next time Tobias ended a sentence and pressed Ctrl+Z, only the last word and its full stop went.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Carys, who looks after the editor, replayed Tobias's moment through each rule in the demo: 2,034 keystrokes in, right after a full stop. She pressed Undo once and counted what went.
+    </p>
+    <p>
+      One step per key took back the full stop. A 500 ms window took back 83 characters, starting in the middle of a word where he had paused for 0.7 seconds. The 2 second window took back 335. Her rule took back the last word and its full stop, 8 characters. Undoing his whole 94-character sentence took 94 presses one key at a time, and 14 with her rule, one per word.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Carys, who looks after the editor, kept the cursor check even though the replay never triggers it, because the book's typing model only moves forward. She wrote a test for it instead: a word typed two words back, 0.8 seconds after the last key, must be a step of its own.
+    </p>
+    <p>
+      Ronan's 2 second rule fails that test. One press takes back the new word along with the 335 characters typed before it, 339 in all.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">One undo step per keystroke or per 2 s of typing, 1 character or 335 per press (broken) vs. a step that ends after a space, a 1 s pause or a cursor jump, never more than 9 (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Press Undo once</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Undo once" in both versions and read what it takes back. Then press "Undo the last sentence" and count the presses.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the broken version, switch between every keystroke, 500 ms and 2 s. The line above the buttons counts each rule over all 3,003 keystrokes of the replay. Ctrl+Z inside the demo presses Undo once.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      In the fixed version, press "Go back and add a word" and then "Undo once", with and without the cursor check. The typing is the book's model, which only moves forward. The added word is this demo's one extension, and the letters are spelled from a word list.
+    </p>
+  </div>
+
+  {% demo {"title":"Tobias's replayed typing, grouped into undo steps by time alone (broken) or ended at a space, a 1 s pause or a cursor jump (fixed), with the characters each press takes back","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo replays 2,034 keystrokes of typing and counts the characters one undo takes back when steps are grouped by time alone, and when they end at a word, a pause or a cursor jump.","broken":"Group by time","fixed":"Group by word","label":"Showing: Group by word"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Other changes deserve a step of their own too. Next to words and cursor moves, the book names a change of formatting, such as turning on bold. Its typing command only merges with more typing, so any other edit starts a new step.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Write the rule as a pure function of the key before and the key now. Then a test can replay a whole recorded session through it and count characters per step, as the demo does.
+    </p>
+    <pre class="case-code"><code>function startsStep(prev, key, capMs = 1000) {
+  if (!prev) return true;
+  if (key.at - prev.at &gt; capMs) return true;
+  if (prev.ch === ' ') return true;
+  return key.pos !== prev.pos + 1; // the cursor jumped
+}
+
+test('a quick fix two words back is its own undo step', () =&gt; {
+  const stop = { at: 0, ch: '.', pos: 93 };
+  expect(startsStep(stop, { at: 800, ch: 'n', pos: 79 })).toBe(true);
+  expect(startsStep(stop, { at: 800, ch: ' ', pos: 94 })).toBe(false);
+});</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      ProseMirror's and CodeMirror's history modules both default to a 500 ms delay, the same window as the demo's 500 ms rule. ProseMirror's <code>newGroupDelay</code> is the delay after which a new group starts, and its docs add that a new group always starts when changes aren't adjacent. CodeMirror joins changes inside its <code>newGroupDelay</code> when they touch the ranges the last event changed, and lets you replace that test with a <code>joinToEvent</code> predicate.
+    </p>
+    <p>
+      Neither ends a step at a space by default. For typing that only moves forward, their default works like the demo's 500 ms rule, which groups the replay by sentence: up to 94 characters in one step. In CodeMirror, return false from <code>joinToEvent</code> for the first letter after a space. In ProseMirror, mark that transaction with <code>closeHistory</code>.
+    </p>
+    <pre class="case-code"><code>import { history } from '@codemirror/commands';
+
+const afterSpace = (tr) =&gt; {
+  let joined = true;
+  tr.changes.iterChanges((fromA) =&gt; {
+    if (fromA &gt; 0 &amp;&amp; tr.startState.doc.sliceString(fromA - 1, fromA) === ' ') joined = false;
+  });
+  return joined;
+};
+
+const undoByWord = history({
+  newGroupDelay: 1000,
+  joinToEvent: (tr, isAdjacent) =&gt; isAdjacent &amp;&amp; afterSpace(tr),
+});</code></pre>
+    <p>
+      The book's typing speeds and pauses are invented. Before you pick a cap, record real keystroke timings from your own editor, without the text, and replay them through each rule.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">An editor adds each keystroke to the current undo step if it comes within 2 seconds of the last one. What does one Ctrl+Z take back from someone who writes fast and pauses briefly after each sentence?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Several sentences, since no pause was long enough to end the step</button>
+    <button class="case-check__opt">One letter, since each keystroke is still stored as its own step</button>
+    <button class="case-check__opt">The last word, since the 2 second window restarts after each space</button>
+  </div>
+  <p class="case-check__why">The hook chapter: Tobias's pauses at four full stops in a row were shorter than 2 seconds, so one step grew for 51 seconds, and one press took back 335 characters, the end of one sentence and the four after it.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Over the book's replay of 3,003 keystrokes, which rule makes one undo take back about one word?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Merge keys that arrive within 500 ms of each other</button>
+    <button class="case-check__opt">Merge keys that arrive within 2 seconds of each other</button>
+    <button class="case-check__opt" data-correct>End a step after a space or after a pause over 1 second</button>
+  </div>
+  <p class="case-check__why">The concept chapter: breaking after a space or a 1 second pause gives 515 steps of 5.8 characters on average and never more than 9. A 500 ms window gives steps of up to 94 characters, a whole sentence.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">An editor ends an undo step after a space or a 1 second pause, and ignores the cursor. Tobias types "not" two words back, 0.8 seconds after his full stop. What does the next undo take back?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Only the word he added, since 0.8 seconds ends the step</button>
+    <button class="case-check__opt" data-correct>The word he added and the sentence's last word, together</button>
+    <button class="case-check__opt">Only the full stop, since one step can't cover two places</button>
+  </div>
+  <p class="case-check__why">The concept chapter: without a cursor check, the new word joins the step that ended with the full stop, so one undo takes back 12 characters in two places. Ending a step when the cursor jumps takes back only the 4 characters he added.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">One press of undo should take back about one word.</div>
+        <div class="tone-mid">End an undo step after a space, a pause or a cursor jump, and keep the time window only as a cap.</div>
+        <div class="tone-staff">Pick the grouping rule by replaying real typing through it and counting the characters each press takes back.</div>
+      </li>
+    </ul>
+  </div>
+</section>
