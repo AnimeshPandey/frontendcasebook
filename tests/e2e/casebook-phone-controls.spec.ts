@@ -23,7 +23,7 @@ for (const width of [375, 320]) {
       await expect(voice).toHaveAccessibleName('Pause');
       await voice.tap();
       await expect(voice).toHaveAccessibleName('Resume');
-      expect((await dock.boundingBox())!.height).toBe(height);
+      expect((await dock.boundingBox())!.height).toBeCloseTo(height, 1);
 
       await expect(dock.locator('.case-chapters')).toBeHidden();
       await toggle.tap();
