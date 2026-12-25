@@ -638,11 +638,12 @@ function showRun(i) {
   const tests = data.tests.filter((t) => t.stage <= run.stage);
   const failed = tests.filter((t) => !run.passed.includes(t.id));
   $('replay-pick').setAttribute('aria-valuetext', `Run ${i + 1} of ${runs.length}`);
-  $('replay-run').textContent = `Run ${i + 1} of ${runs.length}, stage ${run.stage}, ${plural(Math.round((run.at - runs[0].at) / 60_000), 'minute')} in: ${tests.length - failed.length} of ${tests.length} tests passed.${failed.length ? ` Failed: ${failed.map((t) => t.name).join('; ')}.` : ''}`;
+  $('replay-run').textContent = `Run ${i + 1} of ${runs.length}, stage ${run.stage}, ${plural(Math.round((run.at - runs[0].at) / 60_000), 'minute')} in: ${tests.length - failed.length} of ${tests.length} tests passed.`;
   const before = { ...data.starter, ...(i ? runs[i - 1].files : {}) };
   const after = { ...data.starter, ...run.files };
   const shown = Object.keys({ ...before, ...after }).filter((n) => before[n] !== after[n]).flatMap((n) => changes(n, before[n] ?? '', after[n] ?? ''));
   $('replay-changes').replaceChildren(
+    ...(failed.length ? [make('p', { textContent: 'Failed:' }), make('ul', {}, ...failed.map((t) => make('li', { textContent: t.name })))] : []),
     make('p', { textContent: shown.length ? (i ? `Changes since run ${i}:` : 'Changes from the starter code:') : `The same code as ${i ? `run ${i}` : 'the starter'}.` }),
     ...shown,
   );

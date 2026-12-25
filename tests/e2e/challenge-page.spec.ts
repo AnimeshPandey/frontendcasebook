@@ -353,7 +353,8 @@ test('your runs replay one at a time, and one button deletes them', async ({ pag
   const changes = $(page, 'replay-changes');
   await $(page, 'replay').locator('summary').click();
   await expect($(page, 'replay-summary')).toHaveText(`3 runs over 10 minutes. Stage 2 took 6 of them. \u201c${tests.find((t) => t.id === one[0])!.name}\u201d failed 2 times.`);
-  await expect($(page, 'replay-run')).toHaveText(`Run 3 of 3, stage 2, 10 minutes in: ${one.length} of ${upToTwo.length} tests passed. Failed: ${upToTwo.filter((t) => t.stage === 2).map((t) => t.name).join('; ')}.`);
+  await expect($(page, 'replay-run')).toHaveText(`Run 3 of 3, stage 2, 10 minutes in: ${one.length} of ${upToTwo.length} tests passed.`);
+  await expect(changes.locator('li')).toHaveText(upToTwo.filter((t) => t.stage === 2).map((t) => t.name));
   await expect(changes.locator('del')).toHaveText('\u2212 let a = 1;');
   await expect(changes.locator('ins')).toHaveText('+ let a = 3;');
   await $(page, 'replay-pick').focus();
