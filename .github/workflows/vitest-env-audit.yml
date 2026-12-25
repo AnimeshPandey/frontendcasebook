@@ -1,0 +1,27 @@
+name: Vitest env audit package tests
+
+on:
+  push:
+    branches: ["main"]
+    paths: ["packages/vitest-env-audit/**", ".github/workflows/vitest-env-audit.yml"]
+  pull_request:
+    paths: ["packages/vitest-env-audit/**", ".github/workflows/vitest-env-audit.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/vitest-env-audit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: packages/vitest-env-audit/package-lock.json
+      - run: npm ci
+      - run: npm test
