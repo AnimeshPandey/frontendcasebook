@@ -1,0 +1,223 @@
+---
+description: "Servers in the EU, browser tools on US defaults: 2,450.8 events with personal data left the EU per 1,000 page views. An EU collector with tokens cut it to 8.5."
+slug: stored-in-the-eu-reported-to-the-us
+relatedCases:
+  - slug: ai-widget-third-party
+  - slug: observability-rum-dashboard
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The servers moved, and the page didn't</h2>
+  <div class="tone-junior">
+    <p>
+      Bastian's team spent months moving their European customers to servers in Frankfurt: the database, the uploaded files and the backups. The contract now promises that those customers' personal data stays in the EU.
+    </p>
+    <p>
+      Then Kasimir, a security engineer at one of those customers, opened the browser's network panel on a normal workday. The page was sending requests straight to servers in the US, for error reports, session recordings and analytics.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Each page view sends an event to six tools that run in the browser: product analytics, error tracking, session replay, performance monitoring, feature flags and support chat. All six were still on their default US region. Those events go from the browser to each tool directly, so the move to Frankfurt never touched them.
+    </p>
+    <p>
+      Many events carry personal data: an email in an error message, an id in a URL, text typed into a form, the user id a feature flag targets. In the book's model, 2,450.8 events with personal data left the EU for every 1,000 page views. Feature flags alone sent one with every view.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The migration plan listed what the backend owned: databases, files and backups. The hosts the frontend calls were never on it, and no server-side check could have caught them, because none of those requests pass through the servers.
+    </p>
+    <p>
+      The book names this as a red flag: a residency promise that names only databases and backups. In its model of this product, six browser tools on their default US region sent 2,450.8 events with personal data out of the EU per 1,000 page views.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Every host the page calls is in a region</h2>
+  <div class="tone-junior">
+    <p>
+      Every request a page makes goes to a host, and every host is in some region. To keep a promise about where personal data goes, the frontend needs a list of those hosts and the region of each.
+    </p>
+    <p>
+      Then each tool goes to its EU region if it has one. A tool with no EU region is either dropped, or sends its events through a server the team runs in the EU.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Many tools offer an EU region, often chosen when the account is created. Sentry's docs say "once selected, your data storage location can’t be changed. The only way to switch it is by creating a new organization." In the book's model two of the six tools, session replay and support chat, have no EU region, so moving the other four still leaves 850.7 events with personal data per 1,000 views.
+    </p>
+    <p>
+      Scrubbing in the browser removes emails, ids and typed text before an event is sent, and cuts that to 41.9. Only 70.1% of error events stay debuggable, though, because the values it removed were often the ones that explained the bug.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The book's fix is a collector you run in the EU. The browser sends every tool's events there, and the collector swaps each personal value for a stable token before it forwards the event. The same user always gets the same token, so errors still group by user. In the model, 8.5 events with personal data still leave the EU per 1,000 views, and every error event stays debuggable.
+    </p>
+    <p>
+      The law behind the promise is Chapter V of the GDPR. Article 44 says any transfer of personal data "to a third country or to an international organisation shall take place only if, subject to the other provisions of this Regulation, the conditions laid down in this Chapter are complied with by the controller and processor". Whether a given transfer meets those conditions is a question for lawyers. A residency contract is a promise made on top of the law, and customers check it in the network panel.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Three changes, counted each time</h2>
+  <div class="tone-junior">
+    <p>
+      Solveig, who leads the frontend, wrote down every host the page called and the region each one was in. Then she changed one thing at a time and counted again.
+    </p>
+    <p>
+      First she moved each tool to its EU region. Two of them, session replay and support chat, had no EU region to move to. In the end the page sent all its events to a collector the team runs in Frankfurt, which swaps each email or id for a code before forwarding them.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the demo's model, moving four tools to their EU regions took the events with personal data leaving the EU from 2,450.8 to 850.7 per 1,000 page views. Session replay and support chat made up all of what was left.
+    </p>
+    <p>
+      Next she added scrubbing in the browser, and the count fell to 41.9. Then Bastian, chasing a failed invite, couldn't tell which customer the error had hit, because the email had been removed from it. Only 70.1% of error events still had what was needed to debug them.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Solveig's last change replaced the browser scrubbing with a collector the team runs in Frankfurt. Every tool's events go there, and it swaps personal values for tokens and forwards the rest. In the demo's model, events with personal data leaving the EU fell to 8.5 per 1,000 page views, with every error event debuggable. Those 8.5 are personal values the collector's rules missed, in the two tools it forwards to the US.
+    </p>
+    <p>
+      Moving error tracking meant a new organization in the vendor's EU region, new DSNs in the app and in CI, and the old organization kept for its history. Sentry's docs say it "doesn't move data or settings between SaaS organizations."
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Servers moved to the EU while six browser tools stayed on their US defaults (broken) vs. each tool's EU region plus a first-party EU collector that swaps personal data for tokens (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Send 100,000 page views</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Send 100,000 page views" in both versions. Read which tools sent personal data out of the EU, and how many events each one sent.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Then press "Compare all four setups". The two steps in between show what EU regions leave behind, and what scrubbing in the browser does to error events.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      "Follow one page view" traces the six events of page view 22, the first with personal data in its analytics, error and replay events. The counts come from the book's model with a fixed seed: every view sends one event to each tool, each tool has a fixed chance of carrying personal data, browser scrubbing misses 5% and the collector 1%.
+    </p>
+  </div>
+
+  {% demo {"title":"100,000 page views from EU tenants, each sending events to six browser tools: every tool on its default US region (broken) or EU regions plus a first-party EU collector that swaps personal data for tokens (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo counts how many browser events with personal data leave the EU, with six tools on their default US region, and with EU regions plus a collector in the EU.","broken":"Every tool on its US default","fixed":"EU regions and an EU collector","label":"Showing: EU regions and an EU collector"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Open the network panel, sign in, click around, and write down every host you see. In Chrome's DevTools you can right-click the column headers and choose Domain to show the host of each request. Every host on the list needs a region next to it.
+    </p>
+    <p>
+      Keep emails out of error reports in the first place. Sentry's docs suggest sending your internal identifier instead, with <code>Sentry.setUser({ id: user.id })</code>.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Turn that list into a test. Record every request a browser session makes, and fail the build when a host isn't on the list. In Playwright, <code>page.on('request')</code> reports each one. A new tool, or an SDK update that calls a new host, then shows up in review before a customer finds it.
+    </p>
+    <p>
+      Scrubbing rules in the browser drift, because they are written for the fields you have today. Sentry's docs say SDK "configuration changes require a redeployment of your application", and offer a Relay on your own server between the SDK and Sentry, where "configuration can still be applied without deploying."
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A vendor's EU region moves the events, and some data stays in the US anyway. Sentry lists user accounts, organization audit logs, DSN keys and detailed usage data among the types "that may be stored in the US, regardless of your selected Data Storage Location", and says "If you choose to share data in a support ticket, chat or other support interaction, the data will be stored in the US." An event pasted into a support ticket goes with it.
+    </p>
+    <p>
+      The token table is personal data itself, since it maps tokens back to people, so it and its key stay in the EU with the collector. The GDPR's Recital 26 says personal data "which have undergone pseudonymisation, which could be attributed to a natural person by the use of additional information should be considered to be information on an identifiable natural person." What that means for tokens sent to the US is a question for your lawyers. A collector built on OpenTelemetry can use the redaction processor, which can replace matched values with an HMAC; its docs recommend HMAC over plain hashes "especially when dealing with low-entropy data like IP addresses".
+    </p>
+    <pre class="case-code"><code>// in the browser
+Sentry.init({ dsn: SENTRY_EU_DSN, tunnel: 'https://collect.eu.example.com/errors' });
+
+// in the collector: the same email always gets the same token
+import { createHmac } from 'node:crypto';
+const EMAIL = /[^\s@]+@[^\s@]+\.[^\s@]+/g;
+const token = (email) =&gt;
+  createHmac('sha256', process.env.TOKEN_KEY).update(email.toLowerCase()).digest('hex').slice(0, 12);
+export const tokenize = (text) =&gt; text.replace(EMAIL, (e) =&gt; `user_${token(e)}`);</code></pre>
+    <pre class="case-code"><code>const HOSTS = { 'app.example.com': 'eu', 'collect.eu.example.com': 'eu', 'static.example.com': 'global, no personal data' };
+
+test('every request goes to a host on the residency list', async ({ page }) =&gt; {
+  const seen = new Set();
+  page.on('request', (r) =&gt; seen.add(new URL(r.url()).hostname));
+  await page.goto('/projects/42');
+  await page.getByRole('button', { name: 'Invite' }).click();
+  expect([...seen].filter((h) =&gt; !(h in HOSTS))).toEqual([]);
+});</code></pre>
+    <p>
+      A product that has promised no residency may not need a collector: choosing each tool's EU region and keeping emails out of events is a smaller change. For a tool with no EU region, the book names the other choice, which is to drop it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A team moved its database, files and backups to Frankfurt, but error reports from the page still went to a US server. Why did the move miss them?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The servers forward error reports, and still used the US address</button>
+    <button class="case-check__opt" data-correct>The browser sends them straight to the tool, so they never reach the servers</button>
+    <button class="case-check__opt">Error reports hold no personal data, so the contract leaves them out</button>
+  </div>
+  <p class="case-check__why">The hook chapter: each page view sends events from the browser to six tools directly, so moving the servers never touched them. Many of those events carry personal data, such as an email in an error message.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">In the book's model, scrubbing in the browser cuts events with personal data leaving the EU from 850.7 to 41.9 per 1,000 views. What does it cost?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Page speed, since every event is scanned twice before it is sent</button>
+    <button class="case-check__opt">Nothing, since the EU-region tools never needed the removed values</button>
+    <button class="case-check__opt" data-correct>Debugging, since only 70.1% of error events keep what explains them</button>
+  </div>
+  <p class="case-check__why">The concept chapter: scrubbing removes emails, ids and typed text before an event is sent, and only 70.1% of error events stay debuggable, because the values it removed were often the ones that explained the bug. The story chapter's collector, which swaps them for tokens, keeps every error event debuggable.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">The team's EU collector swaps each email for a stable token before it forwards events to the US. Where do the token table and its key belong?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>In the EU with the collector, since the table is personal data itself</button>
+    <button class="case-check__opt">Anywhere, since a token on its own is anonymous data</button>
+    <button class="case-check__opt">In the page's bundle, so the browser can make the tokens</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: the token table maps tokens back to people, so it and its key stay in the EU with the collector. It quotes the GDPR's Recital 26, which says pseudonymised data that could be attributed to a person with additional information should be considered information on an identifiable person.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Moving your servers doesn't move what the browser sends.</div>
+        <div class="tone-mid">List every host the page calls with its region, and count again after each change.</div>
+        <div class="tone-staff">Send personal telemetry through a collector you run in the region, keep its token key there, and check the host list in CI.</div>
+      </li>
+    </ul>
+  </div>
+</section>

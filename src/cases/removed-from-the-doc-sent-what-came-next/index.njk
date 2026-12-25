@@ -1,0 +1,231 @@
+---
+description: "A 5-minute cache kept removed users' controls up 73.2 s on average; replica checks leaked new content in 37 of 400 revocations. Push: 0.3 s. Token: 0 of 400."
+slug: removed-from-the-doc-sent-what-came-next
+relatedCases:
+  - slug: sse-vs-websocket
+  - slug: stale-while-revalidate
+  - slug: optimistic-lock-version
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Removed, and sent the budget anyway</h2>
+  <div class="tone-junior">
+    <p>
+      Kalle, a contractor, finished on Marisol's project on a Friday afternoon. Marisol opened the project plan, a document the team shares, and removed Kalle from it. Kalle still had the plan open in a browser tab.
+    </p>
+    <p>
+      A few seconds later, Marisol pasted the budget for the next phase into the plan. The budget appeared on Kalle's screen. For minutes afterwards, Kalle's tab still showed the plan as editable.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Two things went wrong, in two places. Kalle's tab kept each permission answer for five minutes, so it went on showing the editing controls. And when the budget arrived as an update and the tab asked for the new version, the server checked Kalle's access on a database replica, a copy that can run a few seconds behind. The replica had not seen the removal yet, so the server sent the budget.
+    </p>
+    <p>
+      Tobiah, who works on the document app, replayed it in the book's model: 400 removals of someone who has the document open, with new content added a few seconds later. The five-minute cache left the controls up for 73.2 s on average, and 276.3 s at the 95th percentile. Checks on a replica sent the new content in 37 of the 400.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The Zanzibar paper, Google's account of its authorization system, calls this the "new enemy" problem. Its second example is this story: someone is removed from a document, new content is added, and the removed person can see it "if the ACL check is evaluated with a stale ACL from before Bob's removal".
+    </p>
+    <p>
+      The cache and the replica do different damage. The cache changes only what the screen offers: in the book's model, an editor's next autosave was refused and the tab switched to read-only, so editors lost 2.6 s of typing on average. The replica decides what is sent, and a reader like Kalle has no autosave to tell them anything changed.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Push the removal, check at the token</h2>
+  <div class="tone-junior">
+    <p>
+      Fix each place on its own. For the screen: when someone loses access, the server sends a message to their open tab over the live connection the document already uses for collaboration, and the tab switches the document to read-only at once.
+    </p>
+    <p>
+      For the content: before the server sends anything, it checks access using data at least as new as the thing it is about to send.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A shorter cache only narrows the gap. In the book's model, a 30-second cache still left the controls up for 9.3 s on average, and a pushed removal brought them down in 0.3 s. Pushing removals alone still sent the new content in 37 of 400 revocations, because the push changes only the screen.
+    </p>
+    <p>
+      The server needs a consistency token. When Marisol saves, the permission service returns a token that stands for that moment, and the app stores it with the content. Every later check for that version passes the token, and the service must answer from data at least that new. The Zanzibar paper calls it a zookie: "If a content change is authorized, the check response includes a zookie for clients to store along with object contents and use for subsequent checks of the content version." With the token, the model sent new content in 0 of 400 revocations.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Another fix is to read the leader, the copy that takes every write, on every check. It also leaks 0 of 400, and in the book's model it costs 45.0 ms a check. Checking at the token averaged 5.1 ms over a typical day, against 5.0 ms on a replica with no token, because most content was written long enough ago that any replica has caught up past it. Only fresh content pays for the fresher read.
+    </p>
+    <p>
+      SpiceDB, an open-source system inspired by Zanzibar, calls its token a ZedToken and the mode <code>at_least_as_fresh</code>, which "will ensure that all data used for computing the response is at least as fresh as the point-in-time specified in the ZedToken." Its default for checks is <code>minimize_latency</code>, and its docs warn: "If used exclusively, this can lead to a window of time where the New Enemy Problem can occur."
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>A token in every save</h2>
+  <div class="tone-junior">
+    <p>
+      Tobiah made two changes to the document app. Removing someone now sends a message to that person's open tabs, which forget their saved answers for that document and switch it to read-only. And every save stores a token next to the content, which the server passes along whenever it checks who may read that version.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the demo, Kalle's removal is revocation 7 of 400. Marisol's budget arrived 8.0 s after the removal, Kalle's tab asked for it 0.1 s later, and the server's check read a replica 12.5 s behind. Kalle's controls stayed up for 268.1 s, until the cached answer ran out.
+    </p>
+    <p>
+      With the changes, the push turned Kalle's tab read-only at 0.3 s. The check for the budget carried the token from 8.0 s. The replica was older than that, so the service read fresher data and said no.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The token is plumbing. Every content write gets one, it is stored in the same write as the content, and every read of that content passes it on, including the live updates sent to people who have the document open. An update pushed to every subscriber without that check would leak in the same way the replica did.
+    </p>
+    <p>
+      Tobiah kept the five-minute cache for everything else. A grant that shows up late only hides a button for a while, and the push now handles every removal.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Permission answers cached for 5 minutes and checked on a replica (broken) vs. removals pushed to the tab and checks at the content's consistency token (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Replay 400 removals</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Replay 400 revocations" in both versions. Each square is one removal. A red square means the removed person was sent content added after they lost access.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Then press "Follow the next of the 37 leaks" to step through the removals a replica check leaked, starting with Kalle's. In the fixed version the same removals are refused, and each step says why.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Below the squares, the broken version shows that a 30-second cache and a pushed removal both still leak 37 of 400. The fixed version compares the token with reading the leader, and counts the refetches right after a write that needed the fresher read: 366 of 400, in the demo's run of the book's model.
+    </p>
+  </div>
+
+  {% demo {"title":"400 revocations of someone with a shared document open, with permission answers cached for 5 minutes and checked on a replica (broken) or removals pushed to the tab and checks at the content's consistency token (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo replays the book's model of 400 people losing access to a document they have open, and counts how long their controls stay up and how often they are sent content added after the removal.","broken":"Cache 5 minutes, check a replica","fixed":"Push, check at the token","label":"Showing: Push, check at the token"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Tell people what happened. When the push arrives, switch the document to read-only and say "Marisol removed your access to this document." An Edit button that stops working, or a save that fails with a bare error, explains nothing.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Push revocations, and let grants wait. A grant that arrives late hides a button someone could use, which is annoying. A revocation that arrives late shows controls or content the person has lost, which can be a breach.
+    </p>
+    <p>
+      Check the live channel as well. An update that carries new content to everyone subscribed to a document needs the same check at the token, for each person it goes to.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      In this sketch, <code>authz</code> is the app's own wrapper around the permission service. With SpiceDB, its two options map to <code>fully_consistent</code> and <code>at_least_as_fresh</code>.
+    </p>
+    <pre class="case-code"><code>app.put('/api/docs/:id', async (req, res) =&gt; {
+  const { allowed, token } = await authz.check(`doc:${req.params.id}`, 'edit', `user:${req.user.id}`, { fullyConsistent: true });
+  if (!allowed) return res.sendStatus(403);
+  await docs.save(req.params.id, { body: req.body.body, token }); // later reads of this version must be this fresh
+  res.sendStatus(204);
+});
+
+app.get('/api/docs/:id', async (req, res) =&gt; {
+  const saved = await docs.get(req.params.id);
+  const { allowed } = await authz.check(`doc:${saved.id}`, 'view', `user:${req.user.id}`, { atLeastAsFresh: saved.token });
+  if (!allowed) return res.sendStatus(403);
+  res.json(saved);
+});
+
+async function removeAccess(docId, userId, by) {
+  const token = await authz.remove(`doc:${docId}#editor@user:${userId}`);
+  await docs.setToken(docId, token);
+  live.toUser(userId, { type: 'access-removed', doc: docId, by });
+}
+
+live.on('access-removed', ({ doc, by }) =&gt; {
+  decisions.forget(doc); // this person's answers for this document only
+  editor.readOnly(doc, `${by} removed your access to this document.`);
+});</code></pre>
+    <pre class="case-code"><code>test('a removed editor is refused content added after the removal', async () =&gt; {
+  await removeAccess('plan', 'kalle', 'Marisol');
+  await save('plan', { body: 'Phase 2 budget' }, { as: 'marisol' });
+  replica.behindBy(12_500);
+  const res = await request(app).get('/api/docs/plan').set(signedInAs('kalle'));
+  expect(res.status).toBe(403);
+});</code></pre>
+    <p>
+      The token protects content written after the removal. A replica that has not caught up can still show Kalle the version from before the removal, and AuthZed, which makes SpiceDB, argues that a copy of something a person once had is harmless: "There is no new information to be gained." To close that gap as well, <code>removeAccess</code> stores a new token, which SpiceDB's docs list among the events that should update it: "Adding or removing access to the resource (e.g. writing a relationship)".
+    </p>
+    <p>
+      Some apps can skip the token. SpiceDB's docs say some workloads "might not be sensitive to wall-clock-based permission races", and a team wiki where nothing secret is added right after a removal may be one of them. The push to open tabs is still worth having there.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Marisol removed Kalle from a document Kalle had open, and Kalle's tab kept showing it as editable for minutes. What brought the controls down in 0.3 s in the fixed version?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Cutting the tab's permission cache from five minutes to 30 seconds</button>
+    <button class="case-check__opt" data-correct>A message from the server telling the open tab about the removal</button>
+    <button class="case-check__opt">The tab checking the content's token before it draws each control</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the server sends a message to the person's open tab over the live connection the document already uses, and the tab switches to read-only. In the book's model that took 0.3 s, where a 30-second cache still left the controls up for 9.3 s on average.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Removals are now pushed, so Kalle's tab is read-only within 0.3 s. Marisol then adds new content and the tab asks for it. If the server still checks access on a replica, how often is the new content sent in the book's model?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Never, because the tab has already switched itself to read-only</button>
+    <button class="case-check__opt">Only while the tab's five-minute cache has not run out yet</button>
+    <button class="case-check__opt" data-correct>In 37 of 400 removals, when the replica has not seen the removal</button>
+  </div>
+  <p class="case-check__why">The concept chapter: pushing removals alone still sent the new content in 37 of 400 revocations, because the push changes only the screen. The server's check decides what is sent, and on a replica it can miss a removal it has not seen yet.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Checking at the content's consistency token leaks 0 of 400, and so does reading the leader every time. Why does the token average 5.1 ms a check over a typical day, against 45.0 ms on the leader?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Most content is old enough that any replica has caught up past it</button>
+    <button class="case-check__opt">The browser keeps the token's answer, so most checks stay in the tab</button>
+    <button class="case-check__opt">The token lets the server skip checks for people who already had access</button>
+  </div>
+  <p class="case-check__why">The concept chapter: in the book's model the token averages 5.1 ms over a typical day because most content was written long enough ago that any replica has caught up past it. Only fresh content pays for the fresher read, and the leader costs 45.0 ms on every check.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A removal has to reach the open tab, and the server has to check with data as new as what it sends.</div>
+        <div class="tone-mid">Push revocations to open tabs, and check every read at the content's consistency token.</div>
+        <div class="tone-staff">A client cache only changes what people see. Store a token with every write, so checks on fresh content read fresh data and old content stays on fast replicas.</div>
+      </li>
+    </ul>
+  </div>
+</section>

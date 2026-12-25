@@ -1,0 +1,229 @@
+---
+description: "Updating on restart left installs 12 releases behind. A restart prompt and blocking versions over 2 behind cut the API's support window from 13 versions to 3."
+slug: twelve-releases-behind-and-still-open
+relatedCases:
+  - slug: deploy-skew-chunk-404
+  - slug: service-worker-stale
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The fix was on the laptop for months</h2>
+  <div class="tone-junior">
+    <p>
+      Ludmila's team makes a desktop mail app and ships a new version every two weeks. The app downloads each update by itself and installs it the next time the app starts.
+    </p>
+    <p>
+      Ingmar never quits it. The laptop sleeps at night and wakes in the morning, and Ingmar closes the window every evening, which on a Mac leaves the app running. When Ingmar wrote in about a bug, support found the app was 12 releases behind. The fix had been downloaded long ago and was still waiting for a restart.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A desktop mail app updates with Electron's autoUpdater. Each release downloads in the background, and the app never listens for the update-downloaded event. The docs allow that: "A successfully downloaded update will still be applied the next time the application starts."
+    </p>
+    <p>
+      In the book's model of 20,000 installs with a release every 14 days, that left 67.2% on the latest version on an average day, and the oldest 12 releases behind. Gunnar's sync API had to keep 13 versions working to serve 99.5% of installs.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Nobody on the team had chosen a support window of 13 versions. The update policy chose it. When an update waits for a restart, the oldest version in use is set by whoever goes longest without quitting, and no rule caps it.
+    </p>
+    <p>
+      In the demo the window grew by about one version a release, from 7 on day 90 to 13 on day 168. Thirteen was every release there had been. On day 179, 84 installs were still on the first one, so in a longer run the oldest would fall further behind.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Decide how far behind a client may fall</h2>
+  <div class="tone-junior">
+    <p>
+      A website gets its new version on the next page load. A desktop app keeps running its old code until it restarts, and a mail app can stay open for weeks. Laptops sleep instead of shutting down, and on a Mac, closing the window usually leaves the app running.
+    </p>
+    <p>
+      So the team picks how old a version may be and still work, and then makes that true in two ways. The app asks people to restart. The server stops very old versions from syncing until they update.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the book's model, installs restart daily (40%), weekly (40%) or about every 45 days (20%). Asking people to restart from 3 days after a release, which they accept on 8% of days, raised the share on the latest version from 67.2% to 74.6%. It cut the versions the API must support for 99.5% of installs from 13 to 5, though the oldest install was still 9 releases behind.
+    </p>
+    <p>
+      A minimum version that the server enforces closes that gap: anything more than 2 releases behind must update before it syncs. That cut the versions to support to 3, at 24.5 forced updates per 1,000 installs a month.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The two changes do different jobs. The prompt moves many installs a little closer to the latest. The minimum version moves almost nobody, 75.3% on the latest against 74.6%, and removes the oldest installs, which are what set the window. Every version inside the window is a contract the API keeps, the subject of the book's chapter on deployment skew.
+    </p>
+    <p>
+      Electron's tutorial shows a dialog with Restart and Later buttons as soon as update-downloaded fires. Waiting 3 days means most installs that restart daily have updated by themselves, so the prompt goes mostly to the people who need it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>A prompt, a floor and a kept draft</h2>
+  <div class="tone-junior">
+    <p>
+      Ludmila changed the app. Three days after a release, an app still on the old version asks once a day: restart now, or not today. Gunnar, who runs the sync API the app talks to, changed it to refuse any version more than 2 releases behind.
+    </p>
+    <p>
+      A refused app shows a screen saying an update is needed, saves what the person was typing, and restarts into the new version. Ingmar said "not today" a few times, then said yes.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      With the prompt and the minimum version in place, the share of installs on the latest version went from 67.2% to 75.3% in the demo. The oldest install went from 12 releases behind to 2, and the versions Gunnar's API had to keep working went from 13 to 3.
+    </p>
+    <p>
+      The cost was 1,473 forced updates from day 90 to day 179 across 20,000 installs, which is 24.5 per 1,000 installs a month. Each one is a restart the person did not choose.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The change mattered most for installs that restart about every 45 days: in the demo they ran the latest version on 15.8% of days before and 42.9% after. Installs that restart daily stayed at 97.1% under every policy, because they had always updated by themselves.
+    </p>
+    <p>
+      Ludmila, who looks after the desktop app, first made the forced update call quitAndInstall straight away, and a tester lost a half-written email. Electron's docs say quitAndInstall will "close all application windows first", and that in this case "the before-quit event is not emitted before all windows are closed". The app now saves drafts in the before-quit-for-update event.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Updates wait for a restart, so the API supports 13 versions (broken) vs. a restart prompt after 3 days and a block on versions more than 2 releases behind, so it supports 3 (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Run 180 days of releases</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Run 180 days" in both versions. The first figure is the share of installs on the latest version. The chart shows how many versions the API had to keep working on each day.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Then read the restart habits. In the broken version, installs that restart about every 45 days ran the latest version on 15.8% of days. The fixed version lists what each step changed: the prompt, then the block.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      This is the book's model, run live with its seeds: 20,000 installs, measured over the second half of 180 days. Updates download on release day and restart habits never change. The broken chart can't go above 13, because the run starts with the first release on day 0, so 12 releases behind is as old as an install can get here.
+    </p>
+  </div>
+
+  {% demo {"title":"Twenty thousand installs of a desktop app over 180 days, with updates installed on the next restart (broken) or a restart prompt and a minimum version (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo runs the book's model of 20,000 desktop installs over 180 days, first installing updates on the next restart, then adding a restart prompt and a minimum version.","broken":"Install on restart","fixed":"Ask, then block","label":"Showing: Ask, then block"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Make the prompt easy to refuse, and ask again the next day. Say what a restart costs, such as a few seconds with drafts kept, and show the prompt when the person is not typing.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Send the app's version with every request, so the API can count installs by version. The support window is then something you measure: the newest versions that together cover 99.5% of installs. Set the minimum version from it, and move it up with each release.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Four lines in Electron's autoUpdater docs shape the forced path. quitAndInstall "should only be called after update-downloaded has been emitted", so an app refused before its download finished checks for the update once and waits for that event; the docs warn that calling checkForUpdates twice "will download the update two times". On update-downloaded, "With Squirrel.Windows only releaseName is available", so record when the download finished instead of reading a release date. And "There is no built-in support for auto-updater on Linux", so a restart prompt has nothing to install there, and the server's minimum version still applies.
+    </p>
+    <pre class="case-code"><code>// main.js
+const { autoUpdater, dialog, ipcMain } = require('electron');
+const { once } = require('node:events');
+const DAY = 24 * 60 * 60 * 1000;
+let downloadedAt = 0;
+
+autoUpdater.on('update-downloaded', () =&gt; { downloadedAt = Date.now(); });
+autoUpdater.on('before-quit-for-update', () =&gt; flushDrafts()); // windows close next
+
+setInterval(async () =&gt; {
+  if (!downloadedAt || Date.now() - downloadedAt &lt; 3 * DAY) return;
+  const { response } = await dialog.showMessageBox({
+    buttons: ['Restart now', 'Not today'],
+    message: 'An update is ready. Restarting takes a few seconds, and your drafts are kept.',
+  });
+  if (response === 0) autoUpdater.quitAndInstall();
+}, DAY);
+
+ipcMain.handle('update-required', async () =&gt; {
+  if (!downloadedAt) {
+    const ready = once(autoUpdater, 'update-downloaded');
+    autoUpdater.checkForUpdates();
+    await ready;
+  }
+  autoUpdater.quitAndInstall();
+});</code></pre>
+    <pre class="case-code"><code>// sync API: the minimum version rises with each release
+const accepts = (release, latest) =&gt; release &gt;= latest - 2;
+
+test('the API takes the newest 3 releases and refuses older ones', () =&gt; {
+  expect([42, 41, 40].every((r) =&gt; accepts(r, 42))).toBe(true);
+  expect(accepts(39, 42)).toBe(false);
+});</code></pre>
+    <p>
+      An app people quit every day may need neither change. In the demo, installs that restart daily ran the latest version on 97.1% of days with no prompt and no block.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A desktop app downloads each update in the background and installs it the next time the app starts. Why were some installs still 12 releases behind?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The download kept failing, so the new version never reached them</button>
+    <button class="case-check__opt" data-correct>The app rarely started again, because people almost never quit it</button>
+    <button class="case-check__opt">The update server sends each new release to only a few laptops</button>
+  </div>
+  <p class="case-check__why">The hook chapter: the fix had been downloaded long ago and was waiting for a restart, and a laptop that sleeps and wakes, with a window closed on a Mac, never restarts the app. In the book's model, installing on the next restart left the oldest installs 12 releases behind.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A restart prompt raised the share on the latest version to 74.6% and cut the API's window from 13 versions to 5. Why add a minimum version as well?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Blocking moves far more people to the latest version than a prompt does</button>
+    <button class="case-check__opt">The prompt never reaches people who restart only every 45 days or so</button>
+    <button class="case-check__opt" data-correct>Some people keep saying no, and the oldest install was still 9 releases behind</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the prompt moves many installs closer to the latest, and the minimum version removes the oldest ones. Blocking versions more than 2 releases behind raised the share on the latest only from 74.6% to 75.3%, but cut the oldest install from 9 releases behind to 2 and the window to 3 versions.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">The API refuses a client more than 2 releases behind, and the app must update now. What should its forced-update path do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Wait for update-downloaded if needed, and save drafts in before-quit-for-update</button>
+    <button class="case-check__opt">Call checkForUpdates twice, so the newest build is sure to be on disk</button>
+    <button class="case-check__opt">Save drafts in before-quit, which fires before the windows are closed</button>
+  </div>
+  <p class="case-check__why">The story and fe-depth chapters: Electron's docs say quitAndInstall should only be called after update-downloaded has been emitted, that it closes all application windows first, and that the before-quit event is not emitted before they close in that case. They also warn that calling checkForUpdates twice downloads the update two times.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A downloaded update does nothing until the app restarts, and many people rarely restart.</div>
+        <div class="tone-mid">Ask people to restart a few days after a release, and refuse versions too old to support.</div>
+        <div class="tone-staff">Your update policy sets the API's support window, so choose the window and enforce it with a minimum version.</div>
+      </li>
+    </ul>
+  </div>
+</section>

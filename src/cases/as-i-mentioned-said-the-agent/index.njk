@@ -1,0 +1,228 @@
+---
+description: "Over 316 interruptions in the demo, a voice agent thought callers heard 14.9 unplayed words on average. Cut at audio received: 12.4. Cut at audio played: none."
+slug: as-i-mentioned-said-the-agent
+relatedCases:
+  - slug: voice-ui-push-to-talk
+  - slug: streaming-tokens-ui-buffer
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>"As I mentioned"</h2>
+  <div class="tone-junior">
+    <p>
+      Ulrich asked the voice agent on his energy supplier's website how to move his contract to a new flat. It began: "Sure, I can help you move your contract." He cut in to ask whether it could start on Monday, and the agent stopped talking.
+    </p>
+    <p>
+      Its reply began: "Yes, Monday works. As I mentioned, send a meter reading from the old flat on the day you move." It had never mentioned a meter reading to him.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the demo below, the agent's answer is 40 words long, and Ulrich hears 8 of them before the page stops the sound. The agent's conversation history still holds all 40. So the model behind the agent believes he heard the whole answer, meter reading included, and refers back to it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The stop itself worked. In the demo, the page lowers the agent's voice 150 ms into Ulrich's speech and stops it at 500 ms, the policy that handled every interruption in the book's chapter. What failed came after the stop: the page never told the server how much of the answer had played.
+    </p>
+    <p>
+      The page reaches the Realtime API through the team's own server over WebSockets. On that kind of connection, OpenAI's Realtime guide says, the client manages playback and has to handle the truncation itself.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Keep only what was played</h2>
+  <div class="tone-junior">
+    <p>
+      A voice agent writes its answer much faster than it can say it. When you cut in, part of the answer has been spoken, part is waiting on your device, and part may not exist yet.
+    </p>
+    <p>
+      The model only knows what its history says. If the history keeps the whole answer, the model thinks you heard all of it. So the history has to end where the sound stopped.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      OpenAI's Realtime API reference says the server produces audio faster than real time, and gives the client an event for an interruption: <code>conversation.item.truncate</code>. It carries the interrupted item's id, <code>content_index</code> 0 and <code>audio_end_ms</code>, the milliseconds of audio that were played. The server cuts the audio there and deletes its text transcript, so no text the user didn't hear stays in the context.
+    </p>
+    <p>
+      In the book's model of 316 interrupted turns, keeping the answer as generated leaves the agent believing the user heard 14.9 words they never heard, on average. The worst turn has 47, and 193 turns have 10 or more.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The number has to be the playback position, which only the client knows. The audio the client has received is a larger number. Audio arrives faster than it plays, so the page often holds seconds of it that nobody has heard yet; the book's model streams at four times real time.
+    </p>
+    <p>
+      Cutting at the audio received barely helps there: 12.4 unheard words on average, 35 at most, and 179 turns with 10 or more. Cutting at the audio played leaves none.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Two fixes, one that worked</h2>
+  <div class="tone-junior">
+    <p>
+      Thea builds the voice page. Her first fix cut the agent's history at the end of the audio the page had received. She replayed Ulrich's call in a test, and the agent still said "As I mentioned". The meter-reading sentence had reached the page before he cut in, so it stayed in the history, although it never played.
+    </p>
+    <p>
+      Her second fix cut the history at the audio the page had played. In the same test, the agent asks for the new address and tells Ulrich about the meter reading for the first time.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The page plays each chunk of the answer with Web Audio, scheduled on the audio context's clock with <code>start(when)</code>. The played duration is how much of each scheduled chunk lies before the clock's current time.
+    </p>
+    <p>
+      The server's voice detection runs with <code>interrupt_response: false</code>, so the answer keeps going until the page decides to stop it, as OpenAI's guide describes. When a caller really cuts in, the page stops every queued chunk and sends the played duration to the team's server. The server sends <code>response.cancel</code> if the answer is still being generated, then <code>conversation.item.truncate</code>. In the demo that is <code>audio_end_ms: 3100</code>, where the first fix sent 12400.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Valdis runs the server between the page and the Realtime API. He made every stop write one log line: the item id, the <code>audio_end_ms</code> the page sent, and how much audio had gone to the page by then. A stop with no truncate in the log is a bug report by itself. A truncate equal to the audio sent most likely means someone is reading the wrong counter again.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">After an interruption the history keeps the whole answer, or all the audio the page received (broken) vs. is cut at the audio actually played, sent as audio_end_ms (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Cut in on Ulrich's call</h2>
+  <div class="tone-junior">
+    <p>
+      In the broken version, press "Keep the whole answer" and read the agent's reply to Ulrich. Then switch to the fixed version and press "Cut at the audio played".
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Back in the broken version, press "Cut at the audio received" as well. At 3.1 s the page holds 24 words it hasn't played, the meter reading among them, so they stay in the history. The line at the bottom runs the book's 316 interrupted turns through the same functions.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The model is the book chapter's: audio reaches the page at four times real time, words are spoken at 2.6 a second, and the stop time is the playback position. The agent's reply is scripted. It says "As I mentioned" whenever its history holds the meter reading.
+    </p>
+  </div>
+
+  {% demo {"title":"Ulrich's call and 316 interrupted turns, with the agent's history kept as sent (broken) or cut at the audio played (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo interrupts a voice agent's answer and shows what its history says the caller heard, kept as sent or cut at the audio played.","broken":"Count what was sent","fixed":"Count what was played","label":"Showing: Count what was played"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Stop the sound at once when the caller really cuts in, and throw away the audio still queued for that answer, as OpenAI's guide says. A chunk that plays after the stop makes the agent talk over the caller.
+    </p>
+    <p>
+      Then cut the history at the same moment. The caller never heard anything past it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Record where each chunk starts on the audio clock, and add up what lies before the current time. That handles gaps too: when a chunk arrives late, the clock moves on in silence, and the sum leaves the silence out.
+    </p>
+    <pre class="case-code"><code>const chunks = []; // this answer's chunks, in seconds on the audio clock
+let end = 0;
+function enqueue(buffer) {
+  const src = ctx.createBufferSource();
+  src.buffer = buffer;
+  src.connect(ctx.destination);
+  end = Math.max(end, ctx.currentTime);
+  src.start(end);
+  chunks.push({ src, at: end, duration: buffer.duration });
+  end += buffer.duration;
+}
+const playedMs = (now) =&gt;
+  Math.round(chunks.reduce((s, c) =&gt; s + Math.min(c.duration, Math.max(0, now - c.at)), 0) * 1000);
+
+function onBargeIn(itemId) {
+  const audioEndMs = playedMs(ctx.currentTime);
+  chunks.forEach((c) =&gt; c.src.stop());
+  chunks.length = 0;
+  end = 0;
+  server.send(JSON.stringify({ type: 'barge-in', itemId, audioEndMs }));
+}
+
+// the team's server passes the page's number on
+if (msg.type === 'barge-in') {
+  if (generating) realtime.send(JSON.stringify({ type: 'response.cancel' }));
+  realtime.send(JSON.stringify({ type: 'conversation.item.truncate', item_id: msg.itemId, content_index: 0, audio_end_ms: msg.audioEndMs }));
+}</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      MDN says an audio context's <code>currentTime</code> marks the start of the next block to be processed, so it runs a little ahead of the speaker. <code>getOutputTimestamp()</code> returns <code>contextTime</code>, the frame the output device is playing, on the same clock. The gap is the output latency, which MDN says varies with the platform and hardware. A page that plays the answer through an audio element reads that element's <code>currentTime</code> instead, which MDN calls an approximation of the playback position.
+    </p>
+    <p>
+      Over WebRTC or SIP, OpenAI's guide says the server manages the output buffer, knows how much has played, and truncates unplayed audio by itself when the user interrupts. The client's count is for WebSocket connections. It also has a ceiling: the reference says an <code>audio_end_ms</code> past the audio's actual duration gets an error, and the audio played can never pass the audio sent.
+    </p>
+    <p>
+      The transcript is the open end. The guide says the model can't line up transcript and audio precisely, so truncating removes the unplayed text without handing back a cut-down transcript. A page that shows captions has to decide for itself what they show after a stop.
+    </p>
+    <pre class="case-code"><code>test('after a stop, the history holds only the words that were played', () =&gt; {
+  const r = callAfterStop(CALL, 'truncate to the audio played');
+  expect([r.audioEndMs, r.kept, r.unheard]).toEqual([3100, 8, 0]);
+  expect(nextReply(r.text)).not.toContain('As I mentioned');
+});</code></pre>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A caller cuts in after hearing 8 words of a 40-word answer, and the page stops the sound. In the broken version, what does the agent's history say the caller heard?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>All 40 words, as the model wrote them</button>
+    <button class="case-check__opt">The 8 words that played before the stop</button>
+    <button class="case-check__opt">Nothing, since the answer was cut off</button>
+  </div>
+  <p class="case-check__why">The hook chapter: the agent's history still held all 40 words, so the model believed Ulrich heard the whole answer and referred back to the meter reading. The concept chapter adds that the model only knows what its history says.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A page plays a voice agent's audio that arrives over a WebSocket, and the caller cuts in. Which number belongs in audio_end_ms?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The audio the page has received, by its byte count</button>
+    <button class="case-check__opt" data-correct>The audio the page has played, by its audio clock</button>
+    <button class="case-check__opt">The audio the server made before the caller spoke</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the number has to be the playback position, which only the client knows. In the book's model, cutting at the audio received still leaves 12.4 unheard words on average, and cutting at the audio played leaves none.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">The same agent moves to a WebRTC connection. According to OpenAI's guide, what truncates the unplayed audio when the user interrupts?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The page, with its own truncate event as before</button>
+    <button class="case-check__opt">Nothing, so the history keeps the whole answer</button>
+    <button class="case-check__opt" data-correct>The server, which manages the output buffer</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: over WebRTC or SIP, OpenAI's guide says the server manages the output buffer, knows how much has played, and truncates unplayed audio by itself. Over a WebSocket, the client has to.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">When someone cuts in, the agent should remember only what they heard.</div>
+        <div class="tone-mid">Cut the history at the audio played, read from the audio clock, and send it as audio_end_ms.</div>
+        <div class="tone-staff">Only the client knows what played: sum the chunks before the clock, stop the queue, and never send the received count.</div>
+      </li>
+    </ul>
+  </div>
+</section>

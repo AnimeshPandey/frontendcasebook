@@ -1,0 +1,212 @@
+---
+description: "Trusting citations showed 246.5 unsupported sentences per 1,000 as cited. Checking each quote and its numbers showed 0.0, and flagged 39.5 supported ones."
+slug: a-real-quote-beside-the-wrong-number
+relatedCases:
+  - slug: rag-on-your-design-system
+  - slug: structured-output-json
+  - slug: tool-call-panel-transparency
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Cited, and never opened</h2>
+  <div class="tone-junior">
+    <p>
+      Zofia works in finance. She asked the company assistant how renewals went in Q3, and copied the first sentence of its answer into the board pack: renewals reached 42% of the contracts due.
+    </p>
+    <p>
+      The sentence ended with a small link to the Q3 renewals report, and the report said 41%. Nobody had opened the link. The assistant put one on every sentence of every answer, and after a few weeks people stopped clicking them.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The citation was real. Its quote, "41% of contracts due in Q3 were renewed", is in the report word for word. The model wrote 42% in the sentence beside it, and the answer panel showed whatever citation the model attached.
+    </p>
+    <p>
+      The book's model builds 2,000 answers with a cited quote on every sentence. Trusting every citation shows 246.5 of every 1,000 sentences as cited when their quote does not support them.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The first fix proposed was to check that each quote appears exactly in its source. That check passes Zofia's sentence, because her quote is exact.
+    </p>
+    <p>
+      In the book's model, exact matching still shows 60.0 unsupported sentences per 1,000 as cited, and every one of them has a number that differs from its quote. It also flags 143.8 supported sentences per 1,000, because the model changed the quote's case or spacing, or paraphrased it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Check the quote, then the numbers</h2>
+  <div class="tone-junior">
+    <p>
+      A citation says: this sentence comes from this quote, in this document. Checking it takes three steps. The document has to be one the assistant was given for this answer. The quote has to be in that document. Every number in the sentence has to be in the quote.
+    </p>
+    <p>
+      The third step is the one that catches 42% beside a quote that says 41%.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The book's chapter compares four checks on the same 2,000 answers. In its model, 24% of citations do not support their sentence, and 14% support it but are reformatted or paraphrased.
+    </p>
+    <p>
+      Trusting every citation shows 246.5 unsupported sentences per 1,000 as cited. Checking that the cited source was in the context shows 197.4. Requiring the exact quote shows 60.0, and flags 143.8 supported sentences. Normalising case, whitespace and curly quotes on both sides, then requiring the sentence's numbers in the quote, shows 0.0 and flags 39.5, all of them paraphrased quotes.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Anthropic's citations API does part of this for you. The API extracts the cited text itself and returns where it sits: a character range in plain text, a page range in a PDF, or a block range in custom content. Its docs say citations are "guaranteed to contain valid pointers to the provided documents".
+    </p>
+    <p>
+      That removes invented quotes and quotes credited to the wrong document. The guarantee covers the pointer. The sentence beside it is still the model's own writing, so a real quote can sit next to a misstated number, and the number check still has to run.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Unverified, and saying why</h2>
+  <div class="tone-junior">
+    <p>
+      Wendell, who builds the answer panel, made it check every citation before showing it. A citation that passes looks the same as before. One that fails is marked Unverified, with the reason, and the sentence stays in the answer so the reader can judge it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Wendell's first version matched quotes exactly. It caught a citation to a plan the model was never given and a pricing-memo quote credited to the report. It passed Zofia's 42%, and it marked a correct sentence about the Annual Plus discount as unverified, because the model had typed straight quotes where the report had curly ones.
+    </p>
+    <p>
+      The second version evens out case, spaces and curly quotes on both sides, then looks for each of the sentence's numbers in the quote. 42% is nowhere in "41% of contracts due in Q3 were renewed", so the sentence is flagged.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Abebe, who runs the assistant's service, wanted flagged sentences dropped from the answer. They kept them, marked, as the book's chapter advises, because the 39.5 per 1,000 that its model flags are all paraphrases that do support their sentence.
+    </p>
+    <p>
+      The panel now logs the reason for each flag. A rise in "number not in the quote" after a model change shows up in the log before anyone pastes a figure.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Show every citation the model attaches (broken) vs. show it as verified only when the normalised quote is in its source and holds the sentence's numbers (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Check Zofia's answer</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Show Zofia's answer" in both versions. Find the 42% sentence and read what each panel says about it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Then press "Check 2,000 answers" to run the book's model, and "Compare the four checks" to see what each check lets through and what it flags.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Zofia's six sentences show six of the model's seven kinds of citation, one each, so their rates mean nothing. The seventh kind, a quote the model invented, appears only in the 2,000-answer run, which has 11,978 sentences. The counts per 1,000 come from the book's own functions.
+    </p>
+  </div>
+
+  {% demo {"title":"Six cited sentences and 2,000 model answers, shown as cited without a check (broken) or checked for the normalised quote and the sentence's numbers first (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo checks the citations in an assistant's answer, first by trusting them and then by looking for each quote and its numbers in the source.","broken":"Show every citation","fixed":"Check, then show","label":"Showing: Check, then show"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Make checking cheap for the reader. Each citation should open its source with the quote highlighted, and an unverified one should say why in plain words, such as "42% is not in the quote".
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The book's challenge for this chapter goes further than the demo. It also evens out dashes and thousands separators, so a quote that says $4200000 matches a source that says $4,200,000. A sentence with several citations counts as supported when at least one quote was found and every number in the sentence is in a quote that was found.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Normalise both sides the same way. The same visible é can be one character or an e followed by a combining accent, and <code>includes()</code> fails across the two until both strings go through <code>normalize('NFC')</code>. NFKC also folds a ligature such as ﬀ into ff, and Unicode's UAX #15 warns that it erases formatting distinctions, such as a superscript 5 becoming a plain 5. Compare normalised copies, and show the original text.
+    </p>
+    <pre class="case-code"><code>const normalise = (s) =&gt; s.toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
+const numbersIn = (s) =&gt; s.match(/\b\d+(?:\.\d+)?%?/g) ?? [];
+
+function verified(sentence, sources) {
+  return sentence.citations.some(({ source, quote }) =&gt; {
+    const doc = sources[source];
+    if (doc === undefined) return false; // never given to the model
+    const q = normalise(quote);
+    return normalise(doc).includes(q) &amp;&amp; numbersIn(sentence.text).every((n) =&gt; numbersIn(q).includes(n));
+  });
+}</code></pre>
+    <pre class="case-code"><code>test("Zofia's 42% fails although its quote is exact", () =&gt; {
+  const sources = ['Q3 renewals report. 41% of contracts due in Q3 were renewed.'];
+  const quote = '41% of contracts due in Q3 were renewed';
+  const sentence = { text: 'Renewals reached 42% of the contracts due in Q3.', citations: [{ source: 0, quote }] };
+  expect(sources[0].includes(quote)).toBe(true);
+  expect(verified(sentence, sources)).toBe(false);
+});</code></pre>
+    <p>
+      These checks compare text, and the book lists that as a limit of its model: they don't test whether the sentence's meaning follows from the quote. "APAC renewals held steady" passes beside a real quote that says APAC renewals fell by a third, because the sentence has no number to check. For answers that people read once and discard, the source check may be enough; the number check earns its place where figures get copied into other documents.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">An assistant's sentence says renewals reached 42%, and its cited quote, copied word for word from the report, says 41%. Which check catches it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Checking that the cited document was one the assistant was given</button>
+    <button class="case-check__opt">Checking that the quote appears word for word in the cited document</button>
+    <button class="case-check__opt" data-correct>Checking that every number in the sentence also appears in its quote</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the document has to be one the assistant was given, the quote has to be in it, and every number in the sentence has to be in the quote. Zofia's quote was in the report word for word, so only the number check flags 42%.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">In the book's model of 2,000 answers, what happens when a citation is shown only if its quote appears exactly in the cited source?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>60.0 unsupported per 1,000 still show as cited, and 143.8 supported are flagged</button>
+    <button class="case-check__opt">Every unsupported sentence is caught, and only the paraphrased quotes are flagged</button>
+    <button class="case-check__opt">Only citations to documents the model was never given still show as cited</button>
+  </div>
+  <p class="case-check__why">The hook and concept chapters: exact matching shows 60.0 unsupported sentences per 1,000 as cited, each with a number that differs from its quote, and flags 143.8 supported ones because the model changed case or spacing or paraphrased.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Your assistant uses Anthropic's citations API, which extracts the cited text and returns where it sits in the document. Which check do you still need?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">That the cited text exists in the document, since the location can be wrong</button>
+    <button class="case-check__opt" data-correct>That every number in the sentence appears in the text it cites</button>
+    <button class="case-check__opt">None, since the API guarantees the citation supports the sentence</button>
+  </div>
+  <p class="case-check__why">The concept chapter: the docs say citations are guaranteed to contain valid pointers to the provided documents, which removes invented quotes and quotes credited to the wrong document. The sentence beside the quote is still the model's own writing, so the number check stays.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A link on every sentence proves nothing until something checks the link.</div>
+        <div class="tone-mid">Before showing a citation, find the normalised quote in its source and the sentence's numbers in the quote.</div>
+        <div class="tone-staff">Let the API vouch for where a quote is, check the sentence against it yourself, and mark failures unverified with the reason.</div>
+      </li>
+    </ul>
+  </div>
+</section>
