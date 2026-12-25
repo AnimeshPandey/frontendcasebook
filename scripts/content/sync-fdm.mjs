@@ -6,8 +6,8 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-export const FDM_TAG = 'v3.1.2';
-export const FDM_SOLUTIONS = 'f8494f10f715fc780b550842d8b47b4bd0c6938e';
+export const FDM_TAG = 'v3.2.0';
+export const FDM_SOLUTIONS = '5edaf889857bc32b1059890576a6c6052d88d725';
 const REPO = 'AnimeshPandey/frontend-design-mastery';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const OUT = path.join(ROOT, 'src/_data/fdm');
@@ -48,6 +48,8 @@ export function parseDemoTables(text) {
   }
   return tables;
 }
+
+export const diagramAlt = (md, title) => md.match(/!\[([^\]]+)\]\(diagram\.svg\)/)?.[1] ?? `Diagram: ${title}`;
 
 export function num(cell = '') {
   const of = cell.trim().match(/^([\d,]+) of [\d,]+$/);
@@ -115,7 +117,7 @@ function chapters(dir) {
     const svg = read(dir, `${c.dir}/diagram.svg`);
     fs.writeFileSync(path.join(DIAGRAMS, `${c.slug}.svg`), svg);
     const [, w = 800, h = 220] = svg.match(/<svg[^>]*?width="(\d+)"[^>]*?height="(\d+)"/) || [];
-    md = md.replace(/!\[[^\]]*\]\(diagram\.svg\)/, `<figure class="book-diagram"><a href="/fdm/diagrams/${c.slug}.svg"><img src="/fdm/diagrams/${c.slug}.svg" alt="Diagram: ${title.replace(/&/g, '&amp;').replace(/"/g, '&quot;')} (opens full size)" width="${w}" height="${h}" loading="lazy"></a></figure>`);
+    md = md.replace(/!\[[^\]]*\]\(diagram\.svg\)/, `<figure class="book-diagram"><a href="/fdm/diagrams/${c.slug}.svg"><img src="/fdm/diagrams/${c.slug}.svg" alt="${diagramAlt(md, title).replace(/&/g, '&amp;').replace(/"/g, '&quot;')} (opens full size)" width="${w}" height="${h}" loading="lazy"></a></figure>`);
     Object.assign(c, {
       title,
       level: meta ? meta[1] : '',

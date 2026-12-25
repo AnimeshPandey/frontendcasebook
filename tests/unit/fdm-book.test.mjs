@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'module';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { parseDemoTables, num, challengeBlocks, splitDiff, checkRecord, comparisons, thirdIn } from '../../scripts/content/sync-fdm.mjs';
+import { parseDemoTables, num, challengeBlocks, splitDiff, checkRecord, comparisons, thirdIn, diagramAlt } from '../../scripts/content/sync-fdm.mjs';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -131,5 +131,14 @@ describe('comparisons and thirdIn', () => {
     const log = '## v3.1.0\n\n- Chapters 53-55, 67 and 134 each add a third comparison, as 01-41 did.\n\n## v2.8.0\n\n- Chapters 01-02 each add a third comparison';
     assert.deepEqual(thirdIn(log, 'v3.1.0'), ['53', '54', '55', '67', '134']);
     assert.deepEqual(thirdIn(log, 'v9'), []);
+  });
+});
+
+describe('diagramAlt', () => {
+  it('keeps the README alt text, which names the boxes', () => {
+    assert.equal(diagramAlt('x\n\n![Diagram: LCP, then INP, then CLS](diagram.svg)\n', 'Web Vitals'), 'Diagram: LCP, then INP, then CLS');
+  });
+  it('falls back to the title when the README gives none', () => {
+    assert.equal(diagramAlt('![](diagram.svg)', 'Web Vitals'), 'Diagram: Web Vitals');
   });
 });
