@@ -1,6 +1,6 @@
 # 6. Demos share a kit
 
-Status: accepted, 22 Dec 2026 (batch 1), 23 Dec 2026 (batch 2), 24 Dec 2026 (batches 3 to 5), 25 Dec 2026 (batches 6 to 9)
+Status: accepted, 22 Dec 2026 (batch 1), 23 Dec 2026 (batch 2), 24 Dec 2026 (batches 3 to 5), 25 Dec 2026 (batches 6 to 9, the kit's own stylesheet)
 
 ## Context
 
@@ -11,6 +11,8 @@ Each of 261 demos styled its own buttons and status labels inline: 3,302 inline 
 `src/assets/css/demo-kit.css` holds the shared demo pieces on tokens: `dk-btn` (and `dk-btn--primary`), status colours `dk-ok`, `dk-bad`, `dk-warn`, and one-declaration utilities for spacing, type, colour, borders and layout. `src/assets/js/demos/kit/kit.js` has HTML helpers for new demos. Demos move over in batches; each batch is proven by rendering every replaced style and its class side by side and comparing computed styles, plus a box-by-box comparison of the demos before and after.
 
 `markStates` also reads the kit's status classes, and is removed when the last batch lands.
+
+The kit is its own stylesheet, not part of the shared bundle: `demo-loader.js` adds it the first time a page runs a demo, and shows the demo once it applies.
 
 ## Consequences
 
@@ -31,3 +33,5 @@ Batch 7 (performance and Core Web Vitals, networking) moved 183 inline styles in
 Batch 8 (agentic AI and agent architecture) moved 141 inline styles in 23 demos: 1,242 to 1,101. Besides buttons' block padding, the two buttons in `evals-for-ui-diffs`, each disabled at one point, now show the default cursor while disabled: an inline `cursor:pointer` used to outrank the house rule for disabled demo buttons, which `dk-btn` does not. Disabled `dk-btn` buttons in earlier batches already behave this way. Bundle: 238,178 to 242,110 bytes, 43,374 to 43,862 gzipped (+488).
 
 Batch 9 (AI in the frontend, psychology and perception) moved 226 inline styles in 26 demos: 1,101 to 875. Its first comparison found three places where a house rule in `look-case.css` hid an inline value that a class would show, and the codemod now leaves each one alone. A label's `font-weight` stays inline, because the label rule's weight outranks a utility. On token-background buttons the `!important` rule hid inline border and background values, so those are dropped rather than turned into classes. A token-background button in a demo whose script writes any style stays inline: the write re-serializes the attribute (`background: var(`), and the house rule's attribute match stops applying. A scan of every merged demo found no button of the third kind. Besides buttons' block padding, the Run button in `fallback-model-degraded` shows the default cursor while disabled, as in batch 8. Bundle: 242,110 to 247,590 bytes, 43,862 to 44,503 gzipped (+641).
+
+On 25 Dec the kit left `casebook-bundle.css`. `demo-loader.js` adds `/assets/css/demo-kit.css` the first time a page runs a demo, and shows the demo only once the sheet has loaded, or after 4 seconds if it never does, so a demo never appears unstyled. Every page asks for the same URL, so a browser fetches it once. The styleguide links it in its head, being the only page with kit classes in its HTML. Pages without a demo, such as the hub, Tools and Writing, no longer download the kit; the home page does, for the demo on its bench. The shared bundle goes from 247,624 to 202,633 bytes as built, and from 199,312 to 159,008 minified as deployed (34,078 to 28,796 gzipped). `demo-kit.css` alone is 44,971 bytes as built and 40,305 minified (5,713 gzipped).

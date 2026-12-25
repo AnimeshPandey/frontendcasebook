@@ -17,6 +17,7 @@ const ASSETS = [
   'assets/js/case-continue.js',
   'assets/css/casebook.css',
   'assets/css/casebook-bundle.css',
+  'assets/css/demo-kit.css',
   'assets/css/hub-filters.css',
   'assets/css/casey-motion.css',
   'assets/css/casebook-progression.css',

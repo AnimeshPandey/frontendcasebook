@@ -37,14 +37,28 @@ function markStates(root) {
   later();
 }
 
+// One cached sheet for every page with a demo; the demo waits for it so it never shows unstyled.
+const KIT = new URL('../css/demo-kit.css?v=__AP_BUILD_ID__', import.meta.url).href;
+let kit;
+function kitSheet() {
+  return kit ||= new Promise((done) => {
+    let l = document.querySelector('link[href*="/assets/css/demo-kit.css"]');
+    if (l?.sheet) return done();
+    if (!l) document.head.append(l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: KIT }));
+    l.addEventListener('load', done, { once: true });
+    l.addEventListener('error', done, { once: true });
+    setTimeout(done, 4000);
+  });
+}
+
 export function load(root) {
   if (root.dataset.loaded) return;
   root.dataset.loaded = '1';
   const slug = root.dataset.demoSlug;
   const interactive = root.querySelector('.case-demo__interactive');
 
-  return import(`./demos/${slug}.js`)
-    .then(m => {
+  return Promise.all([import(`./demos/${slug}.js`), kitSheet()])
+    .then(([m]) => {
       if (typeof m.initDemo === 'function') {
         if (interactive) interactive.removeAttribute('hidden');
         return Promise.resolve(m.initDemo(root, root.dataset)).then(() => { runnerFirst(root); markStates(root); });
