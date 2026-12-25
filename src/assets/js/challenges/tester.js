@@ -290,6 +290,7 @@
       listen();
       // Firefox can load a frame before giving it a size, and CSS animations need one.
       do await clock.settle(); while (!innerWidth);
+      await clock.paint();
       const result = { pass: true, steps };
       try {
         await test.run(t);

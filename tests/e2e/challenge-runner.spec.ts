@@ -98,6 +98,25 @@ test.describe('the answers', () => {
     expect(outcome).toMatchObject({ pass: true });
   });
 
+  test('a page is told its size before a test starts', async ({ page, browserName }) => {
+    test.skip(browserName !== 'firefox', 'Only Firefox runs a page before its frame has a size.');
+    await openLab(page);
+    const main = `const box = document.body.appendChild(document.createElement('div')); let told = 0;
+      new ResizeObserver(([e]) => { told = e.contentRect.width; }).observe(box); window.told = () => [told, box.clientWidth];`;
+    const tests = `export default [{ id: 'told', async run(t) { const [told, width] = window.told(); t.equal(told, width, 'the width the page was told'); } }];`;
+    const outcome = await page.evaluate(async ({ main, tests }) => {
+      const { lab } = window as any;
+      const { data } = lab;
+      const host = document.createElement('div');
+      host.style.display = 'none';
+      document.body.append(host);
+      setTimeout(() => { host.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:1px;overflow:hidden;opacity:0'; }, 1_000);
+      const parts = lab.prepareFiles({ ...data.starter, 'main.js': main }, { trusted: data.given });
+      return lab.runTest(host, parts, { code: lab.code, tape: data.tape, tests, test: { id: 'told' } });
+    }, { main, tests });
+    expect(outcome).toMatchObject({ pass: true });
+  });
+
   test('a test frame that never says a word is built once more', async ({ page }) => {
     test.setTimeout(60_000);
     await openLab(page);

@@ -3,6 +3,7 @@
   const FRAME = cfg.watch ? 4 : 16;
   const EPOCH = 1.8e12;
   const realFrame = window.requestAnimationFrame.bind(window);
+  const realLater = window.setTimeout.bind(window);
   const lane = new MessageChannel();
   const waiting = [];
   lane.port1.onmessage = () => waiting.shift()();
@@ -144,6 +145,8 @@
   window.__casebookClock = {
     tick: (ms) => (cfg.watch && cfg.until === undefined ? watch(ms) : tick(ms)),
     settle,
+    // ResizeObserver reports only in a real frame, which a hidden frame may not get.
+    paint: () => new Promise((done) => { realFrame(done); realLater(done, 250); }).then(settle),
     now: () => now,
     moving: () => [...moving.keys()].map((a) => a.effect?.target).filter(Boolean),
     count: () => {
