@@ -9,6 +9,10 @@ No dependencies; 1.2 kB of source (0.6 kB gzipped), plus 0.3 kB for the React ho
 
 ## Use
 
+```sh
+npm i @frontendcasebook/truncated
+```
+
 ```js
 import { isClipped, watchClipped, opensOnFocus } from '@frontendcasebook/truncated';
 
