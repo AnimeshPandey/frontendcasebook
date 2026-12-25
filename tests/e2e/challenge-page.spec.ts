@@ -139,7 +139,7 @@ test('blocks can be arranged from the keyboard and pass the stage', async ({ pag
   await expect(page.locator('.cm-content')).toContainText(right[4]);
 });
 
-test('running before a slow editor arrives runs the starter, not the solved blocks', async ({ page, isMobile }) => {
+test('with a slow editor, Run still runs the starter, not the solved blocks', async ({ page, isMobile }) => {
   test.skip(isMobile, 'phones start with blocks');
   await page.route('**/vendor/codemirror.js', async (route) => {
     await new Promise((done) => setTimeout(done, 3_000));
@@ -303,7 +303,7 @@ test('the interview keeps time, hides hints and holds the answers', async ({ pag
   await expect($(page, 'answers-list')).toBeVisible();
 });
 
-test('the page holds still while the editor loads', async ({ page, isMobile }) => {
+test('the bench holds still while the editor loads', async ({ page, isMobile }) => {
   test.skip(isMobile, 'phones start with blocks');
   await page.route('**/vendor/codemirror.js', async (route) => {
     await new Promise((done) => setTimeout(done, 1_000));
@@ -313,9 +313,10 @@ test('the page holds still while the editor loads', async ({ page, isMobile }) =
   await $(page, 'begin-interview').click();
   const blocks = page.locator('[data-mode="blocks"]');
   await expect(blocks).toBeVisible();
-  const before = (await blocks.boundingBox())!.y;
+  const where = async () => [(await blocks.boundingBox())!.y, (await $(page, 'run').boundingBox())!.y];
+  const before = await where();
   await expect(page.locator('.cm-content')).toBeVisible();
-  expect((await blocks.boundingBox())!.y).toBe(before);
+  expect(await where()).toEqual(before);
 });
 
 test('in an interview, passing a stage brings the next one', async ({ page }) => {

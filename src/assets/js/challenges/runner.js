@@ -546,6 +546,9 @@ async function begin(timed) {
     state.opened = 1;
     state.view = 1;
   }
+  // Hidden until the first mode is drawn, so nothing on it jumps.
+  await setMode(state.mode ?? (onPhone.matches ? 'blocks' : 'type'));
+  if (state.mode === null) await setMode('blocks');
   started = true;
   root.classList.add('is-started');
   $('calm').checked = calmSite();
@@ -555,8 +558,6 @@ async function begin(timed) {
     startClock();
   }
   showStage(state.view, true);
-  await setMode(state.mode ?? (onPhone.matches ? 'blocks' : 'type'));
-  if (state.mode === null) await setMode('blocks');
 }
 
 function reset() {
