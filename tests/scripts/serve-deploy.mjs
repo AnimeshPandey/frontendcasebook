@@ -55,6 +55,9 @@ const server = http.createServer((req, res) => {
   fs.createReadStream(target).pipe(res);
 });
 
+// Closing idle sockets races clients that reuse them (route.fetch ECONNRESET).
+server.keepAliveTimeout = 0;
+
 server.listen(PORT, '127.0.0.1', () => {
   console.log(`Serving ${DEPLOY} at http://127.0.0.1:${PORT}/`);
 });
