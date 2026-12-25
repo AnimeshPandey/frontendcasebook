@@ -1,0 +1,218 @@
+---
+description: "One channel key let each person who left read 44,917 later messages on average. A ratchet tree made that 0, at 13 encryptions to remove one of 5,000 members."
+slug: left-in-march-still-reading-the-channel
+relatedCases:
+  - slug: secrets-in-client-bundle
+  - slug: subresource-integrity
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The key on an old laptop</h2>
+  <div class="tone-junior">
+    <p>
+      Eamon left the company in March. On Eamon's last day, IT removed the account from every channel in the company's own chat app, and the server stopped sending it anything.
+    </p>
+    <p>
+      In September, a copy of the messages stored on the chat server leaked from a backup. The company told staff not to worry: the chat is end-to-end encrypted, so the copy is unreadable. Then Eamon wrote to Brigid, who runs security. Eamon had opened the leaked copy with the key still saved in the browser on Eamon's own laptop, and last week's posts in the all-company channel came up in plain text.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The channel had one key from the day it was made, and every member's device held a copy. Removing Eamon took a name off the server's list of who gets messages. The key stayed the same, so every message since March was locked with a key Eamon still had.
+    </p>
+    <p>
+      Brigid ran the book's model of a company like theirs: 1,000 channels of 3 to 5,000 members for a year, with a quarter of the members leaving. With one key per channel, each person who left could read 44,917 later messages on average, once they had the encrypted copies.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      End-to-end encryption is meant to hold when the server leaks. RFC 9420, the Messaging Layer Security standard, says MLS "is designed to protect the confidentiality and integrity of the group data even in the face of a compromised DS", the delivery service. The server's member list decides who receives messages. Who can read them is decided by who holds the keys, and nothing else.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Change the key, and keep it from them</h2>
+  <div class="tone-junior">
+    <p>
+      Removing someone for real means making a new key and giving it to everyone except them. The simplest way is to lock the new key separately for each remaining member. In a 5,000-member channel that is 4,999 encryptions every time someone leaves, done on the device of the person who presses Remove, because the server must never see the key.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      MLS, the Messaging Layer Security standard (RFC 9420), puts members at the leaves of a binary tree called a ratchet tree. Each node above them can hold a key that only the members below it know. A removal wipes the leaver's leaf and the keys above it. The member making the change then sends new keys up its own path to the root, each encrypted once to the subtree beside that path.
+    </p>
+    <p>
+      In the book's model that is 13 encryptions to remove one of 5,000 members, instead of 4,999. RFC 9420 says the Commit for a removal "provides new entropy to all members of the group except the removed member".
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Removals do nothing about stolen keys. If malware copies a member's device keys, the thief opens each new key exactly as that member does, because a removal leaves the victim's own leaf key in place. Only the victim replacing that leaf key locks the thief out.
+    </p>
+    <p>
+      RFC 9420, the MLS standard, calls this post-compromise security: messages "are secure even if a group member was compromised at some point in the past". It says Update messages "SHOULD be sent at regular intervals of time as long as the group is active", and that the right frequency is "usually on the order of hours or days".
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Three versions of Remove</h2>
+  <div class="tone-junior">
+    <p>
+      Cyrus builds the chat's web app. Cyrus's first fix changed the channel key whenever someone left and encrypted the new one to every remaining member. In the book's model, nobody who left could read a single later message.
+    </p>
+    <p>
+      The cost landed on whoever pressed Remove: 4,999 encryptions for one person leaving the 5,000-member all-company channel, and 416,640 encryptions per channel a year on average.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The second version moved the web app to an MLS library. A removal became one Commit, the message that moves the group to its next epoch, a new set of keys, and it took 13 encryptions for one of 5,000 members. In the model, the yearly total per channel fell from 416,640 to 1,921, and people who left still read nothing.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Then Brigid read the model's last column. In 98 of the 1,000 channels, one device's keys are stolen and nobody notices, and under both versions those stolen keys read 9,842 messages on average.
+    </p>
+    <p>
+      The third version has every member's client send its own update each week. Stolen keys then read 223 messages, at 401,322 encryptions per channel a year, about as many as re-encrypting to everyone. The work is spread out: in a 5,000-member channel, each device does 13 encryptions a week for its own update.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">One key for the channel's whole life, so leavers and stolen keys keep reading (broken) vs. a ratchet tree that changes keys on each removal, with every member updating its own keys weekly (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Run a year of leavers</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Run the year" in both versions, and compare the line for people who left.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the fixed version, read the three rows from the top. Re-encrypting to everyone and the tree both stop people who left. Only the third row shrinks what stolen keys read.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Change how often members update. Every day cuts stolen-key reading to 32 messages, at 2,805,405 encryptions per channel a year. Every 30 days gives 942 messages for 94,090 encryptions. The model counts one encryption per tree level and a thief who only reads.
+    </p>
+  </div>
+
+  {% demo {"title":"1,000 encrypted channels over a year with one key that never changes (broken) or a ratchet tree that changes keys on each removal, with members updating their own keys (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo runs the book's model of 1,000 encrypted channels for a year and counts what people who left, and stolen keys, can still read.","broken":"One key, never changed","fixed":"A tree, with regular updates","label":"Showing: A tree, with regular updates"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Keys that keep moving</h2>
+  <div class="tone-junior">
+    <p>
+      Say what Remove does. Messages from now on use new keys the removed person never gets. Anything they received before stays on their own devices, and no key change can take it back.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A closed tab sends no updates. Check when the app loads and whenever the tab becomes visible, and send an update if the last one is older than your interval.
+    </p>
+    <p>
+      An Update proposal, a request to replace your own leaf key, heals nothing until another member's Commit includes it, so send your own Commit to heal straight away. RFC 9750, the MLS architecture, also recommends that you "evict clients that are idle for too long", because an idle device still holds old keys.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <pre class="case-code"><code>export const DAY = 24 * 60 * 60 * 1000;
+
+export async function keepKeysFresh(group, commitWithPath, now = Date.now(), everyDays = 7) {
+  if (now - group.lastOwnCommitAt &lt; everyDays * DAY) return false;
+  await commitWithPath(group); // no proposals: a new leaf key and new keys up to the root
+  group.lastOwnCommitAt = now;
+  return true;
+}
+
+const refresh = () =&gt; keepKeysFresh(channel, mls.commitWithPath);
+refresh();
+document.addEventListener('visibilitychange', () =&gt; {
+  if (document.visibilityState === 'visible') refresh();
+});</code></pre>
+    <pre class="case-code"><code>test('a tab opened 8 days after its last update commits once, then waits', async () =&gt; {
+  const group = { lastOwnCommitAt: 0 };
+  const commit = vi.fn(async () =&gt; {});
+  expect(await keepKeysFresh(group, commit, 8 * DAY)).toBe(true);
+  expect(await keepKeysFresh(group, commit, 9 * DAY)).toBe(false);
+  expect(commit).toHaveBeenCalledTimes(1);
+});
+
+test('an update that loses to another Commit is tried again', async () =&gt; {
+  const group = { lastOwnCommitAt: 0 };
+  const commit = vi.fn(async () =&gt; {}).mockRejectedValueOnce(new Error('epoch moved on'));
+  await expect(keepKeysFresh(group, commit, 8 * DAY)).rejects.toThrow();
+  expect(await keepKeysFresh(group, commit, 8 * DAY + 1)).toBe(true);
+});</code></pre>
+    <p>
+      <code>commitWithPath</code> stands for your MLS library's Commit with no proposals, which RFC 9420 says "resets the sender's leaf and the nodes along its direct path". Leave the group state alone until the server accepts it: generating a Commit "MUST NOT modify a client's state".
+    </p>
+    <p>
+      The 13 assumes a tree with no gaps. A removal blanks the leaver's path, and each new key is encrypted to every non-blank node that covers the subtree beside the path, so the count rises after a run of removals until members' own Commits fill the blanks. Weekly updates also mean 5,000 Commits a week in a 5,000-member channel, and the RFC warns that in a busy group a member "may never be able to send a Commit message because they always lose to other members".
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Eamon was removed from an encrypted channel, and the server stopped sending Eamon messages. How could Eamon still read new posts from a leaked copy?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The leak included the keys of every member who had left</button>
+    <button class="case-check__opt">Leaked encrypted messages can be opened with enough time</button>
+    <button class="case-check__opt" data-correct>The channel's key never changed, and a laptop still held it</button>
+  </div>
+  <p class="case-check__why">The hook chapter: the channel had one key from the day it was made, and removing Eamon only took a name off the server's list of who gets messages, so every later message was locked with a key Eamon still had.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">An MLS channel has 5,000 members, and one of them leaves. In the book's model, how many encryptions does the removal take?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>13, one new key for each level of the tree up to the root</button>
+    <button class="case-check__opt">4,999, one new key for each member still in the channel</button>
+    <button class="case-check__opt">None, since wiping the leaver's leaf from the tree is enough</button>
+  </div>
+  <p class="case-check__why">The concept chapter: a removal wipes the leaver's leaf and the keys above it, and the member making the change sends new keys up its own path, each encrypted once to the subtree beside it. That is 13 encryptions for one of 5,000 members, instead of 4,999.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A member's device keys are copied and nobody notices. The channel uses a ratchet tree that changes keys on every removal. What locks the thief out?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The next removal, since its Commit puts new keys up to the root</button>
+    <button class="case-check__opt" data-correct>The member's own update, which replaces its leaf key and path</button>
+    <button class="case-check__opt">Nothing short of closing the channel and starting a new one</button>
+  </div>
+  <p class="case-check__why">The concept and story chapters: a removal leaves the victim's own leaf key in place, so stolen keys read 9,842 messages on average under both removal fixes. Only the member's own update locks the thief out, and weekly updates cut that to 223. RFC 9420 calls this post-compromise security.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Taking someone off the list leaves them the key, so change the key.</div>
+        <div class="tone-mid">Change the key on every removal, and use a ratchet tree so it takes 13 encryptions instead of 4,999.</div>
+        <div class="tone-staff">Removals lock out people who left; only each member's own regular update locks out stolen keys.</div>
+      </li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,204 @@
+---
+description: "A ticket page that worked offline hung on one bar of signal: p99 30,080 ms over 10,000 page loads. A 3 s timeout to the cache cut it to 3,080 ms."
+slug: fine-in-the-tunnel-blank-between-stations
+relatedCases:
+  - slug: service-worker-stale
+  - slug: stale-while-revalidate
+  - slug: offline-queue-sync
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>One bar of signal</h2>
+  <div class="tone-junior">
+    <p>
+      Kirsi takes the same train to work every day, and shows her ticket in the rail line's web app. The app was built to work offline. In the long tunnel before the city it opens her ticket at once. Between two stations, where her phone shows one bar of signal, she gets a blank page for half a minute while the conductor waits.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The app's service worker answers page requests network-first: it asks the server, and uses its cached copy only when the request fails. In the tunnel the phone has no connection, so the request fails at once and the cached ticket appears. With one bar the phone reports a connection and sends the request, but no answer comes back, and nothing has failed yet. In the demo's 10,000 page loads, the 487 on that kind of connection each waited more than 30 seconds, and the p99 load time was 30,080 ms.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Joaquin had tested offline mode with the DevTools network set to Offline, and every load came from the cache. That setting simulates a device with no data connection, where requests fail straight away. A connection that looks online and answers nothing is a different case, called lie-fi, and in the book chapter's model the browser gives up on such a request only after 30 seconds. The ticket sat in the cache the whole time, and network-first reaches for it only after the network has failed.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Give the network a deadline</h2>
+  <div class="tone-junior">
+    <p>
+      A service worker is a script the browser runs between a page and the network, and it can answer a request from its own cache. "Network-first" means it asks the server first and uses the cache if that fails. On lie-fi the request hangs instead of failing, and the worker waits. The fix is a deadline: if the server hasn't answered within 3 seconds, show the saved copy. A web.dev article on poor connections says lie-fi "can actually be worse than offline".
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Workbox, Google's service worker library, has this as an option on its NetworkFirst strategy. The comment that documents <code>networkTimeoutSeconds</code> in Workbox's source says requests that "fail to respond within the timeout will fallback to the cache", and names lie-fi as the case it is for. Workbox's page cache recipe assumes a 3 second timeout. In the demo, a 3 s timeout brings the p99 from 30,080 ms to 3,080 ms with no error pages, and leaves the p75 at 453 ms.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Even with the timeout, the demo's p75 is 453 ms, against 419 ms with no service worker. Half the loads in the book's model find the worker stopped, and it needs 60 ms to start before its fetch handler can send the request. Navigation preload lets the browser send the request while the worker starts, and the handler picks the response up from <code>event.preloadResponse</code>. MDN describes it as preloading "in parallel with service worker bootup". With it, the demo's p75 goes back to 419 ms, the same as with no service worker at all.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>A deadline, then a head start</h2>
+  <div class="tone-junior">
+    <p>
+      Joaquin gave the worker a deadline of 3 seconds. If the server hasn't answered by then, it shows the ticket it saved on Kirsi's last visit. In the demo, a load on her stretch of track now shows the ticket after just over 3 seconds instead of just over 30. In the tunnel nothing changed: the request still fails at once, and the saved ticket opens straight away.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Lennart, reviewing Joaquin's 3 second deadline, compared the demo's numbers with those for no service worker. Fast loads had got slower: the p75 was 453 ms with the worker and 419 ms without it, because a stopped worker took 60 ms to start before it sent the request. He enabled navigation preload in the worker's activate event, and Workbox's strategies use the preloaded response once it is enabled. In the demo the p75 went back to 419 ms, and the p99 stayed at 3,080 ms.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The team also tried cache-first for the page itself, answering from the cache and never waiting. In the demo every load took at most 80 ms, but each of the 1,973 loads that came just after a release showed the page from an older release, against 163 older pages with network-first. A ticket page that can show an old timetable was the wrong trade, so they kept network-first with the deadline and preload. Cache-first fits an app shell whose content loads separately.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Network-first HTML that waits as long as the browser does on a connection that never answers (broken) vs. a 3 s timeout to the cached page, with navigation preload so a stopped worker adds no wait (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Load the ticket page 10,000 times</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Load 10,000 pages" in both versions and compare the p99: 99 of every 100 loads finish within it. Then press "Follow the next one" to watch a single load on lie-fi, step by step.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the fixed version, pick "3 s timeout to the cache" and load the pages again: the p99 drops and the p75 stays at 453 ms. Then follow loads on a good network, with and without navigation preload, and watch when the request goes out.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The loads come from the book chapter's model: 80% on a good network, 12% slow, 5% lie-fi and 3% offline, half of them with the worker stopped, and 20% after a release the cache doesn't have yet. The mix is made up, so the numbers belong to the model. Pick "Cache-first app shell" too, and count the pages from an older release.
+    </p>
+  </div>
+
+  {% demo {"title":"10,000 loads of a ticket page through a service worker that serves the page network-first with no timeout (broken) or with a 3 s timeout to the cache and navigation preload (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo runs 10,000 simulated page loads on good, slow, lie-fi and offline networks, and times how long the page takes to appear with each service worker strategy.","broken":"Network-first, no timeout","fixed":"3 s timeout and preload","label":"Showing: 3 s timeout and preload"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Say when the page is a saved copy. A line such as "Saved copy from 07:42, checking for updates" is enough. On a ticket or a timetable, that line tells the person the page may be a few hours old.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A timeout helps only if the cache holds something to show. Network-first saves each page when it loads, so a page the person has never opened has no saved copy. Workbox's NetworkFirst then goes on waiting for the network after the timeout, as a comment in its source explains. Precache an offline page when the worker installs, and fall back to it when the page itself isn't cached.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      If you enable navigation preload, use the response. The web.dev article on it warns that calling <code>fetch(event.request)</code> instead of <code>event.preloadResponse</code> means "double requests for navigations". A cache-first app shell gains nothing from preload, because Workbox's docs say the preloaded response "will never end up being used". The browser marks preload requests with a <code>Service-Worker-Navigation-Preload</code> header, and a server that answers them differently must send <code>Vary: Service-Worker-Navigation-Preload</code>. MDN's compatibility data lists support from Chrome 59, Firefox 99 and Safari 15.4, and the feature check below leaves other browsers on a plain request.
+    </p>
+    <pre class="case-code"><code>import * as navigationPreload from 'workbox-navigation-preload';
+import { NavigationRoute, registerRoute } from 'workbox-routing';
+import { NetworkFirst } from 'workbox-strategies';
+
+navigationPreload.enable();
+registerRoute(new NavigationRoute(new NetworkFirst({
+  cacheName: 'pages',
+  networkTimeoutSeconds: 3, // before: none, so lie-fi waited as long as the browser did
+})));</code></pre>
+    <pre class="case-code"><code>// The same without Workbox.
+const withTimeout = (promise, ms) =&gt;
+  Promise.race([promise.catch(() =&gt; null), new Promise((done) =&gt; setTimeout(done, ms, null))]);
+
+addEventListener('activate', (event) =&gt; {
+  if (self.registration.navigationPreload) event.waitUntil(self.registration.navigationPreload.enable());
+});
+
+addEventListener('fetch', (event) =&gt; {
+  if (event.request.mode !== 'navigate') return;
+  const network = Promise.resolve(event.preloadResponse).then((r) =&gt; r || fetch(event.request));
+  const copy = network.then((r) =&gt; r.ok &amp;&amp; r.clone()); // clone before the page reads the body
+  event.waitUntil(copy.then(async (c) =&gt; c &amp;&amp; (await caches.open('pages')).put(event.request, c)).catch(() =&gt; {}));
+  event.respondWith((async () =&gt;
+    (await withTimeout(network, 3000)) ||
+    (await caches.match(event.request)) ||
+    (await caches.match('/offline.html')) ||
+    network)());
+});</code></pre>
+    <pre class="case-code"><code>test('a page request that never answers gives up after 3 s', async () =&gt; {
+  vi.useFakeTimers();
+  const answer = withTimeout(new Promise(() =&gt; {}), 3000);
+  await vi.advanceTimersByTimeAsync(3000);
+  expect(await answer).toBeNull();
+});</code></pre>
+    <p>
+      Pick the timeout from your own slow loads. In the book's model a slow network answers within 3 s, so a 3 s deadline sends none of those loads to the cache. A shorter one would turn slow but working loads into saved copies, some of them from an older release.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">The ticket app opens at once in a tunnel with no signal, and shows a blank page for half a minute where the phone has one bar. Why?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The phone clears the cache whenever it briefly loses its signal</button>
+    <button class="case-check__opt">A service worker only answers when the phone is fully offline</button>
+    <button class="case-check__opt" data-correct>With one bar the request goes out and never gets an answer</button>
+  </div>
+  <p class="case-check__why">The hook chapter: in the tunnel the request fails at once, so network-first falls back to the cache. On one bar the request is sent and nothing comes back, so the worker waits until the browser gives up, after 30 seconds in the book's model.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">With a 3 s timeout, the demo's p99 drops from 30,080 ms to 3,080 ms, but the p75 stays at 453 ms. What brings the p75 back to 419 ms?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Navigation preload, so the request goes out while the worker starts</button>
+    <button class="case-check__opt">A shorter timeout, so slow loads fall back to the cache sooner</button>
+    <button class="case-check__opt">Calling skipWaiting(), so the worker stays running between loads</button>
+  </div>
+  <p class="case-check__why">The concept and story chapters: half the loads find the worker stopped, and without preload the request waits 60 ms for it to start. Navigation preload sends the request during the start, and the p75 goes back to 419 ms. Good-network loads answer within 510 ms in the model, long before the timeout, and skipWaiting() decides when a new worker takes over, and doesn't keep a worker running.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A team serves its app shell cache-first, and turns on navigation preload to make page loads faster. What does preload do for them?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It starts the shell's request during boot, so loads get faster</button>
+    <button class="case-check__opt" data-correct>It sends a request for the page whose response is never used</button>
+    <button class="case-check__opt">It refreshes the cached shell in the background on every load</button>
+  </div>
+  <p class="case-check__why">The fe-depth chapter: when precached HTML is used every time, Workbox's docs say the preloaded response will never end up being used. Preload helps network-first pages, where the request would otherwise wait for the worker to start.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A page that works offline can still hang on a connection that answers nothing, so give the network a deadline.</div>
+        <div class="tone-mid">Serve the page network-first with a timeout to the cache, about 3 s, and navigation preload so a stopped worker adds no wait.</div>
+        <div class="tone-staff">Keep an offline page for cache misses, use the preload response you asked for, and save cache-first for a shell whose content loads separately.</div>
+      </li>
+    </ul>
+  </div>
+</section>

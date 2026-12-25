@@ -1,0 +1,225 @@
+---
+description: "With the time atop the system prompt, caching read 0.0% of prompt tokens: $1038 per 1,000 conversations vs $830 uncached. A stable prefix: $318 per 1,000."
+slug: caching-turned-on-the-bill-went-up
+relatedCases:
+  - slug: context-window-budget
+  - slug: cost-cap-token-budget
+  - slug: cache-control-static
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Cheaper on paper, dearer on the invoice</h2>
+  <div class="tone-junior">
+    <p>
+      Selma's team runs a support assistant in a bike-rental app. Every time a customer writes, the app sends a language model the same long opening: the tools the assistant can use, its instructions, and then the chat so far.
+    </p>
+    <p>
+      The model provider offers prompt caching. When a request starts with exactly the same text as a recent one, the provider reuses the work it already did on that part and charges a tenth of the usual price for it. Selma switched caching on to make the assistant cheaper.
+    </p>
+    <p>
+      The bill went up. In the book's model, which the demo replays, 1,000 conversations cost $1038 with caching on, against $830 with it off.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Aurelio, who checks the costs each month, saw the support assistant's bill rise by a quarter in the month caching went on. The usage report had cache writes on every request and cache reads at zero.
+    </p>
+    <p>
+      The system prompt began with the current time, to the second, so the assistant could tell a customer that the depot had closed for the day. Every request therefore differed from the one before in its second block, right after the tools. A 5-minute cache write costs 1.25 times the input price, and nothing written was ever read. In the book's model that came to $1038 per 1,000 conversations, against $830 with caching off.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A cache that is never read costs more than no cache at all, because writing to it costs extra. Anthropic prices a 5-minute cache write at 1.25 times the base input price. So a prompt that changes near the top pays a 25% surcharge on every request and gets nothing back.
+    </p>
+    <p>
+      That is what happened to Selma's support assistant, whose system prompt started with the current time. In the book's model of 2,000 conversations it turned $830 per 1,000 conversations into $1038. The answers were the same and no request failed. The only sign was two usage fields, tokens written to the cache and tokens read from it, that nobody had put on a chart.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Only an identical start is read</h2>
+  <div class="tone-junior">
+    <p>
+      Think of a prompt as a list read from the top: the tools first, then the instructions, then the earlier messages, then the newest one. The provider keeps the start of each prompt for a few minutes. The next request can reuse it only if it begins with exactly the same tokens, the small pieces of text a model reads.
+    </p>
+    <p>
+      So a change near the top costs the most, because nothing after it can be reused. The time, to the second, at the start of the instructions meant no two requests ever began the same way.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Anthropic's prompt caching docs say cache hits "require 100 percent identical prompt segments". The prompt is cached in the order tools, system, messages, and "Changes at each level invalidate that level and all subsequent levels."
+    </p>
+    <p>
+      The same docs give the prices: a write with a 5-minute lifetime costs 1.25 times the base input price, a write with a 1-hour lifetime 2 times, and a read 0.1 times, or less on some newer models. The 5-minute lifetime is refreshed each time the entry is read. The book's model uses those multipliers with an input price of $3 per million tokens.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      An entry is written only at a cache breakpoint, which automatic caching puts on the last cacheable block of the request. A later request looks back up to 20 blocks from its own breakpoint for an entry that an earlier request wrote. It does not find stable content that nobody wrote an entry for.
+    </p>
+    <p>
+      Anthropic's docs walk through this mistake with a timestamp in the last block: "You pay for a fresh cache write on every request and never get a read." With the time in the system prompt the effect reaches further back. In the book's model no request ever wrote an entry that ended at the tools, so the 6,000 unchanged tokens of tool definitions were written again with every message too. Open-source servers work the same way: vLLM hashes each block of tokens together with the tokens before it, so one changed block changes every hash after it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Moving the clock</h2>
+  <div class="tone-junior">
+    <p>
+      Bettina, who works on the assistant with Selma, moved the time out of the instructions and into the customer's newest message, which is different every turn anyway. Selma made the app sort the tool list by name, so the tools come out in the same order every time.
+    </p>
+    <p>
+      Now each request starts exactly the way the last one did. In the demo, 75.4% of the prompt tokens are read from the cache, and 1,000 conversations cost $318 instead of $830 with caching off.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Bettina, who looks after the assistant's server, moved the time into the latest message first. That helped less than Bettina had hoped. The server put the tool list together by checking each tool's permission in parallel and adding tools as the checks came back, so their order changed with timing. In the book's model the tools came in a new order on 30% of requests. Tools come first, and a change to them invalidates everything after them. That layout read 52.9% of prompt tokens from the cache, at $533 per 1,000 conversations.
+    </p>
+    <p>
+      Sorting the tools by name gave every request the same start: 75.4% read, $318 per 1,000 conversations, and a median wait for the first token of 0.54 s instead of 1.90 s, by the model's estimate.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      With the time in the latest message and the tools sorted, the misses that remained came from customers who left and came back, often to look at the bike. In the book's model 15% of the gaps between turns last 6 to 40 minutes, and a 5-minute entry is gone by then: 3,253 of the 23,850 requests in the demo's replay came after the stored copy had expired.
+    </p>
+    <p>
+      Aurelio, who checks the costs, agreed to try the 1-hour lifetime, which costs 2 times the input price to write instead of 1.25 times. It covered every gap in the replay: 88.5% of prompt tokens read, $265 per 1,000 conversations, and a 95th-percentile first token of 0.99 s, against 2.29 s with the 5-minute cache and 3.66 s with none.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">The current time at the top of the system prompt, so every request writes to the cache and none reads (broken) vs. sorted tools, a fixed system prompt and the time in the latest message (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Replay 2,000 conversations</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Replay with the time at the top" in the broken version, then "Replay with a stable start" in the fixed one. Compare each cost per 1,000 conversations with the $830 of caching off.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Then press the second button in each version. Watch turn 4 of the conversation in the list: it comes 11 minutes after turn 3, and only the 1-hour cache still has the start stored.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The totals come from the book's model with its own seeds, and match its table. The list follows one five-turn conversation and gives the reason each request read or missed. Time to first token is the model's linear estimate, with a cached token weighing a tenth of an uncached one.
+    </p>
+  </div>
+
+  {% demo {"title":"2,000 support conversations replayed with prompt caching on: the current time at the top of the system prompt (broken) or a stable start with the time in the latest message (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> This demo replays 2,000 support conversations with prompt caching on, first with the current time at the top of the system prompt and then with a prompt whose start never changes.","broken":"Time at the top","fixed":"Stable start","label":"Showing: Stable start"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it robust</h2>
+  <div class="tone-junior">
+    <p>
+      Treat the start of the prompt as something that must stay the same from one turn to the next. Anything that changes per request, such as the time, the customer's name or a request id, goes after the parts that stay the same, usually in the newest message.
+    </p>
+    <p>
+      The trade-off: the instructions can no longer greet the customer by name or mention the time. Put those in the message instead.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Watch what the provider reports. Each Anthropic response carries <code>cache_creation_input_tokens</code> and <code>cache_read_input_tokens</code> in its usage. Chart the share of input tokens read from the cache, and alert when it drops, because a broken prefix changes no answer and shows up first in that chart.
+    </p>
+    <p>
+      The advice is the same at other providers. OpenAI's prompt caching guide says to put timestamps and user-specific content "at the end rather than the beginning".
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Test the bytes the app sends. Build two requests for the same conversation minutes apart and check that every block of the first is repeated, unchanged, at the start of the second: the tools in the same order, the same system text, and earlier messages exactly as they were sent. That includes the time you added to a message: store the message as sent, or the next request rebuilds it differently.
+    </p>
+    <pre class="case-code"><code>function nextRequest(chat, text, now) {
+  chat.messages.push({ role: 'user', content: `${text}\n\nSent at ${now.toISOString()}` }); // kept as sent
+  return {
+    model: MODEL,
+    max_tokens: 1024,
+    cache_control: { type: 'ephemeral', ttl: '1h' },
+    tools: [...TOOLS].sort((a, b) =&gt; a.name.localeCompare(b.name)),
+    system: SYSTEM_PROMPT, // no time, no names, no ids
+    messages: chat.messages,
+  };
+}</code></pre>
+    <pre class="case-code"><code>test('the next turn starts with every block the last one sent', () =&gt; {
+  const chat = { messages: [] };
+  const blocks = (r) =&gt; [JSON.stringify(r.tools), r.system, ...r.messages.map((m) =&gt; JSON.stringify(m))];
+  const first = blocks(nextRequest(chat, 'Where is my bike?', new Date('2026-05-02T09:00:00Z')));
+  chat.messages.push({ role: 'assistant', content: 'At the Dock Street rack.' });
+  const second = blocks(nextRequest(chat, 'And the lock code?', new Date('2026-05-02T09:12:00Z')));
+  expect(second.slice(0, first.length)).toEqual(first);
+});</code></pre>
+    <p>
+      Anthropic's docs also warn that some languages, Swift and Go for example, randomize key order when they convert to JSON, and its cache diagnostics compares a request with the previous one and reports where they diverged: the model, the system prompt, the tools or the message history. Keep the 1-hour lifetime for traffic with long pauses. When turns come less than 5 minutes apart, the 5-minute entry keeps refreshing at no extra charge.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Check yourself ── #}
+<section class="case-chapter" data-chapter="check">
+  <h2>Check yourself</h2>
+<div class="case-check" data-check="recall" data-level="junior">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A team turns on prompt caching for its assistant, whose system prompt begins with the current time to the second. What happens to the bill in the case?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It falls a little, because the tools still match on every request</button>
+    <button class="case-check__opt" data-correct>It rises, because every request writes to the cache and none reads it</button>
+    <button class="case-check__opt">It stays the same, because the cache skips the parts that change</button>
+  </div>
+  <p class="case-check__why">The hook and concept chapters: with the time near the top, no request starts the way the last one did. Each pays the 1.25x write price and nothing is read, and no entry ever ended at the tools, so in the book's model 1,000 conversations cost $1038 instead of $830.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="mid">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The time has moved into the latest message, but only 52.9% of prompt tokens are read from the cache. What does the team in the case change next?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It adds a cache breakpoint after every message in the chat</button>
+    <button class="case-check__opt">It shortens the system prompt so that less has to be written</button>
+    <button class="case-check__opt" data-correct>It lists the tools in the same order on every request</button>
+  </div>
+  <p class="case-check__why">The story chapter: the tool list was put together as parallel permission checks came back, so it came in a new order on 30% of requests, and a change to tools invalidates everything after them. Sorting it by name raised the share read from 52.9% to 75.4%.</p>
+</div>
+<div class="case-check" data-check="recall" data-level="staff">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">With a stable start, 3,253 of the 23,850 requests in the replay still read nothing from the cache, leaving out each conversation's first request. What are they, and what covers them?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Turns after gaps of over 5 minutes; a 1-hour lifetime, written at 2x</button>
+    <button class="case-check__opt">Turns that attach a document; a separate breakpoint on each document</button>
+    <button class="case-check__opt">Turns where the reply was long; caching each reply in its own entry</button>
+  </div>
+  <p class="case-check__why">The story chapter: in the book's model 15% of gaps between turns last 6 to 40 minutes, longer than the 5-minute lifetime. A 1-hour cache costs 2 times the input price to write, and it read 88.5% at $265 per 1,000 conversations.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Caching pays only when each request starts exactly the way the last one did.</div>
+        <div class="tone-mid">Tools in a fixed order, then a system prompt that never changes, and the time and other per-request details in the latest message.</div>
+        <div class="tone-staff">Chart the share of input read from the cache, because a write that is never read costs 1.25 times a plain input token.</div>
+      </li>
+    </ul>
+  </div>
+</section>
