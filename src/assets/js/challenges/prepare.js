@@ -103,8 +103,8 @@ const inScript = (code) => code.replace(/<(?=\/script|!--)/gi, '\\x3C');
 // No nonce here: browsers pass one on to imports, which would let code load modules from anywhere.
 const POLICY = "default-src 'none'; script-src 'unsafe-inline' data:; worker-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'";
 
-export function buildDocument({ modules, html, css, texts = {} }, { runtime, net = '', agent = '', tape, tests, config }) {
-  const imports = { 'casebook-tape': dataUrl('tape.js', prepareGiven(tape)), 'casebook-tests': dataUrl('tests.js', tests ?? 'export default []'), 'casebook/net': dataUrl('net.js', net), 'casebook/agent': dataUrl('agent.js', agent) };
+export function buildDocument({ modules, html, css, texts = {} }, { runtime, net = '', agent = {}, tape, tests, config }) {
+  const imports = { 'casebook-tape': dataUrl('tape.js', prepareGiven(tape)), 'casebook-tests': dataUrl('tests.js', tests ?? 'export default []'), 'casebook/net': dataUrl('net.js', net), 'casebook/agent': dataUrl('agent.js', agent.adapter ?? ''), '@frontendcasebook/agent-tape': dataUrl('agent-tape.js', agent.player ?? '') };
   for (const [name, code] of Object.entries(modules)) imports[id(name)] = dataUrl(name, code);
   const json = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">

@@ -237,7 +237,7 @@ describe('the size budget', () => {
 
   it('stays under 200 KB over the wire once someone starts coding', () => {
     assert.ok(coding.some((f) => f.endsWith('codemirror.js')) && coding.some((f) => f.endsWith('tester.js')));
-    const total = weigh(coding) + weigh([path.join(dir, 'agent.js')]);
+    const total = weigh(coding) + weigh([path.join(dir, 'agent.js'), path.join(import.meta.dirname, '../../packages/agent-tape/core.js')]);
     assert.ok(total < 200 * 1024, `${(total / 1024).toFixed(1)} KB`);
   });
   it('keeps the page itself under 20 KB before anyone starts', () => {
