@@ -1,0 +1,25 @@
+---
+permalink: /book/challenges/index.md
+eleventyExcludeFromCollections: true
+---
+{% set nt = 0 %}
+{% for cx in fdm.challenges %}{% for it in cx.items %}{% set nt = nt + it.tests.length %}{% endfor %}{% endfor %}
+# Frontend coding challenges from {{ fdm.meta.chapters }} chapters
+
+From frontend-design-mastery {{ fdm.meta.tag }}, {{ site.url }}book/challenges/
+
+Every chapter ends with two challenges, {{ fdm.challenges.length * 2 }} in all, with {{ nt }} tests in `challenges.test.ts` that fail until you write the code. Each chapter's challenge page has two hints per challenge and the reference solution.
+{% for part in fdm.parts %}
+
+## Part {{ part.n }}: {{ part.name | safe }}
+{% for ch in fdm.chapters %}
+{% if ch.part == part.n and (ch.body | bookSection('Challenges')) %}
+
+### {{ ch.num }} {{ ch.title | safe }} ({{ site.url }}book/{{ ch.slug }}/)
+
+{{ ch.body | bookSection('Challenges') | absLinks | safe }}
+
+Hints and the answer: {{ site.url }}book/challenges/{{ ch.slug }}/
+{% endif %}
+{% endfor %}
+{% endfor %}
