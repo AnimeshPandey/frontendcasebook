@@ -9,8 +9,10 @@ import { explainBundle, modelOf, overBudget, DEFAULT_KB, TEXT as BUNDLE } from '
 import { matcher, chainOf, short, FORBID_TEXT, EAGER_TEXT } from './guard.js';
 import { explainTrace, TEXT as TRACE } from './lib/trace.mjs';
 import { createLog } from './lib/logs.mjs';
+import { prepare, lookup } from './lib/errors.mjs';
 
 const CASES = JSON.parse(readFileSync(new URL('./lib/cases.json', import.meta.url), 'utf8'));
+const ATLAS = prepare({ groups: CASES.errors });
 export const caseUrl = (slug) => (slug ? `https://frontendcasebook.com/${slug}/` : null);
 const plain = (s = '') => s.replace(/\s*\[Learn more[^\]]*\]\([^)]+\)\.?/gi, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/`/g, '').trim();
 const label = (x) => (/^\d+$/.test(x.name) ? `Chunk ${x.name}` : x.name ?? x.origin ?? x.url ?? x.path ?? x.short);
@@ -63,10 +65,19 @@ const READ = {
     const log = createLog({ signatures: CASES.signatures });
     for (const line of text.split(/\r?\n/)) if (line) log.add(line);
     const r = log.result();
-    const groups = r.groups.filter((g) => g.slug || g.level === 'error').slice(0, 20);
+    const groups = r.groups.map((g) => {
+      const first = (g.samples[0]?.text ?? '').split('\n')[0];
+      const hit = g.slug ? null : identify(first);
+      return { g, first, hit, slug: g.slug || hit?.slug };
+    }).filter((x) => x.slug || x.g.level === 'error').slice(0, 20);
     return {
       summary: `Logs, ${r.lines} lines, ${r.groups.length} distinct messages`,
-      findings: groups.map((g) => ({ tool: 'logs', id: g.slug || 'error', level: g.slug ? 'fix' : 'note', title: (g.samples[0]?.text ?? '').split('\n')[0].slice(0, 160), why: `Seen ${g.count} ${g.count === 1 ? 'time' : 'times'} (${g.level}).`, case: caseUrl(g.slug) })),
+      findings: groups.map(({ g, first, hit, slug }) => ({
+        tool: 'logs', id: slug || 'error', level: slug ? 'fix' : 'note', title: first.slice(0, 160),
+        why: `Seen ${g.count} ${g.count === 1 ? 'time' : 'times'} (${g.level}).${hit ? ` ${hit.engine} wording; ${hit.also.map((a) => `${a.browser} says "${a.text}"`).join(', ')}.` : ''}`,
+        ...(hit && { engine: hit.engine, also: hit.also }),
+        case: caseUrl(slug),
+      })),
     };
   },
 };
@@ -93,6 +104,15 @@ function guard(text, r, forbid, eagerKb) {
     if (kb > eagerKb) out.push(finding('bundle', 'eager-budget', EAGER_TEXT(kb, eagerKb, gz), { fails: true, slug: 'bundle-budget-ci-gate', items: names(initial) }));
   }
   return out;
+}
+
+export function identify(message) {
+  const r = lookup(message, ATLAS).results.find((x) => x.tier === 'message');
+  if (!r) return null;
+  const seen = new Set([r.browser]);
+  const also = CASES.errors.filter((g) => g.slug === r.slug).flatMap((g) => g.messages)
+    .filter((m) => !seen.has(m.browser) && seen.add(m.browser)).map(({ browser, text }) => ({ browser, text: text.replaceAll('{}', '…') }));
+  return { slug: r.slug, case: caseUrl(r.slug), engine: r.browser, template: r.template, source: r.source, sourceUrl: r.sourceUrl, also };
 }
 
 // ponytail: files are read whole; stream logs through openAsBlob if multi-GB files matter

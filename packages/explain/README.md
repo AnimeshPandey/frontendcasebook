@@ -16,7 +16,7 @@ npx @frontendcasebook/explain --url https://example.com
 | Response headers | `curl -sI <url>`, or `--url` | CSP, cookie and security-header problems |
 | Bundle stats | webpack `--json`, rollup-plugin-visualizer raw data, esbuild `metafile` | Chunks over the budget, catch-all vendor chunks, duplicate packages, whole libraries from one import, unused files |
 | Chrome trace (`.json` or `.json.gz`) | DevTools > Performance > Save profile | Slow interactions, long tasks, third-party scripts, forced reflows, LCP, layout shifts |
-| Logs (text, JSON lines, gzip) | Anything | Repeated errors grouped, known browser errors linked to their case |
+| Logs (text, JSON lines, gzip) | Anything | Repeated errors grouped, known browser errors linked to their case, in Chromium, Firefox or Safari wording |
 
 The format is detected from the content.
 
@@ -67,6 +67,20 @@ const { kind, summary, findings } = explainFile('report.json');
 ```
 
 Each finding has `tool`, `id`, `level` (`fix` or `note`), `title`, `why`, and where known `fix`, `detail`, `items` and `case` (a URL).
+
+### One error, three wordings
+
+The same bug reads differently in each browser engine, so error trackers split it into separate groups. `identify` maps one message to its case and lists how the other engines word it:
+
+```js
+import { identify } from '@frontendcasebook/explain';
+identify("TypeError: undefined is not an object (evaluating 'items.map')");
+// { slug: 'paste-error-without-learning', engine: 'Safari',
+//   also: [{ browser: 'Chromium', text: "Cannot read properties of … (reading '…')" },
+//          { browser: 'Firefox', text: "can't access property …, … is …" }], source, sourceUrl, case }
+```
+
+It knows 12 errors, each with the engine source of its wording (V8, SpiderMonkey, JavaScriptCore), and returns `null` for anything else. Log findings carry the same `engine` and `also` fields.
 
 ## Privacy
 
