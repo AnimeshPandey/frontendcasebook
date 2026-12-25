@@ -10,18 +10,18 @@ const NODE_POS = {
 
 function stageHtml(nodes, dotStart) {
   const nodeDivs = Object.entries(nodes).map(([key, n]) => `
-    <div class="alpo-node" id="alpo-node-${key}" style="position:absolute;left:${NODE_POS[n.pos].left};top:${NODE_POS[n.pos].top};transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;border:2px solid var(--casebook-border);background:var(--casebook-surface-2);display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;font-weight:700;letter-spacing:.03em;color:var(--casebook-ink-muted);transition:border-color 220ms,color 220ms,box-shadow 220ms;${n.disabled ? 'opacity:.4;border-style:dashed;' : ''}">${n.label}</div>`).join('');
+    <div class="alpo-node dk-absolute dk-transform-translate-50pct-50pct dk-w-76 dk-h-76 dk-r-full dk-border-2-solid-border dk-bg-surface-2 dk-flex dk-items-center dk-justify-center dk-text-center dk-fs-11 dk-fw-700 dk-ls-03em dk-muted dk-transition-border-color-220ms-color-220ms-box-shadow-220m" id="alpo-node-${key}" style="left:${NODE_POS[n.pos].left};top:${NODE_POS[n.pos].top};${n.disabled ? 'opacity:.4;border-style:dashed;' : ''};">${n.label}</div>`).join('');
 
   const dotPos = NODE_POS[dotStart];
   return `
-    <div style="position:relative;height:190px;margin-bottom:6px;">
-      <svg style="position:absolute;inset:0;width:100%;height:100%;" aria-hidden="true">
+    <div class="dk-relative dk-h-190 dk-mb-6">
+      <svg class="dk-absolute dk-inset-0 dk-w-full dk-h-full" aria-hidden="true">
         <line x1="50%" y1="12%" x2="82%" y2="80%" stroke="var(--casebook-border)" stroke-width="1.5" />
         <line x1="82%" y1="80%" x2="18%" y2="80%" stroke="var(--casebook-border)" stroke-width="1.5" />
         <line x1="18%" y1="80%" x2="50%" y2="12%" stroke="var(--casebook-border)" stroke-width="1.5" stroke-dasharray="${nodes.left && nodes.left.disabled ? '4 4' : '0'}" />
       </svg>
       ${nodeDivs}
-      <div id="alpo-dot" style="position:absolute;left:${dotPos.left};top:${dotPos.top};transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;background:var(--casebook-accent);box-shadow:0 0 0 4px color-mix(in srgb, var(--casebook-accent) 25%, transparent);transition:left ${PRM ? 0 : 650}ms ease,top ${PRM ? 0 : 650}ms ease;"></div>
+      <div class="dk-absolute dk-transform-translate-50pct-50pct dk-w-14 dk-h-14 dk-r-full dk-bg-accent dk-box-shadow-0-0-0-4-color-mix-in-srgb-accent-25pct-transpa" id="alpo-dot" style="left:${dotPos.left};top:${dotPos.top};transition:left ${PRM ? 0 : 650}ms ease,top ${PRM ? 0 : 650}ms ease;"></div>
     </div>`;
 }
 
@@ -53,13 +53,13 @@ function wait(ms) {
 function renderBroken(vp) {
   vp.innerHTML = `
     <div class="dk-p-14-16">
-      <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 8px;">✗ One model call, one execution, no check. The loop never closes.</p>
+      <p class="dk-fs-11 dk-faint dk-m-b8">✗ One model call, one execution, no check. The loop never closes.</p>
       ${stageHtml({
         top: { label: 'MODEL CALL', pos: 'top' },
         right: { label: 'EXECUTE', pos: 'right' },
         left: { label: 'OBSERVE', pos: 'left', disabled: true },
       }, 'top')}
-      <p id="alpo-broken-status" style="font-size:12px;color:var(--casebook-ink-muted);min-height:38px;margin:0 0 10px;">Ready, task: "restart the payments service."</p>
+      <p class="dk-fs-12 dk-muted dk-min-h-38 dk-m-b10" id="alpo-broken-status">Ready, task: "restart the payments service."</p>
       <button id="alpo-broken-run" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">▶ Run agent</button>
     </div>`;
 
@@ -80,7 +80,7 @@ function renderBroken(vp) {
     setActive(vp, 'right', true);
     status.textContent = 'Executing… command exits 0.';
     await wait(600);
-    status.innerHTML = 'Reported: <strong>"Done."</strong> <span style="color:var(--casebook-critical);">Payments is still down. Nothing ever observed the real result.</span>';
+    status.innerHTML = 'Reported: <strong>"Done."</strong> <span class="dk-bad">Payments is still down. Nothing ever observed the real result.</span>';
     btn.disabled = false;
   });
 }
@@ -88,13 +88,13 @@ function renderBroken(vp) {
 function renderFixed(vp) {
   vp.innerHTML = `
     <div class="dk-p-14-16">
-      <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 8px;">✓ Plan → act → observe, replanning on the real result until it's actually verified.</p>
+      <p class="dk-fs-11 dk-faint dk-m-b8">✓ Plan → act → observe, replanning on the real result until it's actually verified.</p>
       ${stageHtml({
         top: { label: 'PLAN', pos: 'top' },
         right: { label: 'ACT', pos: 'right' },
         left: { label: 'OBSERVE', pos: 'left' },
       }, 'top')}
-      <p id="alpo-fixed-status" style="font-size:12px;color:var(--casebook-ink-muted);min-height:38px;margin:0 0 10px;">Ready, task: "restart the payments service."</p>
+      <p class="dk-fs-12 dk-muted dk-min-h-38 dk-m-b10" id="alpo-fixed-status">Ready, task: "restart the payments service."</p>
       <button id="alpo-fixed-run" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">▶ Run loop</button>
     </div>`;
 
@@ -123,7 +123,7 @@ function renderFixed(vp) {
     }
 
     ['top', 'right', 'left'].forEach((k) => setActive(vp, k, false));
-    status.innerHTML = '<strong style="color:var(--casebook-accent-ink);">Task complete</strong>. Verified against a real observation, not the first guess.';
+    status.innerHTML = '<strong class="dk-c-accent-ink">Task complete</strong>. Verified against a real observation, not the first guess.';
     btn.disabled = false;
   });
 }

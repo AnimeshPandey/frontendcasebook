@@ -25,17 +25,17 @@ function renderBroken(vp) {
   function render() {
     const delay = PRM ? 0 : 500;
     vp.innerHTML = `
-      <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✗ No eval gate. Nothing checks the change before it's live.</p>
+      <p class="dk-fs-11 dk-faint dk-m-b10">✗ No eval gate. Nothing checks the change before it's live.</p>
       <div class="dk-p-10 dk-bg-surface-2 dk-border dk-r-6 dk-mb-10">
-        <p style="font-size:12px;margin:0;">Prompt change: <em>"make suggestions more concise"</em></p>
+        <p class="dk-fs-12 dk-m-0">Prompt change: <em>"make suggestions more concise"</em></p>
       </div>
       <div class="dk-flex dk-gap-8 dk-mb-10 dk-wrap">
-        <button id="eud-broken-ship" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;" ${shipped ? 'disabled' : ''}>${shipped ? '✓ Shipped' : 'Ship prompt change'}</button>
-        <button id="eud-broken-later" style="padding:7px 14px;background:var(--casebook-surface);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;" ${!shipped ? 'disabled' : ''}>Simulate: 2 weeks later</button>
+        <button class="dk-btn dk-btn--primary" id="eud-broken-ship" ${shipped ? 'disabled' : ''}>${shipped ? '✓ Shipped' : 'Ship prompt change'}</button>
+        <button class="dk-btn" id="eud-broken-later" ${!shipped ? 'disabled' : ''}>Simulate: 2 weeks later</button>
       </div>
-      <div id="eud-broken-result" style="font-size:12px;color:var(--casebook-ink-muted);min-height:40px;">
+      <div class="dk-fs-12 dk-muted dk-min-h-40" id="eud-broken-result">
         ${laterRevealed
-          ? '<strong style="color:var(--casebook-critical);">7 complaints filed: "suggestions have been kind of bad lately."</strong><br>No record of which inputs regressed or why. The only signal is the aggregate complaint count.'
+          ? '<strong class="dk-bad">7 complaints filed: "suggestions have been kind of bad lately."</strong><br>No record of which inputs regressed or why. The only signal is the aggregate complaint count.'
           : shipped
             ? 'Live now. No scores, no comparison: quality is unknown until someone notices.'
             : ''}
@@ -68,12 +68,12 @@ function renderFixed(vp) {
       return `<tr>
         <td class="dk-p-4-8 dk-fs-12">${c.label}</td>
         <td class="dk-p-4-8 dk-fs-12 dk-text-center">${c.oldPass ? '✓' : '✗'}</td>
-        <td style="padding:4px 8px;font-size:12px;text-align:center;${regressed ? 'color:var(--casebook-critical);font-weight:600;' : ''}">${c.newPass ? '✓' : '✗'}${regressed ? ' ⚠︎' : ''}</td>
+        <td class="dk-p-4-8 dk-fs-12 dk-text-center" style="${regressed ? 'color:var(--casebook-critical);font-weight:600;' : ''};">${c.newPass ? '✓' : '✗'}${regressed ? ' ⚠︎' : ''}</td>
       </tr>`;
     }).join('');
     const regressedCount = GOLDEN_SET.filter((c) => c.oldPass && !c.newPass).length;
     return `
-      <table style="width:100%;border-collapse:collapse;margin:10px 0;">
+      <table class="dk-w-full dk-collapse dk-m-10-0">
         <thead>
           <tr class="dk-border-b">
             <th class="dk-text-left dk-p-4-8 dk-fs-11 dk-faint">Golden-set case</th>
@@ -83,7 +83,7 @@ function renderFixed(vp) {
         </thead>
         <tbody>${rows}</tbody>
       </table>
-      <p style="font-size:12px;font-weight:600;${regressedCount ? 'color:var(--casebook-critical);' : 'color:var(--casebook-ink);'}margin:0;">
+      <p class="dk-fs-12 dk-fw-600" style="${regressedCount ? 'color:var(--casebook-critical);' : 'color:var(--casebook-ink);'}margin:0;">
         ${regressedCount ? `✗ Merge blocked, ${regressedCount} of ${GOLDEN_SET.length} cases regressed.` : '✓ All cases pass, safe to merge.'}
       </p>
     `;
@@ -91,11 +91,11 @@ function renderFixed(vp) {
 
   function render() {
     vp.innerHTML = `
-      <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✓ Golden-set gate. The same change is scored before it ships.</p>
+      <p class="dk-fs-11 dk-faint dk-m-b10">✓ Golden-set gate. The same change is scored before it ships.</p>
       <div class="dk-p-10 dk-bg-surface-2 dk-border dk-r-6 dk-mb-10">
-        <p style="font-size:12px;margin:0;">Prompt change: <em>"make suggestions more concise"</em></p>
+        <p class="dk-fs-12 dk-m-0">Prompt change: <em>"make suggestions more concise"</em></p>
       </div>
-      <button id="eud-fixed-run" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;">${ran ? 'Re-run golden-set eval' : 'Run golden-set eval'}</button>
+      <button class="dk-btn dk-btn--primary" id="eud-fixed-run">${ran ? 'Re-run golden-set eval' : 'Run golden-set eval'}</button>
       <div id="eud-fixed-result">${ran ? resultsTable() : ''}</div>
     `;
     vp.querySelector('#eud-fixed-run').addEventListener('click', async () => {

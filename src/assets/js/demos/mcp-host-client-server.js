@@ -4,7 +4,7 @@ function flow(active) {
   const steps = ['Host (AI app)', 'Client (adapter)', 'Server (your tools)'];
   return `<div class="dk-flex dk-gap-8 dk-items-center dk-wrap dk-p-12">${steps.map((s, i) => {
     const on = i <= active;
-    return `<div style="padding:8px 12px;border-radius:6px;font-size:11px;border:1px solid ${on ? 'var(--casebook-accent)' : 'var(--casebook-border)'};background:${on ? 'color-mix(in srgb, var(--casebook-accent) 12%, var(--casebook-surface))' : 'var(--casebook-surface-2)'};">${s}</div>${i < 2 ? '<span aria-hidden="true">→</span>' : ''}`;
+    return `<div class="dk-p-8-12 dk-r-6 dk-fs-11 ${on ? 'dk-bg-color-mix-in-srgb-accent-12pct-surface' : 'dk-bg-surface-2'}" style="border:1px solid ${on ? 'var(--casebook-accent)' : 'var(--casebook-border)'};">${s}</div>${i < 2 ? '<span aria-hidden="true">→</span>' : ''}`;
   }).join('')}</div>`;
 }
 
@@ -14,10 +14,10 @@ export function initDemo(root) {
   wireToggleDemo(root, {
     renderBroken(vp) {
       clearInterval(timer);
-      vp.innerHTML = `<div class="dk-p-8"><p style="font-size:11px;padding:0 12px;color:var(--casebook-ink-faint);">Unclear roles. Tool call path ambiguous.</p>${flow(1)}<p style="font-size:12px;padding:0 12px;color:var(--casebook-ink-muted);">Where does your code live?</p></div>`;
+      vp.innerHTML = `<div class="dk-p-8"><p class="dk-fs-11 dk-p-0-12 dk-faint">Unclear roles. Tool call path ambiguous.</p>${flow(1)}<p class="dk-fs-12 dk-p-0-12 dk-muted">Where does your code live?</p></div>`;
     },
     renderFixed(vp) {
-      vp.innerHTML = `<div class="dk-p-8"><p style="font-size:11px;padding:0 12px;color:var(--casebook-ink-faint);">Tool call animates Host → Client → Server → back.</p><div id="cbk-flow">${flow(0)}</div></div>`;
+      vp.innerHTML = `<div class="dk-p-8"><p class="dk-fs-11 dk-p-0-12 dk-faint">Tool call animates Host → Client → Server → back.</p><div id="cbk-flow">${flow(0)}</div></div>`;
       const el = vp.querySelector('#cbk-flow');
       step = 0;
       clearInterval(timer);

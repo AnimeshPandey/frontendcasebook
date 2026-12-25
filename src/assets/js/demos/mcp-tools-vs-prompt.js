@@ -1,6 +1,4 @@
 import { wireToggleDemo } from './_demo-utils.js';
-
-const BAD = 'var(--casebook-critical)';
 const STATUSES = ['packed', 'shipped', 'delivered', 'returned'];
 const TOOL = {
   name: 'get_order',
@@ -26,7 +24,7 @@ function setup(vp, mode) {
   const db = makeDb();
   const snapshot = ['id,status,total,city', ...[...db.values()].map((o) => `${o.id},${o.status},${o.total},${o.city}`)].join('\n');
   vp.innerHTML = `
-    <p style="margin:0;font-size:13px;">A support assistant answers questions about 5,000 orders. ${fixed ? 'It has one MCP tool that looks up a single order.' : 'Its prompt includes this morning\'s full order export.'}</p>
+    <p class="dk-m-0 dk-fs-13">A support assistant answers questions about 5,000 orders. ${fixed ? 'It has one MCP tool that looks up a single order.' : 'Its prompt includes this morning\'s full order export.'}</p>
     <div class="dk-flex dk-wrap dk-gap-8 dk-mt-8">
       <button class="dk-btn" type="button" data-ship>Warehouse ships A-1042</button>
       <button class="dk-btn" type="button" data-ask>Ask: where is order A-1042?</button>
@@ -44,7 +42,7 @@ function setup(vp, mode) {
     if (!fixed) {
       const status = snapshot.match(/^A-1042,(\w+)/m)[1];
       const tokens = est(snapshot);
-      $('[data-out]').innerHTML = `Answer: "A-1042 is ${status}."<br><strong style="color:${status === live ? 'inherit' : BAD};">${status === live ? 'Right, for now.' : `Wrong: it's ${live} in the live database.`}</strong> That question cost about ${tokens.toLocaleString('en-GB')} tokens of prompt, because every order went along with it, as of this morning.`;
+      $('[data-out]').innerHTML = `Answer: "A-1042 is ${status}."<br><strong class="${status === live ? 'dk-c-inherit' : 'dk-bad'}">${status === live ? 'Right, for now.' : `Wrong: it's ${live} in the live database.`}</strong> That question cost about ${tokens.toLocaleString('en-GB')} tokens of prompt, because every order went along with it, as of this morning.`;
       return;
     }
     const call = { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'get_order', arguments: { id: 'A-1042' } } };

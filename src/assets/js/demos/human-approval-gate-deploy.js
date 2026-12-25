@@ -7,13 +7,13 @@ const PROPOSED_ACTION = {
 
 function renderBroken(vp) {
   vp.innerHTML = `
-    <p style="font-size:12px;color:var(--casebook-ink-faint);margin:0 0 10px;">
+    <p class="dk-fs-12 dk-faint dk-m-b10">
       The agent decides and executes in the same step.
     </p>
     <div class="dk-flex dk-gap-8 dk-items-center dk-mb-10">
       <button id="cbk-appr-propose" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;">Agent proposes an action</button>
     </div>
-    <div id="cbk-appr-log" style="font-size:12px;font-family:var(--casebook-mono, monospace);padding:8px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;min-height:70px;white-space:pre-line;">Click to have the agent propose an action.</div>
+    <div class="dk-fs-12 dk-mono dk-p-8-10 dk-bg-surface-2 dk-border dk-r-6 dk-min-h-70 dk-pre-line" id="cbk-appr-log">Click to have the agent propose an action.</div>
   `;
   vp.querySelector('#cbk-appr-propose').addEventListener('click', () => {
     const log = vp.querySelector('#cbk-appr-log');
@@ -29,7 +29,7 @@ function renderFixed(vp) {
 
   function render() {
     vp.innerHTML = `
-      <p style="font-size:12px;color:var(--casebook-ink-faint);margin:0 0 10px;">
+      <p class="dk-fs-12 dk-faint dk-m-b10">
         The proposal sits in a pending-approval state until a human decides.
       </p>
       <div class="dk-flex dk-gap-8 dk-items-center dk-mb-10 dk-wrap">
@@ -37,7 +37,7 @@ function renderFixed(vp) {
         <button id="cbk-appr-approve" style="padding:7px 14px;background:var(--casebook-surface);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;" ${state !== 'pending' ? 'disabled' : ''}>Approve</button>
         <button id="cbk-appr-reject" style="padding:7px 14px;background:var(--casebook-surface);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;" ${state !== 'pending' ? 'disabled' : ''}>Reject</button>
       </div>
-      <div id="cbk-appr-log2" style="font-size:12px;font-family:var(--casebook-mono, monospace);padding:8px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;min-height:70px;white-space:pre-line;">
+      <div class="dk-fs-12 dk-mono dk-p-8-10 dk-bg-surface-2 dk-border dk-r-6 dk-min-h-70 dk-pre-line" id="cbk-appr-log2">
         ${state === 'idle' ? 'Click to have the agent propose an action.' : ''}
         ${state === 'pending' ? `PENDING APPROVAL:\n${PROPOSED_ACTION.tool}(${PROPOSED_ACTION.params.flag}: ${PROPOSED_ACTION.params.from} → ${PROPOSED_ACTION.params.to})\nNot executed yet.` : ''}
         ${state === 'approved' ? `Approved: ${PROPOSED_ACTION.tool}(${PROPOSED_ACTION.params.flag}: ${PROPOSED_ACTION.params.from} → ${PROPOSED_ACTION.params.to}) executed now.` : ''}

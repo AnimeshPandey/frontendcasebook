@@ -7,16 +7,16 @@ function renderMeter(vp, capped) {
 
   vp.innerHTML = `
     <div class="dk-p-14-16">
-      <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">
+      <p class="dk-fs-11 dk-faint dk-m-b10">
         ${capped ? '✓ Live cost meter: downgrades the model, then hard-stops at the budget' : '✗ No cost signal: the retry loop runs with nothing visible'}
       </p>
-      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;">
-        <span id="cbk-cost-val" style="font-size:22px;font-weight:700;color:var(--casebook-ink);">${capped ? '$0.00' : 'No cost shown'}</span>
-        ${capped ? '<span id="cbk-model-badge" style="font-size:11px;padding:3px 9px;border-radius:10px;background:var(--casebook-surface-2);color:var(--casebook-ink-muted);">gpt-4-class</span>' : ''}
+      <div class="dk-flex dk-between dk-items-baseline dk-mb-8">
+        <span class="dk-fs-22 dk-fw-700 dk-ink" id="cbk-cost-val">${capped ? '$0.00' : 'No cost shown'}</span>
+        ${capped ? '<span class="dk-fs-11 dk-p-3-9 dk-r-10 dk-bg-surface-2 dk-muted" id="cbk-model-badge">gpt-4-class</span>' : ''}
       </div>
-      ${capped ? '<div style="height:8px;border-radius:4px;background:var(--casebook-surface-2);overflow:hidden;margin-bottom:10px;"><div id="cbk-cost-bar" style="height:100%;width:0%;background:var(--casebook-accent);transition:width 150ms linear, background 200ms;"></div></div>' : ''}
-      <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 8px;">Prices are made up; the growth per retry is the point.</p>
-      <p id="cbk-cost-status" style="font-size:12px;color:var(--casebook-ink-muted);min-height:36px;margin:0 0 10px;">Ready. Agent about to retry a failing tool call.</p>
+      ${capped ? '<div class="dk-h-8 dk-r-4 dk-bg-surface-2 dk-overflow-hidden dk-mb-10"><div class="dk-h-full dk-w-0pct dk-bg-accent dk-transition-width-150ms-linear-background-200ms" id="cbk-cost-bar"></div></div>' : ''}
+      <p class="dk-fs-11 dk-faint dk-m-b8">Prices are made up; the growth per retry is the point.</p>
+      <p class="dk-fs-12 dk-muted dk-min-h-36 dk-m-b10" id="cbk-cost-status">Ready. Agent about to retry a failing tool call.</p>
       <button id="cbk-cost-run" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">▶ Simulate session</button>
     </div>`;
 

@@ -5,15 +5,15 @@ const ERR = 'TypeError: Cannot read properties of undefined (reading "map") at L
 export function initDemo(root) {
   wireToggleDemo(root, {
     renderBroken(vp) {
-      vp.innerHTML = `<div style="padding:16px;">
-<p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 8px;">Paste raw error only → generic fix.</p>
-<textarea readonly aria-label="What was pasted" style="width:100%;height:56px;font-size:11px;padding:8px;border:1px solid var(--casebook-border);border-radius:6px;">${ERR}</textarea>
+      vp.innerHTML = `<div class="dk-p-16">
+<p class="dk-fs-11 dk-faint dk-m-b8">Paste raw error only → generic fix.</p>
+<textarea class="dk-w-full dk-h-56 dk-fs-11 dk-p-8 dk-border dk-r-6" readonly aria-label="What was pasted">${ERR}</textarea>
 <div class="dk-mt-8 dk-p-10 dk-bg-surface-2 dk-r-6 dk-fs-12">AI: "Try optional chaining: data?.map(...)"</div></div>`;
     },
     renderFixed(vp) {
-      vp.innerHTML = `<div style="padding:16px;">
-<p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 8px;">Add one-sentence hypothesis → teaching answer.</p>
-<textarea readonly aria-label="What was pasted" style="width:100%;height:56px;font-size:11px;padding:8px;border:1px solid var(--casebook-border);border-radius:6px;">${ERR}\n\nHypothesis: items is undefined because fetch returned before setState.</textarea>
+      vp.innerHTML = `<div class="dk-p-16">
+<p class="dk-fs-11 dk-faint dk-m-b8">Add one-sentence hypothesis → teaching answer.</p>
+<textarea class="dk-w-full dk-h-56 dk-fs-11 dk-p-8 dk-border dk-r-6" readonly aria-label="What was pasted">${ERR}\n\nHypothesis: items is undefined because fetch returned before setState.</textarea>
 <div class="dk-mt-8 dk-p-10 dk-bg-surface-2 dk-r-6 dk-fs-12">AI: "You're right. Guard with default [] or loading state so .map never runs on undefined."</div></div>`;
     },
   });
