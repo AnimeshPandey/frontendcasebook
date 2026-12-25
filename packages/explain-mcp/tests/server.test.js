@@ -108,3 +108,12 @@ test('unknown tools and methods are JSON-RPC errors', async () => {
   assert.equal((await rpc('resources/list', {})).error.code, -32601);
   assert.deepEqual((await rpc('ping', {})).result, {});
 });
+
+test('server.json names the same package and version as package.json', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  const reg = JSON.parse(readFileSync(new URL('../server.json', import.meta.url), 'utf8'));
+  assert.equal(reg.name, pkg.mcpName);
+  assert.equal(reg.version, pkg.version);
+  assert.ok(reg.description.length <= 100);
+  assert.deepEqual(reg.packages.map((p) => [p.registryType, p.identifier, p.version]), [['npm', pkg.name, pkg.version]]);
+});
