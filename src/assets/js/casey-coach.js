@@ -64,8 +64,15 @@
     }, { passive: true });
 
     if (!window.ResizeObserver) return;
+    var more = dock.querySelector('.casey-coach__more');
+    var dockH = '';
     new ResizeObserver(function () {
-      if (!isOpen) document.documentElement.style.setProperty('--casey-dock-h', dock.offsetHeight + 'px');
+      // Mid-close heights would restyle the whole page on every frame.
+      if (isOpen || (more && more.offsetHeight)) return;
+      var h = dock.offsetHeight + 'px';
+      if (h === dockH) return;
+      dockH = h;
+      document.documentElement.style.setProperty('--casey-dock-h', h);
     }).observe(dock);
   }
 }());

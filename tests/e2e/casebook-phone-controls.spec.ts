@@ -55,6 +55,27 @@ for (const width of [375, 320]) {
       await expect.poll(async () => (await heading.boundingBox())!.y - bar.height).toBeGreaterThanOrEqual(0);
     });
 
+    test('closing the dock sets the page padding once, not on every frame', async ({ page }) => {
+      await page.goto('/key-prop-identity/');
+      await waitForCaseyCompanion(page);
+      await pastDemo(page);
+      const dock = page.locator('#casey-dock');
+      const toggle = dock.locator('.casey-coach__toggle');
+      await toggle.tap();
+      await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+      await page.evaluate(() => {
+        const w = window as unknown as { dockWrites: number };
+        w.dockWrites = 0;
+        new MutationObserver(() => { w.dockWrites++; }).observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+      });
+      await toggle.tap();
+      await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      const dockH = async () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--casey-dock-h'));
+      await expect.poll(async () => (await dock.evaluate((d: HTMLElement) => `${d.offsetHeight}px`)) === (await dockH())).toBe(true);
+      await page.waitForTimeout(600);
+      expect(await page.evaluate(() => (window as unknown as { dockWrites: number }).dockWrites)).toBeLessThanOrEqual(1);
+    });
+
     test('the dock leaves while you type and comes back after', async ({ page }) => {
       await page.goto('/key-prop-identity/');
       await waitForCaseyCompanion(page);
