@@ -21,34 +21,34 @@ function saveSettings() {
 
 function roughShell() {
   return `
-    <div style="background:var(--casebook-surface-2);color:var(--casebook-ink);padding:10px;font-family:Arial,sans-serif;">
-      <label for="cbk-aue-name" style="display:block;font-size:12px;margin-bottom:2px;">Display name</label>
-      <input id="cbk-aue-name" type="text" value="Priya Shah" style="width:100%;padding:3px;border:1px solid var(--casebook-border-2);margin-bottom:8px;font-size:13px;box-sizing:border-box;">
-      <label for="cbk-aue-notif" style="display:block;font-size:12px;margin-bottom:2px;">Email notifications</label>
-      <select id="cbk-aue-notif" style="width:100%;padding:3px;border:1px solid var(--casebook-border-2);margin-bottom:10px;font-size:13px;box-sizing:border-box;">
+    <div class="dk-bg-surface-2 dk-ink dk-p-10 dk-ff-arial-sans-serif">
+      <label class="dk-block dk-fs-12 dk-mb-2" for="cbk-aue-name">Display name</label>
+      <input class="dk-w-full dk-p-3 dk-border-1-solid-border-2 dk-mb-8 dk-fs-13 dk-border-box" id="cbk-aue-name" type="text" value="Priya Shah">
+      <label class="dk-block dk-fs-12 dk-mb-2" for="cbk-aue-notif">Email notifications</label>
+      <select class="dk-w-full dk-p-3 dk-border-1-solid-border-2 dk-mb-10 dk-fs-13 dk-border-box" id="cbk-aue-notif">
         <option>All activity</option>
         <option selected>Mentions only</option>
         <option>None</option>
       </select>
       <button id="cbk-aue-save" type="button" data-own-look style="padding:4px 10px;background:var(--casebook-surface);color:var(--casebook-ink);border:1px solid var(--casebook-border-2);font-size:12px;cursor:pointer;">Save changes</button>
-      <span id="cbk-aue-status" style="font-size:11px;margin-left:8px;color:var(--casebook-ink);"></span>
+      <span class="dk-fs-11 dk-ml-8 dk-ink" id="cbk-aue-status"></span>
     </div>
   `;
 }
 
 function polishedShell() {
   return `
-    <div style="background:var(--casebook-surface-2);padding:20px;border-radius:12px;">
-      <label for="cbk-aue-name" style="display:block;font-size:12.5px;font-weight:600;margin-bottom:6px;color:var(--casebook-ink);">Display name</label>
-      <input id="cbk-aue-name" type="text" value="Priya Shah" style="width:100%;padding:9px 12px;border:1px solid var(--casebook-border);border-radius:8px;margin-bottom:16px;font-size:13.5px;box-sizing:border-box;background:var(--casebook-bg);color:var(--casebook-ink);">
-      <label for="cbk-aue-notif" style="display:block;font-size:12.5px;font-weight:600;margin-bottom:6px;color:var(--casebook-ink);">Email notifications</label>
-      <select id="cbk-aue-notif" style="width:100%;padding:9px 12px;border:1px solid var(--casebook-border);border-radius:8px;margin-bottom:18px;font-size:13.5px;box-sizing:border-box;background:var(--casebook-bg);color:var(--casebook-ink);">
+    <div class="dk-bg-surface-2 dk-p-20 dk-r-12">
+      <label class="dk-block dk-fs-12-5 dk-mb-6 dk-ink" for="cbk-aue-name" style="font-weight:600;">Display name</label>
+      <input class="dk-w-full dk-p-9-12 dk-border dk-r-8 dk-mb-16 dk-fs-13-5 dk-border-box dk-bg dk-ink" id="cbk-aue-name" type="text" value="Priya Shah">
+      <label class="dk-block dk-fs-12-5 dk-mb-6 dk-ink" for="cbk-aue-notif" style="font-weight:600;">Email notifications</label>
+      <select class="dk-w-full dk-p-9-12 dk-border dk-r-8 dk-mb-18 dk-fs-13-5 dk-border-box dk-bg dk-ink" id="cbk-aue-notif">
         <option>All activity</option>
         <option selected>Mentions only</option>
         <option>None</option>
       </select>
-      <button id="cbk-aue-save" type="button" style="padding:9px 18px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;min-height:36px;">Save changes</button>
-      <span id="cbk-aue-status" style="font-size:12px;margin-left:10px;color:var(--casebook-ink-faint);"></span>
+      <button class="dk-btn dk-btn--primary" id="cbk-aue-save" type="button">Save changes</button>
+      <span class="dk-fs-12 dk-ml-10 dk-faint" id="cbk-aue-status"></span>
     </div>
   `;
 }

@@ -1,9 +1,7 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
-const RED = 'var(--casebook-critical)';
 const RED_TEXT = 'var(--casebook-critical)';
-const TILE = 'padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;';
 const FIELDS = [
   ['name', 'Full name', 'Sam Lee', null, false],
   ['email', 'Email', 'sam.lee@example.com', ['sam.lee.example.com', 'Enter an email address with an @, like name@example.com'], false],
@@ -36,26 +34,26 @@ function setup(vp, mode) {
     const msg = err ? FIELDS.find((f) => f[0] === id)[3][1] : '';
     const val = err ? FIELDS.find((f) => f[0] === id)[3][0] : value;
     if (fixed) {
-      return `<div data-field="${id}" style="padding:${err ? '6px 0 6px 10px' : '6px 0'};${err ? `border-left:4px solid ${RED};` : ''}">
+      return `<div class="${err ? 'dk-p-6-0-6-10' : 'dk-p-6-0'}" data-field="${id}" style="${err ? `border-left:4px solid var(--casebook-critical);` : ''};">
         <label for="vr-${id}" style="font-weight:600;">${label}${optional ? ' <span class="dk-fw-400 dk-muted">(optional)</span>' : ''}</label>
-        ${err ? `<p id="vr-${id}-err" data-red style="margin:4px 0 0;color:${RED_TEXT};font-weight:700;">⚠︎ <span class="vr-sr">Error: </span>${msg}</p>` : ''}
-        <input id="vr-${id}" value="${val}" ${err ? `aria-invalid="true" aria-describedby="vr-${id}-err"` : ''} style="${input}border:${err ? `2px solid ${RED}` : '1px solid var(--casebook-border)'};">
+        ${err ? `<p class="dk-m-t4 dk-bad dk-fw-700" id="vr-${id}-err" data-red>⚠︎ <span class="vr-sr">Error: </span>${msg}</p>` : ''}
+        <input class="dk-block dk-border-box dk-w-full dk-mt-4 dk-p-6-8 dk-font-inherit dk-fs-16 dk-r-6 dk-bg dk-ink" id="vr-${id}" value="${val}" ${err ? `aria-invalid="true" aria-describedby="vr-${id}-err"` : ''} style="border:${err ? `2px solid var(--casebook-critical)` : '1px solid var(--casebook-border)'};">
       </div>`;
     }
     return `<div class="dk-p-6-0" data-field="${id}">
-      <label for="vr-${id}" style="font-weight:600;">${label}${optional ? '' : ` <span data-red style="color:${RED_TEXT};">*</span>`}</label>
-      <input id="vr-${id}" value="${val}" style="${input}border:1px solid color-mix(in srgb,${RED} 40%,transparent);">
-      <p ${err ? 'data-err' : 'data-red'} style="margin:3px 0 0;font-size:11.5px;color:${RED_TEXT};">${err ? msg : optional ? 'Optional' : 'Required'}</p>
+      <label for="vr-${id}" style="font-weight:600;">${label}${optional ? '' : ` <span class="dk-bad" data-red>*</span>`}</label>
+      <input class="dk-block dk-border-box dk-w-full dk-mt-4 dk-p-6-8 dk-font-inherit dk-fs-16 dk-r-6 dk-bg dk-ink dk-border-1-solid-color-mix-in-srgb-critical-40pct-transpare" id="vr-${id}" value="${val}">
+      <p class="dk-m-3-0-0 dk-fs-11-5 dk-bad" ${err ? 'data-err' : 'data-red'}>${err ? msg : optional ? 'Optional' : 'Required'}</p>
     </div>`;
   };
 
   const render = () => {
     vp.querySelector('[data-form]').innerHTML = `
-      ${!fixed ? `<p data-red style="margin:0 0 8px;padding:6px 10px;border-radius:6px;background:${RED};color:var(--on-state);font-size:12.5px;font-weight:700;">Free delivery ends tonight. Order in the next 3 hours.</p>` : ''}
-      ${fixed && bad ? `<div data-summary tabindex="-1" role="alert" style="margin:0 0 8px;padding:8px 10px;border:3px solid ${RED};border-radius:6px;">
-        <p style="margin:0 0 4px;font-weight:700;">There is a problem</p>
-        <a href="#vr-${bad}" data-red data-jump style="color:${RED_TEXT};font-weight:700;">${FIELDS.find((f) => f[0] === bad)[3][1]}</a></div>` : ''}
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 14px;">${FIELDS.map(fieldHtml).join('')}</div>`;
+      ${!fixed ? `<p class="dk-m-b8 dk-p-6-10 dk-r-6 dk-bg-critical dk-c-on-state dk-fs-12-5 dk-fw-700" data-red>Free delivery ends tonight. Order in the next 3 hours.</p>` : ''}
+      ${fixed && bad ? `<div class="dk-m-b8 dk-p-8-10 dk-border-3-solid-critical dk-r-6" data-summary tabindex="-1" role="alert">
+        <p class="dk-m-b4 dk-fw-700">There is a problem</p>
+        <a class="dk-bad dk-fw-700" href="#vr-${bad}" data-red data-jump>${FIELDS.find((f) => f[0] === bad)[3][1]}</a></div>` : ''}
+      <div class="dk-grid dk-cols-repeat-auto-fit-minmax-170-1fr dk-gap-0-14">${FIELDS.map(fieldHtml).join('')}</div>`;
     const reds = vp.querySelectorAll('[data-form] [data-red], [data-form] [data-err]').length + (fixed ? 0 : FIELDS.length);
     vp.querySelector('[data-reds]').textContent = reds;
     vp.querySelector('[data-reds]').style.color = reds > 3 ? RED_TEXT : OK;
@@ -68,12 +66,12 @@ function setup(vp, mode) {
       <span class="dk-fs-12-5 dk-muted">Then click, or start typing in, the field with the problem, as fast as you can.</span>
     </div>
     <form class="dk-m-t10 dk-p-10-12 dk-border dk-r-10 dk-fs-13 dk-ink" data-form novalidate></form>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-top:8px;font-size:12px;">
-      <div style="${TILE}"><div class="dk-muted">Red things on screen</div><div class="dk-fs-18 dk-fw-700" data-reds>-</div></div>
-      <div style="${TILE}"><div class="dk-muted">Time to find the error</div><div class="dk-fs-18 dk-fw-700" data-time>-</div></div>
-      <div style="${TILE}"><div class="dk-muted">Wrong guesses</div><div class="dk-fs-18 dk-fw-700" data-miss>-</div></div>
+    <div class="dk-grid dk-cols-120 dk-gap-6 dk-mt-8 dk-fs-12">
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Red things on screen</div><div class="dk-fs-18 dk-fw-700" data-reds>-</div></div>
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Time to find the error</div><div class="dk-fs-18 dk-fw-700" data-time>-</div></div>
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Wrong guesses</div><div class="dk-fs-18 dk-fw-700" data-miss>-</div></div>
     </div>
-    <p data-status role="status" style="margin:8px 0 0;font-size:12.5px;color:var(--casebook-ink-muted);"></p>`;
+    <p class="dk-m-t8 dk-fs-12-5 dk-muted" data-status role="status"></p>`;
 
   const $ = (s) => vp.querySelector(s);
   const report = () => {

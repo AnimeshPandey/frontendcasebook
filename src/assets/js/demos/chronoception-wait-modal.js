@@ -1,7 +1,4 @@
 import { wireToggleDemo, PRM } from './_demo-utils.js';
-
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
 const BTN = 'min-height:36px;padding:4px 10px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
 const WAIT = 12;
 const STEPS = ['Preparing clips', 'Rendering frames', 'Mixing audio', 'Writing the file'];
@@ -15,9 +12,9 @@ function setup(vp, mode) {
   let doneWhile = 0;
   vp.innerHTML = `
     <style>@keyframes cbk-spin{to{transform:rotate(360deg)}}</style>
-    <div data-app style="position:relative;min-height:230px;padding:10px;border:1px solid var(--casebook-border);border-radius:8px;font-size:13px;overflow:hidden;">
+    <div class="dk-relative dk-min-h-230 dk-p-10 dk-border dk-r-8 dk-fs-13 dk-overflow-hidden" data-app>
       <div class="dk-flex dk-between dk-gap-8 dk-items-center"><strong>Launch video</strong><button class="dk-btn" type="button" data-export>Export video</button></div>
-      <ul class="dk-list-none dk-m-t8 dk-p-0">${NOTES.map((n, i) => `<li class="dk-p-4-0 dk-border-t"><label style="display:flex;gap:8px;align-items:center;min-height:44px;"><input type="checkbox" data-note="${i}"> ${n}</label></li>`).join('')}</ul>
+      <ul class="dk-list-none dk-m-t8 dk-p-0">${NOTES.map((n, i) => `<li class="dk-p-4-0 dk-border-t"><label class="dk-flex dk-gap-8 dk-items-center" style="min-height:44px;"><input type="checkbox" data-note="${i}"> ${n}</label></li>`).join('')}</ul>
       <div data-layer></div>
     </div>
     <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-timer aria-hidden="true"></div>
@@ -38,15 +35,15 @@ function setup(vp, mode) {
     }
     timer.innerHTML = fixed
       ? `Waited ${t.toFixed(1)} s. Tasks done while waiting: <strong class="dk-ok">${doneWhile}</strong>.`
-      : `Waited <strong style="color:${t > 10 ? BAD : 'inherit'};">${t.toFixed(1)} s</strong> with no estimate. Clicks the modal blocked: <strong style="color:${blocked ? BAD : 'inherit'};">${blocked}</strong>.`;
+      : `Waited <strong class="${t > 10 ? 'dk-bad' : 'dk-c-inherit'}">${t.toFixed(1)} s</strong> with no estimate. Clicks the modal blocked: <strong class="${blocked ? 'dk-bad' : 'dk-c-inherit'}">${blocked}</strong>.`;
     if (t >= WAIT) {
       started = 0;
       layer.innerHTML = fixed
-        ? `<div style="position:absolute;right:8px;bottom:8px;left:8px;padding:8px 10px;border:1px solid ${OK};border-radius:8px;background:var(--casebook-bg);">Export ready. <button type="button" style="${BTN}min-height:44px;">Download</button></div>`
+        ? `<div class="dk-absolute dk-right-8 dk-bottom-8 dk-left-8 dk-p-8-10 dk-border-1-solid-ok dk-r-8 dk-bg">Export ready. <button type="button" style="${BTN}min-height:44px;">Download</button></div>`
         : '';
       out.innerHTML = fixed
         ? `The export finished in the background. You did <strong class="dk-ok">${doneWhile} ${doneWhile === 1 ? 'task' : 'tasks'}</strong> while it ran.`
-        : `The export finished after ${WAIT} s with no estimate, and the modal blocked <strong style="color:${blocked ? BAD : 'inherit'};">${blocked} ${blocked === 1 ? 'click' : 'clicks'}</strong>.`;
+        : `The export finished after ${WAIT} s with no estimate, and the modal blocked <strong class="${blocked ? 'dk-bad' : 'dk-c-inherit'}">${blocked} ${blocked === 1 ? 'click' : 'clicks'}</strong>.`;
       return;
     }
     setTimeout(tick, 100);
@@ -58,12 +55,12 @@ function setup(vp, mode) {
     blocked = 0;
     doneWhile = 0;
     layer.innerHTML = fixed
-      ? `<div style="position:absolute;right:8px;bottom:8px;left:8px;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;background:var(--casebook-bg);">
+      ? `<div class="dk-absolute dk-right-8 dk-bottom-8 dk-left-8 dk-p-8-10 dk-border dk-r-8 dk-bg">
           <div class="dk-fs-12" data-step></div>
-          <div aria-hidden="true" style="height:6px;margin-top:4px;border-radius:3px;background:var(--casebook-border);overflow:hidden;"><div data-fill style="height:100%;width:0;background:${OK};"></div></div>
+          <div class="dk-h-6 dk-mt-4 dk-r-3 dk-bg-border dk-overflow-hidden" aria-hidden="true"><div class="dk-h-full dk-w-0 dk-bg-ok" data-fill></div></div>
         </div>`
-      : `<div data-modal role="dialog" aria-modal="true" aria-label="Exporting" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:color-mix(in oklab,var(--casebook-ink) 85%,transparent);color:var(--casebook-bg);">
-          <span aria-hidden="true" style="width:28px;height:28px;border-radius:50%;border:3px solid color-mix(in oklab,currentColor 30%,transparent);border-top-color:currentColor;${PRM ? '' : 'animation:cbk-spin .9s linear infinite;'}"></span>
+      : `<div class="dk-absolute dk-inset-0 dk-flex dk-col dk-items-center dk-justify-center dk-gap-10 dk-bg-color-mix-in-oklab-ink-85pct-transparent dk-c-bg" data-modal role="dialog" aria-modal="true" aria-label="Exporting">
+          <span class="dk-w-28 dk-h-28 dk-r-full dk-border-3-solid-color-mix-in-oklab-currentcolor-30pct-tran dk-border-top-color-currentcolor" aria-hidden="true" style="${PRM ? '':'animation:cbk-spin .9s linear infinite;'};"></span>
           <span>Exporting…</span>
         </div>`;
     layer.querySelector('[data-modal]')?.addEventListener('click', () => { blocked += 1; });

@@ -30,9 +30,9 @@ const inline = (t) => esc(t).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\
 
 function toHtml(md) {
   return md.split(/\n{2,}/).map((b) => {
-    if (b.startsWith('```')) return `<pre style="margin:0 0 8px;padding:8px;background:var(--casebook-surface);border-radius:4px;overflow:auto;font-size:11px;"><code>${esc(b.replace(/^```\w*\n?/, '').replace(/```$/, ''))}</code></pre>`;
-    if (b.startsWith('- ')) return `<ul style="margin:0 0 8px;padding-left:18px;">${b.split('\n').map((l) => `<li>${inline(l.replace(/^- /, ''))}</li>`).join('')}</ul>`;
-    return `<p style="margin:0 0 8px;">${inline(b)}</p>`;
+    if (b.startsWith('```')) return `<pre class="dk-m-b8 dk-p-8 dk-bg-surface dk-r-4 dk-overflow-auto dk-fs-11"><code>${esc(b.replace(/^```\w*\n?/, '').replace(/```$/, ''))}</code></pre>`;
+    if (b.startsWith('- ')) return `<ul class="dk-m-b8 dk-pl-18">${b.split('\n').map((l) => `<li>${inline(l.replace(/^- /, ''))}</li>`).join('')}</ul>`;
+    return `<p class="dk-m-b8">${inline(b)}</p>`;
   }).join('');
 }
 
@@ -40,12 +40,12 @@ export function initDemo(root) {
   function setup(vp, perFrame) {
     let running = false;
     vp.innerHTML = `<div class="dk-p-14-16">
-<div data-out tabindex="0" role="region" aria-label="Streamed answer" style="height:180px;overflow:auto;padding:10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;font-size:13px;line-height:1.5;color:var(--casebook-ink);overflow-wrap:anywhere;margin-bottom:10px;"></div>
-<div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;">
-  <button type="button" data-run style="padding:6px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">Stream answer</button>
+<div class="dk-h-180 dk-overflow-auto dk-p-10 dk-bg-surface-2 dk-border dk-r-6 dk-fs-13 dk-lh-15 dk-ink dk-break dk-mb-10" data-out tabindex="0" role="region" aria-label="Streamed answer"></div>
+<div class="dk-flex dk-wrap dk-gap-8-12 dk-items-center">
+  <button class="dk-btn dk-btn--primary" type="button" data-run>Stream answer</button>
   <span class="dk-fs-12 dk-faint dk-tabular" data-stats>Renders: 0 · Frames painted: 0 · Render time: 0.0 ms</span>
 </div>
-<p data-done aria-live="polite" style="margin:8px 0 0;font-size:12px;color:var(--casebook-ink);"></p>
+<p class="dk-m-t8 dk-fs-12 dk-ink" data-done aria-live="polite"></p>
 </div>`;
 
     const out = vp.querySelector('[data-out]');

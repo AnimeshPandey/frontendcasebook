@@ -28,14 +28,14 @@ function validate(raw) {
 function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
-    <blockquote style="margin:0;padding:6px 10px;border-inline-start:3px solid var(--casebook-border);font-size:13px;">${EMAIL}</blockquote>
+    <blockquote class="dk-m-0 dk-p-6-10 dk-border-inline-start-3-solid-border dk-fs-13">${EMAIL}</blockquote>
     <button class="dk-btn dk-mt-8" type="button" data-fill>Fill the return form from the email</button>
     <form class="dk-grid dk-gap-6 dk-mt-8 dk-fs-13" data-form novalidate>
-      <label>Name <input name="name" style="width:100%;font:inherit;padding:4px;"></label>
-      <label>Order number <input name="order" style="width:100%;font:inherit;padding:4px;"></label>
-      <label>Reason <select name="reason" style="width:100%;font:inherit;padding:4px;"><option value="">Choose…</option>${REASONS.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>
-      <label>Quantity <input name="quantity" type="number" min="1" style="width:100%;font:inherit;padding:4px;"></label>
-      <label>Refund to <select name="refund" style="width:100%;font:inherit;padding:4px;"><option value="">Choose…</option><option value="card">Original card</option><option value="credit">Store credit</option></select></label>
+      <label>Name <input class="dk-w-full dk-font-inherit dk-p-4" name="name"></label>
+      <label>Order number <input class="dk-w-full dk-font-inherit dk-p-4" name="order"></label>
+      <label>Reason <select class="dk-w-full dk-font-inherit dk-p-4" name="reason"><option value="">Choose…</option>${REASONS.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>
+      <label>Quantity <input class="dk-w-full dk-font-inherit dk-p-4" name="quantity" type="number" min="1"></label>
+      <label>Refund to <select class="dk-w-full dk-font-inherit dk-p-4" name="refund"><option value="">Choose…</option><option value="card">Original card</option><option value="credit">Store credit</option></select></label>
       ${fixed ? `<button class="dk-btn" type="submit">Submit return</button>` : ''}
     </form>
     <div class="dk-mt-6 dk-break dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
@@ -45,7 +45,7 @@ function setup(vp, mode) {
   const mark = (name, text, color) => {
     const el = form.elements[name];
     el.style.outline = `2px solid ${color}`;
-    el.closest('label').insertAdjacentHTML('beforeend', `<span data-note style="display:block;font-size:12px;color:${color};">${text}</span>`);
+    el.closest('label').insertAdjacentHTML('beforeend', `<span class="dk-block dk-fs-12" data-note style="color:${color};">${text}</span>`);
   };
 
   $('[data-fill]').addEventListener('click', () => {

@@ -20,20 +20,20 @@ function matchDocs(query) {
 
 function resultsHtml(results, ms) {
   if (!results.length) {
-    return `<p style="font-size:12px;color:var(--casebook-ink-faint);margin:6px 0 0;">No matches.</p>`;
+    return `<p class="dk-fs-12 dk-faint dk-m-t6">No matches.</p>`;
   }
   const rows = results.map((d) => `<li class="dk-fs-12 dk-ink dk-p-4-0 dk-border-b">${d.title}</li>`).join('');
-  return `<p style="font-size:11px;color:var(--casebook-ink-faint);margin:6px 0 4px;">${results.length} result(s) in ${ms}ms</p><ul class="dk-list-none dk-m-0 dk-p-0">${rows}</ul>`;
+  return `<p class="dk-fs-11 dk-faint dk-m-6-0-4">${results.length} result(s) in ${ms}ms</p><ul class="dk-list-none dk-m-0 dk-p-0">${rows}</ul>`;
 }
 
 function renderBroken(vp) {
   vp.innerHTML = `
     <div class="dk-p-14-16">
-      <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✗ Every query round-trips to a server, even for this small fixed set of 8 docs.</p>
-      <input id="es-input-broken" type="text" placeholder="Search docs" aria-label="Search docs" aria-describedby="es-hint-broken" style="width:100%;padding:8px 10px;border-radius:6px;border:1px solid var(--casebook-border);background:var(--casebook-bg);color:var(--casebook-ink);font-size:13px;box-sizing:border-box;" />
-      <p id="es-hint-broken" style="margin:6px 0 0;font-size:13px;color:var(--casebook-ink-muted);">Try "password" or "billing".</p>
-      <div id="es-status-broken" style="font-size:11px;color:var(--casebook-ink-faint);margin-top:6px;min-height:14px;"></div>
-      <div id="es-results-broken" style="margin-top:4px;min-height:20px;"></div>
+      <p class="dk-fs-11 dk-faint dk-m-b10">✗ Every query round-trips to a server, even for this small fixed set of 8 docs.</p>
+      <input class="dk-w-full dk-p-8-10 dk-r-6 dk-border dk-bg dk-ink dk-fs-13 dk-border-box" id="es-input-broken" type="text" placeholder="Search docs" aria-label="Search docs" aria-describedby="es-hint-broken" />
+      <p class="dk-m-t6 dk-fs-13 dk-muted" id="es-hint-broken">Try "password" or "billing".</p>
+      <div class="dk-fs-11 dk-faint dk-mt-6 dk-min-h-14" id="es-status-broken"></div>
+      <div class="dk-mt-4 dk-min-h-20" id="es-results-broken"></div>
     </div>`;
 
   const input = vp.querySelector('#es-input-broken');
@@ -67,18 +67,18 @@ function renderBroken(vp) {
 function renderFixed(vp) {
   vp.innerHTML = `
     <div class="dk-p-14-16">
-      <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✓ Model + doc vectors load once, then every query runs locally with zero network calls.</p>
+      <p class="dk-fs-11 dk-faint dk-m-b10">✓ Model + doc vectors load once, then every query runs locally with zero network calls.</p>
       <div id="es-load-fixed">
-        <div style="height:8px;border-radius:4px;background:var(--casebook-surface-2);overflow:hidden;margin-bottom:8px;">
-          <div id="es-load-bar" style="height:100%;width:0%;background:var(--casebook-accent);transition:width 120ms linear;"></div>
+        <div class="dk-h-8 dk-r-4 dk-bg-surface-2 dk-overflow-hidden dk-mb-8">
+          <div class="dk-h-full dk-w-0pct dk-bg-accent dk-transition-width-120ms-linear" id="es-load-bar"></div>
         </div>
-        <p id="es-load-status" style="font-size:12px;color:var(--casebook-ink-muted);margin:0;">Loading embedding model (≈25MB, quantized)…</p>
+        <p class="dk-fs-12 dk-muted dk-m-0" id="es-load-status">Loading embedding model (≈25MB, quantized)…</p>
       </div>
       <div id="es-search-fixed" hidden>
-        <input id="es-input-fixed" type="text" placeholder="Search docs" aria-label="Search docs" aria-describedby="es-hint-fixed" style="width:100%;padding:8px 10px;border-radius:6px;border:1px solid var(--casebook-border);background:var(--casebook-bg);color:var(--casebook-ink);font-size:13px;box-sizing:border-box;" />
-      <p id="es-hint-fixed" style="margin:6px 0 0;font-size:13px;color:var(--casebook-ink-muted);">Try "password" or "billing".</p>
-        <div id="es-status-fixed" style="font-size:11px;color:var(--casebook-ink-faint);margin-top:6px;min-height:14px;"></div>
-        <div id="es-results-fixed" style="margin-top:4px;min-height:20px;"></div>
+        <input class="dk-w-full dk-p-8-10 dk-r-6 dk-border dk-bg dk-ink dk-fs-13 dk-border-box" id="es-input-fixed" type="text" placeholder="Search docs" aria-label="Search docs" aria-describedby="es-hint-fixed" />
+      <p class="dk-m-t6 dk-fs-13 dk-muted" id="es-hint-fixed">Try "password" or "billing".</p>
+        <div class="dk-fs-11 dk-faint dk-mt-6 dk-min-h-14" id="es-status-fixed"></div>
+        <div class="dk-mt-4 dk-min-h-20" id="es-results-fixed"></div>
       </div>
     </div>`;
 
