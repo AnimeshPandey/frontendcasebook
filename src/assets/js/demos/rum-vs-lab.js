@@ -33,14 +33,14 @@ function visits(lowShare) {
 
 function setup(vp, mode) {
   vp.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
+    <div class="dk-flex dk-wrap dk-gap-12 dk-items-center">
       <button class="dk-btn" type="button" data-run>Run 1,000 visits</button>
-      <label style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--casebook-ink);">Low-end phones
-        <input type="range" data-share min="0" max="60" step="5" value="25" style="width:140px;min-height:32px;">
+      <label class="dk-flex dk-wrap dk-gap-6 dk-items-center dk-fs-13 dk-ink">Low-end phones
+        <input class="dk-w-140 dk-min-h-32" type="range" data-share min="0" max="60" step="5" value="25">
         <output data-share-out>25%</output>
       </label>
     </div>
-    <svg data-chart viewBox="0 0 340 150" role="img" aria-label="Histogram of LCP across visits" style="display:block;width:100%;max-width:520px;margin-top:10px;"></svg>
+    <svg class="dk-block dk-w-full dk-max-w-520 dk-mt-10" data-chart viewBox="0 0 340 150" role="img" aria-label="Histogram of LCP across visits"></svg>
     <div class="dk-fs-13 dk-ink dk-lh-16" data-out></div>`;
 
   const $ = (s) => vp.querySelector(s);
@@ -72,10 +72,10 @@ function setup(vp, mode) {
     const seg = GROUPS.map(([name], g) => {
       const xs = data.filter((d) => d.g === g).map((d) => d.lcp);
       const v = xs.length ? p75(xs) : 0;
-      return `<tr class="dk-border-t"><td style="padding:3px 8px;">${name}</td><td style="padding:3px 8px;">${xs.length}</td><td style="padding:3px 8px;font-weight:600;color:${rate(v)[1]};">${xs.length ? `${v.toFixed(1)} s` : '-'}</td></tr>`;
+      return `<tr class="dk-border-t"><td class="dk-p-3-8">${name}</td><td class="dk-p-3-8">${xs.length}</td><td class="dk-p-3-8 dk-fw-600" style="color:${rate(v)[1]};">${xs.length ? `${v.toFixed(1)} s` : '-'}</td></tr>`;
     }).join('');
     $('[data-out]').innerHTML = `Field p75 LCP: <strong style="color:${colour};">${field.toFixed(1)} s, ${label}</strong>.
-      <table class="dk-collapse dk-mt-6 dk-fs-12-5"><thead><tr><th scope="col" style="text-align:start;padding:3px 8px;">Segment</th><th scope="col" style="text-align:start;padding:3px 8px;">Visits</th><th scope="col" style="text-align:start;padding:3px 8px;">p75 LCP</th></tr></thead><tbody>${seg}</tbody></table>`;
+      <table class="dk-collapse dk-mt-6 dk-fs-12-5"><thead><tr><th class="dk-text-start dk-p-3-8" scope="col">Segment</th><th class="dk-text-start dk-p-3-8" scope="col">Visits</th><th class="dk-text-start dk-p-3-8" scope="col">p75 LCP</th></tr></thead><tbody>${seg}</tbody></table>`;
   };
 
   $('[data-run]').addEventListener('click', () => { ran = true; draw(); });

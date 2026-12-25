@@ -1,7 +1,4 @@
 import { wireToggleDemo } from './_demo-utils.js';
-
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
 const N = 3000;
 const ROW = 36;
 const VIEW = 288;
@@ -13,19 +10,18 @@ const ORDERS = Array.from({ length: N }, (_, i) => [
   ['Paid', 'Shipped', 'Refunded'][i % 3], `${1 + (i % 5)} items`, ['Card', 'PayPal', 'Bank'][i % 3], ['EU', 'US', 'APAC'][i % 3],
 ]);
 const HEAD = ['Order', 'Customer', 'Date', 'Total', 'Status', 'Items', 'Payment', 'Region'];
-const CELL = 'padding:0 8px;white-space:nowrap;border-top:1px solid var(--casebook-border);';
 
 function setup(vp, mode) {
   vp.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:end;">
-      <label style="font-size:12.5px;color:var(--casebook-ink-muted);">Filter by customer
-        <input data-filter type="search" autocomplete="off" style="display:block;margin-top:4px;width:180px;padding:8px;font:inherit;font-size:16px;border:1px solid var(--casebook-border);border-radius:8px;background:var(--casebook-bg);color:var(--casebook-ink);">
+    <div class="dk-flex dk-wrap dk-gap-8 dk-items-end">
+      <label class="dk-fs-12-5 dk-muted">Filter by customer
+        <input class="dk-block dk-mt-4 dk-w-180 dk-p-8 dk-font-inherit dk-fs-16 dk-border dk-r-8 dk-bg dk-ink" data-filter type="search" autocomplete="off">
       </label>
       <button class="dk-btn" type="button" data-rerender>Render again</button>
     </div>
-    <div data-scroll tabindex="0" aria-label="Orders" style="margin-top:10px;height:${VIEW}px;overflow:auto;border:1px solid var(--casebook-border);border-radius:10px;background:var(--casebook-bg);">
-      <table data-table style="border-collapse:collapse;font-size:12.5px;color:var(--casebook-ink);min-width:640px;">
-        <thead><tr>${HEAD.map((h) => `<th scope="col" style="position:sticky;top:0;background:var(--casebook-bg);text-align:start;padding:8px;">${h}</th>`).join('')}</tr></thead>
+    <div class="dk-mt-10 dk-h-288 dk-overflow-auto dk-border dk-r-10 dk-bg" data-scroll tabindex="0" aria-label="Orders">
+      <table class="dk-collapse dk-fs-12-5 dk-ink dk-min-w-640" data-table>
+        <thead><tr>${HEAD.map((h) => `<th class="dk-position-sticky dk-top-0 dk-bg dk-text-start dk-p-8" scope="col">${h}</th>`).join('')}</tr></thead>
         <tbody data-body></tbody>
       </table>
     </div>
@@ -38,7 +34,7 @@ function setup(vp, mode) {
   let rows = ORDERS;
   let raf = 0;
 
-  const rowHtml = (r, i) => `<tr${mode === 'fixed' ? ` aria-rowindex="${i + 2}"` : ''} style="height:${ROW}px;">${r.map((c) => `<td style="${CELL}">${c}</td>`).join('')}</tr>`;
+  const rowHtml = (r, i) => `<tr class="dk-h-36"${mode === 'fixed' ? ` aria-rowindex="${i + 2}"` : ''}>${r.map((c) => `<td class="dk-p-0-8 dk-nowrap dk-border-t">${c}</td>`).join('')}</tr>`;
 
   const renderWindow = () => {
     if (mode === 'broken') { body.innerHTML = rows.map(rowHtml).join(''); return; }
@@ -55,7 +51,7 @@ function setup(vp, mode) {
     void table.offsetHeight;
     const dt = performance.now() - t0;
     const els = table.getElementsByTagName('*').length;
-    $('[data-out]').innerHTML = `${label}: <strong style="color:${dt > 50 ? BAD : OK};">${dt.toFixed(1)} ms</strong> on this device. Elements in the table: <strong style="color:${els > 1400 ? BAD : OK};">${els.toLocaleString()}</strong>. Matching orders: ${rows.length.toLocaleString()}.`;
+    $('[data-out]').innerHTML = `${label}: <strong class="${dt > 50 ? 'dk-bad' : 'dk-ok'}">${dt.toFixed(1)} ms</strong> on this device. Elements in the table: <strong class="${els > 1400 ? 'dk-bad' : 'dk-ok'}">${els.toLocaleString()}</strong>. Matching orders: ${rows.length.toLocaleString()}.`;
   };
 
   $('[data-filter]').addEventListener('input', (e) => {

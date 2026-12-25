@@ -6,11 +6,6 @@ const GET_MS = 60;
 const MAX_AGE_DEFAULT = 5;
 const MAX_AGE_FIXED = 7200;
 const PATHS = ['/me', '/projects', '/alerts', '/usage', '/billing', '/team'];
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
-const PRE = 'var(--broken)';
-const REQ = 'var(--fixed)';
-const MONO = 'font-family:var(--casebook-mono,monospace);font-size:12px;';
 
 let teardown = null;
 
@@ -25,7 +20,7 @@ function setup(vp, mode) {
   let total = 0;
 
   vp.innerHTML = `
-    <div style="${MONO}color:var(--casebook-ink-muted);line-height:1.6;margin-bottom:10px;">
+    <div class="dk-mono dk-fs-12 dk-muted dk-lh-16 dk-mb-10">
       <div>Page: https://app.example.com → API: https://api.example.com</div>
       <div>Request: GET /projects${fixed ? '' : '?_=&lt;timestamp&gt;'} · Authorization: Bearer …${fixed ? '' : ' · Content-Type: application/json'}</div>
       <div>Preflight response: ${fixed ? `Access-Control-Max-Age: ${MAX_AGE_FIXED}` : `no Access-Control-Max-Age (browser default ${MAX_AGE_DEFAULT} s)`}</div>
@@ -36,12 +31,12 @@ function setup(vp, mode) {
       <button class="dk-btn" type="button" data-reset>Reset</button>
     </div>
     <div class="dk-mt-12" data-fall></div>
-    <div style="display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:12px;color:var(--casebook-ink-muted);">
-      <span><span aria-hidden="true" style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${PRE};"></span> OPTIONS preflight</span>
-      <span><span aria-hidden="true" style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${REQ};"></span> GET</span>
+    <div class="dk-flex dk-wrap dk-gap-4-16 dk-mt-8 dk-fs-12 dk-muted">
+      <span><span class="dk-inline-block dk-w-10 dk-h-10 dk-r-2 dk-bg-broken" aria-hidden="true"></span> OPTIONS preflight</span>
+      <span><span class="dk-inline-block dk-w-10 dk-h-10 dk-r-2 dk-bg-fixed" aria-hidden="true"></span> GET</span>
       <span>Round trip ${RTT} ms, server ${GET_MS} ms</span>
     </div>
-    <p data-summary role="status" style="margin:10px 0 0;font-size:13px;color:var(--casebook-ink);">Press "Load dashboard".</p>`;
+    <p class="dk-m-t10 dk-fs-13 dk-ink" data-summary role="status">Press "Load dashboard".</p>`;
 
   const fall = vp.querySelector('[data-fall]');
   const summary = vp.querySelector('[data-summary]');
@@ -59,19 +54,19 @@ function setup(vp, mode) {
     total += preflights;
     clock += ready / 1000;
     const scale = Math.max(ready, 2 * RTT + OPTIONS_MS + GET_MS);
-    fall.innerHTML = `<p style="margin:0 0 6px;font-size:12.5px;font-weight:600;color:var(--casebook-ink);">${label}</p>` + rows.map((r) => `
-      <div style="display:grid;grid-template-columns:minmax(0,150px) 1fr;gap:4px 10px;align-items:center;margin-bottom:4px;">
-        <span style="${MONO}overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--casebook-ink);" title="${r.url}">${r.url}</span>
-        <span style="display:flex;height:16px;border-radius:3px;overflow:hidden;background:var(--casebook-border);">
-          ${r.pre ? `<span data-bar style="width:0;flex:none;background:${PRE};" data-w="${(r.pre / scale) * 100}"></span>` : ''}
-          <span data-bar style="width:0;flex:none;background:${REQ};" data-w="${(r.req / scale) * 100}"></span>
+    fall.innerHTML = `<p class="dk-m-b6 dk-fs-12-5 dk-fw-600 dk-ink">${label}</p>` + rows.map((r) => `
+      <div class="dk-grid dk-cols-minmax-0-150-1fr dk-gap-4-10 dk-items-center dk-mb-4">
+        <span class="dk-mono dk-fs-12 dk-overflow-hidden dk-text-overflow-ellipsis dk-nowrap dk-ink" title="${r.url}">${r.url}</span>
+        <span class="dk-flex dk-h-16 dk-r-3 dk-overflow-hidden dk-bg-border">
+          ${r.pre ? `<span class="dk-w-0 dk-flex-none dk-bg-broken" data-bar data-w="${(r.pre / scale) * 100}"></span>` : ''}
+          <span class="dk-w-0 dk-flex-none dk-bg-fixed" data-bar data-w="${(r.req / scale) * 100}"></span>
         </span>
       </div>`).join('');
     const bars = fall.querySelectorAll('[data-bar]');
     const grow = () => bars.forEach((b) => { b.style.width = `${b.dataset.w}%`; });
     if (PRM) grow();
     else { bars.forEach((b) => { b.style.transition = 'width .4s ease-out'; }); requestAnimationFrame(() => requestAnimationFrame(grow)); }
-    summary.innerHTML = `This load: <strong>${rows.length + preflights} requests</strong>, <strong style="color:${preflights ? BAD : OK};">${preflights} preflights</strong>. Dashboard ready after <strong>${ready} ms</strong>. Preflights so far: ${total}.`
+    summary.innerHTML = `This load: <strong>${rows.length + preflights} requests</strong>, <strong class="${preflights ? 'dk-bad' : 'dk-ok'}">${preflights} preflights</strong>. Dashboard ready after <strong>${ready} ms</strong>. Preflights so far: ${total}.`
       + (fixed && preflights ? ' Max-Age only helps the next request to the same URL, so the first load still pays.' : '')
       + (!fixed ? ' The timestamp makes every URL new, so nothing can be reused.' : '');
   };

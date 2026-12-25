@@ -1,7 +1,4 @@
 import { wireToggleDemo, PRM } from './_demo-utils.js';
-
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
 const RTT = 150;
 const KBPS = 1638.4 / 8;
 const HTML = 14;
@@ -37,17 +34,17 @@ function setup(vp, mode) {
     <div class="dk-mt-10 dk-fs-12 dk-muted">First paint per page view, and KB of HTML and CSS downloaded. Red means slower than the other approach.</div>
     <div class="dk-grid dk-gap-6 dk-mt-6 dk-fs-12-5 dk-ink" data-rows></div>
     <div class="dk-mt-10 dk-fs-12-5 dk-ink" data-total></div>
-    <div data-preview style="margin-top:10px;padding:10px;border:1px solid var(--casebook-border);border-radius:10px;background:var(--casebook-bg);font-size:12.5px;color:var(--casebook-ink);min-height:84px;"></div>`;
+    <div class="dk-mt-10 dk-p-10 dk-border dk-r-10 dk-bg dk-fs-12-5 dk-ink dk-min-h-84" data-preview></div>`;
 
   const $ = (s) => vp.querySelector(s);
   const tabs = (styled) => styled
-    ? `<div class="dk-flex dk-gap-4"><span style="padding:4px 10px;border-radius:6px 6px 0 0;background:var(--casebook-ink);color:var(--casebook-bg);">npm</span><span style="padding:4px 10px;border:1px solid var(--casebook-border);border-radius:6px 6px 0 0;">pnpm</span></div><pre class="dk-m-0 dk-p-8 dk-border dk-fs-12">npm install casebook</pre>`
+    ? `<div class="dk-flex dk-gap-4"><span class="dk-p-4-10 dk-r-6-6-0-0 dk-bg-ink dk-c-bg">npm</span><span class="dk-p-4-10 dk-border dk-r-6-6-0-0">pnpm</span></div><pre class="dk-m-0 dk-p-8 dk-border dk-fs-12">npm install casebook</pre>`
     : '<div>npm</div><div>pnpm</div><div>npm install casebook</div><div>pnpm add casebook</div>';
 
-  const row = (v) => `<div style="display:grid;grid-template-columns:52px 1fr 62px;gap:8px;align-items:center;">
+  const row = (v) => `<div class="dk-grid dk-cols-52-1fr-62 dk-gap-8 dk-items-center">
       <span>View ${v.n}</span>
-      <span style="position:relative;height:14px;border-radius:4px;background:var(--casebook-border);overflow:hidden;">
-        <span style="position:absolute;inset:0 auto 0 0;width:${(v.paint / max) * 100}%;background:${v.paint > other[v.n - 1].paint ? BAD : OK};${PRM ? '' : 'transition:width .4s;'}"></span>
+      <span class="dk-relative dk-h-14 dk-r-4 dk-bg-border dk-overflow-hidden">
+        <span class="dk-absolute dk-inset-0-auto-0-0 ${v.paint > other[v.n - 1].paint ? 'dk-bg-critical' : 'dk-bg-ok'}" style="width:${(v.paint / max) * 100}%;${PRM ? '':'transition:width .4s;'};"></span>
       </span>
       <span class="dk-tabular">${Math.round(v.paint)} ms<br><span class="dk-muted">${v.kb} KB</span></span>
     </div>`;

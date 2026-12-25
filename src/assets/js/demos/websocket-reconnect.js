@@ -6,12 +6,12 @@ function fmtTime(ms) {
 
 function setup(vp, backoff) {
   vp.innerHTML = `
-    <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">
+    <p class="dk-fs-11 dk-faint dk-m-b10">
       ${backoff ? '✓ Exponential backoff + jitter' : '✗ Immediate retry, no delay'}
     </p>
-    <button id="cbk-ws-disconnect" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:10px;">Simulate disconnect</button>
-    <button id="cbk-ws-reset" style="padding:7px 14px;background:var(--casebook-surface-2);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:10px;margin-left:8px;">Reset</button>
-    <div id="cbk-ws-log" style="font-size:12px;font-family:var(--casebook-mono, monospace);color:var(--casebook-ink-faint);padding:8px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;min-height:110px;white-space:pre-line;">Click "Simulate disconnect" a few times.</div>
+    <button class="dk-btn dk-btn--primary dk-mb-10" id="cbk-ws-disconnect">Simulate disconnect</button>
+    <button class="dk-btn dk-mb-10 dk-ml-8" id="cbk-ws-reset">Reset</button>
+    <div class="dk-fs-12 dk-mono dk-faint dk-p-8-10 dk-bg-surface-2 dk-border dk-r-6 dk-min-h-110 dk-pre-line" id="cbk-ws-log">Click "Simulate disconnect" a few times.</div>
   `;
 
   const log = vp.querySelector('#cbk-ws-log');

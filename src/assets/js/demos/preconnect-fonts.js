@@ -4,7 +4,6 @@ const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
 const CONNECT = 'var(--casebook-border-2)';
 const DOWNLOAD = 'var(--casebook-accent)';
-const TILE = 'padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;';
 const BLOCK = 3000;
 
 function plan(mode, r, selfHost) {
@@ -48,26 +47,26 @@ function setup(vp, mode) {
   const fixed = mode === 'fixed';
 
   vp.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:13px;color:var(--casebook-ink);">
+    <div class="dk-flex dk-wrap dk-gap-8-14 dk-items-center dk-fs-13 dk-ink">
       <button class="dk-btn" type="button" data-replay>Replay the page load</button>
-      <label style="display:flex;gap:6px;align-items:center;max-width:100%;">Network <select data-net style="font:inherit;font-size:16px;padding:2px 4px;min-width:0;"><option value="50">Fast, 50 ms round trip</option><option value="150" selected>Mobile, 150 ms</option><option value="300">Slow, 300 ms</option></select></label>
-      ${fixed ? '<label style="display:flex;gap:6px;align-items:center;"><input type="checkbox" data-self> Self-host the font and CSS</label>' : ''}
+      <label class="dk-flex dk-gap-6 dk-items-center dk-max-w-full">Network <select class="dk-font-inherit dk-fs-16 dk-p-2-4 dk-min-w-0" data-net><option value="50">Fast, 50 ms round trip</option><option value="150" selected>Mobile, 150 ms</option><option value="300">Slow, 300 ms</option></select></label>
+      ${fixed ? '<label class="dk-flex dk-gap-6 dk-items-center"><input type="checkbox" data-self> Self-host the font and CSS</label>' : ''}
     </div>
-    <p data-code style="margin:8px 0 0;font-size:12px;color:var(--casebook-ink-muted);overflow-wrap:anywhere;"></p>
+    <p class="dk-m-t8 dk-fs-12 dk-muted dk-break" data-code></p>
     <div class="dk-mt-8 dk-p-12 dk-border dk-r-10 dk-bg">
-      <div data-head style="font-family:Georgia,serif;font-size:24px;font-weight:700;color:var(--casebook-ink);">Spring collection</div>
+      <div class="dk-ff-georgia-serif dk-fs-24 dk-fw-700 dk-ink" data-head>Spring collection</div>
       <div class="dk-fs-12 dk-muted" data-headnote></div>
     </div>
     <div class="dk-relative dk-mt-8 dk-fs-11-5 dk-ink" data-fall></div>
     <div class="dk-flex dk-wrap dk-gap-10 dk-mt-6 dk-fs-11-5 dk-muted">
-      <span><span style="display:inline-block;width:10px;height:8px;background:${CONNECT};"></span> Connecting</span>
-      <span><span style="display:inline-block;width:10px;height:8px;background:${DOWNLOAD};"></span> Downloading</span>
+      <span><span class="dk-inline-block dk-w-10 dk-h-8 dk-bg-border-2"></span> Connecting</span>
+      <span><span class="dk-inline-block dk-w-10 dk-h-8 dk-bg-accent"></span> Downloading</span>
       <span><span style="display:inline-block;width:10px;height:8px;background:repeating-linear-gradient(45deg,${BAD} 0 2px,transparent 2px 4px);"></span> Connection the font can't use</span>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-top:8px;font-size:12px;">
-      <div style="${TILE}"><div class="dk-muted">Headline visible at</div><div class="dk-fs-18 dk-fw-700" data-vis>-</div></div>
-      <div style="${TILE}"><div class="dk-muted">Connections opened</div><div class="dk-fs-18 dk-fw-700" data-conns>-</div></div>
-      <div style="${TILE}"><div class="dk-muted">Connection work wasted</div><div class="dk-fs-18 dk-fw-700" data-waste>-</div></div>
+    <div class="dk-grid dk-cols-120 dk-gap-6 dk-mt-8 dk-fs-12">
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Headline visible at</div><div class="dk-fs-18 dk-fw-700" data-vis>-</div></div>
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Connections opened</div><div class="dk-fs-18 dk-fw-700" data-conns>-</div></div>
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Connection work wasted</div><div class="dk-fs-18 dk-fw-700" data-waste>-</div></div>
     </div>`;
 
   const $ = (s) => vp.querySelector(s);
@@ -84,9 +83,9 @@ function setup(vp, mode) {
     const color = { c: CONNECT, d: DOWNLOAD, x: `repeating-linear-gradient(45deg,${BAD} 0 3px,transparent 3px 6px)` };
     $('[data-fall]').innerHTML = p.rows.map((row) => `
       <div class="dk-m-b6">
-        <div style="margin-bottom:2px;overflow-wrap:anywhere;">${row.label}</div>
-        <div style="position:relative;height:10px;background:var(--casebook-border);border-radius:2px;">${row.parts.map(([a, z, k]) => `<span style="position:absolute;top:0;bottom:0;left:${pct(a)};width:${pct(z - a)};background:${color[k]};"></span>`).join('')}</div>
-      </div>`).join('') + `<div aria-hidden="true" style="position:absolute;top:0;bottom:0;left:${pct(p.ready)};border-left:2px dashed ${OK};"></div>`;
+        <div class="dk-mb-2 dk-break">${row.label}</div>
+        <div class="dk-relative dk-h-10 dk-bg-border dk-r-2">${row.parts.map(([a, z, k]) => `<span class="dk-absolute dk-top-0 dk-bottom-0" style="left:${pct(a)};width:${pct(z - a)};background:${color[k]};"></span>`).join('')}</div>
+      </div>`).join('') + `<div class="dk-absolute dk-top-0 dk-bottom-0 dk-border-left-2-dashed-ok" aria-hidden="true" style="left:${pct(p.ready)};"></div>`;
     $('[data-vis]').textContent = `${(p.ready / 1000).toFixed(2)} s`;
     $('[data-vis]').style.color = p.ready > 1500 ? BAD : OK;
     $('[data-conns]').textContent = p.conns;

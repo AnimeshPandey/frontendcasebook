@@ -1,7 +1,4 @@
 import { wireToggleDemo } from './_demo-utils.js';
-
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
 const NAMES = ['Ana Silva', 'Ben Okafor', 'Chen Wei', 'Dana Novak', 'Eli Haddad', 'Fatima Iyer', 'Goran Rossi', 'Hana Tanaka', 'Ivan Larsen', 'Jun Park'];
 const COLOURS = ['#3B6EA5', '#2E7D4F', '#8A5A9E', '#B8562F', '#0F7B6C'];
 const PERMS = ['projects.read', 'projects.write', 'billing.read', 'members.invite', 'reports.export', 'tokens.manage', 'sso.configure', 'audit.read'];
@@ -30,7 +27,7 @@ function setup(vp, mode) {
       <button class="dk-btn" type="button" data-run>Fetch 200 people</button>
     </div>
     <pre class="dk-m-t10 dk-p-8-10 dk-border dk-r-8 dk-fs-12 dk-overflow-auto"><code>query Team { team(id: "design") { ${fragment} } }</code></pre>
-    <div data-avatars role="group" aria-label="Team members" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:10px;min-height:28px;"></div>
+    <div class="dk-flex dk-wrap dk-gap-4 dk-mt-10 dk-min-h-28" data-avatars role="group" aria-label="Team members"></div>
     <div class="dk-mt-8 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
 
   const $ = (s) => vp.querySelector(s);
@@ -43,9 +40,9 @@ function setup(vp, mode) {
     for (let k = 0; k < 5; k++) { const t0 = performance.now(); parsed = JSON.parse(body); times.push(performance.now() - t0); }
     times.sort((a, b) => a - b);
     const members = parsed.data.team.members;
-    $('[data-avatars]').innerHTML = members.slice(0, 60).map((m, i) => `<span title="${m.name}" style="display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:${COLOURS[i % 5]};color:var(--white);font-size:11px;font-weight:700;">${m.name.split(' ').map((w) => w[0]).join('').slice(0, 2)}</span>`).join('') + '<span style="align-self:center;font-size:12px;color:var(--casebook-ink-muted);">+140</span>';
+    $('[data-avatars]').innerHTML = members.slice(0, 60).map((m, i) => `<span class="dk-d-inline-grid dk-place-center dk-w-26 dk-h-26 dk-r-full dk-c-white dk-fs-11 dk-fw-700" title="${m.name}" style="background:${COLOURS[i % 5]};">${m.name.split(' ').map((w) => w[0]).join('').slice(0, 2)}</span>`).join('') + '<span class="dk-align-self-center dk-fs-12 dk-muted">+140</span>';
     const fields = leaves(members[0]);
-    $('[data-out]').innerHTML = `Response: <strong style="color:${bytes > 100000 ? BAD : OK};">${(bytes / 1024).toFixed(0)} KB</strong> · parse <strong>${times[2].toFixed(2)} ms</strong> on this device (median of 5)<br>Fields requested per person: <strong style="color:${fields > 3 ? BAD : OK};">${fields}</strong> · fields the avatar row reads: <strong>3</strong>`;
+    $('[data-out]').innerHTML = `Response: <strong class="${bytes > 100000 ? 'dk-bad' : 'dk-ok'}">${(bytes / 1024).toFixed(0)} KB</strong> · parse <strong>${times[2].toFixed(2)} ms</strong> on this device (median of 5)<br>Fields requested per person: <strong class="${fields > 3 ? 'dk-bad' : 'dk-ok'}">${fields}</strong> · fields the avatar row reads: <strong>3</strong>`;
   });
 }
 

@@ -6,7 +6,6 @@ const HAS_YIELD = typeof scheduler !== 'undefined' && typeof scheduler.yield ===
 const HAS_EVENT_TIMING = typeof PerformanceObserver !== 'undefined'
   && (PerformanceObserver.supportedEntryTypes || []).includes('event')
   && typeof PerformanceEventTiming !== 'undefined' && 'interactionId' in PerformanceEventTiming.prototype;
-const MONO = 'font-family:var(--casebook-mono,monospace);font-size:12px;';
 
 const busy = (ms) => { const end = performance.now() + ms; while (performance.now() < end) { /* simulated work */ } };
 const yieldToMain = () => (HAS_YIELD ? scheduler.yield() : new Promise((r) => setTimeout(r, 0)));
@@ -24,17 +23,17 @@ function setup(vp, mode) {
 
   vp.innerHTML = `
     <div class="dk-p-12 dk-border dk-r-10 dk-bg">
-      <label style="display:flex;align-items:center;gap:8px;font-size:14px;color:var(--casebook-ink);cursor:pointer;width:max-content;max-width:100%;">
-        <input type="checkbox" data-box style="width:18px;height:18px;"> In stock only
+      <label class="dk-flex dk-items-center dk-gap-8 dk-fs-14 dk-ink dk-pointer dk-w-max-content dk-max-w-full">
+        <input class="dk-w-18 dk-h-18" type="checkbox" data-box> In stock only
       </label>
-      <p data-result style="margin:8px 0 0;font-size:13px;color:var(--casebook-ink-muted);">Showing 5,000 products</p>
+      <p class="dk-m-t8 dk-fs-13 dk-muted" data-result>Showing 5,000 products</p>
     </div>
-    <div aria-hidden="true" style="position:relative;height:14px;margin:14px 0 4px;border-radius:7px;background:var(--casebook-surface-2);overflow:hidden;">
-      <span data-dot style="position:absolute;top:2px;left:0;width:10px;height:10px;border-radius:50%;background:var(--casebook-accent);"></span>
+    <div class="dk-relative dk-h-14 dk-m-14-0-4 dk-r-7 dk-bg-surface-2 dk-overflow-hidden" aria-hidden="true">
+      <span class="dk-absolute dk-top-2 dk-left-0 dk-w-10 dk-h-10 dk-r-full dk-bg-accent" data-dot></span>
     </div>
-    <p data-frames style="margin:0;${MONO}color:var(--casebook-ink-muted);"></p>
+    <p class="dk-m-0 dk-mono dk-fs-12 dk-muted" data-frames></p>
     <div class="dk-mt-12 dk-fs-13 dk-ink" data-readout aria-live="polite"></div>
-    <p style="margin:10px 0 0;font-size:12px;color:var(--casebook-ink-faint);">
+    <p class="dk-m-t10 dk-fs-12 dk-faint">
       ${mode === 'fixed' ? `Yields with ${HAS_YIELD ? 'scheduler.yield()' : 'setTimeout(0): this browser has no scheduler.yield()'}. ` : ''}${HAS_EVENT_TIMING ? 'Timings from the Event Timing API, rounded to 8 ms.' : 'Timings approximated with requestAnimationFrame: this browser has no Event Timing interactionId.'}
     </p>`;
 
@@ -68,8 +67,8 @@ function setup(vp, mode) {
     worst = Math.max(worst, t.total);
     const [label, color] = grade(worst);
     readout.innerHTML = `
-      <p style="margin:0 0 6px;">Worst interaction so far: <strong>${worst} ms</strong> <span style="padding:1px 8px;border-radius:99px;font-size:12px;color:var(--casebook-bg);background:${color};">${label}</span></p>
-      <ol style="list-style:none;margin:0;padding:0;${MONO}color:var(--casebook-ink-muted);">
+      <p class="dk-m-b6">Worst interaction so far: <strong>${worst} ms</strong> <span class="dk-p-1-8 dk-r-99 dk-fs-12 dk-c-bg" style="background:${color};">${label}</span></p>
+      <ol class="dk-list-none dk-m-0 dk-p-0 dk-mono dk-fs-12 dk-muted">
         ${timings.map((x) => `<li class="dk-p-2-0">${x.total} ms${x.parts ? ` = input delay ${x.parts[0]} + processing ${x.parts[1]} + presentation ${x.parts[2]}` : ' (approx.)'}</li>`).join('')}
       </ol>`;
   };

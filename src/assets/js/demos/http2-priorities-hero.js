@@ -46,7 +46,7 @@ const s = (ms) => `${(ms / 1000).toFixed(1)} s`;
 function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
-    <p style="margin:0;font-size:13px;">A product page: a closed menu with ${MENU} promo pictures, a hero image, four scripts, and ${GRID} product photos further down. The link carries 5 Mbps with an ${RTT} ms round trip. ${fixed ? 'The hero now says it matters.' : `Over HTTP/2 every request goes out at once, and until the layout is known, the hero is one image among ${MENU + GRID + 1}.`}</p>
+    <p class="dk-m-0 dk-fs-13">A product page: a closed menu with ${MENU} promo pictures, a hero image, four scripts, and ${GRID} product photos further down. The link carries 5 Mbps with an ${RTT} ms round trip. ${fixed ? 'The hero now says it matters.' : `Over HTTP/2 every request goes out at once, and until the layout is known, the hero is one image among ${MENU + GRID + 1}.`}</p>
     <pre class="dk-m-t8 dk-p-8-10 dk-border dk-r-6 dk-fs-12 dk-pre-wrap dk-break">${fixed ? '&lt;img src="hero.avif" fetchpriority="high"&gt;' : '&lt;img src="hero.avif"&gt;'}</pre>
     <button class="dk-btn dk-mt-8" type="button" data-run>Load the page</button>
     <div class="dk-mt-8 dk-fs-13 dk-lh-16" data-out role="status"></div>`;
@@ -56,9 +56,9 @@ function setup(vp, mode) {
     const h = 100 / r.all.length;
     const bars = r.all.map((x, i) => `<rect x="${((x.start / r.total) * 100).toFixed(2)}" y="${(i * h + 0.4).toFixed(2)}" width="${(((x.end - x.start) / r.total) * 100).toFixed(2)}" height="${(h - 0.8).toFixed(2)}" style="fill:${x.hero ? (fixed ? OK : BAD) : 'var(--casebook-ink-muted)'};opacity:${x.hero ? 1 : 0.45};"/>`).join('');
     vp.querySelector('[data-out]').innerHTML = `
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Download times for ${r.all.length} files. The hero image finishes at ${s(r.hero)} of ${s(r.total)}" style="display:block;width:100%;height:150px;border:1px solid var(--casebook-border);border-radius:6px;">${bars}</svg>
-      <p style="margin:4px 0 0;font-size:12px;color:var(--casebook-ink-muted);">One bar per file, from its first byte to its last. The coloured bar is the hero.</p>
-      <p style="margin:6px 0 0;">${fixed
+      <svg class="dk-block dk-w-full dk-h-150 dk-border dk-r-6" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Download times for ${r.all.length} files. The hero image finishes at ${s(r.hero)} of ${s(r.total)}">${bars}</svg>
+      <p class="dk-m-t4 dk-fs-12 dk-muted">One bar per file, from its first byte to its last. The coloured bar is the hero.</p>
+      <p class="dk-m-t6">${fixed
         ? `<strong class="dk-ok">Hero on screen at ${s(r.hero)}.</strong> Every file is down at ${s(r.total)}: the same bytes, in a better order.`
         : `<strong class="dk-bad">Hero on screen at ${s(r.hero)}, as the last file arrives.</strong> It waited for pictures in a closed menu, then shared the link with ${GRID} photos nobody had scrolled to. On HTTP/1.1, where only six files could load at a time, the same hero was there at ${s(old.hero)}.`}</p>`;
   });

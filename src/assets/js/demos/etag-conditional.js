@@ -20,14 +20,14 @@ function setup(vp, conditional) {
   let dataVersion = 0;
 
   vp.innerHTML = `
-    <div style="padding:6px 4px;">
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
-        <button id="cbk-etag-poll" type="button" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">
+    <div class="dk-p-6-4">
+      <div class="dk-flex dk-gap-10 dk-items-center dk-wrap dk-mb-12">
+        <button class="dk-btn dk-btn--primary" id="cbk-etag-poll" type="button">
           Poll /api/summary
         </button>
         <span class="dk-fs-11-5 dk-faint" id="cbk-etag-total">Total transferred: 0 B across 0 polls</span>
       </div>
-      <div id="cbk-etag-log" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;line-height:1.6;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;padding:10px;max-height:180px;overflow-y:auto;white-space:pre-wrap;"></div>
+      <div class="dk-mono-ui dk-fs-11-5 dk-lh-16 dk-bg-surface-2 dk-border dk-r-6 dk-p-10 dk-max-h-180 dk-overflow-y-auto dk-pre-wrap" id="cbk-etag-log"></div>
     </div>`;
 
   const btn = vp.querySelector('#cbk-etag-poll');

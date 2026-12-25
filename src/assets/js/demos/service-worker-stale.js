@@ -1,8 +1,5 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
-
 const files = (v) => ({ html: `index.html (v${v})`, app: `app.v${v}.js`, chunk: `settings-chunk.v${v}.js` });
 
 function setup(vp, mode) {
@@ -15,15 +12,15 @@ function setup(vp, mode) {
     <div class="dk-flex dk-wrap dk-gap-8 dk-items-center">
       <button class="dk-btn" type="button" data-deploy>Deploy a new version</button>
       <button class="dk-btn" type="button" data-open>Open the app</button>
-      <label style="display:flex;gap:6px;align-items:center;font-size:13px;color:var(--casebook-ink);min-height:40px;"><input type="checkbox" data-offline style="width:18px;height:18px;"> Offline</label>
+      <label class="dk-flex dk-gap-6 dk-items-center dk-fs-13 dk-ink" style="min-height:40px;"><input class="dk-w-18 dk-h-18" type="checkbox" data-offline> Offline</label>
     </div>
-    <p data-server style="margin:8px 0 0;font-size:12.5px;color:var(--casebook-ink-muted);"></p>
-    <ol data-log style="margin:6px 0 0;padding-left:20px;font-size:12.5px;line-height:1.6;color:var(--casebook-ink);min-height:60px;"></ol>
-    <div data-screen style="margin-top:8px;padding:12px;border:1px solid var(--casebook-border);border-radius:10px;background:var(--casebook-bg);font-size:13px;color:var(--casebook-ink);min-height:44px;">The app hasn't been opened yet.</div>`;
+    <p class="dk-m-t8 dk-fs-12-5 dk-muted" data-server></p>
+    <ol class="dk-m-t6 dk-pl-20 dk-fs-12-5 dk-lh-16 dk-ink dk-min-h-60" data-log></ol>
+    <div class="dk-mt-8 dk-p-12 dk-border dk-r-10 dk-bg dk-fs-13 dk-ink dk-min-h-44" data-screen>The app hasn't been opened yet.</div>`;
 
   const $ = (s) => vp.querySelector(s);
   const paintServer = () => { $('[data-server]').textContent = `Server is on v${server.v}. Files on the server: ${[...server.files].join(', ')}.`; };
-  const log = (text, good) => $('[data-log]').insertAdjacentHTML('beforeend', `<li style="color:${good === false ? BAD : 'inherit'};">${text}</li>`);
+  const log = (text, good) => $('[data-log]').insertAdjacentHTML('beforeend', `<li class="${good === false ? 'dk-bad' : 'dk-c-inherit'}">${text}</li>`);
 
   const network = (name) => {
     if (!online) return { ok: false, why: 'offline' };
@@ -67,7 +64,7 @@ function setup(vp, mode) {
       return;
     }
     const fresh = v === server.v;
-    $('[data-screen]').innerHTML = `<strong style="color:${fresh ? OK : BAD};">App v${v} running${fresh ? '' : `, but the server is on v${server.v}`}.</strong> Settings opened.`;
+    $('[data-screen]').innerHTML = `<strong class="${fresh ? 'dk-ok' : 'dk-bad'}">App v${v} running${fresh ? '' : `, but the server is on v${server.v}`}.</strong> Settings opened.`;
   });
   paintServer();
 }

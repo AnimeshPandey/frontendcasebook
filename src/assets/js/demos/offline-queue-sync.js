@@ -1,7 +1,4 @@
 import { wireToggleDemo } from './_demo-utils.js';
-
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
 const NOTES = ['Boiler room: valve leaking', 'Stairwell B: handrail loose', 'Car park: exit sign out', 'Plant room: filter overdue', 'Basement: damp on north wall'];
 
 function setup(vp, mode) {
@@ -15,33 +12,33 @@ function setup(vp, mode) {
 
   vp.innerHTML = `
     <div class="dk-flex dk-wrap dk-gap-10 dk-fs-13 dk-ink" role="radiogroup" aria-label="Network">
-      ${[['online', 'Online'], ['offline', 'Basement (offline)'], ['flaky', 'Flaky reconnect']].map(([v, l], i) => `<label style="display:flex;gap:6px;align-items:center;min-height:40px;"><input type="radio" name="oqs-net" value="${v}" ${i ? '' : 'checked'} style="width:18px;height:18px;"> ${l}</label>`).join('')}
+      ${[['online', 'Online'], ['offline', 'Basement (offline)'], ['flaky', 'Flaky reconnect']].map(([v, l], i) => `<label class="dk-flex dk-gap-6 dk-items-center" style="min-height:40px;"><input class="dk-w-18 dk-h-18" type="radio" name="oqs-net" value="${v}" ${i ? '' : 'checked'}> ${l}</label>`).join('')}
     </div>
     <div class="dk-flex dk-wrap dk-gap-8 dk-mt-6">
       <button class="dk-btn" type="button" data-save>Save a note</button>
       <button class="dk-btn" type="button" data-reopen>Close and reopen the tab</button>
     </div>
-    <p data-queue style="margin:8px 0 0;font-size:12.5px;color:var(--casebook-ink-muted);"></p>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:6px;font-size:12.5px;color:var(--casebook-ink);">
-      <div class="dk-p-8-10 dk-border dk-r-8"><strong>Server has</strong><ol data-server style="margin:4px 0 0;padding-left:18px;line-height:1.6;"></ol></div>
-      <div class="dk-p-8-10 dk-border dk-r-8"><strong>Log</strong><ol data-log style="margin:4px 0 0;padding-left:18px;line-height:1.6;"></ol></div>
+    <p class="dk-m-t8 dk-fs-12-5 dk-muted" data-queue></p>
+    <div class="dk-grid dk-cols-200 dk-gap-8 dk-mt-6 dk-fs-12-5 dk-ink">
+      <div class="dk-p-8-10 dk-border dk-r-8"><strong>Server has</strong><ol class="dk-m-t4 dk-pl-18 dk-lh-16" data-server></ol></div>
+      <div class="dk-p-8-10 dk-border dk-r-8"><strong>Log</strong><ol class="dk-m-t4 dk-pl-18 dk-lh-16" data-log></ol></div>
     </div>
-    <p data-out role="status" style="margin:8px 0 0;font-size:13px;color:var(--casebook-ink);"></p>`;
+    <p class="dk-m-t8 dk-fs-13 dk-ink" data-out role="status"></p>`;
 
   const $ = (s) => vp.querySelector(s);
   const queue = () => (fixed ? disk.queue : tab.queue);
-  const log = (t, bad) => $('[data-log]').insertAdjacentHTML('beforeend', `<li style="color:${bad ? BAD : 'inherit'};">${t}</li>`);
+  const log = (t, bad) => $('[data-log]').insertAdjacentHTML('beforeend', `<li class="${bad ? 'dk-bad' : 'dk-c-inherit'}">${t}</li>`);
 
   const paint = () => {
     const q = queue();
     $('[data-queue]').textContent = q.length ? `${q.length} note${q.length === 1 ? '' : 's'} waiting to send${fixed ? ' (saved on the device)' : ' (in memory)'}.` : 'Nothing waiting to send.';
     const counts = {};
     server.notes.forEach((n) => { counts[n] = (counts[n] || 0) + 1; });
-    $('[data-server]').innerHTML = server.notes.map((n) => `<li style="color:${counts[n] > 1 ? BAD : 'inherit'};">${n}${counts[n] > 1 ? ' (duplicate)' : ''}</li>`).join('') || '<li style="list-style:none;margin-left:-18px;color:var(--casebook-ink-muted);">No notes yet</li>';
+    $('[data-server]').innerHTML = server.notes.map((n) => `<li class="${counts[n] > 1 ? 'dk-bad' : 'dk-c-inherit'}">${n}${counts[n] > 1 ? ' (duplicate)' : ''}</li>`).join('') || '<li class="dk-list-none dk-ml-18 dk-muted">No notes yet</li>';
     const arrived = new Set(server.notes).size;
     const lost = written - arrived - new Set(q.map((x) => x.text)).size;
     const dupes = server.notes.length - arrived;
-    $('[data-out]').innerHTML = `Written: ${written} · arrived: ${arrived} · <span style="color:${lost ? BAD : OK};">lost: ${lost}</span> · <span style="color:${dupes ? BAD : OK};">duplicates: ${dupes}</span>`;
+    $('[data-out]').innerHTML = `Written: ${written} · arrived: ${arrived} · <span class="${lost ? 'dk-bad' : 'dk-ok'}">lost: ${lost}</span> · <span class="${dupes ? 'dk-bad' : 'dk-ok'}">duplicates: ${dupes}</span>`;
   };
 
   const send = (item) => {

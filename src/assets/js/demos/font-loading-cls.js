@@ -22,15 +22,15 @@ export function initDemo(root) {
     clearTimeout(timer);
     if (face) document.fonts.delete(face);
     const stack = fixed ? "'Demo Brand','Demo Fallback',Arial,sans-serif" : "'Demo Brand',Arial,sans-serif";
-    vp.innerHTML = `<div style="padding:14px 12px;">
+    vp.innerHTML = `<div class="dk-p-14-12">
       <button class="dk-btn" type="button" data-run>Load the page</button>
-      <div data-card style="position:relative;box-sizing:border-box;width:226px;min-height:226px;margin:12px 0;padding:12px;border:1px solid var(--casebook-border);border-radius:8px;background:var(--casebook-bg);color:var(--casebook-ink);">
-        <p data-title style="margin:0 0 8px;font-family:${stack};font-size:24px;line-height:1.25;">Lightweight jacket with deep hood</p>
-        <p style="margin:0 0 12px;font-size:14px;">£120</p>
-        <span data-cart style="display:block;box-sizing:border-box;height:44px;padding:11px;border-radius:7px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);font-size:14px;line-height:22px;text-align:center;">Add to cart</span>
-        <span data-was hidden style="position:absolute;left:12px;right:12px;box-sizing:border-box;height:44px;border:2px dashed var(--casebook-ink);border-radius:7px;"></span>
+      <div class="dk-relative dk-border-box dk-w-226 dk-min-h-226 dk-m-12-0 dk-p-12 dk-border dk-r-8 dk-bg dk-ink" data-card>
+        <p class="dk-m-b8 dk-fs-24 dk-lh-1-25" data-title style="font-family:${stack};">Lightweight jacket with deep hood</p>
+        <p class="dk-m-b12 dk-fs-14">£120</p>
+        <span class="dk-block dk-border-box dk-h-44 dk-p-11 dk-r-7 dk-bg-accent dk-on-accent dk-fs-14 dk-lh-22 dk-text-center" data-cart>Add to cart</span>
+        <span class="dk-absolute dk-left-12 dk-right-12 dk-border-box dk-h-44 dk-border-2-dashed-ink dk-r-7" data-was hidden></span>
       </div>
-      <p data-say role="status" style="margin:0;min-height:4.5em;font-size:14px;line-height:1.5;color:var(--casebook-ink);">The web font arrives 1.5 seconds late, like on a slow connection. Watch the button.</p>
+      <p class="dk-m-0 dk-min-h-4-5em dk-fs-14 dk-lh-15 dk-ink" data-say role="status">The web font arrives 1.5 seconds late, like on a slow connection. Watch the button.</p>
     </div>`;
     const $ = (sel) => vp.querySelector(sel);
 

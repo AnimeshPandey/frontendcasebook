@@ -4,14 +4,14 @@ export function initDemo(root) {
   function setup(vp, hashed) {
     const filename = hashed ? 'app.a3f8c1.js' : 'app.js';
     vp.innerHTML = `<div class="dk-p-14-16">
-<p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">
+<p class="dk-fs-11 dk-faint dk-m-b10">
   ${hashed ? '✓ app.<hash>.js, cached forever, invalidated by renaming' : '✗ app.js, same name every deploy, short cache window'}
 </p>
-<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
-  <button id="cbk-cc-load" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;white-space:nowrap;">Simulate page load</button>
-  <button id="cbk-cc-deploy" style="padding:7px 14px;background:var(--casebook-surface-2);color:var(--casebook-ink);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;white-space:nowrap;">Simulate deploy</button>
+<div class="dk-flex dk-gap-8 dk-items-center dk-wrap dk-mb-12">
+  <button class="dk-btn dk-btn--primary dk-nowrap" id="cbk-cc-load">Simulate page load</button>
+  <button class="dk-btn dk-nowrap" id="cbk-cc-deploy">Simulate deploy</button>
 </div>
-<div id="cbk-cc-log" style="font-size:12px;font-family:var(--casebook-mono, monospace);color:var(--casebook-ink-faint);padding:8px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;min-height:90px;white-space:pre-line;">Click "Simulate page load" a few times, then "Simulate deploy."</div>
+<div class="dk-fs-12 dk-mono dk-faint dk-p-8-10 dk-bg-surface-2 dk-border dk-r-6 dk-min-h-90 dk-pre-line" id="cbk-cc-log">Click "Simulate page load" a few times, then "Simulate deploy."</div>
 </div>`;
 
     let currentFile = filename;
