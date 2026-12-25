@@ -4,7 +4,7 @@ Layouts break on data nobody tried: a 100-character name, a token with no spaces
 - each element that makes the page scroll sideways or pushes content past the edge;
 - each box that hides text with `overflow: hidden` and no ellipsis.
 
-Each report gives the cause and links the [Frontend Casebook](https://frontendcasebook.com/) case with the fix. Ask it to, and it first rewrites your API responses into worst-case data.
+Each report gives the cause and links the [Frontend Casebook](https://frontendcasebook.com/) case with the fix. Ask it to, and it first rewrites your API responses, or your stories' args, into worst-case data.
 
 It needs no baseline screenshots: the rules are box geometry, so the first run is useful.
 
@@ -36,6 +36,37 @@ npx layout-lint http://localhost:5173/users --worst-case "**/api/**"
 - `--json`: print the findings as JSON.
 
 Exit codes: 0 means no faults, 1 means faults, and 2 means a page failed to load or never settled.
+
+## In Storybook
+
+Point it at a running or built Storybook, version 7 or later. It reads the story list from `index.json`, skips docs pages, and checks each story on its own at each width:
+
+```sh
+npx layout-lint --storybook http://localhost:6006
+npx layout-lint --storybook http://localhost:6006 --stories badge,usercard --worst-case args
+```
+
+`--stories` keeps the stories whose id contains one of the words. `--worst-case args` rewrites each story's args into each variant. It sends them through Storybook's own args channel, as the Controls panel does, so emoji, Arabic and 80-character tokens reach the component unchanged. A story that throws is reported as an error with Storybook's message, not as a pass.
+
+On a Storybook 11 sample with three stories, `--widths 320,768`, then `--stories usercard --widths 320 --worst-case args --variants "No spaces"`:
+
+```
+Badge / Status
+  ✗ At 320px div#storybook-root > span hides 132px of text with overflow: hidden and no ellipsis.
+    Case: https://frontendcasebook.com/flex-min-width-zero/
+  ✗ At 768px div#storybook-root > span hides 132px of text with overflow: hidden and no ellipsis.
+    Case: https://frontendcasebook.com/flex-min-width-zero/
+
+Button / Primary
+  No layout faults at 320, 768 px.
+
+UserCard / Default
+  No layout faults at 320, 768 px.
+
+UserCard / Default, worst case: No spaces
+  ✗ At 320px the page scrolls 606px sideways: div#storybook-root > div > span is 479px past the edge. A flex item that will not shrink below its content (min-width: auto). A long word, URL or token with no place to break.
+    Case: https://frontendcasebook.com/flex-min-width-zero/
+```
 
 ## In Playwright tests
 
