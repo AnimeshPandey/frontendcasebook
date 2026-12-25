@@ -21,7 +21,7 @@ test('every Stylelint rule links a live case', () => {
 });
 
 test('the recommended config turns on every rule', () => {
-  assert.deepEqual(Object.keys(plugin.configs.recommended.rules).sort(), Object.keys(plugin.rules).map((r) => `casebook/${r}`).sort());
+  assert.deepEqual(Object.keys(plugin.configs.recommended.rules).sort(), Object.keys(plugin.rules).map((r) => `@frontendcasebook/${r}`).sort());
 });
 
 test('the plugin reports the version in package.json', () => {

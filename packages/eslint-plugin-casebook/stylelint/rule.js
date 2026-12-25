@@ -4,7 +4,7 @@ import { caseUrl } from '../case.js';
 const { createPlugin, utils: { report, ruleMessages } } = stylelint;
 
 export function rule(name, slug, message, check) {
-  const ruleName = `casebook/${name}`;
+  const ruleName = `@frontendcasebook/${name}`;
   const messages = ruleMessages(ruleName, { rejected: (...a) => `${typeof message === 'function' ? message(...a) : message} See ${caseUrl(slug)}` });
   const fn = (primary) => (root, result) => {
     if (!primary) return;
