@@ -25,8 +25,8 @@ npm install`}</code></pre>
       <button class="dk-btn" type="button" data-publish>Attacker publishes 2.4.0</button>
       <button class="dk-btn" type="button" data-ci>Run the CI install</button>
     </div>
-    <p data-reg style="margin:8px 0 0;font-size:13px;color:var(--casebook-ink);"></p>
-    <pre data-log role="log" aria-label="Install log" style="margin:8px 0 0;padding:8px 10px;min-height:60px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;line-height:1.5;white-space:pre-wrap;"></pre>
+    <p class="dk-m-t8 dk-fs-13 dk-ink" data-reg></p>
+    <pre class="dk-m-t8 dk-p-8-10 dk-min-h-60 dk-border dk-r-8 dk-fs-12 dk-lh-15 dk-pre-wrap" data-log role="log" aria-label="Install log"></pre>
     <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
 
   const $ = (s) => vp.querySelector(s);

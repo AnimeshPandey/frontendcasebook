@@ -159,7 +159,7 @@ function setup(vp, mode) {
         ? 'When the folder opens, the app sends one batched check: every file on screen, times View, Edit, Share and Delete. The server follows groups, folders and owners, and the buttons come from its answers.'
         : 'The app reads the role in the sign-in token and looks it up in a table in the bundle: admins get every button, members View and Edit, guests View. The server still decides which files appear, and checks every button pressed.'}</p>
       <label class="dk-block dk-mt-10 dk-fw-700" for="rcg-who-${mode}">Signed in as</label>
-      <select id="rcg-who-${mode}" data-who style="width:100%;max-width:100%;box-sizing:border-box;min-height:44px;padding:6px 10px;border:1px solid var(--casebook-border);border-radius:6px;background:var(--casebook-bg);color:var(--casebook-ink);font:inherit;">
+      <select class="dk-w-full dk-max-w-full dk-border-box dk-min-h-44 dk-p-6-10 dk-border dk-r-6 dk-bg dk-ink dk-font-inherit" id="rcg-who-${mode}" data-who>
         ${PEOPLE.map((p) => `<option value="${p.id}"${p.id === 'ben' ? ' selected' : ''}>${p.name}, ${p.role}</option>`).join('')}
       </select>
       <button class="dk-btn dk-btn--primary dk-mt-8" type="button" data-run>Open the Launch folder</button>

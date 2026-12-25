@@ -33,17 +33,17 @@ export function campaign(factor, seed = 75) {
 function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
-    <div style="display:flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--casebook-border);border-radius:6px;font-size:13px;"><span aria-hidden="true">🔒</span><span>https://<strong>${FAKE}</strong>/sign-in</span></div>
-    <p style="margin:8px 0 0;font-size:13px;">A phishing email sends people to a copy of the real sign-in page. ${VISITORS} of them do what it asks. ${fixed ? 'The real site, example.com, signs people in with a passkey.' : 'The real site, example.com, asks for a password and then a 6-digit code from an app. The fake page forwards both to the real site as soon as they are typed.'}</p>
+    <div class="dk-flex dk-items-center dk-gap-6 dk-p-6-10 dk-border dk-r-6 dk-fs-13"><span aria-hidden="true">🔒</span><span>https://<strong>${FAKE}</strong>/sign-in</span></div>
+    <p class="dk-m-t8 dk-fs-13">A phishing email sends people to a copy of the real sign-in page. ${VISITORS} of them do what it asks. ${fixed ? 'The real site, example.com, signs people in with a passkey.' : 'The real site, example.com, asks for a password and then a 6-digit code from an app. The fake page forwards both to the real site as soon as they are typed.'}</p>
     <button class="dk-btn dk-mt-8" type="button" data-run>Run the phishing campaign</button>
     <div class="dk-mt-8 dk-fs-13 dk-lh-16" data-out role="status"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {
     const taken = campaign(fixed ? 'passkey' : 'code');
-    const rule = HOSTS.map((h) => `<li style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;"><code style="overflow-wrap:anywhere;justify-self:start;">${h}</code><span>${rpIdAllowed(h, RP_ID) ? `<span class="dk-ok">may use it</span>` : `<span class="dk-bad">refused</span>`}</span></li>`).join('');
+    const rule = HOSTS.map((h) => `<li class="dk-grid dk-cols-main-auto dk-gap-8"><code class="dk-break dk-justify-self-start">${h}</code><span>${rpIdAllowed(h, RP_ID) ? `<span class="dk-ok">may use it</span>` : `<span class="dk-bad">refused</span>`}</span></li>`).join('');
     vp.querySelector('[data-out]').innerHTML = fixed
       ? `<strong class="dk-ok">0 of ${VISITORS} accounts taken over.</strong> The passkey belongs to <code>${RP_ID}</code>, and the browser only offers it to that host or its subdomains. On <code>${FAKE}</code> there is nothing to type and nothing to forward.
-        <p style="margin:6px 0 2px;">Which pages the browser lets ask for the <code>${RP_ID}</code> passkey:</p>
-        <ul role="list" style="list-style:none;padding:0;margin:0;display:grid;gap:3px;">${rule}</ul>`
+        <p class="dk-m-6-0-2">Which pages the browser lets ask for the <code>${RP_ID}</code> passkey:</p>
+        <ul class="dk-list-none dk-p-0 dk-m-0 dk-grid dk-gap-3" role="list">${rule}</ul>`
       : `<strong class="dk-bad">${taken} of ${VISITORS} accounts taken over.</strong> The password is a secret the user can hand to anyone, and the code is too: forwarded within seconds, it reaches the real site while it is still valid. Only the ${VISITORS - taken} people whose code was forwarded too late kept their account. The person decided whether the page was real, and a good copy fooled them.`;
   });
 }

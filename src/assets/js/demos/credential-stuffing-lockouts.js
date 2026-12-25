@@ -57,13 +57,13 @@ export async function rangeQuery(password) {
 function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
-    <p style="margin:0;font-size:13px;">Someone bought ${PAIRS.toLocaleString('en-US')} email and password pairs stolen from other sites. Their script tries each pair here once, from ${ADDRESSES.toLocaleString('en-US')} home internet addresses. ${PEOPLE.toLocaleString('en-US')} real people sign in on the same day. ${fixed ? 'The app refuses passwords that are in public breach lists, and emails a code when a correct password comes from a new device.' : `The app locks an account after ${LIMIT} wrong passwords, and blocks an address after ${LIMIT} in an hour.`}</p>
+    <p class="dk-m-0 dk-fs-13">Someone bought ${PAIRS.toLocaleString('en-US')} email and password pairs stolen from other sites. Their script tries each pair here once, from ${ADDRESSES.toLocaleString('en-US')} home internet addresses. ${PEOPLE.toLocaleString('en-US')} real people sign in on the same day. ${fixed ? 'The app refuses passwords that are in public breach lists, and emails a code when a correct password comes from a new device.' : `The app locks an account after ${LIMIT} wrong passwords, and blocks an address after ${LIMIT} in an hour.`}</p>
     <button class="dk-btn dk-mt-8" type="button" data-run>Run the day</button>
     <div class="dk-mt-8 dk-fs-13 dk-lh-15" data-out role="status"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', async () => {
     const d = day(fixed);
     const q = await rangeQuery('password123');
-    const row = (label, value, color = 'inherit') => `<div style="display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-top:1px solid var(--casebook-border);"><dt>${label}</dt><dd style="margin:0;font-weight:700;color:${color};">${value.toLocaleString('en-US')}</dd></div>`;
+    const row = (label, value, color = 'inherit') => `<div class="dk-flex dk-between dk-gap-12 dk-p-4-0 dk-border-t"><dt>${label}</dt><dd class="dk-m-0 dk-fw-700" style="color:${color};">${value.toLocaleString('en-US')}</dd></div>`;
     vp.querySelector('[data-out]').innerHTML = `
       <dl class="dk-m-0">
         ${row('Stolen pairs that work here', d.matched)}
@@ -71,7 +71,7 @@ function setup(vp, mode) {
         ${row('Accounts taken over', d.taken, fixed ? OK : BAD)}
         ${fixed ? row('Real people asked for a new password', d.peopleReset) + row('Real people asked for an emailed code', d.peopleStepUp) : row('Real people locked out', d.peopleLocked, BAD)}
       </dl>
-      <p style="margin:8px 0 0;">${fixed
+      <p class="dk-m-t8">${fixed
         ? `<strong class="dk-ok">${d.taken} ${d.taken === 1 ? 'account was' : 'accounts were'} taken over,</strong> because the thief could read the owner's email as well. The breach-list check never sends the password. For "password123" it sends the first five characters of a hash, <code>${q.sent}</code>, and compares the rest here.`
         : `<strong class="dk-bad">${d.taken} accounts were taken over, and neither limit fired once.</strong> Each account saw one attempt, and no address made more than ${d.perAddress} in the whole day. The ${d.peopleLocked} people who were locked out had mistyped their own password.`}</p>`;
   });
