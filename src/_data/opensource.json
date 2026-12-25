@@ -34,6 +34,49 @@
       "needs": "Vitest 3 or later.",
       "reads": "Your own test run. --write edits only the files it lists.",
       "folder": "vitest-env-audit"
+    },
+    {
+      "id": "layout-lint",
+      "name": "@frontendcasebook/layout-lint",
+      "title": "Find layouts that break on real data",
+      "summary": "Opens your pages at each width and reports every element that makes the page scroll sideways or pushes content past the edge, and every box that hides text with overflow: hidden and no ellipsis, with the cause and the case. With --worst-case it first rewrites your API responses into worst-case data: 100-character names, tokens with no spaces, 12-digit totals, Arabic and emoji. No baseline screenshots needed.",
+      "install": "npm install --save-dev @frontendcasebook/layout-lint playwright",
+      "run": "npx layout-lint http://localhost:5173/",
+      "needs": "Node 20.19 or later, with Playwright and Chromium.",
+      "reads": "Only the pages at the addresses you give it, in your own browser.",
+      "folder": "layout-lint"
+    },
+    {
+      "id": "support-claims",
+      "name": "@frontendcasebook/support-claims",
+      "title": "Check the browser support your docs claim",
+      "summary": "Finds claims like \"supported from Chrome 116\" or \"Baseline since January 2025\" in Markdown and HTML, and checks each one against web-features, the data behind Baseline and MDN's support tables. Lists the claims that changed, the ones whose quote is gone, and the ones not yet tied to a feature.",
+      "run": "npx @frontendcasebook/support-claims docs",
+      "needs": "Node 20.19 or later. Exits 1 when a claim changed, is gone or is not listed.",
+      "reads": "Only the files you pass it. Without --data it makes two GET requests, to the npm registry and unpkg, for the current web-features data.",
+      "folder": "support-claims"
+    },
+    {
+      "id": "truncated",
+      "name": "@frontendcasebook/truncated",
+      "title": "Show a truncated label's tooltip only when it is clipped",
+      "summary": "isClipped tells whether text overflows its box by width or line clamp, including the overflow under half a pixel that scrollWidth misses. watchClipped follows it as the box and text change, and opensOnFocus opens the tooltip on keyboard focus but not after a click. A React hook too. 1.2 kB, tested in Chromium, Firefox and WebKit.",
+      "install": "npm install @frontendcasebook/truncated",
+      "run": "import { isClipped, watchClipped, opensOnFocus } from '@frontendcasebook/truncated';",
+      "needs": "Any browser. React 18 or later for the hook.",
+      "reads": "Only the elements you pass it, in your page.",
+      "folder": "truncated"
+    },
+    {
+      "id": "pr-shots",
+      "name": "@frontendcasebook/pr-shots",
+      "title": "Before and after screenshots for a pull request",
+      "summary": "Takes each state on the base branch and the PR with the same size, theme and clock, animations frozen, flags any pair that came out identical, and writes the markdown for the PR description. It can start and stop both servers for you.",
+      "install": "npm install --save-dev @frontendcasebook/pr-shots playwright",
+      "run": "npx pr-shots capture --before http://localhost:4101/ --after http://localhost:4102/ --spec shots.json",
+      "needs": "Node 20.19 or later, with Playwright and Chromium.",
+      "reads": "Only the addresses you give it. It writes into the --out folder and uploads nothing.",
+      "folder": "pr-shots"
     }
   ],
   "plugins": [
@@ -58,6 +101,13 @@
       "title": "Frontend Casebook Guard",
       "summary": "After Claude edits a JavaScript, JSX or CSS file, runs casebook-lint on it and hands any finding back with its case link, so Claude fixes it in the same turn. Needs the ESLint plugin in the project; off until you turn it on.",
       "license": "MIT"
+    },
+    {
+      "id": "casebook-explain",
+      "name": "casebook-explain",
+      "title": "Frontend Casebook Explain",
+      "summary": "Give Claude a Lighthouse report, axe results, a HAR export, response headers, bundle stats, a Chrome trace or a browser error. It answers with the problems first, each with what to change and the case that explains it, matched through the report map at /report-map.md.",
+      "license": "CC BY 4.0"
     }
   ]
 }
