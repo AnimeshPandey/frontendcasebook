@@ -62,6 +62,39 @@ export async function worstCase(page, url, variant) {
   });
 }
 
+export async function storybookStories(base, { only } = {}) {
+  const url = new URL('index.json', base.endsWith('/') ? base : `${base}/`);
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${url} returned ${res.status}. layout-lint reads the index that Storybook 7 and later serve.`);
+  const words = (only ?? []).map((w) => w.toLowerCase());
+  return Object.values((await res.json()).entries ?? {})
+    .filter((e) => e.type === 'story' && (!words.length || words.some((w) => e.id.includes(w))))
+    .map((e) => ({ id: e.id, name: `${e.title} / ${e.name}`, url: new URL(`iframe.html?id=${encodeURIComponent(e.id)}&viewMode=story`, url).href }));
+}
+
+const shown = () => /\bsb-show-(main|errordisplay|nopreview)\b/.test(document.body.className) && !/\bsb-show-preparing-/.test(document.body.className);
+const renderError = () => document.body.classList.contains('sb-show-errordisplay') && (document.querySelector('#error-message')?.textContent.trim() || 'the story threw while rendering');
+
+export async function openStory(page, story, variant) {
+  await page.goto(story.url, { waitUntil: 'load' });
+  await page.waitForFunction(shown);
+  let error = await page.evaluate(renderError);
+  if (!error && variant) {
+    const args = await page.evaluate((id) => globalThis.__STORYBOOK_PREVIEW__.storyStoreValue.args.get(id), story.id);
+    const next = worstCases(args).find((v) => v.name === variant).data;
+    const updatedArgs = Object.fromEntries(Object.entries(next).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(args[k])));
+    await page.evaluate(({ id, updatedArgs }) => new Promise((done) => {
+      const channel = globalThis.__STORYBOOK_ADDONS_CHANNEL__;
+      const finish = () => { channel.off('storyRendered', finish); channel.off('storyErrored', finish); channel.off('storyThrewException', finish); done(); };
+      for (const e of ['storyRendered', 'storyErrored', 'storyThrewException']) channel.on(e, finish);
+      setTimeout(finish, 5000);
+      channel.emit('updateStoryArgs', { storyId: id, updatedArgs });
+    }), { id: story.id, updatedArgs });
+    error = await page.evaluate(renderError);
+  }
+  if (error) throw new Error(`${story.name}${variant ? `, worst case ${variant}` : ''} did not render: ${error.split('\n')[0]}`);
+}
+
 export async function expectNoLayoutFaults(page, opts) {
   const found = await scan(page, opts);
   if (found.length) throw new Error(`${found.length} layout ${found.length === 1 ? 'fault' : 'faults'}:\n${found.map((f) => `- ${f.message}${f.case ? ` ${f.case}` : ''}`).join('\n')}`);
