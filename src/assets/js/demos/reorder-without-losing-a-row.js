@@ -115,13 +115,10 @@ function verdict(a) {
 }
 
 // The case look restyles token-styled buttons, so the box sits on the li.
-const BOX = 'margin:0;border:2px solid var(--casebook-border);border-radius:10px;background:var(--casebook-surface);color:var(--casebook-ink);';
 const ROW = 'display:flex;align-items:center;gap:6px;width:100%;min-height:44px;box-sizing:border-box;margin:0;padding:4px 10px 4px 2px;border:0;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:14px;line-height:1.3;text-align:left;cursor:grab;user-select:none;-webkit-user-select:none;overflow-wrap:anywhere;';
 const DUP = 'border-color:var(--casebook-critical);';
 const LIFTED = 'border:2px dashed var(--casebook-accent);background:var(--casebook-surface-2);';
 // Only the handle opts out of panning, so a phone can still scroll past the list.
-const GRIP = 'flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;min-height:36px;touch-action:none;color:var(--casebook-ink-muted);font-size:18px;';
-const MONO = 'font-family:var(--mono, monospace);font-size:12px;';
 // No token colours inline, or the case look restyles these as big buttons.
 const MOVE = 'flex:none;width:44px;min-height:44px;margin:0;padding:0;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:16px;cursor:pointer;';
 
@@ -159,16 +156,16 @@ function setup(vp, mode) {
       const n = count.get(song);
       const move = (d, off) => `<button type="button" data-move="${d}" data-i="${i}" aria-label="Move ${song} ${d}"${off ? ' disabled' : ''} style="${MOVE}">${d === 'up' ? '↑' : '↓'}</button>`;
       const moves = fixed ? move('up', i === 0) + move('down', i === view.length - 1) : '';
-      return `<li style="${BOX}display:flex;align-items:center;gap:4px;padding-right:${fixed ? 4 : 0}px;${n > 1 ? DUP : ''}${lifted ? LIFTED : ''}"><button type="button" data-row="${i}" aria-describedby="reorder-help"${lifted ? ' aria-pressed="true"' : ''} style="${ROW}flex:1;min-width:0;"><span data-grip aria-hidden="true" style="${GRIP}">≡</span><span>${i + 1}. ${song}${n > 1 ? `<span class="dk-bad"> (in the list ${n} times)</span>` : ''}</span></button>${moves}</li>`;
+      return `<li class="dk-m-0 dk-border-2-solid-border dk-r-10 dk-bg-surface dk-ink dk-flex dk-items-center dk-gap-4" style="padding-right:${fixed ? 4 : 0}px;${n > 1 ? DUP:''}${lifted ? LIFTED : ''};"><button type="button" data-row="${i}" aria-describedby="reorder-help"${lifted ? ' aria-pressed="true"' : ''} style="${ROW}flex:1;min-width:0;"><span class="dk-flex-none dk-d-inline-flex dk-items-center dk-justify-center dk-w-32 dk-min-h-36 dk-touch-action-none dk-muted dk-fs-18" data-grip aria-hidden="true">≡</span><span>${i + 1}. ${song}${n > 1 ? `<span class="dk-bad"> (in the list ${n} times)</span>` : ''}</span></button>${moves}</li>`;
     }).join('');
     if (focusAt !== null) list.querySelectorAll('[data-row]')[focusAt]?.focus();
   };
 
   const report = (lead, steps = null, note = '') => {
     const trace = steps
-      ? `<ol style="list-style:none;margin:6px 0 0;padding:0;${MONO}">${steps.map((s) => `<li class="dk-m-0">${s.label}: ${letters(s.order)}</li>`).join('')}</ol><p class="dk-m-t6">${note}</p>`
+      ? `<ol class="dk-list-none dk-m-t6 dk-p-0 dk-ff-mono-monospace dk-fs-12">${steps.map((s) => `<li class="dk-m-0">${s.label}: ${letters(s.order)}</li>`).join('')}</ol><p class="dk-m-t6">${note}</p>`
       : '';
-    out.innerHTML = `<p class="dk-m-0">${lead}</p>${trace}<p class="dk-m-t6">Order now: <strong style="${MONO}">${letters(ctl.ids)}</strong>. ${verdict(audit(SONGS, ctl.ids))}</p>`;
+    out.innerHTML = `<p class="dk-m-0">${lead}</p>${trace}<p class="dk-m-t6">Order now: <strong class="dk-ff-mono-monospace dk-fs-12">${letters(ctl.ids)}</strong>. ${verdict(audit(SONGS, ctl.ids))}</p>`;
   };
 
   const onEsc = (e) => { if (e.key === 'Escape') end('cancel'); };

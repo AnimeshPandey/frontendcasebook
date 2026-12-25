@@ -3,8 +3,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 const OK = 'var(--casebook-ok)';
 const WARN = 'var(--casebook-warn)';
 const BAD = 'var(--casebook-critical)';
-const TH = 'text-align:start;padding:4px 6px;';
-const TD = 'padding:4px 6px;border-top:1px solid var(--casebook-border);vertical-align:top;';
 
 const RECOMMENDED = { rules: { 'no-unused-vars': 'error', 'no-undef': 'error' } };
 const TS_RULES = { 'no-unused-vars': 'off', '@typescript-eslint/no-unused-vars': 'error' };
@@ -88,8 +86,8 @@ ${SOURCE[mode]}</code></pre>
       warnings += w;
       return [file, 'Linted', `<span style="color:${e ? BAD : w ? WARN : OK};">${n(e, 'error')}, ${n(w, 'warning')}</span>`];
     });
-    vp.querySelector('[data-out]').innerHTML = `<table class="dk-collapse dk-w-full dk-fs-12-5"><thead><tr><th scope="col" style="${TH}">File</th><th scope="col" style="${TH}">ESLint</th><th scope="col" style="${TH}">Problems</th></tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td style="${TD}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>
-      <p style="margin:6px 0 0;">Total: <strong>${n(errors, 'error')}, ${n(warnings, 'warning')}</strong>${missed ? ` · <strong class="dk-bad">${missed} real problems in a file nobody linted</strong>` : ''}</p>`;
+    vp.querySelector('[data-out]').innerHTML = `<table class="dk-collapse dk-w-full dk-fs-12-5"><thead><tr><th class="dk-text-start dk-p-4-6" scope="col">File</th><th class="dk-text-start dk-p-4-6" scope="col">ESLint</th><th class="dk-text-start dk-p-4-6" scope="col">Problems</th></tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td class="dk-p-4-6 dk-border-t dk-va-top">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>
+      <p class="dk-m-t6">Total: <strong>${n(errors, 'error')}, ${n(warnings, 'warning')}</strong>${missed ? ` · <strong class="dk-bad">${missed} real problems in a file nobody linted</strong>` : ''}</p>`;
   });
 }
 

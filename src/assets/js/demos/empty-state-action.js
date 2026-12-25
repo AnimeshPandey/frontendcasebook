@@ -13,10 +13,7 @@ const SCENARIOS = {
   search: { label: 'Search with no matches', projects: SAMPLE, query: 'zebra', status: 'any', owner: 'anyone' },
   filters: { label: 'Filters that exclude everything', projects: SAMPLE, query: '', status: 'archived', owner: 'me' },
 };
-const OK = 'var(--casebook-ok)';
 const APP_BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;border:1px solid var(--casebook-border);background:var(--casebook-surface);color:var(--casebook-ink);';
-const PRIMARY = 'padding:8px 14px;border-radius:6px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;border:0;background:var(--casebook-accent);color:var(--casebook-accent-contrast);';
-const INPUT = 'font:inherit;font-size:12.5px;padding:4px 6px;border:1px solid var(--casebook-border);border-radius:4px;background:var(--casebook-surface);color:var(--casebook-ink);';
 
 let teardown = null;
 
@@ -33,19 +30,19 @@ function setup(vp, mode, scenarioKey = 'fresh') {
     <div class="dk-flex dk-wrap dk-gap-6" role="group" aria-label="Scenario">
       ${Object.entries(SCENARIOS).map(([k, v]) => `<button class="dk-btn" type="button" data-scenario="${k}" aria-pressed="${k === scenarioKey}">${v.label}</button>`).join('')}
     </div>
-    <div style="margin-top:10px;border:1px solid var(--casebook-border);border-radius:10px;background:var(--casebook-surface);color:var(--casebook-ink);font:13px/1.45 system-ui,sans-serif;overflow:hidden;">
-      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;background:var(--casebook-surface-2);border-bottom:1px solid var(--casebook-border);">
-        <strong style="margin-right:auto;">Projects</strong>
-        <input type="search" data-q aria-label="Search projects" placeholder="Search" style="${INPUT}width:130px;">
-        <select data-status aria-label="Status" style="${INPUT}"><option value="any">Any status</option><option value="active">Active</option><option value="archived">Archived</option></select>
-        <select data-owner aria-label="Owner" style="${INPUT}"><option value="anyone">Anyone</option><option value="me">Mine</option></select>
+    <div class="dk-mt-10 dk-border dk-r-10 dk-bg-surface dk-ink dk-font-system-13 dk-overflow-hidden">
+      <div class="dk-flex dk-wrap dk-gap-8 dk-items-center dk-p-8-12 dk-bg-surface-2 dk-border-b">
+        <strong class="dk-mr-auto">Projects</strong>
+        <input class="dk-font-inherit dk-fs-12-5 dk-p-4-6 dk-border dk-r-4 dk-bg-surface dk-ink dk-w-130" type="search" data-q aria-label="Search projects" placeholder="Search">
+        <select class="dk-font-inherit dk-fs-12-5 dk-p-4-6 dk-border dk-r-4 dk-bg-surface dk-ink" data-status aria-label="Status"><option value="any">Any status</option><option value="active">Active</option><option value="archived">Archived</option></select>
+        <select class="dk-font-inherit dk-fs-12-5 dk-p-4-6 dk-border dk-r-4 dk-bg-surface dk-ink" data-owner aria-label="Owner"><option value="anyone">Anyone</option><option value="me">Mine</option></select>
       </div>
-      <div data-body style="min-height:190px;padding:12px;"></div>
+      <div class="dk-min-h-190 dk-p-12" data-body></div>
     </div>
-    ${fixed ? '<div data-live role="status" class="visually-hidden" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;"></div>' : ''}
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:10px;font-size:12.5px;">
-      <div class="dk-p-8-10 dk-border dk-r-8"><div class="dk-muted">Screen reader hears</div><div data-heard style="color:var(--casebook-ink);margin-top:2px;"></div></div>
-      <div class="dk-p-8-10 dk-border dk-r-8"><div class="dk-muted">Steps back to a useful list</div><div data-steps style="color:var(--casebook-ink);margin-top:2px;">Not there yet</div></div>
+    ${fixed ? '<div data-live role="status" class="visually-hidden dk-absolute dk-w-1 dk-h-1 dk-overflow-hidden dk-clip-rect-0-0-0-0 dk-nowrap"></div>' : ''}
+    <div class="dk-grid dk-cols-200 dk-gap-8 dk-mt-10 dk-fs-12-5">
+      <div class="dk-p-8-10 dk-border dk-r-8"><div class="dk-muted">Screen reader hears</div><div class="dk-ink dk-mt-2" data-heard></div></div>
+      <div class="dk-p-8-10 dk-border dk-r-8"><div class="dk-muted">Steps back to a useful list</div><div class="dk-ink dk-mt-2" data-steps>Not there yet</div></div>
     </div>`;
 
   const q = vp.querySelector('[data-q]');
@@ -74,42 +71,42 @@ function setup(vp, mode, scenarioKey = 'fresh') {
   const render = (initial = false) => {
     const list = visible();
     if (list.length) {
-      body.innerHTML = `<ul tabindex="-1" aria-label="Projects" style="margin:0;padding:0;list-style:none;outline-offset:2px;">${list.map((p) => `<li style="display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--casebook-border);"><span>${p.name}</span><span class="dk-muted">${p.owner === 'me' ? 'You' : p.owner} · ${p.status}</span></li>`).join('')}</ul>`;
+      body.innerHTML = `<ul class="dk-m-0 dk-p-0 dk-list-none dk-outline-offset-2" tabindex="-1" aria-label="Projects">${list.map((p) => `<li class="dk-flex dk-between dk-gap-8 dk-p-7-0 dk-border-b"><span>${p.name}</span><span class="dk-muted">${p.owner === 'me' ? 'You' : p.owner} · ${p.status}</span></li>`).join('')}</ul>`;
       if (!initial && !recovered) {
         recovered = true;
-        stepsOut.innerHTML = `<span style="color:${OK};font-weight:600;">Done in ${steps} step${steps === 1 ? '' : 's'}</span>`;
+        stepsOut.innerHTML = `<span class="dk-ok dk-fw-600">Done in ${steps} step${steps === 1 ? '' : 's'}</span>`;
       }
       if (!initial) announce(`${list.length} project${list.length === 1 ? '' : 's'}`);
       return;
     }
     if (!fixed) {
       body.innerHTML = s.projects.length
-        ? '<div style="display:grid;place-items:center;min-height:160px;color:var(--casebook-ink-muted);">No data</div>'
-        : `<div style="text-align:center;padding:12px 0;">
-            <p style="margin:0 0 10px;color:var(--casebook-ink-muted);">Nothing here yet</p>
-            <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;">
+        ? '<div class="dk-grid dk-place-center dk-min-h-160 dk-muted">No data</div>'
+        : `<div class="dk-text-center dk-p-12-0">
+            <p class="dk-m-b10 dk-muted">Nothing here yet</p>
+            <div class="dk-flex dk-wrap dk-gap-6 dk-justify-center">
               ${['Import', 'Create', 'Invite team', 'Watch tour', 'Read docs'].map((l) => `<button type="button" data-act="${l}" data-own-look style="${APP_BTN}">${l}</button>`).join('')}
             </div>
           </div>`;
     } else if (!s.projects.length) {
-      body.innerHTML = `<div style="max-width:320px;margin:0 auto;text-align:center;padding:8px 0;">
-        <p style="margin:0 0 4px;font-size:15px;font-weight:700;">No projects yet</p>
-        <p style="margin:0 0 12px;color:var(--casebook-ink-muted);">Projects keep a team's tasks, files and deadlines in one place.</p>
-        <button type="button" data-act="Create" style="${PRIMARY}">Create a project</button>
-        <p style="margin:10px 0 0;font-size:12px;color:var(--casebook-ink-muted);">You can import from a spreadsheet later.</p>
+      body.innerHTML = `<div class="dk-max-w-320 dk-m-0-auto dk-text-center dk-p-8-0">
+        <p class="dk-m-b4 dk-fs-15 dk-fw-700">No projects yet</p>
+        <p class="dk-m-b12 dk-muted">Projects keep a team's tasks, files and deadlines in one place.</p>
+        <button class="dk-btn dk-btn--primary" type="button" data-act="Create">Create a project</button>
+        <p class="dk-m-t10 dk-fs-12 dk-muted">You can import from a spreadsheet later.</p>
       </div>`;
     } else if (s.query.trim()) {
-      body.innerHTML = `<div style="max-width:320px;margin:0 auto;text-align:center;padding:8px 0;">
-        <p style="margin:0 0 4px;font-size:15px;font-weight:700;">No projects match "${s.query.trim().replace(/</g, '&lt;')}"</p>
-        <p style="margin:0 0 12px;color:var(--casebook-ink-muted);">Search looks at project names. You have ${s.projects.length} projects.</p>
-        <button type="button" data-act="clear-search" style="${PRIMARY}">Clear search</button>
+      body.innerHTML = `<div class="dk-max-w-320 dk-m-0-auto dk-text-center dk-p-8-0">
+        <p class="dk-m-b4 dk-fs-15 dk-fw-700">No projects match "${s.query.trim().replace(/</g, '&lt;')}"</p>
+        <p class="dk-m-b12 dk-muted">Search looks at project names. You have ${s.projects.length} projects.</p>
+        <button class="dk-btn dk-btn--primary" type="button" data-act="clear-search">Clear search</button>
       </div>`;
     } else {
       const active = [s.status !== 'any' && `Status: ${s.status}`, s.owner === 'me' && 'Owner: you'].filter(Boolean);
-      body.innerHTML = `<div style="max-width:320px;margin:0 auto;text-align:center;padding:8px 0;">
-        <p style="margin:0 0 4px;font-size:15px;font-weight:700;">No projects match these filters</p>
-        <p style="margin:0 0 12px;color:var(--casebook-ink-muted);">${active.join(' and ')}</p>
-        <button type="button" data-act="clear-filters" style="${PRIMARY}">Clear filters</button>
+      body.innerHTML = `<div class="dk-max-w-320 dk-m-0-auto dk-text-center dk-p-8-0">
+        <p class="dk-m-b4 dk-fs-15 dk-fw-700">No projects match these filters</p>
+        <p class="dk-m-b12 dk-muted">${active.join(' and ')}</p>
+        <button class="dk-btn dk-btn--primary" type="button" data-act="clear-filters">Clear filters</button>
       </div>`;
     }
     if (initial) heard.textContent = 'Nothing yet. Try to get back to a list.';
@@ -132,7 +129,7 @@ function setup(vp, mode, scenarioKey = 'fresh') {
     render();
     if (fixed) body.querySelector('ul')?.focus();
     if (['Invite team', 'Watch tour', 'Read docs'].includes(act)) {
-      body.insertAdjacentHTML('beforeend', `<p style="margin:10px 0 0;text-align:center;font-size:12px;color:var(--casebook-ink-muted);">"${act}" leads somewhere else, and the list is still empty.</p>`);
+      body.insertAdjacentHTML('beforeend', `<p class="dk-m-t10 dk-text-center dk-fs-12 dk-muted">"${act}" leads somewhere else, and the list is still empty.</p>`);
     }
   }, { signal: ac.signal });
 

@@ -1,7 +1,4 @@
 import { wireToggleDemo, PRM } from './_demo-utils.js';
-
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
 const STEPS = {
   broken: [['eslint . (1,800 files)', 38], ['tsc --noEmit', 21], ['vitest run (all tests)', 64]],
   fixed: [['lint-staged: eslint --fix on 3 files', 0.9], ['lint-staged: prettier --write on 3 files', 0.3]],
@@ -17,8 +14,8 @@ function setup(vp, mode) {
     <pre class="dk-m-0 dk-p-8-10 dk-border dk-r-8 dk-fs-12 dk-overflow-auto"><code># .husky/pre-commit
 ${mode === 'fixed' ? 'npx lint-staged\n# tsc and tests run in CI' : 'npm run lint && npm run typecheck && npm test'}</code></pre>
     <button class="dk-btn dk-mt-8" type="button" data-commit>Commit 3 changed files</button>
-    <div data-bar aria-hidden="true" style="height:8px;margin-top:8px;border-radius:4px;background:var(--casebook-border);overflow:hidden;"><div style="height:100%;width:0;background:currentColor;"></div></div>
-    <pre data-log style="margin:8px 0 0;padding:8px 10px;min-height:48px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;line-height:1.5;white-space:pre-wrap;"></pre>
+    <div class="dk-h-8 dk-mt-8 dk-r-4 dk-bg-border dk-overflow-hidden" data-bar aria-hidden="true"><div class="dk-h-full dk-w-0 dk-bg-currentcolor"></div></div>
+    <pre class="dk-m-t8 dk-p-8-10 dk-min-h-48 dk-border dk-r-8 dk-fs-12 dk-lh-15 dk-pre-wrap" data-log></pre>
     <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
 
   const $ = (s) => vp.querySelector(s);
@@ -45,7 +42,7 @@ ${mode === 'fixed' ? 'npx lint-staged\n# tsc and tests run in CI' : 'npm run lin
     });
     setTimeout(() => {
       btn.disabled = false;
-      out.innerHTML = `Commits: ${commits} · time in hooks: <strong style="color:${waited > 60 ? BAD : OK};">${waited.toFixed(1)} s</strong> · skipped with --no-verify: <strong style="color:${skipped ? BAD : OK};">${skipped}</strong>${slipped ? ` · <strong class="dk-bad">unchecked commits reaching CI: ${slipped}</strong>` : ''}${bypass && skipped === 1 ? '<br>After two slow commits, the developer stopped waiting.' : ''}`;
+      out.innerHTML = `Commits: ${commits} · time in hooks: <strong class="${waited > 60 ? 'dk-bad' : 'dk-ok'}">${waited.toFixed(1)} s</strong> · skipped with --no-verify: <strong class="${skipped ? 'dk-bad' : 'dk-ok'}">${skipped}</strong>${slipped ? ` · <strong class="dk-bad">unchecked commits reaching CI: ${slipped}</strong>` : ''}${bypass && skipped === 1 ? '<br>After two slow commits, the developer stopped waiting.' : ''}`;
     }, PRM ? 0 : Math.min(1600, 200 + total * 12));
   });
 }

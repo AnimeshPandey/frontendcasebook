@@ -1,7 +1,4 @@
 import { wireToggleDemo } from './_demo-utils.js';
-
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
 const FIRST = ['Ana', 'Ben', 'Chen', 'Dana', 'Eli', 'Fatima', 'Gus', 'Hana', 'Ivan', 'Jo'];
 const LAST = ['Smith', 'Jones', 'Patel', 'Garcia', 'Kim', 'Novak', 'Silva', 'Brown', 'Haddad', 'Lee'];
 const N = 2000;
@@ -14,19 +11,18 @@ const DATA = Array.from({ length: N }, (_, i) => ({
   total: `£${((i * 37) % 900 + 20).toFixed(2)}`,
 }));
 const fmt = (n) => n.toLocaleString('en-GB');
-const TD = 'padding:0 8px;height:32px;border-bottom:1px solid var(--casebook-border);white-space:nowrap;';
 
 function setup(vp, mode) {
   const fixed = mode === 'fixed';
   vp.innerHTML = `
     <div class="dk-flex dk-gap-8 dk-wrap dk-items-center">
-      ${fixed ? '<label style="font-size:13px;">Find a customer <input data-q value="Okafor" style="font:inherit;font-size:13px;width:110px;min-height:36px;padding:4px 8px;border:1px solid var(--casebook-border);border-radius:6px;background:var(--casebook-bg);color:var(--casebook-ink);"></label>' : ''}
+      ${fixed ? '<label class="dk-fs-13">Find a customer <input class="dk-font-inherit dk-fs-13 dk-w-110 dk-min-h-36 dk-p-4-8 dk-border dk-r-6 dk-bg dk-ink" data-q value="Okafor"></label>' : ''}
       <button class="dk-btn" type="button" data-find>${fixed ? 'Search the table' : 'Find "Okafor" (Ctrl+F)'}</button>
       <button class="dk-btn" type="button" data-sr>What a screen reader hears</button>
     </div>
-    <div data-scroll tabindex="0" aria-label="Customers, scrollable" style="margin-top:8px;height:${H}px;overflow:auto;border:1px solid var(--casebook-border);border-radius:8px;">
+    <div class="dk-mt-8 dk-h-256 dk-overflow-auto dk-border dk-r-8" data-scroll tabindex="0" aria-label="Customers, scrollable">
       <table class="dk-w-full dk-collapse dk-fs-13" ${fixed ? `aria-rowcount="${N + 1}"` : ''}>
-        <thead><tr ${fixed ? 'aria-rowindex="1"' : ''}><th scope="col" style="${TD}text-align:left;position:sticky;top:0;background:var(--casebook-surface-2,var(--casebook-bg));">ID</th><th scope="col" style="${TD}text-align:left;position:sticky;top:0;background:var(--casebook-surface-2,var(--casebook-bg));">Customer</th><th scope="col" style="${TD}text-align:right;position:sticky;top:0;background:var(--casebook-surface-2,var(--casebook-bg));">Total</th></tr></thead>
+        <thead><tr ${fixed ? 'aria-rowindex="1"' : ''}><th class="dk-p-0-8 dk-h-32 dk-border-b dk-nowrap dk-text-left dk-position-sticky dk-top-0 dk-bg-surface-2-bg" scope="col">ID</th><th class="dk-p-0-8 dk-h-32 dk-border-b dk-nowrap dk-text-left dk-position-sticky dk-top-0 dk-bg-surface-2-bg" scope="col">Customer</th><th class="dk-p-0-8 dk-h-32 dk-border-b dk-nowrap dk-text-right dk-position-sticky dk-top-0 dk-bg-surface-2-bg" scope="col">Total</th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
@@ -45,7 +41,7 @@ function setup(vp, mode) {
     const rows = [];
     for (let i = start; i < end; i++) {
       const r = DATA[i];
-      rows.push(`<tr data-i="${i}" ${fixed ? `aria-rowindex="${i + 2}" tabindex="-1"` : ''} style="${i === hit ? 'background:rgba(47,138,74,.16);' : ''}"><td style="${TD}">${r.id}</td><td style="${TD}">${r.name}</td><td style="${TD}text-align:right;">${r.total}</td></tr>`);
+      rows.push(`<tr data-i="${i}" ${fixed ? `aria-rowindex="${i + 2}" tabindex="-1"` : ''} style="${i === hit ? 'background:rgba(47,138,74,.16);' : ''}"><td class="dk-p-0-8 dk-h-32 dk-border-b dk-nowrap">${r.id}</td><td class="dk-p-0-8 dk-h-32 dk-border-b dk-nowrap">${r.name}</td><td class="dk-p-0-8 dk-h-32 dk-border-b dk-nowrap dk-text-right">${r.total}</td></tr>`);
     }
     tbody.innerHTML = `<tr aria-hidden="true" style="height:${start * ROW}px"></tr>${rows.join('')}<tr aria-hidden="true" style="height:${(N - end) * ROW}px"></tr>`;
     if (focused) tbody.querySelector(`[data-i="${focused}"]`)?.focus({ preventScroll: true });
@@ -58,7 +54,7 @@ function setup(vp, mode) {
     if (!fixed) {
       const matches = rendered().filter((r) => r.textContent.includes('Okafor')).length;
       const rs = rendered();
-      out.innerHTML = `Find in page: <strong style="color:${matches ? OK : BAD};">${matches} ${matches === 1 ? 'match' : 'matches'}</strong>. Grace Okafor is row ${fmt(TARGET + 2)}, and the page only holds rows ${fmt(+rs[0].dataset.i + 2)} to ${fmt(+rs[rs.length - 1].dataset.i + 2)} right now.`;
+      out.innerHTML = `Find in page: <strong class="${matches ? 'dk-ok' : 'dk-bad'}">${matches} ${matches === 1 ? 'match' : 'matches'}</strong>. Grace Okafor is row ${fmt(TARGET + 2)}, and the page only holds rows ${fmt(+rs[0].dataset.i + 2)} to ${fmt(+rs[rs.length - 1].dataset.i + 2)} right now.`;
       return;
     }
     const q = $('[data-q]').value.trim().toLowerCase();
@@ -76,7 +72,7 @@ function setup(vp, mode) {
     const top = Math.floor(scroller.scrollTop / ROW);
     const cur = rendered().find((r) => +r.dataset.i === (hit >= 0 ? hit : top));
     const pos = cur?.getAttribute('aria-rowindex');
-    out.innerHTML = `"Table, ${fmt(+count)} rows${pos ? `. Row ${fmt(+pos)} of ${fmt(+count)}` : ''}." <strong style="color:${fixed ? OK : BAD};">${fixed ? 'The total comes from aria-rowcount, and each row reports its real position.' : `The table has ${fmt(N)} customers, and a screen reader is told it has ${count} rows.`}</strong>`;
+    out.innerHTML = `"Table, ${fmt(+count)} rows${pos ? `. Row ${fmt(+pos)} of ${fmt(+count)}` : ''}." <strong class="${fixed ? 'dk-ok' : 'dk-bad'}">${fixed ? 'The total comes from aria-rowcount, and each row reports its real position.' : `The table has ${fmt(N)} customers, and a screen reader is told it has ${count} rows.`}</strong>`;
   });
 }
 

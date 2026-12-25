@@ -2,18 +2,17 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 const ITEMS = ['Dashboard', 'Reports', 'Campaigns', 'Audience', 'Integrations', 'Templates', 'Settings', 'Help', 'Billing'];
 const PRIMARY = ['Dashboard', 'Campaigns', 'Audience', 'Reports'];
-const ROW = 'display:flex;flex-wrap:wrap;gap:8px;';
 
 const btn = (label) => `<button class="dk-btn" type="button" data-item="${label}">${label}</button>`;
 
 export function initDemo(root) {
   function setup(vp, grouped) {
     const rest = ITEMS.filter((i) => !PRIMARY.includes(i));
-    vp.innerHTML = `<div style="padding:16px;">
-<p style="font-size:12px;color:var(--casebook-ink-muted);margin:0 0 10px;">${grouped ? '4 items and a More menu.' : 'All 9 items.'} Find <strong>Audience</strong> and press it.</p>
-<nav aria-label="Demo" style="${ROW}">${(grouped ? PRIMARY : ITEMS).map(btn).join('')}${grouped ? `<button class="dk-btn" type="button" data-more aria-expanded="false" aria-controls="cbk-more">More</button>
-<div id="cbk-more" hidden style="flex-basis:100%;"><div style="${ROW}">${rest.map(btn).join('')}</div></div>` : ''}</nav>
-<p role="status" style="margin:12px 0 0;min-height:1.4em;font-size:12px;color:var(--casebook-ink);"></p></div>`;
+    vp.innerHTML = `<div class="dk-p-16">
+<p class="dk-fs-12 dk-muted dk-m-b10">${grouped ? '4 items and a More menu.' : 'All 9 items.'} Find <strong>Audience</strong> and press it.</p>
+<nav class="dk-flex dk-wrap dk-gap-8" aria-label="Demo">${(grouped ? PRIMARY : ITEMS).map(btn).join('')}${grouped ? `<button class="dk-btn" type="button" data-more aria-expanded="false" aria-controls="cbk-more">More</button>
+<div class="dk-flex-basis-100pct" id="cbk-more" hidden><div class="dk-flex dk-wrap dk-gap-8">${rest.map(btn).join('')}</div></div>` : ''}</nav>
+<p class="dk-m-t12 dk-min-h-1-4em dk-fs-12 dk-ink" role="status"></p></div>`;
     const out = vp.querySelector('[role="status"]');
     let start = performance.now();
     vp.querySelector('nav').addEventListener('click', (e) => {

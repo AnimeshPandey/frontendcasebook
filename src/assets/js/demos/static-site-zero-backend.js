@@ -3,11 +3,11 @@ import { wireToggleDemo, PRM, simulateAsync } from './_demo-utils.js';
 function stepRow(label, ms, color, done) {
   const barW = Math.min(100, Math.round((ms / 2000) * 100));
   return `<div class="dk-mb-6">
-  <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--casebook-ink-faint);margin-bottom:2px;">
+  <div class="dk-flex dk-between dk-fs-11 dk-faint dk-mb-2">
     <span>${label}</span><span>${done ? ms + 'ms' : '—'}</span>
   </div>
-  <div style="height:6px;background:var(--casebook-border);border-radius:3px;overflow:hidden;">
-    <div style="height:100%;width:${done ? barW : 0}%;background:${color};border-radius:3px;transition:${PRM ? 'none' : 'width 0.3s ease'};"></div>
+  <div class="dk-h-6 dk-bg-border dk-r-3 dk-overflow-hidden">
+    <div class="dk-h-full dk-r-3 ${PRM ? 'dk-transition-none' : 'dk-transition-width-0-3s-ease'}" style="width:${done ? barW : 0}%;background:${color};"></div>
   </div>
 </div>`;
 }
@@ -39,12 +39,12 @@ export function initDemo(root) {
     }
 
     vp.innerHTML = `<div class="dk-p-14-16">
-<p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">
+<p class="dk-fs-11 dk-faint dk-m-b10">
   ${isStatic ? '✓ Static, pre-rendered at build; API/DB not on request path' : '✗ Server-rendered, full round-trip on every request'}
 </p>
 <div id="cbk-steps">${drawSteps(0)}</div>
-<div style="display:flex;gap:12px;align-items:center;margin-top:10px;flex-wrap:wrap;">
-  <button id="cbk-load" style="padding:6px 16px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:34px;">Load page</button>
+<div class="dk-flex dk-gap-12 dk-items-center dk-mt-10 dk-wrap">
+  <button class="dk-btn dk-btn--primary" id="cbk-load">Load page</button>
   <span class="dk-fs-12 dk-faint" id="cbk-ttfb"></span>
 </div>
 </div>`;

@@ -1,7 +1,4 @@
 import { wireToggleDemo } from './_demo-utils.js';
-
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
 const SOURCE = 'export const api = (path) => fetch(process.env.API_URL + path);';
 const ENVS = { production: 'https://api.shop.example', staging: 'https://staging-api.shop.example' };
 
@@ -18,7 +15,7 @@ turbo run build${mode === 'fixed' ? '' : ' --env-mode=loose'}</code></pre>
       <button class="dk-btn" type="button" data-env="production">Build for production</button>
       <button class="dk-btn" type="button" data-env="staging">Build for staging</button>
     </div>
-    <div role="log" aria-label="Build log"><ol data-log style="margin:8px 0 0;padding-inline-start:20px;font-size:13px;line-height:1.6;color:var(--casebook-ink);word-break:break-word;"></ol></div>`;
+    <div role="log" aria-label="Build log"><ol class="dk-m-t8 dk-p-is-20 dk-fs-13 dk-lh-16 dk-ink dk-break-word" data-log></ol></div>`;
 
   const $ = (s) => vp.querySelector(s);
   vp.querySelectorAll('[data-env]').forEach((btn) => btn.addEventListener('click', async () => {
@@ -31,7 +28,7 @@ turbo run build${mode === 'fixed' ? '' : ' --env-mode=loose'}</code></pre>
     if (!hit) cache.set(key, output);
     const wrong = !output.includes(`"${url}"`);
     const li = document.createElement('li');
-    li.innerHTML = `${env}: hash <code>${key}</code>, ${hit ? 'cache hit, restored dist/' : 'cache miss, built'}. Bundle calls <code style="color:${wrong ? BAD : OK};">${output.match(/"([^"]+)"/)[1]}</code>${wrong ? ` <strong class="dk-bad">The ${env} build is calling the ${env === 'staging' ? 'production' : 'staging'} API.</strong>` : ''}`;
+    li.innerHTML = `${env}: hash <code>${key}</code>, ${hit ? 'cache hit, restored dist/' : 'cache miss, built'}. Bundle calls <code class="${wrong ? 'dk-bad' : 'dk-ok'}">${output.match(/"([^"]+)"/)[1]}</code>${wrong ? ` <strong class="dk-bad">The ${env} build is calling the ${env === 'staging' ? 'production' : 'staging'} API.</strong>` : ''}`;
     $('[data-log]').append(li);
   }));
 }

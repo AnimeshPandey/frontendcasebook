@@ -7,13 +7,13 @@ function renderBroken(vp) {
 
   vp.innerHTML = `
     <div class="dk-p-14-16">
-      <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✗ Hardcoded colors + one dark-mode override rule per component.</p>
+      <p class="dk-fs-11 dk-faint dk-m-b10">✗ Hardcoded colors + one dark-mode override rule per component.</p>
       <div class="dk-flex dk-gap-8 dk-mb-10">
-        <button type="button" id="dmt-broken-theme" style="padding:6px 12px;border-radius:6px;border:1px solid var(--casebook-border);background:var(--casebook-surface-2);color:var(--casebook-ink);font-size:11px;cursor:pointer;">🌙 Toggle dark mode</button>
-        <button type="button" id="dmt-broken-add" style="padding:6px 12px;border-radius:6px;border:1px solid var(--casebook-border);background:var(--casebook-surface-2);color:var(--casebook-ink);font-size:11px;cursor:pointer;">+ Add card</button>
+        <button class="dk-btn" type="button" id="dmt-broken-theme">🌙 Toggle dark mode</button>
+        <button class="dk-btn" type="button" id="dmt-broken-add">+ Add card</button>
       </div>
       <div id="dmt-broken-cards"></div>
-      <p id="dmt-broken-status" style="font-size:11px;color:var(--casebook-ink-faint);margin:8px 0 0;">2 override rules written so far.</p>
+      <p class="dk-fs-11 dk-faint dk-m-t8" id="dmt-broken-status">2 override rules written so far.</p>
     </div>`;
 
   const cardsEl = vp.querySelector('#dmt-broken-cards');
@@ -29,8 +29,8 @@ function renderBroken(vp) {
       const bg = dark && !forgotten ? '#1e1e1e' : 'var(--white)';
       const border = dark && !forgotten ? '#3a3a3a' : '#e2e2e2';
       const ink = dark && !forgotten ? '#ececec' : 'var(--black)';
-      html += `<div style="background:${bg};border:1px solid ${border};color:${ink};border-radius:8px;padding:10px 12px;font-size:12px;margin-bottom:6px;">
-        Card ${i + 1}${forgotten ? ' <span style="color:var(--mock-red-700);font-weight:600;">. Override missing, still light!</span>' : ''}
+      html += `<div class="dk-r-8 dk-p-10-12 dk-fs-12 dk-mb-6" style="background:${bg};border:1px solid ${border};color:${ink};">
+        Card ${i + 1}${forgotten ? ' <span class="dk-c-mock-red-700 dk-fw-600">. Override missing, still light!</span>' : ''}
       </div>`;
     }
     cardsEl.innerHTML = html;
@@ -50,15 +50,15 @@ function renderFixed(vp) {
 
   vp.innerHTML = `
     <div style="padding:14px 16px;--dmt-surface:var(--white);--dmt-border:#e2e2e2;--dmt-ink:var(--black);">
-      <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✓ Every card references the same tokens, redefined once at the root.</p>
+      <p class="dk-fs-11 dk-faint dk-m-b10">✓ Every card references the same tokens, redefined once at the root.</p>
       <div class="dk-flex dk-gap-8 dk-mb-10">
-        <button type="button" id="dmt-fixed-theme" style="padding:6px 12px;border-radius:6px;border:1px solid var(--casebook-border);background:var(--casebook-surface-2);color:var(--casebook-ink);font-size:11px;cursor:pointer;">🌙 Toggle dark mode</button>
-        <button type="button" id="dmt-fixed-add" style="padding:6px 12px;border-radius:6px;border:1px solid var(--casebook-border);background:var(--casebook-surface-2);color:var(--casebook-ink);font-size:11px;cursor:pointer;">+ Add card</button>
+        <button class="dk-btn" type="button" id="dmt-fixed-theme">🌙 Toggle dark mode</button>
+        <button class="dk-btn" type="button" id="dmt-fixed-add">+ Add card</button>
       </div>
       <div id="dmt-fixed-root" style="--dmt-surface:var(--white);--dmt-border:#e2e2e2;--dmt-ink:var(--black);">
         <div id="dmt-fixed-cards"></div>
       </div>
-      <p id="dmt-fixed-status" style="font-size:11px;color:var(--casebook-ink-faint);margin:8px 0 0;">1 token block, redefined once. New cards theme automatically.</p>
+      <p class="dk-fs-11 dk-faint dk-m-t8" id="dmt-fixed-status">1 token block, redefined once. New cards theme automatically.</p>
     </div>`;
 
   const rootEl = vp.querySelector('#dmt-fixed-root');
@@ -80,7 +80,7 @@ function renderFixed(vp) {
   function render() {
     let html = '';
     for (let i = 0; i < cardCount; i++) {
-      html += `<div style="background:var(--dmt-surface);border:1px solid var(--dmt-border);color:var(--dmt-ink);border-radius:8px;padding:10px 12px;font-size:12px;margin-bottom:6px;">Card ${i + 1}</div>`;
+      html += `<div class="dk-bg-dmt-surface dk-border-1-solid-dmt-border dk-c-dmt-ink dk-r-8 dk-p-10-12 dk-fs-12 dk-mb-6">Card ${i + 1}</div>`;
     }
     cardsEl.innerHTML = html;
     status.textContent = `1 token block, redefined once. ${cardCount} card(s) all themed correctly: zero component code changed.`;

@@ -14,19 +14,19 @@ function render(vp, sideEffectsFalse) {
   const kept = sideEffectsFalse ? FILES.filter(f => f.used) : FILES;
   const total = kept.reduce((sum, f) => sum + f.size, 0);
   const rows = kept
-    .map(f => `<div style="display:flex;justify-content:space-between;padding:2px 0;${f.used ? 'color:var(--casebook-ink);' : 'color:var(--casebook-ink-faint);'}">
+    .map(f => `<div class="dk-flex dk-between dk-p-2-0" style="${f.used ? 'color:var(--casebook-ink);' : 'color:var(--casebook-ink-faint);'};">
       <span>${f.used ? '✓' : '○'} ${f.name}${f.used ? ' (imported)' : ''}</span>
       <span>${f.size.toFixed(1)} KB</span>
     </div>`)
     .join('');
 
   vp.innerHTML = `
-    <p style="font-size:12px;color:var(--casebook-ink-faint);margin:0 0 10px;">
+    <p class="dk-fs-12 dk-faint dk-m-b10">
       import { debounce } from 'utils-lib': ${sideEffectsFalse ? 'package.json has "sideEffects": false' : 'package.json has no sideEffects field'}
     </p>
     <div class="dk-fs-12 dk-mono dk-p-10-12 dk-bg-surface-2 dk-border dk-r-6">
       ${rows}
-      <div style="border-top:1px solid var(--casebook-border);margin-top:8px;padding-top:8px;display:flex;justify-content:space-between;font-weight:600;color:var(--casebook-ink);">
+      <div class="dk-border-t dk-mt-8 dk-p-t-8 dk-flex dk-between dk-fw-600 dk-ink">
         <span>Bundled</span>
         <span>${total.toFixed(1)} KB</span>
       </div>

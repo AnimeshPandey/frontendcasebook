@@ -1,7 +1,4 @@
 import { wireToggleDemo } from './_demo-utils.js';
-
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
 const START = [
   `const items = ['lamp', 'desk', 'chair']`,
   `export function total(cart) {`,
@@ -37,7 +34,7 @@ ${mode === 'fixed' ? 'export default [js.configs.recommended, eslintConfigPretti
       <button class="dk-btn" type="button" data-fix>eslint --fix</button>
       <button class="dk-btn" type="button" data-ci>Run CI</button>
     </div>
-    <pre data-code tabindex="0" aria-label="cart.js" style="white-space:pre;margin:8px 0 0;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;font-size:12px;line-height:1.5;overflow:auto;"></pre>
+    <pre class="dk-ws-pre dk-m-t8 dk-p-8-10 dk-border dk-r-8 dk-fs-12 dk-lh-15 dk-overflow-auto" data-code tabindex="0" aria-label="cart.js"></pre>
     <div class="dk-mt-6 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
 
   const $ = (s) => vp.querySelector(s);
@@ -55,14 +52,14 @@ ${mode === 'fixed' ? 'export default [js.configs.recommended, eslintConfigPretti
     const flip = last && last !== name && n > 0;
     last = name;
     show(prev);
-    $('[data-out]').innerHTML = `${name} changed <strong style="color:${n ? BAD : OK};">${n} lines</strong>.${flip ? ' It undid the other tool\'s change.' : ''}`;
+    $('[data-out]').innerHTML = `${name} changed <strong class="${n ? 'dk-bad' : 'dk-ok'}">${n} lines</strong>.${flip ? ' It undid the other tool\'s change.' : ''}`;
   };
   $('[data-save]').addEventListener('click', () => step('Prettier', prettier));
   $('[data-fix]').addEventListener('click', () => step('ESLint', mode === 'broken' ? styleFix : (l) => l));
   $('[data-ci]').addEventListener('click', () => {
     const formatted = changed(code, prettier(code)) === 0;
     const style = mode === 'broken' ? styleProblems(code) : 0;
-    $('[data-out]').innerHTML = `prettier --check: <strong style="color:${formatted ? OK : BAD};">${formatted ? 'pass' : 'fail'}</strong><br>eslint: <strong class="dk-bad">${style + 1} ${style ? 'problems' : 'problem'}</strong>${style ? `, ${style} about quotes and semicolons, and 1 real one` : ', the real one'}: 'unused' is assigned a value but never used`;
+    $('[data-out]').innerHTML = `prettier --check: <strong class="${formatted ? 'dk-ok' : 'dk-bad'}">${formatted ? 'pass' : 'fail'}</strong><br>eslint: <strong class="dk-bad">${style + 1} ${style ? 'problems' : 'problem'}</strong>${style ? `, ${style} about quotes and semicolons, and 1 real one` : ', the real one'}: 'unused' is assigned a value but never used`;
   });
 }
 

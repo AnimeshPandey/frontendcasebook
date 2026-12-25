@@ -5,11 +5,9 @@ const STEPS = [
   { legend: 'About your company', fields: ['Company name', 'Company size', 'Industry', 'Country'] },
   { legend: 'Getting started',    fields: ['Use case', 'Team size', 'Referral code'] },
 ];
-const NOTE = 'font-size:11px;color:var(--casebook-ink-faint);margin:0 0 12px;';
-const BTN = 'padding:8px 16px;min-height:44px;border-radius:6px;font-size:13px;cursor:pointer;';
 
-const field = (label, value = '') => `<label style="display:block;margin-bottom:10px;font-size:12px;color:var(--casebook-ink-muted);">${label}
-  <input name="${label}" autocomplete="off" style="display:block;width:100%;box-sizing:border-box;margin-top:3px;padding:9px 10px;border:1px solid var(--casebook-border);border-radius:6px;background:var(--casebook-surface);color:var(--casebook-ink);font-size:16px;" value="${value.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}">
+const field = (label, value = '') => `<label class="dk-block dk-mb-10 dk-fs-12 dk-muted">${label}
+  <input class="dk-block dk-w-full dk-border-box dk-mt-3 dk-p-9-10 dk-border dk-r-6 dk-bg-surface dk-ink dk-fs-16" name="${label}" autocomplete="off" value="${value.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}">
 </label>`;
 
 export function initDemo(root) {
@@ -17,7 +15,7 @@ export function initDemo(root) {
 
   function renderBroken(vp) {
     const all = STEPS.flatMap((s) => s.fields);
-    vp.innerHTML = `<div class="dk-p-14-16"><p style="${NOTE}">One page: all ${all.length} fields at once</p>${all.map((l) => field(l)).join('')}</div>`;
+    vp.innerHTML = `<div class="dk-p-14-16"><p class="dk-fs-11 dk-faint dk-m-b12">One page: all ${all.length} fields at once</p>${all.map((l) => field(l)).join('')}</div>`;
   }
 
   function renderFixed(vp) {
@@ -27,13 +25,13 @@ export function initDemo(root) {
       const last = at === STEPS.length - 1;
       vp.innerHTML = `<form class="dk-p-14-16" novalidate>
 <fieldset class="dk-border-0 dk-p-0 dk-m-0 dk-min-w-0">
-  <legend tabindex="-1" style="padding:0;margin-bottom:12px;font-size:14px;font-weight:700;color:var(--casebook-ink);">Step ${at + 1} of ${STEPS.length}: ${legend}</legend>
+  <legend class="dk-p-0 dk-mb-12 dk-fs-14 dk-fw-700 dk-ink" tabindex="-1">Step ${at + 1} of ${STEPS.length}: ${legend}</legend>
   ${fields.map((l) => field(l, answers[l])).join('')}
 </fieldset>
-<p role="alert" style="margin:0 0 10px;min-height:1.4em;font-size:12px;color:var(--casebook-ink);"></p>
+<p class="dk-m-b10 dk-min-h-1-4em dk-fs-12 dk-ink" role="alert"></p>
 <div class="dk-flex dk-gap-8">
-  ${at ? `<button type="button" data-back style="${BTN}background:var(--casebook-surface-2);border:1px solid var(--casebook-border);color:var(--casebook-ink);">Back</button>` : ''}
-  <button type="submit" style="${BTN}background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;">${last ? 'Finish' : 'Continue'}</button>
+  ${at ? `<button class="dk-btn" type="button" data-back>Back</button>` : ''}
+  <button class="dk-btn dk-btn--primary" type="submit">${last ? 'Finish' : 'Continue'}</button>
 </div></form>`;
       const form = vp.querySelector('form');
       const inputs = [...form.querySelectorAll('input')];

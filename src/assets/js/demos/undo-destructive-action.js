@@ -26,9 +26,9 @@ function setup(vp, mode) {
   let toast = null;
 
   vp.innerHTML = `
-    <p id="cbk-uda-stats" style="margin:0 0 8px;font-size:12.5px;font-family:var(--casebook-mono,monospace);color:var(--casebook-ink-muted);"></p>
+    <p class="dk-m-b8 dk-fs-12-5 dk-mono dk-muted" id="cbk-uda-stats"></p>
     <ul class="dk-list-none dk-m-0 dk-p-0 dk-border dk-r-10 dk-overflow-hidden" id="cbk-uda-list"></ul>
-    <div id="cbk-uda-status" role="status" style="margin-top:10px;min-height:44px;"></div>
+    <div class="dk-mt-10 dk-min-h-44" id="cbk-uda-status" role="status"></div>
     <div id="cbk-uda-trash"></div>`;
 
   const list = vp.querySelector('#cbk-uda-list');
@@ -43,8 +43,8 @@ function setup(vp, mode) {
 
   const renderList = () => {
     list.innerHTML = items.filter((i) => !i.deletedAt && !i.gone).map((i) => `
-      <li data-id="${i.id}" style="display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--casebook-border);font-size:13.5px;color:var(--casebook-ink);">
-        <span class="dk-flex-1">${i.name}${i.draft ? ' <span style="font-size:11px;padding:1px 6px;border-radius:99px;background:var(--casebook-surface-2);color:var(--casebook-ink-muted);">draft</span>' : ''}</span>
+      <li class="dk-flex dk-items-center dk-gap-8 dk-p-9-12 dk-border-b dk-fs-13-5 dk-ink" data-id="${i.id}">
+        <span class="dk-flex-1">${i.name}${i.draft ? ' <span class="dk-fs-11 dk-p-1-6 dk-r-99 dk-bg-surface-2 dk-muted">draft</span>' : ''}</span>
         ${confirming === i.id
           ? `<span class="dk-fs-12 dk-muted">Are you sure?</span>
              <button type="button" data-act="cancel" style="${GHOST}">Cancel</button>
@@ -83,10 +83,10 @@ function setup(vp, mode) {
     clearInterval(timer);
     toast = { ids: [item.id], left: TOAST_MS, paused: false };
     status.innerHTML = `
-      <div id="cbk-uda-toast" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:var(--casebook-ink);color:var(--casebook-bg);font-size:13px;position:relative;overflow:hidden;">
+      <div class="dk-flex dk-items-center dk-gap-10 dk-p-10-12 dk-r-10 dk-bg-ink dk-c-bg dk-fs-13 dk-relative dk-overflow-hidden" id="cbk-uda-toast">
         <span class="dk-flex-1">Deleted "${item.name}".</span>
         <button type="button" data-act="undo" style="${BTN}background:transparent;color:var(--casebook-bg);border:1px solid currentColor;font-weight:600;">Undo</button>
-        <span id="cbk-uda-bar" style="position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--casebook-accent);"></span>
+        <span class="dk-absolute dk-left-0 dk-bottom-0 dk-h-3 dk-w-full dk-bg-accent" id="cbk-uda-bar"></span>
       </div>`;
     const el = status.firstElementChild;
     const bar = el.querySelector('#cbk-uda-bar');
@@ -122,8 +122,8 @@ function setup(vp, mode) {
       item.gone = true;
       renderList();
       status.innerHTML = item.draft
-        ? `<p style="margin:0;font-size:13px;color:var(--casebook-ink-muted);">"${item.name}" deleted permanently.</p>`
-        : `<p style="margin:0;font-size:13px;color:var(--casebook-critical);font-weight:600;">"${item.name}" is gone. There is no undo and no trash.</p>`;
+        ? `<p class="dk-m-0 dk-fs-13 dk-muted">"${item.name}" deleted permanently.</p>`
+        : `<p class="dk-m-0 dk-fs-13 dk-bad dk-fw-600">"${item.name}" is gone. There is no undo and no trash.</p>`;
     } else if (act === 'delete') {
       clicks++;
       item.deletedAt = Date.now();

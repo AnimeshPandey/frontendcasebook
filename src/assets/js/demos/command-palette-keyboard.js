@@ -12,10 +12,10 @@ const ITEMS = [
 function renderBroken(vp) {
   vp.innerHTML = `
     <div class="dk-p-14-16">
-      <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✗ Filters on type. Arrow keys, Enter, and Escape do nothing: only clicking works.</p>
-      <input type="text" id="cpk-broken-input" placeholder="Type to filter…" style="width:100%;box-sizing:border-box;padding:8px 10px;border-radius:6px;border:1px solid var(--casebook-border);background:var(--casebook-bg);color:var(--casebook-ink);font-size:13px;margin-bottom:8px;">
-      <ul id="cpk-broken-list" tabindex="0" aria-label="Results" style="list-style:none;margin:0;padding:0;max-height:150px;overflow-y:auto;"></ul>
-      <p id="cpk-broken-status" style="font-size:11px;color:var(--casebook-ink-faint);margin:8px 0 0;min-height:16px;"></p>
+      <p class="dk-fs-11 dk-faint dk-m-b10">✗ Filters on type. Arrow keys, Enter, and Escape do nothing: only clicking works.</p>
+      <input class="dk-w-full dk-border-box dk-p-8-10 dk-r-6 dk-border dk-bg dk-ink dk-fs-13 dk-mb-8" type="text" id="cpk-broken-input" placeholder="Type to filter…">
+      <ul class="dk-list-none dk-m-0 dk-p-0 dk-max-h-150 dk-overflow-y-auto" id="cpk-broken-list" tabindex="0" aria-label="Results"></ul>
+      <p class="dk-fs-11 dk-faint dk-m-t8 dk-min-h-16" id="cpk-broken-status"></p>
     </div>`;
 
   const input = vp.querySelector('#cpk-broken-input');
@@ -25,8 +25,8 @@ function renderBroken(vp) {
   function render(filter) {
     const matches = ITEMS.filter((i) => i.toLowerCase().includes(filter.toLowerCase()));
     list.innerHTML = matches.map((m) =>
-      `<li style="padding:7px 9px;font-size:12.5px;color:var(--casebook-ink);border-radius:5px;cursor:pointer;" data-item>${m}</li>`
-    ).join('') || '<li style="padding:7px 9px;font-size:12px;color:var(--casebook-ink-faint);">No matches</li>';
+      `<li class="dk-p-7-9 dk-fs-12-5 dk-ink dk-r-5 dk-pointer" data-item>${m}</li>`
+    ).join('') || '<li class="dk-p-7-9 dk-fs-12 dk-faint">No matches</li>';
     list.querySelectorAll('[data-item]').forEach((li) => {
       li.addEventListener('click', () => { status.textContent = `Selected via click: "${li.textContent}"`; });
       li.addEventListener('mouseenter', () => { li.style.background = 'var(--casebook-surface-2)'; });
@@ -47,13 +47,13 @@ function renderBroken(vp) {
 function renderFixed(vp) {
   vp.innerHTML = `
     <div class="dk-p-14-16">
-      <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✓ Type to filter, ↑↓ to move, Enter to select, Esc to close and restore focus. Tab stays trapped inside.</p>
+      <p class="dk-fs-11 dk-faint dk-m-b10">✓ Type to filter, ↑↓ to move, Enter to select, Esc to close and restore focus. Tab stays trapped inside.</p>
       <button type="button" id="cpk-fixed-trigger" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">⌘K Open palette</button>
       <div class="dk-mt-10 dk-border dk-r-8 dk-bg dk-p-10" id="cpk-fixed-panel" role="dialog" aria-modal="true" aria-label="Command palette" hidden>
-        <input type="text" id="cpk-fixed-input" role="combobox" aria-expanded="true" aria-controls="cpk-fixed-list" aria-autocomplete="list" placeholder="Type a command…" style="width:100%;box-sizing:border-box;padding:8px 10px;border-radius:6px;border:1px solid var(--casebook-border);background:var(--casebook-surface-2);color:var(--casebook-ink);font-size:13px;margin-bottom:8px;">
-        <ul id="cpk-fixed-list" role="listbox" style="list-style:none;margin:0;padding:0;max-height:150px;overflow-y:auto;"></ul>
+        <input class="dk-w-full dk-border-box dk-p-8-10 dk-r-6 dk-border dk-bg-surface-2 dk-ink dk-fs-13 dk-mb-8" type="text" id="cpk-fixed-input" role="combobox" aria-expanded="true" aria-controls="cpk-fixed-list" aria-autocomplete="list" placeholder="Type a command…">
+        <ul class="dk-list-none dk-m-0 dk-p-0 dk-max-h-150 dk-overflow-y-auto" id="cpk-fixed-list" role="listbox"></ul>
       </div>
-      <p id="cpk-fixed-status" style="font-size:11px;color:var(--casebook-ink-faint);margin:8px 0 0;min-height:16px;"></p>
+      <p class="dk-fs-11 dk-faint dk-m-t8 dk-min-h-16" id="cpk-fixed-status"></p>
     </div>`;
 
   const trigger = vp.querySelector('#cpk-fixed-trigger');
@@ -68,8 +68,8 @@ function renderFixed(vp) {
 
   function renderList() {
     list.innerHTML = matches.map((m, i) =>
-      `<li id="cpk-opt-${i}" role="option" aria-selected="${i === activeIndex}" style="padding:7px 9px;font-size:12.5px;color:var(--casebook-ink);border-radius:5px;background:${i === activeIndex ? 'var(--casebook-surface-2)' : 'transparent'};">${m}</li>`
-    ).join('') || '<li style="padding:7px 9px;font-size:12px;color:var(--casebook-ink-faint);">No matches</li>';
+      `<li class="dk-p-7-9 dk-fs-12-5 dk-ink dk-r-5 ${i === activeIndex ? 'dk-bg-surface-2' : 'dk-bg-transparent'}" id="cpk-opt-${i}" role="option" aria-selected="${i === activeIndex}">${m}</li>`
+    ).join('') || '<li class="dk-p-7-9 dk-fs-12 dk-faint">No matches</li>';
     if (matches.length) input.setAttribute('aria-activedescendant', `cpk-opt-${activeIndex}`);
     else input.removeAttribute('aria-activedescendant');
   }
