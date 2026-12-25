@@ -37,7 +37,7 @@ for (const [file, kind] of Object.entries(FIXTURES)) {
 
 test('every case in the map is a real case page', () => {
   const map = JSON.parse(readFileSync(new URL('../lib/cases.json', import.meta.url), 'utf8'));
-  const slugs = [...Object.entries(map).filter(([k]) => k !== 'signatures').flatMap(([, m]) => Object.values(m)), ...map.signatures.map((s) => s.slug)];
+  const slugs = [...Object.entries(map).filter(([k]) => k !== 'signatures' && k !== 'errors').flatMap(([, m]) => Object.values(m)), ...map.signatures.map((s) => s.slug), ...map.errors.map((g) => g.slug)];
   assert.ok(slugs.length > 50);
   for (const s of slugs) assert.ok(existsSync(new URL(`../../../src/cases/${s}/index.njk`, import.meta.url)), s);
 });
