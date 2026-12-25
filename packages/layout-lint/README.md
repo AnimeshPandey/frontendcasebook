@@ -1,0 +1,59 @@
+# @frontendcasebook/layout-lint
+
+Layouts break on data nobody tried: a 100-character name, a token with no spaces, a 12-digit total, Arabic, emoji. `layout-lint` opens your pages at each width and reports two kinds of fault:
+- each element that makes the page scroll sideways or pushes content past the edge;
+- each box that hides text with `overflow: hidden` and no ellipsis.
+
+Each report gives the cause and links the [Frontend Casebook](https://frontendcasebook.com/) case with the fix. Ask it to, and it first rewrites your API responses into worst-case data.
+
+It needs no baseline screenshots: the rules are box geometry, so the first run is useful.
+
+```sh
+npm i -D @frontendcasebook/layout-lint playwright
+npx playwright install chromium
+npx layout-lint http://localhost:5173/ http://localhost:5173/settings
+npx layout-lint http://localhost:5173/users --worst-case "**/api/**"
+```
+
+On a small page that puts the user's name in a flex row, with `--widths 320 --variants "No spaces,Right to left"`:
+
+```
+http://localhost:5173/users, worst case: No spaces
+  ✗ At 320px the page scrolls 533px sideways: main > ul.users > li > span.name is 533px past the edge. A flex item that will not shrink below its content (min-width: auto). A long word, URL or token with no place to break.
+    Case: https://frontendcasebook.com/flex-min-width-zero/
+
+http://localhost:5173/users, worst case: Right to left
+  No layout faults at 320 px.
+
+1 layout fault.
+```
+
+## Options
+
+- `--widths 320,375,768,1440`: the viewport widths, in px.
+- `--worst-case <url-glob>`: rewrite matching JSON responses into each worst-case variant, one pass per variant.
+- `--variants all|<name>,<name>`: which variants to run: Long text, No spaces, Empty, No items, One letter, Huge numbers, Negative numbers, Not Latin, with emoji, Right to left, Far dates, One item, 40 items, Nulls.
+- `--json`: print the findings as JSON.
+
+Exit codes: 0 means no faults, 1 means faults, and 2 means a page failed to load or never settled.
+
+## In Playwright tests
+
+```js
+import { test } from '@playwright/test';
+import { expectNoLayoutFaults, worstCase } from '@frontendcasebook/layout-lint';
+
+test('the user list survives long names', async ({ page }) => {
+  await worstCase(page, '**/api/users', 'Long text');
+  await page.goto('/users');
+  await expectNoLayoutFaults(page, { widths: [320, 768] });
+});
+```
+
+- `scan(page, { widths })` returns the findings. Each has `id` (the cause), `width`, `path`, `message` and `case`.
+- `settle(page)` waits until the page's size and element count stop changing and nothing is `aria-busy`. A page that never settles fails instead of being measured half drawn.
+- `worstCase(page, glob, variant)` installs the response rewrite.
+
+The same checks run in the browser at [frontendcasebook.com/tools/overflow](https://frontendcasebook.com/tools/overflow/) and the worst-case data at [/tools/fixtures](https://frontendcasebook.com/tools/fixtures/).
+
+MIT licence.

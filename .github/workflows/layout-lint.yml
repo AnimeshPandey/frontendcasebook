@@ -1,0 +1,28 @@
+name: Layout lint package tests
+
+on:
+  push:
+    branches: ["main"]
+    paths: ["packages/layout-lint/**", "src/assets/js/tools/overflow*.mjs", "src/assets/js/tools/fixtures.mjs", "lib/tool-cases.json", ".github/workflows/layout-lint.yml"]
+  pull_request:
+    paths: ["packages/layout-lint/**", "src/assets/js/tools/overflow*.mjs", "src/assets/js/tools/fixtures.mjs", "lib/tool-cases.json", ".github/workflows/layout-lint.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/layout-lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: packages/layout-lint/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
