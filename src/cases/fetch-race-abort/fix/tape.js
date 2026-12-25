@@ -1,16 +1,16 @@
-const plant = (id, name) => ({ id, name });
-const ROSEMARY = plant(1, 'Rosemary');
-const ROWAN = plant(2, 'Rowan');
-const ROSE = plant(3, 'Rose');
-const RUE = plant(4, 'Rue');
+const PLANTS = ['Basil', 'Fennel', 'Fig', 'Mint', 'Rose', 'Rosemary', 'Rowan', 'Rue', 'Sage', 'Thyme'];
+const query = (entry) => new URL(entry.path, 'https://x').searchParams.get('q') ?? '';
+const answer = (entry) => PLANTS
+  .filter((name) => name.toLowerCase().startsWith(query(entry).toLowerCase()))
+  .map((name, i) => ({ id: i + 1, name }));
+const length = (test) => (entry) => entry.path.startsWith('/plants?') && test(query(entry).length);
 
-// The shorter the word, the slower the reply, so the oldest search answers last.
+// The shorter the word, the slower the reply, so an older search answers last.
 export default {
   net: [
-    { when: 'GET /plants?q=r', after: 700, body: [ROSEMARY, ROWAN, ROSE, RUE] },
-    { when: 'GET /plants?q=ro', after: 900, body: [ROSEMARY, ROWAN, ROSE] },
-    { when: 'GET /plants?q=ros', after: 400, body: [ROSEMARY, ROSE] },
-    { when: 'GET /plants?q=rose', after: 200, body: [ROSE, ROSEMARY] },
-    { when: 'GET /plants?q=fig', after: 1500, body: [plant(7, 'Fig')] },
+    { when: length((n) => n === 1), after: 1200, body: answer },
+    { when: length((n) => n === 2), after: 900, body: answer },
+    { when: length((n) => n === 3), after: 400, body: answer },
+    { when: length((n) => n > 3), after: 200, body: answer },
   ],
 };
