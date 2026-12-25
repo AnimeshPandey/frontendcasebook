@@ -12,7 +12,7 @@ function outcomeLine(id, name, outcome) {
   const pass = outcome.pass && !outcome.problems.length;
   const why = outcome.stuck ? 'It never finished.' : outcome.problems[0]?.message ?? `${outcome.what}: expected ${outcome.expected}, got ${outcome.actual}.`;
   return [pass, make('li', { className: pass ? 'is-passed' : 'is-failed' },
-    make('p', {}, make('span', { className: 'ch-mark', textContent: pass ? '\u2713 ' : '\u2717 ', ariaHidden: 'true' }), make('code', { textContent: id }), ` ${name}${pass ? '' : ' (failed)'}`),
+    make('p', {}, make('span', { className: 'ch-mark', textContent: pass ? '\u2713 Passed' : '\u2717 Failed' }), make('code', { textContent: id }), ` ${name}`),
     ...(pass ? [] : [make('p', { className: 'ch-quiet', textContent: why })]))];
 }
 
