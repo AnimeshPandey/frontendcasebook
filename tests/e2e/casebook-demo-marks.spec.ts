@@ -11,4 +11,6 @@ test('a status colour in a demo also shows a mark, without changing the text', a
   expect(await slow.evaluate((el) => getComputedStyle(el, '::before').content)).toContain('✗');
   await expect(demo.locator('td[data-mark="ok"]').first()).toBeVisible();
   await expect(demo.locator('td', { hasText: '2.8 s' })).not.toHaveAttribute('data-mark', /./);
+  const verdict = demo.locator('strong.dk-bad').first();
+  expect(await verdict.evaluate((el) => getComputedStyle(el, '::before').content)).toContain('✗');
 });
