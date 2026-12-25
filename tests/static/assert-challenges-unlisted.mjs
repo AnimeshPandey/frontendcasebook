@@ -23,7 +23,7 @@ for (const file of fs.readdirSync(DIR, { recursive: true })) {
 
 for (const file of fs.readdirSync(DEPLOY, { recursive: true })) {
   if (!/\.(html|xml|json|txt|js|webmanifest)$/.test(file) || /^(assets[\\/]js[\\/])?challenges[\\/]/.test(file)) continue;
-  if (/\/challenges\/[a-z]/.test(fs.readFileSync(path.join(DEPLOY, file), 'utf8'))) errors.push(`${file} points at a challenge page`);
+  if (/\/challenges\/(?!index\.md")[a-z]/.test(fs.readFileSync(path.join(DEPLOY, file), 'utf8'))) errors.push(`${file} points at a challenge page`);
 }
 
 const frames = fs.readFileSync(path.join(DEPLOY, 'assets/js/challenges/frames.js'), 'utf8');

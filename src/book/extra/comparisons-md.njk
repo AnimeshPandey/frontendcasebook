@@ -1,0 +1,31 @@
+---
+permalink: /book/comparisons/index.md
+eleventyExcludeFromCollections: true
+---
+# Comparisons: what every chapter's demo puts side by side
+
+From frontend-design-mastery {{ fdm.meta.tag }}, {{ site.url }}book/comparisons/
+
+Every chapter's demo runs three comparisons of approaches under one model and prints what each found. The results come from the book's model, not from a field benchmark. The third comparison in {{ fdm.meta.thirdNew.length }} chapters is new in v3.1.0.
+{% for part in fdm.parts %}
+
+## Part {{ part.n }}: {{ part.name | safe }}
+{% for ch in fdm.chapters %}
+{% if ch.part == part.n %}
+
+### {{ ch.num }} {{ ch.title | safe }} ({{ site.url }}book/{{ ch.slug }}/#demo-h)
+
+{% for c in ch.compares %}
+{{ loop.index }}. {{ c | safe }}{{ ' (new in v3.1.0)' if (loop.index == 3 and ch.num in fdm.meta.thirdNew) }}
+{% endfor %}
+{% if ch.result.length %}
+
+What the model found:
+
+{% for r in ch.result %}
+- {{ r | safe }}
+{% endfor %}
+{% endif %}
+{% endif %}
+{% endfor %}
+{% endfor %}

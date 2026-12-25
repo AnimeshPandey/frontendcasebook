@@ -96,6 +96,8 @@ for (const file of readdirSync(DEPLOY, { recursive: true })) {
   if (!file.endsWith('.html')) continue;
   const bad = readHtml(file).match(/href="\/(?:[^"]*\/)?index\.html[^"]*"/);
   if (bad) errors.push(`${file}: ${bad[0]} should link to the folder URL`);
+  const md = readHtml(file).match(/type="text\/markdown" href="https:\/\/frontendcasebook\.com\/([^"]*)"/);
+  if (md && !(existsSync(path.join(DEPLOY, md[1])) && readFileSync(path.join(DEPLOY, md[1]), 'utf8').startsWith('# '))) errors.push(`${file}: Markdown alternate ${md[1]} is missing or has no title`);
   const twice = readHtml(file).match(/<(?:title|meta)[^>]*&amp;(?:amp|lt|gt|quot|#39);/);
   if (twice) errors.push(`${file}: escaped twice, shows "${twice[0].slice(-12)}" to readers and search`);
 }
@@ -117,6 +119,9 @@ if (!chapter || chapter.author?.['@id'] !== 'https://anmshpndy.com/#person' || !
 if (!chapterHtml.includes('type="text/markdown" href="https://frontendcasebook.com/book/01-debounce-throttle/index.md"')) errors.push('book chapter: no Markdown alternate link');
 const chapterMd = readFileSync(path.join(DEPLOY, 'book/01-debounce-throttle/index.md'), 'utf8');
 if (!chapterMd.startsWith('# 01. ') || chapterMd.includes('<figure')) errors.push('book chapter Markdown: missing title or raw HTML figures');
+for (const p of ['challenges', 'checks', 'comparisons', 'diagrams']) {
+  if (!readHtml(`book/${p}/index.html`).includes(`type="text/markdown" href="https://frontendcasebook.com/book/${p}/index.md"`)) errors.push(`book/${p}: no Markdown alternate link`);
+}
 const llms = readFileSync(path.join(DEPLOY, 'llms.txt'), 'utf8');
 if (!/^## When to use this/m.test(llms)) errors.push('llms.txt: no "When to use this" section');
 if (!/^## If the problem looks like this\n\n- /m.test(llms)) errors.push('llms.txt: no symptom list');
