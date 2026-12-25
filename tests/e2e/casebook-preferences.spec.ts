@@ -67,6 +67,8 @@ test.describe('Casey preferences', () => {
       'casebook-predict-v1': '{"seen":["batching"]}',
       'casebook-challenges-v1': '{"plant-finder":{"passed":true}}',
       'casebook-plan-v1': '{"v":1,"start":"2027-01-04","tracks":["react"],"level":"mid","done":[]}',
+      'casebook-spot-v1': '{"stale-closure-interval":[4,7]}',
+      'casebook-adr-draft-v1': '{"num":"7","title":"Store drafts in IndexedDB","status":"accepted"}',
     };
     await page.addInitScript((seed) => {
       if (sessionStorage.getItem('__seeded')) return;

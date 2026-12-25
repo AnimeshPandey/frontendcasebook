@@ -138,7 +138,8 @@
   var prefs = window.CasebookPrefs;
   // Progress and settings only: Pro and sign-in keys must never come from a file.
   var EXPORT_KEYS = ['casebook-companion-v1', 'casebook-tone', 'casebook-prefs-v1', 'casebook-interview-v1', 'casebook-visited', 'hub-onboarding-tour', 'theme',
-    'casebook-book-v1', 'casebook-book-plan-weeks', 'casebook-quiz-v1', 'casebook-predict-v1', 'casebook-challenges-v1', 'casebook-plan-v1'];
+    'casebook-book-v1', 'casebook-book-plan-weeks', 'casebook-quiz-v1', 'casebook-predict-v1', 'casebook-challenges-v1', 'casebook-plan-v1',
+    'casebook-spot-v1', 'casebook-adr-draft-v1'];
 
   function systemReduces() {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
