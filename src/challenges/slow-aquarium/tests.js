@@ -111,10 +111,12 @@ export default [
       await add(t, 200);
       await t.click(button(t, /^Count by kind/));
       t.equal(t.all('button', /^Cancel/).length, 1, 'a Cancel button while counting');
+      // A fish turning at the wall can hold still for one frame.
       for (let i = 0; i < 5; i++) {
-        const before = places()[0];
+        const before = places();
         await t.tick(16);
-        t.ok(places()[0] !== before, `the first fish moved in frame ${i + 1}`, { expected: 'a new position', actual: `still at ${Math.round(before)}` });
+        const moved = places().filter((x, j) => x !== before[j]).length;
+        t.ok(moved > before.length / 2, `fish that moved in frame ${i + 1}`, { expected: `more than half of ${before.length}`, actual: `${moved}` });
       }
     },
   },
