@@ -1,6 +1,7 @@
 const digit = () => document.querySelector('[data-now]');
 const shows = (el) => el.textContent.trim();
-const folding = (el) => el.getAnimations().filter((a) => a.playState === 'running').length;
+// The test clock holds every animation paused, so ask it what is moving.
+const folding = (t, el) => t.moving().filter((target) => target === el).length;
 
 export default [
   {
@@ -10,7 +11,7 @@ export default [
       const el = t.look(digit());
       window.sign.show(el, el.dataset.now);
       await t.tick(16);
-      t.equal(folding(el), 0, 'folds running');
+      t.equal(folding(t, el), 0, 'folds running');
     },
   },
   {
@@ -59,7 +60,7 @@ export default [
       window.sign.show(el, '4');
       window.sign.show(el, '5');
       await t.tick(16);
-      t.equal(folding(el), 1, 'folds running');
+      t.equal(folding(t, el), 1, 'folds running');
     },
   },
   {
@@ -67,7 +68,7 @@ export default [
     name: 'Only the digits that change move',
     async run(t) {
       const sign = t.look(document.querySelector('[data-sign]'));
-      const moving = () => [...sign.children].filter((d) => folding(d)).length;
+      const moving = () => [...sign.children].filter((d) => folding(t, d)).length;
       window.sign.showTicket(sign, 199);
       await t.tick(16);
       t.equal(moving(), 1, 'digits moving from 0198 to 0199');
