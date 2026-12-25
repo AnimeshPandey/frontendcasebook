@@ -20,14 +20,14 @@ export function initDemo(root) {
     function urlBar() {
       if (!useURL) return '';
       const q = active === 'All' ? '' : `?track=${active.toLowerCase()}`;
-      return `<div style="font-size:11px;color:var(--casebook-ink-faint);padding:5px 8px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:4px;margin-bottom:10px;font-family:monospace;">/cases/${q}</div>`;
+      return `<div class="dk-fs-11 dk-faint dk-p-5-8 dk-bg-surface-2 dk-border dk-r-4 dk-mb-10 dk-ff-monospace">/cases/${q}</div>`;
     }
 
     function draw() {
       const filtered = active === 'All' ? ITEMS : ITEMS.filter(i => i.track === active);
       vp.querySelector('#cbk-url-bar').innerHTML = urlBar();
-      vp.querySelector('#cbk-results').innerHTML = `<p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 6px;">${filtered.length} case${filtered.length !== 1 ? 's' : ''}</p>
-${filtered.map(i => `<div style="padding:6px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;font-size:12px;margin-bottom:4px;">${i.title} <span class="dk-fs-11 dk-faint">${i.track}</span></div>`).join('')}`;
+      vp.querySelector('#cbk-results').innerHTML = `<p class="dk-fs-11 dk-faint dk-m-b6">${filtered.length} case${filtered.length !== 1 ? 's' : ''}</p>
+${filtered.map(i => `<div class="dk-p-6-10 dk-bg-surface-2 dk-border dk-r-6 dk-fs-12 dk-mb-4">${i.title} <span class="dk-fs-11 dk-faint">${i.track}</span></div>`).join('')}`;
       vp.querySelectorAll('.cbk-track-btn').forEach(b => {
         b.style.background = b.dataset.track === active ? 'var(--casebook-accent)' : 'var(--casebook-surface-2)';
         b.style.color      = b.dataset.track === active ? 'var(--casebook-accent-contrast)' : 'var(--casebook-ink-muted)';
@@ -35,10 +35,10 @@ ${filtered.map(i => `<div style="padding:6px 10px;background:var(--casebook-surf
     }
 
     vp.innerHTML = `<div class="dk-p-14-16">
-<p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 8px;">
+<p class="dk-fs-11 dk-faint dk-m-b8">
   ${useURL ? '✓ Filter state in URL, refresh keeps your selection' : '✗ JS state only, refresh resets filter'}
 </p>
-<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;">
+<div class="dk-flex dk-gap-5 dk-wrap dk-mb-8">
   ${TRACKS.map(t => `<button class="cbk-track-btn" data-track="${t}" style="padding:5px 10px;border:1px solid var(--casebook-border);border-radius:6px;font-size:11px;cursor:pointer;min-height:32px;">${t}</button>`).join('')}
 </div>
 <div id="cbk-url-bar"></div>

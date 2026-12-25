@@ -11,11 +11,11 @@ import { wireToggleDemo } from './_demo-utils.js';
 
 function shell(introText, buttonLabel) {
   return `
-    <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">
+    <p class="dk-fs-11 dk-faint dk-m-b10">
       ${introText}
     </p>
-    <button id="cbk-ebp-trace" style="padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;margin-bottom:10px;">${buttonLabel}</button>
-    <div id="cbk-ebp-log" style="font-size:11.5px;font-family:var(--casebook-mono, monospace);color:var(--casebook-ink-faint);padding:8px 10px;background:var(--casebook-surface-2);border:1px solid var(--casebook-border);border-radius:6px;min-height:150px;white-space:pre-line;">Click above to trace the stale $42 total.</div>
+    <button class="dk-btn dk-btn--primary dk-mb-10" id="cbk-ebp-trace">${buttonLabel}</button>
+    <div class="dk-fs-11-5 dk-mono dk-faint dk-p-8-10 dk-bg-surface-2 dk-border dk-r-6 dk-min-h-150 dk-pre-line" id="cbk-ebp-log">Click above to trace the stale $42 total.</div>
   `;
 }
 

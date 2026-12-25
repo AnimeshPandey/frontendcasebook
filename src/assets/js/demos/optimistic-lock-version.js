@@ -1,24 +1,23 @@
 import { wireToggleDemo } from './_demo-utils.js';
 
 const OK = 'var(--casebook-ok)';
-const INPUT = 'width:5em;min-height:36px;padding:4px 6px;border:1px solid var(--casebook-border);border-radius:6px;font:inherit;background:var(--casebook-bg);color:var(--casebook-ink);';
 const START = { name: 'Desk lamp', price: 40, stock: 12, version: 3 };
 
 function setup(vp, mode) {
   let record = { ...START };
   const copies = { ana: { ...record }, ben: { ...record } };
   const pane = (who, label, field) => `
-    <div style="flex:1 1 140px;padding:8px 10px;border:1px solid var(--casebook-border);border-radius:8px;">
-      <p style="margin:0 0 6px;font-size:13px;font-weight:600;color:var(--casebook-ink);">${label}</p>
-      <label style="font-size:13px;color:var(--casebook-ink);">${field === 'price' ? 'Price £' : 'Stock'} <input type="number" data-${who} value="${field === 'price' ? 35 : 8}" style="${INPUT}"></label>
-      <p data-${who}-v style="margin:4px 0;font-size:12px;color:var(--casebook-ink-muted);">Opened version ${record.version}</p>
+    <div class="dk-flex-1-1-140 dk-p-8-10 dk-border dk-r-8">
+      <p class="dk-m-b6 dk-fs-13 dk-fw-600 dk-ink">${label}</p>
+      <label class="dk-fs-13 dk-ink">${field === 'price' ? 'Price £' : 'Stock'} <input class="dk-w-5em dk-min-h-36 dk-p-4-6 dk-border dk-r-6 dk-font-inherit dk-bg dk-ink" type="number" data-${who} value="${field === 'price' ? 35 : 8}"></label>
+      <p class="dk-m-y4 dk-fs-12 dk-muted" data-${who}-v>Opened version ${record.version}</p>
       <button class="dk-btn" type="button" data-save="${who}">Save</button>
     </div>`;
   vp.innerHTML = `
     <div class="dk-flex dk-wrap dk-gap-8">${pane('ana', 'Ana edits the price', 'price')}${pane('ben', 'Ben edits the stock', 'stock')}</div>
-    <p style="margin:8px 0 0;font-size:12px;color:var(--casebook-ink-muted);">Both opened the lamp at £40, stock 12. Ana typed £35 and Ben typed 8. Save Ana first.</p>
-    <p data-server style="margin:6px 0 0;font-size:13px;color:var(--casebook-ink);"></p>
-    <div role="log" aria-label="Server log"><ol data-log style="margin:6px 0 0;padding-inline-start:20px;font-size:13px;line-height:1.6;color:var(--casebook-ink);"></ol></div>`;
+    <p class="dk-m-t8 dk-fs-12 dk-muted">Both opened the lamp at £40, stock 12. Ana typed £35 and Ben typed 8. Save Ana first.</p>
+    <p class="dk-m-t6 dk-fs-13 dk-ink" data-server></p>
+    <div role="log" aria-label="Server log"><ol class="dk-m-t6 dk-p-is-20 dk-fs-13 dk-lh-16 dk-ink" data-log></ol></div>`;
 
   const $ = (s) => vp.querySelector(s);
   const showServer = () => { $('[data-server]').innerHTML = `Server: <strong>${record.name}</strong>, £${record.price}, stock ${record.stock}, version ${record.version}`; };

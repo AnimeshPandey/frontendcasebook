@@ -1,6 +1,3 @@
-const OK = 'var(--casebook-ok)';
-const BAD = 'var(--casebook-critical)';
-const TD = 'padding:4px 6px;border-top:1px solid var(--casebook-border);vertical-align:top;';
 
 function imperativeModal() {
   let open = false;
@@ -45,10 +42,10 @@ function runControlled() {
 }
 
 const table = (title, log) => `
-  <table style="border-collapse:collapse;width:100%;min-width:360px;margin-top:8px;">
-    <caption style="text-align:start;font-weight:600;padding-bottom:4px;">${title}</caption>
+  <table class="dk-collapse dk-w-full dk-min-w-360 dk-mt-8">
+    <caption class="dk-text-start dk-fw-600 dk-p-b-4">${title}</caption>
     <thead><tr><th class="dk-text-start dk-p-4-6" scope="col">Step</th><th class="dk-text-start dk-p-4-6" scope="col">Parent thinks</th><th class="dk-text-start dk-p-4-6" scope="col">Dialog is</th></tr></thead>
-    <tbody>${log.map(([what, p, d]) => `<tr><td style="${TD}">${what}</td><td style="${TD}">${p ? 'open' : 'closed'}</td><td style="${TD}color:${p === d ? OK : BAD};font-weight:${p === d ? 400 : 600};">${d ? 'open' : 'closed'}${p === d ? '' : ' (out of sync)'}</td></tr>`).join('')}</tbody>
+    <tbody>${log.map(([what, p, d]) => `<tr><td class="dk-p-4-6 dk-border-t dk-va-top">${what}</td><td class="dk-p-4-6 dk-border-t dk-va-top">${p ? 'open' : 'closed'}</td><td class="dk-p-4-6 dk-border-t dk-va-top ${p === d ? 'dk-ok' : 'dk-bad'}" style="font-weight:${p === d ? 400 : 600};">${d ? 'open' : 'closed'}${p === d ? '' : ' (out of sync)'}</td></tr>`).join('')}</tbody>
   </table>`;
 
 export function initDemo(root) {
@@ -64,6 +61,6 @@ export function initDemo(root) {
     const b = runControlled();
     const bad = a.filter(([, p, d]) => p !== d).length;
     host.querySelector('[data-out]').innerHTML = `${table('Imperative handle { open, close }', a)}${table('Controlled: isOpen and onClose props', b)}
-      <p style="margin:6px 0 0;">The handle version was out of sync in ${bad} of 4 steps, and the first toggle click did nothing visible. The controlled version has one source of truth, so it can't disagree with itself.</p>`;
+      <p class="dk-m-t6">The handle version was out of sync in ${bad} of 4 steps, and the first toggle click did nothing visible. The controlled version has one source of truth, so it can't disagree with itself.</p>`;
   });
 }

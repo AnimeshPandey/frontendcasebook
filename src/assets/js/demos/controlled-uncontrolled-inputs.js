@@ -5,11 +5,11 @@ const LOADED_NAME = 'Jordan Rivera';
 function renderBroken(vp) {
   vp.innerHTML = `
     <div class="dk-p-14-16">
-      <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✗ No value attribute until data loads, uncontrolled, then forced controlled mid-flight.</p>
-      <label style="font-size:12px;color:var(--casebook-ink-muted);display:block;margin-bottom:4px;">Name</label>
-      <input id="cui-input-broken" type="text" placeholder="Type now" style="width:100%;padding:8px 10px;border-radius:6px;border:1px solid var(--casebook-border);background:var(--casebook-bg);color:var(--casebook-ink);font-size:13px;box-sizing:border-box;" />
-      <button id="cui-load-broken" style="margin-top:10px;padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">▶ Load profile (simulate fetch)</button>
-      <p id="cui-status-broken" style="font-size:12px;color:var(--casebook-ink-muted);margin-top:10px;min-height:34px;">Try typing your own name now, before clicking load.</p>
+      <p class="dk-fs-11 dk-faint dk-m-b10">✗ No value attribute until data loads, uncontrolled, then forced controlled mid-flight.</p>
+      <label class="dk-fs-12 dk-muted dk-block dk-mb-4">Name</label>
+      <input class="dk-w-full dk-p-8-10 dk-r-6 dk-border dk-bg dk-ink dk-fs-13 dk-border-box" id="cui-input-broken" type="text" placeholder="Type now" />
+      <button class="dk-btn dk-btn--primary dk-mt-10" id="cui-load-broken">▶ Load profile (simulate fetch)</button>
+      <p class="dk-fs-12 dk-muted dk-mt-10 dk-min-h-34" id="cui-status-broken">Try typing your own name now, before clicking load.</p>
     </div>`;
 
   const input = vp.querySelector('#cui-input-broken');
@@ -38,11 +38,11 @@ function renderBroken(vp) {
 function renderFixed(vp) {
   vp.innerHTML = `
     <div class="dk-p-14-16">
-      <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 10px;">✓ value defaults to '' on the very first render, controlled from the start, never flips.</p>
-      <label style="font-size:12px;color:var(--casebook-ink-muted);display:block;margin-bottom:4px;">Name</label>
-      <input id="cui-input-fixed" type="text" value="" placeholder="Type now" style="width:100%;padding:8px 10px;border-radius:6px;border:1px solid var(--casebook-border);background:var(--casebook-bg);color:var(--casebook-ink);font-size:13px;box-sizing:border-box;" />
-      <button id="cui-load-fixed" style="margin-top:10px;padding:7px 14px;background:var(--casebook-accent);color:var(--casebook-accent-contrast);border:none;border-radius:6px;font-size:12px;cursor:pointer;min-height:36px;">▶ Load profile (simulate fetch)</button>
-      <p id="cui-status-fixed" style="font-size:12px;color:var(--casebook-ink-muted);margin-top:10px;min-height:34px;">Try typing your own name now, before clicking load.</p>
+      <p class="dk-fs-11 dk-faint dk-m-b10">✓ value defaults to '' on the very first render, controlled from the start, never flips.</p>
+      <label class="dk-fs-12 dk-muted dk-block dk-mb-4">Name</label>
+      <input class="dk-w-full dk-p-8-10 dk-r-6 dk-border dk-bg dk-ink dk-fs-13 dk-border-box" id="cui-input-fixed" type="text" value="" placeholder="Type now" />
+      <button class="dk-btn dk-btn--primary dk-mt-10" id="cui-load-fixed">▶ Load profile (simulate fetch)</button>
+      <p class="dk-fs-12 dk-muted dk-mt-10 dk-min-h-34" id="cui-status-fixed">Try typing your own name now, before clicking load.</p>
     </div>`;
 
   const input = vp.querySelector('#cui-input-fixed');

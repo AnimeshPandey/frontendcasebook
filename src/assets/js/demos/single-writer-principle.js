@@ -3,7 +3,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
 const BTN = 'padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
-const TILE = 'padding:6px 8px;border:1px solid var(--casebook-border);border-radius:8px;';
 const RANGES = { '7d': 'Last 7 days', '30d': 'Last 30 days', '90d': 'Last 90 days', '12m': 'Last 12 months' };
 const URL_LAG = 350;
 const SAVED_AT = 600;
@@ -30,13 +29,13 @@ function setup(vp, mode) {
         ${Object.entries(RANGES).map(([k, v]) => `<button type="button" data-r="${k}" aria-pressed="false" style="${BTN}padding:4px 8px;font-size:12.5px;">${v.replace('Last ', '')}</button>`).join('')}
       </div>
       <div class="dk-mt-8 dk-fs-12 dk-muted">Revenue, <code data-qs>?range=7d</code></div>
-      <div data-show style="font-size:20px;font-weight:700;color:var(--casebook-ink);">Last 7 days</div>
+      <div class="dk-fs-20 dk-fw-700 dk-ink" data-show>Last 7 days</div>
     </div>
-    <ol data-log style="margin:8px 0 0;padding-left:20px;font-size:12.5px;line-height:1.5;color:var(--casebook-ink);min-height:40px;"></ol>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-top:8px;font-size:12px;">
-      <div style="${TILE}"><div class="dk-muted">Ended on</div><div class="dk-fs-16 dk-fw-700" data-end>-</div></div>
-      <div style="${TILE}"><div class="dk-muted">Showed a range you didn't pick</div><div class="dk-fs-16 dk-fw-700" data-wrong>-</div></div>
-      <div style="${TILE}"><div class="dk-muted">Data fetches</div><div class="dk-fs-16 dk-fw-700" data-fetch>-</div></div>
+    <ol class="dk-m-t8 dk-pl-20 dk-fs-12-5 dk-lh-15 dk-ink dk-min-h-40" data-log></ol>
+    <div class="dk-grid dk-cols-120 dk-gap-6 dk-mt-8 dk-fs-12">
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Ended on</div><div class="dk-fs-16 dk-fw-700" data-end>-</div></div>
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Showed a range you didn't pick</div><div class="dk-fs-16 dk-fw-700" data-wrong>-</div></div>
+      <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Data fetches</div><div class="dk-fs-16 dk-fw-700" data-fetch>-</div></div>
     </div>`;
 
   const $ = (s) => vp.querySelector(s);

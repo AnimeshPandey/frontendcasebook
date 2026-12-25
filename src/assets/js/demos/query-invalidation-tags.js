@@ -76,21 +76,21 @@ export function runCache(strategy) {
 function setup(vp, mode) {
   const strategy = mode === 'fixed' ? 'tags' : 'none';
   vp.innerHTML = `
-    <p style="margin:0;font-size:13px;">A task tracker with 12 screens mounted, each reading from one shared query cache. The script makes 20 edits on the server: renames, ticks, moves, adds and deletes. ${strategy === 'tags' ? 'Each query lists the tags its data contains; each edit names the tags it changes; the cache refetches only queries whose tags overlap.' : 'Edits succeed on the server, and nothing tells the cache.'}</p>
+    <p class="dk-m-0 dk-fs-13">A task tracker with 12 screens mounted, each reading from one shared query cache. The script makes 20 edits on the server: renames, ticks, moves, adds and deletes. ${strategy === 'tags' ? 'Each query lists the tags its data contains; each edit names the tags it changes; the cache refetches only queries whose tags overlap.' : 'Edits succeed on the server, and nothing tells the cache.'}</p>
     <button class="dk-btn dk-mt-8" type="button" data-run>Run 20 edits</button>
     <div class="dk-mt-8 dk-fs-13 dk-lh-16" data-out role="status"></div>`;
   vp.querySelector('[data-run]').addEventListener('click', () => {
     const r = runCache(strategy);
     const all = { none: runCache('none'), everything: runCache('everything'), tags: runCache('tags') };
-    const cards = SCREENS.map((q, i) => `<li style="padding:6px 8px;border-radius:6px;border:1px solid ${r.stale[i] ? BAD : 'var(--casebook-border)'};font-size:12px;"><strong>${q.name}</strong><br>${r.stale[i] ? `<span class="dk-bad">✗ stale</span>` : `<span class="dk-ok">✓ current</span>`}, ${r.perScreen[i]} refetch${r.perScreen[i] === 1 ? '' : 'es'}</li>`).join('');
+    const cards = SCREENS.map((q, i) => `<li class="dk-p-6-8 dk-r-6 dk-fs-12" style="border:1px solid ${r.stale[i] ? BAD : 'var(--casebook-border)'};"><strong>${q.name}</strong><br>${r.stale[i] ? `<span class="dk-bad">✗ stale</span>` : `<span class="dk-ok">✓ current</span>`}, ${r.perScreen[i]} refetch${r.perScreen[i] === 1 ? '' : 'es'}</li>`).join('');
     const rows = [['Refetch nothing', all.none], ['Refetch everything', all.everything], ['Refetch by tag', all.tags]]
-      .map(([k, v]) => `<tr><th scope="row" style="text-align:left;font-weight:400;padding:2px 12px 2px 0;">${k}</th><td style="text-align:right;padding-right:12px;font-variant-numeric:tabular-nums;">${v.refetches}</td><td style="text-align:right;font-variant-numeric:tabular-nums;">${v.staleReads}</td></tr>`).join('');
+      .map(([k, v]) => `<tr><th class="dk-text-left dk-fw-400 dk-p-2-12-2-0" scope="row">${k}</th><td class="dk-text-right dk-p-r-12 dk-tabular">${v.refetches}</td><td class="dk-text-right dk-tabular">${v.staleReads}</td></tr>`).join('');
     const staleNow = r.stale.filter(Boolean).length;
     vp.querySelector('[data-out]').innerHTML = `${strategy === 'tags'
       ? `<strong class="dk-ok">0 of 12 screens stale after ${r.refetches} refetches.</strong> Refetching every screen after every edit would also leave none stale, at ${all.everything.refetches} refetches.`
       : `<strong class="dk-bad">${staleNow} of 12 screens show old data.</strong> Over the run, screens showed data the server had already changed ${r.staleReads} times.`}
-      <ul role="list" style="list-style:none;padding:0;margin:8px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(8rem,1fr));gap:6px;">${cards}</ul>
-      <table class="dk-mt-10 dk-fs-13 dk-collapse"><caption style="text-align:left;padding-bottom:4px;">All three strategies on the same 20 edits</caption><thead><tr><th scope="col" style="text-align:left;font-weight:600;padding-right:12px;">Strategy</th><th scope="col" style="text-align:right;font-weight:600;padding-right:12px;">Refetches</th><th scope="col" style="text-align:right;font-weight:600;">Stale reads</th></tr></thead><tbody>${rows}</tbody></table>`;
+      <ul class="dk-list-none dk-p-0 dk-m-t8 dk-grid dk-cols-repeat-auto-fill-minmax-8rem-1fr dk-gap-6" role="list">${cards}</ul>
+      <table class="dk-mt-10 dk-fs-13 dk-collapse"><caption class="dk-text-left dk-p-b-4">All three strategies on the same 20 edits</caption><thead><tr><th class="dk-text-left dk-fw-600 dk-p-r-12" scope="col">Strategy</th><th class="dk-text-right dk-fw-600 dk-p-r-12" scope="col">Refetches</th><th class="dk-text-right dk-fw-600" scope="col">Stale reads</th></tr></thead><tbody>${rows}</tbody></table>`;
   });
 }
 

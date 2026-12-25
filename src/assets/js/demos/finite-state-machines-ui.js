@@ -12,15 +12,15 @@ function controlsHtml() {
 }
 
 function badge(label, active, color) {
-  return `<span style="display:inline-block;padding:3px 8px;border-radius:10px;font-size:11px;margin:0 4px 4px 0;background:${active ? color : 'var(--casebook-surface-2)'};color:${active ? 'var(--on-state)' : 'var(--casebook-ink-faint)'};">${label}: ${active}</span>`;
+  return `<span class="dk-inline-block dk-p-3-8 dk-r-10 dk-fs-11 dk-m-0-4-4-0 ${active ? 'dk-c-on-state' : 'dk-faint'}" style="background:${active ? color : 'var(--casebook-surface-2)'};">${label}: ${active}</span>`;
 }
 
 function panelHtml(kind) {
   return {
     idle: '<div class="dk-p-8 dk-bg-surface-2 dk-r-6 dk-fs-12 dk-faint">Idle. Form not yet submitted.</div>',
     submitting: '<div class="dk-p-8 dk-bg-surface-2 dk-r-6 dk-fs-12">Submitting…</div>',
-    error: '<div style="padding:8px;background:var(--casebook-critical);color:var(--on-state);border-radius:6px;font-size:12px;">✕ Server error. Try again</div>',
-    success: '<div style="padding:8px;background:var(--casebook-ok);color:var(--on-state);border-radius:6px;font-size:12px;">✓ Submitted successfully</div>',
+    error: '<div class="dk-p-8 dk-bg-critical dk-c-on-state dk-r-6 dk-fs-12">✕ Server error. Try again</div>',
+    success: '<div class="dk-p-8 dk-bg-ok dk-c-on-state dk-r-6 dk-fs-12">✓ Submitted successfully</div>',
   }[kind];
 }
 
@@ -29,9 +29,9 @@ function setupBroken(vp) {
 
   vp.innerHTML = `
     <div class="dk-p-14-16">
-      <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 8px;">✗ Independent boolean flags. Nothing clears the others</p>
+      <p class="dk-fs-11 dk-faint dk-m-b8">✗ Independent boolean flags. Nothing clears the others</p>
       <div class="dk-mb-8" id="cbk-fsm-badges"></div>
-      <div id="cbk-fsm-panel" style="min-height:70px;margin-bottom:10px;display:flex;flex-direction:column;gap:6px;"></div>
+      <div class="dk-min-h-70 dk-mb-10 dk-flex dk-col dk-gap-6" id="cbk-fsm-panel"></div>
       ${controlsHtml()}
     </div>`;
 
@@ -79,9 +79,9 @@ function setupFixed(vp) {
 
   vp.innerHTML = `
     <div class="dk-p-14-16">
-      <p style="font-size:11px;color:var(--casebook-ink-faint);margin:0 0 8px;">✓ Explicit finite states. Exactly one active at a time</p>
-      <p id="cbk-fsm-state" style="font-size:12px;font-weight:600;color:var(--casebook-ink);margin:0 0 8px;">State: idle</p>
-      <div id="cbk-fsm-panel" style="min-height:70px;margin-bottom:10px;"></div>
+      <p class="dk-fs-11 dk-faint dk-m-b8">✓ Explicit finite states. Exactly one active at a time</p>
+      <p class="dk-fs-12 dk-fw-600 dk-ink dk-m-b8" id="cbk-fsm-state">State: idle</p>
+      <div class="dk-min-h-70 dk-mb-10" id="cbk-fsm-panel"></div>
       ${controlsHtml()}
     </div>`;
 

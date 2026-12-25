@@ -3,7 +3,6 @@ import { wireToggleDemo } from './_demo-utils.js';
 const OK = 'var(--casebook-ok)';
 const BAD = 'var(--casebook-critical)';
 const BTN = 'min-height:40px;padding:6px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;background:var(--casebook-bg);color:var(--casebook-ink);border:1px solid var(--casebook-border);';
-const CHECK = 'display:flex;gap:8px;align-items:center;min-height:40px;font-size:13px;color:var(--casebook-ink);';
 
 const makeReact = (version) => ({ version, dispatcher: null });
 const makeSession = (version) => ({ version, SessionContext: { name: 'SessionContext' } });
@@ -39,11 +38,11 @@ function loadCart(shareReact, shareSession) {
 function setup(vp, mode) {
   const on = mode === 'fixed' ? 'checked' : '';
   vp.innerHTML = `
-    <p style="margin:0 0 4px;font-size:13px;color:var(--casebook-ink);">Host shell, signed in as Dana with 3 items. Its <code>shared</code> config:</p>
-    <label style="${CHECK}"><input type="checkbox" data-react ${on} style="width:20px;height:20px;"> <code>react: { singleton: true }</code></label>
-    <label style="${CHECK}"><input type="checkbox" data-session ${on} style="width:20px;height:20px;"> <code>'@shop/session': { singleton: true }</code></label>
+    <p class="dk-m-b4 dk-fs-13 dk-ink">Host shell, signed in as Dana with 3 items. Its <code>shared</code> config:</p>
+    <label class="dk-flex dk-gap-8 dk-items-center dk-fs-13 dk-ink" style="min-height:40px;"><input class="dk-w-20 dk-h-20" type="checkbox" data-react ${on}> <code>react: { singleton: true }</code></label>
+    <label class="dk-flex dk-gap-8 dk-items-center dk-fs-13 dk-ink" style="min-height:40px;"><input class="dk-w-20 dk-h-20" type="checkbox" data-session ${on}> <code>'@shop/session': { singleton: true }</code></label>
     <button type="button" data-load style="${BTN}font-weight:600;margin-top:4px;">Load the cart remote</button>
-    <div data-header style="margin-top:10px;padding:10px 12px;border:1px solid var(--casebook-border);border-radius:8px;font-size:14px;font-weight:600;color:var(--casebook-ink);">Cart header goes here</div>
+    <div class="dk-mt-10 dk-p-10-12 dk-border dk-r-8 dk-fs-14 dk-fw-600 dk-ink" data-header>Cart header goes here</div>
     <div class="dk-mt-8 dk-fs-13 dk-lh-16 dk-ink" data-out role="status"></div>`;
 
   const $ = (s) => vp.querySelector(s);

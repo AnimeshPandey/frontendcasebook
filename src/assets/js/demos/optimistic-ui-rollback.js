@@ -28,16 +28,16 @@ function setup(vp, mode) {
       <button class="dk-btn" type="button" data-all>Check off all four quickly</button>
       <button class="dk-btn" type="button" data-unlock>Priya finishes editing</button>
     </div>
-    <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;margin-top:10px;padding:8px 12px;border:1px solid var(--casebook-border);border-radius:10px;font-size:13px;color:var(--casebook-ink);">
-      <div style="font-size:12px;font-weight:700;color:var(--casebook-ink-muted);padding-bottom:4px;">On screen</div>
-      <div style="font-size:12px;font-weight:700;color:var(--casebook-ink-muted);padding-bottom:4px;text-align:right;">Server</div>
-      <div data-list style="display:contents;"></div>
+    <div class="dk-grid dk-cols-main-auto dk-gap-0-12 dk-mt-10 dk-p-8-12 dk-border dk-r-10 dk-fs-13 dk-ink">
+      <div class="dk-fs-12 dk-fw-700 dk-muted dk-p-b-4">On screen</div>
+      <div class="dk-fs-12 dk-fw-700 dk-muted dk-p-b-4 dk-text-right">Server</div>
+      <div class="dk-d-contents" data-list></div>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;margin-top:8px;font-size:12px;">
+    <div class="dk-grid dk-cols-140 dk-gap-6 dk-mt-8 dk-fs-12">
       <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Screen and server disagree</div><div class="dk-fs-18 dk-fw-700" data-dis>0</div></div>
       <div class="dk-p-6-8 dk-border dk-r-8"><div class="dk-muted">Failures the user was told about</div><div class="dk-fs-18 dk-fw-700" data-told>0</div></div>
     </div>
-    <p data-status role="status" style="margin:8px 0 0;font-size:12.5px;color:var(--casebook-ink-muted);"></p>`;
+    <p class="dk-m-t8 dk-fs-12-5 dk-muted" data-status role="status"></p>`;
 
   const $ = (s) => vp.querySelector(s);
   const onScreen = (t) => (fixed ? (pending.has(t) ? pending.get(t) : server[t]) : local[t]);
@@ -50,11 +50,11 @@ function setup(vp, mode) {
       const busy = fixed && pending.has(t);
       const err = fixed && errors.get(t);
       return `
-        <label style="display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-top:1px solid var(--casebook-border);${busy ? 'opacity:.6;' : ''}">
-          <input type="checkbox" data-task="${t}" ${on ? 'checked' : ''} style="margin-top:3px;">
-          <span><span style="${on ? 'text-decoration:line-through;' : ''}">${t}</span>${busy ? ' <span class="dk-fs-11-5 dk-muted">Saving…</span>' : ''}${err ? `<br><span style="font-size:12px;color:${BAD};">Couldn't complete: ${err}.</span> <button type="button" data-retry="${t}" style="${BTN}padding:1px 8px;font-size:12px;">Try again</button>` : ''}</span>
+        <label class="dk-flex dk-items-flex-start dk-gap-8 dk-p-6-0 dk-border-t" style="${busy ? 'opacity:.6;' : ''};">
+          <input class="dk-mt-3" type="checkbox" data-task="${t}" ${on ? 'checked' : ''}>
+          <span><span style="${on ? 'text-decoration:line-through;' : ''}">${t}</span>${busy ? ' <span class="dk-fs-11-5 dk-muted">Saving…</span>' : ''}${err ? `<br><span class="dk-fs-12 dk-bad">Couldn't complete: ${err}.</span> <button type="button" data-retry="${t}" style="${BTN}padding:1px 8px;font-size:12px;">Try again</button>` : ''}</span>
         </label>
-        <div style="padding:6px 0;border-top:1px solid var(--casebook-border);text-align:right;color:${server[t] ? OK : 'var(--casebook-ink-muted)'};">${server[t] ? '✓ done' : 'open'}</div>`;
+        <div class="dk-p-6-0 dk-border-t dk-text-right ${server[t] ? 'dk-ok' : 'dk-muted'}">${server[t] ? '✓ done' : 'open'}</div>`;
     }).join('');
     if (keep) vp.querySelector(`[data-task="${keep}"]`)?.focus({ preventScroll: true });
     const dis = TASKS.filter((t) => !pending.has(t) && onScreen(t) !== server[t]).length;
