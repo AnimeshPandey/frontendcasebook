@@ -2,7 +2,7 @@ import { CodeError, MAX_BYTES, loadParser, prepareFiles, sizeOf } from './prepar
 import { loadRuntime, openFrame, runTest } from './frames.js';
 import { assemble, createBlocks, validOrder } from './blocks.js';
 import { createStore } from './store.js';
-import { reviewPrompt } from './review.js';
+import { lineDiff, replaySummary, reviewPrompt } from './review.js';
 import * as interview from './interview.js';
 
 const root = document.querySelector('[data-challenge]');
@@ -402,6 +402,7 @@ async function run() {
       const early = outcomes.find((o) => o.problems.length)?.problems[0];
       if (early) showProblem(early);
       showResults(outcomes);
+      drawReplay();
     }
     live.forEach((frame) => frame.go());
   } catch (e) {
@@ -597,6 +598,65 @@ async function copyPrompt() {
   }
 }
 
+// Your runs
+
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const MARK = { added: ['ins', '+ '], removed: ['del', '\u2212 '], same: ['span', '  '] };
+
+function drawReplay() {
+  const { runs } = state;
+  $('replay').hidden = !runs.length;
+  if (!runs.length || !$('replay').open) return;
+  $('replay-summary').textContent = replaySummary(runs, data.tests);
+  $('replay-pick').max = runs.length;
+  $('replay-pick').value = runs.length;
+  showRun(runs.length - 1);
+}
+
+function changes(name, before, after) {
+  const diff = lineDiff(before, after);
+  const shown = diff.map((_, i) => diff.slice(Math.max(0, i - 1), i + 2).some((l) => l.kind !== 'same'));
+  const pre = make('pre', { className: 'ch-replay__diff', tabIndex: 0 });
+  pre.setAttribute('role', 'region');
+  pre.setAttribute('aria-label', `Changes to ${name}`);
+  let gap = false;
+  diff.forEach((line, i) => {
+    if (!shown[i]) { gap = true; return; }
+    if (gap) pre.append(make('span', { textContent: '  \u2026' }));
+    gap = false;
+    const [tag, mark] = MARK[line.kind];
+    pre.append(make(tag, { textContent: mark + line.text }));
+  });
+  if (gap) pre.append(make('span', { textContent: '  \u2026' }));
+  const count = (kind) => diff.filter((l) => l.kind === kind).length;
+  return [make('p', { className: 'ch-replay__file' }, make('strong', { textContent: name }), `: ${plural(count('added'), 'line')} added, ${count('removed')} taken out`), pre];
+}
+
+function showRun(i) {
+  const { runs } = state;
+  const run = runs[i];
+  const tests = data.tests.filter((t) => t.stage <= run.stage);
+  const failed = tests.filter((t) => !run.passed.includes(t.id));
+  $('replay-pick').setAttribute('aria-valuetext', `Run ${i + 1} of ${runs.length}`);
+  $('replay-run').textContent = `Run ${i + 1} of ${runs.length}, stage ${run.stage}, ${plural(Math.round((run.at - runs[0].at) / 60_000), 'minute')} in: ${tests.length - failed.length} of ${tests.length} tests passed.`;
+  const before = { ...data.starter, ...(i ? runs[i - 1].files : {}) };
+  const after = { ...data.starter, ...run.files };
+  const shown = Object.keys({ ...before, ...after }).filter((n) => before[n] !== after[n]).flatMap((n) => changes(n, before[n] ?? '', after[n] ?? ''));
+  $('replay-changes').replaceChildren(
+    ...(failed.length ? [make('p', { textContent: 'Failed:' }), make('ul', {}, ...failed.map((t) => make('li', { textContent: t.name })))] : []),
+    make('p', { textContent: shown.length ? (i ? `Changes since run ${i}:` : 'Changes from the starter code:') : `The same code as ${i ? `run ${i}` : 'the starter'}.` }),
+    ...shown,
+  );
+}
+
+function deleteRuns() {
+  if (!confirm('Delete the record of your runs? Your code stays as it is.')) return;
+  state.runs = [];
+  save();
+  document.getElementById('ch-review-title').focus();
+  drawReplay();
+}
+
 // Demo
 
 let demo = null;
@@ -636,6 +696,9 @@ function wire() {
   press($('pause'), () => pauseClock(Boolean(state.interview.since)));
   press($('end'), finish);
   press($('show-answers'), () => holdAnswers(false));
+  press($('replay-delete'), deleteRuns);
+  $('replay').addEventListener('toggle', drawReplay);
+  $('replay-pick').addEventListener('input', () => showRun(Number($('replay-pick').value) - 1));
   press($('watch-back'), () => stepBy(-1));
   press($('watch-next'), () => stepBy(1));
   press($('watch-play'), () => watch(watching.outcome));
@@ -682,6 +745,7 @@ function wire() {
 }
 
 function welcomeBack() {
+  drawReplay();
   if (unfinished) {
     state.running = false;
     tell($('start-notice'), 'Last time, this page closed while your code was still running, so nothing has been run now. Your code is safe. Look at the last thing you changed before you press Run.');

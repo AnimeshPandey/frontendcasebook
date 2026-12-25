@@ -3,6 +3,7 @@ const MAX_SAVED = 100 * 1024;
 const MAX_RUNS = 50;
 
 const isObject = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
+const isRun = (r) => isObject(r) && Number.isFinite(r.at) && Number.isInteger(r.stage) && Array.isArray(r.passed) && isObject(r.files);
 const between = (v, low, high) => (Number.isInteger(v) ? Math.min(high, Math.max(low, v)) : low);
 
 function clean(saved, { names, stages }) {
@@ -16,7 +17,7 @@ function clean(saved, { names, stages }) {
     order: isObject(s.order) ? s.order : {},
     passed: Array.isArray(s.passed) ? s.passed : [],
     hints: isObject(s.hints) ? s.hints : {},
-    runs: Array.isArray(s.runs) ? s.runs : [],
+    runs: Array.isArray(s.runs) ? s.runs.filter(isRun) : [],
     // Comes back paused: a tab that crashed should not eat the clock.
     interview: Number.isFinite(s.interview?.used) ? { used: s.interview.used, since: null, done: s.interview.done === true } : null,
     running: s.running === true,

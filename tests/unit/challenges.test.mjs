@@ -9,7 +9,7 @@ import { CodeError, loadParser, prepareFiles, prepareGiven, prepareModule, build
 import { readMessage } from '../../src/assets/js/challenges/frames.js';
 import { createStore, KEY } from '../../src/assets/js/challenges/store.js';
 import { assemble, validOrder } from '../../src/assets/js/challenges/blocks.js';
-import { reviewPrompt } from '../../src/assets/js/challenges/review.js';
+import { lineDiff, replaySummary, reviewPrompt } from '../../src/assets/js/challenges/review.js';
 import * as interview from '../../src/assets/js/challenges/interview.js';
 
 const ROOT = path.join(import.meta.dirname, '../..');
@@ -97,6 +97,9 @@ describe('the saved code', () => {
       const { state } = createStore('a', shape, storage(text));
       assert.deepEqual([state.files, state.opened, state.view, state.runs, state.mode, state.order], [{}, 1, 1, [], null, {}]);
     }
+    const good = { at: 5, stage: 1, passed: ['t'], files: { 'main.js': 'x' } };
+    const runs = [1, null, { at: 'x', stage: 1, passed: [], files: {} }, { at: 1, stage: 1, passed: 'all', files: {} }, { at: 1, stage: 1, passed: [], files: 3 }, good];
+    assert.deepEqual(createStore('a', shape, storage(JSON.stringify({ a: { runs } }))).state.runs, [good]);
   });
   it('keeps the last good copy when the code is too big, and drops old runs first', () => {
     const disk = storage(JSON.stringify({ other: { files: {} } }));
@@ -115,6 +118,33 @@ describe('the saved code', () => {
     store.state.files = {};
     assert.equal(store.save(), 'blocked');
     assert.equal(KEY, 'casebook-challenges-v1');
+  });
+});
+
+describe('the record of runs', () => {
+  const tests = [{ id: 'a', name: 'First', stage: 1 }, { id: 'b', name: 'Second', stage: 1 }, { id: 'c', name: 'Third', stage: 2 }];
+  const min = 60_000;
+  it('says how long each stage took and which test failed most', () => {
+    const runs = [
+      { at: 0, stage: 1, passed: [] },
+      { at: 4 * min, stage: 1, passed: ['a', 'b'] },
+      { at: 10 * min, stage: 2, passed: ['a', 'b'] },
+      { at: 25 * min, stage: 2, passed: ['a', 'b'] },
+    ];
+    assert.equal(replaySummary(runs, tests), '4 runs over 25 minutes. Stage 2 took 21 of them. \u201cThird\u201d failed 2 times.');
+    assert.equal(replaySummary(runs.slice(0, 1), tests), '1 run. \u201cFirst\u201d failed 1 time.');
+    assert.equal(replaySummary([{ at: 0, stage: 1, passed: ['a', 'b'] }, { at: 30_000, stage: 1, passed: ['a', 'b'] }], tests), '2 runs within a minute.');
+    assert.equal(replaySummary([], tests), '');
+  });
+  it('marks the lines that changed, and only those', () => {
+    const kinds = (a, b) => lineDiff(a, b).map((l) => `${l.kind[0]}${l.text}`);
+    assert.deepEqual(kinds('a\nb\nc', 'a\nB\nc\nd'), ['sa', 'rb', 'aB', 'sc', 'ad']);
+    assert.deepEqual(kinds('', 'x'), ['ax']);
+    assert.deepEqual(kinds('same', 'same'), ['ssame']);
+    const long = Array.from({ length: 3000 }, (_, i) => `line ${i}`);
+    const changed = lineDiff(long.join('\n'), long.map((l, i) => (i % 2 ? l : `${l}!`)).join('\n'));
+    assert.equal(changed.filter((l) => l.kind === 'added').length, 2999, 'too big to match line by line, so the changed middle is marked whole');
+    assert.equal(changed.at(-1).kind, 'same');
   });
 });
 
