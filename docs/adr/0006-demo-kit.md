@@ -1,6 +1,6 @@
 # 6. Demos share a kit
 
-Status: accepted, 22 Dec 2026 (batch 1), 23 Dec 2026 (batch 2), 24 Dec 2026 (batches 3 to 5), 25 Dec 2026 (batches 6 to 9, the kit's own stylesheet)
+Status: accepted, 22 Dec 2026 (batch 1), 23 Dec 2026 (batch 2), 24 Dec 2026 (batches 3 to 5), 25 Dec 2026 (batches 6 to 12, the kit's own stylesheet, marks drawn in CSS)
 
 ## Context
 
@@ -10,7 +10,7 @@ Each of 261 demos styled its own buttons and status labels inline: 3,302 inline 
 
 `src/assets/css/demo-kit.css` holds the shared demo pieces on tokens: `dk-btn` (and `dk-btn--primary`), status colours `dk-ok`, `dk-bad`, `dk-warn`, and one-declaration utilities for spacing, type, colour, borders and layout. `src/assets/js/demos/kit/kit.js` has HTML helpers for new demos. Demos move over in batches; each batch is proven by rendering every replaced style and its class side by side and comparing computed styles, plus a box-by-box comparison of the demos before and after.
 
-`markStates` also reads the kit's status classes, and is removed when the last batch lands.
+Status marks are drawn in CSS, not guessed at run time. `dk-ok`, `dk-bad` and `dk-warn` print ✓, ✗ or ⚠ before their text, and a script that picks a status colour sets `data-mark` (`ok`, `bad` or `warn`) next to it, which wins over the class. `data-no-mark` opts an element out when its text already carries a glyph. `markStates` was removed on 25 Dec 2026, once a check of every demo state in all six themes showed CSS drawing the same marks it did.
 
 The kit is its own stylesheet, not part of the shared bundle: `demo-loader.js` adds it the first time a page runs a demo, and shows the demo once it applies.
 
