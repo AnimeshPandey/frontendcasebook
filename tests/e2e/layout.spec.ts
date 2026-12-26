@@ -8,6 +8,7 @@ const SIZES = '280x653,320x568,344x882,360x640,375x812,390x844,412x915,430x932,4
 const PAGES = process.env.PAGES ? process.env.PAGES.split(",") : [
   '/',
   '/errors/',
+  '/phone/',
   '/hydration-two-trees/',
   '/ab-test-peeking/',
   '/xss-innerhtml-trap/',
