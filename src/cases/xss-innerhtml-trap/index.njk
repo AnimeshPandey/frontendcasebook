@@ -1,6 +1,7 @@
 ---
 description: "innerHTML won't run an inserted script tag, which feels safe, but it will run an image's onerror handler. Set text with textContent, sanitize real rich text with an allowlist, and let Trusted Types refuse plain strings at HTML sinks."
 slug: xss-innerhtml-trap
+practice: true
 relatedCases: []
 ---
 
@@ -121,6 +122,18 @@ preview.innerHTML = DOMPurify.sanitize(ticketBodyHtml);</code></pre>
         <div data-runner></div>
       </div>
 {% enddemo %}
+</section>
+
+{# ── Chapter: Fix it yourself ── #}
+<section class="case-chapter" data-chapter="fix-it">
+  <h2>Fix it yourself</h2>
+  <p>This preview has the bug from the start of the case: the display name is written into the page as HTML. Type a tag and watch it become one. Change <code>name.js</code> until every check passes.</p>
+  {% practice 'cases/xss-innerhtml-trap/fix', 'name' %}
+  <details>
+    <summary>One way to pass every check</summary>
+    {{ 'cases/xss-innerhtml-trap/fix/answer.js' | srcFile | highlightCode('answer.js') | safe }}
+    <p>Build the elements first, then give each its words with <code>textContent</code>. Nothing typed is ever read as HTML, so there is nothing to escape and nothing to forget.</p>
+  </details>
 </section>
 
 {# ── Chapter: FE Depth ── #}

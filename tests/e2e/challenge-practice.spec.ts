@@ -139,3 +139,15 @@ test.describe('fix it yourself, inside a case', () => {
     expect(await check(page, 0, ignore)).toEqual({ failed: ['cancelled'], all: 4 });
   });
 });
+
+for (const { slug, red, all } of [
+  { slug: 'xss-innerhtml-trap', red: ['markup', 'no-elements'], all: 3 },
+  { slug: 'debounce-vs-throttle-search', red: ['one-request', 'waits'], all: 4 },
+]) {
+  test(`fix it yourself in ${slug}: the starter fails, the answer on the page passes`, async ({ page }) => {
+    await page.goto(`/${slug}/`);
+    const answer = fs.readFileSync(path.join(__dirname, `../../src/cases/${slug}/fix/answer.js`), 'utf8');
+    expect(await check(page, 0)).toEqual({ failed: red, all });
+    expect(await check(page, 0, answer)).toEqual({ failed: [], all });
+  });
+}
