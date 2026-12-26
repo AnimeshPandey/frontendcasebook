@@ -32,7 +32,7 @@
         ['Hidden at the bottom', px(Math.max(0, innerHeight - vv.height * scale - vv.offsetTop))],
         ['Zoom', scale.toFixed(2)],
       ] : [['Visible viewport', 'this browser does not report it']],
-      safe: [['Top', s.paddingTop], ['Right', s.paddingRight], ['Bottom', s.paddingBottom], ['Left', s.paddingLeft]],
+      safe: ['Top', 'Right', 'Bottom', 'Left'].map(function (side) { return [side, px(parseFloat(s['padding' + side]))]; }),
       pointer: [
         ['Main pointer', first('pointer', ['coarse', 'fine'], 'none')],
         ['Can hover', yes(mq('(hover: hover)'))],
