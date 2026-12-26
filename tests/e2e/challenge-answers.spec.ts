@@ -58,7 +58,8 @@ for (const slug of SLUGS) {
       const data = await openLab(page, slug);
       for (let turn = 0; turn < REPEAT; turn += 1) {
         const outcomes = await runAll(page, {});
-        expect(outcomes.filter((o) => !o.pass).map((o) => o.id), `turn ${turn}`).toEqual(data.tests.filter((t: Test) => !t.guard).map((t: Test) => t.id));
+        const broke = outcomes.filter((o) => !o.pass && data.tests.find((t: Test) => t.id === o.id).guard).map((o) => `${o.id} got ${o.actual}`);
+        expect(outcomes.filter((o) => !o.pass).map((o) => o.id), `turn ${turn} ${broke}`).toEqual(data.tests.filter((t: Test) => !t.guard).map((t: Test) => t.id));
       }
     });
 

@@ -16,6 +16,7 @@ class Fish {
     this.el = document.createElement('div');
     this.el.className = 'fish';
     this.el.textContent = this.kind;
+    this.el.dataset.kind = this.seed % 3;
     this.el.style.top = (this.seed * 53) % 60 + 'px';
     tank.append(this.el);
     this.timer = setInterval(() => this.swim(), 16);
@@ -25,7 +26,10 @@ class Fish {
   swim() {
     this.x += this.speed;
     this.el.style.left = this.x + 'px';
-    if (this.x > tank.offsetWidth - this.el.offsetWidth || this.x < 0) this.speed *= -1;
+    if (this.x > tank.offsetWidth - this.el.offsetWidth || this.x < 0) {
+      this.speed *= -1;
+      this.el.classList.toggle('back');
+    }
   }
   stayInside() {
     this.x = Math.min(this.x, tank.offsetWidth - this.el.offsetWidth);
