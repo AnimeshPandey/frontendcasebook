@@ -321,6 +321,7 @@ module.exports = function (eleventyConfig) {
   for (const dir of ['starter', 'solutions', 'stages', 'practice']) eleventyConfig.ignores.add(`src/challenges/*/${dir}/**`);
   eleventyConfig.ignores.add('src/assets/casey/**/*.md');
   eleventyConfig.ignores.add('src/cases/*/fix/**');
+  if (!site.support?.checkoutUrl) eleventyConfig.ignores.add('src/support.njk'); // the page exists only once there is something to buy
 
   /* ── Global data ── */
   eleventyConfig.addFilter('trackLabel', trackLabel);
