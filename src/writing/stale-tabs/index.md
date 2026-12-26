@@ -24,8 +24,8 @@ But the old tab already has build A's entry script in memory, and that script ha
 
 | Browser | Error |
 |---|---|
-| Chromium | `Failed to fetch dynamically imported module: http://localhost:<port>/assets/report-C-F9Ab-f.js` |
-| Firefox | `error loading dynamically imported module: http://localhost:<port>/assets/report-C-F9Ab-f.js` |
+| Chromium | <code>Failed to fetch dynamically imported module: http://<wbr>localhost:&lt;port&gt;/<wbr>assets/<wbr>report-C-F9Ab-f.js</code> |
+| Firefox | <code>error loading dynamically imported module: http://<wbr>localhost:&lt;port&gt;/<wbr>assets/<wbr>report-C-F9Ab-f.js</code> |
 | WebKit | `Importing a module script failed.` |
 
 Without code splitting the old tab would keep working, just out of date, because the whole app arrived in one file. With it, every page the user hasn't opened yet is a request for a file that may be gone.
