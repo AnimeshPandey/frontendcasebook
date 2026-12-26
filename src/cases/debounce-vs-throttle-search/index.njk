@@ -1,6 +1,7 @@
 ---
 description: "A search box that fires a request on every keystroke sends a dozen requests per query and can show results for a query the user already typed past. Debounce cuts the requests; cancelling stale ones fixes the wrong results."
 slug: debounce-vs-throttle-search
+practice: true
 relatedCases: []
 ---
 
@@ -106,6 +107,18 @@ relatedCases: []
   </div>
 
   {% demo {"title":"A search box that sends a request on every keystroke and shows stale results (broken) versus one that debounces input and aborts outdated requests (fixed), with a timeline comparing throttle and debounce","type":"animation","noscript":"<strong>Demo requires JavaScript.</strong> This demo runs a simulated search that either sends a request on every keystroke or debounces input and cancels outdated requests.","broken":"Every keystroke","fixed":"Debounce + abort","label":"Showing: Debounce + abort"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: Fix it yourself ── #}
+<section class="case-chapter" data-chapter="fix-it">
+  <h2>Fix it yourself</h2>
+  <p>This search already cancels the older request, but it sends one for every letter. Change <code>search.js</code> so it waits for a pause in typing. The network here is a script.</p>
+  {% practice 'cases/debounce-vs-throttle-search/fix', 'search' %}
+  <details>
+    <summary>One way to pass every check</summary>
+    {{ 'cases/debounce-vs-throttle-search/fix/answer.js' | srcFile | highlightCode('answer.js') | safe }}
+    <p>Each letter clears the timer before it starts a new one, so only the last letter before a pause gets to search. Cancelling stays: two pauses can still overlap.</p>
+  </details>
 </section>
 
 {# ── Chapter: FE Depth ── #}
