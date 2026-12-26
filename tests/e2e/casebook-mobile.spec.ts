@@ -37,3 +37,9 @@ test.describe('Phone layout at 320px', () => {
     });
   }
 });
+
+test('the tapes page lists every tape file with what a good interface does', async ({ page }) => {
+  await page.goto('/tapes/');
+  await expect(page.locator('.writing-list__item')).toHaveCount(16);
+  await expect(page.locator('.writing-list__item').filter({ hasText: 'link-that-runs-code.json' })).toContainText('never a clickable link');
+});
