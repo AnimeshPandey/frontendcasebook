@@ -20,6 +20,7 @@ class Fish {
     this.el = document.createElement('div');
     this.el.className = 'fish';
     this.el.textContent = this.kind;
+    this.el.dataset.kind = this.seed % 3;
     this.el.style.top = (this.seed * 53) % 60 + 'px';
     tank.append(this.el);
     fishWidth ||= this.el.offsetWidth;
@@ -30,6 +31,7 @@ class Fish {
     this.x += this.speed * step;
     if (this.x > width - fishWidth || this.x < 0) {
       this.speed *= -1;
+      this.el.classList.toggle('back');
       this.x = Math.max(0, Math.min(this.x, width - fishWidth));
     }
     this.draw();

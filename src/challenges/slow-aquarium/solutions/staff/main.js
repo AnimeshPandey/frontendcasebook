@@ -28,6 +28,7 @@ function createTank(el, { onChange }) {
       f.x += f.speed * scale;
       if (f.x < 0 || f.x > width - size) {
         f.speed = -f.speed;
+        f.el.classList.toggle('back');
         f.x = Math.max(0, Math.min(f.x, width - size));
       }
       draw(f);
@@ -66,6 +67,7 @@ function createTank(el, { onChange }) {
         const f = { id, kind: KINDS[id % 3], speed: 0.5 + (id % 5) / 4, x: 0, el: document.createElement('div') };
         f.el.className = 'fish';
         f.el.textContent = f.kind;
+        f.el.dataset.kind = KINDS.indexOf(f.kind);
         f.el.style.top = `${(id * 53) % 60}px`;
         el.append(f.el);
         size ||= f.el.offsetWidth;
