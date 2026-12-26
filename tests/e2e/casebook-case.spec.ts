@@ -26,6 +26,15 @@ test.describe('Casebook case page', () => {
     await expect(page.locator('#references h3')).toBeInViewport();
   });
 
+  test('the byline asks readers for their bug and links to the contact form', async ({ page }) => {
+    await page.goto(FLAGSHIP);
+    const ask = page.locator('.case-byline').getByRole('link', { name: 'Send it in' });
+    await expect(page.locator('.case-byline')).toContainText('leaving out company names and code');
+    await ask.click();
+    await expect(page).toHaveURL(/\/about\/#contact$/);
+    await expect(page.locator('#contact')).toBeInViewport();
+  });
+
   test('continue CTA links to another live case', async ({ page }) => {
     await page.goto(FLAGSHIP);
     const next = page.locator('[data-case-continue-next]');

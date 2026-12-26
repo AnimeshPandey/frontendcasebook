@@ -38,6 +38,26 @@ test.describe('Phone layout at 320px', () => {
   }
 });
 
+test('the phone check page reads this device and copies the results as text', async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.clipboard.writeText = async (text) => { (window as any).copied = text; };
+  });
+  await page.goto('/phone/');
+  const value = (label: string) => page.locator('.phone__list dt', { hasText: label }).locator('xpath=following-sibling::dd[1]');
+  await expect(value('100dvh')).toHaveText(/^\d+ px$/);
+  const coarse = await page.evaluate(() => matchMedia('(pointer: coarse)').matches);
+  await expect(value('Main pointer')).toHaveText(coarse ? 'coarse' : 'fine');
+  await expect(value('15 px input')).toHaveText('not tried yet');
+  await page.getByText('Try the two inputs').click();
+  await page.getByLabel('15 px text').click();
+  await expect(value('15 px input')).toHaveText(/zoom/);
+  await page.getByRole('button', { name: 'Copy results' }).click();
+  const copied = await page.evaluate(() => (window as any).copied);
+  expect(copied).toContain('100dvh: ');
+  expect(copied).toContain('Main pointer: ');
+  await expect(page.locator('[data-status]')).toHaveText('Copied.');
+});
+
 test('the tapes page lists every tape file with what a good interface does', async ({ page }) => {
   await page.goto('/tapes/');
   await expect(page.locator('.writing-list__item')).toHaveCount(16);
