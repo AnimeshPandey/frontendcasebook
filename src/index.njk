@@ -9,6 +9,7 @@ ogImage: https://frontendcasebook.com/brand/themes/casey-share-premium.png
 permalink: /index.html
 ---
 
+<link rel="stylesheet" href="{{ '/assets/css/pond.css' | url }}">
 <div class="casebook-hub home">
 
   {% set bench = ['hydration-two-trees', 'key-prop-identity', 'closure-stale-state', 'optimistic-ui-rollback', 'dropdown-z-index-war', 'toast-stack-limit'] %}
@@ -121,6 +122,30 @@ permalink: /index.html
       {% endif %}{% endfor %}
     </ul>
     <a class="hub-writing__all" href="{{ '/writing/' | url }}">All writing →</a>
+  </section>
+
+  <section class="home-pond" aria-labelledby="home-pond-h">
+    <h2 id="home-pond-h" class="home-h">Take a break</h2>
+    <div class="pond">
+      <canvas id="koi" role="img" aria-label="Koi swimming in a pond. Tap the water to feed them."></canvas>
+      <div class="pond-bar">
+        <p>Tap the water to feed them.</p>
+        <span id="koi-keys" hidden>Press Enter or F to drop food for the koi.</span>
+        <button type="button" class="btn btn--ghost" id="koi-pause">Pause</button>
+      </div>
+    </div>
+    <script>
+    (function () {
+      var io = new IntersectionObserver(function (seen) {
+        if (!seen[0].isIntersecting) return;
+        io.disconnect();
+        var s = document.createElement('script');
+        s.src = '{{ '/assets/js/pond/koi.js' | url }}';
+        document.head.appendChild(s);
+      }, { rootMargin: '300px' });
+      io.observe(document.getElementById('koi'));
+    })();
+    </script>
   </section>
   {% endif %}
 
