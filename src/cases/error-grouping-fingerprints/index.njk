@@ -98,7 +98,7 @@ relatedCases: []
   <h2>Making it robust</h2>
   <div class="tone-junior">
     <p>
-      Upload source maps for every build, so stack traces show your real function names and files. Keep the maps private: they contain your source.
+      Upload source maps for every build, so stack traces show your real function names and files. Upload them to the tracker instead of serving them: they usually carry your original source code.
     </p>
   </div>
   <div class="tone-mid">
@@ -119,8 +119,8 @@ Sentry.init({
   beforeSend(event, hint) {
     const err = hint.originalException;
     if (err instanceof Error) {
-      // frames here are still minified; the server groups by stack after source maps
-      event.fingerprint = [err.name, normalize(err.message)];
+      // {% raw %}{{ default }}{% endraw %} keeps the server's stack grouping, done after source maps
+      event.fingerprint = ['{% raw %}{{ default }}{% endraw %}', err.name, normalize(err.message)];
     }
     return event;
   },
