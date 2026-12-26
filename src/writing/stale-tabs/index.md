@@ -22,11 +22,11 @@ Those names let a server cache assets for a year (`Cache-Control: public, max-ag
 
 But the old tab already has build A's entry script in memory, and that script has the old file names written into it. When the user opens the report page, it asks for `report-C-F9Ab-f.js`. If the deploy replaced the folder, the server answers 404 and the import fails. Each browser words the error its own way:
 
-| Browser | Error |
-|---|---|
-| Chromium | <code>Failed to fetch dynamically imported module: http://<wbr>localhost:&lt;port&gt;/<wbr>assets/<wbr>report-C-F9Ab-f.js</code> |
-| Firefox | <code>error loading dynamically imported module: http://<wbr>localhost:&lt;port&gt;/<wbr>assets/<wbr>report-C-F9Ab-f.js</code> |
-| WebKit | `Importing a module script failed.` |
+```text
+Chromium  Failed to fetch dynamically imported module: http://localhost:<port>/assets/report-C-F9Ab-f.js
+Firefox   error loading dynamically imported module: http://localhost:<port>/assets/report-C-F9Ab-f.js
+WebKit    Importing a module script failed.
+```
 
 Without code splitting the old tab would keep working, just out of date, because the whole app arrived in one file. With it, every page the user hasn't opened yet is a request for a file that may be gone.
 
