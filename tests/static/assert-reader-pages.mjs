@@ -31,6 +31,9 @@ for (const [id, list] of Object.entries(paths)) {
 if (!hub.includes('href="/agents/"')) errors.push('/tracks/ does not link /agents/');
 
 same(slugsIn(read('agents/index.html')), agentPath().flatMap((s) => s.cases.map((c) => c.slug)), '/agents/');
+const agentsHtml = read('agents/index.html');
+same([...agentsHtml.matchAll(/data-challenge="([^"]+)"/g)].map((m) => m[1]), agentPath().filter((s) => s.challenge).map((s) => s.challenge.slug), '/agents/ challenges');
+for (const s of agentPath()) if (s.challenge && !agentsHtml.includes(`href="${s.challenge.url}"`)) errors.push(`/agents/ does not link ${s.challenge.url}`);
 
 const [first, second] = paths.accessibility;
 const caseHtml = read(`${first.case.slug}/index.html`);
