@@ -1,0 +1,35 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: cases
+title: "A 30-minute team session: stale requests"
+description: "One printable sheet to run a short frontend session on fetch races: a demo, three questions with answers, and two searches to run on your own code."
+permalink: /fetch-race-abort/session/index.html
+---
+<link rel="stylesheet" href="{{ '/assets/css/session.css' | url }}">
+<div class="casebook-about session">
+  <h1>A 30-minute team session: stale requests</h1>
+  <p>For a lead with no time to prepare. You need one screen and this sheet. The case behind it is <a href="{{ '/fetch-race-abort/' | url }}">fetch and AbortController</a>.</p>
+
+  <h2>0 to 5 minutes: show the bug</h2>
+  <p>Open the demo in the case. Choose <b>Broken (no cancel)</b> and press <b>Type “react” quickly</b>. Ask what went wrong. Then choose <b>Fixed (AbortController)</b> and press it again.</p>
+
+  <h2>5 to 20 minutes: three questions</h2>
+  <ol>
+    <li class="session__question">Every keystroke starts a search and nothing is cancelled. The answer for “react” arrives after the answer for “react hooks”. What is on screen?</li>
+    <li class="session__question">You add a 300 ms debounce. Is the race gone?</li>
+    <li class="session__question">You call <code>abort()</code>. What does the waiting <code>fetch</code> do, and what should the user see? What if the request was saving something?</li>
+  </ol>
+
+  <h2>20 to 30 minutes: look in your own code</h2>
+  <p>Run both, then compare the lists.</p>
+  <pre class="case-code"><code>git grep -nE 'fetch\(|axios\.|api\.(get|post)' -- src
+git grep -nE 'AbortController|signal' -- src</code></pre>
+  <p>Pick one request that starts from typing, a tab change or an effect and has no signal. Ask: what if a newer one starts first? What if the screen is gone when it answers? Fix that one together.</p>
+
+  <h2>Answers</h2>
+  <ol class="session__answers">
+    <li>The results for “react”. Whatever arrives last is written last.</li>
+    <li>No. There are fewer requests, but any two can still answer out of order.</li>
+    <li>It rejects with an <code>AbortError</code>. Show no error. A server may already have done the work, so cancelling does not undo a save.</li>
+  </ol>
+</div>

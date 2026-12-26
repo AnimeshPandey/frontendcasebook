@@ -59,6 +59,19 @@ globalThis.fetch = mockFetch(createAgent(tape));
 
 `@frontendcasebook/agent-tape/core` is `createAgent` alone, 2 kB minified and gzipped, for pages that only need the iterator.
 
+## Nasty tapes
+
+`nasty/` holds 16 small runs that break chat and agent screens: words cut in half, a link that runs code, a dropped connection that repeats itself, an approval that has already expired. Each file has a `title`, an `expect` (what a good interface does) and plays as it is:
+
+```js
+import { createAgent } from '@frontendcasebook/agent-tape';
+import tape from '@frontendcasebook/agent-tape/nasty/link-that-runs-code.json' with { type: 'json' };
+
+for await (const event of createAgent(tape).start({})) render(event);
+```
+
+The list, with what to expect from each, is at [frontendcasebook.com/tapes](https://frontendcasebook.com/tapes/).
+
 ## Compared with the AI SDK and MSW
 
 | | agent-tape | AI SDK test helpers | MSW |
