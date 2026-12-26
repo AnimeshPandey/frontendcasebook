@@ -115,4 +115,17 @@ describe('agentPath', () => {
   it('drops an "also" link to a case that is not live', () => {
     for (const r of agentPath().flatMap((s) => s.cases)) if (r.also) assert.equal(bySlug.get(r.also.slug).status, 'live');
   });
+
+  it('puts each agent challenge beside one stage, and names only real challenges', () => {
+    const list = require('../../src/_data/challengeList.js');
+    const known = new Set(list.map((c) => c.slug));
+    for (const s of data.stages) if (s.challenge) assert.ok(known.has(s.challenge), s.challenge);
+    const got = agentPath();
+    for (const s of got) {
+      assert.equal(s.challenge?.slug ?? null, data.stages.find((d) => d.name === s.name).challenge ?? null, s.name);
+      if (s.challenge) assert.ok(s.challenge.title && s.challenge.url && s.challenge.minutes, s.name);
+    }
+    const agentOnes = list.filter((c) => c.area.startsWith('Agentic AI')).map((c) => c.slug).sort();
+    assert.deepEqual(got.filter((s) => s.challenge).map((s) => s.challenge.slug).sort(), agentOnes);
+  });
 });
