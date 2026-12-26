@@ -36,3 +36,12 @@ $('[data-find]').addEventListener('click', () => {
     ? `${nf.format(r.results.length)} ${r.results.length === 1 ? 'match' : 'matches'}${r.lines > 1 ? ` in ${nf.format(r.lines)} lines` : ''}.${cut}`
     : `No case explains this message yet. Search the list below for words from it.${cut}`;
 });
+
+const shared = new URLSearchParams(location.search);
+const sharedText = ['title', 'text', 'url'].map((k) => shared.get(k)).filter(Boolean).join('\n');
+if (sharedText) {
+  // The shared text may hold private names, so it leaves the address bar.
+  history.replaceState(null, '', location.pathname);
+  $('[data-paste]').value = sharedText;
+  $('[data-find]').click();
+}
