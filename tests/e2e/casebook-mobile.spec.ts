@@ -37,3 +37,15 @@ test.describe('Phone layout at 320px', () => {
     });
   }
 });
+
+test('the team session for the fetch race case prints on one A4 sheet', async ({ page, browserName }) => {
+  await page.goto('/fetch-race-abort/session/');
+  await expect(page.locator('.session__question')).toHaveCount(3);
+  await expect(page.getByRole('heading', { name: 'Answers' })).toBeVisible();
+  await page.goto('/fetch-race-abort/');
+  await expect(page.getByRole('link', { name: '30-minute session' })).toHaveAttribute('href', '/fetch-race-abort/session/');
+  test.skip(browserName !== 'chromium', 'only Chromium makes PDFs');
+  await page.goto('/fetch-race-abort/session/');
+  const pdf = await page.pdf({ format: 'A4' });
+  expect(pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g)).toHaveLength(1);
+});
