@@ -40,13 +40,13 @@ import { DatabaseSync } from 'node:sqlite';
 export function createStore() {
   const db = new DatabaseSync(':memory:');
   db.exec(`
-    CREATE TABLE customer (id INTEGER PRIMARY KEY, email TEXT NOT NULL UNIQUE);
+    CREATE TABLE customer (id INTEGER PRIMARY KEY, email TEXT NOT NULL UNIQUE) STRICT;
     CREATE TABLE payment (
       id INTEGER PRIMARY KEY,
       customer_id INTEGER NOT NULL REFERENCES customer(id),
       amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
       request_key TEXT NOT NULL UNIQUE
-    );`);
+    ) STRICT;`);
   return db;
 }
 
@@ -73,6 +73,7 @@ console.log(attempt(db, payment, 1, 500, 'req-1'));
 console.log(attempt(db, payment, 1, 500, 'req-1')); // a retry
 console.log(attempt(db, payment, 1, -500, 'req-2'));
 console.log(attempt(db, payment, 9, 500, 'req-3')); // no such customer
+console.log(attempt(db, payment, 1, 'lots', 'req-4'));
 console.log(0.1 + 0.2);
 ```
 
@@ -84,16 +85,17 @@ stored
 UNIQUE constraint failed
 CHECK constraint failed
 FOREIGN KEY constraint failed
+cannot store TEXT value in INTEGER column payment.amount_cents
 0.30000000000000004
 ```
 
-This runs on SQLite so you can try it with Node alone. The same ideas apply in PostgreSQL.
+This runs on SQLite so you can try it with Node alone. SQLite needs `STRICT` to refuse the wrong type. The same ideas apply in PostgreSQL.
 
 ## Where it breaks in production
 
 ### Uniqueness checked in code
 
-Two requests both find no row and both insert. Only a unique constraint settles the race.
+Two requests both find no row and both insert. A unique constraint is the simplest way to settle the race.
 
 ### A foreign key without an index
 
@@ -173,4 +175,4 @@ An email used as identity changes and every reference must follow. Use a stable 
 
 **Exercise.** Add a `refund` table that references a payment, and make the database refuse a refund of zero or less and a second refund with the same request key.
 
-**Expected result.** Both bad inserts fail with a constraint error, and your code maps the duplicate key to "already done".
+**Expected result.** Both bad inserts fail with a constraint error. For a duplicate key, your code reads the stored row and answers "already done" only if it matches the request.

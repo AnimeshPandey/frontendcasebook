@@ -26,13 +26,13 @@ During a deploy the old and new code run at the same time. A change that only on
 
 1. **Expand.** Add the new column or table. Old code ignores it.
 2. **Write both.** New code fills the old and the new.
-3. **Backfill.** Copy old rows across in small batches.
+3. **Backfill.** Once every instance writes both, copy old rows across in small batches.
 4. **Switch reads.** Read the new shape, still writing both.
 5. **Contract.** Once nothing uses the old one, drop it.
 
 In PostgreSQL most forms of `ALTER TABLE` take a lock that blocks everything on the table, so how long it takes matters. Adding a column with a constant default does not rewrite the table. A check or foreign key can be added as `NOT VALID` and validated later under a weaker lock. `CREATE INDEX CONCURRENTLY` allows writes while it builds, but cannot run inside a transaction block.
 
-A statement waiting for a strong lock also holds up others that queue behind it. Set `lock_timeout` so a migration gives up and tries again instead of stalling the site.
+A statement waiting for a strong lock also holds up others that queue behind it. Set `lock_timeout` so a migration gives up instead of stalling the site. Your script then retries.
 
 A backfill should be safe to stop and start. Save this as `backfill.mjs`:
 
@@ -125,7 +125,7 @@ A rollback brings back code that needs the old column. Wait until you would no l
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** It waited for a lock behind a long transaction, and new queries queued behind it. Set a lock timeout, retry, and check for long transactions first.
+**Strong answer.** Often it waited for a lock behind a long transaction, and new queries queued behind it. Or the statement rewrote or scanned a large table while holding the lock. Set a lock timeout, retry and check for long transactions first.
 
 **Follow-ups**
 
@@ -133,7 +133,7 @@ A rollback brings back code that needs the old column. Wait until you would no l
 
 **Red flags**
 
-- "The table is just big."
+- Blaming size without checking locks.
 
 </details>
 

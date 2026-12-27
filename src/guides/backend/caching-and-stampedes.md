@@ -36,7 +36,8 @@ export function createCache({ load, freshMs, staleMs, now = Date.now }) {
     if (!loading.has(key)) {
       loading.set(key, (async () => {
         try {
-          const value = await load(key);
+          // start in a later microtask, so a loader that throws at once still clears the entry
+          const value = await Promise.resolve().then(() => load(key));
           entries.set(key, { value, at: now() });
           return value;
         } finally {
@@ -69,7 +70,9 @@ let loads = 0;
 const get = createCache({ load: async () => `v${++loads}`, freshMs: 100, staleMs: 100, now: () => time });
 console.log(await Promise.all([get('a'), get('a'), get('a')]), 'loads', loads);
 time = 150;
-console.log(await get('a'), 'then', await get('a'), 'loads', loads);
+console.log('stale', await get('a'));
+await new Promise((resolve) => setTimeout(resolve, 0)); // the refresh finishes
+console.log('then', await get('a'), 'loads', loads);
 time = 1000;
 console.log(await get('a'), 'loads', loads);
 ```
@@ -78,11 +81,14 @@ It prints:
 
 ```text
 [ 'v1', 'v1', 'v1' ] loads 1
-v1 then v2 loads 2
+stale v1
+then v2 loads 2
 v3 loads 3
 ```
 
-This joins loads inside one process. Across many servers, a short lock such as Redis `SET` with `NX` and an expiry lets one of them load. Redis notes that this simple lock is weaker than its Redlock algorithm, so treat it as a way to reduce load, not as a guarantee.
+If a background refresh fails, the old value is served and the next request tries again, so a real system adds a pause between tries.
+
+This joins loads inside one process. Across many servers, a short lock such as Redis `SET` with `NX` and an expiry lets one of them load. Give the lock a random value and release it only if the value still matches. Redis notes that this simple lock is weaker than its Redlock algorithm, so treat it as a way to reduce load, not as a guarantee.
 
 ## Where it breaks in production
 
@@ -135,7 +141,7 @@ Every request reaches the database at once. Know whether it survives that, and l
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** Join concurrent loads, serve the stale value while one request refreshes and spread expiry times.
+**Strong answer.** Join concurrent loads and serve the stale value while one request refreshes. Across servers, use a short lock. Spread expiry times so that other keys do not expire together.
 
 **Follow-ups**
 
@@ -168,4 +174,4 @@ Every request reaches the database at once. Know whether it survives that, and l
 
 **Exercise.** Make the lifetime of each entry random between 90 and 110 percent of `freshMs`, with the random function passed in.
 
-**Expected result.** With a fixed random function the test is repeatable, and entries loaded together expire at different times.
+**Expected result.** Pass a scripted function that returns 0 and then 1. Two entries loaded together expire at different times, and the test is repeatable.

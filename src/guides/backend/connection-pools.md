@@ -30,7 +30,7 @@ total = instances x processes per instance x pool size
 
 When all connections are lent, callers wait. In `node-postgres` the default wait has no time limit, so set `connectionTimeoutMillis`.
 
-Save this as `pool.mjs`:
+This models the limit only, not the reuse of connections. Save this as `pool.mjs`:
 
 ```js
 export function createPool({ max, waitMs }) {
