@@ -408,6 +408,10 @@ module.exports = function (eleventyConfig) {
     (slugs || []).map((s) => manifest.cases.find((c) => c.slug === s)).filter((c) => c && c.status === 'live')
   );
   eleventyConfig.addFilter('absoluteSrc', (html) => String(html || '').replaceAll('src="/', `src="${site.origin}/`));
+  eleventyConfig.addCollection('guides', (api) =>
+    api.getFilteredByGlob('./src/guides/*/*.md')
+      .sort((a, b) => (a.data.order || 99) - (b.data.order || 99) || a.data.title.localeCompare(b.data.title))
+  );
   eleventyConfig.addCollection('writing', (api) =>
     api.getFilteredByGlob('./src/writing/*/index.md').sort((a, b) => b.date - a.date)
   );

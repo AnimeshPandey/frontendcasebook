@@ -21,6 +21,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { createRequire } from 'module';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MANIFEST_PATH = path.join(ROOT, 'src/_data/manifest.json');
@@ -65,6 +66,18 @@ function buildBookEntries() {
   }));
 }
 
+function buildGuideEntries() {
+  const matter = createRequire(import.meta.url)('gray-matter');
+  const dir = path.join(ROOT, 'src/guides');
+  const areas = new Map(JSON.parse(fs.readFileSync(path.join(ROOT, 'src/_data/guideAreas.json'), 'utf8')).map((a) => [a.id, a.title]));
+  return fs.readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('.md')).sort().map((f) => {
+    const { data } = matter(fs.readFileSync(path.join(dir, f), 'utf8'));
+    const [area, file] = f.split(path.sep);
+    const slug = file.replace(/\.md$/, '');
+    return { type: 'guide', slug, title: data.title, principle: data.description, track: area, area: areas.get(area), url: `/guides/${area}/${slug}/` };
+  });
+}
+
 function main() {
   const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
   const library = JSON.parse(fs.readFileSync(LIBRARY_PATH, 'utf8'));
@@ -73,11 +86,12 @@ function main() {
     cases: buildCaseEntries(manifest),
     library: buildLibraryEntries(library),
     book: buildBookEntries(),
+    guides: buildGuideEntries(),
   };
 
   fs.mkdirSync(path.dirname(OUT_PATH), { recursive: true });
   fs.writeFileSync(OUT_PATH, JSON.stringify(out) + '\n');
-  console.log(`✓ Wrote ${OUT_PATH} (${out.cases.length} cases, ${out.library.length} library entries, ${out.book.length} book chapters)`);
+  console.log(`✓ Wrote ${OUT_PATH} (${out.cases.length} cases, ${out.library.length} library entries, ${out.book.length} book chapters, ${out.guides.length} guides)`);
 }
 
 main();
