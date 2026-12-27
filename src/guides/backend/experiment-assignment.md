@@ -17,13 +17,13 @@ related:
 
 ## In brief
 
-An experiment compares two groups that should differ only in what you changed. Most bad results come from plumbing: the groups are not alike, the same people are always in B, or some of one group is never counted.
+An experiment compares two groups that should differ only in what you changed. Many bad results come from plumbing: the groups are not alike, the same people are always in B, or some of one group is never counted.
 
 ## How it works
 
 Assign with a hash of the experiment name and a stable id. The same person gets the same variant on every server without storing anything, and a different experiment shuffles people again. Decide on the server, so the first paint is already the right one and nothing swaps after it.
 
-Log an exposure when the person actually gets the variant, the same way for both groups. Then, before any result, check the split. If you asked for half and half and got something that chance would not produce, stop. This is a sample ratio mismatch. Microsoft reported that about 6% of its experiments had one.
+Log an exposure when the person actually gets the variant, the same way for both groups, and count people, not events. Then, before any result, check the split. If you asked for half and half and got something that chance would not produce, stop. This is a sample ratio mismatch. Microsoft reported that about 6% of its experiments had one, and it stops a result when p is below 0.0005.
 
 Save this as `assign.mjs`:
 
@@ -38,6 +38,7 @@ export const variant = (experiment, id, share = 0.5) => (point(experiment, id) <
 
 // chi squared against the planned split; 12.116 is p = 0.0005 with one degree of freedom
 export function mismatch(a, b, share = 0.5) {
+  if (a + b === 0 || share <= 0 || share >= 1) throw new RangeError('nothing to compare');
   const expectedB = (a + b) * share;
   const expectedA = a + b - expectedB;
   const chi = (a - expectedA) ** 2 / expectedA + (b - expectedB) ** 2 / expectedB;
@@ -74,7 +75,9 @@ logged { a: 49853, b: 48642, chi: 14.9, stop: true }
 also B in search 50%
 ```
 
-These are simulated people. Losing 3% of one group looks small and is enough to stop the test, because those who left are not a random 3%.
+These are simulated people. At this size, losing 3% of one group is usually caught. With a few thousand people it usually is not, so passing the check does not prove the data is sound. The loss matters because those who left are not a random 3%.
+
+A split that passes is only the start. Decide how many people you need before you begin, and which one measure decides.
 
 ## Where it breaks in production
 
@@ -110,7 +113,7 @@ Old experiments leave two code paths. Give each one an owner and an end date.
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** So one person always gets the same variant, and so a second experiment splits people independently. With only the id, the same half would be B everywhere.
+**Strong answer.** So one person always gets the same variant, and so a second experiment splits people independently. With only the id, the same half would be B everywhere. Raising B from 10% to 50% this way keeps the first 10% in B, but the people who move have already seen A.
 
 **Follow-ups**
 

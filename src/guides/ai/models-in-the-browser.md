@@ -6,6 +6,10 @@ checked: 2026-12-27
 sources:
   - name: "Chrome: The Prompt API"
     url: https://developer.chrome.com/docs/ai/prompt-api
+  - name: "Chrome: Get started with built-in AI"
+    url: https://developer.chrome.com/docs/ai/get-started
+  - name: "Chrome: Built-in model management"
+    url: https://developer.chrome.com/docs/ai/understand-built-in-model-management
   - name: "Chrome: Built-in AI API status"
     url: https://developer.chrome.com/docs/ai/built-in-apis
   - name: "Transformers.js documentation"
@@ -24,16 +28,17 @@ A model can run on the person's own device. Text does not leave it, there is no 
 
 ## How it works
 
-There are two routes. Chrome has built-in APIs backed by a model it downloads and shares between sites. Or you ship a model yourself with a library such as Transformers.js, which runs on the CPU through WebAssembly by default and on the GPU through WebGPU if you ask.
+There are two routes. Chrome has built-in APIs backed by a model that the browser downloads and manages. Or you ship a model yourself with a library such as Transformers.js, which runs on the CPU through WebAssembly by default and on the GPU through WebGPU if you ask.
 
-In Chrome the Prompt API is available to web pages from Chrome 148, the Summarizer from 138, and Writer, Rewriter and Proofreader are still developer trials. For the model-backed APIs, Chrome's documentation asks for a desktop system, at least 22 GB of free space and either more than 4 GB of video memory or 16 GB of RAM with 4 cores. Phones are not supported.
+In Chrome the Prompt API is available to web pages from Chrome 148, the Summarizer from 138, and Writer, Rewriter and Proofreader are still developer trials. For the Prompt, Summarizer, Writer, Rewriter and Proofreader APIs, Chrome's documentation asks for a desktop system, at least 22 GB of free space and either more than 4 GB of video memory or 16 GB of RAM with 4 cores. Phones are not supported.
 
-`availability()` answers with one of four states: unavailable, downloadable, downloading or available. Ask it with the same options you will prompt with. The object existing proves little: in a headless Chrome 159 on our test Mac, `LanguageModel` existed and answered `unavailable`.
+`availability()` answers with one of four states: unavailable, downloadable, downloading or available. Ask it with the same options you will prompt with. The object existing does not mean a model is ready.
 
 Save this as `route.mjs`:
 
 ```js
-// Use the on-device model when it is ready. Otherwise use the server. Never wait on a download.
+// Use the on-device model when it is ready. Otherwise use the server. Never wait on a download:
+// starting one belongs in a click handler of its own.
 const LABELS = ['bug', 'billing', 'other'];
 const OPTIONS = {
   expectedInputs: [{ type: 'text', languages: ['en'] }],
@@ -44,7 +49,8 @@ export async function classify(text, { ai = globalThis.LanguageModel, server, si
   let session;
   try {
     if (ai && (await ai.availability(OPTIONS)) === 'available') {
-      session = await ai.create({ ...OPTIONS, signal });
+      const task = `Classify the support message as one of: ${LABELS.join(', ')}.`;
+      session = await ai.create({ ...OPTIONS, initialPrompts: [{ role: 'system', content: task }], signal });
       const schema = { type: 'string', enum: LABELS };
       const label = JSON.parse(await session.prompt(text, { responseConstraint: schema, signal }));
       if (LABELS.includes(label)) return { label, ran: 'device' };
@@ -54,6 +60,7 @@ export async function classify(text, { ai = globalThis.LanguageModel, server, si
   } finally {
     session?.destroy();
   }
+  signal?.throwIfAborted();
   return { label: await server(text, signal), ran: 'server' };
 }
 ```
@@ -96,7 +103,11 @@ The check uses a stand-in model, so it tests your routing and not the model. Tes
 
 ### The first use is a download
 
-If the state is `downloadable`, creating a session starts the download and Chrome requires a user action such as a click. Ask first, show progress and keep the server path working meanwhile. Do not start a large download on a metered connection.
+If the state is `downloadable`, creating a session starts the download and Chrome requires a user action such as a click. `classify` never does that, so offer the download from your own button. Ask first, show progress and keep the server path working meanwhile. Do not start a large download on a metered connection.
+
+### The model disappears
+
+Chrome can remove the model, for example when disk space runs low or it has not been used. Check availability each time and keep the server path tested.
 
 ### The conversation loses its start
 
@@ -114,9 +125,9 @@ Cross origin frames need `allow="language-model"`, Web Workers cannot use the Pr
 
 | Choice | Gain | Cost |
 |---|---|---|
-| Built-in model | No download of your own | One browser, strict hardware needs, a model you cannot choose |
+| Built-in model | No download of your own | Few browsers, strict hardware needs, a model you cannot choose |
 | Your own model on WebAssembly | Runs in most browsers | Slow for anything large, a download per site |
-| Your own model on WebGPU | Much faster | Not every browser or device has it |
+| Your own model on WebGPU | Uses the graphics processor | Not every browser or device has it |
 | Server model | Same result for everyone | A cost per call and text leaves the device |
 
 ## Interview questions

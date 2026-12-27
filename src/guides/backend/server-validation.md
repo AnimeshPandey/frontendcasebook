@@ -41,11 +41,19 @@ admin true
 One request changed the role and replaced the object's prototype. The fix names what may change. Save this as `update.mjs`:
 
 ```js
+// no control characters, no unpaired surrogates, and something other than spaces and invisible marks
+const text = (v, max) => typeof v === 'string' && v.length <= max && v.isWellFormed()
+  && !/\p{Cc}/u.test(v) && /[^\s\p{Cf}]/u.test(v);
 const RULES = {
-  name: (v) => typeof v === 'string' && v.trim().length >= 1 && v.length <= 80,
+  name: (v) => text(v, 80), // 80 UTF-16 units, the way .length counts
   newsletter: (v) => typeof v === 'boolean',
 };
-const problem = (errors) => ({ type: 'about:blank', title: 'Unprocessable Content', status: 422, errors });
+const problem = (errors) => ({
+  type: 'https://api.example.com/problems/invalid-fields',
+  title: 'Some fields were not accepted',
+  status: 422,
+  errors,
+});
 
 export function parseUpdate(body) {
   if (typeof body !== 'object' || body === null || Array.isArray(body)) {
@@ -73,6 +81,8 @@ for (const raw of [
   '{"__proto__":{"canRefund":true}}',
   '{"name":["a","b"]}',
   '{"name":"   "}',
+  '{"name":"\\u200b"}',
+  '{"name":"a\\u0000b"}',
   '[1]',
 ]) {
   const { value, problem } = parseUpdate(JSON.parse(raw));
@@ -88,12 +98,18 @@ It prints:
 {"__proto__":{"canRefund":true}} __proto__: This field cannot be changed here.
 {"name":["a","b"]} name: Check this value.
 {"name":"   "} name: Check this value.
+{"name":"\u200b"} name: Check this value.
+{"name":"a\u0000b"} name: Check this value.
 [1] : Send a JSON object.
 ```
 
-Send the problem object as `application/problem+json`. RFC 9457 lets you add members such as `errors`, which a form can map to its fields.
+Send the problem object as `application/problem+json`. RFC 9457 lets a problem type define extra members such as `errors`, so give the type your own address and document it. A form can map each error to its field.
 
 ## Where it breaks in production
+
+### The body is too big to parse safely
+
+Limit the size of a request before reading it into memory and parsing it.
 
 ### The check is only in the browser
 
@@ -161,7 +177,7 @@ Name the field and what to fix. Do not return stack traces, queries or whether s
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** The server owns them and publishes them, for example as an OpenAPI or JSON Schema description that clients generate from. Errors carry stable codes. Rules that need data stay on the server. Tightening a rule is a breaking change, so measure who would fail before enforcing it.
+**Strong answer.** The server owns them and publishes them, for example as an OpenAPI or JSON Schema description that clients generate from. Errors carry stable codes, so clients do not match on message text. Rules that need data stay on the server. Tightening a rule is a breaking change, so measure who would fail before enforcing it.
 
 **Follow-ups**
 

@@ -34,14 +34,18 @@ Save this as `ingest.mjs`:
 // Accept a batch from a browser: known names only, one count per id, server time.
 const NAMES = new Set(['page_view', 'add_to_cart']);
 const DAY = 24 * 60 * 60 * 1000;
+const validId = (id) => typeof id === 'string' && id.length > 0 && id.length <= 64;
 
 export function ingest(batch, { seen, receivedAt }) {
   const accepted = [];
   const rejected = [];
-  for (const event of Array.isArray(batch?.events) ? batch.events.slice(0, 100) : []) {
+  // refuse a batch that is too big as a whole, so nothing is dropped without the client knowing
+  if (!Array.isArray(batch?.events) || batch.events.length > 100) return { accepted, rejected: ['send 1 to 100 events'] };
+  for (const event of batch.events) {
+    const timed = Number.isFinite(batch.sentAt) && Number.isFinite(event?.at);
     const age = batch.sentAt - event?.at; // two readings of the same clock
-    if (typeof event?.id !== 'string' || !NAMES.has(event.name)) rejected.push('unknown event');
-    else if (!Number.isFinite(age) || age < 0 || age > DAY) rejected.push('bad time');
+    if (!validId(event?.id) || !NAMES.has(event.name)) rejected.push('unknown event');
+    else if (!timed || age < 0 || age > DAY) rejected.push('bad time');
     else if (seen.has(event.id)) rejected.push('duplicate');
     else {
       seen.add(event.id);
@@ -86,7 +90,9 @@ It prints:
 
 The price the client sent is dropped, because the server copies only the fields it expects. `purchase` is not on the browser list at all: money events should come from the system that took the money.
 
-The set in memory is for the example. In production keep ids in a shared store with an expiry, or deduplicate by id in the warehouse.
+The set in memory is for the example. In production keep ids in a shared store with an expiry, and save the id and the event in one transaction, so a failed write is not later treated as a duplicate. Deduplicating by id in the warehouse also works.
+
+When a batch must be confirmed, send it with `fetch` and `keepalive`, which lets you read the response and has the same 64 KiB limit. A beacon gives no answer. Set `sentAt` again on every attempt.
 
 ## Where it breaks in production
 
@@ -100,11 +106,11 @@ A network error does not say whether the server got the data. Without an id, sen
 
 ### Anyone can post anything
 
-The endpoint is public. Limit body size and rate, allow known names, cap string lengths, drop unknown fields and keep bot traffic apart. Never let an event from a browser grant anything.
+The endpoint is public. Limit body size before parsing and limit the rate, allow known names, cap string lengths, drop unknown fields and keep bot traffic apart. Never let an event from a browser grant anything.
 
 ### Some browsers block it
 
-Content blockers stop some analytics requests, so counts are a sample. Compare with server logs before trusting a drop or a rise.
+Content blockers stop some analytics requests, and the people who block are not a random group. Counts are too low and skewed. Compare with server logs before trusting a drop or a rise.
 
 ## Trade-offs
 
