@@ -1,0 +1,199 @@
+---
+description: "Placeholder text used as the label vanishes when people type, so they cannot check their answers. It is faint too. Give every field a label that stays."
+slug: placeholder-was-the-only-label
+story: true
+relatedCases:
+  - slug: autocomplete-attributes
+  - slug: aria-live-polite-errors
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Which box was the door code?</h2>
+  <div class="tone-junior">
+    <p>
+      Grace fills a delivery form and looks back before paying. Three boxes hold three numbers and nothing says which is which.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Each input has a <code>placeholder</code> and no <code>label</code>. The only words on screen disappeared with the first keystroke.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The pattern looks clean in a mockup, which shows empty fields. Review, errors and autofill all happen on filled ones.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">An input has only a placeholder. What do you see after typing in it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The placeholder moves above the box</button>
+    <button class="case-check__opt" data-correct>Only your text, with no prompt</button>
+    <button class="case-check__opt">The placeholder stays behind your text</button>
+  </div>
+  <p class="case-check__why">A placeholder shows only while the field is empty.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A label stays</h2>
+  <div class="tone-junior">
+    <p>
+      Use a <code>label</code> element for the name of the field. It stays visible, and clicking it puts the cursor in the box.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Join them with <code>for</code> and <code>id</code>, or wrap the input. Keep <code>placeholder</code> for an example of the format, and put rules that matter in visible text tied with <code>aria-describedby</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Make the label part of the field component, not optional. An accessibility scan may pass a placeholder-only field because a browser can use it as a name of last resort, so a lint rule or review must catch what the scan lets through.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">The placeholder attribute should not be used as an alternative to a label.</p>
+  <p class="case-pin__src">Source: <a href="https://html.spec.whatwg.org/multipage/input.html#the-placeholder-attribute" rel="noopener noreferrer">HTML Standard</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The clean redesign</h2>
+  <div class="tone-junior">
+    <p>
+      The team is invented. Chiamaka's mockup moved every label inside its box to save space. Everyone liked the empty form.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>The field went back to this:</p>
+    <pre class="case-code"><code>&lt;label for="door"&gt;Door code&lt;/label&gt;
+&lt;input id="door" name="door" aria-describedby="door-help"&gt;
+&lt;p id="door-help"&gt;4 digits. Leave empty if there is none.&lt;/p&gt;</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Support tickets had mentioned wrong PIN codes for weeks. With labels back, the team could also show an error that named the field, where before it could only say that something was wrong.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which field can still be identified after it is filled?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>&lt;input placeholder="Email"&gt;</code></button>
+    <button class="case-check__opt" data-correct><code>&lt;label&gt;Email &lt;input&gt;&lt;/label&gt;</code></button>
+    <button class="case-check__opt"><code>&lt;input title="Email"&gt;</code></button>
+  </div>
+  <p class="case-check__hint">Which words are still visible?</p>
+  <p class="case-check__why">Only the label is text that stays on screen.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Placeholder-only fields lose their names once filled (broken) vs. labelled fields keep them (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Fill it, then check it</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Fill in my answers" on each side, then say which box is which.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Try it with your eyes away for a minute. Memory is what the placeholder version depends on.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Autofill makes it worse: the fields are filled before the person ever reads a prompt.
+    </p>
+  </div>
+
+  {% demo {"title":"A delivery form named by placeholders (broken) or by labels (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It fills a form and shows whether you can still tell the fields apart.","broken":"Placeholders only","fixed":"Labels","label":"Showing: Labels"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Contrast, floating labels and hidden labels</h2>
+  <div class="tone-junior">
+    <p>
+      Placeholder text is faint by design, so it is not read as an answer. That also makes it hard to read.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A floating label that moves above the box on focus keeps the name visible, if it really stays and is a real <code>label</code>. Check it with autofill and at 200% text size.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A visually hidden label helps people who use a screen reader or voice control. It suits a single search box with a Search button beside it, not a form of several similar fields.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What is a placeholder for?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The name of the field</button>
+    <button class="case-check__opt" data-correct>An example of the expected input</button>
+    <button class="case-check__opt">The error message</button>
+  </div>
+  <p class="case-check__why">The name belongs in a label.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What does clicking a label do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Focuses its field</button>
+    <button class="case-check__opt">Clears its field</button>
+    <button class="case-check__opt">Submits the form</button>
+  </div>
+  <p class="case-check__why">It also makes the target larger.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Why can a scan pass a placeholder-only field?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Scans skip inputs</button>
+    <button class="case-check__opt" data-correct>It can serve as a name of last resort</button>
+    <button class="case-check__opt">The rule needs a form element</button>
+  </div>
+  <p class="case-check__why">The field has a name in the accessibility tree and still fails people who look at it.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Every field gets a label you can see.</div>
+        <div class="tone-mid">Labels name, placeholders hint, help text is linked with <code>aria-describedby</code>.</div>
+        <div class="tone-staff">Build the label into the component and do not trust the scan alone.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

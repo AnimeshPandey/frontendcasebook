@@ -81,3 +81,28 @@ test('a logged object shows the later value, a logged copy does not', async ({ p
     await expect(demo.getByRole('status')).toContainText(`"total":${total}`);
   }
 });
+
+test('a tab opened after a slow wait is blocked, one opened first is not', async ({ page }) => {
+  for (const [state, answer] of [['broken', 'Blocked.'], ['fixed', 'The receipt opens.']] as const) {
+    const demo = await openDemo(page, 'new-tab-blocked-after-await', state);
+    await demo.getByRole('button', { name: 'Server takes 8 seconds' }).click();
+    await expect(demo.getByRole('status')).toContainText(answer);
+  }
+});
+
+test('the printed invoice keeps the menu out and repeats its headings', async ({ page }) => {
+  for (const [state, menus, headings] of [['broken', 1, 1], ['fixed', 0, 2]] as const) {
+    const demo = await openDemo(page, 'invoice-prints-with-the-menu', state);
+    await expect(demo.getByText('Home · Orders · Account')).toHaveCount(menus);
+    await expect(demo.getByText('Item · Price')).toHaveCount(headings);
+  }
+});
+
+test('filled placeholder fields have no visible names, labelled fields do', async ({ page }) => {
+  for (const [state, labels] of [['broken', 0], ['fixed', 3]] as const) {
+    const demo = await openDemo(page, 'placeholder-was-the-only-label', state);
+    await demo.getByRole('button', { name: 'Fill in my answers' }).click();
+    await expect(demo.locator('label')).toHaveCount(labels);
+    await expect(demo.locator('input').first()).not.toHaveValue('');
+  }
+});
