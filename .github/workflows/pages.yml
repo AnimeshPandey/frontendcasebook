@@ -106,7 +106,14 @@ jobs:
 
       - run: tar -xzf "$RUNNER_TEMP/site.tar.gz"
 
+      # Equal shards put the slow WebKit layout tests together: one shard ran 17 minutes
+      # while others ran 4. These weights give each shard a similar running time, measured
+      # on 27 December 2026. They only move tests between shards: e2e-total still checks
+      # the count. A different shard count needs as many weights. PWTEST_SHARD_WEIGHTS is
+      # internal to Playwright; if an upgrade drops it, shards go back to equal sizes.
       - name: End-to-end tests
+        env:
+          PWTEST_SHARD_WEIGHTS: '683:519:430:299:146:547'
         run: |
           npx playwright install --with-deps chromium webkit firefox
           npm run test:e2e -- --shard=${{ matrix.shard }}/${{ strategy.job-total }} --reporter=list,blob
