@@ -32,7 +32,7 @@ test.describe('Casebook writing', () => {
       await expect(page.locator('.writing-index__empty')).toContainText('first write-up');
       await expect(nav.getByRole('link', { name: /^Writing/, includeHidden: true })).toHaveCount(0);
     } else {
-      await expect(page.locator('.writing-list__item')).toHaveCount(posts.length);
+      await expect(page.locator('.entry')).toHaveCount(posts.length);
       await expect(nav.getByRole('link', { name: /^Writing/, includeHidden: true })).toHaveAttribute('aria-current', 'page');
     }
   });

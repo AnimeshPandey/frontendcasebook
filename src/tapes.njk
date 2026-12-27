@@ -5,7 +5,8 @@ title: "Nasty tapes: broken agent streams to test a chat screen with"
 description: "Sixteen small agent streams that arrive broken, from words cut in half to an approval that has expired, each with what a good interface does. Free to use, MIT."
 permalink: /tapes/index.html
 ---
-<div class="casebook-about writing-index">
+{% from "partials/entry.njk" import entry %}
+<div class="casebook-about writing-index entry-page">
   <h1>Nasty tapes</h1>
   <p>Chat screens are usually tried with polite streams. These arrive broken. Each file is one scripted run of <a href="https://docs.ag-ui.com/">AG-UI</a> style events with timings: play it into your screen with <a href="https://github.com/AnimeshPandey/frontendcasebook/tree/main/packages/agent-tape">agent-tape</a>, or read the JSON and feed it to your own mock. MIT licence.</p>
 
@@ -21,13 +22,9 @@ globalThis.fetch = mockFetch(createAgent(tape)); // now point your chat screen a
   {% for group in nastyTapes %}
   <h2>{{ group.title }}</h2>
   <p class="article__meta">From the challenge <a href="{{ ('/challenges/' ~ group.slug ~ '/') | url }}">{% for c in challengeList %}{% if c.slug == group.slug %}{{ c.title }}{% endif %}{% endfor %}</a></p>
-  <ul class="writing-list" role="list">
+  <ul class="entry-list" role="list">
     {% for t in group.tapes %}
-    <li class="writing-list__item">
-      <h3><a href="https://github.com/AnimeshPandey/frontendcasebook/blob/main/packages/agent-tape/nasty/{{ t.file }}">{{ t.title }}</a></h3>
-      <p>{{ t.expect }}</p>
-      <p class="article__meta">{{ t.file }}</p>
-    </li>
+    {{ entry('https://github.com/AnimeshPandey/frontendcasebook/blob/main/packages/agent-tape/nasty/' + t.file, t.title, t.expect, t.file, 3) }}
     {% endfor %}
   </ul>
   {% endfor %}
