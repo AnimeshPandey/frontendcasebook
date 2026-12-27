@@ -1,0 +1,28 @@
+---
+pagination:
+  data: guideAreas
+  size: 1
+  alias: guideArea
+  addAllPagesToCollections: true
+layout: layouts/casebook-layout.njk
+navActive: guides
+schemaType: CollectionPage
+eleventyComputed:
+  title: "{{ guideArea.title | safe }} guides"
+  description: "{{ guideArea.description | safe }}"
+permalink: /guides/{{ guideArea.id }}/index.html
+---
+<link rel="stylesheet" href="{{ '/assets/css/guides.css' | url }}?v=__AP_BUILD_ID__" />
+<div class="casebook-about writing-index guide-index">
+  <p class="article__kicker"><a href="{{ '/guides/' | url }}">Guides</a></p>
+  <h1>{{ title }}</h1>
+  <p>{{ description }}</p>
+  <ol class="writing-list" role="list">
+    {% for g in collections.guides %}{% if g.data.area == guideArea.id %}
+    <li class="writing-list__item">
+      <h2><a href="{{ g.url | url }}">{{ g.data.title }}</a></h2>
+      <p>{{ g.data.description }}</p>
+    </li>
+    {% endif %}{% endfor %}
+  </ol>
+</div>
