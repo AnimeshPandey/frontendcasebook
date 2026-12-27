@@ -24,6 +24,8 @@
     <span class="reading-card__skel-bar reading-card__skel-bar--line"></span>
   </div>
 
+  {# On /library/ the entries are rows, with the title first. Company pages keep cards. #}
+  {% set header %}
   <header class="reading-card__header">
     {# Real catalog number — this entry's actual 1-based position in the
        library's canonical order (entry.catalogNo, stamped once onto each
@@ -45,6 +47,8 @@
       <span class="reading-card__cat-chip reading-card__cat-chip--{{ cat }}">{{ cat | replace("-", " ") }}</span>
     {% endfor %}
   </header>
+  {% endset %}
+  {% if not cardRow %}{{ header | safe }}{% endif %}
 
   <h3 class="reading-card__title">
     {% if entry.linkStatus == 'dead' %}
@@ -63,6 +67,8 @@
     </a>
     {% endif %}
   </h3>
+
+  {% if cardRow %}{{ header | safe }}{% endif %}
 
   {% if entry.linkStatus == 'archived' %}
     <p class="reading-card__link-note">The original page is gone, so this opens a copy saved by the Internet Archive.</p>
