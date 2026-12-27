@@ -1,0 +1,205 @@
+---
+description: "Your monitoring says a task took 150 ms and cannot say which code ran. Long animation frame entries name the script, the function and how it was called."
+slug: long-task-names-no-script
+story: true
+relatedCases:
+  - slug: inp-long-tasks
+  - slug: rum-vs-lab
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Slow, and nobody to blame</h2>
+  <div class="tone-junior">
+    <p>
+      Ifeoma's shop records every time the page freezes. The records say "150 ms" and nothing more. The click is slow on customers' phones and fast on her laptop.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The team collects <code>longtask</code> entries from real users. Each one gives a duration and which frame it happened in. None of them names a script, so the report is a count of freezes with no owner.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Field data without attribution turns into argument: the tag owner blames the framework, the framework owner blames the tag. The unit worth recording is the late frame, with the scripts inside it.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A Long Tasks entry reports a 150 ms task. What does it tell you about the code?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The function that ran longest</button>
+    <button class="case-check__opt" data-correct>Which frame held it, not which code</button>
+    <button class="case-check__opt">The file and line of each call</button>
+  </div>
+  <p class="case-check__why">It can name the container, such as the page itself or an iframe. It does not name the script or the function.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Record the late frame, with its scripts</h2>
+  <div class="tone-junior">
+    <p>
+      A long animation frame is a screen update delayed by more than 50&nbsp;ms. The browser can tell you which function started each piece of work in it, and how long that took.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Observe <code>long-animation-frame</code>. Each entry has <code>duration</code>, <code>blockingDuration</code> and a list of <code>scripts</code> that ran over 5&nbsp;ms, each with its function name, source URL, character position and invoker.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Sample entries from the field, keep those with an interaction and a high <code>blockingDuration</code>, and group by source URL and function. That turns INP work into a ranked list with owners. It is Chromium only, so treat other browsers as unmeasured, not as fast.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Long animation frames are a Chromium feature, shipped from Chrome 123.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.chrome.com/docs/web-platform/long-animation-frames" rel="noopener noreferrer">Chrome: Long Animation Frames API</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Two small listeners</h2>
+  <div class="tone-junior">
+    <p>
+      The team is invented. Each of them had timed their own listener and found it under 100&nbsp;ms. Both ran on the same click, one after the other, so the page waited for both.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>The recorder they added is short:</p>
+    <pre class="case-code"><code>new PerformanceObserver((list) =&gt; {
+  for (const frame of list.getEntries()) {
+    if (frame.blockingDuration &lt; 50) continue;
+    report(frame.scripts.map((s) =&gt; ({
+      fn: s.sourceFunctionName, url: s.sourceURL,
+      invoker: s.invoker, ms: Math.round(s.duration),
+    })));
+  }
+}).observe({ type: 'long-animation-frame' });</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The first field report had a surprise the lab never showed: a tag manager snippet with a URL and no function name. Cross-origin scripts loaded without CORS give only their source URL. Loading it with <code>crossorigin="anonymous"</code>, where its host allows that, brings the name back.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">You want to know which of your functions made a click slow, from real users. What do you observe?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>longtask</code></button>
+    <button class="case-check__opt" data-correct><code>long-animation-frame</code></button>
+    <button class="case-check__opt"><code>paint</code></button>
+  </div>
+  <p class="case-check__hint">Which entry has a <code>scripts</code> list?</p>
+  <p class="case-check__why">Only the long animation frame entry carries a list of scripts with function names and invokers.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A long task entry says how long and nothing about the code (broken) vs. a long animation frame entry names each script (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Click, then read the record</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Add to basket" on each side and compare what is written down. It needs Chrome or Edge.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      These are your browser's own entries, not a script of what should happen. The two listeners really are busy for that long.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Both listeners run in one task, so the long task count is one. The frame entry keeps them apart, which is what you need to decide who yields first.
+    </p>
+  </div>
+
+  {% demo {"title":"The same slow click recorded as a long task (broken) or a long animation frame (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It records one slow click twice, once with each API.","broken":"Long task entry","fixed":"Long animation frame entry","label":"Showing: Long animation frame entry"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>What the entry cannot see</h2>
+  <div class="tone-junior">
+    <p>
+      A frame can be slow with no scripts listed. Heavy layout and painting take time too.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>forcedStyleAndLayoutDuration</code> on a script is time it spent making the browser lay out early, usually by reading a size after changing a style. A large value points at layout thrash and not at slow JavaScript. The function name is the entry point: if your click handler calls a slow helper, you see the handler, not the helper.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Attribution covers scripts on the main thread of the page and its same-origin iframes. Cross-origin iframes, workers and extensions are left out even when they make a frame slow. A promise entry also gathers every handler of the same promise into one script, so read those names with care.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What makes an animation frame "long"?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It missed one 16 ms frame</button>
+    <button class="case-check__opt" data-correct>Its update was delayed over 50 ms</button>
+    <button class="case-check__opt">A script in it ran over 200 ms</button>
+  </div>
+  <p class="case-check__why">The threshold is 50 ms, the same as for long tasks.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What does <code>blockingDuration</code> measure?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Time input was held up</button>
+    <button class="case-check__opt">Time spent downloading scripts</button>
+    <button class="case-check__opt">The length of the whole frame</button>
+  </div>
+  <p class="case-check__why">It adds up the parts of long work beyond 50 ms. A higher number means input is more likely to wait. It is not the exact wait.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A script entry has a URL and no function name. What is a likely reason?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The function was too fast</button>
+    <button class="case-check__opt" data-correct>Cross-origin, loaded without CORS</button>
+    <button class="case-check__opt">The page has no source maps</button>
+  </div>
+  <p class="case-check__why">For such scripts the browser gives only the source URL.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">To find slow code, record <code>long-animation-frame</code> entries, not only long tasks.</div>
+        <div class="tone-mid">Group by function and URL, filter on blocking time, and remember it is Chromium only.</div>
+        <div class="tone-staff">Attribution turns INP from a shared complaint into work with an owner.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
