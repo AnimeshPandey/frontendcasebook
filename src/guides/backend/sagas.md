@@ -16,13 +16,13 @@ related:
 
 ## In brief
 
-Placing an order can reserve stock in one service, charge a card in another and book a courier in a third. No database transaction covers all three. A saga runs them as local transactions and, when one fails, runs compensating actions for the ones before.
+Placing an order can reserve stock in one service, charge a card in another and book a courier in a third. No local transaction covers all three. A saga runs them as local transactions and, when one fails, runs compensating actions for the ones before.
 
 ## How it works
 
 In an orchestrated saga one component tells each service what to do and records where it has got to. In a choreographed saga each service reacts to the events of the last. A compensation is a new action, such as a refund or releasing a reservation. It does not erase history.
 
-The difficult case is a step that times out. You do not know whether it happened, so undo it as well, and write every compensation so it is safe to run twice and safe to run when the step never happened.
+The difficult case is a step that times out. You do not know whether it happened. First ask for its status, or retry with the same key. If you still cannot tell, undo it too. A charge that was still on its way can land after the undo, so the service must refuse it or you must find it later by reconciling. Write every compensation so it is safe to run twice and safe to run when the step never happened.
 
 Save this as `saga.mjs`:
 
@@ -52,7 +52,7 @@ const world = { stock: 1, reserved: new Set(), charges: new Set() };
 const steps = [
   {
     name: 'reserve',
-    run: async () => { world.reserved.add('o1'); world.stock--; },
+    run: async () => { if (!world.reserved.has('o1')) world.stock--; world.reserved.add('o1'); },
     undo: async () => { if (world.reserved.delete('o1')) world.stock++; },
   },
   {
@@ -83,7 +83,7 @@ A saga has no isolation. Another request can read reserved stock or a pending or
 
 ### A step cannot be undone
 
-A sent email cannot be unsent. Put such steps last, after the ones that can fail.
+A sent email cannot be unsent. Put such steps last, after the ones that can fail. Once one has run, finish the saga by retrying what is left instead of undoing.
 
 ### The compensation arrives first
 

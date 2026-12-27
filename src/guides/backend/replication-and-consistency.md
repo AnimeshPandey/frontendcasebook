@@ -10,6 +10,8 @@ sources:
     url: https://www.postgresql.org/docs/current/hot-standby.html
   - name: "PostgreSQL: System administration functions"
     url: https://www.postgresql.org/docs/current/functions-admin.html
+  - name: "PostgreSQL: Write ahead log settings"
+    url: https://www.postgresql.org/docs/current/runtime-config-wal.html
 related:
   - backend/transactions-and-isolation
   - backend/indexes-and-query-plans
@@ -23,7 +25,7 @@ A replica is a copy of the database that follows the primary. It takes reads off
 
 PostgreSQL ships its write ahead log to standbys. Streaming replication is asynchronous by default: a commit succeeds on the primary and appears on the standby a little later, typically under a second when the standby keeps up, and longer under load.
 
-To read your own write, remember the log position after writing and use a replica only once it has replayed that far. In PostgreSQL, `pg_current_wal_insert_lsn()` on the primary and `pg_last_wal_replay_lsn()` on the standby give the two positions.
+To read your own write, read the log position after the commit returns, remember it and use a replica only once it has replayed that far. In PostgreSQL, `pg_current_wal_insert_lsn()` on the primary and `pg_last_wal_replay_lsn()` on the standby give the two positions.
 
 Save this as `cluster.mjs`:
 
@@ -74,13 +76,13 @@ my read Asha R (primary)
 my read later Asha R (replica)
 ```
 
-The other choices are simpler: send that person's reads to the primary for a few seconds, or make the commit wait. With `synchronous_commit` set to `remote_apply`, a commit waits until the synchronous standbys have replayed it.
+The other choices are simpler: send that person's reads to the primary for a few seconds, or make the commit wait. With `synchronous_commit` set to `remote_apply`, a commit waits until the standbys named in `synchronous_standby_names` have replayed it. If that list is empty, it waits for no standby.
 
 ## Where it breaks in production
 
 ### A failover loses recent commits
 
-With asynchronous replication, transactions not yet shipped are gone when the primary is lost. The amount grows with the lag at that moment. Know the number your product can accept.
+With asynchronous replication, transactions not yet shipped are gone when the primary is lost. The amount grows with the lag at that moment. Know the number your product can accept. Before promoting a replica, make sure the old primary cannot still take writes, or two servers will accept them.
 
 ### Lag is invisible until users see it
 
@@ -161,4 +163,4 @@ Replaying changes can conflict with a running query on a standby, and PostgreSQL
 
 **Exercise.** Change `read` so a replica that is more than a second behind is not used at all.
 
-**Expected result.** With a lag of 2000, every read after a write comes from the primary until the replica catches up. With a lag of 200, behaviour is unchanged.
+**Expected result.** With a lag of 2000 and one write at time 0, a read at 500 may use the replica, a read at 1500 uses the primary and a read at 2100 uses the replica again. With a lag of 200, behaviour is unchanged.

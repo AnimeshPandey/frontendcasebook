@@ -8,6 +8,8 @@ sources:
     url: https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html
   - name: "Amazon SQS: Dead letter queues"
     url: https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+  - name: "Amazon SQS: Message quotas"
+    url: https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html
   - name: "Apache Kafka 4.3: Design"
     url: https://kafka.apache.org/43/design/design/
 related:
@@ -24,7 +26,7 @@ A queue lets work happen later and survive a restart. Most queues promise delive
 
 A producer sends a message. A consumer takes it, does the work and acknowledges it. If the acknowledgement does not arrive, the message is delivered again.
 
-In Amazon SQS, receiving a message hides it for the visibility timeout, 30 seconds by default. Delete it before then or another consumer can take it. For long work, extend the timeout while you work. In Kafka, a consumer records its position: record before processing and a crash loses messages, record after and a crash repeats them.
+In Amazon SQS, receiving a message hides it for the visibility timeout, 30 seconds by default. Delete it before then or another consumer can take it. A standard queue can also deliver a message twice inside that time. For long work, extend the timeout while you work. In Kafka, a consumer records its position: record before processing and a crash loses messages, record after and a crash repeats them.
 
 Save this as `queue.mjs`:
 
@@ -43,8 +45,9 @@ export function createQueue(visibility) {
   };
 }
 
-// Record the id and do the work as one step, so a repeat does nothing.
+// Record the id of the work and do the work as one step, so a repeat does nothing.
 export function charge(db, { body }) {
+  if (!body.id) throw new Error('message without an id');
   if (db.done.has(body.id)) return;
   db.done.add(body.id);
   db.total += body.amount;
@@ -75,13 +78,13 @@ naive total 200 deliveries 2
 deduplicated total 100 deliveries 2
 ```
 
-Nothing crashed. One worker was slow. In a real system, "one step" means a unique constraint on the message id in the same transaction as the work. If the work is a call to another service, send that service an idempotency key.
+Nothing crashed. One worker was slow. In a real system, "one step" means a unique constraint on an id that names the work, such as the order id, in the same transaction as the work. A producer that sends twice makes two messages with two different message ids. If the work is a call to another service, send that service an idempotency key.
 
 ## Where it breaks in production
 
 ### One bad message stops everything
 
-A message that always fails comes back for ever. Set a maximum number of receives and move it to a dead letter queue. Then alert on that queue, because a silent one is lost data.
+A message that always fails comes back until its retention time ends, 4 days by default in SQS, and then it is gone. Set a maximum number of receives and move it to a dead letter queue. Then alert on that queue, because a silent one is lost data. In a standard queue a moved message keeps its original send time, so give the dead letter queue a longer retention.
 
 ### Order is assumed
 
@@ -111,7 +114,7 @@ Kafka can give it for reading and writing its own topics with transactions. Effe
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** The worker did the work but the acknowledgement was late or lost, so the queue gave it to someone else. Make the handler safe to repeat.
+**Strong answer.** The worker did the work but the acknowledgement was late or lost, so the queue gave it to someone else. Or the producer sent it twice after a lost reply. Make the handler safe to repeat.
 
 **Follow-ups**
 
@@ -145,7 +148,7 @@ Kafka can give it for reading and writing its own topics with transactions. Effe
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** Write the order and an outbox row together, publish from the outbox, make each consumer idempotent, keep per order ordering by key, send failures to a dead letter queue with a replay tool and run the money steps as a saga with compensations.
+**Strong answer.** Write the order and an outbox row together, publish from the outbox, make each consumer idempotent, keep per order ordering by key, send failures to a dead letter queue with a replay tool and run the money steps as a saga with compensations. A message moved aside lets later ones for that order run, so hold them back or check versions.
 
 **Follow-ups**
 

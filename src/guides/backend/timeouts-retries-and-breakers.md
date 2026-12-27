@@ -10,6 +10,8 @@ sources:
     url: https://sre.google/sre-book/addressing-cascading-failures/
   - name: "Google SRE book: Handling overload"
     url: https://sre.google/sre-book/handling-overload/
+  - name: "Azure Architecture Center: Circuit Breaker pattern"
+    url: https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker
 related:
   - backend/idempotency-keys
   - backend/node-graceful-shutdown
@@ -24,12 +26,12 @@ A call to another service can fail, or worse, never answer. A timeout frees your
 
 Every remote call gets a timeout. AWS describes choosing one from the dependency's latency: decide what rate of false timeouts you accept, then take that percentile.
 
-Set one deadline for the whole request and pass down what is left, so no service works on an answer nobody is waiting for. Retry only errors that can pass, only operations that are safe to repeat, after a wait that grows and has randomness in it so clients do not return together. Cap retries across the process too. Google's SRE book gives a retry budget such as 60 a minute, after which requests simply fail.
+Set one deadline for the whole request and pass down what is left, so no service works on an answer nobody is waiting for. Retry only errors that can pass, only operations that are safe to repeat, after a wait that grows and has randomness in it so clients do not return together. Cap retries across the process too. Google's SRE book gives a retry budget such as 60 retries a minute. After that, do not retry. Let the request fail.
 
 Save this as `retry.mjs`:
 
 ```js
-// Retries with random backoff, inside one deadline, from a shared budget.
+// Retries with random backoff, from a shared budget. No new attempt starts after the deadline.
 export function createBudget(max) {
   let left = max; // real budgets refill, for example per minute
   return () => left-- > 0;
@@ -37,8 +39,10 @@ export function createBudget(max) {
 
 export async function retry(call, { attempts = 3, base = 100, cap = 1000, deadline, spend = () => true, clock }) {
   for (let attempt = 1; ; attempt++) {
+    const left = deadline - clock.now();
+    if (left <= 0) throw new Error('deadline passed');
     try {
-      return await call(deadline - clock.now()); // tell the callee how long it has
+      return await call(left); // the call must give up by itself after this long
     } catch (error) {
       const wait = Math.floor(clock.random() * Math.min(cap, base * 2 ** (attempt - 1)));
       const late = clock.now() + wait >= deadline;
@@ -87,6 +91,10 @@ every layer retries 27
 one layer retries 3
 100 failing requests, budget of 5 105
 ```
+
+This code cannot stop a call that hangs. Each call needs its own timeout, for example `AbortSignal.timeout(left)` passed to `fetch`.
+
+A circuit breaker adds a memory of recent failures. It has three states. Closed: calls pass and failures are counted. Open: calls fail at once and the dependency gets no traffic. Half open: after a wait, a few trial calls pass. If they work the breaker closes, and if they fail it opens again.
 
 One request became 27 database calls. AWS gives the same sum for five layers: 243 times the load.
 
@@ -159,7 +167,7 @@ A circuit breaker stops calls after too many failures and tries again later. AWS
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** Retry at one layer, usually the one nearest the failure or the edge that knows the user is waiting. Propagate one deadline, use jittered backoff with a budget, make writes idempotent, return errors that say whether to retry and watch the ratio of retries to requests.
+**Strong answer.** Retry at one layer. Near the failure wastes less work. At the edge you know how long the user will still wait. Propagate one deadline, use jittered backoff with a budget, make writes idempotent, return errors that say whether to retry and watch the ratio of retries to requests.
 
 **Follow-ups**
 
@@ -168,6 +176,23 @@ A circuit breaker stops calls after too many failures and tries again later. AWS
 **Red flags**
 
 - Three retries in every service.
+
+</details>
+
+### What does a circuit breaker add to retries? (mid)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** Retries help with a fault that passes in moments. A breaker handles one that lasts: after enough failures it fails calls at once, then lets a few through to see whether the dependency is back. Say what the user gets while it is open.
+
+**Follow-ups**
+
+- One breaker for the whole service or one per dependency?
+
+**Red flags**
+
+- A breaker with no fallback and no alert.
 
 </details>
 
