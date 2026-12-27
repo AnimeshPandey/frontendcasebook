@@ -41,7 +41,7 @@ export function createApprovals({ ttlMs = 60_000, now = Date.now } = {}) {
       if (!item || item.user !== user) return 'unknown request';
       pending.delete(id); // one answer only, decided before anything runs
       if (now() >= item.expires) return 'expired';
-      if (!approved) return 'declined';
+      if (approved !== true) return 'declined'; // the string "false" is not a yes
       await run(item.action, id);
       return 'done';
     },
@@ -82,7 +82,7 @@ expired
 A7:20
 ```
 
-The `id` is passed to `run` so it can be used as an idempotency key with the payment service. In a real system the pending requests live in a database, and removing one must be a single atomic step.
+The `id` is passed to `run` so it can be used as an idempotency key with the payment service. This sample forgets a request once it is answered. A real system keeps it in a database, marks it used in a single atomic step and records the outcome, so that a retry after a timeout can read what happened.
 
 Protocols carry the question for you. AG-UI ends a run with an interrupt and resumes with a new one, and allows an expiry time. MCP's elicitation lets a server ask the user, who can accept, decline or cancel, and forbids using a form to ask for secrets.
 
@@ -98,7 +98,7 @@ Twenty prompts an hour are clicked without reading. Ask only for actions that ar
 
 ### It runs twice
 
-The reply is lost and the request retried. Use the approval's id as the idempotency key.
+The reply is lost and the request retried. Keep the request and its outcome, and use its id as the idempotency key.
 
 ### The world moved
 
@@ -170,4 +170,4 @@ The order was cancelled while the request waited. Check permission and state aga
 
 **Exercise.** Let the person lower the amount before approving, and refuse a higher one.
 
-**Expected result.** Approving with 15 pays 15, approving with 25 is refused and in both cases the request cannot be used again.
+**Expected result.** Approving with 15 pays 15. Approving with 25 is refused, and so is anything that is not a positive number. In every case the request cannot be used again.

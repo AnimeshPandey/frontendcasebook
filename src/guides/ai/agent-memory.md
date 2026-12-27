@@ -30,14 +30,18 @@ import { posix } from 'node:path';
 // One person's notes, under /memories only, with a size cap and an age limit.
 export function createMemory({ maxChars = 200, ttlMs = Infinity, now = Date.now } = {}) {
   const notes = new Map();
+  const known = (user) => {
+    if (typeof user !== 'string' || !user) throw new Error('no user');
+    return user;
+  };
   const keyFor = (user, path) => {
     const full = posix.normalize(path);
     if (!full.startsWith('/memories/')) throw new Error(`refused path: ${path}`);
-    return JSON.stringify([user, full]);
+    return JSON.stringify([known(user), full]);
   };
   return {
     write(user, path, text, source) {
-      if (text.length > maxChars) throw new Error('too long to remember');
+      if (typeof text !== 'string' || text.length > maxChars) throw new Error('only short text is kept');
       notes.set(keyFor(user, path), { text, source, at: now() });
     },
     read(user, path) {
@@ -51,6 +55,7 @@ export function createMemory({ maxChars = 200, ttlMs = Infinity, now = Date.now 
       return { text: note.text, source: note.source };
     },
     forget(user) {
+      known(user);
       for (const key of notes.keys()) if (JSON.parse(key)[0] === user) notes.delete(key);
     },
   };
@@ -88,7 +93,7 @@ refused path: /memories-other/x
 null
 ```
 
-The user id comes from your signed in session, never from the model or its arguments. If your storage is a real file system, also resolve links and decode nothing after the check.
+The user id comes from your signed in session, never from the model or its arguments. This sample leaves out tenants and a total limit, and deletes an old note only when it is read. If your storage is a real file system, also resolve links and decode nothing after the check.
 
 ## Where it breaks in production
 

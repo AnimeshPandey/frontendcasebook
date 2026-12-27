@@ -27,7 +27,7 @@ The easy mistake is a server that stops emitting when something throws. Save thi
 
 ```js
 // Turns an agent's steps into events. Whatever is opened is closed, and every run says how it ended.
-export async function* run({ threadId, runId }, steps) {
+export async function* run({ threadId, runId }, steps, log = () => {}) {
   let open = null;
   const close = () => {
     const end = open;
@@ -45,15 +45,17 @@ export async function* run({ threadId, runId }, steps) {
         }
         if (step.delta) yield { type: 'TEXT_MESSAGE_CONTENT', messageId: step.id, delta: step.delta };
       } else if (step.type === 'tool') {
+        const args = JSON.stringify(step.args ?? {}); // may throw, so do it before opening the call
         if (open) yield close();
         yield { type: 'TOOL_CALL_START', toolCallId: step.id, toolCallName: step.name };
-        yield { type: 'TOOL_CALL_ARGS', toolCallId: step.id, delta: JSON.stringify(step.args) };
+        yield { type: 'TOOL_CALL_ARGS', toolCallId: step.id, delta: args };
         yield { type: 'TOOL_CALL_END', toolCallId: step.id };
       }
     }
     if (open) yield close();
     yield { type: 'RUN_FINISHED', threadId, runId, outcome: { type: 'success' } };
-  } catch {
+  } catch (error) {
+    log(error); // the detail stays on the server
     if (open) yield close();
     yield { type: 'RUN_ERROR', message: 'The run failed. Try again.', code: 'agent_failed' };
   }
@@ -95,9 +97,9 @@ TEXT_MESSAGE_END m2
 RUN_ERROR agent_failed
 ```
 
-The error text stays on the server. Empty text is not sent, because content deltas must not be empty.
+The error goes to your log and the screen gets a plain message. Empty text is not sent, because content deltas must not be empty.
 
-To wait for a person, finish the run with an outcome of type `interrupt` that lists what is being asked. The client answers by starting a new run on the same thread with a `resume` entry for every open interrupt.
+To wait for a person, finish the run with an outcome of type `interrupt` that lists what is being asked. Send any state and message snapshots the client needs before that ending. The client answers by starting a new run on the same thread with a `resume` entry for every open interrupt, and new input without one gets an error. For a paused tool call, the new run does not send the call again. It sends the result with the same `toolCallId`.
 
 ## Where it breaks in production
 
@@ -181,6 +183,6 @@ The run pauses, the world changes and the person approves something stale. Store
 
 ## Practise
 
-**Exercise.** Add `state` steps to `run` that send a snapshot first and JSON Patch deltas after it.
+**Exercise.** Add `state` steps to `run`, each holding the whole state. Send the first as a snapshot and the rest as JSON Patch deltas worked out from a copy of the previous state, escaping `~` and `/` in paths.
 
 **Expected result.** The first state event of a run is a snapshot, later ones are deltas and applying them in order to the snapshot gives the final state.

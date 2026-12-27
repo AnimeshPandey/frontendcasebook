@@ -26,6 +26,7 @@ Save this as `durable.mjs`:
 
 ```js
 // Finished steps are read back after a restart. An unfinished step runs again with the same key.
+// The Map stands in for a database table.
 export async function runDurable(journal, runId, workflow) {
   let position = 0;
   const step = async (name, effect) => {
@@ -87,7 +88,7 @@ Model calls are steps too. Record what the model answered and replay the record,
 
 ### The code changed under a running job
 
-A deploy inserts a step and every later position shifts. Version the workflow, or finish old runs on old code.
+A deploy inserts a step and every later position shifts. A step that was cut off then gets a new key, and this sample would do its effect again, for example charge twice. Record each step's name and key before its effect, refuse to continue on a mismatch, and version the workflow or finish old runs on old code.
 
 ### Two workers take one run
 
@@ -165,6 +166,6 @@ A long conversation replays slowly and fills storage. Checkpoint the state and k
 
 ## Practise
 
-**Exercise.** Change `runDurable` to refuse to continue when the step name at a position differs from what the journal holds.
+**Exercise.** Change `runDurable` to write down each step's name and key before its effect, and to refuse to continue when the name at a position differs.
 
-**Expected result.** After inserting a new first step into the workflow, resuming an old run stops with a clear error and performs nothing.
+**Expected result.** After inserting a new first step into the workflow, resuming an old run stops with a clear error and performs nothing, even if a step had been cut off half way.
