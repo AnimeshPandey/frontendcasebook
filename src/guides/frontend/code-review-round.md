@@ -21,7 +21,7 @@ In a review round you are handed a change and asked what you would say. The scor
 
 ## How it works
 
-Read the description first and say what the change is meant to do. Then go in passes: does it do that, what happens with bad or slow input, who cannot use it, and only then naming and style. Google's review guide puts [design and functionality first](https://google.github.io/eng-practices/review/reviewer/looking-for.html) and asks that style preferences be [marked as minor](https://google.github.io/eng-practices/review/reviewer/comments.html), for example with `Nit:`.
+Read the description first and say what the change is meant to do. Then go in passes: does it do that, what happens with bad or slow input, who cannot use it, and only then naming and style. Google's review guide puts [design and functionality first](https://google.github.io/eng-practices/review/reviewer/looking-for.html) and asks that style preferences be [marked as minor](https://google.github.io/eng-practices/review/reviewer/looking-for.html#style), for example with `Nit:`.
 
 Here is the change. It loads a person's friends and opens a profile on click. Find the problems before reading on.
 
@@ -43,7 +43,7 @@ Four of them matter, roughly in this order.
 1. **A name can run script.** `f.name` goes into [`innerHTML`](https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML), so whoever chooses a name chooses markup.
 2. **An old load can overwrite a new one.** Nothing checks that the answer belongs to the latest `userId`.
 3. **Listeners stack.** Each load adds another, so after two loads one click opens the profile twice.
-4. **No keyboard.** A `div` cannot be focused, so only a pointer can open a profile.
+4. **No keyboard.** A plain `div` is not in the tab order and does not respond to Enter, so only a pointer can open a profile.
 
 Then the missing states: nothing handles a rejected request or an empty list.
 

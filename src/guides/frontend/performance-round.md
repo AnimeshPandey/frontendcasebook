@@ -59,7 +59,7 @@ And as `perf-demo.mjs`:
 ```js
 import { percentile, inChunks } from './perf.mjs';
 
-// Nine interaction times from the field, in milliseconds.
+// Nine page loads from the field. Each number is the INP of one load, in milliseconds.
 const inp = [40, 56, 64, 72, 80, 96, 240, 480, 610];
 const average = Math.round(inp.reduce((a, b) => a + b, 0) / inp.length);
 console.log('average', average, '| 75th percentile', percentile(inp));
@@ -85,7 +85,7 @@ average 193 | 75th percentile 240
 
 ### The average hides the slow visits
 
-In the nine times above, the average is 193 ms and looks fine. The 75th percentile is 240 ms and does not pass. Report the percentile, by device type.
+In the nine page loads above, the average is 193 ms and looks fine. The 75th percentile is 240 ms and does not pass. Report the percentile, by device type.
 
 ### Fast on your laptop
 
@@ -160,6 +160,6 @@ Splitting work makes input faster and the whole job slightly slower. A worker ke
 
 ## Practise
 
-**Exercise.** Change `inChunks` so that it also accepts an `AbortSignal` and stops at the next pause once it is aborted. Add the case to the demo.
+**Exercise.** Change `inChunks` so that it also accepts an `AbortSignal`. Check it each time a pause ends and stop if it is aborted. Add the case to the demo.
 
 **Expected result.** With the signal aborted during the second pause, only six of the twenty rows are processed, and no more work runs after that.

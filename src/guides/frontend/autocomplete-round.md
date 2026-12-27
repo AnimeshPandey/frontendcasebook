@@ -57,29 +57,30 @@ The keyboard rules come from the [combobox pattern](https://www.w3.org/WAI/ARIA/
 ```js
 // The keyboard behaviour of the list, with no DOM in it, so it can be tested.
 export function onKey(state, key) {
-  const { open, active, count } = state;
+  const { clear, pick, ...rest } = state; // one-off signals from the last key
+  const { open, active, count } = rest;
   if ((key === 'ArrowDown' || key === 'ArrowUp') && count) {
     const step = key === 'ArrowDown' ? 1 : -1;
     const from = open && active >= 0 ? active : step === 1 ? -1 : 0;
-    return { ...state, open: true, active: (from + step + count) % count };
+    return { ...rest, open: true, active: (from + step + count) % count };
   }
-  if (key === 'Escape') return open ? { ...state, open: false, active: -1 } : { ...state, clear: true };
-  if (key === 'Enter' && open && active >= 0) return { ...state, open: false, active: -1, pick: active };
-  return state;
+  if (key === 'Escape') return open ? { ...rest, open: false, active: -1 } : { ...rest, clear: true };
+  if (key === 'Enter' && open && active >= 0) return { ...rest, open: false, active: -1, pick: active };
+  return rest;
 }
 ```
 
-In the page, the input has `role="combobox"`, `aria-expanded` and `aria-controls` pointing at a list with `role="listbox"`. Focus stays in the input. `aria-activedescendant` names the highlighted option, so a screen reader announces it while the user can still type.
+In the page, the input has `role="combobox"`, `aria-expanded` and `aria-controls` pointing at a list with `role="listbox"`. Focus stays in the input. `aria-activedescendant` names the highlighted option, so a screen reader announces it while the user can still type. Set `aria-selected="true"` on that option too, and set the highlight back to none when new results arrive, or Enter can pick past the end of a shorter list.
 
 ## Where it breaks in production
 
 ### The older answer arrives last
 
-The user types `re`, then `react`. The first request is slower and lands second, so the box shows results for `re` under the text `react`. It does not happen on a fast local network, which is why it ships. Cancel the old request and ignore its result.
+The user types `re`, then `react`. The first request is slower and lands second, so the box shows results for `re` under the text `react`. It rarely shows up on a fast local network, which is why it ships. Cancel the old request and ignore its result.
 
 ### A test that proves it
 
-Save as `search.test.mjs` and run `node --test`. All four tests pass.
+Save as `search.test.mjs` and run `node --test`. All five tests pass.
 
 ```js
 import { test } from 'node:test';
@@ -140,6 +141,13 @@ test('arrows wrap, Enter picks, Escape closes and then clears', () => {
   assert.equal(onKey(s, 'Escape').clear, true);
   assert.equal(onKey({ open: false, active: -1, count: 3 }, 'ArrowUp').active, 2);
 });
+
+test('clear and pick do not stick to later states', () => {
+  const cleared = onKey({ open: false, active: -1, count: 3 }, 'Escape');
+  assert.equal(onKey(cleared, 'ArrowDown').clear, undefined);
+  const picked = onKey({ open: true, active: 1, count: 3 }, 'Enter');
+  assert.equal(onKey(picked, 'x').pick, undefined);
+});
 ```
 
 ### Silence
@@ -148,7 +156,7 @@ A sighted user sees the list change. Someone using a screen reader hears nothing
 
 ### Input methods
 
-Typing Japanese or Chinese goes through a composition step, and Enter confirms the characters. Check `event.isComposing` before you treat Enter as a choice.
+Typing Japanese or Chinese goes through a composition step, and Enter confirms the characters. Ignore Enter when `event.isComposing` is true or `event.keyCode` is 229. [Safari can end the composition before it sends the key](https://bugs.webkit.org/show_bug.cgi?id=165004), so the first check alone can miss it. MDN's [keydown page](https://developer.mozilla.org/en-US/docs/Web/API/Element/keydown_event) tests both.
 
 ## Trade-offs
 

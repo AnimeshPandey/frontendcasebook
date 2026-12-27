@@ -26,7 +26,7 @@ A debugging round watches how you search. Guessing at fixes and reloading can wo
 3. **Form one idea and test it.** A breakpoint or a `debugger` statement where the value should be right. Change one thing at a time.
 4. **Fix the cause and keep the test.** A test that fails before the change is the proof.
 
-When the answer to "did it work before" is yes, let git do the search. [`git bisect`](https://git-scm.com/docs/git-bisect) does a binary search through the commits, and `git bisect run` drives it with a script: exit code 0 means good, most other codes mean bad, and 125 means skip this commit.
+When the answer to "did it work before" is yes, let git do the search. [`git bisect`](https://git-scm.com/docs/git-bisect) does a binary search through the commits, and `git bisect run` drives it with a script: exit code 0 means good, 1 to 127 except 125 means bad, 125 means skip this commit, and 128 or higher stops the bisect.
 
 This script makes ten commits, breaks a total in one of them and finds it. Save it as `bisect.sh` in an empty folder and run `sh bisect.sh`.
 
@@ -43,11 +43,12 @@ for n in 1 2 3 4 5 6 7 8 9 10; do
   git add -A && git commit -qm "change $n"
 done
 cat > ../check.mjs <<'JS'
-const { total } = await import(process.cwd() + '/total.mjs');
+import { pathToFileURL } from 'node:url';
+const { total } = await import(pathToFileURL(process.cwd() + '/total.mjs').href);
 process.exit(total([]) === 0 && total([1, 2]) === 3 ? 0 : 1);
 JS
 git bisect start HEAD HEAD~9 > /dev/null
-git bisect run node ../check.mjs 2>&1 | grep -E "is the first bad commit|^    change"
+git bisect run node ../check.mjs 2>&1 | grep -E "is the first bad commit|^    change|could be any of|^[0-9a-f]{40}"
 ```
 
 The last lines of the output name the commit, `change 7`. The hash differs on your machine.
@@ -133,4 +134,4 @@ A breakpoint shows one moment in detail and changes timing, so it can make a rac
 
 **Exercise.** Make `change 6` in `bisect.sh` write a syntax error into `total.mjs`, make the check script exit with 125 when the module cannot be imported, and run it again.
 
-**Expected result.** Bisect skips the commit that does not load and then cannot separate it from the next one. It says the first bad commit could be `change 6` or `change 7`. Keeping every commit able to run is what lets bisect name one.
+**Expected result.** Bisect skips the commit that does not load and then cannot separate it from the next one. It prints two hashes and says the first bad commit could be any of them. Run `git -C shop log --all --oneline` to see that they are `change 6` and `change 7`. Keeping every commit able to run is what lets bisect name one.
