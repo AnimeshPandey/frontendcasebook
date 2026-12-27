@@ -11,38 +11,40 @@ toolCsp: "connect-src 'self'; form-action 'none'"
 permalink: /tools/index.html
 ---
 {% from "partials/tools.njk" import privacy %}
-<div class="casebook-hub tool-hub">
-  <header class="casebook-hub__hero">
-    <h1 class="casebook-hub__title">Tools</h1>
-    <p class="casebook-hub__subtitle">Bring a report, a performance trace, a log, a stack trace, a HAR file, bundle stats or response headers from your own site, or paste the HTML and CSS of a layout that misbehaves. Others help you decide: where state lives, how to render, what to budget, and how to write the decision down. Each tool works in your browser and links what it finds to the case that explains the cause and the fix.</p>
-  </header>
-  {% set groups = [
-    { title: "Read a report or a file", slugs: ["lighthouse", "axe", "trace", "logs", "stack", "har", "bundle"] },
-    { title: "Paste HTML and CSS", slugs: ["stacking", "overflow", "names", "focus", "cascade"] },
-    { title: "Paste headers or data", slugs: ["headers", "fixtures"] },
-    { title: "Write markup, CSS or test strings", slugs: ["images", "fonts", "pseudo"] },
-    { title: "Decide and record", slugs: ["rendering", "state", "budget", "adr"] },
-    { title: "Convert and clean up", slugs: ["convert", "sanitize"] },
-    { title: "Practise", slugs: ["predict", "spot"] },
-    { title: "For coding agents", slugs: ["skills"] }
-  ] %}
-  {% set placed = [] %}{% for g in groups %}{% for s in g.slugs %}{% set placed = (placed.push(s), placed) %}{% endfor %}{% endfor %}
-  {% set rest = [] %}{% for slug, t in tools %}{% if not (slug in placed) %}{% set rest = (rest.push(slug), rest) %}{% endif %}{% endfor %}
-  {# New tools land in "More tools" until they get a group. #}
-  {% if rest | length %}{% set groups = (groups.push({ title: "More tools", slugs: rest }), groups) %}{% endif %}
-  <p class="tool-note">On a phone now? <a href="{{ '/phone/' | url }}">See what its browser really does</a>: full-height units, the keyboard, safe areas and touch.</p>
-  <p class="tool-note">Got a minute? <a href="{{ '/broken/' | url }}">The broken page of the day</a>: one thing is wrong, find it.</p>
+{% from "partials/entry.njk" import entry %}
+{% set groups = [
+  { id: "measure", chip: "Measure", title: "Read a report from your site", slugs: ["lighthouse", "axe", "trace", "logs", "stack", "har", "bundle"] },
+  { id: "paste", chip: "Paste", title: "Paste markup, headers or data", slugs: ["stacking", "overflow", "names", "focus", "cascade", "headers", "fixtures", "convert", "sanitize"] },
+  { id: "make", chip: "Make", title: "Make markup, CSS or test strings", slugs: ["images", "fonts", "pseudo"] },
+  { id: "decide", chip: "Decide", title: "Decide and record", slugs: ["rendering", "state", "budget", "adr"] },
+  { id: "practise", chip: "Practise", title: "Practise", slugs: ["predict", "spot"] },
+  { id: "agents", chip: "Agents", title: "For coding agents", slugs: ["skills"] }
+] %}
+{% set placed = [] %}{% for g in groups %}{% for s in g.slugs %}{% set placed = (placed.push(s), placed) %}{% endfor %}{% endfor %}
+{% set rest = [] %}{% for slug, t in tools %}{% if not (slug in placed) %}{% set rest = (rest.push(slug), rest) %}{% endif %}{% endfor %}
+{# New tools land in "More tools" until they get a group. #}
+{% if rest | length %}{% set groups = (groups.push({ id: "more", chip: "More", title: "More tools", slugs: rest }), groups) %}{% endif %}
+<div class="casebook-about tool-hub entry-page">
+  <h1>Tools</h1>
+  <p class="entry-page__line">{{ tools | length }} free tools that explain what is wrong and link the case that fixes it. They run in your browser.</p>
+  <nav class="chip-bar" aria-label="Tool groups">
+    <ul role="list">
+      {% for g in groups %}<li><a href="#{{ g.id }}">{{ g.chip }} <span>{{ g.slugs | length }}</span></a></li>
+      {% endfor %}
+    </ul>
+  </nav>
+
   {% for g in groups %}
-  <h2 class="tool-group">{{ g.title }}</h2>
-  <ul class="tool-list" role="list">
+  <h2 id="{{ g.id }}" class="entry-page__section">{{ g.title }}</h2>
+  <ul class="entry-list" role="list">
     {% for slug in g.slugs %}{% set t = tools[slug] %}{% if t %}
-    <li class="tool-list__item">
-      <h3 class="tool-list__title"><a href="{{ ('/tools/' ~ t.slug ~ '/') | url }}">{{ t.title }}</a></h3>
-      <p class="tool-note">{{ t.summary }}</p>
-    </li>
+    {{ entry(('/tools/' ~ slug ~ '/') | url, t.title, t.line or t.summary, ('Takes ' ~ t.takes) if t.takes else '', 3) }}
     {% endif %}{% endfor %}
   </ul>
   {% endfor %}
+
+  <p class="tool-note">On a phone now? <a href="{{ '/phone/' | url }}">See what its browser really does</a>: full-height units, the keyboard, safe areas and touch.</p>
+  <p class="tool-note">Got a minute? <a href="{{ '/broken/' | url }}">The broken page of the day</a>: one thing is wrong, find it.</p>
   <p class="tool-note">The report tools also run in your terminal and CI, as npm packages: see <a href="{{ '/open-source/' | url }}">Open source</a>.</p>
   {{ privacy("Files and pasted text are read in this browser, on this device, and large files are parsed in a Web Worker; pasted code renders in a sandboxed frame with no network access.") }}
 </div>
