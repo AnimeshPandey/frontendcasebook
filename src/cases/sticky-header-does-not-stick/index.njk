@@ -47,17 +47,17 @@ relatedCases:
       A sticky element stays put inside the nearest box above it that can scroll. Setting <code>overflow</code> to <code>hidden</code> turns a box into one of those, even though you cannot see a scrollbar.
     </p>
     <p>
-      If that box does not move, neither rule nor header does anything.
+      If that box never scrolls, the header never has a reason to stick.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      A sticky element needs three things. An inset such as <code>top: 0</code>. No ancestor between it and the real scroller with <code>overflow</code> of <code>hidden</code>, <code>auto</code> or <code>scroll</code>. And a parent taller than itself, because it cannot leave its containing block.
+      A sticky element needs three things. An inset such as <code>top: 0</code>. No ancestor between it and the real scroller with <code>overflow</code> of <code>hidden</code>, <code>auto</code> or <code>scroll</code>. And room to move inside its containing block, usually a parent taller than itself. For a table header cell the whole table counts, not its row.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      <code>overflow: clip</code> is the tool for cutting off stray overflow: it clips without making a scroll container, so sticky descendants keep working. It also cannot be scrolled by script, which is the point, and worth checking where something relied on <code>scrollLeft</code>.
+      <code>overflow: clip</code> is the tool for cutting off stray overflow: it clips without making a scroll container, so sticky descendants keep working. It also cannot be scrolled by script, which is the point, and worth checking where something relied on <code>scrollLeft</code>. Chrome 156 and later make one exception to the rule above: if the same box has <code>overflow-y: clip</code>, its sideways <code>hidden</code> or <code>auto</code> no longer captures a <code>top</code> header.
     </p>
   </div>
 <aside class="case-pin">
@@ -78,7 +78,8 @@ relatedCases:
   <div class="tone-mid">
     <p>This finds the ancestor that captured the header. Run it in the console:</p>
     <pre class="case-code"><code>for (let el = document.querySelector('.bar').parentElement;
-  el &amp;&amp; el !== document.documentElement; el = el.parentElement) {
+  el &amp;&amp; el !== document.body &amp;&amp; el !== document.documentElement;
+  el = el.parentElement) {
   const { overflowX, overflowY } = getComputedStyle(el);
   if (/hidden|auto|scroll/.test(overflowX + overflowY)) console.log(el);
 }</code></pre>
@@ -162,7 +163,7 @@ relatedCases:
   <h2>Your turn</h2>
 <div class="case-check" data-check="recall">
   <p class="case-check__kind">Question 1 of 3</p>
-  <p class="case-check__q">Which wrapper style keeps sticky children working?</p>
+  <p class="case-check__q">Which wrapper style clips overflow and still lets children stick to the page?</p>
   <div class="case-check__options">
     <button class="case-check__opt"><code>overflow: hidden</code></button>
     <button class="case-check__opt" data-correct><code>overflow: clip</code></button>
@@ -203,7 +204,7 @@ relatedCases:
     <ul>
       <li>
         <div class="tone-junior">Sticky needs a top value, and no scrolling box in the way.</div>
-        <div class="tone-mid">Check the inset, the ancestors' overflow and the parent's height, in that order.</div>
+        <div class="tone-mid">Check the inset, the ancestors' overflow and the room to move, in that order.</div>
         <div class="tone-staff">Clip instead of hide in shared wrappers, and screenshot sticky surfaces after scrolling.</div>
       </li>
     </ul>
