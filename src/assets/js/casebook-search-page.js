@@ -107,6 +107,14 @@
         '</div>'
       );
     }
+    if (doc.type === 'guide') {
+      return (
+        '<a class="casebook-search__result" href="' + doc.url + '">' +
+        '<span class="casebook-search__result-title">' + escapeHTML(doc.title) + '</span>' +
+        '<span class="casebook-search__result-meta">' + escapeHTML(doc.area) + ' &middot; Guide</span>' +
+        '</a>'
+      );
+    }
     if (doc.type === 'book') {
       return (
         '<a class="casebook-search__result" href="' + doc.url + '">' +

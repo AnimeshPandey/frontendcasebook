@@ -48,6 +48,7 @@ const scripts = [
   'assert-token-colours.mjs',
   'assert-reader-pages.mjs',
   'assert-checked-dates.mjs',
+  'assert-guides.mjs',
 ];
 
 let failed = 0;
