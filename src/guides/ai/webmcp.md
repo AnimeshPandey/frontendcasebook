@@ -8,6 +8,8 @@ sources:
     url: https://developer.chrome.com/docs/ai/webmcp
   - name: "Chrome: WebMCP imperative API"
     url: https://developer.chrome.com/docs/ai/webmcp/imperative-api
+  - name: "Chrome: WebMCP best practices"
+    url: https://developer.chrome.com/docs/ai/webmcp/best-practices
   - name: "Chrome: WebMCP tool security"
     url: https://developer.chrome.com/docs/ai/webmcp/secure-tools
   - name: "WebMCP draft community group report, 24 December 2026"
@@ -106,7 +108,7 @@ The checks matter because the schema is a description, not a guard. We registere
 
 ### The schema is trusted
 
-In our test Chrome 159 passed values that broke the schema when our script called the tool. Do not expect the browser to check them. Check types, ranges, identifiers and permissions inside the function, and again on your server.
+In our test Chrome 159 passed values that broke the schema when our script called the tool. Do not expect the browser to check them. Chrome's best practices page says the same in a heading: "Validate strictly in code, loosely in schema". Check types, ranges, identifiers and permissions inside the function, and again on your server.
 
 ### An error hides the reason
 
