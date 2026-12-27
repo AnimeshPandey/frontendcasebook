@@ -15,6 +15,12 @@ async function play(page: Page, url = PILOT) {
 test.beforeEach(async ({ page }) => { await resetCasebookStorage(page); });
 
 const STORY = [
+  'empty-cart-shows-a-zero',
+  'capital-i-lost-its-dot',
+  'amount-changes-when-scrolling',
+  'placeholder-was-the-only-label',
+  'invoice-prints-with-the-menu',
+  'new-tab-blocked-after-await',
   'console-shows-a-later-value',
   'countdown-slows-in-a-hidden-tab',
   'long-task-names-no-script',
@@ -41,8 +47,13 @@ const STORY = [
   'the-cart-that-paid-the-shopper',
   'one-cached-variant-for-everyone',
   'the-button-that-only-worked-on-my-laptop',
+<<<<<<< HEAD
   'the-seat-that-sold-twice',
   'the-minute-the-price-list-expired',
+=======
+  'the-sale-that-was-counted-twice',
+  'the-weather-widget-that-paid-a-bill',
+>>>>>>> origin/main
 ];
 
 test('only story cases offer story mode', async ({ page }) => {

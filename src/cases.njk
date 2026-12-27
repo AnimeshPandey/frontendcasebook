@@ -10,15 +10,7 @@ permalink: /cases/index.html
 
 <div class="casebook-hub">
   <h1 class="casebook-hub__title cases-index__title">All {{ liveCaseCount }} cases</h1>
-  <div class="casebook-hub__hero-stage">
-    <header class="casebook-hub__hero">
-      <p class="casebook-hub__subtitle">{{ site.tagline }}</p>
-      <p class="casebook-hub__dek">Each case is a production bug told as a short scroll story: a broken demo you can try, the fix, and the principle behind it, at junior, mid or staff depth. {{ collections.liveCases | length }} cases so far.</p>
-      <button type="button" class="btn btn--ghost btn--sm casebook-hub__tour" data-casey-tour hidden>Take the tour with Casey</button>
-    </header>
-
-    {% include 'partials/casey-hub.njk' %}
-  </div>
+  <p class="casebook-hub__subtitle">Each case is a production bug with a demo you can break and fix, at junior, mid or staff depth.</p>
 
   {# ── Browse toolbar: content type + track filter ── #}
   <section class="hub-toolbar" aria-label="Browse cases">
@@ -86,7 +78,6 @@ permalink: /cases/index.html
           <a href="{{ ('/' ~ case.slug ~ '/') | url }}"
              class="case-card__link">
             <article class="case-card" aria-label="{{ case.title }}">
-              <span class="case-card__stamp">No. {{ (case.slug | caseNav).liveIndex | pad3 }}</span>
         {% elif isScheduled %}
           <article class="case-card case-card--scheduled"
                    aria-label="{{ case.title }}: Scheduled"
@@ -97,9 +88,9 @@ permalink: /cases/index.html
                    aria-disabled="true">
         {% endif %}
 
-              <p class="case-card__track">{{ case.track | trackLabel }}</p>
               <h2 class="case-card__title">{{ case.title }}</h2>
               <div class="case-card__meta">
+                <span class="case-card__track">{{ case.track | trackLabel }}</span>
                 {% if case.flagship %}
                   <span class="case-card__badge case-card__badge--flagship">★ Flagship</span>
                 {% endif %}
@@ -119,6 +110,7 @@ permalink: /cases/index.html
                    case, live or not), so it's only used as a fallback for
                    not-yet-written cases where there's no real prose to
                    measure. #}
+                {% if isLive %}<span class="case-card__stamp">No. {{ (case.slug | caseNav).liveIndex | pad3 }}</span>{% endif %}
                 {% set caseStats = caseReadingStats[case.slug] %}
                 <span class="case-card__read">{{ caseStats.minutes if caseStats else case.readMin }}m</span>
               </div>
@@ -164,6 +156,9 @@ permalink: /cases/index.html
       <span class="hub-wave-teaser__count">{{ nextWave.count }} case{{ 's' if nextWave.count != 1 }} queued</span>
     </p>
   {% endif %}
+
+
+  {% include 'partials/casey-hub.njk' %}
 
 </div>
 

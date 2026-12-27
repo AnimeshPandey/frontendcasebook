@@ -1,0 +1,201 @@
+---
+description: "A Turkish heading in upper case loses the dot on its İ. The page never said what language it is in, so the browser used the wrong letter rules. Set lang."
+slug: capital-i-lost-its-dot
+story: true
+relatedCases:
+  - slug: icu-plurals-polish
+  - slug: i18n-rtl-regression
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>A city spelled wrong</h2>
+  <div class="tone-junior">
+    <p>
+      The page should say İSTANBUL. It says ISTANBUL. Elif, who reads Turkish, spots it at once. Nobody else on the team does.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The text in the database is right. CSS upper cases it, and with no <code>lang</code> the browser maps <code>i</code> to <code>I</code>. In Turkish, <code>i</code> upper cases to <code>İ</code>, and <code>I</code> is the capital of a different letter.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      One missing attribute changes casing, the voice a screen reader picks and, in some scripts, the glyphs drawn. None of these throws, and tests written in English pass.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">An element has <code>text-transform: uppercase</code> and the text <code>istanbul</code>. It sits inside <code>lang="tr"</code>. What shows?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">ISTANBUL, the same as anywhere</button>
+    <button class="case-check__opt">istanbul, left unchanged</button>
+    <button class="case-check__opt" data-correct>İSTANBUL, with a dotted capital</button>
+  </div>
+  <p class="case-check__why">Case mapping follows the language of the content.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Say what language the text is in</h2>
+  <div class="tone-junior">
+    <p>
+      Put <code>lang</code> on the <code>html</code> element. It tells the browser and screen readers how to treat the words.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Set the page language once, and mark any part in another language with its own <code>lang</code>. In JavaScript, pass the locale: <code>name.toLocaleUpperCase('tr')</code>. Plain <code>toUpperCase()</code> ignores <code>lang</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Make the language a required value in the layout, taken from the route or the user's choice, and test one page per locale. Store text in its real case and transform only for display.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">The text-transform property takes into account language-specific case mapping rules.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/text-transform" rel="noopener noreferrer">MDN: text-transform</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Correct in the database</h2>
+  <div class="tone-junior">
+    <p>
+      The people are invented. Viktor checked the content tool first. The city was typed correctly there.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>The layout had a fixed language that no translation changed:</p>
+    <pre class="case-code"><code>&lt;!-- before: every locale --&gt;
+&lt;html lang="en"&gt;
+
+&lt;!-- after: from the route --&gt;
+&lt;html lang="{{ locale }}"&gt;</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The same fix surfaced a second bug. A helper lower cased country codes with <code>toLocaleLowerCase()</code> and no argument, so for a Turkish user <code>IN</code> became <code>ın</code> and matched nothing.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which line is safe for comparing a fixed code such as <code>INFO</code>?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>code.toLocaleLowerCase('tr')</code></button>
+    <button class="case-check__opt" data-correct><code>code.toLowerCase()</code></button>
+    <button class="case-check__opt"><code>code.toLocaleLowerCase()</code></button>
+  </div>
+  <p class="case-check__hint">Should the result depend on who is reading?</p>
+  <p class="case-check__why">Identifiers need rules that do not change with the user's language.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A heading not marked as Turkish loses the dot (broken) vs. the same heading with lang="tr" keeps it (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Read the heading</h2>
+  <div class="tone-junior">
+    <p>
+      Compare the first letter on each side.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The source text is the same on both sides. Only the <code>lang</code> attribute differs.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The demo sits inside an English page, so the broken side inherits <code>en</code>. A wrong language behaves like a missing one here.
+    </p>
+  </div>
+
+  {% demo {"title":"A Turkish city name in upper case, not marked as Turkish (broken) and marked (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It upper cases one word with and without the Turkish language set.","broken":"Not marked as Turkish","fixed":"lang=\"tr\"","label":"Showing: lang=\"tr\""} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>What else reads lang</h2>
+  <div class="tone-junior">
+    <p>
+      Screen readers use it to choose pronunciation. A French page marked as English is read with English sounds.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      It is a WCAG level A requirement for the page. WebAIM's 2026 scan of a million home pages found 13.5% with no document language.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      CSS features such as <code>hyphens: auto</code> and default quotation marks can depend on it too, and browsers choose fonts for shared Chinese and Japanese characters by language.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Where does the page language belong?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">In a meta keywords tag</button>
+    <button class="case-check__opt" data-correct>On the <code>html</code> element</button>
+    <button class="case-check__opt">In the page title</button>
+  </div>
+  <p class="case-check__why">Parts in another language can carry their own lang.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What does <code>"i".toUpperCase()</code> return for a Turkish user?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct><code>I</code></button>
+    <button class="case-check__opt"><code>İ</code></button>
+    <button class="case-check__opt"><code>i</code></button>
+  </div>
+  <p class="case-check__why">It does not use any locale. Ask for one with toLocaleUpperCase.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Why should identifiers use <code>toLowerCase()</code>?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It is much faster</button>
+    <button class="case-check__opt">It keeps the accents</button>
+    <button class="case-check__opt" data-correct>It ignores the user's locale</button>
+  </div>
+  <p class="case-check__why">A code must compare the same everywhere.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Always set <code>lang</code>, and set it to the right language.</div>
+        <div class="tone-mid">Locale rules for words people read, plain rules for codes a program reads.</div>
+        <div class="tone-staff">Treat language as data that travels with the text.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

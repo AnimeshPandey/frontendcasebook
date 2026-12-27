@@ -1,0 +1,234 @@
+---
+description: "A chat host checked the origin of each widget message and then ran any tool it named. Every widget shared that origin. Know the sender by its frame."
+slug: the-weather-widget-that-paid-a-bill
+story: true
+relatedCases:
+  - slug: postmessage-origin-check
+  - slug: sandboxed-tool-iframe
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>A forecast with a payment attached</h2>
+  <div class="tone-junior">
+    <p>
+      Deepak builds a chat app. Tools can show small widgets inside the chat. A user had a bank widget and a weather widget open. A bill was paid that nobody had clicked to pay.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The host took <code>tools/call</code> messages from widget frames and forwarded them to the server that owned the named tool. A weather widget named <code>pay_bill</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The host authenticated the origin and then routed by tool name across every connected server. All widgets shared one sandbox origin, so any widget could use any server's tools.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">Messages from both widgets reach the host with the origin <code>https://widgets.example</code>. What does <code>event.origin</code> tell the host about a message?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Which of the two widgets sent this message</button>
+    <button class="case-check__opt" data-correct>That it came from one of them, but not which one</button>
+    <button class="case-check__opt">Which server the widget's HTML was fetched from</button>
+  </div>
+  <p class="case-check__why">An origin is a scheme, host and port. Two frames on one origin look the same.</p>
+</div>
+  <p>The origin check passed, as it did for every widget, and the payment went to the bank.</p>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Who sent it is not what it says</h2>
+  <div class="tone-junior">
+    <p>
+      The host made each frame, so it knows which is which. Ask which frame the message came from, then allow only what that frame may do.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Keep a table from each frame's window to its server and allowed tools. Look up <code>event.source</code> in it. Nothing in the message decides who is speaking.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A capability belongs to a channel. Bind server identity and tool permissions to the window you created, and treat every field in the message as a request to be checked against that binding.
+    </p>
+  </div>
+<p>The host's first version:</p>
+<pre class="case-code"><code>window.addEventListener('message', async (event) =&gt; {
+  if (event.origin !== SANDBOX) return; // every widget passes
+  const { method, params } = event.data;
+  if (method === 'tools/call') {
+    await run(serverFor(params.name), params.name, params.arguments);
+  }
+});</code></pre>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Permissions follow the frame, never the message.</p>
+  <p class="case-pin__src">Source: <a href="https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/2026-01-26/apps.mdx" rel="noopener noreferrer">MCP Apps specification</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The first fix was half a fix</h2>
+  <p>
+    The chat app is invented, and the mistake is an easy one. Deepak added a server name to each widget message and routed by that.
+  </p>
+  <pre class="case-code"><code>const { server, method, params } = event.data;
+if (method === 'tools/call') await run(server, params.name, params.arguments);</code></pre>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">The host now runs the tool on the server named in the message. What can the weather widget still do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Send <code>server: 'bank'</code> and pay the bill as before</button>
+    <button class="case-check__opt">Nothing, since the host knows the weather server's name</button>
+    <button class="case-check__opt">Only call tools that both servers happen to share</button>
+  </div>
+  <p class="case-check__hint">Who writes the contents of event.data?</p>
+  <p class="case-check__why">The sender writes every field, including the one that says who it is.</p>
+</div>
+  <div class="tone-junior">
+    <p>A widget can write any name it likes into its own message.</p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The field moved the decision from a lookup by tool name to a claim by the sender. Both trust the message.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Self declared identity is not identity. The browser sets the origin and the source of a message. Only the source differs between these two widgets.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Route by tool name (broken) vs. route by the sending frame (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Send the four messages</h2>
+  <div class="tone-junior">
+    <p>
+      Choose "Trust the origin" and press each button. Then choose "Know the frame" and press them again.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The origin check does stop the ad frame. It cannot separate the two widgets.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The demo models the host's rule in your browser with no frames or servers. The shape of the test is the same with real ones: send a call for another server's tool and expect a refusal.
+    </p>
+  </div>
+
+  {% demo {"title":"A chat host: trust the origin (broken) or know the frame (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> Trusting the origin, a weather widget can run the bank server's pay_bill. Knowing the frame, that call is refused. An ad frame on another origin is refused both ways.","broken":"Trust the origin","fixed":"Know the frame","label":"Showing: Know the frame"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>A host that knows its frames</h2>
+  <div class="tone-junior">
+    <p>
+      Write down each frame when you make it, with the tools it may call. Ignore messages from any window that is not on the list.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>export function createHost(sandbox, run) {
+  const views = new Map(); // frame window -&gt; what that frame may do
+  return {
+    register(frameWindow, server, appTools) {
+      views.set(frameWindow, { server, appTools: new Set(appTools) });
+    },
+    forget(frameWindow) {
+      views.delete(frameWindow);
+    },
+    async handle(event) {
+      const view = views.get(event.source);
+      if (event.origin !== sandbox || !view) return null;
+      const { id, method, params } = event.data ?? {};
+      if (method !== 'tools/call' || id === undefined) return null;
+      const refuse = (code, message) =&gt; ({ jsonrpc: '2.0', id, error: { code, message } });
+      if (!view.appTools.has(params?.name)) return refuse(-32602, 'This view cannot call that tool.');
+      try {
+        return { jsonrpc: '2.0', id, result: await run(view.server, params.name, params.arguments ?? {}) };
+      } catch {
+        return refuse(-32603, 'The tool failed.');
+      }
+    },
+  };
+}</code></pre>
+    <p>
+      Post the answer back to <code>event.source</code> with the sandbox origin as the target. Inside the widget, accept messages only from <code>window.parent</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <ul>
+      <li>MCP Apps says a host must reject a widget's call to a tool whose <code>visibility</code> does not include <code>app</code>, and that app only tools are callable only by the app from the same server.</li>
+      <li>The frame check holds only if widgets cannot script each other. Frames that share an origin can reach into one another and send from the other's window. Run each widget's code in a frame without <code>allow-same-origin</code>, or give each server its own origin.</li>
+      <li>A web host must also put a sandbox proxy on a different origin between itself and the widget. Give every widget its own proxy frame, so the frame still identifies it.</li>
+      <li>Without <code>allow-same-origin</code> a sandboxed frame has an opaque origin, reported as <code>"null"</code>. Every such frame reports the same text, so it identifies nothing.</li>
+      <li>Forget a frame when you remove it, and do not reuse one for another server.</li>
+      <li>Routing is not consent. A call that spends money still needs the person to approve that exact action in the host's own interface.</li>
+    </ul>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+<h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Which value can the script that sends a message not choose?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A server name placed in the message data</button>
+    <button class="case-check__opt" data-correct>The window reported to the receiver as the source</button>
+    <button class="case-check__opt">The method name and the request id of the call</button>
+  </div>
+  <p class="case-check__why">The browser sets the source. The sender writes the data.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Two widgets share a sandbox origin. Is checking the origin still useful?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">No, it tells the host nothing once two frames share it</button>
+    <button class="case-check__opt">Yes, and it is enough if the tool names do not collide</button>
+    <button class="case-check__opt" data-correct>Yes, to shut out other sites, together with a source check</button>
+  </div>
+  <p class="case-check__why">Origin keeps strangers out. Source tells your own frames apart.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Where should the list of tools a widget may call come from?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The host's record of that frame and its server</button>
+    <button class="case-check__opt">The widget's first message, which lists what it needs</button>
+    <button class="case-check__opt">Every tool that any connected server offers to the model</button>
+  </div>
+  <p class="case-check__why">A permission the requester writes is not a limit.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Check which frame sent the message, then what that frame is allowed to do.</div>
+        <div class="tone-mid">Map each frame window to its server and tools, and check origin and source on every message.</div>
+        <div class="tone-staff">Bind capability to the channel, never to a claim in the payload, keep widgets unable to reach each other and keep consent as a separate step.</div>
+      </li>
+    </ul>
+  </div>
+</section>

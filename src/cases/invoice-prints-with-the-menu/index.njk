@@ -1,0 +1,202 @@
+---
+description: "An invoice prints with the menu on top, a row split across two pages and no column headings on the second. A print stylesheet and a real table header fix it."
+slug: invoice-prints-with-the-menu
+story: true
+relatedCases:
+  - slug: table-headers-scope
+  - slug: viewport-units-mobile
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The invoice the accountant sent back</h2>
+  <div class="tone-junior">
+    <p>
+      Paolo prints an invoice. The menu and a cookie banner print on it, one line is cut in two, and page two has prices with no column names, because the heading row was an ordinary row.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Nobody wrote styles for paper. The browser paginates the screen layout wherever the sheet happens to end.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Invoices, tickets and labels are documents people keep and file. Their printed form is part of the product, and no screen test ever renders it.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A page has no print styles. What happens to its fixed navigation bar when printed?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It is always left out</button>
+    <button class="case-check__opt" data-correct>It can print, even on every page</button>
+    <button class="case-check__opt">It moves to the last page</button>
+  </div>
+  <p class="case-check__why">The browser does not know it is navigation. Hide it yourself for print.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Paper is another screen size</h2>
+  <div class="tone-junior">
+    <p>
+      Rules inside <code>@media print</code> apply only when printing. Hide the menu and banners there, and ask for rows not to be split.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Hide what is not part of the document, set <code>break-inside: avoid</code> on rows and blocks that belong together, and put column names in a real <code>thead</code>. Chrome then repeats them on each page. Test other browsers, because not all of them do.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Treat print as a supported target: decide which pages matter, give them print styles, and render them to PDF in CI so a layout change that breaks them is seen.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">The CSS table draft has browsers repeat header rows on each page a table spans, when the header avoids breaking inside and is small enough.</p>
+  <p class="case-pin__src">Source: <a href="https://drafts.csswg.org/css-tables-3/#repeated-headers" rel="noopener noreferrer">CSS Table Module Level 3</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Looks fine to me</h2>
+  <div class="tone-junior">
+    <p>
+      The people are invented. Paolo's team checked the page on three screens. Nobody pressed Print, and the customer did.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>Jun moved the column names into a <code>thead</code> and added this stylesheet:</p>
+    <pre class="case-code"><code>@media print {
+  nav, .cookie-banner, .chat-button { display: none; }
+  thead { break-inside: avoid; }
+  tr, .totals { break-inside: avoid; }
+  a[href^="http"]::after { content: " (" attr(href) ")"; }
+}</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The first print still lost the red fill on the "Overdue" badge. Browsers may drop backgrounds to save ink. They often darken white text so it can be read, but the badge no longer stood out. They gave the badge a border and dark text for print, and kept <code>print-color-adjust: exact</code> for the one chart that needed its fills.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which rule keeps a table row from splitting over two pages?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>tr { overflow: hidden }</code></button>
+    <button class="case-check__opt" data-correct><code>tr { break-inside: avoid }</code></button>
+    <button class="case-check__opt"><code>table { page: single }</code></button>
+  </div>
+  <p class="case-check__hint">Which property is about breaks?</p>
+  <p class="case-check__why"><code>break-inside: avoid</code> asks the browser not to break inside the element.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Screen layout on paper with cut rows and menus (broken) vs. a print stylesheet with whole rows and repeated headings (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Look at the two sheets</h2>
+  <div class="tone-junior">
+    <p>
+      Compare the two sides: what printed, where the cut fell, and the headings on sheet 2.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      This is a drawing, so you do not have to open a print dialog. Check your own pages with the browser's print preview.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Real page breaks depend on paper size, margins and fonts, so test with A4 and Letter and with long item names.
+    </p>
+  </div>
+
+  {% demo {"title":"An invoice on paper without (broken) and with (fixed) print styles","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It draws an invoice as it prints with and without print styles.","broken":"No print styles","fixed":"Print styles","label":"Showing: Print styles"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>More things paper changes</h2>
+  <div class="tone-junior">
+    <p>
+      A link on paper cannot be clicked. Print its address after it when the reader needs it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>break-inside: avoid</code> is a request. A block taller than a page must still be split. Long scroll containers print only what their box shows unless you let them grow for print.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Virtualised lists print only the rows that are mounted. For a printable report, render the full data set on a print route or generate a PDF on the server.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Where do print-only rules go?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">In a separate HTML file</button>
+    <button class="case-check__opt" data-correct>Inside <code>@media print</code></button>
+    <button class="case-check__opt">In a print event in JavaScript</button>
+  </div>
+  <p class="case-check__why">The media query applies them when printing.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Why did a red badge print without its red?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Printers cannot print red</button>
+    <button class="case-check__opt" data-correct>Backgrounds can be dropped</button>
+    <button class="case-check__opt">Badges are hidden on paper</button>
+  </div>
+  <p class="case-check__why">Browsers may leave out backgrounds to save ink.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Why can a virtualised table print short?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Only mounted rows exist</button>
+    <button class="case-check__opt">Print stops after one page</button>
+    <button class="case-check__opt">The header takes the space</button>
+  </div>
+  <p class="case-check__why">Rows outside the window are not in the document.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Hide menus for print and keep rows whole.</div>
+        <div class="tone-mid">Real <code>thead</code>, <code>break-inside: avoid</code>, and no meaning carried by background alone.</div>
+        <div class="tone-staff">Name the printable pages and test them like screens.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
