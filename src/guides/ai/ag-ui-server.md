@@ -1,0 +1,186 @@
+---
+title: "AG-UI from the server: a run a screen can trust"
+description: "The events an agent backend sends, the order they must keep, how a run ends and how it pauses for a person."
+order: 16
+checked: 2026-12-27
+sources:
+  - name: "AG-UI: Events"
+    url: https://docs.ag-ui.com/concepts/events
+  - name: "AG-UI: Interrupts"
+    url: https://docs.ag-ui.com/concepts/interrupts
+  - name: "RFC 6902: JSON Patch"
+    url: https://www.rfc-editor.org/rfc/rfc6902.html
+related:
+  - ai/streaming-through-your-server
+  - ai/tool-use
+---
+
+## In brief
+
+AG-UI is a protocol for what an agent sends to the screen while it works: a stream of typed events. The screen can only be right if the server keeps the order, closes what it opens and always says how the run ended.
+
+## How it works
+
+A run starts with `RunStarted` and ends with `RunFinished` or `RunError`. In between, a text message is a start, some content and an end, joined by a `messageId`. A tool call is a start, pieces of arguments and an end, joined by a `toolCallId`, and its result can follow. Shared state is sent whole as a snapshot or in parts as a delta, which is a JSON Patch.
+
+The easy mistake is a server that stops emitting when something throws. Save this as `run.mjs`:
+
+```js
+// Turns an agent's steps into events. Whatever is opened is closed, and every run says how it ended.
+export async function* run({ threadId, runId }, steps) {
+  let open = null;
+  const close = () => {
+    const end = open;
+    open = null;
+    return end;
+  };
+  yield { type: 'RUN_STARTED', threadId, runId };
+  try {
+    for await (const step of steps) {
+      if (step.type === 'text') {
+        if (open?.messageId !== step.id) {
+          if (open) yield close();
+          yield { type: 'TEXT_MESSAGE_START', messageId: step.id, role: 'assistant' };
+          open = { type: 'TEXT_MESSAGE_END', messageId: step.id };
+        }
+        if (step.delta) yield { type: 'TEXT_MESSAGE_CONTENT', messageId: step.id, delta: step.delta };
+      } else if (step.type === 'tool') {
+        if (open) yield close();
+        yield { type: 'TOOL_CALL_START', toolCallId: step.id, toolCallName: step.name };
+        yield { type: 'TOOL_CALL_ARGS', toolCallId: step.id, delta: JSON.stringify(step.args) };
+        yield { type: 'TOOL_CALL_END', toolCallId: step.id };
+      }
+    }
+    if (open) yield close();
+    yield { type: 'RUN_FINISHED', threadId, runId, outcome: { type: 'success' } };
+  } catch {
+    if (open) yield close();
+    yield { type: 'RUN_ERROR', message: 'The run failed. Try again.', code: 'agent_failed' };
+  }
+}
+```
+
+Save this as `run-check.mjs`:
+
+```js
+import { run } from './run.mjs';
+
+async function* steps() {
+  yield { type: 'text', id: 'm1', delta: 'Checking ' };
+  yield { type: 'text', id: 'm1', delta: 'the order.' };
+  yield { type: 'tool', id: 't1', name: 'getOrder', args: { id: 7 } };
+  yield { type: 'text', id: 'm2', delta: 'It is' };
+  throw new Error('model connection lost: key sk-not-a-real-key');
+}
+
+for await (const event of run({ threadId: 'a', runId: 'r1' }, steps())) {
+  console.log(event.type, event.messageId ?? event.toolCallId ?? event.code ?? '');
+}
+```
+
+It prints:
+
+```text
+RUN_STARTED 
+TEXT_MESSAGE_START m1
+TEXT_MESSAGE_CONTENT m1
+TEXT_MESSAGE_CONTENT m1
+TEXT_MESSAGE_END m1
+TOOL_CALL_START t1
+TOOL_CALL_ARGS t1
+TOOL_CALL_END t1
+TEXT_MESSAGE_START m2
+TEXT_MESSAGE_CONTENT m2
+TEXT_MESSAGE_END m2
+RUN_ERROR agent_failed
+```
+
+The error text stays on the server. Empty text is not sent, because content deltas must not be empty.
+
+To wait for a person, finish the run with an outcome of type `interrupt` that lists what is being asked. The client answers by starting a new run on the same thread with a `resume` entry for every open interrupt.
+
+## Where it breaks in production
+
+### The stream just stops
+
+A process restarts or a proxy cuts an idle connection, and the screen waits for ever. The client needs a timeout and a way to ask what happened to the run.
+
+### Patches applied to the wrong state
+
+A delta is missed or applied twice and the screen drifts. Send a snapshot when a client joins or resumes, and when it says it is lost.
+
+### Acting before the arguments are complete
+
+Arguments arrive in pieces. Show them if you like, but run nothing until the call has ended and the whole value has been checked.
+
+### An approval that no longer matches
+
+The run pauses, the world changes and the person approves something stale. Store exactly what was asked, and check it again when the answer arrives.
+
+## Trade-offs
+
+| Choice | Gain | Cost |
+|---|---|---|
+| Snapshots only | Simple and self healing | Large and repetitive |
+| Deltas | Small and quick | Order matters and errors accumulate |
+| One run per turn | Clear endings | A new run to resume after a pause |
+| Detailed error text | Easier support | Leaks what is inside |
+
+## Interview questions
+
+### Why does every run need an ending event? (junior)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** Without one the screen cannot tell a slow agent from a dead one, so the spinner stays. Finish or error is what lets it stop, keep what arrived and offer to try again.
+
+**Follow-ups**
+
+- What if the process dies before it can send either?
+
+**Red flags**
+
+- Relying on the connection closing to mean success.
+
+</details>
+
+### A tool needs approval. Walk me through the events. (mid)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** Send the tool call, then finish the run with an interrupt outcome that refers to it. The screen shows what will happen. The answer comes back as a resume on a new run, and the server checks it against what it stored before doing anything.
+
+**Follow-ups**
+
+- What if two interrupts are open and only one is answered?
+
+**Red flags**
+
+- Holding the connection open for hours while waiting.
+
+</details>
+
+### Design reconnect for long runs. (staff)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** The run must not live only in the request. Store events with a sequence number as they are produced, let a client ask for everything after the last one it has, and start it from a snapshot when the gap is too large. Make tool effects safe to repeat, because the worker may restart too.
+
+**Follow-ups**
+
+- How long do you keep the events, and why?
+
+**Red flags**
+
+- Running the agent again to rebuild the screen.
+
+</details>
+
+## Practise
+
+**Exercise.** Add `state` steps to `run` that send a snapshot first and JSON Patch deltas after it.
+
+**Expected result.** The first state event of a run is a snapshot, later ones are deltas and applying them in order to the snapshot gives the final state.
