@@ -30,6 +30,7 @@ Save this as `relay.mjs`. The `model` function stands for a model API.
 
 ```js
 import http from 'node:http';
+import { once } from 'node:events';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 // Stands for a model API: yields text a piece at a time and stops when told to.
@@ -45,7 +46,12 @@ const frame = (event, data) => `event: ${event}\ndata: ${JSON.stringify(data)}\n
 
 export function createRelay(source = model, log = () => {}) {
   return http.createServer(async (req, res) => {
-    const prompt = new URL(req.url, 'http://x').searchParams.get('q') ?? '';
+    let prompt;
+    try {
+      prompt = new URL(req.url, 'http://x').searchParams.get('q') ?? '';
+    } catch {
+      return res.writeHead(400).end(); // a request for // must not stop the server
+    }
     const stop = new AbortController();
     res.on('close', () => stop.abort()); // fires when the reader leaves, and after end()
     res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache' });
@@ -54,8 +60,10 @@ export function createRelay(source = model, log = () => {}) {
     try {
       for await (const text of source(prompt, { signal: stop.signal })) {
         sent += 1;
-        res.write(frame('delta', { text }));
+        // a slow reader: wait for room instead of piling text up in memory
+        if (!res.write(frame('delta', { text }))) await once(res, 'drain', { signal: stop.signal });
       }
+      if (stop.signal.aborted) return log(`reader left after ${sent}`); // some sources just end
       res.end(frame('done', {}));
       log(`done after ${sent}`);
     } catch (error) {
@@ -99,13 +107,15 @@ server: reader left after 1
 
 The second case is the one people miss. The status was already 200 when the model failed, so the failure has to be an event, and the page has to treat a stream that ends without `done` or `failed` as broken. Real model APIs do the same: Claude can send an `error` event inside a stream.
 
-The third case is money. Closing the response aborts the signal, and the model call stops. Pass that signal to your provider client too.
+The third case is money. Closing the response aborts the signal, and the model call stops. Pass that signal to your provider client too. A real relay also reads why the model stopped and sends `done` only for a normal finish, not for a length limit or a cut connection.
+
+The sample takes the prompt in the address to stay short. A real route that costs money checks who is asking first and takes the prompt in a POST body, which keeps it out of access logs.
 
 ## Where it breaks in production
 
 ### The browser asks again
 
-`EventSource` reconnects by itself when a stream closes. If your page does not call `close()` on the `done` event, it can start the same paid call again. The HTML standard says a 204 response tells the client to stop. `EventSource` also sends only GET without custom headers, so many apps read the stream with `fetch` instead.
+`EventSource` reconnects by itself when a stream closes or the network drops. Call `close()` on `done`, on `failed` and on `error`, or the browser asks again and you pay again. The HTML standard says a 204 response tells the client to stop. `EventSource` also sends only GET without custom headers, so many apps read the stream with `fetch` instead. A chunk from `fetch` can end inside a line or inside a character, so decode in streaming mode and act only on whole events.
 
 ### Nothing arrives, then everything
 
@@ -161,7 +171,7 @@ Check the session, the rate limit and the input before you send headers. After t
 
 **Red flags**
 
-- ’We return a 500.’
+- ‘We return a 500.’
 
 </details>
 

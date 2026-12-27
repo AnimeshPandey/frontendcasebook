@@ -30,7 +30,7 @@ Many AI and backend roles run their interviews in Python. You already know closu
 | `array`, `object`, `Map`, `Set` | `list`, `dict`, `dict`, `set` |
 | `map` and `filter` | `[f(x) for x in xs if ok(x)]` |
 | Spread and destructuring | `*rest`, `**options`, `a, b = pair` |
-| `interface` | `dataclass`, or `TypedDict` for a plain dict |
+| `interface` | `Protocol` for a shape, `TypedDict` for a plain dict, or `dataclass` |
 | zod | a validation library such as Pydantic |
 | `package.json`, `node_modules` | `pyproject.toml` and a virtual environment |
 
@@ -64,7 +64,7 @@ True False
 [2, 2, 2]
 ```
 
-A default value is created once, when the function is defined, so the list is shared between calls. Empty lists and dicts are false, unlike in JavaScript, and the string `"0"` is true. `==` compares values and `is` compares identity. The last line is the closure in a loop: every function sees the final `i`.
+A default value is created once, when the function is defined, so the list is shared between calls. Empty lists and dicts are false, unlike empty arrays and objects in JavaScript. The string `"0"` is true in both. `==` compares values and `is` compares identity. The last line is the closure in a loop: every function sees the final `i`. Writing `lambda i=i: i` keeps each value.
 
 ### Async
 
@@ -142,7 +142,7 @@ The Python runtime does not enforce type annotations. `def f(n: int)` accepts a 
 
 ### Threads and the GIL
 
-In the usual CPython build, a global interpreter lock lets one thread run Python code at a time. Threads help when the work waits on I/O. For CPU work use processes, or libraries that release the lock. A free threaded build without the lock arrived in 3.13 and is officially supported from 3.14, so say which build you mean.
+In the usual CPython build, a global interpreter lock lets one thread run Python code at a time. Threads help when the work waits on I/O. For CPU work use processes, or libraries that release the lock. A free threaded build without the lock arrived in 3.13 and is officially supported from 3.14, so say which build you mean. Such a build can turn the lock back on, for example when it imports an extension that is not marked as ready for it.
 
 ## Where it breaks in production
 
@@ -156,11 +156,11 @@ The asyncio docs warn that the event loop keeps only weak references to tasks. K
 
 ### Swallowed cancellation
 
-A bare `except:` around an await also catches `CancelledError`, so a timeout or shutdown no longer stops the work. Catch the errors you expect.
+A bare `except:` around an await also catches `CancelledError`. If it does not raise it again, a timeout or shutdown no longer stops the work. Catch the errors you expect.
 
 ### Money in floats
 
-As in JavaScript, `0.1 + 0.2` is not `0.3`. Use `decimal.Decimal` or whole minor units.
+As in JavaScript, `0.1 + 0.2` is not `0.3`. Use whole minor units, or `decimal.Decimal` built from strings, as in `Decimal("0.1")`. `Decimal(0.1)` copies the float’s error.
 
 ## Trade-offs
 
@@ -213,7 +213,7 @@ As in JavaScript, `0.1 + 0.2` is not `0.3`. Use `decimal.Decimal` or whole minor
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** Something is blocking the event loop or a pool is exhausted: a synchronous client in a coroutine, a small thread or connection pool, one worker process. Measure loop lag and time waiting for a connection before changing anything.
+**Strong answer.** Something is blocking the event loop or a pool is exhausted: a synchronous client in a coroutine, a small thread or connection pool, one worker process. Measure loop lag and time waiting for a connection before changing anything. Check each core, because one full core can hide in a low average.
 
 **Follow-ups**
 
@@ -227,6 +227,6 @@ As in JavaScript, `0.1 + 0.2` is not `0.3`. Use `decimal.Decimal` or whole minor
 
 ## Practise
 
-**Exercise.** Write `fetch_all(items, limit, timeout)` over `fetch`, where item 5 takes one second. Keep the good results, and report each failure with its item and error type. Do not let one failure cancel the others.
+**Exercise.** Write `fetch_all(items, limit, timeout)` over `fetch`, where item 5 takes one second. Keep the good results, and report each failure with its item and error type. Do not let one failure cancel the others. The timeout covers the call only, not the wait for a free slot.
 
 **Expected result.** For items 1 to 6, limit 2 and a timeout of 0.3 seconds: results for 1, 2, 4 and 6, a `ValueError` for 3 and a `TimeoutError` for 5, in about half a second. Catch the errors inside each task, or the group cancels the rest.

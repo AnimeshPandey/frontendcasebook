@@ -9,7 +9,7 @@ sources:
   - name: "RFC 5321: SMTP (case of the mailbox name)"
     url: https://www.rfc-editor.org/rfc/rfc5321.html
   - name: "OWASP: CSV injection"
-    url: https://owasp.org/www-community/attacks/CSV_Injection
+    url: https://community.owasp.org/attacks/CSV_Injection
 related:
   - fde/connecting-customer-systems
   - coding/sql-round
@@ -36,8 +36,11 @@ export function parseCsv(text) {
     const c = input[i];
     if (quoted) {
       if (c === '"' && input[i + 1] === '"') { field += '"'; i++; }
-      else if (c === '"') quoted = false;
-      else field += c;
+      else if (c === '"') {
+        // only a separator may follow, or one stray quote can swallow whole rows
+        if (![undefined, ',', '\n', '\r'].includes(input[i + 1])) throw new Error('text after a closing quote');
+        quoted = false;
+      } else field += c;
     } else if (c === '"' && field === '') quoted = true;
     else if (c === ',') { rows.at(-1).push(field); field = ''; }
     else if (c === '\n' || c === '\r') {
@@ -46,7 +49,7 @@ export function parseCsv(text) {
     } else field += c;
   }
   if (quoted) throw new Error('a quoted field never closes');
-  if (field !== '' || rows.at(-1).length) rows.at(-1).push(field);
+  if (field !== '' || rows.at(-1).length || input.endsWith('"')) rows.at(-1).push(field);
   if (rows.at(-1).length === 0) rows.pop(); // the file ended with a line break
   return rows;
 }
@@ -56,6 +59,7 @@ const isDay = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s
 
 export function clean(text) {
   const [header, ...rows] = parseCsv(text);
+  if (!header) throw new Error('the file is empty');
   const names = header.map((h) => h.trim().toLowerCase());
   for (const need of ['name', 'email', 'updated']) {
     if (!names.includes(need)) throw new Error(`missing column: ${need}`);
@@ -70,7 +74,7 @@ export function clean(text) {
     if (row.length !== names.length) return rejected.push({ line, reason: `${row.length} fields, expected ${names.length}` });
     const r = Object.fromEntries(names.map((n, i) => [n, row[i].trim()]));
     const email = r.email.toLowerCase();
-    if (!email.includes('@')) return rejected.push({ line, reason: 'no email' });
+    if (!/^[^@\s]+@[^@\s]+$/.test(email)) return rejected.push({ line, reason: 'no email' });
     if (!isDay(r.updated)) return rejected.push({ line, reason: `"${r.updated}" is not a date written YYYY-MM-DD` });
     const earlier = kept.get(email);
     if (!earlier || r.updated > earlier.updated) kept.set(email, { ...r, email });
@@ -104,17 +108,19 @@ It prints:
 
 The file has a byte order mark, Windows line endings, a comma inside quotes, a doubled quote and a line break inside a name. Splitting on newlines and commas breaks on the last three.
 
-Two rules in the code are choices, so say them aloud. `04/05/2026` is rejected, because it is April in one country and May in another. Email addresses are compared in lower case, although RFC 5321 says the part before `@` is case sensitive, because treating two spellings as two people is usually the worse mistake.
+Some rules in the code are choices, so say them aloud. `04/05/2026` is rejected, because it is April in one country and May in another. Email addresses are compared in lower case, although RFC 5321 says the part before `@` is case sensitive, because treating two spellings as two people is usually the worse mistake. When two rows carry the same date the first one wins, and spaces around a value are removed.
+
+The parser also refuses a file with text after a closing quote. Without that rule, one stray quote can fold several customers into a single name while the counts still add up.
 
 ## Where it breaks in production
 
 ### The file does not fit in memory
 
-This version holds everything. For large files read a stream, keep only the key and the date for each person, or load into a database and let it remove duplicates.
+This version holds everything. For large files read a stream and keep only the key, the date and the record number for each person, then read the file a second time to write the winning rows. Or load it into a database and let that remove duplicates.
 
 ### The encoding is wrong
 
-A file saved in another encoding read as UTF-8 gives broken names, not an error. Ask what produced it and check a few non English names.
+In Node, reading a file saved in another encoding as UTF-8 gives broken names and no error. `new TextDecoder('utf-8', { fatal: true })` raises one instead. Ask what produced the file and check a few non English names.
 
 ### Writing it back out
 
@@ -157,7 +163,7 @@ A script that skips bad rows and prints success loses data. Keep the rejects wit
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** Ask which field is meant to be unique and whether it is. Normalise it, pick which row wins and why, and count the duplicates so the customer can look. Matching on names is a suggestion for a person to confirm, not a merge.
+**Strong answer.** Ask which field is meant to be unique and whether it is. Normalise it, pick which row wins and why, and list the duplicates so the customer can look. Matching on names is a suggestion for a person to confirm, not a merge.
 
 **Follow-ups**
 
@@ -188,6 +194,6 @@ A script that skips bad rows and prints success loses data. Keep the rejects wit
 
 ## Practise
 
-**Exercise.** Write `toCsv(rows)` that quotes every field, doubles quotes inside it and puts `'` before a value that starts like a formula. Read the result back with `parseCsv`.
+**Exercise.** Write `toCsv(rows)` that quotes every field, doubles quotes inside it and puts `'` before a value that starts like a formula: `=`, `+`, `-`, `@`, a tab, a line break or a full width form of the first four. Read the result back with `parseCsv`.
 
-**Expected result.** Commas, quotes and line breaks come back unchanged. `=1+1` comes back as `'=1+1`, and so does a phone number that starts with `+`. Say what that does to the person who needs the plain number.
+**Expected result.** Commas, quotes and line breaks come back unchanged. `=1+1` comes back as `'=1+1`. A phone number that starts with `+` gains a `'` too, so say what that does to the person who needs the plain number.

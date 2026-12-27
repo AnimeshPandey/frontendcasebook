@@ -30,7 +30,13 @@ The Google SRE book describes troubleshooting as forming a theory from what you 
 4. Cut the path in half. Does the request reach your server? Does your server reach their system?
 5. Write down each test and its result, including the ones that found nothing.
 
-For one slow or failing call, `curl -w` shows where the time goes. `time_starttransfer` is the time to the first byte, so a large gap before it points at the other side working, and a large gap after it points at the transfer.
+For one slow or failing call, `curl -w` shows where the time goes. Each timing is counted from the start:
+
+```bash
+curl -s -o /dev/null -w '%{time_namelookup} %{time_connect} %{time_appconnect} %{time_pretransfer} %{time_starttransfer} %{time_total}\n' https://example.com/
+```
+
+A large gap between `time_pretransfer` and `time_starttransfer` points at the other side working. A large gap after `time_starttransfer` points at the response still arriving. Earlier gaps are name lookup, connection and TLS.
 
 A browser HAR export helps too. Chrome's default export leaves out cookie and authorization headers, but addresses and bodies can still hold personal data, so treat it as sensitive.
 
@@ -47,9 +53,13 @@ export function redactor(secret) {
   const rules = [
     [/(authorization:\s*(?:bearer|basic)\s+)\S+/gi, (m, keep) => `${keep}<removed>`],
     [/((?:set-)?cookie:\s*).*/gi, (m, keep) => `${keep}<removed>`],
-    [/\beyJ[\w-]+\.[\w-]+\.[\w-]+/g, () => '<removed-token>'],
+    [/\beyJ[\w-]+(?:\.[\w-]*){2,4}/g, () => '<removed-token>'],
     [/([?&](?:token|key|secret|password|code)=)[^&\s"]+/gi, (m, keep) => `${keep}<removed>`],
-    [/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, (m) => tag('email', m.toLowerCase())],
+    // bounded lengths keep this fast on very long lines
+    [/[\p{L}\p{N}._%+'-]{1,64}@[\p{L}\p{N}-]{1,63}(?:\.[\p{L}\p{N}-]{1,63}){1,8}/gu, (m) => {
+      const quote = m.match(/^'*/)[0]; // a quote around the address is not part of it
+      return quote + tag('email', m.slice(quote.length).toLowerCase());
+    }],
     [/\b(?:\d{1,3}\.){3}\d{1,3}\b/g, (m) => tag('ip', m)],
   ];
   return (line) => rules.reduce((out, [pattern, replace]) => out.replace(pattern, replace), line);
@@ -72,7 +82,7 @@ for (const line of [
 
 The first two lines of output carry the same tag for the same address and the same person, so you can still follow one user through the log. That also means records can be linked, so the output is still sensitive. The other two lines come out as `Authorization: Bearer <removed>` and `Set-Cookie: <removed>`.
 
-A list of patterns removes only what it lists. For logs you control, choose which fields may leave and drop the rest.
+A list of patterns removes only what it lists. This one is deliberately small: it reads plain header lines, a few names in a query string, email addresses, tokens that start `eyJ` and IPv4 addresses. It misses JSON logs, form bodies, IPv6 and most secret names. Read a sample of its output before any of it leaves. For logs you control, choose which fields may leave and drop the rest.
 
 ## Where it breaks in production
 
@@ -116,7 +126,7 @@ The customer assumes nothing is happening. Say what you will check and when you 
 
 **Red flags**
 
-- ’It works on my machine.’
+- ‘It works on my machine.’
 
 </details>
 
