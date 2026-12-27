@@ -48,3 +48,36 @@ test('shortening a name reports a cut only when a character was cut', async ({ p
     await expect(out.getByText('A character was cut apart.')).toHaveCount(cut ? 1 : 0);
   }
 });
+
+test('a long task names no script, a long animation frame names both listeners', async ({ page, browserName }) => {
+  const broken = await openDemo(page, 'long-task-names-no-script', 'broken');
+  await broken.getByRole('button', { name: 'Add to basket' }).click();
+  if (browserName !== 'chromium') {
+    await expect(broken.getByRole('status')).toContainText('has no longtask entries');
+    return;
+  }
+  await expect(broken.getByRole('status')).toContainText('No script. No function.');
+  const fixed = await openDemo(page, 'long-task-names-no-script', 'fixed');
+  await fixed.getByRole('button', { name: 'Add to basket' }).click();
+  await expect(fixed.getByRole('status')).toContainText('sendAnalytics:');
+  await expect(fixed.getByRole('status')).toContainText('repaintBasket:');
+});
+
+test('a countdown that counts ticks falls behind after a minute away', async ({ page }) => {
+  const broken = await openDemo(page, 'countdown-slows-in-a-hidden-tab', 'broken');
+  await broken.getByRole('button', { name: 'Away 1 min' }).click();
+  await expect(broken.getByRole('status')).toContainText('They agree.');
+  await broken.getByRole('button', { name: 'Away 9 min' }).click();
+  await expect(broken.getByRole('status')).toContainText('The page shows 8:52. The server has 1:00 left.');
+  const fixed = await openDemo(page, 'countdown-slows-in-a-hidden-tab', 'fixed');
+  await fixed.getByRole('button', { name: 'Away 9 min' }).click();
+  await expect(fixed.getByRole('status')).toContainText('The page shows 1:00. The server has 1:00 left.');
+});
+
+test('a logged object shows the later value, a logged copy does not', async ({ page }) => {
+  for (const [state, total] of [['broken', '90'], ['fixed', '100']] as const) {
+    const demo = await openDemo(page, 'console-shows-a-later-value', state);
+    await demo.getByRole('button', { name: 'Open the logged line' }).click();
+    await expect(demo.getByRole('status')).toContainText(`"total":${total}`);
+  }
+});
