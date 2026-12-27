@@ -1,0 +1,202 @@
+---
+description: "sort() puts 100 before 25: with no compare function, numbers are sorted as text. Pass one, use toSorted to keep the original, and Intl.Collator for words."
+slug: numbers-sorted-as-text
+story: true
+relatedCases:
+  - slug: icu-plurals-polish
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The cheapest item costs 100</h2>
+  <div class="tone-junior">
+    <p>
+      Meera adds "Sort by price" to a shop page. The first item is ₹100, then ₹1000, then ₹25. With the prices they tested first, all two digits long, it had looked perfect.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>sort()</code> with no argument turns every element into a string and compares those. It is correct for numbers only while they all have the same number of digits.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A default that is right for most test data and wrong for real data gets through review and into production. The same call also reorders the array in place, which in a state-based UI is a second bug.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">What is <code>[9, 100, 25].sort()</code>?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>[9, 25, 100]</code></button>
+    <button class="case-check__opt" data-correct><code>[100, 25, 9]</code></button>
+    <button class="case-check__opt"><code>[100, 9, 25]</code></button>
+  </div>
+  <p class="case-check__why">As text, "100" comes before "25", which comes before "9".</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Say how two items compare</h2>
+  <div class="tone-junior">
+    <p>
+      By default, <code>sort</code> reads your numbers as words and puts them in dictionary order. You tell it to compare numbers by passing a small function: <code>(a, b) =&gt; a - b</code>.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The compare function returns a negative number when <code>a</code> goes first, a positive one when <code>b</code> does, and zero to keep them as they were. The sort is stable. <code>toSorted</code> takes the same function and returns a new array.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      For words, order depends on language. Use one <code>Intl.Collator</code> for the reader's locale, with <code>numeric: true</code> where labels contain numbers. Sort on the server when the list is paged, or each page is sorted and the whole is not.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">With no compare function, sort converts elements to strings and compares their UTF-16 code units.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort" rel="noopener noreferrer">MDN: Array sort</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The list that changed behind their back</h2>
+  <div class="tone-junior">
+    <p>
+      The team is invented, and the mistake is a common one. Meera padded prices with zeros before sorting. It worked until a price had paise, and broke again.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>After the compare function went in, "Recently added" came out in price order too. <code>sort</code> had changed the shared array:</p>
+    <pre class="case-code"><code>const prices = [9, 100, 25];
+prices.sort((a, b) =&gt; a - b);        // prices itself is now reordered
+
+const recent = [9, 100, 25];
+const cheapest = recent.toSorted((a, b) =&gt; a - b); // recent is unchanged</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The team now treats sorting as a view: the stored order is never touched, and the sort key and direction live with the other view settings.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Names must sort the way a reader of the site expects. Which line is weakest?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>names.toSorted(collator.compare)</code></button>
+    <button class="case-check__opt" data-correct><code>names.toSorted()</code></button>
+    <button class="case-check__opt"><code>names.toSorted((a, b) =&gt; a.localeCompare(b, lang))</code></button>
+  </div>
+  <p class="case-check__hint">Where would "apple" go next to "Zebra"?</p>
+  <p class="case-check__why">The default compares code units, so every capital letter comes before every small one and accented letters land at the end.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Prices compared as text, so 1000 comes before 25 (broken) vs. compared as numbers (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Sort the shop</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Sort by price" on each side.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The demo runs the two calls shown above the button on the same five numbers.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Test data with mixed lengths, such as 9 and 100, would have caught this on the first run.
+    </p>
+  </div>
+
+  {% demo {"title":"Five prices sorted by the default text order (broken) or with a compare function (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows five prices sorted with and without a compare function.","broken":"sort()","fixed":"toSorted with compare","label":"Showing: toSorted with compare"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Words, versions and ties</h2>
+  <div class="tone-junior">
+    <p>
+      For names, use <code>localeCompare</code>: <code>names.toSorted((a, b) =&gt; a.localeCompare(b))</code>.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>const byName = new Intl.Collator('en', { numeric: true }).compare;
+['v10', 'v2', 'v1'].toSorted(byName); // ['v1', 'v2', 'v10']
+
+// price, then name when prices tie
+items.toSorted((a, b) =&gt; a.price - b.price || byName(a.name, b.name));</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      <code>a - b</code> gives <code>NaN</code> when a value is missing or not a number, and a comparator that answers <code>NaN</code> treats the pair as equal, so the order depends on what it was compared with. Put missing values first or last on purpose.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What does <code>(a, b) =&gt; a - b</code> give?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Largest first</button>
+    <button class="case-check__opt" data-correct>Smallest first</button>
+    <button class="case-check__opt">Alphabetical order</button>
+  </div>
+  <p class="case-check__why">A negative result puts a before b.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Which leaves the original array alone?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>sort</code></button>
+    <button class="case-check__opt" data-correct><code>toSorted</code></button>
+    <button class="case-check__opt"><code>reverse</code></button>
+  </div>
+  <p class="case-check__why">sort and reverse change the array they are called on.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Why can two page-by-page sorts show a wrong overall order?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Each page is sorted only within itself</button>
+    <button class="case-check__opt">The sort is not stable</button>
+    <button class="case-check__opt">Numbers become text on the server</button>
+  </div>
+  <p class="case-check__why">A paged list has to be sorted where all of it is known.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Give sort a compare function for numbers.</div>
+        <div class="tone-mid">toSorted with a comparator for numbers, a collator for words.</div>
+        <div class="tone-staff">Sorting is a view: do not mutate, handle missing values, sort paged data at the source.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

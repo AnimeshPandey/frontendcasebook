@@ -1,0 +1,212 @@
+---
+description: "position: sticky does nothing: an ancestor with overflow hidden became the scroll container, the inset is missing, or the parent is too short. Find which."
+slug: sticky-header-does-not-stick
+story: true
+relatedCases:
+  - slug: horizontal-scroll-one-pixel
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>It was sticky yesterday</h2>
+  <div class="tone-junior">
+    <p>
+      Noor's order table has a header that stays at the top while you scroll. Then someone fixes a small sideways scrollbar on the page, and the header starts scrolling away with the rows.
+    </p>
+    <p>
+      Nobody touched the header.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The sideways fix was <code>overflow-x: hidden</code> on a wrapper. That wrapper is now the header's scroll container, and it never scrolls, so the header has nothing to stick against.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Sticky positioning depends on every ancestor, so a change far from the element can switch it off with no error and no failing test. Layout wrappers are shared, which makes this a bug that lands in someone else's feature.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A wrapper around a sticky header gets <code>overflow-x: hidden</code>. What happens when the page scrolls?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It still sticks: only the sideways overflow changed</button>
+    <button class="case-check__opt" data-correct>It scrolls away like any other element</button>
+    <button class="case-check__opt">It becomes fixed to the window</button>
+  </div>
+  <p class="case-check__why">The wrapper is now the nearest ancestor with a scrolling mechanism, and the header sticks to that instead of the page.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Sticky answers to the nearest scroll container</h2>
+  <div class="tone-junior">
+    <p>
+      A sticky element stays put inside the nearest box above it that can scroll. Setting <code>overflow</code> to <code>hidden</code> turns a box into one of those, even though you cannot see a scrollbar.
+    </p>
+    <p>
+      If that box does not move, neither rule nor header does anything.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A sticky element needs three things. An inset such as <code>top: 0</code>. No ancestor between it and the real scroller with <code>overflow</code> of <code>hidden</code>, <code>auto</code> or <code>scroll</code>. And a parent taller than itself, because it cannot leave its containing block.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      <code>overflow: clip</code> is the tool for cutting off stray overflow: it clips without making a scroll container, so sticky descendants keep working. It also cannot be scrolled by script, which is the point, and worth checking where something relied on <code>scrollLeft</code>.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">A sticky element sticks to its nearest ancestor with a scrolling mechanism, even if that ancestor is not the one that actually scrolls.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/position" rel="noopener noreferrer">MDN: position</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The fix that fixed two things</h2>
+  <div class="tone-junior">
+    <p>
+      The team is invented, and the mistake is a common one. Noor added <code>z-index</code> first, then <code>position: fixed</code>. Fixed did stay on screen, and also covered the first rows and ignored the table's width.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>This finds the ancestor that captured the header. Run it in the console:</p>
+    <pre class="case-code"><code>for (let el = document.querySelector('.bar').parentElement;
+  el &amp;&amp; el !== document.documentElement; el = el.parentElement) {
+  const { overflowX, overflowY } = getComputedStyle(el);
+  if (/hidden|auto|scroll/.test(overflowX + overflowY)) console.log(el);
+}</code></pre>
+    <p>It listed the wrapper. Changing <code>hidden</code> to <code>clip</code> brought the header back and kept the scrollbar away.</p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The team added one scrolled screenshot of each sticky surface to their visual tests. A screenshot taken at the top of the page looks the same whether sticky works or not.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">The sidebar is sticky with <code>top: 0</code> inside a flex row, and still scrolls away. What is the likely fault?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It needs a higher <code>z-index</code></button>
+    <button class="case-check__opt" data-correct>The row stretched it to full height</button>
+    <button class="case-check__opt">Flex items cannot be sticky</button>
+  </div>
+  <p class="case-check__hint">How tall is that sidebar?</p>
+  <p class="case-check__why">A stretched flex item is as tall as the row, so it has no room to move. Add <code>align-self: start</code>.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A wrapper with overflow hidden captures the sticky header (broken) vs. overflow clip leaves it sticking (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Scroll the list</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Scroll the list" on each side.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      This is a real scroll box and a real sticky element. One value on the wrapper differs.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Only <code>overflow-x</code> was set on the broken side. The other axis then computes to <code>auto</code>, which is why one-axis hiding is enough to capture the header.
+    </p>
+  </div>
+
+  {% demo {"title":"A list whose column header scrolls away because its wrapper hides overflow (broken) or stays at the top because the wrapper clips it (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows a scrolling list with a sticky column header inside a wrapper.","broken":"overflow-x: hidden","fixed":"overflow-x: clip","label":"Showing: overflow-x: clip"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>The other two causes</h2>
+  <div class="tone-junior">
+    <p>
+      No <code>top</code>, <code>bottom</code>, <code>left</code> or <code>right</code> means nothing to stick to. And a sticky element leaves the screen when its parent does.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>.sidebar {
+  position: sticky;
+  top: 0;              /* without an inset it never sticks */
+  align-self: start;   /* in flex or grid, do not stretch */
+}
+.page {
+  overflow-x: clip;    /* not hidden */
+}</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A sideways scrollbar is usually one child that is too wide. Clipping hides it, and can also hide focus rings and menus that reach past the edge. Find the wide child first; clip as the second choice.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Which wrapper style keeps sticky children working?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>overflow: hidden</code></button>
+    <button class="case-check__opt" data-correct><code>overflow: clip</code></button>
+    <button class="case-check__opt"><code>overflow: auto</code></button>
+  </div>
+  <p class="case-check__why">Clip cuts the overflow without becoming a scroll container.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A header has <code>position: sticky</code> and nothing else. What does it do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Sticks to the top</button>
+    <button class="case-check__opt" data-correct>Scrolls like normal content</button>
+    <button class="case-check__opt">Disappears</button>
+  </div>
+  <p class="case-check__why">At least one inset has to be set.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">When does a working sticky element still leave the screen?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>When its parent scrolls out of view</button>
+    <button class="case-check__opt">When the page is longer than two screens</button>
+    <button class="case-check__opt">When it has a background colour</button>
+  </div>
+  <p class="case-check__why">It stays inside its containing block.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Sticky needs a top value, and no scrolling box in the way.</div>
+        <div class="tone-mid">Check the inset, the ancestors' overflow and the parent's height, in that order.</div>
+        <div class="tone-staff">Clip instead of hide in shared wrappers, and screenshot sticky surfaces after scrolling.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

@@ -15,6 +15,9 @@ async function play(page: Page, url = PILOT) {
 test.beforeEach(async ({ page }) => { await resetCasebookStorage(page); });
 
 const STORY = [
+  'numbers-sorted-as-text',
+  'foreach-does-not-wait',
+  'sticky-header-does-not-stick',
   'video-will-not-autoplay',
   'keyboard-covers-the-input',
   'theme-flashes-on-load',
