@@ -153,9 +153,13 @@ function createServer() {
         );
         if (linked) return reply(`Refused: ${name} is a symlink`, true);
         // O_NOFOLLOW closes the gap between that check and this open. Windows lacks it.
-        const flags = constants.O_WRONLY | constants.O_CREAT | constants.O_TRUNC | (constants.O_NOFOLLOW ?? 0);
+        // No O_TRUNC: look at the file before emptying it.
+        const flags = constants.O_WRONLY | constants.O_CREAT | (constants.O_NOFOLLOW ?? 0);
         const file = await open(full, flags);
         try {
+          // a hard link is a second name for a file that may live outside
+          if ((await file.stat()).nlink &gt; 1) return reply(`Refused: ${name} is a hard link`, true);
+          await file.truncate(0);
           await file.writeFile(content, "utf-8");
         } finally {
           await file.close();
@@ -231,7 +235,7 @@ void serveStdio(createServer);</code></pre>
     </ul>
     <p>To test it, export <code>createServer</code> from <code>file-server.mjs</code> without the last line, and drive it with a real client:</p>
     <pre class="case-code"><code>import assert from "node:assert/strict";
-import { mkdtemp, readFile, symlink } from "node:fs/promises";
+import { link, mkdtemp, readFile, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -258,6 +262,12 @@ test("write_file is listed, writes inside the workspace and refuses outside it",
   await symlink(path.join(os.tmpdir(), "elsewhere.txt"), path.join(process.env.WORKSPACE, "link.txt"));
   const followed = await client.callTool({ name: "write_file", arguments: { path: "link.txt", content: "no" } });
   assert.equal(followed.isError, true);
+  const outside = path.join(await mkdtemp(path.join(os.tmpdir(), "out-")), "keep.txt");
+  await writeFile(outside, "keep");
+  await link(outside, path.join(process.env.WORKSPACE, "hard.txt")); // same file, second name
+  const shared = await client.callTool({ name: "write_file", arguments: { path: "hard.txt", content: "no" } });
+  assert.equal(shared.isError, true);
+  assert.equal(await readFile(outside, "utf-8"), "keep");
 
   await client.close();
   await handler.close();
