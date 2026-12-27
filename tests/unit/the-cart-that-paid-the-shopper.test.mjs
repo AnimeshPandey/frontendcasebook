@@ -11,14 +11,14 @@ const code = page.split('<pre class="case-code"><code>').find((part) => part.sta
   .replaceAll('&lt;', '<').replaceAll('&gt;', '>');
 const { addToCart } = await import(`data:text/javascript,${encodeURIComponent(code)}`);
 
-test('trusting the schema corrupts the order for three of the four calls', () => {
-  assert.deepEqual(Object.keys(CALLS).filter((key) => !runCall(key, false).sane), ['minus', 'text', 'unknown']);
+test('trusting the schema breaks the order for every bad call', () => {
+  assert.deepEqual(Object.keys(CALLS).filter((key) => !runCall(key, false).sane), ['minus', 'text', 'limit', 'unknown']);
   assert.equal(runCall('minus', false).total, 16);
   assert.equal(runCall('text', false).cart.mug, '12');
   assert.ok(Number.isNaN(runCall('unknown', false).total));
 });
 
-test('checking refuses the three and keeps the ordinary one', () => {
+test('checking refuses the bad calls and keeps the ordinary one', () => {
   for (const key of Object.keys(CALLS)) {
     const run = runCall(key, true);
     assert.ok(run.sane, key);

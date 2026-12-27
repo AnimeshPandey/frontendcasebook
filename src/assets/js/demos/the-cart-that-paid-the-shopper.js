@@ -9,6 +9,7 @@ export const CALLS = {
   more: { label: 'Add 2 mugs', input: { sku: 'mug', quantity: 2 } },
   minus: { label: 'Add -3 mugs', input: { sku: 'mug', quantity: -3 } },
   text: { label: 'Add "2" mugs', input: { sku: 'mug', quantity: '2' } },
+  limit: { label: 'Add 5 mugs', input: { sku: 'mug', quantity: 5 } },
   unknown: { label: 'Add a kettle', input: { sku: 'kettle', quantity: 1 } },
 };
 
@@ -25,6 +26,8 @@ function check(input, cart) {
   if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX) {
     return { ok: false, message: `Quantity must be a whole number from 1 to ${MAX}. To take items out, use remove_from_cart.` };
   }
+  const next = (cart[sku] ?? 0) + quantity;
+  if (next > MAX) return { ok: false, message: `The limit is ${MAX} of one item and the cart has ${next - quantity}.` };
   return trust(input, cart);
 }
 
@@ -32,8 +35,8 @@ export function runCall(key, checked) {
   const cart = { ...START };
   const reply = (checked ? check : trust)(CALLS[key].input, cart);
   const total = Object.entries(cart).reduce((sum, [sku, n]) => sum + PRICES[sku] * n, 0);
-  // an order is sane when every line is a real product in a whole, positive quantity
-  const sane = Object.entries(cart).every(([sku, n]) => Object.hasOwn(PRICES, sku) && Number.isInteger(n) && n > 0);
+  // an order is sane when every line is a real product, in a whole quantity from 1 to the limit
+  const sane = Object.entries(cart).every(([sku, n]) => Object.hasOwn(PRICES, sku) && Number.isInteger(n) && n > 0 && n <= MAX);
   return { cart, reply, total, sane };
 }
 
@@ -66,7 +69,7 @@ export function initDemo(root) {
       ? status('Refused. The cart did not change.', 'warn')
       : sane
         ? status('Added. The order makes sense.', 'ok')
-        : status('Added. The order is now nonsense.', 'bad');
+        : status('Added. The order now breaks a rule.', 'bad');
     vp.querySelector('[data-out]').innerHTML = `
       <p class="dk-m-0 dk-break-word">Sent: <code>${JSON.stringify(CALLS[call].input)}</code></p>
       <p class="dk-m-t6" role="status">${headline}</p>
