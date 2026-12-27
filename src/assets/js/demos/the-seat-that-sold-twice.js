@@ -25,7 +25,14 @@ export function play({ constraint, apart = false, forUpdate = false }) {
     else if (look(who)) insert(who);
     else steps.push([who, 'is told "taken"']);
   };
-  if (apart || constraint) ['Noor', 'Sam'].forEach(whole);
+  if (constraint && !apart) {
+    stored.push('Noor');
+    steps.push(['Noor', 'INSERT adds the row, not yet committed']);
+    steps.push(['Sam', 'INSERT waits for Noor to commit']);
+    steps.push(['Noor', 'is told "booked"']);
+    steps.push(['Sam', 'INSERT … ON CONFLICT DO NOTHING adds no row']);
+    steps.push(['Sam', 'is told "taken"']);
+  } else if (apart) ['Noor', 'Sam'].forEach(whole);
   else ['Noor', 'Sam'].map((who) => [who, look(who)]).forEach(([who, free]) => free && insert(who));
   return { steps, stored };
 }

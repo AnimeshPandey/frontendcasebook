@@ -31,7 +31,7 @@ export function initDemo(root) {
     const result = expire({ ...state, share });
     vp.querySelector('[data-out]').innerHTML = `
       <p class="dk-m-0" role="status">${result.builds > 1 ? status(`${result.builds} builds of the same list started.`, 'bad') : status('One build started.', 'ok')}</p>
-      <p class="dk-m-t6">${result.failed ? `All ${result.failed} get the same error. The next request starts a new build.` : `All ${result.served} get the list.`}</p>`;
+      <p class="dk-m-t6">${result.failed ? `All ${result.failed} get ${share ? 'the same error. The next request starts a new build' : 'an error'}.` : `All ${result.served} get the list.`}</p>`;
   };
 
   wireToggleDemo(root, {

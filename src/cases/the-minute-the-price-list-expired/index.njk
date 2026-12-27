@@ -55,7 +55,7 @@ relatedCases:
   </div>
   <div class="tone-staff">
     <p>
-      This bounds builds per process, not per fleet. Across many instances add a short lock with an expiry, or serve the old value while one of them refreshes, which also keeps people from waiting at all.
+      This bounds builds per process, not per fleet. Across many instances, add a short lock with an expiry and put the value in a shared store so the others can read it. Or serve the old value while one of them refreshes, which avoids the wait for as long as an old value is still allowed.
     </p>
   </div>
 <aside class="case-pin">
@@ -163,15 +163,15 @@ relatedCases:
   };
 }</code></pre>
     <p>
-      <code>Promise.resolve().then</code> matters. A <code>load</code> that throws at once still becomes a rejected promise that is removed, instead of staying in the map.
+      <code>Promise.resolve().then</code> matters. A <code>load</code> that throws at once becomes a rejected promise, so <code>get</code> always returns a promise.
     </p>
   </div>
   <div class="tone-staff">
     <ul>
       <li><strong>Failure.</strong> All waiters get the error together and the next request starts again. Under load, add a short pause or keep serving the old value.</li>
-      <li><strong>Stuck loads.</strong> A load that never settles holds every waiter. Give it a timeout that rejects.</li>
+      <li><strong>Stuck loads.</strong> A load that never settles holds every waiter and everyone who asks later. Give it a timeout that rejects, and cancel the work as well.</li>
       <li><strong>Many instances.</strong> Each process still loads once. A lock in a shared store with a random value and an expiry limits it further, and is a way to cut load, not a guarantee.</li>
-      <li><strong>Keys.</strong> Include everything that changes the answer, such as the customer. Sharing a load across users shares their data.</li>
+      <li><strong>Keys.</strong> Include everything that changes the answer, such as the customer. A key that leaves out the user can show one user's data to another.</li>
       <li><strong>Expiry together.</strong> Add some randomness to lifetimes so that many keys do not expire in the same second.</li>
     </ul>
   </div>

@@ -147,7 +147,7 @@ relatedCases:
     </p>
   </div>
   <div class="tone-mid">
-    <p>The constraint, once:</p>
+    <p>The constraint, added once. It fails while duplicate bookings exist, so remove those first:</p>
     <pre class="case-code"><code>ALTER TABLE booking ADD UNIQUE (show_id, seat);</code></pre>
     <p>And the handler, with no read before the write:</p>
     <pre class="case-code"><code>export async function bookSeat(db, seat, personId) {
@@ -167,10 +167,10 @@ relatedCases:
   <div class="tone-staff">
     <ul>
       <li><strong>Retries.</strong> A person who books, loses the reply and tries again is told "taken" by their own booking. Read the row and answer "booked" when it is theirs.</li>
-      <li><strong>Cancellations.</strong> A plain constraint blocks a cancelled seat for ever. Use a partial unique index, <code>WHERE cancelled_at IS NULL</code>, and repeat that condition after <code>ON CONFLICT (show_id, seat)</code>.</li>
+      <li><strong>Cancellations.</strong> A plain constraint blocks a cancelled seat for ever. Drop it and use a partial unique index, <code>WHERE cancelled_at IS NULL</code>, and repeat that condition after <code>ON CONFLICT (show_id, seat)</code>.</li>
       <li><strong>Nulls.</strong> By default two nulls are not equal, so a nullable column in the key lets duplicates through.</li>
-      <li><strong>Payment.</strong> Take the seat first, with an expiry, and charge afterwards. A card charged for a seat that then fails to insert needs a refund.</li>
-      <li><strong>Rules a constraint cannot say.</strong> "At most 200 people" is not uniqueness. Lock a row that stands for the show, or use Serializable and retry error 40001.</li>
+      <li><strong>Payment.</strong> Take the seat first and charge afterwards. Give an unpaid hold an expiry that your code releases, because an index cannot expire it. A late payment may still need a refund. Send an idempotency key with the charge, so a retry cannot charge twice.</li>
+      <li><strong>Rules a unique constraint cannot say.</strong> "At most 200 people" is not uniqueness. Lock a row that stands for the show, or use Serializable and retry error 40001.</li>
     </ul>
   </div>
 </section>

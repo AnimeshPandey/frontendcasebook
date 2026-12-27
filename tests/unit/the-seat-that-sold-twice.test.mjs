@@ -46,4 +46,6 @@ test('the demo matches: twice with a check, FOR UPDATE changes nothing, once whe
   assert.equal(play({ constraint: false, forUpdate: true }).stored.length, 2);
   assert.equal(play({ constraint: false, apart: true }).stored.length, 1);
   assert.equal(play({ constraint: true }).stored.length, 1);
+  assert.ok(play({ constraint: true }).steps.some(([who, what]) => who === 'Sam' && what.includes('waits')));
+  assert.ok(!play({ constraint: true, apart: true }).steps.some(([, what]) => what.includes('waits')));
 });
