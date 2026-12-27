@@ -18,7 +18,7 @@ export function countRuns(makeDependency, limit = 50) {
 export function initDemo(root) {
   const draw = (vp, fixed) => {
     vp.innerHTML = `
-      <p class="dk-m-0 dk-fs-13 dk-lh-15">An effect sets state. Its dependency is <code>${fixed ? "status, a string" : '{ status }, an object made while rendering'}</code>.</p>
+      <p class="dk-m-0 dk-fs-13 dk-lh-15">An effect stores a new list in state. Its dependency is <code>${fixed ? "status, a string" : '{ status }, an object made while rendering'}</code>.</p>
       <div class="dk-mt-8">${btn('Render the list', 'data-run', true)}</div>
       <p class="dk-mt-10 dk-fs-13 dk-lh-15" role="status" data-out></p>`;
     vp.querySelector('button[data-run]').addEventListener('click', () => {

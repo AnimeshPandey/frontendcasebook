@@ -25,12 +25,12 @@ relatedCases:
   </div>
   <div class="tone-staff">
     <p>
-      The same mistake shows up as three different messages depending on where the update is made, and one of them is only a console warning while the page keeps burning CPU.
+      The same mistake shows up as three different messages depending on where the update is made, and one of them is only a logged console error while the page keeps burning CPU.
     </p>
   </div>
 <div class="case-check" data-check="predict">
   <p class="case-check__kind">Predict</p>
-  <p class="case-check__q">An effect with <code>[filter]</code> sets state, and <code>filter</code> is <code>{ status }</code> written in the body. What happens?</p>
+  <p class="case-check__q">An effect with <code>[filter]</code> stores <code>orders.filter(...)</code> in state, and <code>filter</code> is <code>{ status }</code> written in the body. What happens?</p>
   <div class="case-check__options">
     <button class="case-check__opt">It runs once, because status has not changed</button>
     <button class="case-check__opt" data-correct>It runs after every render, without end</button>
@@ -58,7 +58,7 @@ relatedCases:
   </div>
   <div class="tone-staff">
     <p>
-      Read the message to find the place. <code>Too many re-renders</code>: state is set during render, often by a handler that was called. <code>Maximum update depth exceeded</code> as a thrown error: a layout effect or <code>componentDidUpdate</code> loop. The same words as a console warning: a passive effect loop, which React does not stop.
+      Read the message to find the place. <code>Too many re-renders</code>: a component sets its own state during render, often through a handler that was called. <code>Maximum update depth exceeded</code> as a thrown error: a loop in the commit phase, such as a layout effect, <code>componentDidUpdate</code> or a callback ref. The same words logged as a console error while the page keeps running: a passive effect loop, which React does not stop.
     </p>
   </div>
 <aside class="case-pin">
@@ -73,7 +73,7 @@ relatedCases:
   <h2>The fix that added a ref</h2>
   <div class="tone-junior">
     <p>
-      The team is invented, and the mistake is a common one. Dev removed the dependency list to see if it helped. It ran after every render, which was worse.
+      The team is invented, and the mistake is a common one. Dev removed the dependency list to see if it helped. Nothing changed: it was already running after every render.
     </p>
   </div>
   <div class="tone-mid">
@@ -109,7 +109,7 @@ const visible = orders.filter((o) =&gt; o.status === status);</code></pre>
 <section class="case-chapter" data-chapter="ui-strip">
   <h2>Pattern at a glance</h2>
   <div class="case-ui-strip">
-    <p class="case-ui-strip__label">An effect depending on a new object runs without end (broken) vs. depending on a string it runs once (fixed)</p>
+    <p class="case-ui-strip__label">An effect that stores a new array and depends on a new object runs without end (broken) vs. depending on a string it runs once (fixed)</p>
   </div>
 </section>
 
@@ -128,7 +128,7 @@ const visible = orders.filter((o) =&gt; o.status === status);</code></pre>
   </div>
   <div class="tone-staff">
     <p>
-      React prints its warning for a passive effect loop in development builds and keeps running the effect.
+      React logs a console error for a passive effect loop in development builds and keeps running the effect.
     </p>
   </div>
 
@@ -153,7 +153,7 @@ useEffect(() =&gt; {
   </div>
   <div class="tone-staff">
     <p>
-      These messages were reproduced with React 19.3.1 in development. A production build reports thrown errors as short codes. Do not switch off the exhaustive dependencies lint rule to stop a loop: it hides the missing value and the loop comes back as stale data.
+      These messages were reproduced with React 19.3.1 in development. A production build reports thrown errors as short codes. Do not switch off the exhaustive dependencies lint rule to stop a loop: it hides the missing value, and the loop is replaced by a stale data bug.
     </p>
   </div>
 </section>
@@ -163,17 +163,17 @@ useEffect(() =&gt; {
   <h2>Your turn</h2>
 <div class="case-check" data-check="recall">
   <p class="case-check__kind">Question 1 of 3</p>
-  <p class="case-check__q">Why does an object dependency rerun the effect?</p>
+  <p class="case-check__q">Why does an object created during render rerun the effect?</p>
   <div class="case-check__options">
     <button class="case-check__opt">React compares the fields and finds a change</button>
     <button class="case-check__opt" data-correct>It is a new object, compared by identity</button>
     <button class="case-check__opt">Objects are always compared twice</button>
   </div>
-  <p class="case-check__why">Object.is is true only for the very same object.</p>
+  <p class="case-check__why">For objects, Object.is is true only for the very same one.</p>
 </div>
 <div class="case-check" data-check="recall">
   <p class="case-check__kind">Question 2 of 3</p>
-  <p class="case-check__q">What does <code>onClick={save()}</code> do when save sets state?</p>
+  <p class="case-check__q">In plain JavaScript, what does <code>onClick={save()}</code> do when save sets state?</p>
   <div class="case-check__options">
     <button class="case-check__opt">Saves when the button is clicked</button>
     <button class="case-check__opt" data-correct>Runs during render, and can loop</button>

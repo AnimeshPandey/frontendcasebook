@@ -1,9 +1,12 @@
 import { wireToggleDemo } from './_demo-utils.js';
 import { btn } from './kit/kit.js';
 
+// Money is added in whole paise, so 0.1 and 0.2 come to 0.3.
+const paise = (input) => Math.round(input.valueAsNumber * 100);
+
 export function total(price, delivery, fixed) {
   if (!fixed) return price.value + delivery.value;
-  const sum = price.valueAsNumber + delivery.valueAsNumber;
+  const sum = (paise(price) + paise(delivery)) / 100;
   return Number.isNaN(sum) ? null : sum;
 }
 
@@ -19,10 +22,10 @@ export function initDemo(root) {
       const price = vp.querySelector('#cbk-sum-price');
       const delivery = vp.querySelector('#cbk-sum-delivery');
       const sum = total(price, delivery, fixed);
-      const right = price.valueAsNumber + delivery.valueAsNumber;
+      const right = (paise(price) + paise(delivery)) / 100;
       vp.querySelector('[data-out]').innerHTML = sum === null
         ? '<strong class="dk-ok">Enter both numbers.</strong>'
-        : Number(sum) === right
+        : String(sum) === String(right)
           ? `<strong class="dk-ok">Total: ₹${sum}</strong>`
           : `<strong class="dk-bad">Total: ₹${sum}. The two texts were joined or an empty box was skipped.</strong>`;
     });
