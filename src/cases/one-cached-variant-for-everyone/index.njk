@@ -48,7 +48,7 @@ relatedCases:
   </div>
   <div class="tone-mid">
     <p>
-      The key is at least the method and the URL. <code>Vary</code> adds named request headers to it. Anything else that shapes the body, such as a group read from a cookie, has to be put in the key by you, or the response must not be shared.
+      The key is at least the method and the URL. <code>Vary</code> adds named request headers to it in caches that honour it, and some CDNs ignore it by default. Anything else that shapes the body, such as a group read from a cookie, has to be put in the key by you, or the response must not be shared at all.
     </p>
   </div>
   <div class="tone-staff">
@@ -58,7 +58,7 @@ relatedCases:
   </div>
 <aside class="case-pin">
   <p class="case-check__kind">Pin this</p>
-  <p class="case-pin__text">If it changes the page, it belongs in the cache key.</p>
+  <p class="case-pin__text">If it changes the page, put it in the cache key or do not share the page.</p>
   <p class="case-pin__src">Source: <a href="https://www.rfc-editor.org/rfc/rfc9111.html" rel="noopener noreferrer">RFC 9111, HTTP caching</a></p>
 </aside>
 </section>
@@ -67,7 +67,7 @@ relatedCases:
 <section class="case-chapter" data-chapter="story-1">
   <h2>The log that should have warned them</h2>
   <p>
-    The team is invented, and the mistake is a common one. The server wrote one line each time it built the pricing page: the visitor and the variant. Nobody read that log, because the report grouped purchases by the assigned variant.
+    The team is invented, and the mistake is a common one. The server wrote one line each time it built the pricing page: the visitor and the variant. Nobody read that log, because the report used two other numbers: visitors counted by page analytics in the browser, and purchases counted at checkout, both grouped by the variant assigned to each id.
   </p>
 <div class="case-check" data-check="spot">
   <p class="case-check__kind">Spot it</p>
@@ -85,7 +85,7 @@ relatedCases:
   </div>
   <div class="tone-mid">
     <p>
-      The log held a small fraction of the people in the report. Comparing those two numbers would have shown the fault on the first day.
+      The log held a small fraction of the visitors in the report. Comparing those two numbers would have shown the fault on the first day.
     </p>
   </div>
   <div class="tone-staff">
@@ -112,7 +112,7 @@ relatedCases:
   </div>
   <div class="tone-mid">
     <p>
-      The visitor who arrives first decides what the cache holds. Testing alone, you are always first, so your variant looks right.
+      The visitor who arrives first decides what the cache holds. On an empty cache that is you, so your own variant looks right.
     </p>
   </div>
   <div class="tone-staff">
@@ -146,15 +146,15 @@ relatedCases:
   return body;
 }</code></pre>
     <p>
-      The key holds the variant and not the visitor, so there are two entries, not one per person. The body must not contain anything personal.
+      The key holds the variant and not the visitor, so there are two entries, not one per person. The body must not contain anything personal. This sketch is synchronous and meant for GET requests only.
     </p>
   </div>
   <div class="tone-staff">
     <ul>
       <li>Tell caches downstream what you mean. If a cache you cannot key by variant sits between your code and the browser, mark the response <code>Cache-Control: private</code> so that it does not store it.</li>
       <li><code>Vary: Cookie</code> is rarely the answer: every different cookie header is a new entry.</li>
-      <li>Check the split before reading a result. Assigned counts, exposure counts and the planned share should agree.</li>
-      <li>Before trusting an experiment platform, run an A/A test through the real path: two identical variants should show no mismatch.</li>
+      <li>Check the counts before reading a result. The split should match the plan, and the number of exposures should be close to the number of visitors. A split can be right while most views are missing.</li>
+      <li>Test a new setup with a mark in each variant: have the browser report the variant it was assigned and the variant it rendered, then compare them.</li>
       <li>Apply the same thinking to locale, currency and sign in state. Each changes the page and is easy to leave out of a key.</li>
     </ul>
   </div>
@@ -181,7 +181,7 @@ relatedCases:
     <button class="case-check__opt">The visitor's id, so that each person has a private entry</button>
     <button class="case-check__opt">The time of the request, so that no entry is reused by others</button>
   </div>
-  <p class="case-check__why">Two variants make two entries. A key per person or per moment stops caching.</p>
+  <p class="case-check__why">Two variants make two entries. A key per person or per moment stops sharing.</p>
 </div>
 <div class="case-check" data-check="recall">
   <p class="case-check__kind">Question 3 of 3</p>
