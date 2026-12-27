@@ -60,7 +60,7 @@ export function initDemo(root) {
         <p class="dk-m-0 dk-fs-13 dk-lh-15">One index holds the help articles of every customer. Someone asks: <strong>How do I turn on single sign-on?</strong> They may only see their own company's articles.</p>
         ${controls('Who is asking', 'tenant', Object.entries(TENANTS))}
         ${controls('Results fetched', 'k', [[5, 'Top 5'], [10, 'Top 10'], [20, 'Top 20']])}
-        <label class="dk-flex dk-gap-8 dk-items-start dk-mt-8 dk-fs-13"><input type="checkbox" data-more> Alder Clinics publishes 6 more sign-on articles</label>
+        <label class="dk-block dk-mt-8 dk-fs-13"><input type="checkbox" class="dk-inline-block dk-mr-6 dk-vertical-align-2" data-more>Alder Clinics publishes 6 more sign-on articles</label>
         <div class="dk-mt-10 dk-fs-13 dk-lh-15" data-out></div>`;
       vp.addEventListener('click', (event) => {
         const button = event.target.closest('button[data-key]');
