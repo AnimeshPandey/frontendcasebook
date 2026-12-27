@@ -1,0 +1,207 @@
+---
+description: "A button inside a form reloads the page, or Enter presses the wrong button: a button with no type is a submit button."
+slug: button-submits-the-form
+story: true
+relatedCases:
+  - slug: input-loses-focus-every-key
+  - slug: form-multi-step-wizard
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Show password signed me in</h2>
+  <div class="tone-junior">
+    <p>
+      Ravi presses "Show password" to check for a typo. The page reloads and the box is empty.
+    </p>
+    <p>
+      Nobody asked it to send anything.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The button has a click handler and no <code>type</code>. Inside a form, that makes it a submit button. It runs the handler and then sends the form.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The second symptom is stranger: pressing Enter in the password box shows the password. Enter clicks the first submit button in the form, and that is the one above "Sign in".
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A <code>&lt;button&gt;</code> with no <code>type</code> sits inside a form. What is its type?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct><code>submit</code></button>
+    <button class="case-check__opt"><code>button</code></button>
+    <button class="case-check__opt"><code>reset</code></button>
+  </div>
+  <p class="case-check__why">A plain button in a form is a submit button unless its type says otherwise. Buttons with <code>command</code> or <code>commandfor</code> are the exception.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Buttons submit by default</h2>
+  <div class="tone-junior">
+    <p>
+      A plain button in a form sends it unless its type says otherwise. Give every button a type, and you never have to remember the rule.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Handle sending on the form's <code>submit</code> event, not on the button's click. Then Enter and the button take the same path, and <code>event.preventDefault()</code> there keeps a script-driven form on the page.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Implicit submission is Enter in a text field. It fires a click on the default button, which is the first submit button in tree order. Order in the document decides it, whatever CSS shows. <code>event.submitter</code> tells you which button sent the form.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">A form element's default button is the first submit button in tree order whose form owner is that form element.</p>
+  <p class="case-pin__src">Source: <a href="https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#implicit-submission" rel="noopener noreferrer">HTML: implicit submission</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The design system button</h2>
+  <div class="tone-junior">
+    <p>
+      The team is invented, and the mistake is a common one. Their shared button component did not set a type, so every use of it inside a form was a submit button.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>The component now defaults to the harmless type, and submit is asked for:</p>
+    <pre class="case-code"><code>&lt;!-- before: submits the form --&gt;
+&lt;button class="btn"&gt;Show password&lt;/button&gt;
+
+&lt;!-- after --&gt;
+&lt;button type="button" class="btn"&gt;Show password&lt;/button&gt;
+&lt;button type="submit" class="btn btn-primary"&gt;Sign in&lt;/button&gt;</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Removing <code>preventDefault</code> calls from click handlers was the second half. Those calls had hidden the wrong type for some buttons, and left the same trap for the next one.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">A form has "Apply coupon" above "Pay". Enter in the card field applies the coupon. Which change fixes it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Add <code>autofocus</code> to the Pay button</button>
+    <button class="case-check__opt">Call <code>preventDefault</code> on the Enter key</button>
+    <button class="case-check__opt" data-correct>Give the coupon button <code>type="button"</code></button>
+  </div>
+  <p class="case-check__hint">Which button does Enter click?</p>
+  <p class="case-check__why">Then Pay is the first submit button, so Enter pays. Blocking the Enter key takes away the way many people send forms.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A show password button that also sends the form (broken) vs. one with type button that only shows it (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Press Enter</h2>
+  <div class="tone-junior">
+    <p>
+      On each side, click in the password box and press Enter. Then press "Show password".
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The demo stops the real submission so that you stay here. It reads <code>event.submitter</code> to say who sent the form.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Watch the password on the broken side: Enter runs the click handler of the first button, then sends the form.
+    </p>
+  </div>
+
+  {% demo {"title":"A sign in form whose first button has no button type (broken) or type button (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows which button sends a form when you press Enter.","broken":"Submits by default","fixed":"type=\"button\"","label":"Showing: type=\"button\""} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Keep Enter working</h2>
+  <div class="tone-junior">
+    <p>
+      Enter should send a form. The fix is to make sure it clicks the right button.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>form.addEventListener('submit', (event) =&gt; {
+  event.preventDefault();
+  signIn(new FormData(form));
+});</code></pre>
+    <p>A real <code>action</code> on the form still works if the script never loads.</p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      <code>form.submit()</code> from a script sends without firing the <code>submit</code> event. <code>form.requestSubmit()</code> fires it and runs validation, so prefer it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Which button does Enter in a text field click?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The one that has focus</button>
+    <button class="case-check__opt">The last button in the form</button>
+    <button class="case-check__opt" data-correct>The first submit button in the form</button>
+  </div>
+  <p class="case-check__why">It is called the default button.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Where should the send logic live?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>On the form's submit event</button>
+    <button class="case-check__opt">On the Sign in button's click</button>
+    <button class="case-check__opt">On a keydown handler for Enter</button>
+  </div>
+  <p class="case-check__why">A click handler runs before validation and misses requestSubmit, other submit buttons and forms with no button.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Which call sends a form and still fires <code>submit</code>?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>form.submit()</code></button>
+    <button class="case-check__opt" data-correct><code>form.requestSubmit()</code></button>
+    <button class="case-check__opt"><code>form.reset()</code></button>
+  </div>
+  <p class="case-check__why">submit() skips the event and validation.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Write the type on every button.</div>
+        <div class="tone-mid">type="button" unless it sends, and send from the submit event.</div>
+        <div class="tone-staff">Default button components to type="button", and keep Enter working.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

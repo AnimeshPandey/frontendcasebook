@@ -1,0 +1,202 @@
+---
+description: "An emoji can count as 2, 5 or 8 characters and slice can cut it in half: JavaScript counts UTF-16 code units. Count with Intl.Segmenter."
+slug: emoji-counts-as-eight
+story: true
+relatedCases:
+  - slug: input-numbers-join-as-text
+  - slug: numbers-sorted-as-text
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>One family, eight characters</h2>
+  <div class="tone-junior">
+    <p>
+      Noor types one family emoji as a nickname. The form says eight characters are used, and the avatar shows half of it.
+    </p>
+    <p>
+      They typed one thing.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>String.prototype.length</code> counts UTF-16 code units. Many emoji take two, and some are several code points joined by invisible characters. <code>slice</code> cuts wherever the number lands.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The same count appears in places you did not write: <code>maxlength</code> is measured in code units too, and a database or an API may count bytes. One name can pass the form and fail the server.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">What is <code>'👨‍👩‍👧'.length</code>?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>1</code></button>
+    <button class="case-check__opt"><code>3</code></button>
+    <button class="case-check__opt" data-correct><code>8</code></button>
+  </div>
+  <p class="case-check__why">Three people at two code units each, and two joiners.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>What a reader calls a character</h2>
+  <div class="tone-junior">
+    <p>
+      What looks like one character can be stored as several. For a count close to what a person sees, ask <code>Intl.Segmenter</code> to split the text.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      There are three counts: code units (<code>length</code>), code points (<code>Array.from</code>) and grapheme clusters (<code>Intl.Segmenter</code>). Only the last comes close to what a reader calls a character. For the family emoji they give 8, 5 and 1.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Grapheme boundaries come from a Unicode annex whose rules have changed between versions, so two runtimes can count the same text differently. Choose the unit each limit is really about: characters for people, bytes for storage, and state which.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">The length data property of a String value contains the length of the string in UTF-16 code units.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/length" rel="noopener noreferrer">MDN: String length</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The avatar with a square box</h2>
+  <div class="tone-junior">
+    <p>
+      The team is invented, and the mistake is a common one. Initials were taken with <code>name[0]</code>. Some names showed an empty square.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p><code>name[0]</code> is one code unit, which can be half of a pair:</p>
+    <pre class="case-code"><code>const family = '👨‍👩‍👧';
+family.length;             // 8
+Array.from(family).length; // 5
+
+const split = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+Array.from(split.segment(family)).length; // 1</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The team also had a column that limited bytes. They added a server message that names the limit, because no character counter in the page can predict a byte limit without encoding the text.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">A preview must show the first 20 characters of a comment without breaking any. Which line does it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>text.slice(0, 20)</code></button>
+    <button class="case-check__opt" data-correct><code>Array.from(split.segment(text), (s) =&gt; s.segment).slice(0, 20).join('')</code></button>
+    <button class="case-check__opt"><code>Array.from(text.normalize('NFC')).slice(0, 20).join('')</code></button>
+  </div>
+  <p class="case-check__hint">Which one knows what belongs together?</p>
+  <p class="case-check__why">The first cuts code units. The third keeps surrogate pairs together and composes some accents, and still cuts joined emoji.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A name cut through the middle of an emoji (broken) vs. cut between characters (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Keep the first three</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Keep the first 3" on each side. Then type your own name with an emoji.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The broken side keeps "Al" and half of the next character.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Try a letter with a combining accent or a flag. The counts your browser gives are its own Unicode data.
+    </p>
+  </div>
+
+  {% demo {"title":"A name shortened with slice (broken) or with Intl.Segmenter (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It keeps the first three characters of a name in two ways.","broken":"length and slice","fixed":"Intl.Segmenter","label":"Showing: Intl.Segmenter"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Limits in the page</h2>
+  <div class="tone-junior">
+    <p>
+      A <code>maxlength</code> on an input counts the same units as <code>length</code>, so many emoji use up more than one.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>In Chromium and Firefox, typing the family emoji into <code>&lt;input maxlength="3"&gt;</code> kept one person and an invisible joiner, checked in December 2026. If characters are what you mean, check the count yourself and say so, instead of letting the field cut.</p>
+  </div>
+  <div class="tone-staff">
+    <pre class="case-code"><code>new TextEncoder().encode('👨‍👩‍👧').length; // 18 bytes</code></pre>
+    <p>Byte limits need the encoded length.</p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What does <code>length</code> count?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Characters a reader sees</button>
+    <button class="case-check__opt" data-correct>UTF-16 code units</button>
+    <button class="case-check__opt">Bytes in UTF-8</button>
+  </div>
+  <p class="case-check__why">It is a count of storage units.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What does <code>Array.from(text)</code> split by?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Grapheme clusters</button>
+    <button class="case-check__opt">Code units</button>
+    <button class="case-check__opt" data-correct>Code points</button>
+  </div>
+  <p class="case-check__why">Pairs stay together, joined emoji still split.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Which limit needs <code>TextEncoder</code>?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>A column limited in bytes</button>
+    <button class="case-check__opt">A limit of 20 visible characters</button>
+    <button class="case-check__opt">An input with maxlength</button>
+  </div>
+  <p class="case-check__why">Only encoding gives the byte count.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">One emoji can be many units. Split with Intl.Segmenter.</div>
+        <div class="tone-mid">Code units, code points, graphemes: pick the one you mean.</div>
+        <div class="tone-staff">State the unit of each limit, and count in it on both sides.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

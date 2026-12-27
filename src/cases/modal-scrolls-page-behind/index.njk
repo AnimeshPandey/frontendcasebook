@@ -1,0 +1,213 @@
+---
+description: "The page scrolls behind a modal dialog: showModal blocks clicks and focus, not scrolling. Stop it on the root element, or with overscroll-behavior."
+slug: modal-scrolls-page-behind
+story: true
+relatedCases:
+  - slug: dialog-element-native
+  - slug: focus-trap-modal
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Where did my place go</h2>
+  <div class="tone-junior">
+    <p>
+      Meera opens the delivery details, scrolls on the dimmed area, and closes the dialog. The product list is now somewhere else.
+    </p>
+    <p>
+      The dialog was modal. The page moved anyway.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>showModal()</code> makes the rest of the document inert, so it takes no clicks and no focus. Scrolling is a different thing: a wheel or swipe on the backdrop, or past the end of a list in the dialog, still reaches the page.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The bug survives review because nothing errors and the dialog looks right. It shows up as a lost place after closing, on phones too, where a swipe can start beside the dialog.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A dialog is opened with <code>showModal()</code>. You scroll on its backdrop. What happens to the page?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Nothing: modal means the page is frozen</button>
+    <button class="case-check__opt">The dialog closes</button>
+    <button class="case-check__opt" data-correct>It scrolls behind the dialog</button>
+  </div>
+  <p class="case-check__why">A modal dialog blocks clicks and focus on the page. It does not stop scrolling by itself.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Scrolling passes on</h2>
+  <div class="tone-junior">
+    <p>
+      When the thing under your finger cannot scroll any further, the browser hands the scroll to the box or page around it. That hand-over is called scroll chaining.
+    </p>
+    <p>
+      While the dialog is open, tell the page not to scroll.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The rule that works in the most browsers is on the root: <code>html:has(dialog:modal) { overflow: hidden; }</code>, with <code>scrollbar-gutter: stable</code> so that removing the scrollbar does not shift the layout sideways. Chrome's own guide advises against changing the root, because it can also move the scroll position or break a sticky header, so check those on your page.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      <code>overscroll-behavior: contain</code> on the dialog and its backdrop stops chaining without touching the root, and is what Chrome's guide prefers. It applies to scroll containers, so the backdrop needs <code>overflow: hidden</code> to become one. A box with nothing to scroll honours it from Chrome 144 and Firefox 150. Safari does not yet, so a short dialog there still needs the root rule.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Elements inside the same document as the dialog, except the dialog and its descendants, become inert (as if the inert attribute is specified).</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLDialogElement/showModal" rel="noopener noreferrer">MDN: showModal</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The fix that jumped to the top</h2>
+  <div class="tone-junior">
+    <p>
+      The team is invented, and the mistake is a common one. The first fix pinned the page with <code>position: fixed</code>. The page stopped moving, and jumped to the top.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>Pinning the body needs the scroll position saved and restored. Hiding the overflow keeps the position:</p>
+    <pre class="case-code"><code>html {
+  scrollbar-gutter: stable;
+}
+html:has(dialog:modal) {
+  overflow: hidden;
+}
+dialog:modal {
+  overscroll-behavior: contain;
+}</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The team removed a scroll lock library after checking their supported browsers. On iOS, including recent versions, a locked page can still move in some states, which WebKit tracks as an open bug, so test on the phones your visitors have.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">A short dialog must not let its backdrop scroll the page, in as many browsers as possible. Which rule do you reach for?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>dialog { overscroll-behavior: contain; }</code></button>
+    <button class="case-check__opt"><code>dialog::backdrop { pointer-events: none; }</code></button>
+    <button class="case-check__opt" data-correct><code>html:has(dialog:modal) { overflow: hidden; }</code></button>
+  </div>
+  <p class="case-check__hint">Where does the scrolling actually happen?</p>
+  <p class="case-check__why">The first does nothing for scrolls that start on the backdrop. The second changes which element takes the pointer, not whether the page scrolls.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A modal dialog with the page scrolling behind it (broken) vs. the page held still while it is open (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Scroll around the dialog</h2>
+  <div class="tone-junior">
+    <p>
+      This scrolls the real page. Open the dialog on each side and scroll outside it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The fixed side sets <code>overflow: hidden</code> and a stable scrollbar gutter on the root while the dialog is open, then removes both on close.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The count comes from <code>window.scrollY</code>. On iOS the toolbar state can change the result, so read it on a device.
+    </p>
+  </div>
+
+  {% demo {"title":"A modal dialog that lets the page scroll (broken) or holds it still (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It opens a modal dialog and counts how far the page behind it moves.","broken":"Just showModal","fixed":"Root held still","label":"Showing: Root held still"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Long content inside</h2>
+  <div class="tone-junior">
+    <p>
+      A dialog with a long list has a second way to leak: scroll to the end of the list and keep going.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>.sheet__list {
+  overflow: auto;
+  overscroll-behavior: contain; /* stop at the end of the list */
+}</code></pre>
+    <p>This one works in current browsers, as long as the list really overflows.</p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The same property controls pull to refresh and the overscroll glow on the page itself, so scope it to the dialog unless you mean to change those too.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What does <code>showModal()</code> do to the rest of the page?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Makes it inert: no clicks, no focus</button>
+    <button class="case-check__opt">Removes it from the layout</button>
+    <button class="case-check__opt">Stops it scrolling</button>
+  </div>
+  <p class="case-check__why">Inert is about interaction. Scrolling needs its own rule.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Why add <code>scrollbar-gutter: stable</code>?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It makes the dialog scroll smoothly</button>
+    <button class="case-check__opt">It adds a scrollbar to the backdrop</button>
+    <button class="case-check__opt" data-correct>So hiding the scrollbar shifts nothing</button>
+  </div>
+  <p class="case-check__why">The space for the scrollbar stays reserved.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">What is scroll chaining?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Two boxes scrolled by one script</button>
+    <button class="case-check__opt" data-correct>A scroll passing on to the box around</button>
+    <button class="case-check__opt">A list that loads more at the end</button>
+  </div>
+  <p class="case-check__why">It happens when the first box can scroll no further.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Modal stops clicks, not scrolling. Stop the page scrolling while it is open.</div>
+        <div class="tone-mid">Hide the root overflow with a stable gutter, and contain the lists inside.</div>
+        <div class="tone-staff">Know which fix your browsers honour, and test the phone ones by hand.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
