@@ -91,7 +91,7 @@ relatedCases:
   </div>
   <div class="tone-staff">
     <p>
-      The id has to identify the fact, and last as long as the fact can be reported again. A random id covers retries of one object in memory. A business key also covers reloads, a second tab and a server side copy of the same event.
+      The id has to identify the fact, and last as long as the fact can be reported again. A random id covers retries of one object in memory. In your own collector, a business key also covers reloads, a second tab and a server side copy of the same event.
     </p>
   </div>
 </section>
@@ -159,7 +159,7 @@ relatedCases:
   };
 }</code></pre>
     <p>
-      <code>send</code> must also throw on an error status, because <code>fetch</code> does not. The collector inserts with the id as a unique key, in PostgreSQL <code>ON CONFLICT (id) DO NOTHING</code>.
+      <code>send</code> must also throw on an error status, because <code>fetch</code> does not, and give up after a time limit, for example with <code>AbortSignal.timeout</code>. The collector inserts with the id as a unique key, in PostgreSQL <code>ON CONFLICT (id) DO NOTHING</code>.
     </p>
   </div>
   <div class="tone-staff">
@@ -168,6 +168,8 @@ relatedCases:
       <li>A queue in memory is lost when the tab closes. Keep unsent events in storage, and send on <code>visibilitychange</code> with <code>fetch</code> and <code>keepalive</code>.</li>
       <li><code>sendBeacon</code> returning <code>true</code> means the browser queued the data. It gives your code no response, so keep the server ready for a repeat from any other path.</li>
       <li>Deduplication has a window. Amplitude, for one, drops a repeated <code>insert_id</code> from the same device within seven days. Know the window of every tool you send to.</li>
+      <li>Vendors have their own rules. Mixpanel also matches on the event name, time and user, and its <code>$insert_id</code> may hold only letters, digits and hyphens, up to 36 bytes. Your own collector can match on the id alone.</li>
+      <li>This queue is short on purpose. In real code, call <code>flush</code> on a timer and set aside events the server rejects, or one bad batch blocks the rest.</li>
       <li>Take money totals from orders, not from events. Analytics answers how people behave. The ledger answers what was sold.</li>
     </ul>
   </div>

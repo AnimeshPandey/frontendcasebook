@@ -34,6 +34,11 @@ test('the host runs a call only on the server of the frame that sent it', async 
   assert.equal(await call({}, 'pay_bill'), null);
   assert.equal(await call(bank, 'pay_bill', 'https://ads.example'), null);
   assert.equal(await host.handle({ source: bank, origin: SANDBOX, data: null }), null);
+  assert.equal(await host.handle({ source: bank, origin: SANDBOX, data: { method: 'tools/call', params: { name: 'pay_bill' } } }), null);
+  const broken = createHost(SANDBOX, async () => { throw new Error('secret detail'); });
+  broken.register(bank, 'bank', ['pay_bill']);
+  const failed = await broken.handle({ source: bank, origin: SANDBOX, data: { id: 2, method: 'tools/call', params: { name: 'pay_bill' } } });
+  assert.deepEqual(failed.error, { code: -32603, message: 'The tool failed.' });
   host.forget(bank);
   assert.equal(await call(bank, 'pay_bill'), null);
   assert.deepEqual(ran, ['bank:pay_bill']);

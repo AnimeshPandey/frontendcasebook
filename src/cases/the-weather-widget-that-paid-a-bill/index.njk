@@ -27,7 +27,7 @@ relatedCases:
   </div>
 <div class="case-check" data-check="predict">
   <p class="case-check__kind">Predict</p>
-  <p class="case-check__q">Both widgets are served from <code>https://widgets.example</code>. What does <code>event.origin</code> tell the host about a message?</p>
+  <p class="case-check__q">Messages from both widgets reach the host with the origin <code>https://widgets.example</code>. What does <code>event.origin</code> tell the host about a message?</p>
   <div class="case-check__options">
     <button class="case-check__opt">Which of the two widgets sent this message</button>
     <button class="case-check__opt" data-correct>That it came from one of them, but not which one</button>
@@ -100,7 +100,7 @@ if (method === 'tools/call') await run(server, params.name, params.arguments);</
   </div>
   <div class="tone-staff">
     <p>
-      Self declared identity is not identity. The only value here that the sending script cannot choose is the window the browser reports as <code>event.source</code>.
+      Self declared identity is not identity. The browser sets the origin and the source of a message. Only the source differs between these two widgets.
     </p>
   </div>
 </section>
@@ -146,22 +146,24 @@ if (method === 'tools/call') await run(server, params.name, params.arguments);</
     <pre class="case-code"><code>export function createHost(sandbox, run) {
   const views = new Map(); // frame window -&gt; what that frame may do
   return {
-    register(frame, server, appTools) {
-      views.set(frame, { server, appTools: new Set(appTools) });
+    register(frameWindow, server, appTools) {
+      views.set(frameWindow, { server, appTools: new Set(appTools) });
     },
-    forget(frame) {
-      views.delete(frame);
+    forget(frameWindow) {
+      views.delete(frameWindow);
     },
     async handle(event) {
       const view = views.get(event.source);
       if (event.origin !== sandbox || !view) return null;
       const { id, method, params } = event.data ?? {};
-      if (method !== 'tools/call') return null;
-      if (!view.appTools.has(params?.name)) {
-        return { jsonrpc: '2.0', id, error: { code: -32602, message: 'This view cannot call that tool.' } };
+      if (method !== 'tools/call' || id === undefined) return null;
+      const refuse = (code, message) =&gt; ({ jsonrpc: '2.0', id, error: { code, message } });
+      if (!view.appTools.has(params?.name)) return refuse(-32602, 'This view cannot call that tool.');
+      try {
+        return { jsonrpc: '2.0', id, result: await run(view.server, params.name, params.arguments ?? {}) };
+      } catch {
+        return refuse(-32603, 'The tool failed.');
       }
-      const result = await run(view.server, params.name, params.arguments ?? {});
-      return { jsonrpc: '2.0', id, result };
     },
   };
 }</code></pre>
@@ -172,6 +174,7 @@ if (method === 'tools/call') await run(server, params.name, params.arguments);</
   <div class="tone-staff">
     <ul>
       <li>MCP Apps says a host must reject a widget's call to a tool whose <code>visibility</code> does not include <code>app</code>, and that app only tools are callable only by the app from the same server.</li>
+      <li>The frame check holds only if widgets cannot script each other. Frames that share an origin can reach into one another and send from the other's window. Run each widget's code in a frame without <code>allow-same-origin</code>, or give each server its own origin.</li>
       <li>A web host must also put a sandbox proxy on a different origin between itself and the widget. Give every widget its own proxy frame, so the frame still identifies it.</li>
       <li>Without <code>allow-same-origin</code> a sandboxed frame has an opaque origin, reported as <code>"null"</code>. Every such frame reports the same text, so it identifies nothing.</li>
       <li>Forget a frame when you remove it, and do not reuse one for another server.</li>
@@ -224,7 +227,7 @@ if (method === 'tools/call') await run(server, params.name, params.arguments);</
       <li>
         <div class="tone-junior">Check which frame sent the message, then what that frame is allowed to do.</div>
         <div class="tone-mid">Map each frame window to its server and tools, and check origin and source on every message.</div>
-        <div class="tone-staff">Bind capability to the channel, never to a claim in the payload, and keep consent as a separate step.</div>
+        <div class="tone-staff">Bind capability to the channel, never to a claim in the payload, keep widgets unable to reach each other and keep consent as a separate step.</div>
       </li>
     </ul>
   </div>
