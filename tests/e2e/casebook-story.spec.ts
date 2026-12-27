@@ -39,6 +39,7 @@ const STORY = [
   'one-cached-variant-for-everyone',
   'the-button-that-only-worked-on-my-laptop',
   'the-sale-that-was-counted-twice',
+  'the-weather-widget-that-paid-a-bill',
 ];
 
 test('only story cases offer story mode', async ({ page }) => {
