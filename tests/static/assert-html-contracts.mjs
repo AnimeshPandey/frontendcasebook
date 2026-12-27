@@ -11,6 +11,12 @@ const manifest = JSON.parse(
   fs.readFileSync(path.join(ROOT, 'src/_data/manifest.json'), 'utf8')
 );
 
+// The book's totals move with each release, so they come from the synced data.
+const fdm = (name) => JSON.parse(fs.readFileSync(path.join(ROOT, `src/_data/fdm/${name}.json`), 'utf8'));
+const chapters = fdm('meta').chapters;
+const challengeTests = fdm('challenges').reduce((n, c) => n + c.items.reduce((m, it) => m + it.tests.length, 0), 0);
+const claims = fdm('checks').chapters.reduce((n, c) => n + c.checked, 0);
+
 const errors = [];
 
 function assertContains(file, patterns, label) {
@@ -109,10 +115,10 @@ for (const [file, needles] of Object.entries({
   'book/cheatsheet/index.html': ['Cheat sheet', 'href="/book/01-debounce-throttle/"'],
   'book/plan/index.html': ['id="plan-progress"', 'Week 22'],
   'book/designs/01-typeahead/index.html': ['What the demo prints', 'What the tests guarantee', 'designs/01-typeahead'],
-  'book/red-flags/index.html': ['class="book-flags__chapter"', 'href="/book/143-'],
-  'book/challenges/index.html': ['href="/book/challenges/01-debounce-throttle/"', 'challenges.test.ts', '452 tests'],
+  'book/red-flags/index.html': ['class="book-flags__chapter"', `href="/book/${chapters}-`],
+  'book/challenges/index.html': ['href="/book/challenges/01-debounce-throttle/"', 'challenges.test.ts', `${challengeTests} tests`],
   'book/challenges/143-authorization-in-sync-engines/index.html': ['Hint 1: what the tests check', 'Hint 2: the test code', 'The reference solution', '<ins>+'],
-  'book/checks/index.html': ['6,919 claims', 'href="/book/checks/143-authorization-in-sync-engines/"'],
+  'book/checks/index.html': [`${claims.toLocaleString('en-US')} claims`, 'href="/book/checks/143-authorization-in-sync-engines/"'],
   'book/checks/01-debounce-throttle/index.html': ['What changed (10)', 'Correct as written (20)', 'Matches the demo or the code (22)'],
   'book/01-debounce-throttle/index.html': ['href="/book/challenges/01-debounce-throttle/"', 'href="/book/checks/01-debounce-throttle/"', 'href="/book/rounds/01-typeahead/"'],
   'book/comparisons/index.html': ['data-compare-filter', 'New in v3.1.0', 'href="/book/53-client-resilience-patterns/#demo-h"'],
@@ -124,7 +130,7 @@ for (const [file, needles] of Object.entries({
   'book/part-13/index.html': ['Part 13:', 'href="/book/42-state-taxonomy-and-ownership/"'],
   'interview/index.html': ['id="loops"', 'href="/book/rounds/01-typeahead/"'],
 })) assertContains(path.join(DEPLOY, file), needles, `book-page ${file}`);
-for (const [file, n] of [['book/red-flags/index.html', 143], ['book/challenges/index.html', 143]]) {
+for (const [file, n] of [['book/red-flags/index.html', chapters], ['book/challenges/index.html', chapters]]) {
   const got = (fs.readFileSync(path.join(DEPLOY, file), 'utf8').match(/class="book-flags__chapter"/g) || []).length;
   if (got !== n) errors.push(`${file}: ${got} chapter sections, expected ${n}`);
 }

@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { test, expect } from '@playwright/test';
 
 test('chapter check: an answer reveals the right option and the reasoning', async ({ page }) => {
@@ -154,7 +156,8 @@ test('how we know: a chapter links its fact-check record, which shows what chang
 test('comparisons: the filter narrows chapters and says how many match', async ({ page }) => {
   await page.goto('/book/comparisons/');
   const all = await page.locator('[data-compare]').count();
-  expect(all).toBe(143);
+  const { chapters } = JSON.parse(readFileSync(join(__dirname, '../../src/_data/fdm/meta.json'), 'utf8'));
+  expect(all).toBe(chapters);
   await page.getByRole('searchbox', { name: 'Filter comparisons' }).fill('retries');
   await expect(page.locator('[data-compare-count]')).toHaveText(/^\d+ chapters?$/);
   const shown = await page.locator('[data-compare]:visible').count();
