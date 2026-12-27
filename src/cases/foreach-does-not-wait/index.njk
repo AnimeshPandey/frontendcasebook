@@ -1,0 +1,209 @@
+---
+description: "await inside forEach does not wait: the success message shows before anything is saved and errors escape try. Use for...of, or Promise.all with map."
+slug: foreach-does-not-wait
+story: true
+relatedCases:
+  - slug: async-await-sequential-trap
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Done, apparently</h2>
+  <div class="tone-junior">
+    <p>
+      Ravi uploads three photos in a loop with <code>await</code> and then shows "All done!". The message appears at once. Close the tab then, and the photos never arrive.
+    </p>
+    <p>
+      The <code>await</code> is right there in the code.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The <code>await</code> is inside an <code>async</code> callback passed to <code>forEach</code>. Each call returns a promise at once, and <code>forEach</code> throws all of them away.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Two failures hide in one line: completion is reported early, and rejections have no handler. The second turns a failed save into a success screen plus an entry in the error tracker that nobody connects to it.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q"><code>items.forEach(async (x) =&gt; await save(x)); log('done');</code> What is logged first?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The saves, one by one, then done</button>
+    <button class="case-check__opt" data-correct>done, before any save has finished</button>
+    <button class="case-check__opt">Nothing, because forEach cannot be async</button>
+  </div>
+  <p class="case-check__why">The callback returns a promise and forEach ignores it, so the next line runs straight away.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>await pauses one function, not the loop around it</h2>
+  <div class="tone-junior">
+    <p>
+      <code>await</code> pauses the function it is written in. Here that is the small function you gave to <code>forEach</code>, not your own. <code>forEach</code> starts it for each item and moves on without listening.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>forEach</code> expects a synchronous function. For one at a time, use <code>for...of</code> with <code>await</code> inside. For all at once, make the promises with <code>map</code> and wait for them with <code>Promise.all</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Choose the failure behaviour as well as the order. <code>for...of</code> stops at the first error. <code>Promise.all</code> rejects at the first one while the others carry on. <code>Promise.allSettled</code> waits for all and reports each, which is what an upload screen usually needs.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">forEach() expects a synchronous function. It does not wait for promises.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/forEach" rel="noopener noreferrer">MDN: Array forEach</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The try block that caught nothing</h2>
+  <div class="tone-junior">
+    <p>
+      The team is invented, and the mistake is a common one. Ravi added a one second delay before the message. It worked on office wifi and failed on a train.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>Then a user's upload failed and the screen still said done, although the loop sat inside <code>try</code>:</p>
+    <pre class="case-code"><code>try {
+  files.forEach(async (file) =&gt; { await upload(file); });
+  showDone();
+} catch {
+  showError(); // never reached
+}</code></pre>
+    <p>The rejection belongs to a promise that nothing is holding, so <code>try</code> never sees it.</p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The team turned on the lint rule that reports a promise returned to a callback that ignores it (<code>no-misused-promises</code> in typescript-eslint). Review had missed this line twice; it reads as correct.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Uploads must finish before the message. Which line is wrong?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>await Promise.all(files.map((f) =&gt; upload(f)));</code></button>
+    <button class="case-check__opt" data-correct><code>await files.forEach(upload);</code></button>
+    <button class="case-check__opt"><code>for (const f of files) await upload(f);</code></button>
+  </div>
+  <p class="case-check__hint">What does each expression give to await?</p>
+  <p class="case-check__why"><code>forEach</code> returns <code>undefined</code>, so there is nothing to await. The other two both wait.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A success message before the uploads finish (broken) vs. after all of them, with Promise.all (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Upload three photos</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Upload photos" on each side and read the order.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The uploads are timers, so the order is the same every time: the last photo is the smallest and lands first.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      On both sides the uploads run at the same time and finish out of order. Only the moment the message is shown differs.
+    </p>
+  </div>
+
+  {% demo {"title":"The order of upload and success messages with await inside forEach (broken) or Promise.all with map (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows the order in which three uploads and a success message happen.","broken":"await inside forEach","fixed":"Promise.all with map","label":"Showing: Promise.all with map"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>One at a time, or together</h2>
+  <div class="tone-junior">
+    <pre class="case-code"><code>for (const file of files) {
+  await upload(file);
+}
+showDone();</code></pre>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>// together, fail on the first error
+await Promise.all(files.map((file) =&gt; upload(file)));
+
+// together, report every file
+const results = await Promise.allSettled(files.map((file) =&gt; upload(file)));
+const failed = files.filter((file, i) =&gt; results[i].status === 'rejected');</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Starting hundreds of requests at once runs into browser and server limits. A small pool that keeps a few in flight is the usual middle: see the book's chapter on concurrency limits. In <code>map</code>, pass <code>(file) =&gt; upload(file)</code> rather than <code>upload</code>, or the index and the whole array arrive as extra arguments.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What does <code>forEach</code> do with the value its callback returns?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Collects it into an array</button>
+    <button class="case-check__opt" data-correct>Ignores it</button>
+    <button class="case-check__opt">Waits for it if it is a promise</button>
+  </div>
+  <p class="case-check__why">That is why the promise from an async callback is lost.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Saves must happen in order. Which fits?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>forEach</code> with an async callback</button>
+    <button class="case-check__opt" data-correct><code>for...of</code> with await inside</button>
+    <button class="case-check__opt"><code>Promise.all</code> with map</button>
+  </div>
+  <p class="case-check__why">The loop waits for each save before starting the next.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">One of five uploads fails and you want to list it. What fits?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct><code>Promise.allSettled</code></button>
+    <button class="case-check__opt"><code>Promise.all</code></button>
+    <button class="case-check__opt"><code>Promise.race</code></button>
+  </div>
+  <p class="case-check__why">allSettled reports every outcome. all rejects with the first error only.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">forEach does not wait. Use for...of when you need to.</div>
+        <div class="tone-mid">for...of for one at a time, Promise.all or allSettled with map for together.</div>
+        <div class="tone-staff">Lint for misused promises, and decide what partial failure should show.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
