@@ -1,0 +1,199 @@
+---
+description: "Someone types an amount, scrolls to Save, and the amount changes. A focused number field takes the scroll wheel. Use a text field with a numeric keypad."
+slug: amount-changes-when-scrolling
+story: true
+relatedCases:
+  - slug: passive-scroll-listener
+  - slug: point-one-plus-point-two
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>One short of the budget</h2>
+  <div class="tone-junior">
+    <p>
+      Ayaan types 48000 and scrolls down to press Save. The saved budget is 47999. They are sure they typed it correctly.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The field is <code>type="number"</code> and still has focus. In Chrome, turning the wheel over it steps the value, and the page does not scroll for that turn.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The wrong value is valid, so no rule rejects it. It shows up later as a reconciliation gap with no error, no log line and a user who cannot reproduce it.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A number field has focus and the pointer is over it. The user turns the scroll wheel in Chrome. What happens?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The page scrolls as usual</button>
+    <button class="case-check__opt" data-correct>The value steps up or down</button>
+    <button class="case-check__opt">The field loses focus</button>
+  </div>
+  <p class="case-check__why">Chrome steps a focused number field with the wheel. The page stays where it is for that movement.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A number field is for stepping</h2>
+  <div class="tone-junior">
+    <p>
+      <code>type="number"</code> is meant for values you count up and down. It has arrows, and in some browsers the scroll wheel changes it too.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      For an amount, a code or an account number, use <code>type="text"</code> with <code>inputmode="numeric"</code>. Phones still show a number keypad, and nothing steps the value. Use <code>inputmode="decimal"</code> when it can have decimals.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The input type decides parsing, stepping and what <code>value</code> returns. Pick it from what the data is, not from the keyboard you want. Then check the digits yourself and again on the server.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Users can accidentally increase or decrease the number using the scroll wheel on the mouse or the scroll gesture on their trackpad.</p>
+  <p class="case-pin__src">Source: <a href="https://technology.blog.gov.uk/2020/02/24/why-the-gov-uk-design-system-team-changed-the-input-type-for-numbers/" rel="noopener noreferrer">GOV.UK: why we changed the input type for numbers</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The reproduction nobody found</h2>
+  <div class="tone-junior">
+    <p>
+      The people are invented. Sofía tested the form for a week. They always clicked Save without scrolling, so the number never moved.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>The field they shipped instead:</p>
+    <pre class="case-code"><code>&lt;label for="budget"&gt;Yearly budget in rupees&lt;/label&gt;
+&lt;input id="budget" name="budget" type="text"
+       inputmode="numeric" spellcheck="false"&gt;</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The first patch blurred the field on <code>wheel</code>. It worked, and it also moved keyboard users' focus without warning. Changing the type removed the cause and needed no script.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which field suits a six digit postal code?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>type="number"</code></button>
+    <button class="case-check__opt"><code>type="number"</code> with <code>inputmode="numeric"</code></button>
+    <button class="case-check__opt" data-correct><code>type="text" inputmode="numeric"</code></button>
+  </div>
+  <p class="case-check__hint">Would you ever want the next number up?</p>
+  <p class="case-check__why">A postal code is a string of digits. Nobody adds one to it.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A number field that the wheel changes (broken) vs. a text field with a numeric keypad that stays put (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Scroll over the budget</h2>
+  <div class="tone-junior">
+    <p>
+      Click in each field and scroll. Watch the number and whether the page moves.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      These are your browser's own fields. Chrome steps the number field. Firefox did not in our check, so test the browsers your users have.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The step only happens with focus, which is why it hides in testing: the usual path is type, Tab, Save.
+    </p>
+  </div>
+
+  {% demo {"title":"A budget field that the scroll wheel changes (broken) or leaves alone (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It lets you scroll over a focused number field and watch the value change.","broken":"Number input","fixed":"Text input with a numeric keypad","label":"Showing: Text input with a numeric keypad"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Other things a number field does</h2>
+  <div class="tone-junior">
+    <p>
+      It can also give you an empty string when the text in the box is not a number.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Large values can be rounded or written with an exponent when stepped, so it is a poor home for card, account or order numbers. Leading zeros are lost once you treat the value as a number.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      For money, keep the string from the field and parse it with rules you control, in the smallest unit. A locale can use a comma for decimals, and the number field's handling of that differs between browsers.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Which attribute brings up a number keypad without number stepping?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct><code>inputmode="numeric"</code></button>
+    <button class="case-check__opt"><code>pattern="number"</code></button>
+    <button class="case-check__opt"><code>autocomplete="off"</code></button>
+  </div>
+  <p class="case-check__why">It only changes the on screen keyboard.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What is <code>type="number"</code> a good fit for?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A credit card number</button>
+    <button class="case-check__opt">A phone number</button>
+    <button class="case-check__opt" data-correct>How many guests are coming</button>
+  </div>
+  <p class="case-check__why">A count is a value you step.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Why did the tester never see the bug?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The server corrected it</button>
+    <button class="case-check__opt" data-correct>They never scrolled over the field</button>
+    <button class="case-check__opt">It needs a slow network</button>
+  </div>
+  <p class="case-check__why">The wheel acts only on a focused field under the pointer.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Use a number field only for things you count.</div>
+        <div class="tone-mid">Digits that are not a quantity belong in a text field with <code>inputmode</code>.</div>
+        <div class="tone-staff">An input type is a data decision; the keypad is a separate attribute.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

@@ -106,3 +106,33 @@ test('filled placeholder fields have no visible names, labelled fields do', asyn
     await expect(demo.locator('input').first()).not.toHaveValue('');
   }
 });
+
+test('the wheel changes a focused number field and leaves a text field alone', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Only Chromium steps a number field with the wheel here');
+  for (const [state, value] of [['broken', '47999'], ['fixed', '48000']] as const) {
+    const demo = await openDemo(page, 'amount-changes-when-scrolling', state);
+    const field = demo.getByLabel('Yearly budget in rupees');
+    await field.focus();
+    await field.hover();
+    await page.mouse.wheel(0, 100);
+    await page.waitForTimeout(200);
+    await expect(field).toHaveValue(value);
+  }
+});
+
+test('the capital keeps its dot only when the text is marked as Turkish', async ({ page }) => {
+  for (const [state, shown] of [['broken', 'ISTANBUL'], ['fixed', 'İSTANBUL']] as const) {
+    const demo = await openDemo(page, 'capital-i-lost-its-dot', state);
+    await expect(demo.getByRole('status')).toContainText(`The heading reads ${shown}.`);
+  }
+});
+
+test('a count on the left of && leaves a 0 in the empty cart', async ({ page }) => {
+  for (const [state, left] of [['broken', '0'], ['fixed', '']] as const) {
+    const demo = await openDemo(page, 'empty-cart-shows-a-zero', state);
+    const remove = demo.getByRole('button', { name: 'Remove one' });
+    await remove.click();
+    await remove.click();
+    await expect(demo.locator('[data-cart]')).toHaveText(left);
+  }
+});

@@ -53,17 +53,20 @@ describe('case-navigation', () => {
     }
   });
 
-  it('wraps next when last in track', () => {
-    const byTrack = {};
-    for (const c of liveCases) {
-      if (!byTrack[c.track]) byTrack[c.track] = [];
-      byTrack[c.track].push(c);
-    }
-    const track = Object.keys(byTrack).find((t) => byTrack[t].length === 1);
-    if (!track) return;
-    const nav = caseNav(byTrack[track][0].slug);
-    assert.ok(nav.next);
-    assert.notEqual(nav.next.slug, nav.current.slug);
+  it('the last case of a track leads into the next track', () => {
+    const tracks = Object.keys(trackPaths());
+    tracks.forEach((track, i) => {
+      const after = tracks[(i + 1) % tracks.length];
+      const nav = caseNav(pathOf(track).at(-1));
+      assert.equal(nav.next.slug, pathOf(after)[0], track);
+      assert.equal(caseNav(pathOf(after)[0]).prev.slug, nav.current.slug, after);
+    });
+  });
+
+  it('following Continue visits every live case once', () => {
+    const seen = new Set();
+    for (let slug = liveCases[0].slug; !seen.has(slug); slug = caseNav(slug).next.slug) seen.add(slug);
+    assert.equal(seen.size, liveCaseCount);
   });
 
   it('every live case has next and valid href', () => {

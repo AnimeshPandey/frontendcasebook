@@ -1,0 +1,199 @@
+---
+description: "Empty the cart and a lone 0 appears where the checkout box was. In JSX, count && <Box/> gives 0 when count is 0, and React renders numbers."
+slug: empty-cart-shows-a-zero
+story: true
+relatedCases:
+  - slug: key-prop-identity
+  - slug: closure-stale-state
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>A zero on its own</h2>
+  <div class="tone-junior">
+    <p>
+      Priya removes the last item from the cart. The checkout box goes away and a single <code>0</code> stays behind.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The component returns <code>{count &amp;&amp; &lt;Checkout /&gt;}</code>. With <code>count</code> at zero, <code>&amp;&amp;</code> hands back the zero itself, and React prints it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      It only shows in the empty state, which fixtures and demo accounts rarely have. In React Native the same mistake is worse: a bare number outside a text component is an error.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q"><code>count</code> is <code>0</code>. What does <code>{count &amp;&amp; &lt;Checkout /&gt;}</code> put on screen?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The character 0</button>
+    <button class="case-check__opt">Nothing at all</button>
+    <button class="case-check__opt">The checkout box</button>
+  </div>
+  <p class="case-check__why"><code>0 &amp;&amp; anything</code> is <code>0</code>, and numbers are rendered.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>&& returns a value, not a yes or no</h2>
+  <div class="tone-junior">
+    <p>
+      <code>a &amp;&amp; b</code> gives back <code>a</code> when <code>a</code> counts as false. So zero in means zero out.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      React leaves out <code>false</code>, <code>null</code> and <code>undefined</code>. It does not leave out <code>0</code> or <code>NaN</code>. Compare first, <code>count &gt; 0 &amp;&amp;</code>, or write a ternary with <code>null</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Make the left side of <code>&amp;&amp;</code> in JSX a real boolean, and let a lint rule hold the line: <code>react/jsx-no-leaked-render</code> in eslint-plugin-react reports these.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Don't put numbers on the left side of &&.</p>
+  <p class="case-pin__src">Source: <a href="https://react.dev/learn/conditional-rendering" rel="noopener noreferrer">React: Conditional rendering</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Only on new accounts</h2>
+  <div class="tone-junior">
+    <p>
+      The people are invented. Everyone on the team had something in their test cart, so nobody saw the empty one.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>Two forms that cannot print the zero:</p>
+    <pre class="case-code"><code>{count &gt; 0 &amp;&amp; &lt;Checkout count={count} /&gt;}
+
+{count ? &lt;Checkout count={count} /&gt; : null}</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A search turned up <code>{items.length &amp;&amp;</code> in nine more places. They fixed all of them in one change and added the lint rule, so review no longer has to catch it.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which one can print a stray character when the list is empty?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>{items.length &gt; 0 &amp;&amp; &lt;List /&gt;}</code></button>
+    <button class="case-check__opt" data-correct><code>{items.length &amp;&amp; &lt;List /&gt;}</code></button>
+    <button class="case-check__opt"><code>{items.length ? &lt;List /&gt; : null}</code></button>
+  </div>
+  <p class="case-check__hint">What is on the left of &amp;&amp; when the list is empty?</p>
+  <p class="case-check__why">An empty list has length 0, and that 0 is returned.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A count on the left of && prints 0 when the cart empties (broken) vs. a comparison gives false and prints nothing (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Empty the cart</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Remove one" until the cart is empty on each side.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The demo applies React's rule for what to draw to the real result of each expression.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The demo runs without React. The rule it copies is the documented one: booleans, <code>null</code> and <code>undefined</code> draw nothing.
+    </p>
+  </div>
+
+  {% demo {"title":"A cart that prints 0 when empty (broken) and one that prints nothing (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It empties a cart written both ways.","broken":"count && \u2026","fixed":"count > 0 && \u2026","label":"Showing: count > 0 && \u2026"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>The other values that slip through</h2>
+  <div class="tone-junior">
+    <p>
+      <code>NaN</code> also prints. An empty string prints nothing you can see.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A price of <code>0</code> often means "free" and should show. Decide what zero means before hiding it, and check for <code>undefined</code> when you mean "not loaded".
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Loading, empty and error are three states. A single truthiness check merges at least two of them. Model them separately and the question of what <code>0</code> means answers itself.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What does <code>0 &amp;&amp; "yes"</code> evaluate to?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>false</code></button>
+    <button class="case-check__opt"><code>"yes"</code></button>
+    <button class="case-check__opt" data-correct><code>0</code></button>
+  </div>
+  <p class="case-check__why">&& returns one of its operands.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Which value does React leave off the screen?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct><code>false</code></button>
+    <button class="case-check__opt"><code>NaN</code></button>
+    <button class="case-check__opt"><code>0</code></button>
+  </div>
+  <p class="case-check__why">Booleans, null and undefined draw nothing.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A free plan has price 0 and the label vanishes with <code>price ? … : null</code>. Why?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">React hides all numbers</button>
+    <button class="case-check__opt" data-correct>0 counts as false</button>
+    <button class="case-check__opt">The price is a string</button>
+  </div>
+  <p class="case-check__why">Check for undefined or null when 0 is a real value.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Put a true or false question before <code>&amp;&amp;</code>.</div>
+        <div class="tone-mid">Compare numbers explicitly, and decide what zero means.</div>
+        <div class="tone-staff">Let the linter refuse a number on the left of <code>&amp;&amp;</code> in JSX.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
