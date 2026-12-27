@@ -14,7 +14,7 @@ sources:
     url: https://google.github.io/eng-practices/review/reviewer/standard.html
 related:
   - fde/project-deep-dive
-  - backend/migrations
+  - backend/api-design
   - backend/sagas
 ---
 
