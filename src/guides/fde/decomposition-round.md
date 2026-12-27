@@ -16,7 +16,7 @@ related:
 
 ## In brief
 
-Some interview loops give you a goal far too big for an hour and ask how you would take it apart. Companies rarely publish the format, so prepare the skill: parts with clear edges, an order and a reason for the order.
+An interview may give you a goal far too big for an hour and ask how you would take it apart. We cite no company's description of such a round, so prepare the skill: parts with clear edges, an order and a reason for the order.
 
 ## How it works
 
@@ -34,6 +34,7 @@ Save this as `order.mjs`.
 ```js
 // Among the parts whose needs are met, take the riskiest first.
 export function buildOrder(parts) {
+  if (new Set(parts.map((p) => p.name)).size !== parts.length) throw new Error('two parts share a name');
   const done = new Set();
   const order = [];
   while (order.length < parts.length) {
@@ -68,7 +69,7 @@ It prints:
 export > clean > answer > screen > login
 ```
 
-Getting data out of the customer's system comes first, because nothing else is real until it works. The login, which you have built before, can wait.
+Parts with the same risk keep the order of the list. Getting data out of the customer's system comes first, because nothing else is real until it works. The login, which you have built before, can wait.
 
 ## Where it breaks in production
 
@@ -153,4 +154,4 @@ Two people build the same thing and nobody builds the join. Write each input and
 
 **Exercise.** Break "help a hotel chain answer guest messages in any language" into at most eight parts with needs and risk, and run `buildOrder` on them. Then make `buildOrder` name the circle when there is one.
 
-**Expected result.** An order that starts with a data or access question, and an error that lists the names in the loop.
+**Expected result.** An order you can defend part by part, and an error that lists the names in the loop. If the first part is not about data or access, look again at your risk numbers.

@@ -18,7 +18,7 @@ related:
 
 ## In brief
 
-Senior loops often spend a long stretch on one project of yours. The first answer matters less than the fifth follow-up. OpenAI's guide asks candidates to show how they consider and solve problems, and a real project is where that shows.
+Some interviews go deep on one project of yours, and the first answer matters less than the fifth follow-up. OpenAI's guide does not name such a round. It does ask to see how you consider and solve problems, and a real project shows that well.
 
 ## How it works
 
@@ -35,7 +35,7 @@ Choose a project where you made decisions that could have gone another way. Then
 
 Design proposals such as Rust's ask authors to set out drawbacks and alternatives. Answer those two before you are asked.
 
-For trouble, borrow the blameless postmortem: describe the causes that let it happen, without naming a person as the fault. It shows judgement, and it is how you will be expected to talk at work.
+For trouble, borrow the blameless postmortem: describe the causes that let it happen, without naming a person as the fault. It shows judgement, and many teams expect it at work.
 
 Keep confidential things confidential. Say what you cannot share and describe the shape of the problem instead.
 
@@ -90,7 +90,7 @@ The failure was another team's. The interviewer now wonders what you will say ab
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** State the alternative fairly, give the constraint that ruled it out and say what would change your mind.
+**Strong answer.** Say what you chose, state the alternative fairly, give the constraint that ruled it out and say what would change your mind.
 
 **Follow-ups**
 

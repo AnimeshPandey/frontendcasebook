@@ -22,7 +22,7 @@ A case round gives you one sentence, such as "our support team is drowning, can 
 
 ## How it works
 
-Say the steps as you go, so the interviewer can redirect you.
+Forward deployed job posts ask for this skill at work. Anthropic's asks for strong communication to run discovery with customers. Say the steps as you go, so the interviewer can redirect you.
 
 1. Restate the problem and ask who feels it, how often and what they do today.
 2. Agree one measure of success and how you would read it now, before any change.
@@ -31,7 +31,7 @@ Say the steps as you go, so the interviewer can redirect you.
 5. Propose the smallest slice that could prove or disprove the idea.
 6. Name what would make you stop.
 
-Google's workbook on system design asks of each design whether it is possible, whether it can be better, whether it is feasible and whether it survives failure. The same four questions work on a customer plan.
+OpenAI's interview guide says it wants insight into how you consider and solve problems. Google's workbook on system design asks of each design whether it is possible, whether it can be better, whether it is feasible and whether it survives failure. The same four questions work on a customer plan.
 
 Put the arithmetic in code so you can change one input and look again. Save this as `estimate.mjs`.
 

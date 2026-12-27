@@ -20,7 +20,7 @@ related:
 
 ## In brief
 
-Staff interviews and staff jobs both hand you someone else's proposal. The weak review argues about wording. The strong one finds what the document does not say and what happens when the plan fails.
+Staff work often hands you someone else's proposal, and an interview may too. The weak review argues about wording. The strong one finds what the document does not say and what happens when the plan fails.
 
 ## How it works
 
@@ -28,13 +28,15 @@ Read once for the problem, once for the plan and once for failure. Public propos
 
 | Ask | Where the question comes from |
 |---|---|
+| What problem, and how will we know it worked? | Kubernetes asks for goals, Rust for motivation |
+| How can it fail? | Kubernetes asks for risks and how to reduce them |
 | What is out of scope? | Kubernetes proposals list non goals |
 | What else was considered? | Rust asks for alternatives, Python for rejected ideas |
 | What are the drawbacks? | Rust has a section for them |
 | How is it tested and rolled back? | Kubernetes asks for a test plan and whether it can be turned off again |
 | What is still unknown? | Rust asks for unresolved questions |
 
-Sort your comments. Say which ones block, which are suggestions and which are questions. Google's review guide says technical facts and data overrule opinions and preferences, so attach one where you can.
+Sort your comments. Say which ones block, which are suggestions and which are questions. Google's guide to code review says technical facts and data overrule opinions and preferences. Back a comment with a fact where you can.
 
 Here is a short proposal, invented for practice.
 
