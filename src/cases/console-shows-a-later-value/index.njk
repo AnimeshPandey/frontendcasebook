@@ -1,0 +1,199 @@
+---
+description: "You log an object, open it in the console and see values from later in the program. The console reads an object when you first open it. Log a copy instead."
+slug: console-shows-a-later-value
+story: true
+relatedCases:
+  - slug: structured-clone-postmessage
+  - slug: closure-stale-state
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The log that lied</h2>
+  <div class="tone-junior">
+    <p>
+      Osei logs the cart before the discount. The console shows the total after it. They spend an hour looking for a second discount that does not exist.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>console.log(cart)</code> does not have to copy the object. What you see when you expand the line can be the object as it is by then.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A debugging tool that reads live references can manufacture evidence: an impossible state, an order of events that never happened, a race that is not there.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">An object is logged, then changed. You expand the line in the console a minute later. What can you see?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The values as they are when opened</button>
+    <button class="case-check__opt">Always the values at log time</button>
+    <button class="case-check__opt">An error that the object changed</button>
+  </div>
+  <p class="case-check__why">MDN describes this: information about an object is retrieved lazily, when it is first viewed.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Log a value, not a reference</h2>
+  <div class="tone-junior">
+    <p>
+      A number or a string is copied into the log. An object is pointed at. Copy the object first, or log the one number you care about.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>console.log(structuredClone(cart))</code> keeps a copy from that moment. <code>console.log(cart.total)</code> is often enough. A breakpoint or a logpoint on the expression you need avoids guessing.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Log immutable facts: ids, counts, versions, a serialised snapshot. The same rule applies to error reporting, where a payload built late can describe a state that was not there at the throw.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">A logged object shows its content at the time it is first viewed, not at the time it was logged.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/API/console#snapshotting_objects" rel="noopener noreferrer">MDN: console</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The impossible total</h2>
+  <div class="tone-junior">
+    <p>
+      The people are invented. Osei added three logs. When opened, all three showed the same final total, because all three pointed at one object.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>One change to the logs showed the truth:</p>
+    <pre class="case-code"><code>console.log('before', structuredClone(cart));
+applyDiscount(cart);
+console.log('after', structuredClone(cart));</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      <code>structuredClone</code> threw on the next object they tried, which held a callback. Functions and DOM nodes cannot be cloned, and class instances come back as plain objects. They logged the three fields they needed instead.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which log keeps the total as it was at that line?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>console.log(cart)</code></button>
+    <button class="case-check__opt" data-correct><code>console.log(cart.total)</code></button>
+    <button class="case-check__opt"><code>console.log({ cart })</code></button>
+  </div>
+  <p class="case-check__hint">Which one passes no object?</p>
+  <p class="case-check__why">A number is copied. The other two hold the same object.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A logged reference shows later values (broken) vs. a logged copy keeps the values of that moment (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Open the line late</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Open the logged line" on each side.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The code above the button is what runs. Try the same three lines in your own console and expand the first.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The stand-in keeps the reference or the clone, which is the whole difference. Real consoles also draw a short preview, and how that looks varies by browser, so trust neither after a mutation.
+    </p>
+  </div>
+
+  {% demo {"title":"A cart logged by reference (broken) or as a copy (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It logs a cart, changes it, then shows what each way of logging kept.","broken":"Log the object","fixed":"Log a copy","label":"Showing: Log a copy"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Copies and their limits</h2>
+  <div class="tone-junior">
+    <p>
+      A spread copy, <code>{ ...cart }</code>, copies the top level only. A nested object is still shared.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>structuredClone</code> copies deeply and keeps <code>Map</code>, <code>Set</code> and <code>Date</code>. <code>JSON.stringify</code> drops functions and <code>undefined</code>, and turns a <code>Map</code> into <code>{}</code>, which can mislead in a different way.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Cloning large state on every render slows the page and can change a timing bug. Gate such logs, or record only a version number and look the snapshot up in your state history.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Why did all three logs show the final total?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The console sorts messages</button>
+    <button class="case-check__opt" data-correct>All three pointed at one object</button>
+    <button class="case-check__opt">The discount ran three times</button>
+  </div>
+  <p class="case-check__why">Each line held the same reference.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Which of these cannot be passed to <code>structuredClone</code>?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A <code>Date</code></button>
+    <button class="case-check__opt" data-correct>A function</button>
+    <button class="case-check__opt">A <code>Map</code></button>
+  </div>
+  <p class="case-check__why">Cloning a function or a DOM node throws.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">What does <code>{ ...cart }</code> protect?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Only the top level values</button>
+    <button class="case-check__opt">Every nested value</button>
+    <button class="case-check__opt">Nothing at all</button>
+  </div>
+  <p class="case-check__why">Nested objects are still the same ones.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Log the number, or a copy of the object.</div>
+        <div class="tone-mid">Use <code>structuredClone</code>, a logpoint or a breakpoint when order matters.</div>
+        <div class="tone-staff">Evidence must be fixed at the moment it is taken.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
