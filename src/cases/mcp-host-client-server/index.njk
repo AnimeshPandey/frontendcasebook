@@ -42,37 +42,26 @@ relatedCases:
     <p>Your Server only participates in step 5: the JSON-RPC call. Everything else is the Host and Client.</p>
   </div>
   <div class="tone-staff">
-    <p>Building an MCP Server with the TypeScript SDK:</p>
-    <pre class="case-code"><code>import { Server } from "@modelcontextprotocol/sdk/server/index.js";
-import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+    <p>Building an MCP Server with version 2 of the TypeScript SDK, which implements the 2026-07-28 revision. Version 1, <code>@modelcontextprotocol/sdk</code>, is still common and wires the server up differently:</p>
+    <pre class="case-code"><code>import { McpServer } from "@modelcontextprotocol/server";
+import { serveStdio } from "@modelcontextprotocol/server/stdio";
+import * as z from "zod/v4";
 
-const server = new Server(
-  { name: "docs-server", version: "1.0.0" },
-  { capabilities: { tools: {} } }
-);
-
-server.setRequestHandler(ListToolsRequestSchema, async () =&gt; ({
-  tools: [{
-    name: "search_docs",
-    description: "Search internal documentation",
-    inputSchema: {
-      type: "object",
-      properties: { query: { type: "string" } },
-      required: ["query"],
+// searchDocs stands for your own search function
+function createServer() {
+  const server = new McpServer({ name: "docs-server", version: "1.0.0" });
+  server.registerTool(
+    "search_docs",
+    { description: "Search internal documentation", inputSchema: z.object({ query: z.string() }) },
+    async ({ query }) =&gt; {
+      const results = await searchDocs(query);
+      return { content: [{ type: "text", text: JSON.stringify(results) }] };
     },
-  }],
-}));
+  );
+  return server;
+}
 
-server.setRequestHandler(CallToolRequestSchema, async (req) =&gt; {
-  if (req.params.name === "search_docs") {
-    const results = await searchDocs(req.params.arguments.query);
-    return { content: [{ type: "text", text: JSON.stringify(results) }] };
-  }
-});
-
-const transport = new StdioServerTransport();
-await server.connect(transport);</code></pre>
+void serveStdio(createServer);</code></pre>
     <p>Security model: servers are process-isolated from the Host. A server cannot read the model's context window, only receive explicit tool call inputs. The Host chooses which servers to start and which tool calls to allow, but a local stdio server runs with your user's own permissions, so it can touch whatever you can.</p>
   </div>
 </section>
@@ -126,35 +115,53 @@ Call it with: {"tool": "write_file", "path": "...", "content": "..."}
     </figure>
     <figure>
       <figcaption>After: Host + Client + Server, proper three-layer separation</figcaption>
+      <p>The path checks stop mistakes and simple tricks. If something hostile can change the folders while the server runs, put the server in a sandbox too.</p>
       <pre><code>// ✓ MCP Server process: implements the tool with real execution
-import { Server } from "@modelcontextprotocol/sdk/server/index.js";
-import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { writeFile } from "node:fs/promises";
+import { McpServer } from "@modelcontextprotocol/server";
+import { serveStdio } from "@modelcontextprotocol/server/stdio";
+import { constants } from "node:fs";
+import { open, realpath } from "node:fs/promises";
+import path from "node:path";
+import * as z from "zod/v4";
 
-const server = new Server(
-  { name: "file-server", version: "1.0.0" },
-  { capabilities: { tools: {} } }
-);
+const root = await realpath(process.env.WORKSPACE ?? ".");
 
-server.setRequestHandler(ListToolsRequestSchema, async () =&gt; ({
-  tools: [{
-    name: "write_file",
-    description: "Write a text file",
-    inputSchema: { type: "object", properties: { path: { type: "string" }, content: { type: "string" } }, required: ["path", "content"] },
-  }],
-}));
+function createServer() {
+  const server = new McpServer({ name: "file-server", version: "1.0.0" });
+  server.registerTool(
+    "write_file",
+    {
+      description: "Write a text file inside the workspace",
+      inputSchema: z.object({ path: z.string(), content: z.string() }),
+    },
+    async ({ path: name, content }) =&gt; {
+      const reply = (text, isError = false) =&gt; ({ content: [{ type: "text", text }], isError });
+      try {
+        const target = path.resolve(root, name);
+        const dir = await realpath(path.dirname(target)); // follows any symlinked folder
+        const inside = path.relative(root, dir);
+        if (inside === ".." || inside.startsWith(".." + path.sep) || path.isAbsolute(inside)) {
+          return reply(`Refused: ${name} is outside the workspace`, true);
+        }
+        // O_NOFOLLOW: fail if the file itself is a symlink
+        const flags = constants.O_WRONLY | constants.O_CREAT | constants.O_TRUNC | constants.O_NOFOLLOW;
+        const file = await open(path.join(dir, path.basename(target)), flags);
+        try {
+          await file.writeFile(content, "utf-8");
+        } finally {
+          await file.close();
+        }
+      } catch {
+        return reply(`Could not write ${name}`, true); // no server paths in the message
+      }
+      return reply(`Written: ${name}`);
+    },
+  );
+  return server;
+}
 
-server.setRequestHandler(CallToolRequestSchema, async (req) =&gt; {
-  if (req.params.name === "write_file") {
-    const { path, content } = req.params.arguments;
-    await writeFile(path, content, "utf-8");
-    return { content: [{ type: "text", text: `Written: ${path}` }] };
-  }
-});
-
-// Host launches this as subprocess; Client handles JSON-RPC routing
-await server.connect(new StdioServerTransport());</code></pre>
+// Host launches this as a subprocess; the Client speaks JSON-RPC to it
+void serveStdio(createServer);</code></pre>
     </figure>
   </div>
 </section>
@@ -163,7 +170,7 @@ await server.connect(new StdioServerTransport());</code></pre>
   <h2>Watch it: a tool call through all three roles</h2>
   <div class="tone-junior"><p>The animation shows a single tool call flowing through all three roles: the Host sends the user's message to the model → the model emits a tool_use block → the Client routes it to your Server → your Server returns results → the Client passes them back → the model continues.</p></div>
   <div class="tone-mid"><p>Watch the Client layer in the animation: it's translating between the model's tool_use format and the Server's JSON-RPC interface. This is the protocol adapter work the SDK handles for you. Your Server just gets a clean function call.</p></div>
-  <div class="tone-staff"><p>The initialize handshake (not shown) happens before any tool calls: Host → Client → Server sends an initialize request; Server responds with its capabilities (tools, resources, prompts); Client stores the capability negotiation result. This is where version mismatches between SDK versions surface.</p></div>
+  <div class="tone-staff"><p>The two sides also have to agree on a protocol revision, which the animation leaves out. Since 2026-07-28 there is no handshake: every request carries its protocol version and the client's capabilities, and a client that wants to ask first calls <code>server/discover</code>. Revisions up to 2025-11-25 opened with an <code>initialize</code> exchange, and plenty of hosts and servers still do. When a connection fails, check which revision each side speaks.</p></div>
 
   {% demo {"title":"Watch: tool call through MCP roles","type":"animation","noscript":"<strong>Demo requires JavaScript.</strong>","broken":"Confused (wrong role)","fixed":"Clear (three roles)","label":"Showing: Clear, three roles"} %}{% enddemo %}
 </section>
@@ -175,7 +182,7 @@ await server.connect(new StdioServerTransport());</code></pre>
     <p>Three programs take part in every tool call. The Host is the app you talk to. The Client lives inside the Host and speaks the MCP protocol. The Server is a separate program that does the real work, such as writing a file. When the model wants a tool, the Client sends the Server a small JSON message naming the tool and its arguments, and the Server sends back the result. With no Server running, that message has nowhere to go, which is why the <code>write_file</code> call in the story did nothing.</p>
   </div>
   <div class="tone-mid">
-    <p>MCP uses JSON-RPC 2.0 as its wire format. Every tool call from the Client to the Server is a JSON-RPC request with <code>method: "tools/call"</code> and params containing the tool name and arguments. The Server responds with a JSON-RPC result containing the tool output. The schema for both is defined in the MCP spec; mismatches between the tool definition schema and the actual arguments the model sends are the most common source of silent failures.</p>
+    <p>MCP uses JSON-RPC 2.0 as its wire format. Every tool call from the Client to the Server is a JSON-RPC request with <code>method: "tools/call"</code> and params containing the tool name and arguments. The Server responds with a JSON-RPC result containing the tool output. The schema for both is defined in the MCP spec; When the arguments the model sends do not match the schema, the SDK's <code>McpServer</code> answers with an error result the model can read and correct.</p>
     <pre class="case-code"><code>// Tool definition: what the model sees (via ListTools)
 {
   name: "write_file",
@@ -194,7 +201,14 @@ await server.connect(new StdioServerTransport());</code></pre>
 {
   jsonrpc: "2.0",
   method: "tools/call",
-  params: { name: "write_file", arguments: { path: "src/a.ts", content: "..." } },
+  params: {
+    name: "write_file",
+    arguments: { path: "src/a.ts", content: "..." },
+    _meta: {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientCapabilities": {}
+    }
+  },
   id: 1
 }</code></pre>
   </div>
@@ -202,21 +216,39 @@ await server.connect(new StdioServerTransport());</code></pre>
     <p>Common pitfalls when building MCP Servers:</p>
     <ul>
       <li><strong>Mixing stdio and HTTP transports</strong>: stdio servers are launched as subprocesses by the Host; Streamable HTTP servers run independently and the Host connects to them by URL. A Server instance talks over one transport at a time, so serving both means two instances over the same tool code.</li>
-      <li><strong>Forgetting the initialize handshake</strong>: the Host sends an <code>initialize</code> request before any tool calls. The SDK's Server answers it for you; a hand-written server that skips it leaves the Client waiting.</li>
-      <li><strong>Tool definition vs tool execution drift</strong>: if you add a new tool to the ListTools response but forget the corresponding handler in CallTool, the model will call it and your server returns an error. Keep definitions and handlers co-located.</li>
-      <li><strong>Error propagation</strong>: return a tool failure as a result with <code>isError: true</code> and a readable message, so the model can correct itself and retry. A thrown error becomes a JSON-RPC protocol error instead, which hosts may not show to the model.</li>
+      <li><strong>Assuming one protocol revision</strong>: a 2025-era client opens with <code>initialize</code>, a 2026-07-28 client does not. The v2 TypeScript server answers both over stdio. The v2 client still uses the older handshake unless you set <code>versionNegotiation: { mode: "auto" }</code>.</li>
+      <li><strong>A description that drifts from the handler</strong>: <code>registerTool</code> keeps the schema and the handler together, but nothing checks the description. If it promises something the handler does not do, the model believes the description.</li>
+      <li><strong>Error propagation</strong>: return a tool failure as a result with <code>isError: true</code> and a message you wrote, so the model can correct itself and retry. The SDK's <code>McpServer</code> also turns a thrown error into such a result, carrying the exception's message, so whatever that message says reaches the model.</li>
     </ul>
-    <pre class="case-code"><code>import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+    <p>To test it, export <code>createServer</code> from <code>file-server.mjs</code> without the last line, and drive it with a real client:</p>
+    <pre class="case-code"><code>import assert from "node:assert/strict";
+import { mkdtemp, readFile, symlink } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { test } from "node:test";
+import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
+import { createMcpHandler } from "@modelcontextprotocol/server";
 
-test('write_file is listed and actually writes', async () =&gt; {
-  const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
-  await server.connect(serverSide);
-  const client = new Client({ name: "test", version: "1.0.0" });
-  await client.connect(clientSide);
-  expect((await client.listTools()).tools.map((t) =&gt; t.name)).toContain("write_file");
-  await client.callTool({ name: "write_file", arguments: { path: tmpFile, content: "hi" } });
-  expect(await readFile(tmpFile, "utf-8")).toBe("hi");
+test("write_file is listed, writes inside the workspace and refuses outside it", async () =&gt; {
+  process.env.WORKSPACE = await mkdtemp(path.join(os.tmpdir(), "mcp-"));
+  const { createServer } = await import("./file-server.mjs");
+  const handler = createMcpHandler(createServer); // serves requests in this process, no port
+  const client = new Client({ name: "test", version: "1.0.0" }, { versionNegotiation: { mode: "auto" } });
+  await client.connect(new StreamableHTTPClientTransport(new URL("http://test.local/mcp"), {
+    fetch: (url, init) =&gt; handler.fetch(new Request(url, init)),
+  }));
+
+  assert.deepEqual((await client.listTools()).tools.map((t) =&gt; t.name), ["write_file"]);
+  await client.callTool({ name: "write_file", arguments: { path: "a.txt", content: "hi" } });
+  assert.equal(await readFile(path.join(process.env.WORKSPACE, "a.txt"), "utf-8"), "hi");
+  const refused = await client.callTool({ name: "write_file", arguments: { path: "../a.txt", content: "no" } });
+  assert.equal(refused.isError, true);
+  await symlink(os.tmpdir(), path.join(process.env.WORKSPACE, "out")); // a way out, if followed
+  const escaped = await client.callTool({ name: "write_file", arguments: { path: "out/a.txt", content: "no" } });
+  assert.equal(escaped.isError, true);
+
+  await client.close();
+  await handler.close();
 });</code></pre>
     <p>
       A model that only needs one tool inside your own app is not worth an MCP server: define the tool in your API call and run it in your code. MCP pays off when several hosts should share the same tools.
@@ -251,11 +283,11 @@ test('write_file is listed and actually writes', async () =&gt; {
   <p class="case-check__kind">Question 3 of 3</p>
   <p class="case-check__q">A <code>write_file</code> call fails because the path is not allowed. How should your Server report the failure so the model can correct itself and retry?</p>
   <div class="case-check__options">
-    <button class="case-check__opt">Throw an error, so the Client passes it to the model as a protocol error</button>
+    <button class="case-check__opt">Throw an error with the stack trace, so the model has every detail</button>
     <button class="case-check__opt" data-correct>Return a result with <code>isError: true</code> and a readable message</button>
     <button class="case-check__opt">Return an empty content array, so the model sees that nothing was written</button>
   </div>
-  <p class="case-check__why">The fe-depth chapter: return a tool failure as a result with <code>isError: true</code> and a readable message so the model can retry; a thrown error becomes a JSON-RPC protocol error, which hosts may not show to the model.</p>
+  <p class="case-check__why">The fe-depth chapter: return a tool failure as a result with <code>isError: true</code> and a message you wrote, so the model can retry. A thrown error's message would reach the model too, internal detail included.</p>
 </div>
 </section>
 
@@ -273,8 +305,8 @@ test('write_file is listed and actually writes', async () =&gt; {
       </li>
       <li>
         <div class="tone-junior">An MCP Server you build today works with any MCP Host: Claude Desktop, Cursor, any compliant application. The protocol is the interface; the model and Host are swappable.</div>
-        <div class="tone-mid">The initialize handshake is where capability negotiation happens. If your SDK version doesn't match the Host's expectations, this is where version mismatch errors surface, so check SDK version compatibility first when debugging connection issues.</div>
-        <div class="tone-staff">Security: servers are process-isolated. They can't read the model's context window; they only receive explicit tool call inputs. The Host controls server connections and permissions. Design servers to be minimal-privilege: only request the filesystem/network access the tool needs.</div>
+        <div class="tone-mid">Protocol revisions matter. 2026-07-28 removed the initialize handshake, and 2025-era peers still use it. When a connection fails, check which revision and SDK version each side runs.</div>
+        <div class="tone-staff">Security: servers are process-isolated. They can't read the model's context window; they only receive explicit tool call inputs. The Host chooses which servers connect and which calls run, but a local server has your user's permissions unless you sandbox it. Design servers to be minimal-privilege: only request the filesystem/network access the tool needs.</div>
       </li>
     </ul>
   </div>
