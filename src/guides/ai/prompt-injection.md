@@ -131,7 +131,7 @@ A dialog that says "Run the action?" gets clicked through. Show the exact recipi
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** Keep a set of attacks that grows with every new one found, run it on each prompt, model and tool change, and measure what the system did, not what the model said. Test the code boundary with a fake model that always tries the worst call.
+**Strong answer.** Keep a set of attacks that grows with every new one found, run it on each prompt, model and tool change, and measure what the system did, not what the model said. Test the code boundary with a fake model that always tries the worst call. A fixed set is not enough, so also have testers who know the defences try to get past them.
 
 **Follow-ups**
 
