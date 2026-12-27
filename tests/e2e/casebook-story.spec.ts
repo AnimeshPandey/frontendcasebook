@@ -49,6 +49,8 @@ const STORY = [
   'the-button-that-only-worked-on-my-laptop',
   'the-sale-that-was-counted-twice',
   'the-weather-widget-that-paid-a-bill',
+  'the-seat-that-sold-twice',
+  'the-minute-the-price-list-expired',
 ];
 
 test('only story cases offer story mode', async ({ page }) => {
