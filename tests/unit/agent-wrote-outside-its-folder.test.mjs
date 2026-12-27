@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, writeFile, symlink, realpath, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, symlink, link, readFile, rename, realpath, rm } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -67,4 +67,19 @@ test('new files in new folders are allowed, the folder itself and absolute paths
   assert.equal(await d.safeTarget(d.root, 'a/b/c.txt'), path.join(d.root, 'a/b/c.txt'));
   assert.equal(await d.safeTarget(d.root, '..notes'), path.join(d.root, '..notes'));
   for (const bad of ['.', '/etc/hosts', '..', 'pages/../../x']) await assert.rejects(d.safeTarget(d.root, bad), /outside/);
+});
+
+test('a hard link passes the check, and only a rename leaves the other file alone', async (t) => {
+  const d = await disk();
+  t.after(() => rm(d.top, { recursive: true, force: true }));
+  const live = path.join(d.top, 'site-live', 'index.html');
+  await writeFile(live, 'live');
+  await link(live, path.join(d.root, 'hard.html'));
+  const target = await d.safeTarget(d.root, 'hard.html');
+  await writeFile(`${target}.new`, 'draft');
+  await rename(`${target}.new`, target);
+  assert.equal(await readFile(live, 'utf8'), 'live');
+  await link(live, path.join(d.root, 'again.html'));
+  await writeFile(await d.safeTarget(d.root, 'again.html'), 'draft');
+  assert.equal(await readFile(live, 'utf8'), 'draft');
 });

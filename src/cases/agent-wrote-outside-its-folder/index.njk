@@ -23,7 +23,7 @@ relatedCases:
   </div>
   <div class="tone-staff">
     <p>
-      The check compared strings, and a file system does not work in strings. A sibling with a longer name passes. So does any path through a symbolic link, because the link is followed when the bytes are written.
+      The check compared strings, and a file system does not work in strings. A sibling whose name begins with the folder's name passes. So can a path through a link inside the folder, because the link is followed when the bytes are written.
     </p>
   </div>
 <div class="case-check" data-check="predict">
@@ -48,7 +48,7 @@ relatedCases:
   </div>
   <div class="tone-mid">
     <p>
-      Three steps. Resolve the request against the folder. Take the real path of as much of it as exists. Compare the two with <code>path.relative</code>: an answer that begins with <code>..</code> is outside.
+      Three steps. Resolve the request against the folder. Take the real path of as much of it as exists. Compare the two with <code>path.relative</code>. An answer that is <code>..</code>, or that starts with <code>../</code>, is outside. An empty answer is the folder itself, so refuse that too.
     </p>
   </div>
   <div class="tone-staff">
@@ -72,7 +72,7 @@ relatedCases:
     </p>
   </div>
   <div class="tone-mid">
-    <p>With the slash, the check read:</p>
+    <p>Adding a slash to the root shuts out the folder next door. The check then reads:</p>
     <pre class="case-code"><code>const target = path.join(root, requested);
 if (!target.startsWith(root + '/')) throw new Error('outside');</code></pre>
     <p>
@@ -86,7 +86,7 @@ if (!target.startsWith(root + '/')) throw new Error('outside');</code></pre>
   </div>
 <div class="case-check" data-check="spot">
   <p class="case-check__kind">Spot it</p>
-  <p class="case-check__q">The tool now takes the real path of the target, and treats any "not found" error as a new file in the folder. Which request still gets out?</p>
+  <p class="case-check__q">The tool now refuses any path whose text leaves the folder. Then it takes the real path, and treats any "not found" error as a new file. Which request still gets out?</p>
   <div class="case-check__options">
     <button class="case-check__opt">A path that climbs out with several <code>..</code> parts in a row</button>
     <button class="case-check__opt">An absolute path such as <code>/etc/hosts</code>, sent by the model</button>
@@ -162,19 +162,23 @@ export async function safeTarget(root, requested) {
   return real;
 }</code></pre>
     <p>
-      Write to what it returns. <code>shared/../index.html</code> resolves as text to a file in the folder, but given that string the system would follow <code>shared</code> first and then go up, into the live site.
+      Create the parent folders, then write to what it returns. <code>shared/../index.html</code> resolves as text to a file in the folder, but given that string the system would follow <code>shared</code> first and then go up, into the live site.
     </p>
   </div>
   <div class="tone-staff">
     <ul>
       <li>Between the check and the write, a folder can be swapped for a link. An agent that can also run commands can do it itself. The <code>O_NOFOLLOW</code> flag guards only the last part of a path.</li>
+      <li>A hard link has no second path to find. <code>realpath</code> returns the name inside your folder, and a write changes the live file too. Write a new file and rename it over the old name, or refuse an existing file whose link count is above one.</li>
+      <li>Resolve the folder once, when the tool starts. If the folder itself is swapped for a link later, a fresh lookup follows it.</li>
+      <li>A file inside the folder can still run later with more rights, such as a Git hook or a build script. Refuse those paths or ask a person first.</li>
+      <li>On Linux, <code>openat2</code> with <code>RESOLVE_BENEATH</code> applies the rule while opening. Node 24's file functions do not offer it.</li>
       <li>So run the tool where there is nothing to reach: a container or a separate user, with only the working folder mounted for writing.</li>
-      <li>Node's permission model is a second fence with a stated gap: its documentation says symbolic links are followed even to places outside the allowed paths.</li>
+      <li>Node's permission model can catch mistakes in your own code. Its documentation says it does not protect against malicious code, and that symbolic links are followed even to places outside the allowed paths.</li>
       <li>Model arguments are untrusted input. Text in a file the agent read can steer them.</li>
       <li>Log every refusal with the request. A run of them means the model is confused or somebody is trying.</li>
     </ul>
     <p>
-      OWASP calls the wider problem excessive agency: a tool that can do more than its job needs.
+      OWASP calls the wider risk excessive agency. An agent can do damage when it has more functions, permissions or freedom than its job needs.
     </p>
   </div>
 </section>
