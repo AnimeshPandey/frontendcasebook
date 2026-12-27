@@ -29,7 +29,7 @@ relatedCases: []
   <h2>Strict is a set of flags</h2>
   <div class="tone-junior">
     <p>
-      <code>strict</code> turns on a family of checks, including <code>noImplicitAny</code> and <code>strictNullChecks</code>. You can enable them one at a time, and <code>strictNullChecks</code> usually finds the most errors.
+      <code>strict</code> turns on a family of checks, including <code>noImplicitAny</code> and <code>strictNullChecks</code>. You can enable them one at a time. <code>strictNullChecks</code> is the one that catches values that may be missing.
     </p>
   </div>
   <div class="tone-mid">
@@ -39,7 +39,7 @@ relatedCases: []
   </div>
   <div class="tone-staff">
     <p>
-      The count is per file on purpose. With a single total, someone can add errors in one file while fixing more in another, and the per-file check stops that trade. New files start at zero, so new code is strict from day one.
+      The count is per file on purpose. With a single total, someone can add errors in one file while fixing more in another, and the per-file check stops that trade. New files start at zero, so new files are strict from day one.
     </p>
     <pre class="case-code"><code>test('fixing one file does not pay for new errors in another', () =&gt; {
   const baseline = { 'search.ts': 10, 'checkout.ts': 2 };
@@ -50,7 +50,7 @@ relatedCases: []
   </div>
 <aside class="case-pin">
   <p class="case-check__kind">Pin this</p>
-  <p class="case-pin__text">TypeScript 6.0 turned <code>strict</code> on by default. A project that never set the option gets every check on the day it upgrades, so write <code>"strict": false</code> before you upgrade if you plan to ratchet.</p>
+  <p class="case-pin__text">TypeScript 6.0 turned <code>strict</code> on by default. A project that never set the option gets the whole strict family on the day it upgrades, so write <code>"strict": false</code> before you upgrade if you plan to ratchet.</p>
   <p class="case-pin__src">Source: <a href="https://devblogs.microsoft.com/typescript/announcing-typescript-6-0/" rel="noopener noreferrer">TypeScript blog: Announcing TypeScript 6.0</a></p>
 </aside>
 </section>
@@ -97,7 +97,7 @@ relatedCases: []
   </div>
   <div class="tone-staff">
     <p>
-      The runner applies the same comparison as the script above to made-up per-file counts, and carries the lowered baseline from one pull request to the next.
+      The runner applies the same comparison as the script below to made-up per-file counts, and carries the lowered baseline from one pull request to the next.
     </p>
   </div>
 
@@ -128,17 +128,17 @@ writeFileSync('strict-baseline.json', JSON.stringify(now, null, 2));</code></pre
   <h2>Making it robust</h2>
   <div class="tone-junior">
     <p>
-      Betterer is a tool built for this pattern. It stores results for any check, TypeScript errors included, and fails CI when they get worse.
+      Betterer is a tool built for this pattern. It stores results for any check, TypeScript errors included, and fails CI when they get worse. Its last release was an alpha in December 2024, so try it with your TypeScript version first.
     </p>
   </div>
   <div class="tone-mid">
     <p>
-      Allegro's <code>typescript-strict-plugin</code> works the other way round: strict on everywhere, with a <code>//@ts-strict-ignore</code> comment at the top of files that aren't ready yet.
+      Allegro's <code>typescript-strict-plugin</code> works the other way round. The tsconfig keeps <code>strict</code> off, the plugin checks every file as strict, and files that aren't ready get a <code>//@ts-strict-ignore</code> comment at the top. Plain <code>tsc</code> does not load the plugin, so CI also runs its <code>tsc-strict</code> command.
     </p>
   </div>
   <div class="tone-staff">
     <p>
-      Turn the flags on in order of value. <code>strictNullChecks</code> catches the crashes users see, so it usually repays the effort first, while <code>strictPropertyInitialization</code> mostly affects classes and can wait.
+      Turn the flags on in order of value. <code>strictNullChecks</code> catches the crashes users see, so it usually repays the effort first, while <code>strictPropertyInitialization</code> only checks class fields, needs <code>strictNullChecks</code>, and can wait. One trap: a flag set by name wins over <code>strict</code>. If the main config says <code>"noImplicitAny": false</code>, the counting config inherits it and counts none of those errors until you set it back to <code>true</code> there.
     </p>
   </div>
 </section>
@@ -186,8 +186,8 @@ writeFileSync('strict-baseline.json', JSON.stringify(now, null, 2));</code></pre
     <ul>
       <li>
         <div class="tone-junior">You don't have to fix every strict error at once. Count them, and don't let the count rise.</div>
-        <div class="tone-mid">Use a strict config for counting, a per-file baseline, and a CI check that only lets it go down.</div>
-        <div class="tone-staff">Make new code strict from day one, and let old code improve as people touch it.</div>
+        <div class="tone-mid">Use a strict config for counting, a per-file baseline, and a CI check that never lets a count go up.</div>
+        <div class="tone-staff">Make new files strict from day one, and let old code improve as people touch it.</div>
       </li>
     </ul>
   </div>
