@@ -16,13 +16,13 @@ related:
 
 ## In brief
 
-An agent stops when the work looks done. If nothing tells it whether the work is done, you become the test suite. Say what you want, give it something that returns pass or fail and protect that check from the agent.
+A coding agent can misread you and not know it. Write down what must be true when it finishes. Choose a command that fails until that is true. Then keep that command out of the agent’s reach.
 
 ## How it works
 
-A useful task names the outcome, the boundaries and the proof: what should happen, which files or systems are out of bounds and which command shows it works. Facts every task needs, such as how to run the tests, go in a file the agent reads each time. `AGENTS.md` is one convention for that, and the nearest file to the edited code wins.
+‘Add a health check’ invites a handler that returns 200 whatever happens. Compare: ‘Add `GET /health` that answers 503 when the database does not respond. Do not touch authentication. `health.test.mjs` must pass.’ The second names the outcome, the boundary and the proof.
 
-The check can be a test, a type check, a linter, a script that compares output with a fixture or a screenshot next to a mock up. Ask for the command and its output, not for the word "done".
+Facts that every task needs, such as how to run the tests, belong in a file the agent reads each time. `AGENTS.md` is one convention, and the nearest file to the edited code wins. The check can be anything that passes or fails by itself: a test, a type check, a build or a script that compares output with a saved file. When the agent reports back, read the command it ran and what that command printed.
 
 An agent that cannot make a test pass may change the test. Record the files that define success. Save this as `lock.mjs`:
 
@@ -69,7 +69,7 @@ after an edit: [ 'total.test.mjs' ]
 after a delete: [ 'total.test.mjs' ]
 ```
 
-This only helps if the agent cannot rewrite the lock too. Keep the hashes where it has no write access, or compare the test files with the main branch in CI. It also misses new files that change what runs, such as a configuration that skips tests.
+It sees only the files you list, so list the test runner settings, `package.json`, fixtures and this script too. It helps only if the agent cannot rewrite the hashes: keep them where it has no write access, or compare the files with the main branch in CI, and fail the job when the list is not empty.
 
 ## Where it breaks in production
 
@@ -83,19 +83,19 @@ An agent can satisfy one example by writing for that example. Keep some cases it
 
 ### The instructions file grows
 
-A long file of rules is read less carefully than a short one. Keep what the agent cannot work out from the code and delete the rest.
+A rule added after every mistake soon makes a file nobody can follow. Review it like code and remove what no longer earns its place.
 
 ### Nobody limits the damage
 
-A check says the result is right, not that nothing else changed. Limit what the agent can reach, review the diff and require approval for actions that cannot be undone.
+A check covers what it tests, not what else changed. Limit what the agent can reach, review the diff and require approval for actions that cannot be undone.
 
 ## Trade-offs
 
 | Choice | Gain | Cost |
 |---|---|---|
-| Run checks in the prompt | No setup | The agent decides when it is satisfied |
-| Enforce a check before it can finish | Cannot be skipped | Needs a fast, reliable check |
-| A second agent reviews | A view that did not write the code | More time and tokens |
+| Ask for the check in the task | Nothing to set up | Nothing forces it to run |
+| A hook that blocks finishing | Runs every time | Needs a fast check, and a tool may cap how long it blocks |
+| A second agent reviews | Reads the change without the first one’s assumptions | More time and tokens |
 | A long spec up front | Fewer wrong turns | Slow to write and soon stale |
 
 ## Interview questions

@@ -12,6 +12,10 @@ sources:
     url: https://developer.chrome.com/docs/ai/webmcp/secure-tools
   - name: "WebMCP draft community group report, 24 December 2026"
     url: https://webmachinelearning.github.io/webmcp/
+  - name: "Chrome: WebMCP declarative API"
+    url: https://developer.chrome.com/docs/ai/webmcp/declarative-api
+  - name: "Chrome Platform Status: WebMCP"
+    url: https://chromestatus.com/feature/5117755740913664
 related:
   - ai/tool-use
   - ai/mcp-server
@@ -20,13 +24,15 @@ related:
 
 ## In brief
 
-WebMCP lets a page offer named actions to an agent running in the browser. The agent calls your function instead of guessing where to click. The function runs in your page with the visitor's session, so treat each call like a request from a stranger. It is not a finished standard: Chrome offers it in an origin trial from Chrome 149, and the draft changes often.
+WebMCP lets a page offer named actions to an agent running in the browser. The agent calls your function instead of guessing where to click. The function runs in your page with the visitor's session, so treat each call like a request from a stranger. It is not a finished standard: Chrome offers it in an origin trial from Chrome 149, and both the draft and the API are changing.
 
 ## How it works
 
 You register a tool with a name, a description, a JSON Schema for its input and a function. A form can become a tool too, with `toolname` and `tooldescription` attributes.
 
-Chrome's documented entry point is `document.modelContext`. The draft dated 24 December 2026 has moved to `window.toolManager` and replaces the yes or no annotations with named values. In Chrome 159, `window.toolManager` does not exist yet. Keep registration in one place so you can follow the change.
+Chrome's documented entry point is `document.modelContext`. The draft dated 24 December 2026 has moved to `window.toolManager`, replaces the yes or no annotations with named values, and moves the description and schemas into `naturalLanguageProperties`. A tool registered without that object is not shown to the browser's agent, so renaming the entry point is not enough. Chrome 159 has no `window.toolManager`.
+
+On 24 December Chrome also posted its intent to ship the new API in Chrome 162, and has asked to keep the old trial running until Chrome 166. An intent is a request, not a release. Keep registration in one place so you can follow the change.
 
 Save this as `tools.mjs`:
 
@@ -100,7 +106,7 @@ The checks matter because the schema is a description, not a guard. We registere
 
 ### The schema is trusted
 
-A model can send anything, and as tested above the browser passes it on. Check types, ranges, identifiers and permissions inside the function, and again on your server.
+In our test Chrome 159 passed values that broke the schema when our script called the tool. Do not expect the browser to check them. Check types, ranges, identifiers and permissions inside the function, and again on your server.
 
 ### An error hides the reason
 
@@ -165,7 +171,7 @@ A tool that returns reviews or messages can carry instructions to the agent. Chr
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** Name what is known: an origin trial, an API that changed in the draft and few agents that call it. Ship behind feature detection on a low risk action first, measure calls and failures, keep payment behind the normal button and plan for the rename.
+**Strong answer.** Name what is known: an origin trial, a new API that Chrome has asked to ship and no way to know which agents will call it. Ship behind feature detection on a low risk action first, measure calls and failures, keep payment behind the normal button and plan for the rename.
 
 **Follow-ups**
 
@@ -179,6 +185,6 @@ A tool that returns reviews or messages can carry instructions to the agent. Chr
 
 ## Practise
 
-**Exercise.** Add a `remove_from_cart` tool. It must refuse products that are not in the cart, give the stock back and stop working after its signal is aborted.
+**Exercise.** First make `add_to_cart` record what it adds in a `cart` object. Then add a `remove_from_cart` tool. It must refuse products that are not in the cart, give the stock back and stop working after its signal is aborted.
 
 **Expected result.** Tests show a refusal for `-1`, a wrong type and an unknown product, and the stock returns to where it started. In a browser with the testing feature, the tool is gone from the list after `abort`.

@@ -8,6 +8,8 @@ sources:
     url: https://google.github.io/eng-practices/review/reviewer/looking-for.html
   - name: "Spracklen and others: package hallucinations by code generating LLMs"
     url: https://arxiv.org/abs/2406.10279
+  - name: "OWASP: CSV injection"
+    url: https://owasp.org/www-community/attacks/CSV_Injection
 related:
   - ai/tool-use
   - ai/evals
@@ -56,15 +58,15 @@ It prints:
 ""
 ```
 
-The file is empty, because `forEach` does not wait for an `async` callback. A reviewer who fixes only that has made it worse: now Asha receives Ben's invoice. The function takes `userId` and never uses it. A comma in a name shifts the columns, a value starting with `=` can run as a formula in a spreadsheet, and nothing limits how many ids arrive.
+The file is empty, because `forEach` does not wait for an `async` callback. An id that does not exist is worse: the callback throws where nothing can catch it, and Node stops the process by default. A reviewer who fixes only the loop has made it worse: now Asha receives Ben's invoice. The function takes `userId` and never uses it. A comma in a name shifts the columns, a value starting with `=`, `+`, `-` or `@` can run as a formula in a spreadsheet, and nothing limits how many ids arrive.
 
-A version that holds up asks the database for this user's invoices only, caps the number of ids, quotes every field, disarms formula starts and says what happens to an id that is missing or not yours.
+A version that holds up asks the database for this user's invoices only, caps the number of ids, quotes every field, neutralises formula starts and says what happens to an id that is missing or not yours. OWASP warns that Excel can undo the usual escaping after a file is saved and reopened, so treat that last part as a reduction of risk.
 
 ## Where it breaks in production
 
 ### The package does not exist
 
-Models can name libraries that were never published. A study of 16 models over 576,000 code samples found invented package names at a rate of at least 5.2% for commercial models and 21.7% for open models. Someone can register such a name. Check that a new dependency exists, is the one you mean and is maintained.
+Models can name libraries that were never published. A study first published in 2024 tested 16 models on 576,000 code samples. Invented names made up at least 5.2% of the packages suggested by commercial models and 21.7% of those from open models. Someone can register such a name. Check that a new dependency exists, is the one you mean and is maintained.
 
 ### The tests agree with the bug
 
@@ -111,7 +113,7 @@ A model may use an API that has been replaced or a default that is unsafe. Check
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** Start with access, because it leaks data: the user id is unused. Then the empty result, then CSV quoting and formulas, then limits and errors. Say which block the merge and why.
+**Strong answer.** Start with access. The user id is unused, so fixing the loop would leak other people’s invoices. Then the empty result and the crash on an unknown id, then CSV quoting and formulas, then limits. Say which block the merge and why.
 
 **Follow-ups**
 
@@ -142,6 +144,6 @@ A model may use an API that has been replaced or a default that is unsafe. Check
 
 ## Practise
 
-**Exercise.** Rewrite `exportInvoices` and write tests for it. Include another user's id, a missing id, a name with a comma and a quote, a formula start and 10,000 ids.
+**Exercise.** Rewrite `exportInvoices` and write tests for it. Give Asha a second invoice whose customer name has a comma, a quote and a formula start. Ask for it with another user's id, a missing id and, separately, 10,000 ids.
 
-**Expected result.** Asha gets one row, `A-1`. Ben's invoice never appears, not even as an error that confirms it exists. The row reads correctly in a CSV parser and too many ids are refused before the database is asked.
+**Expected result.** Asha gets only her own rows. Ben's invoice never appears, not even as an error that confirms it exists. Each row reads correctly in a CSV parser, no cell starts a formula and too many ids are refused before the database is asked.
