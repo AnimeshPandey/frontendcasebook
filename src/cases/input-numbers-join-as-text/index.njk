@@ -1,0 +1,206 @@
+---
+description: "Adding two form fields gives 510 instead of 15: an input value is a string, even with type number. Use valueAsNumber and handle the empty box."
+slug: input-numbers-join-as-text
+story: true
+relatedCases:
+  - slug: point-one-plus-point-two
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Five plus ten is 510</h2>
+  <div class="tone-junior">
+    <p>
+      Asha's checkout adds the price and the delivery fee. A customer with a ₹5 item and ₹10 delivery is asked to pay ₹510.
+    </p>
+    <p>
+      Both boxes are number boxes.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>input.value</code> is a string for every input type. <code>+</code> with two strings joins them. Subtraction and multiplication convert to numbers, which is why only the sums are wrong.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The type attribute affects the keyboard and validation, and some browsers block letters. It does not change the type of the value. Converting at the edge, once, and treating empty as its own case is what keeps strings out of the arithmetic.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">Two number inputs hold 5 and 10. What is <code>a.value + b.value</code>?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>15</code></button>
+    <button class="case-check__opt" data-correct><code>"510"</code></button>
+    <button class="case-check__opt"><code>NaN</code></button>
+  </div>
+  <p class="case-check__why">Both values are strings, so <code>+</code> joins them.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Values from the page are text</h2>
+  <div class="tone-junior">
+    <p>
+      Whatever someone types arrives in your code as text, even in a number box. Ask the box for <code>valueAsNumber</code> when you want a number.
+    </p>
+    <p>
+      An empty box gives <code>NaN</code>, which means "not a number". Check for it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>valueAsNumber</code> gives a number or <code>NaN</code>. <code>Number(value)</code> also works, with one trap: <code>Number('')</code> is <code>0</code>, so a blank field is silently counted as zero.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A number input hands you an empty string both when it is blank and when the text is not a valid number, such as <code>1e</code>. <code>validity.badInput</code> tells the two apart. Money typed as decimals is better converted to the smallest unit, with <code>Math.round</code>, before adding.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">If the value of the element is not a valid floating-point number, then set it to the empty string instead.</p>
+  <p class="case-pin__src">Source: <a href="https://html.spec.whatwg.org/multipage/input.html#number-state-(type=number)" rel="noopener noreferrer">HTML: number state</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The minus that hid it</h2>
+  <div class="tone-junior">
+    <p>
+      The team is invented, and the mistake is a common one. The discount line had always been right, so nobody suspected the inputs.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>The discount used <code>-</code>, which converts. The total used <code>+</code>, which does not:</p>
+    <pre class="case-code"><code>const wrong = price.value + delivery.value;                  // "510"
+const total = price.valueAsNumber + delivery.valueAsNumber; // 15
+if (Number.isNaN(total)) showError('Enter both numbers');</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The team now converts in one place, when the form is read, and the rest of the code only sees numbers. A type checker helps here: <code>value</code> is typed as a string, but <code>+</code> on two strings is legal, so the mistake surfaces only where a number is required.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which line silently treats a blank "tip" box as zero?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>const tip = tipBox.valueAsNumber;</code></button>
+    <button class="case-check__opt" data-correct><code>const tip = Number(tipBox.value);</code></button>
+    <button class="case-check__opt"><code>const tip = parseFloat(tipBox.value);</code></button>
+  </div>
+  <p class="case-check__hint">What does each one give for an empty string?</p>
+  <p class="case-check__why"><code>Number('')</code> is <code>0</code>. The other two give <code>NaN</code> for a blank box, which you can see and handle.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Two input values joined into 510 (broken) vs. added as numbers to 15 (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Add a price and a fee</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Add them" on each side. Then clear one box and press it again.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      With a blank box, the broken side shows the other number as the whole total.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      These are real number inputs, so your own browser's handling of odd text is what you see.
+    </p>
+  </div>
+
+  {% demo {"title":"Two number inputs added as strings (broken) or with valueAsNumber (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It adds two number fields, first as text and then as numbers.","broken":"value + value","fixed":"valueAsNumber","label":"Showing: valueAsNumber"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Empty, invalid and large</h2>
+  <div class="tone-junior">
+    <p>
+      Test three things in any form that does sums: two normal numbers, one blank box, and zero.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>function read(input) {
+  if (input.validity.badInput) return { error: 'Not a number' };
+  if (input.value === '') return { error: 'Required' };
+  return { value: input.valueAsNumber };
+}</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      For currency, keep amounts as whole paise or cents. For long identifiers such as account or order numbers, do not use a number input at all: they are text, and large ones lose digits as numbers.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What type is <code>value</code> on a number input?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A number</button>
+    <button class="case-check__opt" data-correct>A string</button>
+    <button class="case-check__opt">A number, or null when empty</button>
+  </div>
+  <p class="case-check__why">The value of an input is always a string.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What is <code>Number('')</code>?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>NaN</code></button>
+    <button class="case-check__opt" data-correct><code>0</code></button>
+    <button class="case-check__opt"><code>undefined</code></button>
+  </div>
+  <p class="case-check__why">Empty and whitespace-only strings convert to zero.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Why was the discount right while the total was wrong?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Minus converts to numbers, plus joins strings</button>
+    <button class="case-check__opt">The discount used a number input</button>
+    <button class="case-check__opt">Plus rounds its result</button>
+  </div>
+  <p class="case-check__why">Of the arithmetic operators, only + also works on strings.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Input values are text. Use valueAsNumber for sums.</div>
+        <div class="tone-mid">Convert at the edge, and remember that Number of an empty string is zero.</div>
+        <div class="tone-staff">One conversion point, blank and invalid as separate cases, money in minor units.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

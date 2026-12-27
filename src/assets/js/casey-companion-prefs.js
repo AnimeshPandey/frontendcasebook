@@ -32,12 +32,10 @@
     }
   }
 
+  // Written into the panel at build time, so every page knows it.
   function liveTotal() {
-    var bar = document.querySelector('[data-casebook-progress-bar]');
-    if (bar && bar.getAttribute('aria-valuemax')) {
-      return parseInt(bar.getAttribute('aria-valuemax'), 10) || 31;
-    }
-    return 31;
+    var el = document.querySelector('[data-live-total]');
+    return (el && parseInt(el.getAttribute('data-live-total'), 10)) || 0;
   }
 
   function liveCompleted(state) {
