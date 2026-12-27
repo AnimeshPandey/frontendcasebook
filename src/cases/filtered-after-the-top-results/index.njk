@@ -1,0 +1,236 @@
+---
+description: "A help assistant says it found nothing, although the article exists: the search took the top 5 across all customers and applied permissions afterwards."
+slug: filtered-after-the-top-results
+story: true
+relatedCases:
+  - slug: rag-on-your-design-system
+  - slug: embedding-search-sidebar
+  - slug: context-window-budget
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The article was there</h2>
+  <div class="tone-junior">
+    <p>
+      Noor runs support for booking software used by gyms, clinics and studios. Its help centre has an assistant that searches a customer's own articles and answers from them.
+    </p>
+    <p>
+      A yoga studio writes in. The assistant told their manager it could not find anything about turning on single sign-on. Noor opens the studio's help centre. The article is right there, and the manager wrote it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The assistant searches one index that holds every customer's articles, then removes the ones the person asking may not see. For a large clinic group it answers well all day. For a yoga studio with a few articles it says there is nothing, although the studio wrote the article itself.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Retrieval failed for the customers least likely to be in anyone's test set. There was no error and no leak. The permission check did its job, after the ranking had already given every slot to another customer's documents.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">The assistant fetches the 5 best matches from everyone's articles, then drops the ones the studio may not see. A large customer has many articles about single sign-on. What does the studio get?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Its own article, because the permission check moves it up</button>
+    <button class="case-check__opt" data-correct>Possibly nothing, because all 5 places can go to the large customer</button>
+    <button class="case-check__opt">Five articles, with the other customers' names removed</button>
+  </div>
+  <p class="case-check__why">The limit runs before the filter. If all 5 matches belong to someone else, the filter removes all 5, and nothing goes back for the sixth.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A limit before a filter</h2>
+  <div class="tone-junior">
+    <p>
+      A search returns the closest matches, best first, and stops at a number, often called k. If you ask for 5 and then throw away the ones this person may not see, you can throw away all 5. Nothing goes back to fetch a sixth.
+    </p>
+    <p>
+      Filter first and the question changes. Only this customer's documents compete, so their best match comes out on top, however many documents other customers have.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The order decides the result. Rank, take k, then filter can return anything from 0 to k. Filter, then rank and take k, returns k whenever k allowed documents exist.
+    </p>
+    <p>
+      The first order is easy to write by accident: the search call has a limit, and the permission check is one line of code on its results.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The same order can hide inside one SQL statement. pgvector's documentation for version 0.8 says that with an approximate index, filtering is applied after the index is scanned. With the default <code>hnsw.ef_search</code> of 40 and a condition matching 10% of rows, 4 rows match on average. For a customer holding 1% of the rows the same arithmetic gives less than one.
+    </p>
+    <p>
+      Iterative index scans keep scanning until enough rows pass or a scan limit is reached. They were an option from 0.8.0 and are on by default for HNSW from pgvector 1.0.0, released on 8 December 2026. So one query can behave differently on two servers.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">If the permission filter runs after the top results are chosen, a search can return nothing while an allowed document exists.</p>
+  <p class="case-pin__src">Source: <a href="https://github.com/pgvector/pgvector/tree/v0.8.7#filtering" rel="noopener noreferrer">pgvector 0.8: Filtering</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Why nobody saw it</h2>
+  <p>The team is invented, and the mistake is an easy one to make. Their code had a limit first and a permission check second:</p>
+  <pre class="case-code"><code>const hits = await index.search(vector, { topK: 5 });
+const allowed = hits.filter((hit) =&gt; hit.tenantId === session.tenantId);</code></pre>
+  <div class="tone-junior">
+    <p>
+      Femi built the search and tried it with the largest customer's account, which had the most articles to ask about. Every question found an answer.
+    </p>
+    <p>
+      Femi's first fix was to fetch more: 10 results instead of 5. The studio's article came back. Then the clinic group published a batch of new articles about sign-on, and the studio was told again that there was nothing.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Femi raised <code>topK</code> to 10 and the complaint went away. How far down a customer's article sits depends on what other customers write, so it came back after the clinic group published six more.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Femi's test questions came from the largest customer's tickets, because that is where the tickets were. An average across all questions looked fine. Split by customer size it would have shown the smallest ones getting nothing, and nobody had split it.
+    </p>
+    <p>
+      Raising <code>topK</code> moved the edge without removing it. It also pulled more of other customers' text through code whose only job is to throw it away, one missed check from a leak.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">The studio's article never reached the model. Where did it go wrong?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct><code>index.search(vector, { topK: 5 })</code></button>
+    <button class="case-check__opt"><code>hits.filter((hit) =&gt; hit.tenantId === session.tenantId)</code></button>
+    <button class="case-check__opt">The studio wrote only one article about signing in</button>
+  </div>
+  <p class="case-check__hint">Which line decided how many candidates there could be?</p>
+  <p class="case-check__why">The search chose 5 candidates without knowing who was asking. The filter is correct and still needed, but the search must know the customer before it picks.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Top 5 across all customers, then a permission filter (broken) vs. the permission filter inside the search (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Ask as a small customer</h2>
+  <div class="tone-junior">
+    <p>
+      Stay as Cobble Yoga. Press "Filter after" and read what was kept, then press "Filter first".
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In "Filter after", try "Top 10", then tick the box that adds the clinic group's new articles. Watch the studio's article fall below the cut again.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Switch to Alder Clinics. The broken version works well for the largest customer, which is why testing with that account proved nothing. The scores are made up, and the search here is a plain sort, not an index.
+    </p>
+  </div>
+
+  {% demo {"title":"One help index shared by three customers: filtered after the top results (broken) or filtered first (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It searches one index shared by three customers, first taking the top results and then filtering them, and then filtering first.","broken":"Filter after","fixed":"Filter first","label":"Showing: Filter first"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it hold</h2>
+  <div class="tone-junior">
+    <p>
+      Tell the search who is asking, so it only looks at what they may see. Take that from the signed in session on your server, never from something the browser or the model sends.
+    </p>
+    <p>
+      Do not hand the model everything and ask it to ignore other customers' documents. Text in the prompt can come out in the answer.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>Make the filter part of the search. The client here stands for your store's:</p>
+    <pre class="case-code"><code>const hits = await index.search(vector, {
+  topK: 5,
+  filter: { tenantId: session.tenantId }, // inside the search, not after it
+});</code></pre>
+    <p>In Postgres you write a <code>WHERE</code> clause. With an HNSW index, pgvector still applies it after picking candidates, so the version and settings matter:</p>
+    <pre class="case-code"><code>SELECT id
+FROM chunks
+WHERE tenant_id = $1
+ORDER BY embedding &lt;=&gt; $2
+LIMIT 5;</code></pre>
+    <p>
+      Whatever store you use, count how many results come back for your smallest customer.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Measured for this case on pgvector 1.0.0 running in PGlite: 20,000 random 8-dimension vectors, one customer owning 1% of the rows, sequential scans switched off so that the HNSW index was used. Across 50 queries for that customer, <code>hnsw.iterative_scan = off</code> returned 0.36 rows on average out of 5, and 33 queries returned nothing. With <code>strict_order</code>, every query returned 5.
+    </p>
+    <ul>
+      <li>On 0.8.x, turn iterative scans on. pgvector suggests partial indexes for a few filter values and partitions for many.</li>
+      <li>An ordinary index on the customer column can let Postgres search a small customer's rows exactly.</li>
+      <li>Customers who share an approximate index affect each other's recall and speed. pgvector points to list partitioning or separate tables for isolation.</li>
+      <li>Test with a customer who owns one document among thousands of near copies. Watch empty results per customer, not only on average.</li>
+      <li>Keep a permission check where you build the prompt too, because access can change after a document is indexed.</li>
+    </ul>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+<h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A search takes the top 5, then removes the documents this user may not see. How many can be left?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Always 5, because removed documents are replaced</button>
+    <button class="case-check__opt">At least 1, because the user's own match ranks first</button>
+    <button class="case-check__opt" data-correct>Anywhere from 0 to 5, depending on who owns the matches</button>
+  </div>
+  <p class="case-check__why">The limit runs first. Nothing replaces what the filter removes, so all 5 can go.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Fetching 10 instead of 5 stopped the complaint. Why is that not a fix?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>How far down the article sits depends on what others publish</button>
+    <button class="case-check__opt">Ten results make the model too slow to answer the question</button>
+    <button class="case-check__opt">The permission check only works on the first five results</button>
+  </div>
+  <p class="case-check__why">Fetching more moves the cut. Another customer's new documents can push the article below it again.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">On pgvector 0.8 with default settings, a query filters by customer through an HNSW index. A small customer with hundreds of rows gets one back. What helps?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Raising LIMIT, so that more rows pass the filter</button>
+    <button class="case-check__opt" data-correct>Iterative index scans, or a partition for that customer</button>
+    <button class="case-check__opt">Adding the customer's name to the text before embedding</button>
+  </div>
+  <p class="case-check__why">On 0.8 the filter applies to the candidates the index returned. Iterative scans keep looking, and a partial index or partition keeps other customers out of the candidates.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Tell the search who is asking, so it picks from their documents only.</div>
+        <div class="tone-mid">Filter, then take the top results. The other order can return nothing while the right document exists.</div>
+        <div class="tone-staff">Check what your index does with a filter, on your version, with your smallest customer.</div>
+      </li>
+    </ul>
+  </div>
+</section>
