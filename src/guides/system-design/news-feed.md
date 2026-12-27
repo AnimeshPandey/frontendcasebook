@@ -19,7 +19,7 @@ Each person sees recent posts from the accounts they follow, ranked, in pages. T
 
 ## How it works
 
-**Fan out on write** copies each new post's id into every follower's list. Reading is one lookup. **Fan out on read** stores the post once and gathers from everyone you follow when you open the feed. Meta described Multifeed, part of News Feed, as working at read time: an aggregator asks leaf servers that index recent actions, then ranks what comes back.
+**Fan out on write** copies each new post's id into every follower's list. Reading is one lookup. **Fan out on read** stores the post once and gathers from everyone you follow when you open the feed. Meta described Multifeed, part of News Feed, in 2015 as working at read time: an aggregator asks leaf servers that index recent actions, then ranks what comes back.
 
 The difficulty is uneven followings. Save this as `feed-cost.mjs`:
 
@@ -48,7 +48,7 @@ import { cost } from './feed-cost.mjs';
 // invented service: 10 million readers who each follow 180 ordinary accounts and 20 big ones
 const groups = [
   { accounts: 10_000_000, followers: 180, posts: 1, followedByEachReader: 180 },
-  { accounts: 100, followers: 2_000_000, posts: 10, followedByEachReader: 20 },
+  { accounts: 100, followers: 2_000_000, posts: 50, followedByEachReader: 20 },
 ];
 const day = { opens: 100_000_000, follows: 200 };
 for (const [name, limit] of [['on write', Infinity], ['on read', 0], ['hybrid', 100_000]]) {
@@ -60,12 +60,12 @@ for (const [name, limit] of [['on write', Infinity], ['on read', 0], ['hybrid', 
 It prints:
 
 ```text
-on write writes 3,800,000,000 reads 100,000,000
-on read writes 10,001,000 reads 20,000,000,000
-hybrid writes 1,800,001,000 reads 2,100,000,000
+on write writes 11,800,000,000 reads 100,000,000
+on read writes 10,005,000 reads 20,000,000,000
+hybrid writes 1,800,005,000 reads 2,100,000,000
 ```
 
-These are lookups, counted crudely. The point is the shape: writing for everyone is dominated by a hundred accounts, reading for everyone multiplies every open by two hundred and the hybrid avoids both extremes.
+These are writes and lookups, counted crudely. The point is the shape: writing for everyone is dominated by a hundred accounts, reading for everyone multiplies every open by two hundred and the hybrid avoids both extremes.
 
 Store ids in the feed, not copies of posts, so an edit or a deletion happens in one place. Page with a cursor, such as the last post shown, because new posts move page numbers.
 
@@ -85,7 +85,7 @@ Updating inactive accounts wastes work. Build their feed when they come back.
 
 ### A hot item
 
-One post is read by everyone at once and one partition takes the load. Cache it and share concurrent reads.
+One post is read by everyone at once and one partition takes the load. Cache it and share concurrent reads. Discord describes merging requests for the same data that arrive together.
 
 ## Trade-offs
 
@@ -120,7 +120,7 @@ One post is read by everyone at once and one partition takes the load. Cache it 
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** With a cursor that marks the last item seen, not an offset. New items appear above, offered as a button, and nothing is repeated or skipped. With ranking, keep the ranked list for the session or remember what was shown.
+**Strong answer.** With a cursor that marks the last item seen, not an offset. With a stable sort order, nothing is then repeated or skipped, and new items appear above, offered as a button. With ranking, keep the ranked list for the session or remember what was shown.
 
 **Follow-ups**
 
@@ -153,4 +153,4 @@ One post is read by everyone at once and one partition takes the load. Cache it 
 
 **Exercise.** Add active and inactive readers to `cost`, and fan out on write only to active ones.
 
-**Expected result.** With half the readers inactive, the write total for ordinary accounts halves and the rest is unchanged.
+**Expected result.** With half the readers inactive, the ordinary accounts' writes in the hybrid row halve and the big accounts' stored posts do not change.

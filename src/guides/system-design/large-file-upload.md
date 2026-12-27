@@ -18,7 +18,7 @@ related:
 
 ## In brief
 
-A person picks a two gigabyte video on a train. One request will not survive, and your application server should not carry the bytes. Upload in parts, straight to storage, and be able to carry on.
+A person picks a two gigabyte video on a train. One request may well not survive, and your application server should not carry the bytes. Upload in parts, straight to storage, and be able to carry on.
 
 ## How it works
 
@@ -86,7 +86,9 @@ abcdefghij by sending only 3 4
 part size for 100 GiB: 10.24 MiB
 ```
 
-A real client also sends parts in parallel, waits longer between attempts and checks that the file is the same one as before resuming, for example by size, date and a checksum of its parts.
+This sample assumes the same file and the same part size on the second run. Store both, with a way to recognise the file such as size, date and checksums, and check them before resuming. A real client also sends parts in parallel and waits longer between attempts.
+
+S3 returns an ETag for each part, and completing the upload needs every number with its ETag. Record them as parts finish. S3 says to use its list of parts only for checking, and it returns at most 1,000 per request.
 
 ## Where it breaks in production
 
@@ -100,11 +102,11 @@ Anyone who has it can use it until it expires, and an upload can replace an exis
 
 ### The file is not what it claims
 
-The browser's content type and name are input. Check size and contents after upload, scan if your risk needs it and serve from a separate origin.
+The browser's content type and name are input, and a signed part address may not enforce your size limit. Check size and contents after upload, scan if your risk needs it and serve from a separate origin.
 
-### The completion never reaches you
+### Nobody asks to complete it
 
-The tab closes before telling your server. Listen for storage events or sweep for uploads that are complete but not recorded.
+The tab closes before telling your server, so every part sits there and no file exists. Sweep for unfinished uploads that have all their parts, then complete or abort them.
 
 ## Trade-offs
 
@@ -139,7 +141,7 @@ The tab closes before telling your server. Listen for storage events or sweep fo
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** Parts already stored stay. The client asks which ones exist, confirms it has the same file and sends the rest with fresh signed addresses if the old ones expired.
+**Strong answer.** Parts already stored stay. The client asks your server which ones are recorded, confirms it has the same file and sends the rest with fresh signed addresses if the old ones expired.
 
 **Follow-ups**
 

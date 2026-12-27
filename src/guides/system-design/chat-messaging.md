@@ -22,7 +22,7 @@ People send short messages to a group and expect each one once, in order, on eve
 
 ## How it works
 
-Devices keep a WebSocket open to a gateway server, which knows what each connection listens to. A message is sent to the server, stored, given a number in its conversation and pushed to the gateways that have listeners. Slack describes this shape: gateway servers hold users' subscriptions, and channel servers, chosen by consistent hashing, fan messages out.
+Devices keep a WebSocket open to a gateway server, which knows what each connection listens to. A message is sent to the server, stored, given a number in its conversation and pushed to the gateways that have listeners. Slack describes the delivery side: gateway servers hold users' subscriptions, and channel servers, chosen by consistent hashing, fan messages out.
 
 The push is a shortcut. The stored history is the truth. A device that reconnects asks for everything after the last number it has.
 
@@ -76,6 +76,8 @@ asked for 2 to 2 and 4 to 4
 ```
 
 A gap is only noticed when a later message arrives, so the client also asks for new messages when it reconnects or comes back to the foreground.
+
+An edit or a deletion is a change of its own and gets a new number. Never leave a number empty, or a timeline like this one waits for it for ever.
 
 For storage, messages are usually partitioned by conversation and ordered by an id that sorts by time. Discord partitions by channel and a time window, and describes how one very busy partition slowed the database for others.
 
@@ -161,6 +163,6 @@ Device clocks are wrong. Let the server number messages within a conversation.
 
 ## Practise
 
-**Exercise.** Make `createTimeline` survive a `fetchRange` that fails, and fetch again when the next message arrives.
+**Exercise.** Let `createTimeline` start from a saved number, and fetch a large gap in pages of 100.
 
-**Expected result.** After one failed fetch nothing is lost: the next delivery shows every message in order.
+**Expected result.** A client that has seen 500 never asks for earlier messages, and a gap of 250 is fetched in three calls.
