@@ -1,0 +1,219 @@
+---
+description: "A dark mode site flashes white on every load: the saved theme is applied by a script that runs after the first paint. Apply it in the head instead."
+slug: theme-flashes-on-load
+story: true
+relatedCases:
+  - slug: dark-mode-tokens
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>White, then dark</h2>
+  <div class="tone-junior">
+    <p>
+      Kofi uses a docs site at night with the dark theme on. Every time they follow a link, the screen turns white for a moment and then turns dark. It is small, and it happens dozens of times an hour.
+    </p>
+    <p>
+      The setting is saved correctly. It is just applied late.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The theme lives in <code>localStorage</code> and the app applies it when its bundle runs. The bundle is a module script, so the browser is free to paint the page first, with the default light colours.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A preference that only the client knows has to reach the first paint without the client having run yet. That is a question of what runs before the first paint, and the usual answers trade a small block for no flash.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A page sets its theme from storage in a <code>type="module"</code> script. What can the reader see first?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Nothing, because a script in the head always blocks painting</button>
+    <button class="case-check__opt" data-correct>The default theme, then a switch to the saved one</button>
+    <button class="case-check__opt">The saved theme, because storage is read before parsing</button>
+  </div>
+  <p class="case-check__why">Module scripts are deferred by default. The page can be painted before they run.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Decide the theme before the first paint</h2>
+  <div class="tone-junior">
+    <p>
+      The browser reads the page from top to bottom and can show it before your app has started. So the colour has to be decided early: by a very small script written directly in the <code>&lt;head&gt;</code>, above the styles.
+    </p>
+    <p>
+      A plain script written there runs right away, and the page waits for it. It is a few lines, so the wait is tiny.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      An inline classic script runs while the parser waits, before the body exists. Module scripts and <code>defer</code> scripts run after parsing, which can be after a paint. Keep the early script to reading one value and setting one attribute, and add <code>&lt;meta name="color-scheme" content="light dark"&gt;</code> so that before your CSS arrives the browser can follow the system setting. It cannot know the saved choice.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      There are three honest designs: follow the system only, with CSS and no script; store the choice in a cookie so the server writes it into the HTML; or keep it in storage and pay for a blocking inline script. Pick by where the page is rendered and whether it can vary per user in a cache.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">The color-scheme meta tag lets the browser follow the system setting before CSS arrives. It cannot know a choice saved on your site.</p>
+  <p class="case-pin__src">Source: <a href="https://web.dev/articles/color-scheme" rel="noopener noreferrer">web.dev: color-scheme</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The fix that lived in the wrong place</h2>
+  <div class="tone-junior">
+    <p>
+      The team is invented, and the wrong turns are common ones. Kofi's team first moved the theme code into the top of the app. The flash got shorter and did not go away.
+    </p>
+    <p>
+      Then they hid the whole page until the app had started. The screen was still white, now blank, and on a slow phone it stayed that way for seconds.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>This is what finally worked, in the head, above the stylesheet:</p>
+    <pre class="case-code"><code>&lt;meta name="color-scheme" content="light dark"&gt;
+&lt;script&gt;
+  try {
+    const saved = localStorage.getItem('theme');
+    if (saved) document.documentElement.dataset.theme = saved;
+  } catch {}
+&lt;/script&gt;
+&lt;link rel="stylesheet" href="app.css"&gt;</code></pre>
+    <p>The <code>try</code> is there because reading storage can throw when the browser blocks it.</p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      In a test run of Chromium 159 and Firefox 159 with the app script held back, the module version showed a white background and then a dark one. The inline version was dark from the start. Hold the bundle back in your own test, or a fast machine will hide the flash.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">The theme still flashes. Which line is the fault?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>&lt;meta name="color-scheme" content="light dark"&gt;</code></button>
+    <button class="case-check__opt" data-correct><code>&lt;script type="module" src="/theme.js"&gt;&lt;/script&gt;</code></button>
+    <button class="case-check__opt"><code>&lt;link rel="stylesheet" href="app.css"&gt;</code></button>
+  </div>
+  <p class="case-check__hint">Which of these is allowed to wait until after the page is shown?</p>
+  <p class="case-check__why">A module script is deferred, so the page can be painted before it runs. Put the few theme lines inline, without <code>type="module"</code>.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Theme applied when the app starts, after a paint (broken) vs. set by a small inline script in the head (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Two moments of one visit</h2>
+  <div class="tone-junior">
+    <p>
+      Look at the first frame on "Applied by the app", then switch.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The demo shows the two moments side by side instead of flashing your screen.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The second frame is identical on both sides. A screenshot test taken after load cannot tell them apart.
+    </p>
+  </div>
+
+  {% demo {"title":"The first paint and the finished page for a reader who saved the dark theme: applied late (broken) or in the head (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows the first paint and the final state of a page for a reader who chose dark.","broken":"Applied by the app","fixed":"Set in the head","label":"Showing: Set in the head"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Colours that follow the choice</h2>
+  <div class="tone-junior">
+    <p>
+      If your site only follows the system setting, you need no script at all. CSS can do it with <code>prefers-color-scheme</code>. The script is only for a choice the reader made on your site.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>:root {
+  color-scheme: light dark;
+  --bg: light-dark(white, #111);
+  --ink: light-dark(#111, #eee);
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); }</code></pre>
+    <p><code>light-dark()</code> picks by the element's colour scheme, so the attribute only has to set the scheme.</p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A content security policy that forbids inline script needs the hash of this one, or a nonce. With server rendering, a cookie lets the server write <code>data-theme</code> into the first response; then the cache has to vary on it, or one reader's choice is served to another. Either way, test with the app bundle delayed.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Which script runs before the page can be painted?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A module script at the top of the head</button>
+    <button class="case-check__opt" data-correct>A classic inline script at the top of the head</button>
+    <button class="case-check__opt">A script with <code>defer</code></button>
+  </div>
+  <p class="case-check__why">Modules and deferred scripts run after parsing. A plain inline script runs as the parser reaches it.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Your site only follows the system theme. What do you need?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">An inline script that reads storage</button>
+    <button class="case-check__opt" data-correct>CSS alone, with the colour scheme declared</button>
+    <button class="case-check__opt">A cookie set by the server</button>
+  </div>
+  <p class="case-check__why">Nothing has to be remembered, so CSS can decide while the page is painted.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Why is hiding the page until the app starts a poor fix?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The reader stares at a blank screen until the bundle runs</button>
+    <button class="case-check__opt">It stops the saved choice being read</button>
+    <button class="case-check__opt">Search engines cannot read storage</button>
+  </div>
+  <p class="case-check__why">Hiding the page does not set the theme, so the wait is for the whole bundle.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Decide the theme in the head, before anything is drawn.</div>
+        <div class="tone-mid">A few inline lines before the stylesheet, a color-scheme meta tag, and CSS that reads the scheme.</div>
+        <div class="tone-staff">Choose between system only, server rendered from a cookie, or a hashed blocking script, and test with the bundle held back.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
