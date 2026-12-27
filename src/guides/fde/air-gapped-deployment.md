@@ -6,6 +6,10 @@ checked: 2026-12-27
 sources:
   - name: "Docker: docker image save"
     url: https://docs.docker.com/reference/cli/docker/image/save/
+  - name: "Docker: docker image load"
+    url: https://docs.docker.com/reference/cli/docker/image/load/
+  - name: "Docker: docker image push"
+    url: https://docs.docker.com/reference/cli/docker/image/push/
   - name: "Kubernetes: Images"
     url: https://kubernetes.io/docs/concepts/containers/images/
   - name: "npm: npm ci"
@@ -26,7 +30,7 @@ Some customers run your product where nothing can reach the internet. Your produ
 
 Make a list of everything the product needs from outside: container images, packages, models, fonts, scripts, time, certificates and every host it calls. Then either carry each item in, replace it with the customer's own service or turn the feature off with a clear message.
 
-Build outside and move finished artefacts. `docker image save` writes images to a tar archive that can be carried across and loaded into the customer's registry. Point the deployment at that registry and at exact versions. Building inside needs a package mirror, a committed lock file and `npm ci`, which stops if the lock file and `package.json` disagree.
+Build outside and move finished artefacts. `docker image save` writes images to a tar archive that can be carried across. Inside, `docker image load` reads it, and you tag each image and push it to the customer's registry. Point the deployment at that registry and at exact versions. Building inside needs a package mirror, a committed lock file and `npm ci`, which stops if the lock file and `package.json` disagree.
 
 Then look for calls you missed. Save this as `outside.mjs`:
 
@@ -35,7 +39,8 @@ Then look for calls you missed. Save this as `outside.mjs`:
 export function outsideHosts(files, allowed) {
   const found = new Map();
   for (const [path, text] of Object.entries(files)) {
-    for (const [, host] of text.matchAll(/(?:https?|wss?):\/\/([a-z0-9.-]+)/gi)) {
+    // with or without a scheme, and looking past any name@ in front of the host
+    for (const [, host] of text.matchAll(/(?:(?:https?|wss?):|(?<=["'`(=]))\/\/(?:[^\/\s"'`@]*@)?([a-z0-9.-]+)/gi)) {
       const name = host.toLowerCase();
       if (!allowed.includes(name)) found.set(name, (found.get(name) ?? new Set()).add(path));
     }
@@ -51,7 +56,7 @@ import { outsideHosts } from './outside.mjs';
 
 const built = {
   'app.js': 'fetch("https://api.customer.internal/v1"); const t = "wss://events.vendor.example/live";',
-  'app.css': '@import url(https://fonts.vendor.example/inter.css);',
+  'app.css': '@import url(//fonts.vendor.example/inter.css);',
   'report.js': 'const host = ["errors", "vendor", "example"].join("."); send("https://" + host)',
 };
 console.log(outsideHosts(built, ['api.customer.internal']));
@@ -66,13 +71,13 @@ It prints:
 ]
 ```
 
-It missed the error tracker, because that address is assembled at run time. A scan of the files is a first pass. The real test is to run the product with outbound traffic blocked and read what it tried to reach. In the browser, a Content Security Policy such as `connect-src 'self'` blocks other destinations for requests made by script and can report them.
+It missed the error tracker, because that address is assembled at run time. It also misses addresses written with escaped slashes. A scan of the files is a first pass. The real test is to run the product with outbound traffic blocked and read what it tried to reach. In the browser, the Content Security Policy directive `connect-src 'self'` blocks other destinations for requests made by script. Fonts, styles and images need their own directives.
 
 ## Where it breaks in production
 
 ### A dependency phones home
 
-Libraries send telemetry or check for updates. Block traffic in a test environment and watch, and write down the setting that turns each one off.
+Libraries send telemetry or check for updates. Some packages also download a program in an install script, which a package mirror does not serve. Block traffic in a test environment and watch, and write down the setting that turns each one off.
 
 ### The upgrade path was never planned
 

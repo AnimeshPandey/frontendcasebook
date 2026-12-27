@@ -29,15 +29,17 @@ Save this as `reconcile.mjs`:
 ```js
 // Every source row is loaded unchanged, rejected with a reason, or reported.
 export function reconcile(source, target, rejected, fields) {
-  const loaded = new Map(target.map((row) => [row.id, row]));
-  const refused = new Set(rejected.map((row) => row.id));
-  const report = { matched: 0, rejected: 0, missing: [], changed: [], extra: [] };
+  const report = { matched: 0, rejected: 0, missing: [], changed: [], extra: [], twice: [] };
+  const loaded = new Map();
+  for (const row of target) loaded.has(row.id) ? report.twice.push(row.id) : loaded.set(row.id, row);
+  const refused = new Set(rejected.filter((row) => row.reason).map((row) => row.id));
   for (const row of source) {
     const copy = loaded.get(row.id);
     loaded.delete(row.id);
     if (!copy) refused.has(row.id) ? report.rejected++ : report.missing.push(row.id);
     else {
-      const wrong = fields.filter((f) => String(copy[f]) !== String(row[f]));
+      // a field the source does not have is reported, so a typing mistake cannot pass
+      const wrong = fields.filter((f) => row[f] === undefined || String(copy[f]) !== String(row[f]));
       wrong.length ? report.changed.push(`${row.id}: ${wrong.join(', ')}`) : report.matched++;
     }
   }
@@ -75,7 +77,8 @@ It prints:
   rejected: 1,
   missing: [ 'c4' ],
   changed: [ 'c1: postcode' ],
-  extra: []
+  extra: [],
+  twice: []
 }
 ```
 
@@ -85,11 +88,11 @@ A postcode lost its zero and one row vanished with no reason. Compare money and 
 
 ### The load skips rows and says so quietly
 
-`COPY` stops on a bad value by default. With `ON_ERROR ignore` it discards the row and carries on, and reports the number in a notice at the end. Capture notices and fail the job if the count is not what you agreed.
+`COPY` stops on a bad value by default. With `ON_ERROR ignore` it discards a row whose value cannot be converted to the column's type, carries on and reports the number in a notice at the end. Other errors, such as a broken constraint, still stop it. Capture notices and fail the job if the count is not what you agreed.
 
 ### The source has duplicate keys
 
-An `INSERT` with `ON CONFLICT DO UPDATE` may not change the same row twice in one command, so it raises an error. Decide which duplicate wins before loading, and tell the customer.
+An `INSERT` with `ON CONFLICT DO UPDATE` may not change the same row twice in one command, so it raises an error. In separate commands there is no error and the later row overwrites the earlier one. Decide which duplicate wins before loading, and tell the customer.
 
 ### The source keeps changing
 
@@ -149,7 +152,7 @@ Keep the old system readable, and write down the point after which going back lo
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** Backfill in batches, keep both in step from a change stream or an outbox, compare continuously, move reads first and writes last behind a switch, keep a tested way back and remove the old path only after a period you agreed.
+**Strong answer.** Start capturing changes first, then backfill in batches without letting the backfill overwrite a newer row. Keep both in step from that change stream or an outbox, compare continuously, move reads first and writes last behind a switch, keep a tested way back and remove the old path only after a period you agreed.
 
 **Follow-ups**
 
@@ -163,6 +166,6 @@ Keep the old system readable, and write down the point after which going back lo
 
 ## Practise
 
-**Exercise.** Extend `reconcile` to report duplicate ids in the source and in the target.
+**Exercise.** Extend `reconcile` to report ids that appear twice in the source.
 
-**Expected result.** A source with the same id twice lists it once under duplicates, and the other counts still add up to the number of distinct ids.
+**Expected result.** A source with the same id twice lists it once under a new field, and the second copy is not reported as missing.

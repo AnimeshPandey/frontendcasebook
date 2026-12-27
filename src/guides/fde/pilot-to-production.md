@@ -26,15 +26,16 @@ Agree a small set of numbers with the person who decides: quality on their own e
 Small samples are uncertain. The Wilson method, which the NIST handbook describes, gives a range for a pass rate. Save this as `gate.mjs`:
 
 ```js
-// The range a pass rate can plausibly lie in, at about 95% confidence.
+// The range a pass rate can plausibly lie in, in percent, at about 95% confidence.
 export function wilson(passed, total, z = 1.96) {
   const p = passed / total;
   const z2 = z * z;
   const centre = (p + z2 / (2 * total)) / (1 + z2 / total);
   const half = (z * Math.sqrt((p * (1 - p)) / total + z2 / (4 * total * total))) / (1 + z2 / total);
-  return [centre - half, centre + half].map((x) => Math.round(Math.min(1, Math.max(0, x)) * 100));
+  return [centre - half, centre + half].map((x) => Math.min(1, Math.max(0, x)) * 100);
 }
 
+// needed is a percentage, such as 85. Compare before rounding.
 export const verdict = (passed, total, needed) => {
   const [low, high] = wilson(passed, total);
   if (low >= needed) return 'pass';
@@ -48,7 +49,7 @@ Save this as `gate-check.mjs`:
 import { wilson, verdict } from './gate.mjs';
 
 for (const [passed, total] of [[18, 20], [180, 200], [1800, 2000], [150, 200]]) {
-  console.log(`${passed}/${total}`, `${wilson(passed, total).join(' to ')}%`, verdict(passed, total, 85));
+  console.log(`${passed}/${total}`, `${wilson(passed, total).map(Math.round).join(' to ')}%`, verdict(passed, total, 85));
 }
 ```
 

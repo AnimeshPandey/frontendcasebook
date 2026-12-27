@@ -19,14 +19,21 @@ Build a cache that holds a fixed number of entries and drops the one used longes
 
 ## How it works
 
-`get` and `set` must take constant time. A textbook answer joins a hash map to a doubly linked list. In JavaScript a `Map` remembers insertion order, so deleting a key and setting it again moves it to the newest end, and the first key is the oldest.
+The usual demand is that `get` and `set` take constant time on average. A textbook answer joins a hash map to a doubly linked list. In JavaScript a `Map` remembers insertion order, so deleting a key and setting it again moves it to the newest end, and the first key is the oldest.
 
 Save this as `lru.mjs`:
 
 ```js
 export function createCache({ limit, ttl = Infinity, now = Date.now }) {
   if (!Number.isInteger(limit) || limit < 1) throw new RangeError('limit must be 1 or more');
+  if (typeof ttl !== 'number' || !(ttl > 0)) throw new RangeError('ttl must be a number above 0');
   const entries = new Map();
+  let oldest = entries.keys(); // one iterator, kept between evictions
+  const evict = () => {
+    let next = oldest.next();
+    if (next.done) next = (oldest = entries.keys()).next();
+    entries.delete(next.value);
+  };
   return {
     get(key) {
       const entry = entries.get(key);
@@ -38,9 +45,10 @@ export function createCache({ limit, ttl = Infinity, now = Date.now }) {
     },
     set(key, value) {
       entries.delete(key); // an update must not evict a neighbour
-      if (entries.size >= limit) entries.delete(entries.keys().next().value);
+      if (entries.size >= limit) evict();
       entries.set(key, { value, expires: now() + ttl });
     },
+    delete: (key) => entries.delete(key),
     get size() { return entries.size; },
   };
 }
@@ -72,6 +80,8 @@ It prints:
 undefined 1
 ```
 
+Why keep one iterator? Asking `entries.keys().next()` afresh on every eviction looks the same, but in Node 24 a new iterator has to step over the places left by deleted keys, so evictions got slower as the cache grew when this was measured. The kept iterator has already passed them.
+
 `undefined` means a miss, so this cache cannot store `undefined`. A stored `0` still works because the code tests the entry, not the value.
 
 ## Where it breaks in production
@@ -90,9 +100,9 @@ This version removes them only when asked for, or when they become the oldest. S
 
 ### Many requests miss at once
 
-When a popular key expires, every request goes to the source together. Keep the promise in the cache so callers share one load, and add some randomness to expiry.
+When a popular key expires, every request goes to the source together. Keep the promise in the cache so callers share one load, and add some randomness to expiry so that many keys do not expire together.
 
-Redis does not keep an exact order either. Its LRU is an approximation that samples keys, to save memory.
+Redis does not keep an exact order. Its LRU is an approximation that samples keys, to save memory.
 
 ## Trade-offs
 
