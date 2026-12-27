@@ -19,7 +19,7 @@ The prompt: from a log, return the ten most requested paths. Sorting all the cou
 
 ## How it works
 
-Count into a map. Keep a heap of at most `k` entries with the weakest on top, and replace the top when a stronger one arrives. That costs about the number of distinct items times the logarithm of `k`.
+Count into a map. Keep a heap of at most `k` entries with the weakest on top, and replace the top when a stronger one arrives. Counting takes one step for each event. The heap then costs about the number of distinct items times the logarithm of `k`.
 
 JavaScript has no heap built in. Save this as `top-k.mjs`:
 
@@ -174,4 +174,4 @@ Redis offers an estimating structure, Top-K, for finding frequent items in a str
 
 **Exercise.** Count only the last sixty seconds, using one map of counts for each second and an `add(item, second)` and `top(k, now)` pair.
 
-**Expected result.** An item seen only 61 seconds ago is not in the result, and memory does not grow while the same items keep arriving.
+**Expected result.** An item seen only 61 seconds ago is not in the result, and after the first minute memory stops growing while the same items keep arriving.

@@ -162,7 +162,7 @@ A wide batch starts hundreds of processes. Limit how many run at a time.
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** The longest chain by time, not the longest list of tasks, because nothing else can shorten the run below it. Then split or cache the slow steps on that chain, and only then add machines.
+**Strong answer.** First whether jobs are waiting for a runner. Then the longest chain by time, not the longest list of tasks: the run cannot be faster than that chain, even with unlimited machines. Split or cache the slow steps on it.
 
 **Follow-ups**
 

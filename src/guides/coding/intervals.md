@@ -6,6 +6,8 @@ checked: 2026-12-27
 sources:
   - name: "PostgreSQL: Range types, bounds and exclusion constraints"
     url: https://www.postgresql.org/docs/current/rangetypes.html
+  - name: "PostgreSQL: Transaction isolation"
+    url: https://www.postgresql.org/docs/current/transaction-iso.html
   - name: "MDN: Array.prototype.sort"
     url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort
 related:
@@ -80,11 +82,11 @@ empty or backwards: 23 to 1
 
 ### Two people book the same slot
 
-Both requests check, both find it free and both insert. Put the rule in the database. PostgreSQL can refuse overlapping ranges with an exclusion constraint.
+Both requests check, both find it free and both insert. Put the rule in the database. PostgreSQL can refuse overlapping ranges with an exclusion constraint. To combine it with a room id, add the `btree_gist` extension.
 
 ### Time zones and clock changes
 
-Some local times happen twice a year and some never. Store instants for what happened. For future events, keep the local time and the zone name.
+When clocks change, some local times happen twice and some are skipped. Store instants for what happened. For future events, keep the local time and the zone name.
 
 ### Across midnight
 
@@ -100,7 +102,7 @@ One side means up to and including the 31st. Convert at the boundary to the firs
 |---|---|---|
 | Half open | Neighbours join cleanly | People say end dates inclusively |
 | Sort then walk | Simple and fast | The whole list at once |
-| Interval tree or index | Fast lookups that change often | More machinery |
+| Interval tree or index | Fast lookups on data that changes often | More machinery |
 | Database constraint | No races | Errors to catch and explain |
 
 ## Interview questions
@@ -144,7 +146,7 @@ One side means up to and including the 31st. Convert at the boundary to the firs
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** A check in application code races. Let one authority decide: an exclusion constraint, or a transaction that locks the room's row first. Return a clear conflict and offer other times.
+**Strong answer.** A check in application code races. Let one authority decide: an exclusion constraint, or a transaction that locks the room's row and then checks. Every writer must do the same, and in PostgreSQL at Read Committed, so that the check sees what was committed while it waited. Return a clear conflict and offer other times.
 
 **Follow-ups**
 
