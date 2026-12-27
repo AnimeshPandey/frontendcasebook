@@ -1,0 +1,213 @@
+---
+description: "On a phone, the keyboard covers the message box fixed to the bottom. It shrinks the visual viewport, not the layout viewport. Two ways to move the box."
+slug: keyboard-covers-the-input
+story: true
+relatedCases:
+  - slug: viewport-units-mobile
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Typing blind</h2>
+  <div class="tone-junior">
+    <p>
+      Priya's chat page has the message box stuck to the bottom of the screen. On a laptop it is perfect. On a phone they tap it, the keyboard slides up, and the box is behind it. They type without seeing a letter.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The composer is <code>position: fixed; bottom: 0</code>. On iPhone, and on Android Chrome since version 108, the keyboard covers part of the page without resizing the layout, so "bottom" is still where it was.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      There are two viewports. Fixed positioning and viewport units answer to the layout viewport; the keyboard changes the visual one. Any full-height app shell has to choose which of the two it is designed against.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A bar is <code>position: fixed; bottom: 0</code> in an app sized with <code>100dvh</code>. The keyboard opens on an iPhone. Where is the bar?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Just above the keyboard, because <code>dvh</code> shrinks</button>
+    <button class="case-check__opt" data-correct>Behind the keyboard, where the bottom of the page still is</button>
+    <button class="case-check__opt">At the top of the screen</button>
+  </div>
+  <p class="case-check__why">The keyboard does not resize the layout viewport there, and viewport units typically ignore it.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>The keyboard shrinks what you see, not the page</h2>
+  <div class="tone-junior">
+    <p>
+      A phone browser keeps two sizes. One is the page's own screen, which your fixed bar sticks to. The other is the part you can see right now. When the keyboard comes up, only the second one gets smaller.
+    </p>
+    <p>
+      So the bar stays at the bottom of the first, which is now hidden.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The visual viewport shrinks; the layout viewport does not. <code>dvh</code> does not help, because on-screen keyboards typically have no effect on viewport units. There are two tools: the <code>interactive-widget=resizes-content</code> key in the viewport meta tag, and the <code>visualViewport</code> API, which reports the visible height and offset.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      <code>interactive-widget=resizes-content</code> makes the layout viewport shrink too, and it is declarative. Chrome for Android has had it since 108 and Firefox for Android since 133, and Safari added it in 27.3, on 14 December 2026. Older iPhones ignore it, so a script fallback still earns its place.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">The on-screen keyboard can shrink the visual viewport without affecting the layout viewport.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/API/VisualViewport" rel="noopener noreferrer">MDN: VisualViewport</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The fix that only worked on one phone</h2>
+  <div class="tone-junior">
+    <p>
+      The team is invented, and the mistake is a common one. Priya changed the height to <code>100dvh</code> because it was "made for phones". Nothing changed with the keyboard open.
+    </p>
+    <p>
+      Then they added the meta tag key. The Android phone on their desk was fixed, and they shipped. An older iPhone still typed blind.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>The one line for browsers that support it:</p>
+    <pre class="case-code"><code>&lt;meta name="viewport"
+  content="width=device-width, initial-scale=1,
+    interactive-widget=resizes-content"&gt;</code></pre>
+    <p>It changes the whole page's layout while the keyboard is open, so check headers and full-height panels too.</p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The team's test matrix had one Android phone. Keyboard behaviour is a per-browser fact, so write down which browsers resize and test one of each. A desktop browser window will not show you this.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">The box is still covered on an older iPhone. Which choice is the fault?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>position: fixed; bottom: 0</code> on the composer</button>
+    <button class="case-check__opt" data-correct>Relying on <code>interactive-widget</code> with no fallback</button>
+    <button class="case-check__opt"><code>width=device-width</code> in the meta tag</button>
+  </div>
+  <p class="case-check__hint">Which of these does an older browser silently ignore?</p>
+  <p class="case-check__why">That key is very new in Safari. Where it is ignored, the layout viewport does not shrink, so a script has to move the bar.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A bar at the bottom of the layout viewport, hidden by the keyboard (broken) vs. moved to the bottom of what is visible (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Open the keyboard</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Open keyboard" on each side.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      This screen is pretend, so that it behaves the same on a laptop. Check the real thing on a phone.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      On the fixed side the chat loses a row. The script in the next section moves only the bar, so you also need bottom padding and a scroll to the last message.
+    </p>
+  </div>
+
+  {% demo {"title":"A chat screen whose message box is covered by the keyboard (broken) or kept above it (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows a pretend phone screen where the keyboard covers the message box.","broken":"Fixed to the layout","fixed":"Kept above the keyboard","label":"Showing: Kept above the keyboard"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>The script fallback</h2>
+  <div class="tone-junior">
+    <p>
+      The browser can tell you how tall the visible part is, through <code>window.visualViewport</code>. The script moves the bar up by the hidden amount.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>const bar = document.querySelector('.composer');
+const vv = window.visualViewport;
+
+function place() {
+  const covered = window.innerHeight - vv.height - vv.offsetTop;
+  bar.style.transform = `translateY(${-Math.max(0, covered)}px)`;
+}
+
+vv.addEventListener('resize', place);
+vv.addEventListener('scroll', place);</code></pre>
+    <p><code>offsetTop</code> matters: browsers often scroll the visual viewport to bring the field into view.</p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The arithmetic was run here against a simulated visual viewport; it was not run on a phone. In Chrome the bar also moves when the reader pinch zooms, and Safari reports <code>innerHeight</code> differently. Check <code>vv.scale</code> if you do not want that, and test both. When the meta key is honoured, <code>covered</code> stays near zero and the two fixes do not fight.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">By default, which viewport does the keyboard shrink in Safari on an iPhone?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The layout viewport</button>
+    <button class="case-check__opt" data-correct>The visual viewport</button>
+    <button class="case-check__opt">Both, by the same amount</button>
+  </div>
+  <p class="case-check__why">The page keeps its size. Only the visible part gets smaller.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Why does <code>100dvh</code> not solve this?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Viewport units typically ignore the on-screen keyboard</button>
+    <button class="case-check__opt">It only works in landscape</button>
+    <button class="case-check__opt">It is not supported on phones</button>
+  </div>
+  <p class="case-check__why">Dynamic units follow toolbars, not keyboards.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">What does <code>interactive-widget=resizes-content</code> ask for?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">That the keyboard be smaller</button>
+    <button class="case-check__opt" data-correct>That the layout viewport shrink along with the visual one</button>
+    <button class="case-check__opt">That the page scroll to the field</button>
+  </div>
+  <p class="case-check__why">Then fixed bars and full-height layouts move above the keyboard.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">The keyboard hides the bottom of the page. It does not make the page shorter.</div>
+        <div class="tone-mid">Ask for resizes-content, and fall back to visualViewport where the key is ignored.</div>
+        <div class="tone-staff">Design for two viewports, and test a real phone for each keyboard behaviour you support.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
