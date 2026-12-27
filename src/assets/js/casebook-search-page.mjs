@@ -1,7 +1,7 @@
 // Wires the /search/ page to the search engine and draws what it finds.
 import './casebook-search.mjs';
 import { detectPaste } from './search-engine.mjs';
-import { bindKeys, escapeHTML, resultHTML } from './search-ui.mjs';
+import { answerHTML, bindKeys, escapeHTML, resultHTML } from './search-ui.mjs';
 
 (function initCasebookSearchPage() {
   'use strict';
@@ -84,15 +84,6 @@ import { bindKeys, escapeHTML, resultHTML } from './search-ui.mjs';
 
   var TRACK_LABELS = {}; // populated lazily from data-track-label attrs if present
 
-
-  function answerHTML(r) {
-    var doc = r.doc;
-    if (doc.type !== 'case' || !doc.url) return resultHTML(r);
-    var extra =
-      '<p class="casebook-search__why">' + ((doc.principle || '').length > 3 ? 'The idea behind it: ' + escapeHTML(doc.principle) + '. ' : '') +
-      '<a href="' + escapeHTML(doc.url) + '#demo">See it break</a></p>';
-    return resultHTML(r, extra).replace('<li>', '<li class="casebook-search__answer">');
-  }
 
   function group(title, items) {
     if (!items.length) return '';

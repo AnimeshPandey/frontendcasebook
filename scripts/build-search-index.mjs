@@ -30,6 +30,12 @@ const OUT_PATH = path.join(ROOT, 'src/assets/search-index.json');
 const require = createRequire(import.meta.url);
 const data = (name) => JSON.parse(fs.readFileSync(path.join(ROOT, `src/_data/${name}.json`), 'utf8'));
 
+// The case page's own one-line description, for the answer shown with the best match.
+function aboutCase(slug) {
+  const file = path.join(ROOT, 'src/cases', slug, 'index.njk');
+  return fs.existsSync(file) ? require('gray-matter')(fs.readFileSync(file, 'utf8')).data.description : undefined;
+}
+
 function buildCaseEntries(manifest) {
   const symptoms = data('symptoms');
   const says = new Map(require('../lib/error-messages.json').map((g) => [g.slug, g.says]));
@@ -39,6 +45,7 @@ function buildCaseEntries(manifest) {
     ...(c.status === 'live' && symptoms[c.slug] ? { symptoms: symptoms[c.slug].map((s) => s.text) } : {}),
     ...(c.status === 'live' && says.has(c.slug) ? { errors: says.get(c.slug) } : {}),
     ...(c.status === 'live' && aliases[c.slug] ? { aliases: aliases[c.slug] } : {}),
+    ...(c.status === 'live' && aboutCase(c.slug) ? { about: aboutCase(c.slug) } : {}),
     type: 'case',
     slug: c.slug,
     title: c.title,

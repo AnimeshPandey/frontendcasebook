@@ -34,6 +34,17 @@ export function resultHTML(r, extra = '') {
   return `<li><a class="casebook-search__result" href="${escapeHTML(doc.url)}"${rel}>${inner}</a>${extra}</li>`;
 }
 
+// The best match answers: what the case says is wrong, then the way to the demo and the page.
+export function answerHTML(r) {
+  const { doc } = r;
+  if (doc.type !== 'case' || !doc.url) return resultHTML(r);
+  const why = doc.about || (doc.principle || '').length > 3 && `The idea behind it: ${doc.principle}.`;
+  const url = escapeHTML(doc.url);
+  const extra = (why ? `<p class="casebook-search__why">${escapeHTML(why)}</p>` : '') +
+    `<p class="casebook-search__links"><a href="${url}#demo">See it break</a><a href="${url}">Open the case</a></p>`;
+  return resultHTML(r, extra).replace('<li>', '<li class="casebook-search__answer">');
+}
+
 export const listHTML = (items) => `<ul class="casebook-search__results" role="list">${items.join('')}</ul>`;
 
 // Arrow keys walk the results, typing goes back to the box, Escape empties it.
@@ -75,7 +86,7 @@ export function liveResults({ root, input, status, list, find, limit = 6 }) {
       const n = found.results.length;
       const all = `<a class="search-all" href="/search/?q=${encodeURIComponent(query.slice(0, 120))}">Open the full search</a>`;
       status.textContent = !n ? 'No results. Try fewer or other words.' : found.strong ? `${n} ${n === 1 ? 'result' : 'results'}` : 'No clear match. Closest guesses:';
-      list.innerHTML = listHTML(found.results.map((r) => resultHTML(r))) + all;
+      list.innerHTML = listHTML(found.results.map((r, i) => (i === 0 && found.strong ? answerHTML(r) : resultHTML(r)))) + all;
     });
   };
   input.addEventListener('input', () => {

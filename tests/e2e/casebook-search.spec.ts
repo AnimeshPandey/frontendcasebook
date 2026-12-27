@@ -127,6 +127,15 @@ test.describe('Casebook search', () => {
     await expect(page.locator('#demo')).toBeVisible();
   });
 
+  test('the home box answers too: what is wrong, the demo and the case', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('searchbox').first().pressSequentially('ResizeObserver loop completed with undelivered notifications');
+    const best = page.locator('.casebook-search__answer');
+    await expect(best.locator('.casebook-search__why')).toContainText(/\w+ \w+ \w+/);
+    await expect(best.getByRole('link', { name: 'See it break' })).toHaveAttribute('href', '/resize-observer-loop/#demo');
+    await expect(best.getByRole('link', { name: 'Open the case' })).toHaveAttribute('href', '/resize-observer-loop/');
+  });
+
   test('a vague query is labelled a guess and offers ways to narrow it', async ({ page }) => {
     await page.goto('/search/');
     await page.fill('#casebook-search-input', 'my sandwich is cold in the morning');
