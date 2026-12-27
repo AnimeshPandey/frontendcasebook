@@ -1,0 +1,205 @@
+---
+description: "A countdown that takes one second off on every timer tick falls behind when the tab is hidden or the device sleeps. Keep a deadline and work out what is left."
+slug: countdown-slows-in-a-hidden-tab
+story: true
+relatedCases:
+  - slug: raf-throttle-scroll
+  - slug: service-worker-stale
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Time on screen, seats already gone</h2>
+  <div class="tone-junior">
+    <p>
+      A ticket page holds two seats for ten minutes. Meera leaves to find their card and is away for eleven minutes. The page still shows almost nine, and the payment fails: the seats are gone.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The countdown is <code>setInterval(() =&gt; left--, 1000)</code>. It assumes one call a second. A hidden tab does not promise that.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The bug treats a scheduling request as a clock. Every browser is free to run timers late in the background, and they differ in how late, so no correction factor works.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A page ran <code>setInterval(tick, 1000)</code> for nine minutes in a hidden tab in Chrome. About how often did <code>tick</code> run in the last four minutes?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Once a second</button>
+    <button class="case-check__opt" data-correct>Once a minute</button>
+    <button class="case-check__opt">Not at all</button>
+  </div>
+  <p class="case-check__why">In current Chrome, a loaded page that is hidden and silent runs chained timers about once a minute after the first minute. Chrome's 2021 post said five minutes.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Count down to a moment, not by ticks</h2>
+  <div class="tone-junior">
+    <p>
+      Save the time the hold ends. On every tick, subtract the time now from it. A late tick then shows the right number.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Keep a deadline, ideally the <code>expiresAt</code> the server sent, and compute the rest on each tick. Also redraw on <code>visibilitychange</code>, so the number is right the moment the tab returns.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The server decides whether the hold is alive. The screen only reports it. Send the deadline with the server's own current time, so a wrong device clock can be corrected, and handle the refusal at payment as a normal path.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Browsers enforce a minimum timer delay in inactive tabs, so timers there run late.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/setTimeout" rel="noopener noreferrer">MDN: setTimeout</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>It passed every test</h2>
+  <div class="tone-junior">
+    <p>
+      The team is invented, and the trap is real. Testers watched the countdown in a visible tab, where it is nearly right. Nobody left it in the background for two minutes.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>The fix:</p>
+    <pre class="case-code"><code>const deadline = Date.parse(hold.expiresAt);
+
+function draw() {
+  const left = Math.max(0, deadline - Date.now());
+  show(Math.ceil(left / 1000));
+}
+
+setInterval(draw, 1000);
+document.addEventListener('visibilitychange', draw);</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Victor proposed <code>performance.now()</code>, which never jumps when the device clock changes. MDN notes it stops during sleep outside Windows in today's browsers, so a closed laptop would bring the bug back. They kept <code>Date.now()</code> with the server's deadline.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which line stays right after the tab was hidden for ten minutes?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>secondsLeft -= 1</code></button>
+    <button class="case-check__opt" data-correct><code>left = deadline - Date.now()</code></button>
+    <button class="case-check__opt"><code>left -= interval</code></button>
+  </div>
+  <p class="case-check__hint">Which one does not care how often it runs?</p>
+  <p class="case-check__why">Only the subtraction from a fixed moment does not depend on how many times the timer ran.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A countdown that subtracts one per tick falls behind in a hidden tab (broken) vs. one that subtracts from a deadline stays right (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Leave the tab</h2>
+  <div class="tone-junior">
+    <p>
+      Try "Away 1 min", then "Away 9 min", on both sides.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Counting ticks goes wrong after about a minute hidden. A quick switch away and back still looks fine, which is why short manual tests pass.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The replay follows Chromium's current source: one minute of grace for a loaded page. Chrome's 2021 post and MDN still say five. Real timing also depends on the browser, the device and whether the page plays sound or holds a WebRTC connection.
+    </p>
+  </div>
+
+  {% demo {"title":"A seat hold countdown that counts ticks (broken) or reads a deadline (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows what two countdowns read after a tab was hidden.","broken":"Count the ticks","fixed":"Read the deadline","label":"Showing: Read the deadline"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Other ways time goes missing</h2>
+  <div class="tone-junior">
+    <p>
+      A locked phone or a sleeping laptop pauses the page. No ticks happen at all.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      MDN lists a 15 minute minimum for inactive tabs in Firefox for Android, and such tabs may be unloaded. A countdown kept only in a variable does not survive that.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The same flaw hides in session warnings, rate limit timers, stopwatches, token refresh and "resend code in 30 s". Search for counters changed inside <code>setInterval</code>. To test it, move a fake clock forward without running the timers in between.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Why does the tick counting version fall behind?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The arithmetic rounds down</button>
+    <button class="case-check__opt" data-correct>Hidden tabs run timers less often</button>
+    <button class="case-check__opt">The server clock runs faster</button>
+  </div>
+  <p class="case-check__why">It loses a second for every tick that did not happen.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Where should the deadline come from?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The server that holds the seats</button>
+    <button class="case-check__opt">The browser when the page loads</button>
+    <button class="case-check__opt">A cookie set on first visit</button>
+  </div>
+  <p class="case-check__why">The server decides when the hold ends, so it should say when that is.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">What does redrawing on <code>visibilitychange</code> add?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It stops the throttling</button>
+    <button class="case-check__opt" data-correct>A correct number on return</button>
+    <button class="case-check__opt">A faster timer while hidden</button>
+  </div>
+  <p class="case-check__why">Without it the old number stays until the next tick.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Save when it ends. Subtract from now.</div>
+        <div class="tone-mid">Timers ask for a delay and do not keep time. Compute from a deadline.</div>
+        <div class="tone-staff">The server owns expiry, the screen derives it, and tests jump the clock.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

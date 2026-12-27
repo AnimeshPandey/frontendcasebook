@@ -17,31 +17,8 @@ permalink: /library/index.html
     <h1 class="casebook-hub__title">Reading Library</h1>
     <p class="casebook-hub__subtitle">
       {{ libraryEntries | length }} articles from the web's best engineering blogs.
-      <a href="{{ '/' | url }}">←&nbsp;Interactive cases</a>
     </p>
   </header>
-
-  {# ── Per-year coverage (design-backlog idea #31) ──
-     Real per-year article counts (cases/.eleventy.js's libraryYearCoverage,
-     a plain tally of libraryEntries.publishedYear), not an illustrative
-     chart — each bar's height is that year's actual share of the tallest
-     year, and the title attribute states the real count. #}
-  {% if libraryYearCoverage and libraryYearCoverage.length > 1 %}
-  <div class="library-year-coverage" role="img" aria-label="Articles per year, {{ libraryYearCoverage[0].year }} to {{ libraryYearCoverage[libraryYearCoverage.length - 1].year }}">
-    {% for y in libraryYearCoverage %}
-      <div class="library-year-coverage__bar"
-           style="--bar-pct: {{ (y.count / libraryYearCoverageMax * 100) | round(1) }}%"
-           title="{{ y.year }}: {{ y.count }} article{{ 's' if y.count != 1 else '' }}">
-        <span class="visually-hidden">{{ y.year }}: {{ y.count }} article{{ 's' if y.count != 1 else '' }}</span>
-      </div>
-    {% endfor %}
-  </div>
-  <p class="library-year-coverage__range">
-    Coverage spans {{ libraryYearCoverage[0].year }}–{{ libraryYearCoverage[libraryYearCoverage.length - 1].year }}
-  </p>
-  {% endif %}
-
-  {% include 'partials/casey-library-strip.njk' %}
 
   {# ── Filter bar ── #}
   <div class="hub-filter-bar hub-filter-bar--library" role="search" aria-label="Filter reading library">
@@ -140,7 +117,7 @@ permalink: /library/index.html
     </div>
   </dialog>
 
-  {# ── Card grid ── #}
+  {# ── List ── #}
   <div id="library-grid-wrapper">
     <h2 class="visually-hidden">Articles</h2>
     <ul class="casebook-hub__grid casebook-hub__grid--library" id="library-grid" role="list" aria-label="Reading library articles">
@@ -153,6 +130,7 @@ permalink: /library/index.html
             data-track="{{ entry.track }}"
             data-title="{{ entry.title | lower }}"
             data-idx="{{ loop.index0 }}">
+          {% set cardRow = true %}
           {% include "partials/reading-card.njk" %}
         </li>
       {% endfor %}
@@ -171,6 +149,31 @@ permalink: /library/index.html
       <button class="lib-pagination__btn" id="lib-next">Next <span aria-hidden="true">→</span></button>
     </nav>
   </div>
+
+  {# ── Per-year coverage (design-backlog idea #31) ──
+     Real per-year article counts (cases/.eleventy.js's libraryYearCoverage,
+     a plain tally of libraryEntries.publishedYear), not an illustrative
+     chart — each bar's height is that year's actual share of the tallest
+     year, and the title attribute states the real count. #}
+  {% if libraryYearCoverage and libraryYearCoverage.length > 1 %}
+  <details class="library-years">
+  <summary>Articles per year</summary>
+  <div class="library-year-coverage" role="img" aria-label="Articles per year, {{ libraryYearCoverage[0].year }} to {{ libraryYearCoverage[libraryYearCoverage.length - 1].year }}">
+    {% for y in libraryYearCoverage %}
+      <div class="library-year-coverage__bar"
+           style="--bar-pct: {{ (y.count / libraryYearCoverageMax * 100) | round(1) }}%"
+           title="{{ y.year }}: {{ y.count }} article{{ 's' if y.count != 1 else '' }}">
+        <span class="visually-hidden">{{ y.year }}: {{ y.count }} article{{ 's' if y.count != 1 else '' }}</span>
+      </div>
+    {% endfor %}
+  </div>
+  <p class="library-year-coverage__range">
+    Coverage spans {{ libraryYearCoverage[0].year }}–{{ libraryYearCoverage[libraryYearCoverage.length - 1].year }}
+  </p>
+  </details>
+  {% endif %}
+
+  {% include 'partials/casey-library-strip.njk' %}
 
   {# ── Attribution ── #}
   <div class="library-attribution">
