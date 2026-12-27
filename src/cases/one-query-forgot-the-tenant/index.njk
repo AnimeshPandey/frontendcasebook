@@ -1,5 +1,5 @@
 ---
-description: "An order assistant quoted another company's orders because one tool query had no customer filter. Row level security closes it, if the app does not connect as the table owner."
+description: "An order assistant quoted another company's orders: one tool query had no customer filter. Row level security closes it, unless the app owns the table."
 slug: one-query-forgot-the-tenant
 story: true
 relatedCases:
@@ -45,7 +45,7 @@ relatedCases:
   <h2>Put the rule under the query</h2>
   <div class="tone-junior">
     <p>
-      The database can hold the rule itself. PostgreSQL calls this row level security: you write once which rows a request may touch, and it applies that to every query, including the ones written next year.
+      The database can hold the rule itself. PostgreSQL calls this row level security: you write once which rows a request may touch, and it applies that to the app's queries on that table, including ones written next year. Each new table needs its own.
     </p>
   </div>
   <div class="tone-mid">
@@ -60,7 +60,7 @@ relatedCases:
   </div>
 <aside class="case-pin">
   <p class="case-check__kind">Pin this</p>
-  <p class="case-pin__text">Row security does not apply to superusers or, normally, to the table's owner. Connect the app as a different role.</p>
+  <p class="case-pin__text">Row security does not apply to superusers or, normally, to the table's owner. Connect the app as a role that does not own the table, is not a member of the owner and cannot bypass row security.</p>
   <p class="case-pin__src">Source: <a href="https://www.postgresql.org/docs/current/ddl-rowsecurity.html" rel="noopener noreferrer">PostgreSQL: Row security policies</a></p>
 </aside>
 </section>
@@ -90,7 +90,7 @@ relatedCases:
   </div>
 <div class="case-check" data-check="spot">
   <p class="case-check__kind">Spot it</p>
-  <p class="case-check__q">The app has its own role and a correct policy. A request with no customer set sometimes sees one. Which line is the fault?</p>
+  <p class="case-check__q">The app has its own role and a correct policy. A request with no customer set sometimes sees another customer's orders. Which line is the fault?</p>
   <div class="case-check__options">
     <button class="case-check__opt" data-correct><code>set_config('app.tenant_id', $1, false)</code></button>
     <button class="case-check__opt"><code>ENABLE ROW LEVEL SECURITY</code></button>
@@ -118,7 +118,7 @@ relatedCases:
   </div>
   <div class="tone-mid">
     <p>
-      With the policy on, tick the first box. Then untick it and tick the other two. Each is a way to have a policy and still leak.
+      With the policy on, tick the first box, which leaves <code>FORCE</code> off. Then untick it and tick the other two. Each is a way to have a policy and still leak.
     </p>
   </div>
   <div class="tone-staff">
@@ -174,9 +174,12 @@ GRANT SELECT, INSERT ON orders TO app_role;</code></pre>
     <ul>
       <li><code>FORCE</code> makes the owner obey the policy. A superuser still sees every row.</li>
       <li>After a transaction that set the value locally, the same connection reads it as an empty string, not as missing. Without <code>nullif</code>, the cast failed with error 22P02.</li>
-      <li>A view owned by the table's owner showed every customer's rows until it had <code>security_invoker = true</code>.</li>
+      <li>A view is checked as its owner. Without <code>FORCE</code>, a view owned by the table's owner showed every customer's rows until it had <code>security_invoker = true</code>. A view owned by a superuser would too.</li>
       <li>Unique keys ignore row security. With <code>UNIQUE (number)</code>, inserting another customer's order number raised an error that reveals it exists. Use <code>UNIQUE (tenant_id, number)</code>.</li>
     </ul>
+    <p>
+      Any session can change <code>app.tenant_id</code>, including code running as <code>app_role</code>. This policy stops a forgotten filter. It does not stop SQL injection or a tool that runs SQL written by a model, so never give a model a raw SQL tool on this setup.
+    </p>
     <p>
       For agents, do not give a tool a customer argument. The model's arguments are untrusted input. OWASP's advice is to enforce authorization in the systems downstream of the model rather than let the model decide. Then test every tool as a customer who owns nothing, and expect zero rows.
     </p>

@@ -43,7 +43,7 @@ export function initDemo(root) {
         <div role="group" aria-label="Tool the model calls" class="dk-flex dk-wrap dk-gap-8 dk-mt-8">${Object.entries(TOOLS)
           .map(([key, tool]) => btn(tool.label, `data-tool="${key}"`))
           .join('')}</div>
-        <div data-switches>${check('asOwner', 'The app connects to the database as the owner of the table')}${check('forgot', 'This request never says which customer it is for')}${check('wholeSession', 'The customer is set for the whole connection, and Harbor used it last')}</div>
+        <div data-switches>${check('asOwner', 'The app connects as the table owner, and FORCE is not set')}${check('forgot', 'This request never says which customer it is for')}${check('wholeSession', 'The customer is set for the whole connection, and Harbor used it last')}</div>
         <div class="dk-mt-10 dk-fs-13 dk-lh-15" data-out></div>`;
       vp.addEventListener('click', (event) => {
         const button = event.target.closest('button[data-tool]');
