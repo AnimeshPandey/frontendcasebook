@@ -53,19 +53,6 @@ jobs:
           find assets -name '*.css' -o -name '*.js' > /tmp/min.txt
           npx --yes esbuild@0.24.2 $(cat /tmp/min.txt) --minify --charset=utf8 --outdir=assets --outbase=assets --allow-overwrite --log-level=warning
 
-      - name: End-to-end tests
-        run: |
-          npx playwright install --with-deps chromium webkit firefox
-          npm run test:e2e
-
-      - name: Stamp build id
-        run: |
-          set -euo pipefail
-          BUILD_ID="${GITHUB_SHA:0:7}"
-          BUILD_TIME="$(date -u +"%Y-%m-%d %H:%M UTC")"
-          find _site -type f \( -name '*.html' -o -name '*.js' \) -print0 \
-            | xargs -0 sed -i "s|__AP_BUILD_ID__|${BUILD_ID}|g; s|__AP_BUILD_TIME__|${BUILD_TIME}|g"
-
       - name: List the URLs this deploy adds or updates, for IndexNow
         id: indexnow
         if: github.event_name != 'pull_request'
@@ -80,19 +67,107 @@ jobs:
           print("urls=" + json.dumps([loc for loc, lm in pairs(sys.argv[2]) if (loc, lm) not in live]))
           PY
 
-      - uses: actions/upload-pages-artifact@v3
-        if: github.event_name != 'pull_request'
+      # The shards test this exact minified build, and the deploy job ships it.
+      # A tarball keeps dotfiles and uploads much faster than thousands of files.
+      - name: Pack the built site
+        run: tar -czf "$RUNNER_TEMP/site.tar.gz" _site
+
+      - uses: actions/upload-artifact@v7
         with:
-          path: _site
+          name: site
+          path: ${{ runner.temp }}/site.tar.gz
+          compression-level: 0
+          retention-days: 1
+
+  e2e:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    name: e2e (${{ matrix.shard }} of 6)
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - run: npm ci
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: ${{ runner.temp }}
+
+      - run: tar -xzf "$RUNNER_TEMP/site.tar.gz"
+
+      - name: End-to-end tests
+        run: |
+          npx playwright install --with-deps chromium webkit firefox
+          npm run test:e2e -- --shard=${{ matrix.shard }}/${{ strategy.job-total }} --reporter=list,blob
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: blob-report-${{ matrix.shard }}
+          path: blob-report
+          retention-days: 3
+
+  # Fails if the shards together ran a different number of tests from the suite.
+  e2e-total:
+    needs: e2e
+    if: ${{ !cancelled() && needs.e2e.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - run: npm ci
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: blob-report-*
+          path: all-blobs
+          merge-multiple: true
+
+      - name: Every test ran and passed
+        run: node scripts/assert-e2e-total.mjs all-blobs
 
   deploy:
     if: github.event_name != 'pull_request'
-    needs: build
+    needs: [build, e2e, e2e-total]
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: ${{ runner.temp }}
+
+      - run: tar -xzf "$RUNNER_TEMP/site.tar.gz"
+
+      - name: Stamp build id
+        run: |
+          set -euo pipefail
+          BUILD_ID="${GITHUB_SHA:0:7}"
+          BUILD_TIME="$(date -u +"%Y-%m-%d %H:%M UTC")"
+          find _site -type f \( -name '*.html' -o -name '*.js' \) -print0 \
+            | xargs -0 sed -i "s|__AP_BUILD_ID__|${BUILD_ID}|g; s|__AP_BUILD_TIME__|${BUILD_TIME}|g"
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
       - id: deployment
         uses: actions/deploy-pages@v4
 
