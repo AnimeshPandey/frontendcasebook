@@ -1,0 +1,228 @@
+---
+description: "A copy button works for you and does nothing for some users: the write starts after an await, outside the click. Start it inside the click with a promise."
+slug: copy-button-does-nothing
+story: true
+relatedCases:
+  - slug: closure-stale-state
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>It copies on your machine</h2>
+  <div class="tone-junior">
+    <p>
+      Tom adds a "Copy invite link" button. The page asks the server for a new link, then copies it. On Tom's laptop it works every time. A colleague on a phone with a slow connection taps it, pastes, and gets whatever they copied last week.
+    </p>
+    <p>
+      There is no message on the screen. The button just did nothing.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The handler is <code>async</code>: it awaits a request, then calls <code>navigator.clipboard.writeText</code>. When the request takes too long, the browser refuses with <code>NotAllowedError</code> or asks the user for permission. Nothing catches the refusal, so the page stays silent.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Writing to the clipboard is gated on user activation, and engines draw the window differently. Code that depends on how long a request takes will pass on a fast network and fail on a slow one.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A click handler awaits a request for six seconds, then calls <code>writeText</code> in Firefox. What happens?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It copies, because the code started from a click</button>
+    <button class="case-check__opt" data-correct>The promise rejects, because too long has passed since the click</button>
+    <button class="case-check__opt">It copies an empty string</button>
+  </div>
+  <p class="case-check__why">The permission to act on a click runs out. Firefox 159 refused it as "lack of user activation". A Chromium window may ask the user to allow the clipboard instead, and fails if they refuse.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>The click lends permission for a short time</h2>
+  <div class="tone-junior">
+    <p>
+      A page must not fill your clipboard whenever it likes, so browsers tie the write to something you did. A click lends the page a short permission. After a little while the loan ends.
+    </p>
+    <p>
+      Waiting for a server spends that time. Older Safari was stricter still: a WebKit post from 2020 says that a call outside the click handler is rejected at once.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The HTML standard calls this <em>transient activation</em> and lets each browser pick a short duration. Firefox and Safari require it to write. Chromium accepts either that or a clipboard permission the user has allowed, and with neither it may ask. So the safe shape is to call the clipboard before any <code>await</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      When the text is not ready yet, do not wait and then write. Call <code>clipboard.write</code> in the handler with a <code>ClipboardItem</code> whose value is a promise. The call happens inside the gesture and the data arrives later. In test runs of Chromium 159 and Firefox 159, a write started this way succeeded with data that took six seconds.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Call the clipboard during the click. If the text comes later, pass a promise inside a ClipboardItem.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/API/Clipboard_API#security_considerations" rel="noopener noreferrer">MDN: Clipboard API, security considerations</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The setting nobody could see</h2>
+  <div class="tone-junior">
+    <p>
+      The team is invented, and the three ways this fails are real ones. Tom moved the request so the link was ready before the click. The phone started working. Then support wrote: the button was dead inside the help widget, which loads the page in an iframe.
+    </p>
+    <p>
+      And on the old test server, reached over plain <code>http</code>, pressing it threw an error before anything else ran.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>Each failure has its own cause and message:</p>
+    <ul>
+      <li>In a cross-origin iframe without <code>allow="clipboard-write"</code>, Chromium rejects with a message about a permissions policy.</li>
+      <li>On an <code>http</code> page, other than localhost, <code>navigator.clipboard</code> is <code>undefined</code>, so reading <code>writeText</code> throws a <code>TypeError</code>.</li>
+      <li>If the page is not focused, Chromium can reject with "Document is not focused."</li>
+    </ul>
+    <p>A write after the permission has run out reads like this in Firefox: <code>Clipboard write was blocked due to lack of user activation.</code> When the permission is refused, as in a headless test run, Chromium reports <code>Failed to execute 'writeText' on 'Clipboard': Write permission denied.</code></p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      None of these shows up on a developer's machine: localhost counts as secure, the page is focused, there is no frame and the network is fast. Test the button in the frame it ships in, with the request throttled.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">This handler copies when the server is quick and fails when it takes too long. Which line is the fault?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>button.addEventListener('click', async () =&gt; {</code></button>
+    <button class="case-check__opt" data-correct><code>const link = await getInviteLink();</code></button>
+    <button class="case-check__opt"><code>toast('Copied');</code></button>
+  </div>
+  <p class="case-check__hint">After which line is the click already over?</p>
+  <p class="case-check__why">Everything after that <code>await</code> runs later, outside the gesture. Call the clipboard first and give it the promise.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Await the link, then write (broken) vs. write during the click and let the link arrive (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Press copy</h2>
+  <div class="tone-junior">
+    <p>
+      Press the button on "Wait, then write". Then switch and press it again. Both wait the same time for the link.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      This demo shows what happens when the link arrives after the permission has run out. It waits about a second to save you time. A quick server hides the bug, which is how it reaches production.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      In the real handler the write fails and nobody is told. The demo prints the error so you can see it. The fix for the first is the promise. The fix for the second is a <code>catch</code> that shows the link to copy by hand.
+    </p>
+  </div>
+
+  {% demo {"title":"A copy button that needs a link from the server: written after the wait (broken) or started during the click (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows a copy button that waits for a server before or after calling the clipboard.","broken":"Wait, then write","fixed":"Write during the click","label":"Showing: Write during the click"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>A button that never fails silently</h2>
+  <div class="tone-junior">
+    <p>
+      Always handle the failure. If copying does not work, show the link in a read-only field so the person can select it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>Start the write in the handler and keep a fallback:</p>
+    <pre class="case-code"><code>button.addEventListener('click', async () =&gt; {
+  const link = getInviteLink(); // a promise, not awaited
+  try {
+    await navigator.clipboard.write([
+      new ClipboardItem({
+        'text/plain': link.then(
+          (text) =&gt; new Blob([text], { type: 'text/plain' }),
+        ),
+      }),
+    ]);
+    showStatus('Copied');
+  } catch {
+    try {
+      showLinkToCopy(await link);
+    } catch {
+      showStatus('Could not make the link. Try again.');
+    }
+  }
+});</code></pre>
+    <p>Put the message in an element with <code>role="status"</code>, so a screen reader hears it.</p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The <code>try</code> also covers the missing API: on an insecure page, reading <code>write</code> from <code>undefined</code> throws inside it. If your button runs in a frame on someone else's page, Chromium needs their <code>allow="clipboard-write"</code> attribute, which you may not control, so the fallback is not optional. Test the whole path in Safari: it was not tested for this page.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Why does the promise version work when the await version does not?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The clipboard is called while the click is still being handled</button>
+    <button class="case-check__opt">Promises have a longer permission than strings</button>
+    <button class="case-check__opt">The browser caches the last link</button>
+  </div>
+  <p class="case-check__why">Only the moment of the call matters for the gesture. The data may arrive afterwards.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">On a plain <code>http</code> page that is not localhost, what is <code>navigator.clipboard</code>?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">An object whose methods reject</button>
+    <button class="case-check__opt">The same as on https</button>
+    <button class="case-check__opt" data-correct><code>undefined</code></button>
+  </div>
+  <p class="case-check__why">The API exists only in secure contexts.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Your button runs in a cross-origin iframe on a customer's site. What do Chromium browsers need?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Your frame is served from the same CDN</button>
+    <button class="case-check__opt" data-correct>Their iframe tag allows <code>clipboard-write</code></button>
+    <button class="case-check__opt">Your page sends a CORS header</button>
+  </div>
+  <p class="case-check__why">Chromium applies a permissions policy to frames. The embedding page grants it with the <code>allow</code> attribute.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Copy during the click, and show what happened, both ways.</div>
+        <div class="tone-mid">No await before the clipboard call. Pass the pending text as a promise in a ClipboardItem.</div>
+        <div class="tone-staff">Plan for activation, focus, frame policy and insecure pages, with a visible fallback for all four.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

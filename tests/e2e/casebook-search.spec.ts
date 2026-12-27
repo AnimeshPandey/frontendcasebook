@@ -176,3 +176,43 @@ test.describe('Casebook search', () => {
     }
   });
 });
+
+test.describe('Search from anywhere', () => {
+  test('the home box lists results as you type and the arrows reach them', async ({ page }) => {
+    await page.goto('/');
+    const input = page.getByRole('searchbox', { name: 'Paste an error or say what you see' });
+    await input.fill('ResizeObserver loop');
+    const results = page.locator('[data-live-results] a.casebook-search__result');
+    await expect(results.first()).toHaveAttribute('href', '/resize-observer-loop/');
+    await input.press('ArrowDown');
+    await expect(results.first()).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(input).toHaveValue('');
+    await expect(results).toHaveCount(0);
+  });
+
+  test('Ctrl K opens a search dialog on any page, and Escape closes it', async ({ page }) => {
+    await page.goto('/about/');
+    await page.keyboard.press('ControlOrMeta+k');
+    const dialog = page.getByRole('dialog', { name: 'Search' });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('searchbox').fill('hydration mismatch');
+    await expect(dialog.locator('a.casebook-search__result').first()).toBeVisible();
+    await dialog.getByRole('searchbox').fill('');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+  });
+
+  test('the errors page filters its list and guesses when no message matches', async ({ page }) => {
+    await page.goto('/errors/');
+    const rows = page.locator('.errors__track + .checked__list .checked__row:visible');
+    await expect(page.getByLabel('Filter the list by what you see')).toBeVisible();
+    const all = await rows.count();
+    await page.getByLabel('Filter the list by what you see').fill('scroll');
+    await expect(page.locator('[data-filter-status]')).toContainText('shown');
+    expect(await rows.count()).toBeLessThan(all);
+    await page.getByLabel(/Paste the message/).fill('the page scrolls behind my popup');
+    await page.getByRole('button', { name: 'Find the case' }).click();
+    await expect(page.locator('[data-tool="errors"] [data-status]')).toContainText('guess');
+  });
+});
