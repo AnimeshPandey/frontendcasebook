@@ -1,6 +1,7 @@
 // Wires the /search/ page to the search engine and draws what it finds.
 import './casebook-search.mjs';
-import { detectPaste, words } from './search-engine.mjs';
+import { detectPaste } from './search-engine.mjs';
+import { bindKeys, escapeHTML, resultHTML } from './search-ui.mjs';
 
 (function initCasebookSearchPage() {
   'use strict';
@@ -83,45 +84,6 @@ import { detectPaste, words } from './search-engine.mjs';
 
   var TRACK_LABELS = {}; // populated lazily from data-track-label attrs if present
 
-  function trackLabel(track) {
-    if (!track) return '';
-    return track.split('-').map(function (w) { return { css: 'CSS', ux: 'UX', ai: 'AI', dom: 'DOM', cwv: 'CWV', javascript: 'JavaScript' }[w] || w.charAt(0).toUpperCase() + w.slice(1); }).join(' ');
-  }
-
-  function escapeHTML(s) {
-    return String(s || '').replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-    });
-  }
-
-  // Marks the words that matched, so the reader can see why a result is there.
-  function marked(text, hits) {
-    return String(text).split(/([\p{L}\p{N}_-]+)/u).map(function (part, i) {
-      var hit = i % 2 && words(part).some(function (w) { return hits.indexOf(w) !== -1; });
-      return hit ? '<mark>' + escapeHTML(part) + '</mark>' : escapeHTML(part);
-    }).join('');
-  }
-
-  function metaFor(doc) {
-    if (doc.type === 'case') return trackLabel(doc.track) + (doc.status === 'live' ? ' \u00b7 Case' : ' \u00b7 Planned, not yet published');
-    if (doc.type === 'guide') return doc.area + ' \u00b7 Guide';
-    if (doc.type === 'book') return 'Part ' + doc.part + ' \u00b7 The book';
-    return (doc.company || '') + ' \u00b7 Reading library';
-  }
-
-  function resultHTML(r, extra) {
-    var doc = r.doc;
-    var inner =
-      '<span class="casebook-search__result-title">' + escapeHTML(doc.title) + '</span>' +
-      (r.symptom ? '<span class="casebook-search__result-symptom">' + marked(r.symptom, r.hits) + '</span>' : '') +
-      '<span class="casebook-search__result-meta">' + escapeHTML(metaFor(doc)) + '</span>';
-    if (!doc.url) {
-      var planned = doc.type === 'case' ? ' casebook-search__result--planned' : '';
-      return '<li><div class="casebook-search__result' + planned + '">' + inner + '</div></li>';
-    }
-    var rel = doc.type === 'library' ? ' rel="noopener noreferrer"' : '';
-    return '<li><a class="casebook-search__result" href="' + escapeHTML(doc.url) + '"' + rel + '>' + inner + '</a>' + (extra || '') + '</li>';
-  }
 
   function answerHTML(r) {
     var doc = r.doc;
@@ -219,25 +181,14 @@ import { detectPaste, words } from './search-engine.mjs';
     setQuery(button.dataset.say || (input.value.trim() + ' ' + button.dataset.add).trim());
   });
 
-  // Arrow keys walk the results, Escape returns to an empty box.
-  document.getElementById('search-page').addEventListener('keydown', function (event) {
-    var links = Array.prototype.slice.call(list.querySelectorAll('a.casebook-search__result'));
-    var at = links.indexOf(document.activeElement);
-    if (event.key === 'Escape' && (event.target === input || at !== -1) && input.value) {
+  var page = document.getElementById('search-page');
+  bindKeys(page, input, list, function () { setQuery(''); });
+  // Enter in the box opens the best result.
+  input.addEventListener('keydown', function (event) {
+    var first = list.querySelector('a.casebook-search__result');
+    if (event.key === 'Enter' && !event.isComposing && first) {
       event.preventDefault();
-      setQuery('');
-      return;
-    }
-    if (event.isComposing || (event.target !== input && at === -1) || !links.length) return;
-    if (event.key === 'ArrowDown') {
-      event.preventDefault();
-      links[Math.min(at + 1, links.length - 1)].focus();
-    } else if (event.key === 'ArrowUp' && at !== -1) {
-      event.preventDefault();
-      (at === 0 ? input : links[at - 1]).focus();
-    } else if (event.key === 'Enter' && event.target === input) {
-      event.preventDefault();
-      links[0].click();
+      first.click();
     }
   });
 
