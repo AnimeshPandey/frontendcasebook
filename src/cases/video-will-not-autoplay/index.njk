@@ -1,0 +1,211 @@
+---
+description: "An intro video autoplays for you and sits black for new visitors: browsers refuse sound without an interaction. Start muted, inline, and handle the refusal."
+slug: video-will-not-autoplay
+story: true
+relatedCases:
+  - slug: copy-button-does-nothing
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>It plays for everyone who built it</h2>
+  <div class="tone-junior">
+    <p>
+      Lena adds an intro video to a landing page with <code>autoplay</code>. It plays every time they check it. A friend opens the link and sees a black rectangle that never moves.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The video has an audio track. Browsers block audible autoplay until the visitor has interacted, and Chrome on desktop also remembers how often you play media on a site. The developer is the most engaged visitor there is.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Autoplay is a policy decision made per visitor and per browser, so it cannot be tested from the author's own profile. The only portable contract is: silent may start, sound must be asked for, and <code>play()</code> may reject.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A <code>&lt;video autoplay&gt;</code> with sound, a visitor who has never been to the site. What is likely?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It plays with sound, because the attribute asks for it</button>
+    <button class="case-check__opt" data-correct>It does not start</button>
+    <button class="case-check__opt">It plays with the sound turned down</button>
+  </div>
+  <p class="case-check__why">Audible autoplay is blocked for a visitor who has not interacted. The attribute does not override that.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Silent may start, sound must be asked for</h2>
+  <div class="tone-junior">
+    <p>
+      Browsers stop pages from making noise on their own. A muted video is usually allowed to start. A video with sound waits until the person does something, such as press play.
+    </p>
+    <p>
+      So start muted, and give people a button for the sound.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Chrome's rule is that muted autoplay is always allowed, and sound is allowed after interaction, for installed apps, or on desktop for sites the visitor plays media on often. On iPhone, add <code>playsinline</code> as well, or the video is not allowed to play inside the page. <code>play()</code> returns a promise that rejects with <code>NotAllowedError</code> when refused.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Treat the refusal as a normal state with its own screen: a poster and a play button. In Chrome, a cross-origin frame also needs <code>allow="autoplay"</code>, or its <code>play()</code> with sound is rejected however its own code is written.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Chrome always allows muted autoplay. On desktop, sound needs an interaction, an installed app or a habit of playing media there.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.chrome.com/blog/autoplay" rel="noopener noreferrer">Chrome: autoplay policy</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The launch with a black box</h2>
+  <div class="tone-junior">
+    <p>
+      The team is invented, and the mistake is a common one. Lena's team tested the page for a week. Everyone on the team had watched it many times on their laptop. On launch day, new visitors saw nothing move.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>The markup that works for a first visit:</p>
+    <pre class="case-code"><code>&lt;video src="intro.mp4" poster="intro.jpg"
+  autoplay muted playsinline loop controls&gt;&lt;/video&gt;</code></pre>
+    <p>And the refusal, which the browser reports to code. In Chromium it reads:</p>
+    <p><code>play() failed because the user didn't interact with the document first. https://goo.gl/xX8pDD</code></p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The team reproduced it only with a fresh profile. In test runs of Chromium 159 and Firefox 159 with audible autoplay blocked, <code>play()</code> with sound rejected with <code>NotAllowedError</code> and the muted call played.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">A video with sound stays still for new visitors and nothing says why. Which line hides the reason?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>video.loop = true;</code></button>
+    <button class="case-check__opt"><code>video.playsInline = true;</code></button>
+    <button class="case-check__opt" data-correct><code>video.play().catch(() =&gt; {});</code></button>
+  </div>
+  <p class="case-check__hint">Where would the error have gone?</p>
+  <p class="case-check__why">The empty <code>catch</code> throws the refusal away. Show a play button there.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Autoplay with sound, refused without a word (broken) vs. muted and inline, with a button for sound (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Visit for the first time</h2>
+  <div class="tone-junior">
+    <p>
+      Compare what a first time visitor sees on each side.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The demo applies the rule itself, so your own browsing habits do not change the result.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      After "Turn sound on" there has been a real interaction, which is why sound is then allowed.
+    </p>
+  </div>
+
+  {% demo {"title":"An intro video for a new visitor: autoplaying with sound (broken) or muted with a sound button (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows whether an intro video starts for a new visitor, with and without sound.","broken":"Autoplay with sound","fixed":"Muted first","label":"Showing: Muted first"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Handle the no</h2>
+  <div class="tone-junior">
+    <p>
+      Always have something to show when the video does not start: a picture and a play button.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>Put the button on screen from the start, and change what it says if playback is refused:</p>
+    <pre class="case-code"><code>// the button reads "Turn sound on"
+video.play().catch((error) =&gt; {
+  if (error.name === 'NotAllowedError') button.textContent = 'Play';
+  else throw error;
+});
+
+button.addEventListener('click', () =&gt; {
+  video.muted = false;
+  video.play();
+  button.hidden = true;
+});</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Call <code>play()</code> directly in the click handler for the sound button, so that every browser accepts it. Moving media also needs a way to pause: WCAG asks for one when motion starts by itself, lasts more than five seconds and sits beside other content.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Which video may start by itself for a brand new visitor in Chrome?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">One with sound at low volume</button>
+    <button class="case-check__opt" data-correct>A muted one</button>
+    <button class="case-check__opt">One inside a large player</button>
+  </div>
+  <p class="case-check__why">Muted autoplay is always allowed. Low volume is still sound.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What does <code>play()</code> give you when the browser refuses?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A thrown error at the call</button>
+    <button class="case-check__opt" data-correct>A promise that rejects with <code>NotAllowedError</code></button>
+    <button class="case-check__opt">Nothing at all</button>
+  </div>
+  <p class="case-check__why">Catch it and offer a button.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Why did the team never see the bug?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Their own past visits had earned them autoplay</button>
+    <button class="case-check__opt">Their network was faster</button>
+    <button class="case-check__opt">Their screens were larger</button>
+  </div>
+  <p class="case-check__why">The policy looks at each visitor's history, so test with a fresh profile.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Start videos muted and let people ask for sound.</div>
+        <div class="tone-mid">autoplay with muted and playsinline, and a play button when play() rejects.</div>
+        <div class="tone-staff">Test with a fresh profile, treat refusal as a state, delegate autoplay to frames, and give a pause control.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
