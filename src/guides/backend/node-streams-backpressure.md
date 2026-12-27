@@ -82,7 +82,7 @@ An HTTP request is a readable stream and a response is a writable one, so both r
 
 ### A slow client fills the server
 
-You stream a large export to a phone on a weak connection and write every row as fast as the database gives it. The socket cannot keep up, so the rows wait in memory. A few such downloads can end the process. Wait for `drain`, or use `pipeline`.
+You stream a large export to a phone on a weak connection and write every row as fast as the database gives it. The socket cannot keep up, so the rows wait in memory. A few such downloads can end the process. Wait for `drain`, or use `pipeline`. If you wait yourself, know that `drain` never fires once the client has gone: end the wait when the response closes, with `once(res, 'drain', { signal })` and a signal you abort on `close`.
 
 ### The whole body in one string
 
@@ -94,14 +94,14 @@ A stream that emits `error` with no listener throws. A client that disconnects h
 
 ### Work that continues after the reader left
 
-When the client goes away, stop the query and any upstream call. Pass an `AbortSignal` to `pipeline` or listen for the response closing, or you pay for output that nobody receives. With a model that bills by output, that is money.
+When the client goes away, stop the query and any upstream call. `pipeline` destroys the streams when the response closes early. Abort the query and the upstream calls too, with an `AbortSignal` that you trigger on that close, or you pay for output that nobody receives. With a model that bills by output, that is money.
 
 ## Trade-offs
 
 | Approach | Good at | Watch for |
 |---|---|---|
 | Buffer the whole thing | Small payloads, simple code, one place to fail | Memory grows with payload and concurrency |
-| Stream with `pipeline` | Large or unbounded data, early first byte | An error after the first byte cannot change the status code |
+| Stream with `pipeline` | Large or unbounded data, early first byte | An error destroys the response, even before the first byte, so check for failures before you start if you need to send a 500 |
 | Write in a loop and await `drain` | Generating data in code | Easy to forget the `await` |
 | Hand off to object storage | Very large files | A second system, signed links and expiry |
 
@@ -162,6 +162,6 @@ When the client goes away, stop the query and any upstream call. Pass an `AbortS
 
 ## Practise
 
-**Exercise.** Write an endpoint that streams 200 MB of generated lines. Download it with `curl --limit-rate 100k` and log `process.memoryUsage()` every second. First write in a plain loop, then use `pipeline` with `Readable.from`.
+**Exercise.** Write an endpoint that streams 50 MB of generated lines. Download it with `curl --limit-rate 100k` and log `process.memoryUsage()` every second. First write in a loop that ignores what `write()` returns, pausing with `await setTimeout(1)` from `node:timers/promises` every 1,000 lines so the logger can run. Then use `pipeline` with `Readable.from`.
 
 **Expected result.** The loop version's memory climbs toward the size of the response. The `pipeline` version stays roughly flat for as long as the slow download runs.

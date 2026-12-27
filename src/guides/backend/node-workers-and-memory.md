@@ -8,6 +8,8 @@ sources:
     url: https://nodejs.org/docs/latest-v24.x/api/worker_threads.html
   - name: "Node.js 24: Command line options (--max-old-space-size)"
     url: https://nodejs.org/docs/latest-v24.x/api/cli.html
+  - name: "Node.js 24: V8 (heap snapshots)"
+    url: https://nodejs.org/docs/latest-v24.x/api/v8.html
   - name: "Node.js: Don't block the event loop (or the worker pool)"
     url: https://nodejs.org/en/learn/asynchronous-work/dont-block-the-event-loop
 related:
@@ -21,7 +23,7 @@ Worker threads run JavaScript in parallel inside one process, for work that keep
 
 ## How it works
 
-A worker has its own event loop and memory, and talks to the parent by passing messages. Node's documentation says workers help with CPU heavy JavaScript and do not help much with I/O heavy work, which Node already handles without them.
+A worker has its own event loop and memory, and talks to the parent by passing messages. It can also share memory through a `SharedArrayBuffer`, or be handed an `ArrayBuffer`. Node's documentation says workers help with CPU heavy JavaScript and do not help much with I/O heavy work, which Node already handles without them.
 
 Save this as `worker.mjs`:
 
@@ -82,9 +84,9 @@ A listener added per request to a long lived object keeps that request's data al
 
 ### The restart hides it
 
-A leak that fills memory in a day looks like a service that restarts daily. Graph heap used after garbage collection over several days. A sawtooth is normal; a floor that rises is a leak. To find it, take two heap snapshots some time apart and compare what grew.
+A leak that fills memory in a day looks like a service that restarts daily. Graph heap used after garbage collection over several days. A sawtooth is normal; a floor that rises is a leak. To find it, take two heap snapshots some time apart and compare what grew. A snapshot blocks the event loop and needs about twice the size of the heap in memory, so it can get the process killed. Take it from an instance that is out of traffic.
 
-### Workers that share nothing
+### Processes that share nothing
 
 An in-memory rate limit, session or cache is per process. Behind a load balancer with four instances, a limit of 10 becomes 40. Put shared state in a shared store.
 
@@ -122,7 +124,7 @@ An in-memory rate limit, session or cache is per process. Behind a load balancer
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** Confirm it is a leak: the low points of heap use keep rising under steady traffic. Check whether it is the heap or memory outside it, such as buffers. Take two heap snapshots from one instance taken out of traffic, compare them, and follow what keeps the growing objects alive. Snapshots contain user data, so handle them like a database dump.
+**Strong answer.** Confirm it is a leak: the low points of heap use keep rising under steady traffic. Check whether it is the heap or memory outside it, such as buffers. Take one instance out of traffic to snapshot it, put it back or replay load, then take it out and snapshot again. Compare the two and follow what keeps the growing objects alive. Snapshots contain user data, so handle them like a database dump.
 
 **Follow-ups**
 

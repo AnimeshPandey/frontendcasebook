@@ -63,7 +63,7 @@ no handler:   in flight -> UND_ERR_SOCKET | readiness after SIGTERM -> ECONNREFU
 with handler: in flight -> 200 done       | readiness after SIGTERM -> 503          | exit 0
 ```
 
-Since Node 19, `server.close()` also closes connections that are idle, so keep-alive connections no longer hold it open. The deadline covers the requests that never finish.
+Since Node 19, `server.close()` also closes the connections that are idle at that moment. One that is in the middle of a request stays open after its response until the keep-alive timeout, which is why the handler sends `Connection: close` while closing. The deadline covers whatever is left.
 
 The five and twenty second values are a starting point. Their sum has to stay under the platform's grace period.
 
