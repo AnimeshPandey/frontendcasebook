@@ -325,6 +325,13 @@ module.exports = function (eleventyConfig) {
 
   /* ── Global data ── */
   eleventyConfig.addFilter('trackLabel', trackLabel);
+  // The menu item to mark: the longest one the address sits under, else the page's navActive.
+  eleventyConfig.addFilter('navCurrent', (url, active, groups) => {
+    const under = groups.flatMap((g) => g.items)
+      .filter((item) => String(url).startsWith(item.href))
+      .sort((a, b) => b.href.length - a.href.length)[0];
+    return under ? under.key : active || '';
+  });
   eleventyConfig.addFilter('num', (n) => Number(n).toLocaleString('en-US'));
   eleventyConfig.addFilter('caseCitations', (slug) => {
     const seen = new Map();

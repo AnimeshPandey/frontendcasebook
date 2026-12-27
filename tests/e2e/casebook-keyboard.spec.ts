@@ -74,8 +74,8 @@ test('flashcard shortcuts leave Space to the control that has focus', async ({ p
   await page.goto('/book/cards/', { waitUntil: 'networkidle' });
   const answer = page.locator('.book-card__a');
   const question = page.locator('.book-card__q');
-  const theme = page.locator('#theme-pick-btn-header');
-  const control = (await theme.isVisible()) ? theme : page.locator('#hamburger');
+  const prefs = page.locator('#casebook-prefs-btn');
+  const control = (await prefs.isVisible()) ? prefs : page.locator('#hamburger');
 
   await control.press('Space');
   await expect(control).toHaveAttribute('aria-expanded', 'true');

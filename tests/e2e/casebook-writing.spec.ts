@@ -25,15 +25,15 @@ test.describe('Casebook writing', () => {
     await page.goto('/writing/');
     await expect(page.getByRole('heading', { level: 1, name: 'Writing' })).toBeVisible();
     const nav = page.getByRole('navigation', { name: 'Casebook navigation' });
-    await expect(nav.getByRole('link', { name: 'Library' })).toBeVisible();
+    await expect(nav.getByRole('link', { name: /^Library/, includeHidden: true })).toHaveCount(1);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /^index/);
     expect(await (await request.get('/sitemap.xml')).text()).toContain('/writing/</loc>');
     if (posts.length === 0) {
       await expect(page.locator('.writing-index__empty')).toContainText('first write-up');
-      await expect(nav.getByRole('link', { name: 'Writing' })).toHaveCount(0);
+      await expect(nav.getByRole('link', { name: /^Writing/, includeHidden: true })).toHaveCount(0);
     } else {
       await expect(page.locator('.writing-list__item')).toHaveCount(posts.length);
-      await expect(nav.getByRole('link', { name: 'Writing' })).toHaveAttribute('aria-current', 'page');
+      await expect(nav.getByRole('link', { name: /^Writing/, includeHidden: true })).toHaveAttribute('aria-current', 'page');
     }
   });
 
