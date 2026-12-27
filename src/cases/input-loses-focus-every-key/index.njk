@@ -1,0 +1,223 @@
+---
+description: "An input loses focus after every letter: its component is declared inside another component, so React sees a new type on each render and builds a new input."
+slug: input-loses-focus-every-key
+story: true
+relatedCases:
+  - slug: key-prop-identity
+  - slug: closure-stale-state
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>One letter, then nothing</h2>
+  <div class="tone-junior">
+    <p>
+      Anika tidies up a signup form. They move the name field into its own small component, right next to the code that uses it, inside the form component. Now the field takes one letter and stops. They click back in, type one more, and it stops again.
+    </p>
+    <p>
+      The letters are all there. Only the cursor keeps leaving.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The value updates, so <code>onChange</code> and state are fine. What is lost is the focus, which belongs to a DOM element. The element the reader was typing in is gone, and an identical one has taken its place.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A refactor that moves markup into a nested component changes identity on every render. Types, a screenshot and a test that sets the value in one step all stay green.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A component is declared inside <code>Form</code> and holds an input bound to <code>Form</code> state. You type one letter. What does React do with the input?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Updates the value on the same element</button>
+    <button class="case-check__opt" data-correct>Removes the element and creates a new one</button>
+    <button class="case-check__opt">Ignores the letter</button>
+  </div>
+  <p class="case-check__why">Each render of <code>Form</code> creates a new function. React compares types by identity, so it unmounts the old one and mounts the new one.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A new function is a new component</h2>
+  <div class="tone-junior">
+    <p>
+      React keeps an element and its state only while the same component stays in the same place. It decides "same" by checking that it is the very same function.
+    </p>
+    <p>
+      A function written inside another function is made again each time the outer one runs. It looks identical, and to React it is a stranger. So React throws the old input away.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      State and DOM are tied to a position in the render tree and the type at that position. A nested declaration produces a new type per render, so everything below it is unmounted: focus, scroll position, uncontrolled values, and any state or effects inside.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The same happens with anything that builds a component during render: a higher order component applied in the body, a <code>styled</code> call inside a component, or a map of components created inline. <code>memo</code> cannot help, because the memoised wrapper is new as well.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Declare components at the top level of a file. A component created during render resets its subtree on every render.</p>
+  <p class="case-pin__src">Source: <a href="https://react.dev/learn/preserving-and-resetting-state#different-components-at-the-same-position-reset-state" rel="noopener noreferrer">React: Preserving and resetting state</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The fix that made it worse</h2>
+  <div class="tone-junior">
+    <p>
+      The team is invented, and the wrong turns are common ones. Anika added <code>autoFocus</code> to the field. Focus came back after each letter, and the first field seemed fine.
+    </p>
+    <p>
+      Then they tried the second field. Typing there threw the cursor back into the first. The real cause was still there.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>This is the shape that breaks:</p>
+    <pre class="case-code"><code>function Form() {
+  const [name, setName] = useState('');
+  function Field() { // new on every render
+    return &lt;input value={name}
+      onChange={(e) =&gt; setName(e.target.value)} /&gt;;
+  }
+  return &lt;form&gt;&lt;Field /&gt;&lt;/form&gt;;
+}</code></pre>
+    <p>With React 19.3.1 and one typed letter, the input after the update was a different element and no longer had focus.</p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      <code>autoFocus</code> hides the symptom and keeps the cost: every keystroke unmounts a subtree, runs its effect cleanups and runs its effects again. A field that fetches suggestions on mount would now send a request per letter.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Typing in this form loses focus after each letter. Which line is the fault?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>const [name, setName] = useState('')</code></button>
+    <button class="case-check__opt"><code>onChange={(e) =&gt; setName(e.target.value)}</code></button>
+    <button class="case-check__opt" data-correct><code>function Field() {</code> written inside <code>Form</code></button>
+  </div>
+  <p class="case-check__hint">Which line runs again each time the state changes and makes something new?</p>
+  <p class="case-check__why">State and the change handler are correct. The declaration inside <code>Form</code> gives <code>Field</code> a new identity on each render.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A component declared inside its parent, remounted on every letter (broken) vs. declared at the top level and updated in place (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Type a few letters</h2>
+  <div class="tone-junior">
+    <p>
+      Type your name on "Field declared inside the form". Then switch and type it again. Watch the count of inputs created.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The demo does by hand what React does when the type changes: it replaces the element. The value survives because it lives in the parent.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Try the broken side on a phone too. What happens to the on screen keyboard is not something a desktop check shows.
+    </p>
+  </div>
+
+  {% demo {"title":"A name field that is rebuilt on every keystroke (broken) or updated in place (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows a text field that loses focus on each letter when it is rebuilt.","broken":"Field declared inside the form","fixed":"Field declared outside","label":"Showing: Field declared outside"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Move it out and pass what it needs</h2>
+  <div class="tone-junior">
+    <p>
+      Cut the inner function and paste it outside. It can no longer see the parent's variables, so hand them in as props.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>function Field({ value, onChange }) {
+  return &lt;input value={value}
+    onChange={(e) =&gt; onChange(e.target.value)} /&gt;;
+}
+
+function Form() {
+  const [name, setName] = useState('');
+  return &lt;form&gt;
+    &lt;Field value={name} onChange={setName} /&gt;
+  &lt;/form&gt;;
+}</code></pre>
+    <p>If you only wanted to tidy the markup, a plain function called as <code>{renderField()}</code> also works, because no new component type is involved. It cannot use Hooks of its own.</p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Turn on the <code>static-components</code> rule from <code>eslint-plugin-react-hooks</code>, which reports many components created during render. When you do want a reset, say so with a <code>key</code> that changes, so the intent is visible. To test for this bug, keep a reference to the input, type, and assert that it is still the same element and still focused.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What does React compare to decide whether to keep an element?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The component's source code</button>
+    <button class="case-check__opt" data-correct>The position and the type at that position</button>
+    <button class="case-check__opt">The props</button>
+  </div>
+  <p class="case-check__why">Two functions with the same code are still two types.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Why is <code>autoFocus</code> the wrong fix?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The subtree is still rebuilt each time</button>
+    <button class="case-check__opt">It does not work in React</button>
+    <button class="case-check__opt">It breaks the value</button>
+  </div>
+  <p class="case-check__why">It only moves the cursor back. Effects, state and the element are still thrown away.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">You want a form to clear when the user picks another record. What is the clear way?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Declare the form inside the list</button>
+    <button class="case-check__opt">Call <code>forceUpdate</code></button>
+    <button class="case-check__opt" data-correct>Give the form a <code>key</code> made from the record's id</button>
+  </div>
+  <p class="case-check__why">A changing key resets the subtree on purpose.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Never write one component inside another.</div>
+        <div class="tone-mid">A component's identity is its function. Make new ones at module level and pass values as props.</div>
+        <div class="tone-staff">Lint for components created during render, and test that a focused input is the same node after typing.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
