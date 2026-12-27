@@ -98,6 +98,21 @@ test.describe('Casebook hub', () => {
     await expect(header.getByRole('link', { name: 'About' })).toBeVisible();
     await expect(header.getByRole('link', { name: /sign in|account/i })).toBeVisible();
   });
+
+  test('the desktop header fits on one row at the narrowest desktop widths', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'phones use the menu, not the desktop links');
+    await page.goto('/');
+    for (const width of [1024, 1151, 1152]) {
+      await page.setViewportSize({ width, height: 800 });
+      await expect(page.locator('header .casebook-header__nav').getByRole('link', { name: 'Guides' })).toBeVisible();
+      const fit = await page.evaluate(() => ({
+        rows: new Set([...document.querySelectorAll('.casebook-header__nav a')].map((a) => Math.round(a.getBoundingClientRect().top))).size,
+        overflow: document.querySelector('.platform-header--casebook .nav-right')!.getBoundingClientRect().right - document.documentElement.clientWidth,
+      }));
+      expect(fit.rows, `${width}px`).toBe(1);
+      expect(fit.overflow, `${width}px`).toBeLessThanOrEqual(0);
+    }
+  });
 });
 
 test.describe('home list', () => {
