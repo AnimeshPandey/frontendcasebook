@@ -1,0 +1,226 @@
+---
+description: "One order showed as two sales after a reply went missing and the page sent the event again. Name each event after what happened, and drop the repeats."
+slug: the-sale-that-was-counted-twice
+story: true
+relatedCases:
+  - slug: idempotency-retry
+  - slug: the-email-that-went-out-twice
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>One order, two sales</h2>
+  <div class="tone-junior">
+    <p>
+      Priya runs a small online shop. One morning the dashboard showed two sales of the same $40 kettle. The payment system showed one.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The page queued analytics events and sent them in batches. When a send failed, it kept the batch and tried again. Some purchases started to show twice.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The team added retries so that events would not be lost, and got delivery at least once. Nothing on the receiving side was prepared for the second delivery.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">The collector stores the purchase, then the connection drops before its reply arrives. What does the <code>fetch</code> call in the page see?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A success, because the server finished its work</button>
+    <button class="case-check__opt" data-correct>A failure, the same as if the event never arrived</button>
+    <button class="case-check__opt">A response with a status that says it was stored</button>
+  </div>
+  <p class="case-check__why">The promise rejects when no response arrives. The page cannot tell a lost request from a lost reply.</p>
+</div>
+  <p>So the page sent the sale again, and the collector wrote it down again.</p>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Name the event where it happens</h2>
+  <div class="tone-junior">
+    <p>
+      Give each event a name that stays the same every time it is sent. The receiver remembers the names it has seen and ignores a repeat.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A retry is right, because losing events is also wrong. What makes it safe is an id set when the event is created, and a collector that stores each id once.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      You cannot get exactly one delivery over a network that can drop the reply. You can get repeated delivery with a single effect. That needs a stable identity chosen by the sender and a uniqueness rule enforced by the receiver.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Retry freely, but give the repeat the same name.</p>
+  <p class="case-pin__src">Source: <a href="https://docs.mixpanel.com/reference/import-events" rel="noopener noreferrer">Mixpanel: import events</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The first fix was half a fix</h2>
+  <p>
+    The shop is invented, and the mistake is a common one. Priya's developer added a random id to each event and taught the collector to skip ids it had seen.
+  </p>
+  <pre class="case-code"><code>queue.push({ id: crypto.randomUUID(), name: 'purchase', amount: order.amount });</code></pre>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">This line runs when the thank you page loads. The collector drops repeated ids. What still counts one order twice?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The queue sending the same batch again after a timeout</button>
+    <button class="case-check__opt" data-correct>The customer reloading the page to check their order</button>
+    <button class="case-check__opt">Two different customers buying the same kettle at once</button>
+  </div>
+  <p class="case-check__hint">When is the id made?</p>
+  <p class="case-check__why">A reload runs the line again and makes a new id for the same order.</p>
+</div>
+  <div class="tone-junior">
+    <p>The retry was now safe. But opening the page again made a brand new id, so the sale counted again.</p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A random id names one run of that line. The thing to count once is the order, so the order number has to be in the name.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The id has to identify the fact, and last as long as the fact can be reported again. A random id covers retries of one object in memory. In your own collector, a business key also covers reloads, a second tab and a server side copy of the same event.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A new id on every send (broken) vs. an id from the order (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Lose a reply</h2>
+  <div class="tone-junior">
+    <p>
+      Choose "A new id each send" and try the three buttons. Then choose "An id from the order" and try them again.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The first button looks the same both ways. A test that only covers a good network passes with the broken version.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The demo is a model in your browser. It shows the collector's rule, not the network. A real test fails the response after the server has committed, then counts rows.
+    </p>
+  </div>
+
+  {% demo {"title":"A purchase event: a new id each send (broken) or an id from the order (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> With a new id on every send, a lost reply or a reloaded page turns one $40 order into two sales and $80. With an id made from the order number, all three visits show one sale.","broken":"A new id each send","fixed":"An id from the order","label":"Showing: An id from the order"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>A queue that can resend safely</h2>
+  <div class="tone-junior">
+    <p>
+      Make the name from the order number. Send again if there is no answer. Let the database refuse a second row with the same name.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>export function createTracker(send) {
+  let queue = [];
+  let sending = false;
+  return {
+    purchase(order) {
+      if (!order.number) throw new Error('No order number yet.');
+      queue.push({ id: `purchase:${order.number}`, name: 'purchase', amount: order.amount });
+    },
+    async flush() {
+      if (sending || !queue.length) return;
+      sending = true;
+      const batch = queue.slice(0, 20);
+      try {
+        await send(batch);
+        queue = queue.slice(batch.length);
+      } catch {
+        // No answer. The batch stays and goes again with the same ids.
+      } finally {
+        sending = false;
+      }
+    },
+    pending: () => queue.length,
+  };
+}</code></pre>
+    <p>
+      <code>send</code> must also throw on an error status, because <code>fetch</code> does not, and give up after a time limit, for example with <code>AbortSignal.timeout</code>. The collector inserts with the id as a unique key, in PostgreSQL <code>ON CONFLICT (id) DO NOTHING</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <ul>
+      <li>The check for the missing order number matters. Google Analytics treats every purchase sent with an empty <code>transaction_id</code> as the same transaction, so real sales disappear.</li>
+      <li>A queue in memory is lost when the tab closes. Keep unsent events in storage, and send on <code>visibilitychange</code> with <code>fetch</code> and <code>keepalive</code>.</li>
+      <li><code>sendBeacon</code> returning <code>true</code> means the browser queued the data. It gives your code no response, so keep the server ready for a repeat from any other path.</li>
+      <li>Deduplication has a window. Amplitude, for one, drops a repeated <code>insert_id</code> from the same device within seven days. Know the window of every tool you send to.</li>
+      <li>Vendors have their own rules. Mixpanel also matches on the event name, time and user, and its <code>$insert_id</code> may hold only letters, digits and hyphens, up to 36 bytes. Your own collector can match on the id alone.</li>
+      <li>This queue is short on purpose. In real code, call <code>flush</code> on a timer and set aside events the server rejects, or one bad batch blocks the rest.</li>
+      <li>Take money totals from orders, not from events. Analytics answers how people behave. The ledger answers what was sold.</li>
+    </ul>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+<h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A send timed out. What should the page assume?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The event was not stored, so build a fresh one and send that</button>
+    <button class="case-check__opt">The event was stored, so remove it from the queue at once</button>
+    <button class="case-check__opt" data-correct>The result is unknown, so send the same event with the same id</button>
+  </div>
+  <p class="case-check__why">A repeat with the same id is safe in both cases.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Where must "count each id once" be enforced?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">In the page, by keeping a list of the ids it has already sent</button>
+    <button class="case-check__opt" data-correct>In the collector, with a unique key that the store itself checks</button>
+    <button class="case-check__opt">In the dashboard, by hiding rows that look alike</button>
+  </div>
+  <p class="case-check__why">Only the receiver sees every copy. A check then insert in code can race, a unique key cannot.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Which id is best for a purchase event?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A random id made just before each request goes out</button>
+    <button class="case-check__opt">The time of the click, rounded to the nearest second</button>
+    <button class="case-check__opt" data-correct>One built from the order number and the kind of event</button>
+  </div>
+  <p class="case-check__why">It stays the same across retries, reloads and tabs.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Send again when unsure, with the same name, and count each name once.</div>
+        <div class="tone-mid">Set the id when the event is created, from the thing that happened, and enforce it with a unique key.</div>
+        <div class="tone-staff">Design for repeated delivery: a business key, a uniqueness rule at the receiver, a known window and totals that come from the system of record.</div>
+      </li>
+    </ul>
+  </div>
+</section>
