@@ -13,7 +13,7 @@ test.describe('Casebook search', () => {
 
   test('header trigger links to the search page from the hub', async ({ page }) => {
     await page.goto('/');
-    const trigger = page.getByRole('link', { name: 'Search the Casebook' });
+    const trigger = page.getByRole('link', { name: 'Search or paste an error' });
     await expect(trigger).toBeVisible();
     await expect(trigger).toHaveAttribute('href', /\/search\/?/);
   });

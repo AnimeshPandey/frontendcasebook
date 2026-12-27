@@ -8,35 +8,16 @@
       <svg class="icon-lg" aria-hidden="true"><use href="#i-close"/></svg>
     </button>
   </div>
-  <ul class="mobile-nav-links">
-    <li>
-      <a href="{{ '/cases/' | url }}"{% if navActive == 'cases' %} aria-current="page"{% endif %}>Cases</a>
-    </li>
-    <li>
-      <a href="{{ '/guides/' | url }}"{% if navActive == 'guides' %} aria-current="page"{% endif %}>Guides</a>
-    </li>
-    <li>
-      <a href="{{ '/challenges/' | url }}"{% if navActive == 'challenges' %} aria-current="page"{% endif %}>Challenges</a>
-    </li>
-    <li>
-      <a href="{{ '/tools/' | url }}"{% if navActive == 'tools' %} aria-current="page"{% endif %}>Tools</a>
-    </li>
-    {% if collections.writing | length %}<li>
-      <a href="{{ '/writing/' | url }}"{% if navActive == 'writing' %} aria-current="page"{% endif %}>Writing</a>
-    </li>{% endif %}
-    <li>
-      <a href="{{ '/library/' | url }}"{% if navActive == 'library' %} aria-current="page"{% endif %}>Library</a>
-    </li>
-    <li>
-      <a href="{{ '/book/' | url }}"{% if navActive == 'book' %} aria-current="page"{% endif %}>Book</a>
-    </li>
-    <li>
-      <a href="{{ '/about/' | url }}"{% if navActive == 'about' %} aria-current="page"{% endif %}>About</a>
-    </li>
-    <li>
-      <a href="{{ '/account/' | url }}"{% if navActive == 'account' %} aria-current="page"{% endif %} data-casebook-auth-label>{{ 'Sign in' if site.api.enabled else 'Account' }}</a>
-    </li>
-  </ul>
+  {% for group in navGroups %}
+  <section class="mobile-nav-group" aria-labelledby="mobile-nav-{{ group.id }}">
+    <p class="mobile-nav-group__title" id="mobile-nav-{{ group.id }}">{{ group.label }}</p>
+    <ul class="mobile-nav-links" role="list">
+      {% for item in group.items %}{% if item.key != 'writing' or (collections.writing | length) %}
+      <li><a href="{{ item.href | url }}"{% if item.key == navHere %} aria-current="page"{% endif %}>{{ item.label }}</a></li>
+      {% endif %}{% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
   <div class="mobile-nav-footer">
     <div class="mobile-nav-prefs">
       <div class="prefs-cell">
@@ -55,6 +36,7 @@
         </div>
       </div>
     </div>
+    <a class="mobile-nav-account" href="{{ '/account/' | url }}"{% if navHere == 'account' %} aria-current="page"{% endif %} data-casebook-auth-label>{{ 'Sign in' if site.api.enabled else 'Account' }}</a>
     <button type="button" class="casey-mobile-open" data-casey-open-settings>Casey settings
       <svg aria-hidden="true"><use href="#i-chevron-up"/></svg>
     </button>

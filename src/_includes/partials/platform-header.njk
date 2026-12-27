@@ -1,3 +1,5 @@
+{# Four groups, search, preferences, account. The groups are data: src/_data/navGroups.json. #}
+{% set navHere = page.url | navCurrent(navActive, navGroups) %}
 <header class="platform-header platform-header--casebook">
   <div class="nav-inner">
     <a href="{{ '/' | url }}" class="nav-logo casebook-header__logo" aria-label="{{ site.name | default('The Frontend Casebook') }}, home">
@@ -5,42 +7,47 @@
     </a>
     <nav class="platform-header__nav" aria-label="Casebook navigation">
       <ul class="casebook-header__nav" role="list">
-        <li><a href="{{ '/cases/' | url }}"{% if navActive == 'cases' %} aria-current="page"{% endif %}>Cases</a></li>
-        <li><a href="{{ '/guides/' | url }}"{% if navActive == 'guides' %} aria-current="page"{% endif %}>Guides</a></li>
-        <li><a href="{{ '/challenges/' | url }}"{% if navActive == 'challenges' %} aria-current="page"{% endif %}>Challenges</a></li>
-        <li><a href="{{ '/tools/' | url }}"{% if navActive == 'tools' %} aria-current="page"{% endif %}>Tools</a></li>
-        {% if collections.writing | length %}<li><a href="{{ '/writing/' | url }}"{% if navActive == 'writing' %} aria-current="page"{% endif %}>Writing</a></li>{% endif %}
-        <li><a href="{{ '/library/' | url }}"{% if navActive == 'library' %} aria-current="page"{% endif %}>Library</a></li>
-        <li><a href="{{ '/book/' | url }}"{% if navActive == 'book' %} aria-current="page"{% endif %}>Book</a></li>
-        <li><a href="{{ '/about/' | url }}"{% if navActive == 'about' %} aria-current="page"{% endif %}>About</a></li>
-        <li><a href="{{ '/account/' | url }}"{% if navActive == 'account' %} aria-current="page"{% endif %} data-casebook-auth-label>{{ 'Sign in' if site.api.enabled else 'Account' }}</a></li>
+        {% for group in navGroups %}
+        <li class="nav-group" data-nav-group>
+          <button type="button" class="nav-group__btn" id="nav-btn-{{ group.id }}" popovertarget="nav-{{ group.id }}"{% for item in group.items %}{% if item.key == navHere %} data-here{% endif %}{% endfor %}>{{ group.label }}</button>
+          <div class="nav-group__panel" id="nav-{{ group.id }}" popover>
+            <ul role="list">
+              {% for item in group.items %}{% if item.key != 'writing' or (collections.writing | length) %}
+              <li><a href="{{ item.href | url }}"{% if item.key == navHere %} aria-current="page"{% endif %}><span class="nav-group__name">{{ item.label }}</span><span class="nav-group__about">{{ item.about }}</span></a></li>
+              {% endif %}{% endfor %}
+            </ul>
+          </div>
+        </li>
+        {% endfor %}
       </ul>
     </nav>
 
     <div class="nav-right">
+      <a href="{{ '/search/' | url }}" class="platform-icon-btn nav-search"{% if navHere == 'search' %} aria-current="page"{% endif %}>
+        <svg aria-hidden="true"><use href="#i-search"/></svg>
+        <span class="nav-search__text visually-hidden">Search or paste an error</span>
+        <kbd class="nav-search__key" data-mod-k aria-hidden="true">Ctrl K</kbd>
+      </a>
 
-      <div class="nav-utilities">
-        
-        <a href="{{ '/search/' | url }}" class="platform-icon-btn" aria-label="Search the Casebook"{% if navActive == 'search' %} aria-current="page"{% endif %}>
-          <svg aria-hidden="true"><use href="#i-search"/></svg>
-          <span class="platform-header__label">Search</span>
-        </a>
-        {% include "partials/casebook-preferences.njk" %}
-        <div class="casebook-prefs">
-          <button type="button" class="casebook-prefs__trigger casey-panel__trigger platform-icon-btn" id="casebook-prefs-btn"
-                  aria-expanded="false" aria-controls="casebook-prefs-menu"
-                  aria-haspopup="dialog"
-                  aria-label="Casey guide settings">
-            <img class="casey-panel__trigger-img" src="{{ '/assets/casey/junior/idle.webp' | url }}?v=__AP_BUILD_ID__" width="28" height="28" alt="" data-casey-trigger-avatar aria-hidden="true" />
-            <span class="platform-header__label">Casey</span>
-          </button>
-          <div id="casebook-prefs-menu" class="casebook-prefs__menu casey-panel__menu prefs-menu" role="dialog" aria-label="Casey guide settings" hidden>
-            {% include "partials/casey-companion-prefs.njk" %}
-          </div>
-          <div class="casebook-prefs__scrim" aria-hidden="true"></div>
+      <div class="casebook-prefs">
+        <button type="button" class="casebook-prefs__trigger casey-panel__trigger platform-icon-btn" id="casebook-prefs-btn"
+                aria-expanded="false" aria-controls="casebook-prefs-menu"
+                aria-haspopup="dialog"
+                aria-label="Theme and Casey settings">
+          <svg class="casebook-prefs__theme" aria-hidden="true"><use href="#i-theme"/></svg>
+          <img class="casey-panel__trigger-img" src="{{ '/assets/casey/junior/idle.webp' | url }}?v=__AP_BUILD_ID__" width="28" height="28" alt="" data-casey-trigger-avatar aria-hidden="true" />
+        </button>
+        <div id="casebook-prefs-menu" class="casebook-prefs__menu casey-panel__menu prefs-menu" role="dialog" aria-label="Theme and Casey settings" hidden>
+          {% set panelTheme = true %}
+          {% include "partials/casey-companion-prefs.njk" %}
         </div>
-        
+        <div class="casebook-prefs__scrim" aria-hidden="true"></div>
       </div>
+
+      <a href="{{ '/account/' | url }}" class="platform-icon-btn nav-account"{% if navHere == 'account' %} aria-current="page"{% endif %}>
+        <svg aria-hidden="true"><use href="#i-user"/></svg>
+        <span class="visually-hidden" data-casebook-auth-label>{{ 'Sign in' if site.api.enabled else 'Account' }}</span>
+      </a>
 
       <button id="hamburger" class="hamburger platform-icon-btn" aria-expanded="false" aria-controls="mobile-nav"
               aria-label="Open Casebook menu">
@@ -53,4 +60,3 @@
 <div id="nav-overlay" aria-hidden="true"></div>
 
 {% include "partials/mobile-nav-casebook.njk" %}
-

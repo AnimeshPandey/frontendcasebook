@@ -91,12 +91,44 @@ test.describe('Casebook hub', () => {
     await expect(page.locator('#track-filter')).toHaveValue('');
   });
 
-  test('header nav includes Cases, About, Sign in', async ({ page }) => {
+  test('the desktop header has four groups, search, preferences and account', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'phones use the menu');
     await page.goto('/');
-    const header = page.locator('header.platform-header, .platform-header').first();
-    await expect(header.getByRole('link', { name: 'Cases' })).toBeVisible();
-    await expect(header.getByRole('link', { name: 'About' })).toBeVisible();
+    const header = page.locator('.platform-header');
+    for (const name of ['Learn', 'Practise', 'Fix a bug', 'Read']) await expect(header.getByRole('button', { name })).toBeVisible();
+    await expect(header.getByRole('link', { name: 'Search or paste an error' })).toBeVisible();
     await expect(header.getByRole('link', { name: /sign in|account/i })).toBeVisible();
+    await expect(header.locator('a:visible, button:visible')).toHaveCount(8); // the logo and seven controls
+    await expect(page.locator('footer').getByRole('link', { name: 'About' })).toBeVisible();
+  });
+
+  test('a group opens on click, says so, and Escape or leaving it closes it', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'phones use the menu');
+    await page.goto('/');
+    const learn = page.getByRole('button', { name: 'Learn' });
+    const cases = page.locator('#nav-learn').getByRole('link', { name: /^Cases/ });
+    await expect(learn).toHaveAttribute('aria-expanded', 'false');
+    await learn.press('Enter');
+    await expect(cases).toBeVisible();
+    await expect(learn).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.press('Escape');
+    await expect(cases).toBeHidden();
+    await expect(learn).toBeFocused();
+    await learn.click();
+    await expect(cases).toBeVisible();
+    await page.getByRole('button', { name: 'Practise' }).click();
+    await expect(cases).toBeHidden();
+    await page.getByRole('button', { name: 'Practise' }).press('Enter');
+    await learn.press('Enter');
+    await page.locator('#casebook-prefs-btn').focus();
+    await expect(cases).toBeHidden();
+  });
+
+  test('every menu address answers', async ({ page, request }) => {
+    await page.goto('/');
+    const hrefs = await page.locator('.nav-group__panel a').evaluateAll((links) => links.map((a) => a.getAttribute('href')!));
+    expect(hrefs.length).toBeGreaterThan(18);
+    for (const href of hrefs) expect((await request.get(href)).status(), href).toBe(200);
   });
 
   test('the desktop header fits on one row at the narrowest desktop widths', async ({ page, isMobile }) => {
@@ -104,9 +136,9 @@ test.describe('Casebook hub', () => {
     await page.goto('/');
     for (const width of [1024, 1151, 1152]) {
       await page.setViewportSize({ width, height: 800 });
-      await expect(page.locator('header .casebook-header__nav').getByRole('link', { name: 'Guides' })).toBeVisible();
+      await expect(page.locator('header .casebook-header__nav').getByRole('button', { name: 'Read' })).toBeVisible();
       const fit = await page.evaluate(() => ({
-        rows: new Set([...document.querySelectorAll('.casebook-header__nav a')].map((a) => Math.round(a.getBoundingClientRect().top))).size,
+        rows: new Set([...document.querySelectorAll('.nav-group__btn')].map((a) => Math.round(a.getBoundingClientRect().top))).size,
         overflow: document.querySelector('.platform-header--casebook .nav-right')!.getBoundingClientRect().right - document.documentElement.clientWidth,
       }));
       expect(fit.rows, `${width}px`).toBe(1);

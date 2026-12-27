@@ -15,9 +15,11 @@ test('the top bar and the phone menu link the tools, marked current on a tool pa
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/tools/budget/');
   const nav = page.getByRole('navigation', { name: 'Casebook navigation' });
-  await expect(nav.getByRole('link', { name: 'Tools' })).toHaveAttribute('aria-current', 'page');
-  await expect(nav.getByRole('link', { name: 'Cases' })).not.toHaveAttribute('aria-current', 'page');
-  await expect(page.locator('#mobile-nav').getByRole('link', { name: 'Tools', includeHidden: true })).toHaveAttribute('aria-current', 'page');
+  await expect(nav.getByRole('button', { name: 'Fix a bug' })).toHaveAttribute('data-here', '');
+  await expect(nav.getByRole('button', { name: 'Learn' })).not.toHaveAttribute('data-here', '');
+  await expect(nav.getByRole('link', { name: /^Debugging tools/, includeHidden: true })).toHaveAttribute('aria-current', 'page');
+  await expect(nav.getByRole('link', { name: /^Cases/, includeHidden: true })).not.toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('#mobile-nav').getByRole('link', { name: 'Debugging tools', includeHidden: true })).toHaveAttribute('aria-current', 'page');
 });
 
 async function axeAllThemes(page: Page, scope = '.tool') {

@@ -325,6 +325,13 @@ module.exports = function (eleventyConfig) {
 
   /* ── Global data ── */
   eleventyConfig.addFilter('trackLabel', trackLabel);
+  // The menu item to mark: the longest one the address sits under, else the page's navActive.
+  eleventyConfig.addFilter('navCurrent', (url, active, groups) => {
+    const under = groups.flatMap((g) => g.items)
+      .filter((item) => String(url).startsWith(item.href))
+      .sort((a, b) => b.href.length - a.href.length)[0];
+    return under ? under.key : active || '';
+  });
   eleventyConfig.addFilter('num', (n) => Number(n).toLocaleString('en-US'));
   eleventyConfig.addFilter('caseCitations', (slug) => {
     const seen = new Map();
@@ -474,6 +481,10 @@ module.exports = function (eleventyConfig) {
     const d = new Date(dateStr);
     return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
   });
+
+  eleventyConfig.addFilter('inArea', (guides, area) => (guides || []).filter((g) => g.data.area === area));
+  // Reading time of a rendered page, at the 200 words a minute the cases use.
+  eleventyConfig.addFilter('readMinutes', (html) => Math.max(1, Math.ceil(String(html || '').replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length / 200)));
 
   /* Format ISO date as RFC 2822 for RSS */
   eleventyConfig.addFilter('rssDate', (dateStr) => {

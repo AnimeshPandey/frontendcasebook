@@ -393,7 +393,30 @@
     if (yr) yr.textContent = String(new Date().getFullYear());
   }
 
+  // The header groups are native popovers: they open, light-dismiss and close on Escape
+  // without this. This adds the state for screen readers and closes a group focus has left.
+  function initNavGroups() {
+    var groups = document.querySelectorAll('[data-nav-group]');
+    groups.forEach(function (group) {
+      var button = group.querySelector('[popovertarget]');
+      var panel = group.querySelector('[popover]');
+      if (!button || !panel || !panel.hidePopover) return;
+      button.setAttribute('aria-expanded', 'false');
+      panel.addEventListener('toggle', function (event) {
+        button.setAttribute('aria-expanded', String(event.newState === 'open'));
+      });
+      group.addEventListener('focusout', function (event) {
+        if (event.relatedTarget && !group.contains(event.relatedTarget) && panel.matches(':popover-open')) panel.hidePopover();
+      });
+      // A link to the page already open, or one the browser keeps in its back cache.
+      panel.addEventListener('click', function (event) {
+        if (event.target.closest('a')) panel.hidePopover();
+      });
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
+    initNavGroups();
     initMobileDrawer();
     initScrollSpy();
     initSectionRail();

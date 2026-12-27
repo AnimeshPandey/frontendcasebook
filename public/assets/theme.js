@@ -19,6 +19,7 @@
     document.querySelectorAll('.theme-menu-item[data-t]').forEach(function (el) {
       el.setAttribute('aria-selected', el.dataset.t === choice ? 'true' : 'false');
     });
+    document.querySelectorAll('input[name="theme-choice"]').forEach(function (el) { el.checked = el.value === choice; });
     document.querySelectorAll('.theme-pick-btn:not(.lang-pick-btn)').forEach(function (b) { b.setAttribute('aria-label', 'Theme: ' + name + '. Change'); });
     document.querySelectorAll('[data-theme-name]').forEach(function (s) { s.textContent = name; });
     var cs = document.querySelector('meta[name="color-scheme"]');
@@ -47,5 +48,8 @@
   mqDark.addEventListener('change', onSystem);
   mqMore.addEventListener('change', onSystem);
   window.applyTheme = applyTheme;
+  document.addEventListener('change', function (e) {
+    if (e.target.name === 'theme-choice') applyTheme(e.target.value, e.target.closest('label'));
+  });
   paint(stored() || system());
 })();
