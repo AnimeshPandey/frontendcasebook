@@ -10,7 +10,7 @@
 
   function setActiveHash(hash, replace) {
     if (!hash || hash.charAt(0) !== '#') return;
-    var url = hash + window.location.search;
+    var url = window.location.pathname + window.location.search + hash;
     if (history.replaceState && replace) {
       history.replaceState(null, '', url);
     } else if (history.pushState) {
@@ -136,13 +136,16 @@
     function setActive(id) {
       if (!id || id === activeId) return;
       activeId = id;
+      var linked = false;
       navLinks.forEach(function (a) {
         var href = a.getAttribute('href') || '';
         var hash = href.indexOf('#') >= 0 ? href.substring(href.indexOf('#')) : href;
         a.setAttribute('aria-current', hash === '#' + id ? 'true' : 'false');
+        if (hash === '#' + id) linked = true;
       });
       var newHash = '#' + id;
-      if (window.location.hash !== newHash) {
+      /* Only a section that the page's navigation points at belongs in the address. */
+      if (linked && window.location.hash !== newHash) {
         setActiveHash(newHash, true);
       }
     }
