@@ -9,8 +9,9 @@ const read = (name) => JSON.parse(fs.readFileSync(new URL(`../fixtures/${name}.j
 const engine = createEngine(buildIndex());
 const topCases = (query) => engine.find(query).results.filter((r) => r.doc.type === 'case').slice(0, 3).map((r) => r.doc.slug);
 
-// The reader's own queries, and a second set written before the engine and never tuned against.
-for (const [name, wantTop3, wantFirst] of [['bug-finder-queries', 1, 19 / 22], ['bug-finder-heldout', 0.9, 0.6]]) {
+// The reader's own queries; more written the same way as cases were added; and a set written before
+// the engine and never tuned against.
+for (const [name, wantTop3, wantFirst] of [['bug-finder-queries', 1, 19 / 22], ['bug-finder-more', 1, 0.7], ['bug-finder-heldout', 0.9, 0.6]]) {
   describe(name, () => {
     const set = read(name).filter((q) => q.expect.length);
     it('puts the right case in the top three', () => {
@@ -26,7 +27,7 @@ for (const [name, wantTop3, wantFirst] of [['bug-finder-queries', 1, 19 / 22], [
 
 describe('the engine', () => {
   it('always has something to offer for the queries in both sets', () => {
-    for (const { query } of [...read('bug-finder-queries'), ...read('bug-finder-heldout')]) assert.ok(engine.find(query).results.length, query);
+    for (const { query } of [...read('bug-finder-queries'), ...read('bug-finder-more'), ...read('bug-finder-heldout')]) assert.ok(engine.find(query).results.length, query);
   });
 
   it('holds up to hostile input', () => {
