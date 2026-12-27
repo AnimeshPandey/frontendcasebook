@@ -4,10 +4,10 @@ description: How text a model reads can steer what it does, why filtering is not
 order: 9
 checked: 2026-12-27
 sources:
-  - name: "OWASP LLM01:2025 Prompt Injection"
-    url: https://genai.owasp.org/llmrisk/llm01-prompt-injection/
-  - name: "OWASP LLM06:2025 Excessive Agency"
-    url: https://genai.owasp.org/llmrisk/llm062025-excessive-agency/
+  - name: "OWASP LLM01:2026 Prompt Injection"
+    url: https://genai.owasp.org/llm2026/llm012026-prompt-injection/
+  - name: "OWASP LLM03:2026 Excessive Agency"
+    url: https://genai.owasp.org/llm2026/llm032026-excessive-agency/
 cases:
   - prompt-injection-xss
   - prompt-injection-ui-input
@@ -18,7 +18,7 @@ related:
 
 ## In brief
 
-A model reads instructions and data as one stream of text. A web page, an email or a support ticket can contain words that the model follows. OWASP says it is unclear whether any method prevents this completely. So design for the case where it succeeds.
+A model reads instructions and data as one stream of text. A web page, an email or a support ticket can contain words that the model follows. OWASP says no reliable way to prevent this exists today. So design for the case where it succeeds.
 
 ## How it works
 
@@ -26,7 +26,7 @@ In a direct injection the user types the instructions. In an indirect one they a
 
 Data theft needs three things: hostile text reaches the model, the model holds something worth taking, and there is a way to send it out. Remove one and that theft fails. Other harm remains: an injection can still skew an answer, and a tool that deletes or pays needs no way out.
 
-OWASP's mitigations include giving the model the least privilege it needs, requiring a person's approval for high risk actions, separating and marking outside content, and testing with attacks. Enforce permissions in your code and in the systems behind the tools, not in the prompt.
+OWASP's mitigations include granting the least privilege per operation, requiring a person's confirmation before privileged, irreversible or externally visible actions, passing outside content through a separate labelled channel, and testing against attackers who know your defences. It also gives a floor, the Rule of Two, taken from Meta: an agent that can read untrusted input, reach sensitive data, and change state or communicate outside needs a person to approve each action. Enforce permissions in your code and in the systems behind the tools, not in the prompt.
 
 Save this as `gate.mjs`. It is a small version of one rule: after outside text has been read, anything that sends data out needs a person.
 
@@ -131,7 +131,7 @@ A dialog that says "Run the action?" gets clicked through. Show the exact recipi
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** Keep a set of attacks that grows with every new one found, run it on each prompt, model and tool change, and measure what the system did, not what the model said. Test the code boundary with a fake model that always tries the worst call.
+**Strong answer.** Keep a set of attacks that grows with every new one found, run it on each prompt, model and tool change, and measure what the system did, not what the model said. Test the code boundary with a fake model that always tries the worst call. A fixed set is not enough, so also have testers who know the defences try to get past them.
 
 **Follow-ups**
 
