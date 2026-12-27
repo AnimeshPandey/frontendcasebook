@@ -115,16 +115,19 @@ Call it with: {"tool": "write_file", "path": "...", "content": "..."}
     </figure>
     <figure>
       <figcaption>After: Host + Client + Server, proper three-layer separation</figcaption>
-      <p>The path checks stop mistakes and simple tricks. If something hostile can change the folders while the server runs, put the server in a sandbox too.</p>
+      <p>Start it with <code>WORKSPACE</code> set in the host's server configuration. The path checks stop mistakes and simple tricks. If something hostile can change the folders while the server runs, put the server in a sandbox too.</p>
       <pre><code>// ✓ MCP Server process: implements the tool with real execution
 import { McpServer } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { constants } from "node:fs";
-import { open, realpath } from "node:fs/promises";
+import { lstat, open, realpath } from "node:fs/promises";
 import path from "node:path";
 import * as z from "zod/v4";
 
-const root = await realpath(process.env.WORKSPACE ?? ".");
+// no default: a host may start this process in any folder, even "/"
+if (!process.env.WORKSPACE) throw new Error("Set WORKSPACE to the folder this server may write to");
+const root = await realpath(process.env.WORKSPACE);
+if (root === path.parse(root).root) throw new Error("WORKSPACE cannot be the whole disk");
 
 function createServer() {
   const server = new McpServer({ name: "file-server", version: "1.0.0" });
@@ -143,9 +146,15 @@ function createServer() {
         if (inside === ".." || inside.startsWith(".." + path.sep) || path.isAbsolute(inside)) {
           return reply(`Refused: ${name} is outside the workspace`, true);
         }
-        // O_NOFOLLOW: fail if the file itself is a symlink
-        const flags = constants.O_WRONLY | constants.O_CREAT | constants.O_TRUNC | constants.O_NOFOLLOW;
-        const file = await open(path.join(dir, path.basename(target)), flags);
+        const full = path.join(dir, path.basename(target));
+        const linked = await lstat(full).then(
+          (info) =&gt; info.isSymbolicLink(),
+          (error) =&gt; { if (error.code === "ENOENT") return false; throw error; }, // a new file
+        );
+        if (linked) return reply(`Refused: ${name} is a symlink`, true);
+        // O_NOFOLLOW closes the gap between that check and this open. Windows lacks it.
+        const flags = constants.O_WRONLY | constants.O_CREAT | constants.O_TRUNC | (constants.O_NOFOLLOW ?? 0);
+        const file = await open(full, flags);
         try {
           await file.writeFile(content, "utf-8");
         } finally {
@@ -246,6 +255,9 @@ test("write_file is listed, writes inside the workspace and refuses outside it",
   await symlink(os.tmpdir(), path.join(process.env.WORKSPACE, "out")); // a way out, if followed
   const escaped = await client.callTool({ name: "write_file", arguments: { path: "out/a.txt", content: "no" } });
   assert.equal(escaped.isError, true);
+  await symlink(path.join(os.tmpdir(), "elsewhere.txt"), path.join(process.env.WORKSPACE, "link.txt"));
+  const followed = await client.callTool({ name: "write_file", arguments: { path: "link.txt", content: "no" } });
+  assert.equal(followed.isError, true);
 
   await client.close();
   await handler.close();
