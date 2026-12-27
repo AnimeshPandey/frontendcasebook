@@ -26,6 +26,7 @@ const STORY = [
   'bundle-analyzer-chunk', 'use-effect-runs-twice', 'aria-live-polite-errors', 'fake-loading-progress', 'font-loading-cls', 'filtered-after-the-top-results',
   'one-query-forgot-the-tenant',
   'agent-wrote-outside-its-folder',
+  'the-button-that-only-worked-on-my-laptop',
 ];
 
 test('only story cases offer story mode', async ({ page }) => {
