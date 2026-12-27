@@ -21,7 +21,7 @@ A model call is billed by tokens in and tokens out, and its time grows mostly wi
 
 ## How it works
 
-Every response has a `usage` object. Cost is each kind of token times its price. The prices below are invented so that the arithmetic is easy to follow. Put in the real ones from the pricing page.
+Every response has a `usage` object. Cost is each kind of token times its price. The prices and multipliers below are examples. Take the prices and the cache read rate for your model from the pricing page.
 
 Save this as `cost.mjs`:
 
@@ -60,7 +60,7 @@ next call  0.0130
 
 The first cached call costs more than no cache at all. The second is far cheaper.
 
-For work nobody is waiting on, the Message Batches API charges half. A batch holds up to 100,000 requests or 256 MB, most finish within an hour, one that has not finished in 24 hours expires, and results can be downloaded for 29 days.
+For work nobody is waiting on, the Message Batches API charges half. A batch holds up to 100,000 requests or 256 MB, most finish within an hour, one that has not finished in 24 hours expires, and results can be downloaded for 29 days after the batch is created.
 
 For work somebody is waiting on, stream the answer. The total time is similar, but the first words arrive early, and the person can stop a wrong answer.
 
@@ -72,7 +72,7 @@ An agent that takes eight turns sends the growing conversation eight times. Cost
 
 ### Retries multiply
 
-A client retry, a library retry and a queue retry around one call can turn one failure into many paid calls. Retry in one place, with a limit.
+A client retry, a library retry and a queue retry around one call can turn one failure into many calls, some of them paid. Retry in one place, with a limit.
 
 ### A cheaper model that costs more
 

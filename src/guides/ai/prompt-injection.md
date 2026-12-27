@@ -24,7 +24,7 @@ A model reads instructions and data as one stream of text. A web page, an email 
 
 In a direct injection the user types the instructions. In an indirect one they arrive inside content the model fetches while doing an ordinary job. The second is the serious one, because the person using the product did nothing wrong.
 
-Harm needs a path: the model reads hostile text, holds something worth taking or can do something that matters, and has a way out. Remove any one and the injection goes nowhere.
+Data theft needs three things: hostile text reaches the model, the model holds something worth taking, and there is a way to send it out. Remove one and that theft fails. Other harm remains: an injection can still skew an answer, and a tool that deletes or pays needs no way out.
 
 OWASP's mitigations include giving the model the least privilege it needs, requiring a person's approval for high risk actions, separating and marking outside content, and testing with attacks. Enforce permissions in your code and in the systems behind the tools, not in the prompt.
 
@@ -42,7 +42,7 @@ function createGate() {
   let tainted = false;
   return {
     check(name, approved = false) {
-      const tool = TOOLS[name];
+      const tool = Object.hasOwn(TOOLS, name) ? TOOLS[name] : undefined;
       if (!tool) return 'refused: unknown tool';
       if (tool.sendsOut && tainted && !approved) return 'needs approval';
       if (tool.untrustedResult) tainted = true;
@@ -59,7 +59,7 @@ console.log('send after a person agreed:', gate.check('send_email', true));
 console.log('a tool that does not exist:', gate.check('delete_everything'));
 ```
 
-It runs the first send, then reads a ticket, then holds the second send until a person agrees. An unknown tool is refused.
+It runs the first send, then reads a ticket, then holds the second send until a person agrees. An unknown tool is refused. The `approved` flag here covers only the tool call: in a real system, tie the approval to the exact recipient and content the person saw.
 
 This gate is coarse, which is its strength and its cost. It does not try to judge whether the text was hostile.
 
@@ -75,7 +75,7 @@ A reading assistant connects with an account that can also delete. Give each too
 
 ### The quiet way out
 
-Sending email is obvious. A model that can put a link or an image URL into its answer can also send data to a server, if your page loads it. Render model output as untrusted: restrict image and link targets.
+Sending email is obvious. A model that can put a link or an image URL into its answer can also send data to a server, if your page loads it or a person clicks it. Render model output as untrusted: restrict image and link targets.
 
 ### Approval that means nothing
 

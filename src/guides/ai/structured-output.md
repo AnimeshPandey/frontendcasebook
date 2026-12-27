@@ -34,9 +34,10 @@ function readOrder(response) {
   const text = response.content.find((block) => block.type === 'text')?.text;
   let order;
   try { order = JSON.parse(text); } catch { return { ok: false, why: 'not JSON' }; }
+  if (typeof order !== 'object' || order === null) return { ok: false, why: 'not an object' };
   // the schema fixes the shape; these rules are ours to check
   if (!Number.isInteger(order.quantity) || order.quantity < 1 || order.quantity > 100) return { ok: false, why: 'quantity out of range' };
-  if (order.note !== null && order.note.length > 200) return { ok: false, why: 'note too long' };
+  if (order.note !== null && (typeof order.note !== 'string' || order.note.length > 200)) return { ok: false, why: 'note missing or too long' };
   return { ok: true, order };
 }
 
@@ -69,7 +70,7 @@ The documentation says string lengths and some keywords are not enforced. Ranges
 
 ### The model invents a missing value
 
-A required string with nothing to put in it gets something. Allow `null` when the input may not contain the value, and treat `null` as "ask the person".
+A required string with nothing to put in it may get a made up value. On Claude 5.5 and earlier, an `enum` value can also come back with different capitals, so compare without them or check in your code. Allow `null` when the input may not contain the value, and treat `null` as "ask the person".
 
 ## Trade-offs
 
