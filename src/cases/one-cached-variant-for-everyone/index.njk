@@ -1,0 +1,211 @@
+---
+description: "An A/B test ran for two weeks and found no difference. A shared cache had been handing one variant to both groups. Put what differs into the cache key."
+slug: one-cached-variant-for-everyone
+story: true
+relatedCases:
+  - slug: cache-control-static
+  - slug: ab-test-peeking
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Two groups, one page</h2>
+  <div class="tone-junior">
+    <p>
+      Priya's team tested a new pricing page. Half the visitors were meant to see the old one and half the new one. Each visitor's group was worked out from their id. A cache in front of the server saved the first page it built and gave it to everyone who came next.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The pricing page was rendered per variant on the server and cached at the edge by URL. Both variants share one URL, so whichever was built first after an expiry went to both groups. Checkout is never cached, and it tagged each purchase with the buyer's assigned group.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The response varied by assignment and the cache key did not. The experiment compared two groups that had been shown the same pages.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">The report groups people by the variant they were assigned, whatever page they were served. What difference between the groups does it find?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A large win for B, because B was cached more often</button>
+    <button class="case-check__opt" data-correct>About none, because both groups saw the same mix of pages</button>
+    <button class="case-check__opt">A large win for A, because A is the familiar page</button>
+  </div>
+  <p class="case-check__why">What someone saw did not depend on their group, so the groups behave alike whatever the pages are worth.</p>
+</div>
+  <p>The team read "no difference" as "the new page does not help" and dropped it.</p>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A cache matches on its key</h2>
+  <div class="tone-junior">
+    <p>
+      A shared cache stores one answer and hands it to many people. It decides that two requests want the same answer by comparing a key. If something changes the page and is not in the key, the cache cannot know.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The key is at least the method and the URL. <code>Vary</code> adds named request headers to it. Anything else that shapes the body, such as a group read from a cookie, has to be put in the key by you, or the response must not be shared.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The assignment has to happen before the cache lookup. Code at the origin never runs for a hit, so it can neither choose the page nor record that it was seen.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">If it changes the page, it belongs in the cache key.</p>
+  <p class="case-pin__src">Source: <a href="https://www.rfc-editor.org/rfc/rfc9111.html" rel="noopener noreferrer">RFC 9111, HTTP caching</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The log that should have warned them</h2>
+  <p>
+    The team is invented, and the mistake is a common one. The server wrote one line each time it built the pricing page: the visitor and the variant. Nobody read that log, because the report grouped purchases by the assigned variant.
+  </p>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">The page is served from the cache 99 times out of 100. Who is in that log?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Every visitor twice, once at the cache and once at the server</button>
+    <button class="case-check__opt">Every visitor once, since the cache passes each request along</button>
+    <button class="case-check__opt" data-correct>Only the few visitors whose own request built the page</button>
+  </div>
+  <p class="case-check__hint">Which code runs when the answer comes from the cache?</p>
+  <p class="case-check__why">A hit never reaches the server, so no line is written. The counted visitors are whoever happened to arrive after an expiry.</p>
+</div>
+  <div class="tone-junior">
+    <p>Most visitors were never counted at all.</p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The log held a small fraction of the people in the report. Comparing those two numbers would have shown the fault on the first day.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Exposure logged at render time measures cache misses. Record the view where it happens: at the edge after the variant is chosen, or from the browser once the variant is on screen.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A cache keyed by URL (broken) vs. a cache keyed by URL and variant (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Send four visitors through</h2>
+  <div class="tone-junior">
+    <p>
+      Switch to "Cache by address" and see who gets which page. Change who arrives first. Then switch back to the fix.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The visitor who arrives first decides what the cache holds. Testing alone, you are always first, so your variant looks right.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The demo is a model of a cache in your browser, not a CDN. It keeps entries for ever and keys on a string. Check how your own cache builds its key.
+    </p>
+  </div>
+
+  {% demo {"title":"Four visitors and a shared cache: keyed by address (broken) or by address and variant (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> Keyed by address alone, two of four visitors see the other group's page and only one view is logged. Keyed by variant and logged on every view, all four see their own page and four views are logged.","broken":"Cache by address","fixed":"Key by variant","label":"Showing: Key by variant"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Choose, look up, then record</h2>
+  <div class="tone-junior">
+    <p>
+      Pick the group first. Look in the cache for that group's page. Count the view every time, cached or not.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>This runs in front of the cache, for example in an edge function:</p>
+    <pre class="case-code"><code>export function serve(request, { cache, assign, render, expose }) {
+  const variant = assign(request.visitor);
+  const key = `${request.method} ${request.url} variant=${variant}`;
+  let body = cache.get(key);
+  if (body === undefined) {
+    body = render(variant);
+    cache.set(key, body);
+  }
+  expose(request.visitor, variant); // every view, cached or not
+  return body;
+}</code></pre>
+    <p>
+      The key holds the variant and not the visitor, so there are two entries, not one per person. The body must not contain anything personal.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <ul>
+      <li>Tell caches downstream what you mean. If a cache you cannot key by variant sits between your code and the browser, mark the response <code>Cache-Control: private</code> so that it does not store it.</li>
+      <li><code>Vary: Cookie</code> is rarely the answer: every different cookie header is a new entry.</li>
+      <li>Check the split before reading a result. Assigned counts, exposure counts and the planned share should agree.</li>
+      <li>Before trusting an experiment platform, run an A/A test through the real path: two identical variants should show no mismatch.</li>
+      <li>Apply the same thinking to locale, currency and sign in state. Each changes the page and is easy to leave out of a key.</li>
+    </ul>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+<h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What does a shared cache use to decide that a stored page fits a new request?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The body it would get by asking the origin server again</button>
+    <button class="case-check__opt" data-correct>A key made from the method, the URL and any varying headers</button>
+    <button class="case-check__opt">The visitor's account, read from whatever cookies they send</button>
+  </div>
+  <p class="case-check__why">It never asks the origin on a hit, and it reads cookies only if told to.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">You want the pricing page cached and tested. What goes in the key?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The variant, chosen before the cache is asked for the page</button>
+    <button class="case-check__opt">The visitor's id, so that each person has a private entry</button>
+    <button class="case-check__opt">The time of the request, so that no entry is reused by others</button>
+  </div>
+  <p class="case-check__why">Two variants make two entries. A key per person or per moment stops caching.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">What would have shown this fault before the two weeks were over?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Running the unit tests for both of the page templates again</button>
+    <button class="case-check__opt">Waiting for more visitors so that the result grows clearer</button>
+    <button class="case-check__opt" data-correct>Comparing the number of views logged with the visitor count</button>
+  </div>
+  <p class="case-check__why">Far fewer views than visitors means most people never reached your code, whatever the result says.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A cache gives the same page to everyone unless you tell it what differs.</div>
+        <div class="tone-mid">Put the variant in the key, choose it before the lookup and log every view.</div>
+        <div class="tone-staff">Verify assignment and exposure through the real delivery path before believing any result, including "no difference".</div>
+      </li>
+    </ul>
+  </div>
+</section>
