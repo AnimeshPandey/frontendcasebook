@@ -13,7 +13,7 @@ sources:
 related:
   - backend/transactions-and-isolation
   - backend/timeouts-retries-and-breakers
-  - backend/logs-metrics-traces
+  - backend/node-graceful-shutdown
 ---
 
 ## In brief
