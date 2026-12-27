@@ -1,0 +1,213 @@
+---
+description: "Maximum update depth exceeded, or Too many re-renders: an effect depends on a new object every render, or a handler is called instead of passed."
+slug: maximum-update-depth-exceeded
+story: true
+relatedCases:
+  - slug: use-effect-runs-twice
+  - slug: stale-closure-use-effect
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The fan spins up</h2>
+  <div class="tone-junior">
+    <p>
+      Dev adds a status filter to an order list. The list shows, the laptop fan starts, and the console fills with <code>Maximum update depth exceeded</code>.
+    </p>
+    <p>
+      The filter works. It just never stops working.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      An effect copies the filtered orders into state. One of its dependencies is an object written in the component body, so it is new on every render. The effect runs, sets state, renders, and runs again.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The same mistake shows up as three different messages depending on where the update is made, and one of them is only a console warning while the page keeps burning CPU.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">An effect with <code>[filter]</code> sets state, and <code>filter</code> is <code>{ status }</code> written in the body. What happens?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It runs once, because status has not changed</button>
+    <button class="case-check__opt" data-correct>It runs after every render, without end</button>
+    <button class="case-check__opt">React compares the fields and stops it</button>
+  </div>
+  <p class="case-check__why">React compares each dependency with <code>Object.is</code>. Two objects with the same fields are still two objects.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A new object is a changed dependency</h2>
+  <div class="tone-junior">
+    <p>
+      React runs the effect again when something in its list has changed. Writing <code>{ status }</code> makes a brand new object each time, so React sees a change each time.
+    </p>
+    <p>
+      The best fix is often to delete the effect and the extra state, and just calculate the list.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Dependencies are compared with <code>Object.is</code>. Objects, arrays and functions made during render are new every time. Depend on the primitive fields, move the object inside the effect, or, when the value only derives from props and state, compute it while rendering.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Read the message to find the place. <code>Too many re-renders</code>: state is set during render, often by a handler that was called. <code>Maximum update depth exceeded</code> as a thrown error: a layout effect or <code>componentDidUpdate</code> loop. The same words as a console warning: a passive effect loop, which React does not stop.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">If your effect runs in an infinite cycle, it is updating state, and that state leads to a render that changes its dependencies.</p>
+  <p class="case-pin__src">Source: <a href="https://react.dev/reference/react/useEffect" rel="noopener noreferrer">React: useEffect</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The fix that added a ref</h2>
+  <div class="tone-junior">
+    <p>
+      The team is invented, and the mistake is a common one. Dev removed the dependency list to see if it helped. It ran after every render, which was worse.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>This was the loop, and this replaced it:</p>
+    <pre class="case-code"><code>// loops: filter is a new object on every render
+const filter = { status };
+useEffect(() =&gt; {
+  setVisible(orders.filter((o) =&gt; o.status === filter.status));
+}, [orders, filter]);
+
+// no state and no effect
+const visible = orders.filter((o) =&gt; o.status === status);</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A colleague first silenced it with a ref that let the effect run once. The list then ignored every later change of filter. A guard that stops a loop without removing its cause usually trades a loud bug for a quiet one.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">A page fails with "Too many re-renders" as soon as it loads. Which line is the fault?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>&lt;button onClick={() =&gt; setOpen(true)}&gt;</code></button>
+    <button class="case-check__opt" data-correct><code>&lt;button onClick={setOpen(true)}&gt;</code></button>
+    <button class="case-check__opt"><code>&lt;button onClick={openPanel}&gt;</code></button>
+  </div>
+  <p class="case-check__hint">Which one runs before anyone clicks?</p>
+  <p class="case-check__why">That line calls <code>setOpen</code> while rendering, which renders again, which calls it again. Pass a function.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">An effect depending on a new object runs without end (broken) vs. depending on a string it runs once (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Count the runs</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Render the list" on each side.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      This is a model of the comparison rule, not React itself, and it gives up after 50 runs so that your tab stays usable.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      React prints its warning for a passive effect loop in development builds and keeps running the effect.
+    </p>
+  </div>
+
+  {% demo {"title":"How many times an effect runs when its dependency is a new object (broken) or a string (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It counts how many times an effect runs with each kind of dependency.","broken":"Object dependency","fixed":"String dependency","label":"Showing: String dependency"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Three messages, three places</h2>
+  <div class="tone-junior">
+    <p>
+      Pass the function, do not call it: <code>onClick={save}</code> or <code>onClick={() =&gt; save(id)}</code>.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>// keep the effect, depend on the value inside the object
+useEffect(() =&gt; {
+  const connection = connect({ roomId });
+  return () =&gt; connection.close();
+}, [roomId]);</code></pre>
+    <p>Build the object inside the effect, so the dependency is the string.</p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      These messages were reproduced with React 19.3.1 in development. A production build reports thrown errors as short codes. Do not switch off the exhaustive dependencies lint rule to stop a loop: it hides the missing value and the loop comes back as stale data.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Why does an object dependency rerun the effect?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">React compares the fields and finds a change</button>
+    <button class="case-check__opt" data-correct>It is a new object, compared by identity</button>
+    <button class="case-check__opt">Objects are always compared twice</button>
+  </div>
+  <p class="case-check__why">Object.is is true only for the very same object.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What does <code>onClick={save()}</code> do when save sets state?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Saves when the button is clicked</button>
+    <button class="case-check__opt" data-correct>Runs during render, and can loop</button>
+    <button class="case-check__opt">Fails to compile</button>
+  </div>
+  <p class="case-check__why">The call happens while React is rendering the button.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A list is filtered from props. Where should the result live?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Nowhere: calculate it while rendering</button>
+    <button class="case-check__opt">In state, updated by an effect</button>
+    <button class="case-check__opt">In a ref that an effect writes</button>
+  </div>
+  <p class="case-check__why">Derived values need no state, so there is nothing to keep in step.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Calculate what you can. Pass handlers, do not call them.</div>
+        <div class="tone-mid">Depend on primitives, build objects inside the effect, derive instead of syncing.</div>
+        <div class="tone-staff">Let the message point to the place, and remove the cause, not the second run.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
