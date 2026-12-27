@@ -2,7 +2,7 @@
 layout: layouts/casebook-layout.njk
 navActive: search
 title: "Search"
-description: Search cases and the reading library.
+description: Paste an error or describe a bug and find the case that shows it.
 noindex: true
 hubStyles: true
 slug: search
@@ -14,7 +14,7 @@ permalink: /search/index.html
   <header class="casebook-hub__hero">
     <h1 class="casebook-hub__title">Search</h1>
     <p class="casebook-hub__subtitle">
-      Search across cases and the reading library.
+      Paste an error or say what you see.
       <a href="{{ '/cases/' | url }}">←&nbsp;Interactive cases</a>
     </p>
   </header>
@@ -27,7 +27,7 @@ permalink: /search/index.html
       type="search"
       id="casebook-search-input"
       class="casebook-search__input"
-      placeholder="Cases and articles"
+      placeholder="Paste an error or say what you see"
       autocomplete="off"
       aria-describedby="casebook-search-count"
       data-clearable="Clear search"
@@ -36,7 +36,48 @@ permalink: /search/index.html
 
   <p id="casebook-search-count" class="casebook-search__count" aria-live="polite"></p>
 
-  <ul id="casebook-search-results" class="casebook-search__results" role="list"></ul>
+  <p id="casebook-search-paste" class="casebook-search__paste" role="status" hidden></p>
+
+  <div id="casebook-search-results"></div>
+
+  <div id="casebook-search-help" class="casebook-search__help" hidden>
+    <h2 class="casebook-search__group">Narrow it down</h2>
+    <p>Pick an area, or add what you know.</p>
+    <ul class="casebook-search__chips" role="list" aria-label="Areas">
+      <li><button type="button" class="casebook-search__chip" data-say="layout shift">Layout</button></li>
+      <li><button type="button" class="casebook-search__chip" data-say="scroll">Scrolling</button></li>
+      <li><button type="button" class="casebook-search__chip" data-say="keyboard focus">Focus and keyboard</button></li>
+      <li><button type="button" class="casebook-search__chip" data-say="form input">Forms</button></li>
+      <li><button type="button" class="casebook-search__chip" data-say="stale state">State</button></li>
+      <li><button type="button" class="casebook-search__chip" data-say="request fails">Network</button></li>
+      <li><button type="button" class="casebook-search__chip" data-say="old version after deploy">Caching and deploys</button></li>
+      <li><button type="button" class="casebook-search__chip" data-say="re-render">Rendering</button></li>
+      <li><button type="button" class="casebook-search__chip" data-say="bundle build">Build</button></li>
+      <li><button type="button" class="casebook-search__chip" data-say="script injection">Security</button></li>
+      <li><button type="button" class="casebook-search__chip" data-say="streaming answer">Streaming AI</button></li>
+    </ul>
+    <p id="help-see">What do you see?</p>
+    <ul class="casebook-search__chips" role="list" aria-labelledby="help-see">
+      <li><button type="button" class="casebook-search__chip" data-add="click does nothing">Nothing happens</button></li>
+      <li><button type="button" class="casebook-search__chip" data-add="stale data">Old or wrong data</button></li>
+      <li><button type="button" class="casebook-search__chip" data-add="layout shift">Things jump</button></li>
+      <li><button type="button" class="casebook-search__chip" data-add="error">An error in the console</button></li>
+    </ul>
+    <p id="help-where">Where?</p>
+    <ul class="casebook-search__chips" role="list" aria-labelledby="help-where">
+      <li><button type="button" class="casebook-search__chip" data-add="on phone">On phones</button></li>
+      <li><button type="button" class="casebook-search__chip" data-add="safari">In Safari</button></li>
+      <li><button type="button" class="casebook-search__chip" data-add="list">In a list or table</button></li>
+    </ul>
+    <p id="help-when">When?</p>
+    <ul class="casebook-search__chips" role="list" aria-labelledby="help-when">
+      <li><button type="button" class="casebook-search__chip" data-add="on page load">While loading</button></li>
+      <li><button type="button" class="casebook-search__chip" data-add="typing">While typing</button></li>
+      <li><button type="button" class="casebook-search__chip" data-add="after deploy">After a deploy</button></li>
+      <li><button type="button" class="casebook-search__chip" data-add="back button">After going back</button></li>
+    </ul>
+    <p><a href="{{ '/errors/' | url }}">Read every error and symptom</a></p>
+  </div>
 
   <div id="casebook-search-empty" class="hub-empty" hidden aria-live="polite">
     <div class="casey-avatar-frame hub-empty__avatar" data-casey-tier="junior">
@@ -54,6 +95,5 @@ permalink: /search/index.html
 <script type="application/json" id="search-live-cases">{{ liveCases | dump | safe }}</script>
 {% include 'partials/casey-companion-lines.njk' %}
 <script src="{{ '/assets/js/casey-companion.js' | url }}" defer></script>
-<script src="{{ '/assets/js/casebook-search.js' | url }}" defer></script>
-<script src="{{ '/assets/js/casebook-search-page.js' | url }}" defer></script>
+<script type="module" src="{{ '/assets/js/casebook-search-page.mjs' | url }}"></script>
 <script src="{{ '/assets/js/input-clear.js' | url }}" defer></script>

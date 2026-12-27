@@ -27,9 +27,18 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MANIFEST_PATH = path.join(ROOT, 'src/_data/manifest.json');
 const LIBRARY_PATH = path.join(ROOT, 'src/_data/library-entries.json');
 const OUT_PATH = path.join(ROOT, 'src/assets/search-index.json');
+const require = createRequire(import.meta.url);
+const data = (name) => JSON.parse(fs.readFileSync(path.join(ROOT, `src/_data/${name}.json`), 'utf8'));
 
 function buildCaseEntries(manifest) {
+  const symptoms = data('symptoms');
+  const says = new Map(require('../lib/error-messages.json').map((g) => [g.slug, g.says]));
+  const aliases = data('searchAliases');
   return manifest.cases.filter((c) => c.status !== 'merged').map((c) => ({
+    // Only live cases carry what a reader would search by: a planned page has nothing to open.
+    ...(c.status === 'live' && symptoms[c.slug] ? { symptoms: symptoms[c.slug].map((s) => s.text) } : {}),
+    ...(c.status === 'live' && says.has(c.slug) ? { errors: says.get(c.slug) } : {}),
+    ...(c.status === 'live' && aliases[c.slug] ? { aliases: aliases[c.slug] } : {}),
     type: 'case',
     slug: c.slug,
     title: c.title,
@@ -56,7 +65,13 @@ function buildLibraryEntries(entries) {
 function buildBookEntries() {
   const p = path.join(ROOT, 'src/_data/fdm/chapters.json');
   if (!fs.existsSync(p)) return [];
+  const keywords = new Map();
+  const concepts = path.join(ROOT, 'src/_data/fdm/concepts.json');
+  if (fs.existsSync(concepts)) {
+    for (const c of JSON.parse(fs.readFileSync(concepts, 'utf8'))) keywords.set(c.chapter, [...(keywords.get(c.chapter) || []), c.concept]);
+  }
   return JSON.parse(fs.readFileSync(p, 'utf8')).map((c) => ({
+    ...(keywords.has(c.num) ? { keywords: keywords.get(c.num) } : {}),
     type: 'book',
     slug: c.slug,
     title: `${c.num} · ${c.title}`,
@@ -67,7 +82,7 @@ function buildBookEntries() {
 }
 
 function buildGuideEntries() {
-  const matter = createRequire(import.meta.url)('gray-matter');
+  const matter = require('gray-matter');
   const dir = path.join(ROOT, 'src/guides');
   const areas = new Map(JSON.parse(fs.readFileSync(path.join(ROOT, 'src/_data/guideAreas.json'), 'utf8')).map((a) => [a.id, a.title]));
   return fs.readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('.md')).sort().map((f) => {
@@ -78,20 +93,25 @@ function buildGuideEntries() {
   });
 }
 
-function main() {
+export function buildIndex() {
   const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
   const library = JSON.parse(fs.readFileSync(LIBRARY_PATH, 'utf8'));
-
-  const out = {
+  return {
     cases: buildCaseEntries(manifest),
     library: buildLibraryEntries(library),
     book: buildBookEntries(),
     guides: buildGuideEntries(),
+    errors: require('../src/_data/toolCases.js').errors,
+    synonyms: data('searchSynonyms'),
   };
-
-  fs.mkdirSync(path.dirname(OUT_PATH), { recursive: true });
-  fs.writeFileSync(OUT_PATH, JSON.stringify(out) + '\n');
-  console.log(`✓ Wrote ${OUT_PATH} (${out.cases.length} cases, ${out.library.length} library entries, ${out.book.length} book chapters, ${out.guides.length} guides)`);
 }
 
-main();
+function main() {
+  const out = buildIndex();
+  fs.mkdirSync(path.dirname(OUT_PATH), { recursive: true });
+  fs.writeFileSync(OUT_PATH, JSON.stringify(out) + '\n');
+  const size = Math.round(fs.statSync(OUT_PATH).size / 1024);
+  console.log(`✓ Wrote ${OUT_PATH} (${out.cases.length} cases, ${out.library.length} library entries, ${out.book.length} book chapters, ${out.guides.length} guides, ${size} KB)`);
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) main();

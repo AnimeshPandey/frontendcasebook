@@ -1,135 +1,92 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
-import vm from 'vm';
+import fs from 'node:fs';
+import { createSearch } from '../../src/assets/js/casebook-search.mjs';
+import { createEngine, detectPaste, oneEditApart, shape, stem, words } from '../../src/assets/js/search-engine.mjs';
+import { buildIndex } from '../../scripts/build-search-index.mjs';
 
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const SRC = fs.readFileSync(path.join(ROOT, 'src/assets/js/casebook-search.js'), 'utf8');
+const read = (name) => JSON.parse(fs.readFileSync(new URL(`../fixtures/${name}.json`, import.meta.url), 'utf8'));
+const engine = createEngine(buildIndex());
+const topCases = (query) => engine.find(query).results.filter((r) => r.doc.type === 'case').slice(0, 3).map((r) => r.doc.slug);
 
-const FIXTURE_INDEX = {
-  cases: [
-    { type: 'case', slug: 'flex-min-width-zero', title: 'flex: min-width: 0 Saves Dashboards', track: 'css-layout', principle: 'Flexbox', tier: 'free', status: 'idea', url: null },
-    { type: 'case', slug: 'capture-vs-bubble', title: 'Capture vs Bubble: Who Wins?', track: 'browser-dom', principle: 'Event phases', tier: 'free', status: 'idea', url: null },
-    { type: 'case', slug: 'key-prop-identity', title: 'Keys Are Identity, Not Index', track: 'react', principle: 'Reconciliation', tier: 'free', status: 'live', url: '/cases/key-prop-identity/' },
-  ],
-  library: [
-    { type: 'library', slug: 'some-flexbox-article', title: 'Deep dive into Flexbox layout', company: 'Example Co', track: 'css-layout', url: 'https://example.com/flexbox', mapsToSlug: null },
-  ],
-};
-
-function makeSandbox(fetchImpl) {
-  const win = {};
-  const ctx = vm.createContext({
-    window: win,
-    fetch: fetchImpl,
+// The reader's own queries, and a second set written before the engine and never tuned against.
+for (const [name, wantTop3, wantFirst] of [['bug-finder-queries', 1, 19 / 22], ['bug-finder-heldout', 0.9, 0.6]]) {
+  describe(name, () => {
+    const set = read(name).filter((q) => q.expect.length);
+    it('puts the right case in the top three', () => {
+      const missed = set.filter((q) => !topCases(q.query).some((slug) => q.expect.includes(slug))).map((q) => q.query);
+      assert.ok(1 - missed.length / set.length >= wantTop3, `missed: ${missed.join(' | ')}`);
+    });
+    it('puts it first often enough', () => {
+      const first = set.filter((q) => q.expect.includes(topCases(q.query)[0])).length;
+      assert.ok(first / set.length >= wantFirst, `${first} of ${set.length} first`);
+    });
   });
-  vm.runInContext(SRC, ctx);
-  return win.CasebookSearch;
 }
 
-function fetchResolving(data) {
-  return () => Promise.resolve({ ok: true, json: () => Promise.resolve(data) });
-}
-
-describe('CasebookSearch', () => {
-  it('exposes search() and loadIndex() on window.CasebookSearch', () => {
-    const api = makeSandbox(fetchResolving(FIXTURE_INDEX));
-    assert.equal(typeof api.search, 'function');
-    assert.equal(typeof api.loadIndex, 'function');
+describe('the engine', () => {
+  it('always has something to offer for the queries in both sets', () => {
+    for (const { query } of [...read('bug-finder-queries'), ...read('bug-finder-heldout')]) assert.ok(engine.find(query).results.length, query);
   });
 
-  it('empty or whitespace query resolves to an empty array without fetching', async () => {
-    let fetchCalled = false;
-    const api = makeSandbox(() => { fetchCalled = true; return fetchResolving(FIXTURE_INDEX)(); });
-    const results = await api.search('   ');
-    // results is an array from inside the vm context — compare by length,
-    // not deepEqual against an outer-realm [] literal (vm.createContext
-    // gives inner-realm arrays a different identity than outer-realm ones,
-    // which deepEqual/deepStrictEqual treats as unequal despite both being
-    // empty arrays).
-    assert.equal(results.length, 0);
-    assert.equal(fetchCalled, false);
+  it('holds up to hostile input', () => {
+    const trace = `TypeError: x is not a function\n${'    at render (https://a.example/assets/app.3f9a1c2b7d.js:1:2345)\n'.repeat(120)}`;
+    for (const query of ['', '   ', '!!!???', '🔥🔥🔥', 'страница не загружается', '<img src=x onerror=alert(1)>', 'a'.repeat(5000), trace]) {
+      const found = engine.find(query);
+      assert.ok(Array.isArray(found.results), query.slice(0, 40));
+    }
+    assert.equal(engine.find('!!!???').results.length, 0);
+    assert.equal(engine.find('zzznonexistentqueryzzz').results.length, 0);
   });
 
-  it('finds a case by exact title substring', async () => {
-    const api = makeSandbox(fetchResolving(FIXTURE_INDEX));
-    const results = await api.search('flexbox');
-    const slugs = results.map((r) => r.doc.slug);
-    assert.ok(slugs.includes('flex-min-width-zero'));
+  it('forgives one slip and finishes a half typed word', () => {
+    assert.ok(topCases('hydratoin mismatch').includes('hydration-two-trees'));
+    assert.ok(engine.find('flexb').results.length > 0);
   });
 
-  it('ranks an exact title match above a partial match', async () => {
-    const api = makeSandbox(fetchResolving(FIXTURE_INDEX));
-    const results = await api.search('capture vs bubble: who wins?');
-    assert.equal(results[0].doc.slug, 'capture-vs-bubble');
+  it('says when it is only guessing', () => {
+    assert.equal(engine.find('my sandwich is cold in the morning').strong, false);
+    assert.equal(engine.find('ResizeObserver loop completed with undelivered notifications').strong, true);
   });
 
-  it('ranks a live case above an idea-status case when their scores would otherwise tie', async () => {
-    // Both docs match only on track (same track string, same length —
-    // identical score contribution), isolating the live-case tiebreak bonus.
-    const tieIndex = {
-      cases: [
-        { type: 'case', slug: 'idea-one', title: 'Something Unrelated', track: 'testing-quality', principle: 'X', tier: 'free', status: 'idea', url: null },
-        { type: 'case', slug: 'live-one', title: 'Something Else Unrelated', track: 'testing-quality', principle: 'Y', tier: 'free', status: 'live', url: '/cases/live-one/' },
-      ],
-      library: [],
-    };
-    const api = makeSandbox(fetchResolving(tieIndex));
-    const results = await api.search('testing-quality');
-    assert.equal(results.length, 2);
-    assert.equal(results[0].doc.slug, 'live-one');
+  it('splits, stems and compares words', () => {
+    assert.equal(stem('scrolling'), stem('scrolls'));
+    assert.equal(stem('cached'), stem('caching'));
+    assert.ok(words('ChunkLoadError').includes('chunk'));
+    assert.ok(words('z-index').includes('zindex'));
+    assert.ok(oneEditApart('scrol', 'scroll'));
+    assert.ok(oneEditApart('hydratoin', 'hydration'));
+    assert.ok(!oneEditApart('load', 'leads'));
+    assert.doesNotMatch(shape('at f (https://x.test/a/b.js:10:20) build 3f9a1c2b7d'), /x\.test|3f9a1c2b7d|:10/);
   });
 
-  it('matches case-insensitively', async () => {
-    const api = makeSandbox(fetchResolving(FIXTURE_INDEX));
-    const lower = await api.search('bubble');
-    const upper = await api.search('BUBBLE');
-    assert.deepEqual(lower.map((r) => r.doc.slug), upper.map((r) => r.doc.slug));
+  it('knows which tool reads a pasted file', () => {
+    assert.equal(detectPaste('{"log":{"version":"1.2","entries":[]}}').url, '/tools/har/');
+    assert.equal(detectPaste('{"lighthouseVersion":"12.0.0"}').url, '/tools/lighthouse/');
+    assert.equal(detectPaste('{"traceEvents":[]}').url, '/tools/trace/');
+    assert.equal(detectPaste('TypeError: a\n    at f (https://x.test/a.js:1:2)\n    at g (https://x.test/a.js:3:4)').url, '/tools/stack/');
+    assert.equal(detectPaste('content-type: text/html\ncache-control: no-store').url, '/tools/headers/');
+    assert.equal(detectPaste('<button></button>').url, '/tools/names/');
+    assert.equal(detectPaste('my modal scrolls the page'), null);
+  });
+});
+
+describe('loading the index', () => {
+  const index = { cases: [{ type: 'case', slug: 'key-prop-identity', title: 'Keys Are Identity', track: 'react', status: 'live', url: '/key-prop-identity/' }] };
+  const resolving = (data) => () => Promise.resolve({ ok: true, json: () => Promise.resolve(data) });
+
+  it('does not fetch for an empty query, and fetches once for many', async () => {
+    let fetched = 0;
+    const api = createSearch(() => { fetched++; return resolving(index)(); });
+    assert.deepEqual(await api.search('   '), []);
+    assert.equal(fetched, 0);
+    assert.equal((await api.search('identity'))[0].doc.slug, 'key-prop-identity');
+    await api.search('keys');
+    assert.equal(fetched, 1);
   });
 
-  it('finds library entries too, not just cases', async () => {
-    const api = makeSandbox(fetchResolving(FIXTURE_INDEX));
-    const results = await api.search('deep dive');
-    assert.ok(results.some((r) => r.doc.type === 'library' && r.doc.slug === 'some-flexbox-article'));
-  });
-
-  it('returns no results for a query matching nothing', async () => {
-    const api = makeSandbox(fetchResolving(FIXTURE_INDEX));
-    const results = await api.search('xyznonexistentquery');
-    assert.equal(results.length, 0);
-  });
-
-  it('respects the limit option', async () => {
-    const bigIndex = {
-      cases: Array.from({ length: 30 }, (_, i) => ({
-        type: 'case', slug: `test-${i}`, title: `Test Case ${i}`, track: 'react', principle: 'Testing', tier: 'free', status: 'idea', url: null,
-      })),
-      library: [],
-    };
-    const api = makeSandbox(fetchResolving(bigIndex));
-    const results = await api.search('test', { limit: 5 });
-    assert.equal(results.length, 5);
-  });
-
-  it('gracefully returns empty results when fetch fails', async () => {
-    const api = makeSandbox(() => Promise.reject(new Error('network down')));
-    const results = await api.search('flexbox');
-    assert.equal(results.length, 0);
-  });
-
-  it('gracefully returns empty results when the response is not ok', async () => {
-    const api = makeSandbox(() => Promise.resolve({ ok: false, json: () => Promise.resolve({}) }));
-    const results = await api.search('flexbox');
-    assert.equal(results.length, 0);
-  });
-
-  it('only fetches the index once across multiple searches', async () => {
-    let fetchCount = 0;
-    const api = makeSandbox(() => { fetchCount++; return fetchResolving(FIXTURE_INDEX)(); });
-    await api.search('flexbox');
-    await api.search('react');
-    assert.equal(fetchCount, 1);
+  it('returns nothing, without throwing, when the index cannot be read', async () => {
+    assert.deepEqual(await createSearch(() => Promise.reject(new Error('down'))).search('keys'), []);
+    assert.deepEqual(await createSearch(() => Promise.resolve({ ok: false })).search('keys'), []);
   });
 });
