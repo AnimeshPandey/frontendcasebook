@@ -111,8 +111,10 @@ for (const width of [375, 1440]) {
     const page = await ctx.newPage();
     await page.goto('/key-prop-identity/');
     await expect(page.locator('.case-chapter').first()).toHaveCSS('opacity', '1');
-    await expect(page.locator('.platform-header').getByRole('link', { name: 'Library' })).toBeVisible();
-    for (const dead of ['#hamburger', '#casey-dock', '.casey-coach__voice', '#theme-pick-btn-header', '#case-story-btn']) {
+    // The groups are native popovers, so they open without a script. A phone lists them wrapped in the bar.
+    await page.locator('.platform-header').getByRole('button', { name: 'Read' }).click();
+    await expect(page.locator('.platform-header').getByRole('link', { name: /^Library/ })).toBeVisible();
+    for (const dead of ['#hamburger', '#casey-dock', '.casey-coach__voice', '#casebook-prefs-btn', '#case-story-btn']) {
       await expect(page.locator(dead).first()).toBeHidden();
     }
     await ctx.close();

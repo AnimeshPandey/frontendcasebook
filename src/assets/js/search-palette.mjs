@@ -28,6 +28,8 @@ async function build() {
   return el;
 }
 
+if (mac) document.querySelectorAll('[data-mod-k]').forEach((key) => { key.textContent = '\u2318 K'; });
+
 document.addEventListener('keydown', async (event) => {
   if (event.defaultPrevented || event.repeat || event.altKey || event.shiftKey || !(mac ? event.metaKey : event.ctrlKey) || event.key.toLowerCase() !== 'k') return;
   event.preventDefault();
