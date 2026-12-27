@@ -15,6 +15,9 @@ async function play(page: Page, url = PILOT) {
 test.beforeEach(async ({ page }) => { await resetCasebookStorage(page); });
 
 const STORY = [
+  'input-loses-focus-every-key',
+  'copy-button-does-nothing',
+  'date-shows-a-day-early',
   'inp-long-tasks', 'this-four-rules', 'peak-end-loading-states', 'key-prop-identity', 'focus-visible-not-outline-none', 'flex-min-width-zero', 'microtasks-before-render', 'fetch-race-abort',
   'stale-closure-use-effect', 'local-storage-quota', 'eslint-flat-config', 'shadow-dom-encapsulation', 'focus-trap-modal',
   'bundle-analyzer-chunk', 'use-effect-runs-twice', 'aria-live-polite-errors', 'fake-loading-progress', 'font-loading-cls', 'filtered-after-the-top-results',

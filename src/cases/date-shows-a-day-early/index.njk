@@ -1,0 +1,225 @@
+---
+description: "A due date stored as 2026-12-27 shows as 26 December in New York. A date-only string is read as UTC midnight, then shown in local time."
+slug: date-shows-a-day-early
+story: true
+relatedCases:
+  - slug: recurring-event-dst-drift
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The invoice was due yesterday</h2>
+  <div class="tone-junior">
+    <p>
+      Meera builds the billing page for a small accounting product. An invoice is due on 27 December. In the office in Pune the page says 27 December. A customer in New York writes in: it says 26, and they are sure they were told 27.
+    </p>
+    <p>
+      Nobody changed the date. The database holds the text <code>2026-12-27</code>, and that is what the server sends to both of them.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The API sends <code>"2026-12-27"</code>. The page does <code>new Date(value)</code> and formats the result. East of Greenwich the day is right. West of it, every date on the page is one day early, so tests run in India or Europe pass.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A calendar date and an instant are different types, and <code>Date</code> only has the second. Parsing a date-only string picks an instant for you, and every later step treats that choice as a fact.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q"><code>new Date("2026-12-27").getDate()</code> runs on a laptop set to New York time. What does it return?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">27, because the string has no time or zone in it</button>
+    <button class="case-check__opt" data-correct>26, because the string means midnight UTC and New York is behind UTC</button>
+    <button class="case-check__opt">NaN, because a time is required</button>
+  </div>
+  <p class="case-check__why">A date-only string is read as UTC. At that instant it is still the evening of the 26th in New York.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A date with no time is read as UTC</h2>
+  <div class="tone-junior">
+    <p>
+      A <code>Date</code> is one moment in time, stored as a number. It has no way to hold "27 December, wherever you are". So when you give it only a date, it has to invent a time and a zone.
+    </p>
+    <p>
+      The language rules say what it invents: midnight, in UTC. When the page shows it, the browser converts that moment to the reader's own zone. In New York, midnight UTC is the evening before.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The specification splits the two string forms. With no offset, a date-only form such as <code>2026-12-27</code> is UTC, and a date-time form such as <code>2026-12-27T00:00</code> is local time. Adding <code>T00:00</code> changes which instant you get, by your whole offset.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      For a calendar date there are two honest choices. Keep it as a string and format it with <code>timeZone: "UTC"</code>, so the conversion that added the zone is undone. Or use a type that has no zone: <code>Temporal.PlainDate</code>, "a calendar date (a date without a time or time zone)" in MDN's words.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">With no offset, a date-only string is read as UTC and a date-time string as local time.</p>
+  <p class="case-pin__src">Source: <a href="https://tc39.es/ecma262/multipage/numbers-and-dates.html#sec-date-time-string-format" rel="noopener noreferrer">ECMAScript specification</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The fix that moved the bug to India</h2>
+  <div class="tone-junior">
+    <p>
+      The team is invented, and the mistake is a common one. Meera made a form field give its date back to the server with <code>toISOString().slice(0, 10)</code>. It looked right for the customer in New York.
+    </p>
+    <p>
+      The next morning the Pune office saved an invoice for the 27th and the list showed the 26th.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>The date picker builds a local midnight, and the save code turns it back into text:</p>
+    <pre class="case-code"><code>const picked = new Date(2026, 11, 27); // local midnight
+const value = picked.toISOString().slice(0, 10);</code></pre>
+    <p>
+      <code>toISOString</code> writes UTC. In India, local midnight on the 27th is 18:30 UTC on the 26th, so the value is <code>2026-12-26</code>. The reading bug hits zones behind UTC. This writing bug hits zones ahead of it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Both bugs are one mistake: moving between a calendar date and an instant without saying which zone. A test run only in UTC can see neither of them. Run the date tests with <code>TZ</code> set to one zone on each side.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">A user in India picks 27 December and the server receives 26 December. Which line is the fault?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>const picked = new Date(2026, 11, 27)</code></button>
+    <button class="case-check__opt" data-correct><code>picked.toISOString().slice(0, 10)</code></button>
+    <button class="case-check__opt"><code>fetch("/invoices", { method: "POST" })</code></button>
+  </div>
+  <p class="case-check__hint">Which call changes time zone on its way to a string?</p>
+  <p class="case-check__why"><code>toISOString</code> converts to UTC first. Build the string from <code>getFullYear</code>, <code>getMonth</code> and <code>getDate</code>, or take the string the date input already gives.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A calendar date turned into an instant and read on the reader's clock (broken) vs. kept as a calendar date from end to end (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Move the customer</h2>
+  <div class="tone-junior">
+    <p>
+      Start on "Read on the customer's clock" and try each city. Then switch to "Kept as a calendar date".
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Only New York is wrong. That is why the bug survives review in an office ahead of UTC. The demo sets the time zone itself, so it behaves the same wherever you are.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The fixed side formats with <code>timeZone: "UTC"</code>. It is correct only because the value was parsed as UTC. If the string ever gains <code>T00:00</code>, this fix breaks, so keep the date-only shape checked at the boundary.
+    </p>
+  </div>
+
+  {% demo {"title":"A stored due date shown to customers in three time zones: converted to local time (broken) or kept as a calendar date (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows one stored date to customers in New York, Kolkata and Auckland.","broken":"Read on the customer's clock","fixed":"Kept as a calendar date","label":"Showing: Kept as a calendar date"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Keeping dates as dates</h2>
+  <div class="tone-junior">
+    <p>
+      An <code>&lt;input type="date"&gt;</code> already gives you the right text in <code>input.value</code>, like <code>2026-12-27</code>. Send that. Do not turn it into a <code>Date</code> and back.
+    </p>
+    <p>
+      Be careful with <code>input.valueAsDate</code>: it gives midnight UTC, so it has the same trap.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>To show a date-only string as that same day:</p>
+    <pre class="case-code"><code>const format = new Intl.DateTimeFormat('en-GB', {
+  dateStyle: 'medium',
+  timeZone: 'UTC',
+});
+format.format(new Date('2026-12-27')); // "27 Dec 2026"</code></pre>
+    <p>To turn a local <code>Date</code> into a date string:</p>
+    <pre class="case-code"><code>const pad = (n) =&gt; String(n).padStart(2, '0');
+const toDay = (d) =&gt;
+  `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      With Temporal there is no instant to get wrong:
+    </p>
+    <pre class="case-code"><code>const due = Temporal.PlainDate.from('2026-12-27');
+due.day;                        // 27
+due.add({ days: 5 }).toString(); // "2027-01-01"</code></pre>
+    <p>
+      Temporal became Baseline newly available on 14 December 2026, so many readers' browsers do not have it yet. Feature test with <code>"Temporal" in globalThis</code> and load a polyfill, or keep the two helpers above. A real instant, such as when a payment happened, is a different thing: store it with an offset and show it in the zone your product promises.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Which of these is read as local time?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>2026-12-27</code></button>
+    <button class="case-check__opt" data-correct><code>2026-12-27T00:00</code></button>
+    <button class="case-check__opt"><code>2026-12-27T00:00Z</code></button>
+  </div>
+  <p class="case-check__why">Without an offset, a date-time string is local. A date-only string is UTC, and <code>Z</code> says UTC.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Why did the reading bug never appear in the Pune office?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Their zone is ahead of UTC</button>
+    <button class="case-check__opt">Their browsers parse the dates differently</button>
+    <button class="case-check__opt">The server sent them another value</button>
+  </div>
+  <p class="case-check__why">At midnight UTC on the 27th it is already 05:30 on the 27th in India.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A birthday is stored and shown in an app. What type is it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">An instant, saved as a timestamp</button>
+    <button class="case-check__opt">A local time with the server's offset</button>
+    <button class="case-check__opt" data-correct>A calendar date, with no time or zone</button>
+  </div>
+  <p class="case-check__why">A birthday is the same date everywhere. Giving it a zone is what moves it.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A date with no time is not a moment. Keep it as text, and do not let a time zone near it.</div>
+        <div class="tone-mid">Date-only strings parse as UTC, date-time strings as local. Format calendar dates in UTC, and use local getters only on dates made from local parts, such as a picker's.</div>
+        <div class="tone-staff">Give calendar dates their own type and test date code with TZ on both sides of UTC.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
