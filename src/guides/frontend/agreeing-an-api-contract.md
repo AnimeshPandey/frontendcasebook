@@ -38,7 +38,7 @@ Types generated from a document describe what was promised, not what arrives. Ch
 
 ### The id that changes by one
 
-An id larger than the safe integer range is rounded by `JSON.parse`, with no error. The next request asks for a record that is not there, or for someone else's.
+An id larger than the safe integer range can be rounded by `JSON.parse`, with no error. The next request asks for a record that is not there, or for someone else's.
 
 ### The new value nobody handles
 
