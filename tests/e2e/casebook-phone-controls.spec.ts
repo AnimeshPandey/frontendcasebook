@@ -217,3 +217,19 @@ test("closing Casey's tour returns to the button that opened it", async ({ page 
   await expect(page.locator('.casey-onboarding__overlay')).toHaveCount(0);
   await expect(btn).toBeFocused();
 });
+
+// The 44 px targets only apply to a finger, so this needs a touch screen.
+test.describe('glossary on a touch screen', () => {
+  test.use({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
+
+  test('no source link covers another', async ({ page }) => {
+    await page.goto('/glossary/');
+    const covered = await page.locator('.glossary-src').evaluateAll((rows) => rows.flatMap((row) => {
+      // One box for each line a link is on: a wrapped link's outline box would span its neighbours.
+      const boxes = [...row.querySelectorAll('a')].flatMap((a) => [...a.getClientRects()].map((r) => ({ href: a.getAttribute('href'), r })));
+      return boxes.filter((a, i) => boxes.slice(i + 1).some((b) =>
+        a.href !== b.href && Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) > 1 && Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top) > 2)).map((a) => a.href);
+    }));
+    expect(covered).toEqual([]);
+  });
+});
