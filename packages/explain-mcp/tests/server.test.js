@@ -37,6 +37,37 @@ test('starts, lists seven read-only tools, and writes only JSON-RPC to stdout', 
   assert.ok(lines.every((l) => JSON.parse(l).jsonrpc === '2.0'));
 });
 
+const meta = (version = '2026-07-28') => ({ 'io.modelcontextprotocol/protocolVersion': version, 'io.modelcontextprotocol/clientCapabilities': {} });
+
+test('serves a 2026-07-28 client with no handshake', async () => {
+  const found = (await rpc('server/discover', { _meta: meta() })).result;
+  assert.equal(found.resultType, 'complete');
+  assert.deepEqual(found.supportedVersions, ['2026-07-28']);
+  assert.deepEqual(found.capabilities, { tools: {} });
+  assert.equal(found._meta['io.modelcontextprotocol/serverInfo'].name, 'explain-mcp');
+  const list = (await rpc('tools/list', { _meta: meta() })).result;
+  assert.equal(list.tools.length, 7);
+  assert.equal(list.cacheScope, 'public');
+  assert.ok(list.ttlMs > 0);
+  const out = (await rpc('tools/call', { _meta: meta(), name: 'explain_axe', arguments: { path: fx('axe-two-pages.json') } })).result;
+  assert.equal(out.resultType, 'complete');
+  assert.equal(out.structuredContent.kind, 'axe');
+});
+
+test('rejects a version it does not speak, a request with no capabilities and a removed method', async () => {
+  const wrong = (await rpc('tools/list', { _meta: meta('1900-01-01') })).error;
+  assert.equal(wrong.code, -32022);
+  assert.deepEqual(wrong.data, { supported: ['2026-07-28'], requested: '1900-01-01' });
+  const bare = (await rpc('tools/list', { _meta: { 'io.modelcontextprotocol/protocolVersion': '2026-07-28' } })).error;
+  assert.equal(bare.code, -32602);
+  assert.equal((await rpc('ping', { _meta: meta() })).error.code, -32601);
+});
+
+test('offers its newest older version to a client that asks for an unknown one', async () => {
+  const init = await rpc('initialize', { protocolVersion: '2030-01-01', capabilities: {}, clientInfo: { name: 'test', version: '1' } });
+  assert.equal(init.result.protocolVersion, '2025-11-25');
+});
+
 const REPORTS = {
   explain_lighthouse: 'lighthouse-13.json',
   explain_axe: 'axe-two-pages.json',

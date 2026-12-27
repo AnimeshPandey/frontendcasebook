@@ -1,0 +1,237 @@
+---
+description: "An order assistant quoted another company's orders: one tool query had no customer filter. Row level security closes it, unless the app owns the table."
+slug: one-query-forgot-the-tenant
+story: true
+relatedCases:
+  - slug: filtered-after-the-top-results
+  - slug: human-approval-gate-deploy
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Orders nobody there had placed</h2>
+  <div class="tone-junior">
+    <p>
+      Imani runs purchasing for a small cafe supplier. The ordering site has an assistant that answers questions about orders. Imani asks for the biggest ones this month and gets two orders, each many times larger than anything the company has ever bought.
+    </p>
+    <p>
+      They belong to another customer of the same site. The assistant read them out politely, with their numbers and totals.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The assistant answers through tools, and each tool runs a database query. Every customer's orders are in one table. Two tools filter by customer. The third, added later, does not, and the model reported exactly what it was given.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The model did nothing wrong. Isolation rested on every author of every query remembering one clause, and an agent adds queries quickly: each new tool is one more place to forget it.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">The system prompt says to show only the signed-in customer's orders. A tool query returns another customer's rows. What happens?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The model knows which rows are not the customer's and leaves them out</button>
+    <button class="case-check__opt" data-correct>The model can repeat them, because it cannot tell whose rows they are</button>
+    <button class="case-check__opt">The database refuses the query, because the prompt limits access</button>
+  </div>
+  <p class="case-check__why">Rows from a tool arrive as facts to report. A prompt is a request to the model and has no effect on what the database returns.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Put the rule under the query</h2>
+  <div class="tone-junior">
+    <p>
+      The database can hold the rule itself. PostgreSQL calls this row level security: you write once which rows a request may touch, and it applies that to the app's queries on that table, including ones written next year. Each new table needs its own.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      With row security on, each row must pass a policy before a query can see or change it. If a table has it on and no policy matches, no rows are visible. The application's part is to say which customer each request is for.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Turning it on is the easy part. PostgreSQL's documentation says superusers and roles with <code>BYPASSRLS</code> always bypass it, and table owners normally do too. An application that connects with the same role that ran its migrations often owns every table, so the policy changes nothing and no error says so.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Row security does not apply to superusers or, normally, to the table's owner. Connect the app as a role that does not own the table, is not a member of the owner and cannot bypass row security.</p>
+  <p class="case-pin__src">Source: <a href="https://www.postgresql.org/docs/current/ddl-rowsecurity.html" rel="noopener noreferrer">PostgreSQL: Row security policies</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Two fixes that changed nothing</h2>
+  <div class="tone-junior">
+    <p>
+      The team is invented, and both mistakes are common ones. Ravi added a policy to the orders table and ran the tool again. The other company's orders were still there, because the app logged in as the role that had created the table.
+    </p>
+    <p>
+      Ravi made a separate role for the app, and the leak stopped. A week later it came back now and then, on requests that forgot to say which customer they were for.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>The app told the database the customer like this:</p>
+    <pre class="case-code"><code>SELECT set_config('app.tenant_id', $1, false);</code></pre>
+    <p>
+      The last argument decides how long it lasts. <code>false</code> means for the rest of the session. Connections come from a pool and are reused, so the next request on that connection started as the previous customer.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Both failures are silent and both pass a normal test. Tests often connect as the owner, so the policy is never exercised. And one request at a time, on a fresh connection, always sets the customer before reading it.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">The app has its own role and a correct policy. A request with no customer set sometimes sees another customer's orders. Which line is the fault?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct><code>set_config('app.tenant_id', $1, false)</code></button>
+    <button class="case-check__opt"><code>ENABLE ROW LEVEL SECURITY</code></button>
+    <button class="case-check__opt"><code>GRANT SELECT ON orders TO app_role</code></button>
+  </div>
+  <p class="case-check__hint">What is still set on a connection when the pool hands it to the next request?</p>
+  <p class="case-check__why">With <code>false</code> the value stays on the connection. With <code>true</code> it ends with the transaction.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A customer filter remembered in each query (broken) vs. a policy the database applies to all of them (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Call the third tool</h2>
+  <div class="tone-junior">
+    <p>
+      Start on "Filter in each query" and try all three tools. Then switch to "Policy in the database" and try them again.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      With the policy on, tick the first box, which leaves <code>FORCE</code> off. Then untick it and tick the other two. Each is a way to have a policy and still leak.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Tick only "never says which customer". The result is no rows, which is the failure you want: visible, and harmless to other customers. The demo runs in your browser and mirrors what PostgreSQL did when each case was run for this page.
+    </p>
+  </div>
+
+  {% demo {"title":"An order assistant's three tools: a customer filter in each query (broken) or a policy in the database (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It runs three assistant tools over one table of orders for two customers, first relying on a filter in each query and then on a database policy.","broken":"Filter in each query","fixed":"Policy in the database","label":"Showing: Policy in the database"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it hold</h2>
+  <div class="tone-junior">
+    <p>
+      Keep the filter in your queries, and add the database rule underneath as the backstop. Take the customer from the signed-in session on your server. Never let the model choose it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>The policy, run by the table's owner. <code>app_role</code> is what the application logs in as:</p>
+    <pre class="case-code"><code>ALTER TABLE orders ENABLE ROW LEVEL SECURITY;
+ALTER TABLE orders FORCE ROW LEVEL SECURITY;
+
+CREATE POLICY one_tenant ON orders
+  USING (tenant_id =
+    nullif(current_setting('app.tenant_id', true), '')::int);
+
+GRANT SELECT, INSERT ON orders TO app_role;</code></pre>
+    <p>The same expression also checks new rows, so one customer cannot insert rows for another.</p>
+    <p>And every request runs inside a transaction that says who it is for:</p>
+    <pre class="case-code"><code>async function forTenant(pool, tenantId, work) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query(
+      "SELECT set_config('app.tenant_id', $1, true)",
+      [String(tenantId)],
+    );
+    const result = await work(client);
+    await client.query('COMMIT');
+    return result;
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+}</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>Each of these was run for this case on PostgreSQL 19:</p>
+    <ul>
+      <li><code>FORCE</code> makes the owner obey the policy. A superuser still sees every row.</li>
+      <li>After a transaction that set the value locally, the same connection reads it as an empty string, not as missing. Without <code>nullif</code>, the cast failed with error 22P02.</li>
+      <li>A view is checked as its owner. Without <code>FORCE</code>, a view owned by the table's owner showed every customer's rows until it had <code>security_invoker = true</code>. A view owned by a superuser would too.</li>
+      <li>Unique keys ignore row security. With <code>UNIQUE (number)</code>, inserting another customer's order number raised an error that reveals it exists. Use <code>UNIQUE (tenant_id, number)</code>.</li>
+    </ul>
+    <p>
+      Any session can change <code>app.tenant_id</code>, including code running as <code>app_role</code>. This policy stops a forgotten filter. It does not stop SQL injection or a tool that runs SQL written by a model, so never give a model a raw SQL tool on this setup.
+    </p>
+    <p>
+      For agents, do not give a tool a customer argument. The model's arguments are untrusted input. OWASP's advice is to enforce authorization in the systems downstream of the model rather than let the model decide. Then test every tool as a customer who owns nothing, and expect zero rows.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+<h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">You enable row security and add a policy, and the app still sees every row. What do you check first?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Which role the app connects as</button>
+    <button class="case-check__opt">Whether the table has an index on the customer column</button>
+    <button class="case-check__opt">Whether the queries use SELECT with named columns</button>
+  </div>
+  <p class="case-check__why">Superusers bypass row security, and the table's owner normally does. Neither produces an error.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Why set the customer with <code>set_config(..., true)</code> inside a transaction when connections are pooled?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It encrypts the value while it is on the connection</button>
+    <button class="case-check__opt">It makes the policy run before the query is planned</button>
+    <button class="case-check__opt" data-correct>The value ends with the transaction, so the next request cannot inherit it</button>
+  </div>
+  <p class="case-check__why">A session setting stays on the connection, and a pool gives that connection to someone else.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">The model passes a customer id as a tool argument, and row security trusts it. What is wrong?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Nothing, because the database still applies the policy</button>
+    <button class="case-check__opt" data-correct>The model can be talked into passing another customer's id</button>
+    <button class="case-check__opt">Tool arguments cannot be used in a database setting</button>
+  </div>
+  <p class="case-check__why">The policy enforces whatever it is told. The id must come from the authenticated session, outside the model's reach.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Let the database hold the rule, so one forgotten filter cannot leak.</div>
+        <div class="tone-mid">Own role for the app, a transaction per request, the customer from the session.</div>
+        <div class="tone-staff">Test the policy as the role you deploy with, on a reused connection, and through views.</div>
+      </li>
+    </ul>
+  </div>
+</section>
