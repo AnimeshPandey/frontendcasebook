@@ -16,7 +16,7 @@ related:
 
 ## In brief
 
-During an incident the job is to stop the harm, usually by undoing the last change. Finding the root of it comes after. Clear roles keep five capable people from working against each other.
+During an incident the job is to stop the harm, often by undoing the last change. Finding the root of it comes after. Clear roles keep five capable people from working against each other.
 
 ## How it works
 
@@ -90,7 +90,7 @@ The same failure returns. Give each action an owner and a date, and look at them
 | Choice | Gain | Cost |
 |---|---|---|
 | Declare early | Help arrives in time | Some false alarms |
-| Roll back | Fast and safe | Loses other changes, may not apply to data |
+| Roll back | Usually fast | Loses other changes, may not apply to data |
 | Fix forward | Keeps the good changes | Slower and riskier under pressure |
 | Review every incident | Learning | Time, so set a threshold |
 
@@ -149,6 +149,6 @@ The same failure returns. Give each action an owner and a date, and look at them
 
 ## Practise
 
-**Exercise.** Write a timeline and a half page review for a made-up outage caused by an expired certificate. Then add `toAcknowledge` to `measure`.
+**Exercise.** Write a timeline and a half page review for a made-up outage caused by an expired certificate. Then add `toAcknowledge` to `measure`: the minutes from detected to acknowledged, or null when either is missing.
 
-**Expected result.** The actions prevent the class of failure, for example an alert before any certificate expires, and name an owner.
+**Expected result.** The actions prevent the class of failure, for example an alert before any certificate expires, and name an owner. Detected at 10:12 and acknowledged at 10:15 gives 3.

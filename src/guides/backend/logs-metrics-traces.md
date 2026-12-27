@@ -8,9 +8,15 @@ sources:
     url: https://opentelemetry.io/docs/concepts/signals/
   - name: "Google SRE Book: Service Level Objectives"
     url: https://sre.google/sre-book/service-level-objectives/
+  - name: "OpenTelemetry: Sampling"
+    url: https://opentelemetry.io/docs/concepts/sampling/
+  - name: "Prometheus: Metric and label naming"
+    url: https://prometheus.io/docs/practices/naming/
+  - name: "Prometheus: Histograms and summaries"
+    url: https://prometheus.io/docs/practices/histograms/
 related:
   - backend/timeouts-retries-and-breakers
-  - ai/tracing-and-debugging-agents
+  - ai/latency-and-cost
   - fde/debugging-at-a-customer
 ---
 
@@ -28,14 +34,14 @@ A user says the app is slow. A metric tells you how often and since when. A trac
 
 Give every request an id at the edge, pass it to each service and put it on every log line. A trace does this with a tree of timed spans.
 
-Averages hide the people who suffer. Look at percentiles. Save this as `latency.mjs`:
+Averages hide the people who suffer. Look at percentiles. Multiply before you divide in the rank, or rounding in floating point picks the wrong value for some percentiles. Save this as `latency.mjs`:
 
 ```js
 // Nearest rank: the smallest value with at least p percent of values at or below it.
 export function percentile(values, p) {
   if (!values.length) throw new Error('no values');
   const sorted = [...values].sort((a, b) => a - b);
-  return sorted[Math.max(1, Math.ceil((p / 100) * sorted.length)) - 1];
+  return sorted[Math.max(1, Math.ceil((p * sorted.length) / 100)) - 1];
 }
 export const mean = (values) => values.reduce((sum, v) => sum + v, 0) / values.length;
 ```
@@ -60,7 +66,7 @@ p95 100
 p99 4000
 ```
 
-The mean says 295 ms, which nobody experienced. Even the 95th percentile looks fine here. One in twenty users waited four seconds.
+The mean says 295 ms, which nobody experienced. Even the 95th percentile looks fine here. One request in twenty took four seconds.
 
 ## Where it breaks in production
 
@@ -86,7 +92,7 @@ Tokens and personal data are copied to a system more people can read. Log what y
 |---|---|---|
 | Keep every trace | Nothing missed | Storage |
 | Sample at the start | Cheap and simple | May drop the rare slow one |
-| Sample after it ends | Keeps errors and slow ones | Must buffer everything first |
+| Sample after it ends | Keeps errors and slow ones | Must hold spans until it decides |
 | Structured logs | Searchable | More care when writing |
 
 ## Interview questions
@@ -146,4 +152,4 @@ Tokens and personal data are copied to a system more people can read. Log what y
 
 **Exercise.** Write `merge(countsA, countsB)` for latency histograms with the same buckets, and read a percentile from the merged counts.
 
-**Expected result.** The merged percentile matches one computed from all the raw values to within a bucket, and differs from the average of the two percentiles.
+**Expected result.** The merged percentile matches one computed from all the raw values to within a bucket. Give the two servers different speeds and traffic. Then it differs from the average of their two percentiles.

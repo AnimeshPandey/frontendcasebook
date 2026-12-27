@@ -5,9 +5,13 @@ order: 24
 checked: 2026-12-28
 sources:
   - name: "Kubernetes: Liveness, readiness and startup probes"
-    url: https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/
+    url: https://kubernetes.io/docs/concepts/workloads/pods/probes/
   - name: "Kubernetes: Pod lifecycle"
     url: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/
+  - name: "Kubernetes: Pod termination"
+    url: https://kubernetes.io/docs/concepts/workloads/pods/pod-termination/
+  - name: "Docker: Dockerfile reference"
+    url: https://docs.docker.com/reference/dockerfile/
   - name: "Docker: Multi-stage builds"
     url: https://docs.docker.com/build/building/multi-stage/
 related:
@@ -24,7 +28,7 @@ A container is your program with its files, started the same way everywhere. A p
 
 Build in one stage and copy only the result into a small final image, so compilers and source stay out of it.
 
-Two checks mean different things. Liveness decides when to restart a container. Readiness decides whether it should receive traffic. When a pod is stopped it gets a term signal and, by default, 30 seconds to finish, while it is also being removed from the service's endpoints.
+Two checks mean different things. Liveness decides when to restart a container. Readiness decides whether it should receive traffic. A startup probe holds the other two back until a slow app has started. When a pod is stopped it gets a term signal and, by default, 30 seconds to finish. At the same time the platform marks it as not ready in the service's endpoints, so a few requests can still arrive.
 
 Save this as `health.mjs`:
 
@@ -69,7 +73,7 @@ database down live 200 ready 503
 stopping live 200 ready 503
 ```
 
-A database outage makes the pod unready, not dead. Restarting it would not bring the database back.
+A database outage makes the pod unready, not dead. Restarting it would not bring the database back. `dependenciesOk` must return true or false, not a promise, so check in the background and store the last result.
 
 ## Where it breaks in production
 
@@ -83,7 +87,7 @@ The process exits on the signal while requests are still arriving. Mark unready,
 
 ### The signal never arrives
 
-A shell script starts your server and keeps the signal to itself. Start the server directly.
+A shell script starts your server and keeps the signal to itself. Start the server directly, or use `exec` in the script.
 
 ### No limits
 

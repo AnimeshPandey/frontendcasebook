@@ -11,7 +11,7 @@ sources:
 related:
   - backend/logs-metrics-traces
   - backend/incidents
-  - ai/releasing-ai-changes
+  - ai/evals
 ---
 
 ## In brief
@@ -52,7 +52,7 @@ true
 false
 ```
 
-The workbook suggests paging when 2 percent of a 30 day budget goes in one hour, which is a burn rate of 14.4, and a short window one twelfth as long, five minutes here. For slow leaks it suggests a ticket when 10 percent goes in three days.
+The workbook suggests paging when 2 percent of a 30 day budget goes in one hour, which is a burn rate of 14.4, and a short window one twelfth as long, five minutes here. It also suggests paging when 5 percent goes in six hours, a burn rate of 6. For slow leaks it suggests a ticket when 10 percent goes in three days.
 
 ## Where it breaks in production
 
