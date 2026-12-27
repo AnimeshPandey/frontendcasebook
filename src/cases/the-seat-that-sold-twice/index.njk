@@ -1,0 +1,226 @@
+---
+description: "Two people book one seat at the same moment and both succeed. Checking first cannot stop it, and neither can FOR UPDATE. A unique constraint can."
+slug: the-seat-that-sold-twice
+story: true
+relatedCases:
+  - slug: the-email-that-went-out-twice
+  - slug: idempotent-csv-import
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>One seat, two tickets</h2>
+  <div class="tone-junior">
+    <p>
+      Noor and Sam are both buying the last good seat for a small theatre's Friday show. They press Book within the same second. Both see "Booked". On Friday they meet at seat A12.
+    </p>
+    <p>
+      The server code checks whether the seat is taken before booking it. The check is there, it runs and it was tested.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The handler reads the seat, finds nothing and inserts a booking. Two requests can both run the read before either runs the insert. Each one behaves correctly on its own.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The rule "one booking per seat" lives in application code, between two statements. Nothing holds the seat in that gap, and more server instances only make the gap easier to hit.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">The team wraps the check and the insert in a transaction, at PostgreSQL's default level. What happens to Noor and Sam?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The second transaction waits for the first and then finds the seat taken</button>
+    <button class="case-check__opt" data-correct>Both can still book, because neither sees a booking the other has not committed</button>
+    <button class="case-check__opt">The second insert fails, because a transaction locks the table</button>
+  </div>
+  <p class="case-check__why">A transaction groups statements. At the default level it does not make other transactions wait to read, and there is no booking row yet to lock.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Check then act</h2>
+  <div class="tone-junior">
+    <p>
+      Reading something, deciding and then writing is three moments. Someone else can act between them. The cure is to make the decision and the write one step that the database performs.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A unique constraint does that. The database refuses a second row with the same show and seat, however the requests are timed. <code>ON CONFLICT DO NOTHING</code> turns the refusal into an empty result your code can read.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      PostgreSQL's default is Read Committed, where a query sees only data committed before it began. Serializable isolation would catch this race too, by failing one transaction, but then the application must be ready to retry it.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">If only one may win, give the database a rule that says so. A check in code is a hope about timing.</p>
+  <p class="case-pin__src">Source: <a href="https://www.postgresql.org/docs/current/ddl-constraints.html" rel="noopener noreferrer">PostgreSQL: Unique constraints</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Three fixes that did not hold</h2>
+  <div class="tone-junior">
+    <p>
+      The theatre and the people are invented, and the fixes are ones teams often try. Lee disabled the Book button after one press. It stops one person pressing twice. It does nothing about two people on two phones.
+    </p>
+    <p>
+      Lee added a transaction. Then Lee locked the rows with <code>FOR UPDATE</code>. The seat could still be sold twice.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>The handler looked like this, with the database passed in:</p>
+    <pre class="case-code"><code>export async function bookSeatBroken(db, seat, personId) {
+  const found = await db.query(
+    'SELECT id FROM booking WHERE show_id = 1 AND seat = $1',
+    [seat],
+  );
+  if (found.rowCount !== 0) return 'taken';
+  await db.query(
+    'INSERT INTO booking (show_id, seat, person_id) VALUES (1, $1, $2)',
+    [seat, personId],
+  );
+  return 'booked';
+}</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      <code>FOR UPDATE</code> locks the rows a query returns. A free seat returns no rows, so nothing is locked. It helps when the row already exists, such as a seat table where you lock the seat itself and then check its bookings.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which part lets two requests both succeed?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Passing the database in as an argument</button>
+    <button class="case-check__opt" data-correct>The gap between the <code>SELECT</code> and the <code>INSERT</code></button>
+    <button class="case-check__opt">Returning a word instead of a status code</button>
+  </div>
+  <p class="case-check__hint">What can another request do after your read and before your write?</p>
+  <p class="case-check__why">The answer to the read is already old when the write happens.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Look, then insert (broken) vs. insert and let the database refuse the second (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Press both buttons at once</h2>
+  <div class="tone-junior">
+    <p>
+      Start on "Look, then insert" and read the order of events. Then tick the box that makes Sam press later. The bug disappears, which is why a test that sends one request at a time passes.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Tick <code>FOR UPDATE</code> and watch nothing change. Then switch to the constraint.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The demo runs in your browser. Its order of events mirrors a run of the same statements on PostgreSQL 19 with two connections, where both check versions stored two rows and the constraint stored one.
+    </p>
+  </div>
+
+  {% demo {"title":"Two people book one seat: a check in code (broken) or a unique constraint (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows the order of two booking requests for one seat, first with a check before the insert and then with a unique constraint.","broken":"Look, then insert","fixed":"Unique constraint","label":"Showing: Unique constraint"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making one winner</h2>
+  <div class="tone-junior">
+    <p>
+      Add the constraint, try the insert and treat "nothing was inserted" as a normal answer: tell the person the seat has gone and show the others.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>The constraint, once:</p>
+    <pre class="case-code"><code>ALTER TABLE booking ADD UNIQUE (show_id, seat);</code></pre>
+    <p>And the handler, with no read before the write:</p>
+    <pre class="case-code"><code>export async function bookSeat(db, seat, personId) {
+  const added = await db.query(
+    `INSERT INTO booking (show_id, seat, person_id)
+     VALUES (1, $1, $2)
+     ON CONFLICT (show_id, seat) DO NOTHING
+     RETURNING id`,
+    [seat, personId],
+  );
+  return added.rowCount === 1 ? 'booked' : 'taken';
+}</code></pre>
+    <p>
+      If the first insert has not committed yet, the second waits for it. If the first rolls back, the second goes in.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <ul>
+      <li><strong>Retries.</strong> A person who books, loses the reply and tries again is told "taken" by their own booking. Read the row and answer "booked" when it is theirs.</li>
+      <li><strong>Cancellations.</strong> A plain constraint blocks a cancelled seat for ever. Use a partial unique index, <code>WHERE cancelled_at IS NULL</code>, and repeat that condition after <code>ON CONFLICT (show_id, seat)</code>.</li>
+      <li><strong>Nulls.</strong> By default two nulls are not equal, so a nullable column in the key lets duplicates through.</li>
+      <li><strong>Payment.</strong> Take the seat first, with an expiry, and charge afterwards. A card charged for a seat that then fails to insert needs a refund.</li>
+      <li><strong>Rules a constraint cannot say.</strong> "At most 200 people" is not uniqueness. Lock a row that stands for the show, or use Serializable and retry error 40001.</li>
+    </ul>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+<h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A test books a free seat, books it again and passes. Why did it miss the bug?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The two requests ran one after the other, never at the same time</button>
+    <button class="case-check__opt">The test database had no index on the seat column</button>
+    <button class="case-check__opt">The test used the same person both times</button>
+  </div>
+  <p class="case-check__why">In sequence, the second read sees the first booking. The race needs both reads before either write.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">With the constraint and <code>ON CONFLICT DO NOTHING</code>, what does the losing request get?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">An error that must be retried until it succeeds</button>
+    <button class="case-check__opt" data-correct>A successful statement that returns no row</button>
+    <button class="case-check__opt">The winner's row, so it can be overwritten</button>
+  </div>
+  <p class="case-check__why">Only rows that were inserted are returned, so an empty result means someone else has the seat.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A show sells unnumbered tickets, at most 200. Why is a unique constraint not enough?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Constraints are only checked when the server restarts</button>
+    <button class="case-check__opt">Unique constraints do not work across server instances</button>
+    <button class="case-check__opt" data-correct>The rule is about how many rows exist, which uniqueness cannot say</button>
+  </div>
+  <p class="case-check__why">Count under a lock on the show's row, or keep a counter that a single update may only raise while it is below 200.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A check before a write does not stop two people acting at once.</div>
+        <div class="tone-mid">Constraint first, insert, and read an empty result as "taken".</div>
+        <div class="tone-staff">Name the invariant, then put it where every writer must pass through it.</div>
+      </li>
+    </ul>
+  </div>
+</section>

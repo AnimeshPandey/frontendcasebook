@@ -1,0 +1,228 @@
+---
+description: "A cached price list expires at midday and every waiting request rebuilds it at once. Sharing one load per key keeps the database standing."
+slug: the-minute-the-price-list-expired
+story: true
+relatedCases:
+  - slug: the-seat-that-sold-twice
+  - slug: one-request-fifty-one-backend-calls
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Fine all morning</h2>
+  <div class="tone-junior">
+    <p>
+      A wholesaler's ordering site shows a price list that takes a few seconds to build. The server keeps the built list for ten minutes, so almost everyone gets it at once. Then, at a busy moment, the whole site stops answering.
+    </p>
+    <p>
+      The list had just reached ten minutes old. Every person who asked in the next few seconds started building it again.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The handler returns the cached value if it is fresh and otherwise runs the slow query and stores the result. Until that query finishes, every new request also misses and starts its own.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The cache did not reduce the peak load on the database. It moved it into the seconds after expiry, when the number of identical queries is the arrival rate times the time one query takes, and that time grows as they pile up.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">The list takes 3 seconds to build and 100 requests arrive each second. It has just expired. About how many builds start?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">One, because the first request refills the cache</button>
+    <button class="case-check__opt" data-correct>About 300, if each build still takes 3 seconds</button>
+    <button class="case-check__opt">Three, one for each second</button>
+  </div>
+  <p class="case-check__why">The cache is refilled only when a build finishes. Every request before that sees a miss.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>One load per key</h2>
+  <div class="tone-junior">
+    <p>
+      Keep a note of work in progress. A request that misses the cache and finds someone already building that value waits for the same result.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In one Node process this is a map from key to promise. Store the promise before anything can interrupt, remove it when it settles and every request in between shares it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      This bounds builds per process, not per fleet. Across many instances add a short lock with an expiry, or serve the old value while one of them refreshes, which also keeps people from waiting at all.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Ask what happens at the moment a popular entry expires. If the answer is "everyone rebuilds it", share the load.</p>
+  <p class="case-pin__src">Related: <a href="https://www.rfc-editor.org/rfc/rfc5861" rel="noopener noreferrer">RFC 5861: stale-while-revalidate</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Longer made it rarer, not safer</h2>
+  <div class="tone-junior">
+    <p>
+      The wholesaler and the people are invented. Kim first raised the lifetime from ten minutes to an hour. The outage came less often and was just as bad.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>The first version of the handler's cache:</p>
+    <pre class="case-code"><code>export function cacheWithoutSharing(load, ttlMs, now = Date.now) {
+  const saved = new Map();
+  return async function get(key) {
+    const hit = saved.get(key);
+    if (hit && hit.until - now() > 0) return hit.value;
+    const value = await load(key);
+    saved.set(key, { value, until: now() + ttlMs });
+    return value;
+  };
+}</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      It reads as obviously correct, and in a test with one caller it is. The fault is in what it does between the miss and the <code>set</code>, which only concurrent callers can see.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which line lets a second request start the same work?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>const saved = new Map();</code></button>
+    <button class="case-check__opt" data-correct><code>const value = await load(key);</code></button>
+    <button class="case-check__opt"><code>return value;</code></button>
+  </div>
+  <p class="case-check__hint">What can run while this function is waiting?</p>
+  <p class="case-check__why">At the <code>await</code> other requests run, and nothing records that this load has started.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Each miss starts its own build (broken) vs. misses share one build (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Let the entry expire under load</h2>
+  <div class="tone-junior">
+    <p>
+      Start on "Every miss loads" and raise the number of people waiting. Then switch to "Share one load".
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Tick "the load fails" on the fixed version. Everyone waiting gets the same failure, and the next request tries again.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The demo counts builds in your browser. It does not model the database slowing down as builds pile up, which in a real system makes the broken version worse.
+    </p>
+  </div>
+
+  {% demo {"title":"A price list expires: every miss builds it (broken) or all share one build (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It counts how many builds start when many requests miss a cache at once.","broken":"Every miss loads","fixed":"Share one load","label":"Showing: Share one load"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Holding the door</h2>
+  <div class="tone-junior">
+    <p>
+      The same idea helps in the browser. Two components asking for the same data at once can share one request.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>The cache with a map of loads in flight:</p>
+    <pre class="case-code"><code>export function cacheWithOneLoad(load, ttlMs, now = Date.now) {
+  const saved = new Map();
+  const loading = new Map();
+  return function get(key) {
+    const hit = saved.get(key);
+    if (hit && hit.until - now() > 0) return Promise.resolve(hit.value);
+    if (!loading.has(key)) {
+      const task = Promise.resolve()
+        .then(() => load(key))
+        .then((value) => {
+          saved.set(key, { value, until: now() + ttlMs });
+          return value;
+        })
+        .finally(() => loading.delete(key));
+      loading.set(key, task);
+    }
+    return loading.get(key);
+  };
+}</code></pre>
+    <p>
+      <code>Promise.resolve().then</code> matters. A <code>load</code> that throws at once still becomes a rejected promise that is removed, instead of staying in the map.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <ul>
+      <li><strong>Failure.</strong> All waiters get the error together and the next request starts again. Under load, add a short pause or keep serving the old value.</li>
+      <li><strong>Stuck loads.</strong> A load that never settles holds every waiter. Give it a timeout that rejects.</li>
+      <li><strong>Many instances.</strong> Each process still loads once. A lock in a shared store with a random value and an expiry limits it further, and is a way to cut load, not a guarantee.</li>
+      <li><strong>Keys.</strong> Include everything that changes the answer, such as the customer. Sharing a load across users shares their data.</li>
+      <li><strong>Expiry together.</strong> Add some randomness to lifetimes so that many keys do not expire in the same second.</li>
+    </ul>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+<h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">The lifetime is raised from ten minutes to a day. What changes?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The pile up happens less often and is as large when it does</button>
+    <button class="case-check__opt">The pile up cannot happen any more</button>
+    <button class="case-check__opt">Each pile up becomes a hundred times smaller</button>
+  </div>
+  <p class="case-check__why">The number of builds at expiry depends on the arrival rate and the build time, not on the lifetime.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Why store the promise rather than wait for the value and then store it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A promise takes less memory than the value</button>
+    <button class="case-check__opt" data-correct>Requests that arrive during the load can find it and wait</button>
+    <button class="case-check__opt">A stored value cannot expire</button>
+  </div>
+  <p class="case-check__why">The gap between the miss and the result is exactly when others arrive.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">There are twenty server instances, each sharing loads inside itself. How many builds can one expiry start?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">One, because they run the same code</button>
+    <button class="case-check__opt" data-correct>Up to twenty, one in each instance</button>
+    <button class="case-check__opt">As many as there are requests</button>
+  </div>
+  <p class="case-check__why">A map in memory is private to its process. Fewer needs something they all share.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">When something popular expires, let one request rebuild it and the rest wait.</div>
+        <div class="tone-mid">A map of promises in flight, cleared when they settle.</div>
+        <div class="tone-staff">Design the moment of expiry and the moment of failure, not only the hit.</div>
+      </li>
+    </ul>
+  </div>
+</section>

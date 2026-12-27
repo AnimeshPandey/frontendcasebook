@@ -12,6 +12,7 @@ const TRACKS = {
   react: { label: 'React', accent: '#61DAFB', icon: 'react' },
   javascript: { label: 'JavaScript', accent: '#F7DF1E', icon: 'js' },
   networking: { label: 'Networking', accent: '#E8A838', icon: 'net' },
+  backend: { label: 'Backend', accent: '#5E8F72', icon: 'patterns' },
   'state-architecture': { label: 'State', accent: '#9B7EDE', icon: 'state' },
   'css-layout': { label: 'CSS layout', accent: '#E34F26', icon: 'css' },
   'ai-agents': { label: 'AI agents', accent: '#7CA897', icon: 'ai' },

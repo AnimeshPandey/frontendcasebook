@@ -29,6 +29,7 @@ const DEVTO_TAG_MAP = {
   'css-layout': ['css'],
   'javascript': ['javascript'],
   'networking': ['webdev'],
+  'backend': ['webdev'],
   'patterns-ux': ['ux'],
   'performance-cwv': ['performance'],
   'psychology-perception': ['ux'],
