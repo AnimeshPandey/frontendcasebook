@@ -114,4 +114,65 @@ test.describe('Casebook search', () => {
     await expect(page.locator('#casebook-search-empty')).toBeVisible();
     await expect(page.locator('#casebook-search-empty .hub-empty__msg')).toContainText('zzznonexistentqueryzzz');
   });
+
+  test('a pasted error gets one answer, with the matching line and a way to see it break', async ({ page }) => {
+    await page.goto('/search/');
+    await page.fill('#casebook-search-input', 'ResizeObserver loop completed with undelivered notifications');
+    const best = page.locator('.casebook-search__answer');
+    await expect(best.locator('a.casebook-search__result')).toHaveAttribute('href', '/resize-observer-loop/');
+    await expect(best.locator('mark').first()).toBeVisible();
+    await expect(best.getByRole('link', { name: 'See it break' })).toHaveAttribute('href', '/resize-observer-loop/#demo');
+    await expect(page.locator('#casebook-search-help')).toBeHidden();
+    await best.getByRole('link', { name: 'See it break' }).click();
+    await expect(page.locator('#demo')).toBeVisible();
+  });
+
+  test('a vague query is labelled a guess and offers ways to narrow it', async ({ page }) => {
+    await page.goto('/search/');
+    await page.fill('#casebook-search-input', 'my sandwich is cold in the morning');
+    await expect(page.locator('#casebook-search-count')).toContainText('No clear match');
+    await expect(page.getByRole('heading', { name: 'Closest guesses' })).toBeVisible();
+    await page.getByRole('button', { name: 'Scrolling' }).click();
+    await expect(page.locator('#casebook-search-input')).toHaveValue('scroll');
+    await expect(page.locator('#casebook-search-count')).toContainText('result');
+  });
+
+  test('the keyboard walks the results and Escape clears them', async ({ page }) => {
+    await page.goto('/search/?q=scroll+jank');
+    const results = page.locator('#casebook-search-results a.casebook-search__result');
+    await expect(results.first()).toBeVisible();
+    await page.locator('#casebook-search-input').focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(results.nth(0)).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(results.nth(1)).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('ArrowUp');
+    await expect(page.locator('#casebook-search-input')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#casebook-search-input')).toHaveValue('');
+    await expect(results).toHaveCount(0);
+  });
+
+  test('a pasted stack trace is offered to the stack tool and stays out of the address', async ({ page }) => {
+    await page.goto('/search/');
+    await page.locator('#casebook-search-input').evaluate((input) => {
+      const data = new DataTransfer();
+      data.setData('text', 'TypeError: x is not a function\n    at save (https://a.example/app.js:1:200)\n    at run (https://a.example/app.js:2:30)');
+      input.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true }));
+      (input as HTMLInputElement).value = data.getData('text').replace(/\n/g, ' ');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await expect(page.locator('#casebook-search-paste')).toContainText('a stack trace');
+    expect(new URL(page.url()).search).toBe('');
+  });
+
+  test('nothing is wider than a narrow phone', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    for (const q of ['scroll', 'a'.repeat(400), 'ResizeObserver loop completed with undelivered notifications']) {
+      await page.goto(`/search/?q=${encodeURIComponent(q)}`);
+      await expect(page.locator('#casebook-search-count')).not.toBeEmpty();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+    }
+  });
 });
