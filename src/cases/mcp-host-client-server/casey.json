@@ -5,33 +5,33 @@
       "chapter": "hook",
       "junior": "MCP has three separate roles. You probably write the Server (it exposes tools). The model runs in the Host. The Client is the protocol adapter between them. Knowing which role you're building stops a lot of confusion.",
       "mid": "The server is declarative: it lists tools/resources and handles JSON-RPC calls. It has no knowledge of the model or conversation. The host manages the model and decides which servers to connect.",
-      "staff": "MCP uses JSON-RPC 2.0 over stdio (local) or Streamable HTTP (remote). The transport is pluggable. The capability negotiation (initialize → initialized handshake) determines which protocol features both sides support. This is where version mismatches surface."
+      "staff": "MCP uses JSON-RPC 2.0 over stdio (local) or Streamable HTTP (remote). The transport is pluggable. Each request names its protocol version and the client's capabilities (revision 2026-07-28); older revisions agreed them once in an initialize handshake. Version mismatches surface here."
     },
     {
       "chapter": "demo",
       "junior": "The animation shows a tool call flowing: Host sends the message to the model → model emits a tool_use block → Client routes to the right Server → Server returns the result → Client passes result back to Host → Host sends to model.",
       "mid": "Focus on the Client layer in the animation. It's doing protocol translation: model's tool_use format → JSON-RPC request to server → JSON-RPC response → model's tool_result format. You rarely write Client code; frameworks provide it.",
-      "staff": "The sampling flow (host → client → server → client → host) is the bidirectional case. For resource subscriptions, servers can push updates to clients. This is where MCP diverges from a simple REST API: servers have agency to initiate communication."
+      "staff": "Since the 2026-07-28 revision, a server that needs more input does not call the client. It returns a result that asks for it, and the client retries with the answer. Change notices arrive on a stream the client opens."
     },
     {
       "chapter": "concept",
       "junior": "Host, Client, and Server are like a translated meeting: the Host is the person having the conversation, the Client is the translator doing real-time conversion, and the Server is the expert you brought in. You almost always only build the Server.",
       "mid": "The spec draws a hard line at the Server: it only ever sees the JSON-RPC call itself, never the model's context window or conversation history. That isolation is enforced by the Host, not a convention you have to maintain.",
-      "staff": "The security model follows from process isolation, not permissions you configure: a Server literally cannot read the model's context, only the explicit arguments of the tool call it received. The Host decides what filesystem or network access it gets."
+      "staff": "The security model follows from process isolation, not permissions you configure: a Server literally cannot read the model's context, only the explicit arguments of the tool call it received. That does not sandbox it: a local server still runs with your own permissions."
     },
     {
       "chapter": "fe-depth",
-      "junior": "Every tool call becomes a JSON-RPC request under the hood: if your tool's arguments don't match the schema you declared, that's almost always where a silent failure is hiding.",
-      "mid": "The schema you declare for a tool and the arguments the model sends are two separate things. Mismatches between them are the single most common source of silent MCP tool failures, so validate at the boundary: don't assume.",
-      "staff": "Forgetting the initialize handshake handler doesn't error loudly: it hangs the Client waiting for capability negotiation that never comes, which reads like a mystery timeout instead of the missing-handler bug it is."
+      "junior": "Every tool call becomes a JSON-RPC request under the hood. If the arguments don't match the schema you declared, the SDK sends back an error the model can read.",
+      "mid": "The schema you declare for a tool and the arguments the model sends are two separate things. The SDK checks one against the other. The checks your schema cannot express, such as which paths are allowed, are yours.",
+      "staff": "In the high-level server, a thrown error reaches the model as an error result with the exception's message. Write the message you want the model to read, and keep internal detail out of it."
     }
   ],
   "anecdotes": [
     {
       "chapter": "concept",
-      "junior": "When I first read the MCP docs, I thought I needed to build all three. I only needed to build the Server. The Host was Claude Desktop; the Client was the MCP SDK. Server = your tools and data. That's the part you own.",
-      "mid": "Building an MCP server for an internal knowledge base: the server exposes two tools (search_docs and get_doc) and one resource (docs://index). The host (Claude Desktop) discovers them at startup via the initialize handshake. Users in Claude can ask questions that route through to real docs.",
-      "staff": "MCP's security model: servers are process-isolated from the host. A server cannot read the model's context, only respond to explicit tool calls. This is intentional; it limits the blast radius of a compromised or malicious server. The host controls which servers are connected and what permissions they have."
+      "junior": "It is easy to read the MCP docs and think you need to build all three. You usually build only the Server. The Host is an app such as Claude Desktop, and the Client comes with it. Server = your tools and data. That's the part you own.",
+      "mid": "Building an MCP server for an internal knowledge base: the server exposes two tools (search_docs and get_doc) and one resource (docs://index). The host (Claude Desktop) discovers them by asking the server to list its tools and resources. Users in Claude can ask questions that route through to real docs.",
+      "staff": "MCP's security model: servers are process-isolated from the host. A server cannot read the model's context, only respond to explicit tool calls. This is intentional; it limits the blast radius of a compromised or malicious server. The host controls which servers are connected and which calls run, but it does not sandbox a local one."
     }
   ],
   "voice": {
@@ -41,19 +41,19 @@
         "chapter": "hook",
         "junior": "Hey! Today we're mapping out MCP (the Model Context Protocol) and its three roles: Host, Client, and Server. Knowing which is which tells you what you need to build.",
         "mid": "This case covers the MCP architecture: how the three roles separate concerns, the JSON-RPC transport, capability negotiation, and where you as a developer typically operate.",
-        "staff": "We're covering the full MCP role model, the initialize handshake, bidirectional communication via sampling and resource subscriptions, the security isolation model, and the tooling ecosystem."
+        "staff": "We're covering the full MCP role model, how protocol versions are agreed, how a server asks for input or reports changes, the security isolation model, and the tooling ecosystem."
       },
       {
         "chapter": "concept",
         "junior": "The concept chapter is the principle. Read it before the demo so the toggle makes sense.",
         "mid": "The Client lives inside the Host and translates between the model's tool calls and your Server's JSON-RPC responses. You almost never write this layer yourself; the SDK handles it.",
-        "staff": "Servers are process-isolated from the Host. They can't read the model's context window, only the explicit inputs a tool call sends them. The Host decides which servers connect and what they can access."
+        "staff": "Servers are process-isolated from the Host. They can't read the model's context window, only the explicit inputs a tool call sends them. The Host decides which servers to start and which calls to allow, but a local server still runs with your permissions."
       },
       {
         "chapter": "demo",
         "junior": "The animation shows a tool call flowing: Host sends the message to the model → model emits a tool_use block → Client routes to the right Server → Server returns the result → Client passes result back to Host → Host sends to model.",
         "mid": "Focus on the Client layer in the animation. It's doing protocol translation: model's tool_use format → JSON-RPC request to server → JSON-RPC response → model's tool_result format. You rarely write Client code; frameworks provide it.",
-        "staff": "The sampling flow (host → client → server → client → host) is the bidirectional case. For resource subscriptions, servers can push updates to clients. This is where MCP diverges from a simple REST API: servers have agency to initiate communication."
+        "staff": "Since the 2026-07-28 revision, a server that needs more input does not call the client. It returns a result that asks for it, and the client retries with the answer. Change notices arrive on a stream the client opens."
       },
       {
         "chapter": "takeaway",
