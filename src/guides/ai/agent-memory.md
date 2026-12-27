@@ -7,7 +7,7 @@ sources:
   - name: "Claude docs: Memory tool"
     url: https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool
   - name: "OWASP: Path traversal"
-    url: https://owasp.org/www-community/attacks/Path_Traversal
+    url: https://community.owasp.org/attacks/Path_Traversal
 related:
   - ai/context-and-caching
   - ai/prompt-injection
