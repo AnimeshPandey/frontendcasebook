@@ -8,18 +8,16 @@ description: Long-form write-ups on frontend and agent UI engineering, from the 
 slug: writing
 permalink: /writing/index.html
 ---
-<div class="casebook-about writing-index">
+{% from "partials/entry.njk" import entry %}
+<div class="casebook-about writing-index entry-page">
   <h1>Writing</h1>
   <p>Longer write-ups: what a case could not fit, the reasoning behind a pattern, and notes from building interfaces.</p>
 
   {% if collections.writing | length %}
-  <ol class="writing-list" role="list">
+  <ol class="entry-list" role="list">
     {% for post in collections.writing %}
-    <li class="writing-list__item">
-      <h2><a href="{{ post.url | url }}">{{ post.data.title }}</a></h2>
-      {% if post.data.description %}<p>{{ post.data.description }}</p>{% endif %}
-      <p class="article__meta"><time datetime="{{ post.date | isoDate }}">{{ post.date | readableDate }}</time>{% if post.data.series %} · {{ post.data.series }}{% endif %}</p>
-    </li>
+    {% set facts = post.date | readableDate %}{% if post.data.series %}{% set facts = facts + ' · ' + post.data.series %}{% endif %}
+    {{ entry(post.url | url, post.data.title, post.data.description, facts, 2) }}
     {% endfor %}
   </ol>
   {% else %}

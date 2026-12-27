@@ -60,8 +60,8 @@ test('the phone check page reads this device and copies the results as text', as
 
 test('the tapes page lists every tape file with what a good interface does', async ({ page }) => {
   await page.goto('/tapes/');
-  await expect(page.locator('.writing-list__item')).toHaveCount(16);
-  await expect(page.locator('.writing-list__item').filter({ hasText: 'link-that-runs-code.json' })).toContainText('never a clickable link');
+  await expect(page.locator('.entry')).toHaveCount(16);
+  await expect(page.locator('.entry').filter({ hasText: 'link-that-runs-code.json' })).toContainText('never a clickable link');
 });
 
 test('the team session for the fetch race case prints on one A4 sheet', async ({ page, browserName }) => {
