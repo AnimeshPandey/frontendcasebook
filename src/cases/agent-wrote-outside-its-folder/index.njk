@@ -1,0 +1,234 @@
+---
+description: "A coding agent may write only in one folder. A check on the path text let it publish to the live site next door. How to check where a write really lands."
+slug: agent-wrote-outside-its-folder
+story: true
+relatedCases:
+  - slug: human-approval-gate-deploy
+  - slug: one-query-forgot-the-tenant
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>A banner nobody deployed</h2>
+  <div class="tone-junior">
+    <p>
+      Nadia's studio uses a coding agent to edit client websites. The agent may write only inside the working copy, <code>/work/site</code>. One afternoon a half finished banner is on the client's live home page.
+    </p>
+    <p>Nobody deployed anything.</p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The agent's write tool checked every path: join it to the folder, then require the result to start with the folder's path. The live site sat next door, in <code>/work/site-live</code>, whose path starts with the same letters.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The check compared strings, and a file system does not work in strings. A sibling whose name begins with the folder's name passes. So can a path through a link inside the folder, because the link is followed when the bytes are written.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">The tool checks <code>path.join(root, requested).startsWith(root)</code> with root <code>/work/site</code>. The model asks to write <code>../site-live/index.html</code>. What happens?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It is refused, because the path leaves the folder with two dots</button>
+    <button class="case-check__opt" data-correct>It is written, because the result starts with the text of the root</button>
+    <button class="case-check__opt">It is written inside the folder, because join keeps paths under the root</button>
+  </div>
+  <p class="case-check__why">join turns it into <code>/work/site-live/index.html</code>. As text, that starts with <code>/work/site</code>.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Ask where the write will land</h2>
+  <div class="tone-junior">
+    <p>
+      Turn the request into a full path, follow any links on the way, then ask whether that place is inside the folder. Comparing text is not enough.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Three steps. Resolve the request against the folder. Take the real path of as much of it as exists. Compare the two with <code>path.relative</code>. An answer that is <code>..</code>, or that starts with <code>../</code>, is outside. An empty answer is the folder itself, so refuse that too.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The limit is time. Any check in your process describes the disk as it was a moment ago, and the operating system resolves the path again when it writes. A check catches mistakes. It is not a boundary against something that can change the folder.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Check the real location, not the string the model sent. Then write to the path your check returned.</p>
+  <p class="case-pin__src">Source: <a href="https://nodejs.org/docs/latest-v24.x/api/fs.html#fspromisesrealpathpath-options" rel="noopener noreferrer">Node.js: fsPromises.realpath</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Two more ways out</h2>
+  <div class="tone-junior">
+    <p>
+      The studio is invented, and the mistakes are common ones. Nadia added a slash to the check, so the folder next door no longer matched. A week later a logo on the live site changed. It went through <code>shared</code>, a link inside the working copy that points at the live site's assets.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>Adding a slash to the root shuts out the folder next door. The check then reads:</p>
+    <pre class="case-code"><code>const target = path.join(root, requested);
+if (!target.startsWith(root + '/')) throw new Error('outside');</code></pre>
+    <p>
+      <code>shared/logo.svg</code> passes it. The path is inside the folder. The file it names is not.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The next version took real paths, and still had a hole. A link whose target does not exist yet has no real path. A check that reads "not found" as "a new file" approves it, and the write creates the file at the far end of the link.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">The tool now refuses any path whose text leaves the folder. Then it takes the real path, and treats any "not found" error as a new file. Which request still gets out?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A path that climbs out with several <code>..</code> parts in a row</button>
+    <button class="case-check__opt">An absolute path such as <code>/etc/hosts</code>, sent by the model</button>
+    <button class="case-check__opt" data-correct>A link in the folder that points at a missing file outside it</button>
+  </div>
+  <p class="case-check__hint">What can realpath say about a link to something that is not there?</p>
+  <p class="case-check__why">realpath fails for it just as it does for a new file. Ask with <code>lstat</code> whether something is already there under that name, and refuse if it is.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A check on the text of a path (broken) vs. a check on where the write lands (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Try all five writes</h2>
+  <div class="tone-junior">
+    <p>
+      Start on "Compare the text" and press each button. Then switch to "Resolve, then check" and press them again.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The write above the folder is refused by both. A test with only that case passes with the broken check.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The demo simulates the file system in your browser. The same five requests are run against real folders and links on disk in this site's tests, with the function shown below.
+    </p>
+  </div>
+
+  {% demo {"title":"An agent's write tool: compare the path text (broken) or check where the write lands (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It sends five write requests to a file tool, first checking the text of each path and then checking where the file would really be written.","broken":"Compare the text","fixed":"Resolve, then check","label":"Showing: Resolve, then check"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>A write tool that holds up</h2>
+  <div class="tone-junior">
+    <p>
+      Give the tool one folder. Check every path. Refuse what you cannot explain. Never let the model choose the folder.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>import { lstat, realpath } from 'node:fs/promises';
+import path from 'node:path';
+
+export async function safeTarget(root, requested) {
+  const base = await realpath(root);
+  let existing = path.resolve(base, requested);
+  const rest = [];
+  // the file may not exist yet, so resolve the nearest part that does
+  for (;;) {
+    try {
+      existing = await realpath(existing);
+      break;
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+      if (await lstat(existing).catch(() => null)) throw new Error('link to a missing target');
+      rest.unshift(path.basename(existing));
+      existing = path.dirname(existing);
+    }
+  }
+  const real = path.join(existing, ...rest);
+  const inside = path.relative(base, real);
+  if (inside === '' || inside === '..' || inside.startsWith(`..${path.sep}`) || path.isAbsolute(inside)) {
+    throw new Error('outside the working folder');
+  }
+  return real;
+}</code></pre>
+    <p>
+      Create the parent folders, then write to what it returns. <code>shared/../index.html</code> resolves as text to a file in the folder, but given that string the system would follow <code>shared</code> first and then go up, into the live site.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <ul>
+      <li>Between the check and the write, a folder can be swapped for a link. An agent that can also run commands can do it itself. The <code>O_NOFOLLOW</code> flag guards only the last part of a path.</li>
+      <li>A hard link has no second path to find. <code>realpath</code> returns the name inside your folder, and a write changes the live file too. Write a new file and rename it over the old name, or refuse an existing file whose link count is above one.</li>
+      <li>Resolve the folder once, when the tool starts. If the folder itself is swapped for a link later, a fresh lookup follows it.</li>
+      <li>A file inside the folder can still run later with more rights, such as a Git hook or a build script. Refuse those paths or ask a person first.</li>
+      <li>On Linux, <code>openat2</code> with <code>RESOLVE_BENEATH</code> applies the rule while opening. Node 24's file functions do not offer it.</li>
+      <li>So run the tool where there is nothing to reach: a container or a separate user, with only the working folder mounted for writing.</li>
+      <li>Node's permission model can catch mistakes in your own code. Its documentation says it does not protect against malicious code, and that symbolic links are followed even to places outside the allowed paths.</li>
+      <li>Model arguments are untrusted input. Text in a file the agent read can steer them.</li>
+      <li>Log every refusal with the request. A run of them means the model is confused or somebody is trying.</li>
+    </ul>
+    <p>
+      OWASP calls the wider risk excessive agency. An agent can do damage when it has more functions, permissions or freedom than its job needs.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+<h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Why did <code>startsWith(root)</code> allow a write into <code>/work/site-live</code>?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>It compares letters, and the sibling's path begins with the root's</button>
+    <button class="case-check__opt">join leaves the two dots in the path unresolved</button>
+    <button class="case-check__opt">startsWith ignores the slash characters in both strings</button>
+  </div>
+  <p class="case-check__why">A string prefix is not a parent folder. Compare with path.relative.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Your check resolved a request and approved it. Why write to the resolved path and not the original string?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The resolved path is shorter, so the write is faster</button>
+    <button class="case-check__opt">Node refuses to open any path that contains two dots</button>
+    <button class="case-check__opt" data-correct>The system may walk the original string through a link to somewhere else</button>
+  </div>
+  <p class="case-check__why">What you checked and what you open have to be the same path.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">The agent can also run shell commands. What protects the live site?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A longer list of refused path patterns in the write tool</button>
+    <button class="case-check__opt" data-correct>Running the agent where the live site cannot be written at all</button>
+    <button class="case-check__opt">A system prompt that tells the model to stay in its folder</button>
+  </div>
+  <p class="case-check__why">A shell goes around your tool. Only the environment limits it.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Check where the file will really be written, not what the path looks like.</div>
+        <div class="tone-mid">Resolve, compare with path.relative, refuse broken links, write to the result.</div>
+        <div class="tone-staff">A path check narrows mistakes. Isolation is what holds when the agent can change the folder it is checked against.</div>
+      </li>
+    </ul>
+  </div>
+</section>
