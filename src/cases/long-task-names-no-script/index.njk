@@ -77,7 +77,7 @@ relatedCases:
     if (frame.blockingDuration &lt; 50) continue;
     report(frame.scripts.map((s) =&gt; ({
       fn: s.sourceFunctionName, url: s.sourceURL,
-      invoker: s.invoker, ms: Math.round(s.duration),
+      at: s.sourceCharPosition, invoker: s.invoker, ms: Math.round(s.duration),
     })));
   }
 }).observe({ type: 'long-animation-frame' });</code></pre>
@@ -141,6 +141,9 @@ relatedCases:
   <div class="tone-mid">
     <p>
       <code>forcedStyleAndLayoutDuration</code> on a script is time it spent making the browser lay out early, usually by reading a size after changing a style. A large value points at layout thrash and not at slow JavaScript. The function name is the entry point: if your click handler calls a slow helper, you see the handler, not the helper.
+    </p>
+    <p>
+      The name is read from the code you shipped. A minifier can shorten it or drop it. Send <code>sourceURL</code> and <code>sourceCharPosition</code> as well, and map them back with your source maps.
     </p>
   </div>
   <div class="tone-staff">

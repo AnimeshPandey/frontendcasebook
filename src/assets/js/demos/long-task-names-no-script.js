@@ -17,12 +17,18 @@ export function initDemo(root) {
     const button = vp.querySelector('button[data-add]');
     const line = (text) => { const p = document.createElement('p'); p.textContent = text; out.append(p); };
     let items = 0;
-    button.addEventListener('click', function sendAnalytics() { busy(80); });
-    button.addEventListener('click', function repaintBasket() {
-      busy(70);
-      items += 1;
-      vp.querySelector('[data-count]').textContent = `In the basket: ${items}`;
-    });
+    // Written as methods: the site's minifier drops the name of a function
+    // expression, and the entry would report no name at all.
+    const listeners = {
+      sendAnalytics() { busy(80); },
+      repaintBasket() {
+        busy(70);
+        items += 1;
+        vp.querySelector('[data-count]').textContent = `In the basket: ${items}`;
+      },
+    };
+    button.addEventListener('click', listeners.sendAnalytics);
+    button.addEventListener('click', listeners.repaintBasket);
     if (!window.PerformanceObserver || !PerformanceObserver.supportedEntryTypes.includes(type)) {
       line(`This browser has no ${type} entries. Open the demo in Chrome or Edge to see them.`);
       return;
