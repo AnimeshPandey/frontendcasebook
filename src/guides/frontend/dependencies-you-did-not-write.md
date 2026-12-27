@@ -27,7 +27,7 @@ Most of the code you ship, you did not write. It can run on a developer machine 
 
 ### While installing
 
-A dependency can declare scripts that run during install. pnpm does not run them unless the package is listed in `allowBuilds`, and can wait before taking a new release: `minimumReleaseAge` is a number of minutes and defaults to one day. Delay works because bad releases are usually noticed quickly.
+A dependency can declare scripts that run during install. pnpm does not run them unless `allowBuilds` sets the package to `true`, and can wait before taking a new release: `minimumReleaseAge` is a number of minutes and defaults to one day. Delay works because bad releases are usually noticed quickly.
 
 ### In the build
 
@@ -35,11 +35,11 @@ Commit the lockfile and install with `npm ci` or its equivalent in CI. It fails 
 
 ### In the browser
 
-A script tag that points at another host runs with your page's powers. Self host where you can. Where you cannot, add an `integrity` hash so the browser refuses a changed file, which also means you must update the hash on purpose.
+A script tag that points at another host runs with your page's powers. Self host where you can. Where you cannot, add an `integrity` hash and `crossorigin="anonymous"`, which the other host must allow with CORS. The browser then refuses a changed file, so you must update the hash on purpose.
 
 ### When you publish
 
-Trusted publishing lets a named CI workflow publish to npm with a short lived token it gets through OIDC, so there is no long lived token to steal.
+Trusted publishing lets a named CI workflow publish to npm with a short lived token it gets through OIDC. Then disallow token publishing and revoke the old tokens, so there is no long lived publish token to steal.
 
 ## Where it breaks in production
 

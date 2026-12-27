@@ -25,7 +25,7 @@ This is not legal advice. It is what an engineer should know before saying "that
 
 ### What it covers
 
-The directive lists products and services, not websites in general. E-commerce is on the list, meaning services sold at a distance through websites and mobile apps. Microenterprises that provide services, under 10 people and at most 2 million euros turnover or balance sheet, are exempt for those services. Each country writes it into its own law and enforces it.
+The directive lists products and services, not websites in general. E-commerce is on the list. It means a website or mobile service a consumer uses to make a contract, and that includes selling goods online as well as services. Microenterprises that provide services, under 10 people and at most 2 million euros turnover or balance sheet, are exempt for those services. Each country writes it into its own law and enforces it. There are also limits, including an exception for a disproportionate burden and some transition periods, so check your own case with someone who can advise.
 
 ### The standard
 
@@ -104,7 +104,7 @@ Treat WCAG 2.2 AA as the working target for web pages, test the whole journey (s
 
 ## Practise
 
-**Exercise.** A first pass for the six common failures. Paste it into the browser console on a page you own.
+**Exercise.** A first pass for five of the six common failures. It does not check contrast, the most common one. Paste it into the browser console on a page you own.
 
 ```js
 // Paste in the console. A first pass only: it misses most accessibility problems.
@@ -115,10 +115,10 @@ const report = {
   'images with no alt attribute': document.querySelectorAll('img:not([alt])').length,
   'links with no name': [...document.querySelectorAll('a[href]')].filter((a) => !named(a)).length,
   'buttons with no name': [...document.querySelectorAll('button')].filter((b) => !named(b)).length,
-  'fields with no label': [...document.querySelectorAll('input:not([type=hidden]):not([type=submit]):not([type=button]), select, textarea')]
+  'fields with no label': [...document.querySelectorAll('input:not([type=hidden]):not([type=submit]):not([type=button]):not([type=reset]):not([type=image]), select, textarea')]
     .filter((f) => !(f.labels?.length || f.getAttribute('aria-label') || f.getAttribute('aria-labelledby') || f.title)).length,
 };
 console.table(report);
 ```
 
-**Expected result.** A table of five counts and a language flag. A zero is not a pass: it does not look at contrast, focus, order or what a screen reader says. Take one non-zero row, find the component that produces it and fix it there.
+**Expected result.** A table of four counts and a language flag. A zero is not a pass: it does not look at contrast, focus, order or what a screen reader says. Take one non-zero row, find the component that produces it and fix it there.
