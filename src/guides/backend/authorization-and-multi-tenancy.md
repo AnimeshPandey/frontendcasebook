@@ -15,7 +15,7 @@ related:
 
 ## In brief
 
-Signing in says who someone is. Authorization decides, for each request, whether this person may do this to this thing. The most common serious API bug is forgetting the last part: the caller changes an id in the address and reads another person's record.
+Signing in says who someone is. Authorization decides, for each request, whether this person may do this to this thing. OWASP puts this first in its list of API risks: the caller changes an id in the address and reads another person’s record.
 
 ## How it works
 
@@ -25,11 +25,12 @@ Save this as `can.mjs`:
 
 ```js
 const PERMISSIONS = { viewer: ['read'], editor: ['read', 'write'], admin: ['read', 'write', 'delete'] };
+const OWNER = ['read', 'write'];
 
 function can(user, action, resource) {
-  if (!resource || resource.tenantId !== user.tenantId) return false; // tenant first, always
-  if (resource.ownerId === user.id && action !== 'delete') return true;
-  return PERMISSIONS[user.role]?.includes(action) ?? false;
+  if (!user.tenantId || resource?.tenantId !== user.tenantId) return false; // tenant first, always
+  if (user.id && resource.ownerId === user.id && OWNER.includes(action)) return true;
+  return Object.hasOwn(PERMISSIONS, user.role) && PERMISSIONS[user.role].includes(action);
 }
 
 const asha = { id: 'u1', tenantId: 't1', role: 'viewer' };
@@ -42,7 +43,7 @@ console.log('unknown role:', can({ ...asha, id: 'u2', role: 'guest' }, 'read', d
 console.log('missing resource:', can(asha, 'read', undefined));
 ```
 
-It prints `true`, then four times `false`: an owner who is a viewer cannot delete, an admin of another tenant cannot read, an unknown role gets nothing and a missing resource is refused. Everything not granted is denied.
+It prints `true`, then four times `false`: an owner who is a viewer cannot delete, an admin of another tenant cannot read, an unknown role gets nothing and a missing resource is refused. Everything not granted is denied, including a role or an action that is not in the list and a record with no tenant. Note that any viewer can read every document in their own tenant: if records are private to a person, the role must not grant read.
 
 | Model | The decision uses | Fits |
 |---|---|---|
@@ -50,7 +51,7 @@ It prints `true`, then four times `false`: an owner who is a viewer cannot delet
 | Attributes (ABAC) | Properties of user, thing and request | Rules such as region or amount |
 | Relationships | Who is linked to what | Sharing, folders, teams |
 
-Keep the decision in one place that every route calls, and scope the query itself by tenant, so a forgotten check returns nothing. A database can hold that rule as a backstop, as PostgreSQL row security does.
+Keep the decision in one place that every route calls, and scope the query itself by tenant, so a forgotten check returns nothing. A database can hold that rule as a backstop, as PostgreSQL row security does. It does nothing for superusers or roles with `BYPASSRLS`, and normally nothing for the table owner, so connect as a different role or use `FORCE ROW LEVEL SECURITY`.
 
 ## Where it breaks in production
 
@@ -85,7 +86,7 @@ A response cached under `/reports/today` is served to the next customer who asks
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** Check on the server that the order belongs to the caller, best by including the owner or tenant in the query. Random ids make guessing harder and do not fix it.
+**Strong answer.** Check on the server that the order belongs to the caller, best by including the tenant and the owner in the query. Random ids make guessing harder and do not fix it.
 
 **Follow-ups**
 
@@ -133,6 +134,6 @@ A response cached under `/reports/today` is served to the next customer who asks
 
 ## Practise
 
-**Exercise.** Add sharing: a resource may list user ids in `sharedWith`, which grants read to people in the same tenant only. Add a test where a shared id belongs to another tenant.
+**Exercise.** Add sharing: a resource may list user ids in `sharedWith`, which grants read in the same tenant only. Test with users whose role is `guest`, which has no permissions of its own. Add a test where a shared id belongs to another tenant.
 
-**Expected result.** A colleague in the list can read and cannot write. The outsider in the list is still refused, because the tenant check comes first.
+**Expected result.** A listed guest can read and cannot write. An unlisted guest is refused. The outsider in the list is refused, because the tenant check comes first.

@@ -25,7 +25,7 @@ The authorization code flow, in order:
 
 1. Your app sends the browser to the authorization server with its client id, a redirect address, the scopes, a `state` value and a PKCE challenge.
 2. The user signs in there and agrees.
-3. The browser comes back to your redirect address with a short lived code.
+3. The browser comes back to your redirect address with a short lived code and the `state`. Check that the `state` is the one you sent from this browser.
 4. Your app exchanges the code, with the PKCE verifier, for tokens.
 
 PKCE ties the code to the app that started the flow. The app makes a random verifier and sends only its hash. A thief who sees the code cannot use it without the verifier.
@@ -37,6 +37,8 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 
 const challengeFor = (verifier) => createHash('sha256').update(verifier).digest('base64url');
 const matches = (verifier, challenge) => {
+  // RFC 7636: 43 to 128 characters from a small set
+  if (typeof verifier !== 'string' || !/^[\w.~-]{43,128}$/.test(verifier)) return false;
   const a = Buffer.from(challengeFor(verifier)), b = Buffer.from(challenge);
   return a.length === b.length && timingSafeEqual(a, b);
 };
@@ -107,7 +109,7 @@ Addresses, logs and analytics. Keep tokens on the server where you can, and give
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** HTTPS protects the connection, not the places a code passes through: redirects handled by the operating system, browser history, logs. PKCE makes a captured code useless without the verifier, and it also protects against forged callbacks.
+**Strong answer.** HTTPS protects the connection, not the places a code passes through: redirects handled by the operating system, browser history, logs. PKCE makes a captured code useless without the verifier. It also stops an attacker from injecting their code into your session, and protects against forged callbacks if you know the server enforces PKCE.
 
 **Follow-ups**
 
@@ -124,7 +126,7 @@ Addresses, logs and analytics. Keep tokens on the server where you can, and give
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** Support OpenID Connect and probably SAML, chosen per customer. Map the sign in to a tenant before redirecting, never from an unverified claim. Plan for just in time creation, removal when an employee leaves, a way in when the customer’s provider is down, and an audit log.
+**Strong answer.** Support OpenID Connect and probably SAML, chosen per customer. Pick the tenant before redirecting, then check that the issuer that answers is the one configured for that tenant. With more than one provider you have to stop mix ups: remember which issuer you sent the user to. Plan for just in time creation, removal when an employee leaves, a way in when the customer’s provider is down, and an audit log.
 
 **Follow-ups**
 
@@ -138,6 +140,6 @@ Addresses, logs and analytics. Keep tokens on the server where you can, and give
 
 ## Practise
 
-**Exercise.** Write `checkIdToken(claims, expected, now)` for the claims after the signature has been verified, and tests for a wrong issuer, a wrong audience, an expired token and a wrong nonce.
+**Exercise.** Write `checkIdToken(claims, expected, now)` for the claims after the signature has been verified, and tests for a wrong issuer, a wrong audience, an extra audience you do not trust, an expired token, a wrong nonce and a missing claim.
 
 **Expected result.** Only the fully matching token passes. Each failure names the claim. The function never looks at email to decide who the user is.

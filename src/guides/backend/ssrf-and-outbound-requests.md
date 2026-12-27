@@ -21,7 +21,7 @@ A link preview, an image import, a webhook address or an agent's fetch tool make
 
 ## How it works
 
-The best control is a list of allowed hosts, when the job permits one. When users may give any public address, check the address your server would actually connect to, not only the text.
+The best control is a list of allowed hosts, when the job permits one. When users may give any public address, check the addresses the name resolves to, not only the text.
 
 Save this as `guard.mjs`:
 
@@ -29,9 +29,21 @@ Save this as `guard.mjs`:
 import { lookup } from 'node:dns/promises';
 import { BlockList, isIP } from 'node:net';
 
-const blocked = new BlockList();
-for (const [net, bits] of [['0.0.0.0', 8], ['10.0.0.0', 8], ['100.64.0.0', 10], ['127.0.0.0', 8], ['169.254.0.0', 16], ['172.16.0.0', 12], ['192.168.0.0', 16], ['224.0.0.0', 4], ['240.0.0.0', 4]]) blocked.addSubnet(net, bits, 'ipv4');
-for (const [net, bits] of [['::', 128], ['::1', 128], ['fc00::', 7], ['fe80::', 10], ['ff00::', 8]]) blocked.addSubnet(net, bits, 'ipv6');
+// IPv4: refuse private and special ranges.
+const special4 = new BlockList();
+for (const [net, bits] of [['0.0.0.0', 8], ['10.0.0.0', 8], ['100.64.0.0', 10], ['127.0.0.0', 8], ['169.254.0.0', 16],
+  ['172.16.0.0', 12], ['192.0.0.0', 24], ['192.0.2.0', 24], ['192.88.99.0', 24], ['192.168.0.0', 16], ['198.18.0.0', 15],
+  ['198.51.100.0', 24], ['203.0.113.0', 24], ['224.0.0.0', 4], ['240.0.0.0', 4]]) special4.addSubnet(net, bits, 'ipv4');
+special4.addAddress('168.63.129.16'); // Azure platform address
+
+// IPv6: allow only global addresses, then refuse the special blocks inside them.
+const global6 = new BlockList();
+global6.addSubnet('2000::', 3, 'ipv6');
+const special6 = new BlockList();
+for (const [net, bits] of [['2001::', 23], ['2001:db8::', 32], ['2002::', 16], ['3fff::', 20]]) special6.addSubnet(net, bits, 'ipv6');
+
+const isBad = ({ address, family }) =>
+  family === 4 ? special4.check(address) : !global6.check(address, 'ipv6') || special6.check(address, 'ipv6');
 
 export async function allowed(address) {
   let url;
@@ -40,7 +52,7 @@ export async function allowed(address) {
   const host = url.hostname.replace(/^\[|\]$/g, '');
   const found = isIP(host) ? [{ address: host, family: isIP(host) }] : await lookup(host, { all: true }).catch(() => []);
   if (found.length === 0) return 'does not resolve';
-  const bad = found.find((ip) => blocked.check(ip.address, ip.family === 6 ? 'ipv6' : 'ipv4'));
+  const bad = found.find(isBad);
   return bad ? `blocked address ${bad.address}` : 'ok';
 }
 
@@ -48,13 +60,13 @@ for (const address of ['http://example.com/', 'https://169.254.169.254/latest/me
   console.log(address.padEnd(46), await allowed(address));
 ```
 
-It refuses plain HTTP, the metadata address, `localhost`, the loopback address written as the number `2130706433` and a private address dressed as IPv6, and accepts one public address. The URL parser turns the number into `127.0.0.1`, which is why checks on the raw text fail.
+It refuses plain HTTP, the metadata address, `localhost`, the loopback address written as the number `2130706433` and private addresses carried inside IPv6, and accepts one public address. The URL parser turns the number into `127.0.0.1`, which is why checks on the raw text fail.
 
-This function is a first layer, not the whole defence:
+The IPv6 rule is an allow rule on purpose. There are several ways to carry an IPv4 address inside an IPv6 one, and a list of them is easy to leave short. This function is still a first layer, not the whole defence:
 
-- A name can answer with a public address for your check and a private one for the request. Connect to the address you checked, for example by giving `http.request` your own `lookup` function.
+- A name can answer with a public address for your check and a private one for the request. Give `https.request` your own `lookup` function that runs the block check on the addresses it returns. Node does not call it when the host is already an IP address, so keep the first check too.
 - Turn off automatic redirects, or run the same check on every hop.
-- A block list misses what nobody listed. Also restrict outbound traffic in the network, and on AWS require the session based metadata service (IMDSv2).
+- A block list misses what nobody listed. Also restrict outbound traffic in the network, and on AWS require the session based metadata service (IMDSv2). A network can also use its own NAT64 prefix inside global address space, which this code cannot know about.
 
 ## Where it breaks in production
 
@@ -138,6 +150,6 @@ A slow or endless response ties up the worker. Set a time limit, a size limit an
 
 ## Practise
 
-**Exercise.** Add `100.100.100.200` and the address `https://[64:ff9b::a9fe:a9fe]/` to the list of tests. Find out which the function accepts and why, then decide what to add.
+**Exercise.** The function accepts any port and waits as long as the name lookup takes. Allow only the default HTTPS port, and give up on a lookup after two seconds. Pass the resolver in, so that a test can use one that never answers.
 
-**Expected result.** The first is already refused, because it falls in `100.64.0.0/10`. The second is accepted: it is a NAT64 form of `169.254.169.254`, and no listed range covers it. Block the `64:ff9b::/96` range, and note that this is why an allow list is safer.
+**Expected result.** `https://93.184.216.34:22/` is refused and the same address with no port is accepted. A resolver that never answers gives a refusal after the limit and does not hang the request.

@@ -4,6 +4,8 @@ description: How a server remembers who you are, which cookie attributes do what
 order: 10
 checked: 2026-12-27
 sources:
+  - name: "OWASP: Cross-Site Request Forgery Prevention Cheat Sheet"
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html
   - name: "MDN: Set-Cookie"
     url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie
   - name: "OWASP: Session Management Cheat Sheet"
@@ -26,7 +28,7 @@ The browser stores the cookie and attaches it to matching requests. Its attribut
 | Attribute | Effect |
 |---|---|
 | `HttpOnly` | Page scripts cannot read it. They can still make requests that carry it |
-| `Secure` | Sent over HTTPS only |
+| `Secure` | Sent over HTTPS only (browsers make an exception for localhost) |
 | `SameSite=Strict` or `Lax` | Limits sending on requests started by other sites |
 | `Path`, `Domain` | Which requests get it |
 | `Max-Age` or `Expires` | How long the browser keeps it |
@@ -55,7 +57,7 @@ console.log('after logout on the server:', sessions.has(after));
 console.log(cookie('…', 3600));
 ```
 
-The id is replaced at login, so one that was planted or seen beforehand is useless afterwards. Logout deletes the session on the server, which is what ends it.
+The id is replaced at login, and should be again on any change of privilege, so one that was planted or seen beforehand is useless afterwards. Logout deletes the session on the server, which is what ends it.
 
 **Cookie session or signed token?** With a server side session, each request looks the id up, and deleting it logs the user out at once. With a signed token the server can check it without a lookup, and cannot take it back before it expires unless it keeps a list, which is a lookup again.
 
@@ -63,7 +65,7 @@ The id is replaced at login, so one that was planted or seen beforehand is usele
 
 ### Cross site request forgery
 
-The browser attaches cookies by itself, so another site can cause a request that carries them. `SameSite` helps. For state changing requests also check the `Origin` header or use a token the other site cannot read, and never change state on GET.
+The browser attaches cookies by itself, so another site can cause a request that carries them. `SameSite` helps, but a sibling subdomain counts as the same site. For state changing requests use a token the other site cannot read, or your framework’s CSRF protection. Checking the `Origin` header adds a second layer. Never change state on GET.
 
 ### A token in local storage
 
@@ -141,6 +143,6 @@ Set an idle timeout and an absolute one. Require the password or a second factor
 
 ## Practise
 
-**Exercise.** Add an idle timeout of 30 minutes and an absolute timeout of 12 hours to `session.mjs`. Pass the current time into each function so the test does not have to wait.
+**Exercise.** Add an idle timeout of 30 minutes and an absolute timeout of 12 hours to `session.mjs`. Pass the current time into each function so the test does not have to wait, and raise the cookie’s `Max-Age` to match, since the sample’s cookie lasts one hour.
 
 **Expected result.** A session used every 29 minutes stays alive until 12 hours, then ends. One left for 31 minutes ends at once. Neither depends on the browser keeping the cookie.
