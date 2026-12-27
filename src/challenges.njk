@@ -18,3 +18,14 @@ permalink: /challenges/index.html
     {% endfor %}
   </ol>
 </div>
+<script>
+(function () {
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem('casebook-challenges-v1')) || {}; } catch (_) {}
+  [].forEach.call(document.querySelectorAll('.entry__title a'), function (a) {
+    var mine = saved[a.pathname.split('/').filter(Boolean).pop()];
+    if (!mine || !((mine.runs && mine.runs.length) || mine.opened > 1)) return;
+    a.closest('.entry').querySelector('.entry__facts').append(' · you are on stage ' + (mine.opened || 1));
+  });
+})();
+</script>
