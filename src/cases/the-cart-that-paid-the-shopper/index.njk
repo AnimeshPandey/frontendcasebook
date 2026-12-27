@@ -1,0 +1,228 @@
+---
+description: "A page offered a browser agent an add to cart tool with a strict schema. The agent sent minus three, and the browser passed it on. Validate where it runs."
+slug: the-cart-that-paid-the-shopper
+story: true
+relatedCases:
+  - slug: structured-output-form-fill
+  - slug: human-approval-gate-deploy
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Minus two mugs</h2>
+  <div class="tone-junior">
+    <p>
+      Marco sells kitchenware online. His page lets a browser agent add things to the cart. A shopper asked their agent to take some mugs back out. The page had no tool for removing, so the agent used the only tool there was, with a negative number.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The add to cart tool declared <code>quantity</code> as an integer from 1 to 5. An agent with no way to remove an item called it with <code>-3</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The team read the input schema as a contract the browser would enforce. Then an agent with no removal tool called add to cart with <code>-3</code>.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">The schema says <code>quantity</code> is at least 1. An agent calls the tool with <code>-3</code>. What happens in Chrome 159 with WebMCP testing on?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The browser rejects the call before your function runs</button>
+    <button class="case-check__opt" data-correct>Your function runs and receives the number -3 as sent</button>
+    <button class="case-check__opt">The browser raises it to 1, the smallest value allowed</button>
+  </div>
+  <p class="case-check__why">We tried it. Out of range numbers, text in a number field and a product outside the list all reached the function.</p>
+</div>
+  <p>The line went to minus two, and the order came out cheaper than the teapot in it.</p>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A schema asks, your code decides</h2>
+  <div class="tone-junior">
+    <p>
+      The schema tells the agent what you hope to receive. Your function still has to look at what arrived before it does anything with it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Check type, range and identity inside the function: the product exists, the quantity is a whole number in range. Refuse with a sentence that says what to do instead, so the agent can correct itself.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A tool is a second entrance to your application, and what the caller sends reaches your function unchecked, with your visitor's session behind it. It needs the validation and permission checks of any other entrance, and the server has to repeat them, because a page can be scripted.
+    </p>
+  </div>
+<p>Here is the tool as the shop registered it, with the check inside <code>addToCart</code> still to come:</p>
+<pre class="case-code"><code>await document.modelContext.registerTool({
+  name: 'add_to_cart',
+  description: 'Add a product to the cart of the person using this page.',
+  inputSchema: {
+    type: 'object',
+    properties: {
+      sku: { type: 'string', enum: ['mug', 'teapot'] },
+      quantity: { type: 'integer', minimum: 1, maximum: 5 },
+    },
+    required: ['sku', 'quantity'],
+  },
+  execute: async (input) =&gt; addToCart(input, cart, prices),
+});</code></pre>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Validate strictly in code, loosely in schema.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.chrome.com/docs/ai/webmcp/best-practices" rel="noopener noreferrer">Chrome: WebMCP best practices</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The first fix was half a fix</h2>
+  <p>
+    The shop is invented, and the mistakes are common ones. Marco added one check to stop negative numbers. A week later a cart was wrong again.
+  </p>
+  <pre class="case-code"><code>if (input.quantity &lt;= 0) return refuse();
+cart[input.sku] += input.quantity;</code></pre>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">The function now refuses when <code>input.quantity &lt;= 0</code>. Which call still breaks a cart that holds one mug?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A quantity of <code>-3</code>, sent as a number</button>
+    <button class="case-check__opt">A quantity of <code>0</code>, sent as a number</button>
+    <button class="case-check__opt" data-correct>A quantity of <code>"2"</code>, sent as text</button>
+  </div>
+  <p class="case-check__hint">What does + do when one side is a string?</p>
+  <p class="case-check__why">"2" is greater than 0, so it passes, and 1 + "2" is the string "12".</p>
+</div>
+  <div class="tone-junior">
+    <p>The number had arrived as text. It passed the check, and adding it to one mug made twelve.</p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The text <code>"2"</code> passes, because the comparison reads it as a number. The next line turns the 1 into text and joins them. <code>1 + "2"</code> is <code>"12"</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A comparison coerces and an addition concatenates, so one value was a number on one line and text on the next. <code>Number.isInteger</code> does no conversion: it is false for every string.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A tool that trusts its schema (broken) vs. a tool that checks its input (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Send what an agent might send</h2>
+  <div class="tone-junior">
+    <p>
+      Switch to "Trust the schema" and press each button. Watch the cart and the total. Then switch back to "Check the input".
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The ordinary call works either way. A test with only that call passes with the broken tool.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The demo is plain JavaScript in your browser, with no agent. We sent four of these inputs through <code>executeTool</code> in Chrome 159 with WebMCP testing on, and all four reached the function unchanged.
+    </p>
+  </div>
+
+  {% demo {"title":"An add to cart tool: trust the schema (broken) or check the input (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> Trusting the schema, a negative quantity lowers the total, the text 2 becomes twelve mugs, five more mugs go past the limit of five and an unknown product makes the total not a number. Checking the input refuses all four and leaves the cart alone.","broken":"Trust the schema","fixed":"Check the input","label":"Showing: Check the input"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>A tool that can be trusted with a cart</h2>
+  <div class="tone-junior">
+    <p>
+      Check the product. Check the number. Say what was wrong. Give the agent a separate tool for removing.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>export function addToCart(input, cart, prices) {
+  const { sku, quantity } = input ?? {};
+  if (typeof sku !== 'string' || !Object.hasOwn(prices, sku)) {
+    return `Not added. Unknown product. Use one of: ${Object.keys(prices).join(', ')}.`;
+  }
+  if (!Number.isInteger(quantity) || quantity &lt; 1 || quantity &gt; 5) {
+    return 'Not added. Quantity must be a whole number from 1 to 5. To take items out, use remove_from_cart.';
+  }
+  const next = (Object.hasOwn(cart, sku) ? cart[sku] : 0) + quantity;
+  if (next &gt; 5) return `Not added. The limit is 5 and the cart has ${next - quantity}.`;
+  cart[sku] = next;
+  return `Added ${quantity}. The cart now has ${next}.`;
+}</code></pre>
+    <p>
+      The limit is on the line, not only on the call, or five calls of five get round it. <code>Object.hasOwn</code> keeps a product named <code>toString</code> from matching.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <ul>
+      <li>The server prices the order from product ids and quantities and checks them again. A total from the page is a suggestion.</li>
+      <li>A missing tool invites misuse of the one that exists. Offer remove alongside add, and say clearly what each one does.</li>
+      <li>Return refusals as plain results. In Chrome 159 a tool that throws reaches the caller only as <code>Tool execution failed.</code>, which gives an agent nothing to correct. The December draft passes the rejection on. A plain result works in both.</li>
+      <li>Mark tools that spend money as consequential and ask the person in your own interface. The mark lets a browser or agent ask for confirmation, and your page cannot count on it.</li>
+      <li>Chrome 159 uses <code>document.modelContext</code>. The draft of 24 December 2026 moves to <code>window.toolManager</code>, and Chrome has posted its intent to ship the new API in Chrome 162. Keep registration in one module.</li>
+    </ul>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+<h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What is the input schema of a tool for?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Converting each argument to its declared type before your code runs</button>
+    <button class="case-check__opt">Rejecting any call whose arguments do not match the declared shape</button>
+    <button class="case-check__opt" data-correct>Telling the caller what to send, so a model can choose its arguments</button>
+  </div>
+  <p class="case-check__why">It guides the caller. Validation is your code's job.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Five is the most of one item per order. Where must that rule live?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">In the schema maximum and the description, where the agent reads it first</button>
+    <button class="case-check__opt" data-correct>In the function and on the server, counting what the cart already holds</button>
+    <button class="case-check__opt">In the button that calls the tool, counting what this one call asks for</button>
+  </div>
+  <p class="case-check__why">A limit per call can be passed by calling twice.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Your tool refuses a call. What should it give back?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A thrown error with the stack trace, so the agent can see what failed</button>
+    <button class="case-check__opt">A success message with nothing changed, so that the agent moves on</button>
+    <button class="case-check__opt" data-correct>A short result saying what was wrong and what to send in its place</button>
+  </div>
+  <p class="case-check__why">The agent can correct a clear refusal. A false success misleads the person.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Look at every value before you use it, whatever the schema says.</div>
+        <div class="tone-mid">Check identity, type, range and the running total, then refuse with a useful sentence.</div>
+        <div class="tone-staff">A tool is another public entrance. Validate in the page, enforce on the server, confirm spending with the person.</div>
+      </li>
+    </ul>
+  </div>
+</section>

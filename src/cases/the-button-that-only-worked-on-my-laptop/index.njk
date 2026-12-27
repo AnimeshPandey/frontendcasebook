@@ -1,0 +1,226 @@
+---
+description: "An on device summary worked on the developer's laptop and failed for most visitors. Ask whether the model is there, and keep a path for when it is not."
+slug: the-button-that-only-worked-on-my-laptop
+story: true
+relatedCases:
+  - slug: the-cart-that-paid-the-shopper
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>It worked every time, for one person</h2>
+  <div class="tone-junior">
+    <p>
+      Dev replaced the summary that the server made with a "Summarize" button using the model built into the browser. It was fast and it was free. Then it shipped, and most people who pressed it got nothing.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The server summary was removed. The button called <code>Summarizer.create()</code> and then <code>summarize()</code>, with no check in between. On Dev's machine the model had been downloaded weeks earlier.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The feature assumed a capability that depends on the browser, the hardware, free disk space and an earlier download. One machine satisfied all four.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A visitor opens the page in a browser that does not have this API and presses the button. What happens?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The browser fetches a model for them and then carries on</button>
+    <button class="case-check__opt" data-correct>The code fails, because the name Summarizer is not defined</button>
+    <button class="case-check__opt">The server writes the summary, as it did before the change</button>
+  </div>
+  <p class="case-check__why">Nothing fetches an API that the browser does not have, and there was no server path left to fall back on.</p>
+</div>
+  <p>The team learned about it from a support message with a screenshot of a button that did nothing.</p>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A built in model may not be there</h2>
+  <div class="tone-junior">
+    <p>
+      The browser can have a model on the computer, be able to download one, or not be able to run one at all. Your code has to ask before it uses it, with a call named <code>availability()</code>.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      First check that the object exists. Then call <code>availability()</code>, which answers <code>unavailable</code>, <code>downloadable</code>, <code>downloading</code> or <code>available</code>. Only the last one means you can start now.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The answer is about this moment. Chrome can delete the model to free space, so a visitor who had it yesterday may not have it today. Treat the built in model as an improvement on a path that works without it.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Ask whether the model is there, every time, and know what you do when it is not.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.chrome.com/docs/ai/get-started" rel="noopener noreferrer">Chrome, Get started with built in AI</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The colleague's spinner</h2>
+  <p>
+    The team is invented, and it had promised users nothing about where their text went. Dev's first fix was to check that <code>Summarizer</code> existed. A colleague with a new laptop pressed the button and watched a spinner.
+  </p>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">For that colleague, <code>availability()</code> answered <code>downloadable</code>. What did it mean?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The model is ready to use and only has to be imported by the page</button>
+    <button class="case-check__opt">This computer cannot run the model, even after a download</button>
+    <button class="case-check__opt" data-correct>This computer can run it, once a download has finished</button>
+  </div>
+  <p class="case-check__hint">Can it start this second?</p>
+  <p class="case-check__why">The browser says a download is still needed. Creating a session starts it, which Chrome allows only right after a click or a key press.</p>
+</div>
+  <div class="tone-junior">
+    <p>The click on "Summarize" had quietly started a large download.</p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The person asked for a summary, not for a model. Answer the request from your server now, and offer the download as its own choice with its progress shown.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Do not spend someone's disk and data without saying so. Put the download behind a control that says what it does, and show <code>downloadprogress</code>.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Assume the model is there (broken) vs. ask first and keep a server path (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Press the button as four people</h2>
+  <div class="tone-junior">
+    <p>
+      Switch to "Assume it" and try each visitor. Then switch back to "Ask first".
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Only the person whose machine already had the model was served. Testing on that machine could not show the other three.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The demo simulates four visitors; it does not call a model. In your own tests, pass a fake object with each state, so that every branch runs on every build.
+    </p>
+  </div>
+
+  {% demo {"title":"One button, four visitors: assume the model is there (broken) or ask first (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> Assuming the model is there, one of four visitors gets a summary. Asking first and keeping a server path, all four do.","broken":"Assume it","fixed":"Ask first","label":"Showing: Ask first"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>One function, two paths</h2>
+  <div class="tone-junior">
+    <p>
+      Use the built in model only when it says it is ready. In every other case, ask your server.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>Pass the model in, so a test can hand the function any state:</p>
+    <pre class="case-code"><code>const OPTIONS = { type: 'tldr', format: 'plain-text' };
+
+export async function summarize(text, { ai, server }) {
+  try {
+    if (ai &amp;&amp; (await ai.availability(OPTIONS)) === 'available') {
+      const summarizer = await ai.create(OPTIONS);
+      try {
+        return { summary: await summarizer.summarize(text), ran: 'device' };
+      } finally {
+        summarizer.destroy(); // free the memory
+      }
+    }
+  } catch {
+    // any step can fail: the server path still answers
+  }
+  return { summary: await server(text), ran: 'server' };
+}
+
+// call this straight from a click on its own "Download" button
+export const download = (ai, show) =>
+  ai.create({
+    ...OPTIONS,
+    monitor(m) {
+      m.addEventListener('downloadprogress', (e) => show(e.loaded));
+    },
+  });</code></pre>
+    <p>
+      In the page, call it with <code>ai: globalThis.Summarizer</code>, which is <code>undefined</code> where the API does not exist.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <ul>
+      <li>If you promised that text stays on the device, this fallback breaks the promise. Ask before sending, or say the feature cannot run here.</li>
+      <li>Record which path ran, without the text. You will want to know how many visitors the built in model serves.</li>
+      <li>Output differs between the two paths and between model updates. Evaluate both on the same inputs.</li>
+      <li>Chrome's Summarizer API does not yet run on phones, so the server path may carry much of your traffic.</li>
+      <li>A call that never settles would leave the button waiting. Give the device path a time limit.</li>
+      <li>Ask <code>availability()</code> with the same options you will create with.</li>
+    </ul>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+<h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">You need a summary right now. What do you check before using the built in model?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">That the visitor runs a recent release of a Chromium browser</button>
+    <button class="case-check__opt" data-correct>That the API exists and availability() answers available</button>
+    <button class="case-check__opt">That the page is being shown on a screen of desktop width</button>
+  </div>
+  <p class="case-check__why">A browser version or a screen size says nothing about whether this machine has the model.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The model worked for a visitor last week and is not available today. What is a likely reason?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Chrome removed it, for example because disk space ran low</button>
+    <button class="case-check__opt">The visitor's sign in to your site has expired since then</button>
+    <button class="case-check__opt">Your site used up its yearly allowance of on device calls</button>
+  </div>
+  <p class="case-check__why">The browser manages the model and may delete it. It does not depend on your sign in or on an allowance.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">You told users their text never leaves the device, and the model is unavailable. What now?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Send it, and mention it in the next privacy page update</button>
+    <button class="case-check__opt">Hide the button for everyone until every browser has a model</button>
+    <button class="case-check__opt" data-correct>Say it cannot run here, or ask before sending the text away</button>
+  </div>
+  <p class="case-check__why">Sending first breaks the promise. Hiding it for everyone punishes the people it works for.</p>
+</div>
+</section>
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">The model in the browser may not be there. Ask first and have another way.</div>
+        <div class="tone-mid">Check the object, then availability, and keep a server path that is tested.</div>
+        <div class="tone-staff">Decide what the fallback is allowed to do with the text before you build the fast path.</div>
+      </li>
+    </ul>
+  </div>
+</section>
