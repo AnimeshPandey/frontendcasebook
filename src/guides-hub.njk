@@ -8,20 +8,23 @@ description: Backend, system design, AI and forward deployed engineering guides 
 permalink: /guides/index.html
 ---
 <link rel="stylesheet" href="{{ '/assets/css/guides.css' | url }}?v=__AP_BUILD_ID__" />
-<div class="casebook-about writing-index guide-index">
+{% from "partials/entry.njk" import entry %}
+<div class="casebook-about guide-index entry-page">
   <h1>Guides</h1>
-  <p>Longer reads for the parts of the job past the browser. Each one starts from what a frontend engineer already knows, then goes to the depth a staff interview asks for.</p>
+  <p class="entry-page__line">{{ collections.guides | length }} longer reads for the parts of the job past the browser, up to the depth a staff interview asks for.</p>
+  <nav class="chip-bar" aria-label="Guide areas">
+    <ul role="list">
+      {% for a in guideAreas %}<li><a href="#{{ a.id }}">{{ a.title }} <span>{{ collections.guides | inArea(a.id) | length }}</span></a></li>
+      {% endfor %}
+    </ul>
+  </nav>
 
   {% for a in guideAreas %}
-  <h2 id="{{ a.id }}"><a href="{{ ('/guides/' + a.id + '/') | url }}">{{ a.title }}</a></h2>
-  <p>{{ a.description }}</p>
-  <ol class="writing-list" role="list">
-    {% for g in collections.guides %}{% if g.data.area == a.id %}
-    <li class="writing-list__item">
-      <h3><a href="{{ g.url | url }}">{{ g.data.title }}</a></h3>
-      <p>{{ g.data.description }}</p>
-    </li>
-    {% endif %}{% endfor %}
+  <h2 id="{{ a.id }}" class="entry-page__section"><a href="{{ ('/guides/' + a.id + '/') | url }}">{{ a.title }}</a></h2>
+  <ol class="entry-list" role="list">
+    {% for g in collections.guides | inArea(a.id) %}
+    {{ entry(g.url | url, g.data.title, g.data.description, (g.templateContent | readMinutes) + ' min · checked ' + (g.data.checked | readableDate), 3) }}
+    {% endfor %}
   </ol>
   {% endfor %}
 </div>
