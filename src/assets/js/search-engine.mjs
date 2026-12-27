@@ -41,6 +41,8 @@ export function words(text) {
     const lower = w.toLowerCase();
     if (lower.length > 1 && !STOP.has(lower)) out.push(stem(lower));
   };
+  // Decimals such as 0.1 stay whole: split at the dot they are too short to keep.
+  for (const decimal of String(text || '').match(/\d+(?:\.\d+)+/g) || []) add(decimal);
   for (const chunk of String(text || '').split(/[^\p{L}\p{N}_-]+/u)) {
     if (!chunk) continue;
     const parts = chunk.split(/[-_]+/).filter(Boolean);
