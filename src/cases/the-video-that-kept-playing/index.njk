@@ -1,0 +1,209 @@
+---
+description: "A video keeps playing after its tab is hidden with React Activity. Hidden is not unmounted, so pause it in a layout effect cleanup."
+slug: the-video-that-kept-playing
+story: true
+relatedCases:
+  - slug: lifting-state-too-high
+  - slug: stale-closure-use-effect
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The lesson you could still hear</h2>
+  <div class="tone-junior">
+    <p>
+      A learner opens the notes tab. The lesson they were watching keeps talking.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The tabs moved from conditional rendering to <code>&lt;Activity&gt;</code>. Scroll position now survives, and so does playback.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The change was made to keep state. Nobody listed what else stays alive when a subtree is hidden instead of removed.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A hidden Activity holds a playing video. What happens to the sound?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It pauses by itself</button>
+    <button class="case-check__opt" data-correct>It keeps on playing</button>
+    <button class="case-check__opt">The video is removed</button>
+  </div>
+  <p class="case-check__why">The element stays in the page with display: none, and nothing paused it.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Hidden is not unmounted</h2>
+  <div class="tone-junior">
+    <p>
+      Removing a video from the page stops it. Hiding it does not.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A hidden <code>&lt;Activity&gt;</code>, new in React 19.2, hides its children with <code>display: none</code> and cleans up their Effects. The DOM stays.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Work that an Effect cleans up stops. Anything the element does by itself goes on: <code>&lt;video&gt;</code>, <code>&lt;audio&gt;</code> and <code>&lt;iframe&gt;</code> are the usual cases.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">any side effects from that DOM will persist, even after the component is hidden</p>
+  <p class="case-pin__src">Source: <a href="https://react.dev/reference/react/Activity" rel="noopener noreferrer">React: Activity, troubleshooting</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The course site with tabs</h2>
+  <div class="tone-junior">
+    <p>
+      The people are invented. Dev heard the lecturer while reading their own notes, and could not see where the voice came from.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>The team added a cleanup that pauses the video when it is hidden:</p>
+    <pre class="case-code"><code>function Video({ src }) {
+  const ref = useRef(null);
+
+  useLayoutEffect(() =&gt; {
+    const video = ref.current;
+    return () =&gt; video.pause();
+  }, []);
+
+  return &lt;video ref={ref} src={src} controls /&gt;;
+}</code></pre>
+    <p>
+      The position is kept, so pressing play continues where they were.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A layout effect ties the cleanup to the moment the video is hidden. A plain effect could be delayed, for example by a view transition.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">The Effects were cleaned up. Why is the sound still there?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A second copy was made</button>
+    <button class="case-check__opt" data-correct>No code paused the video</button>
+    <button class="case-check__opt">The tab was not hidden</button>
+  </div>
+  <p class="case-check__hint">Which line of your code ever called pause?</p>
+  <p class="case-check__why">Cleaning up Effects only runs your cleanup code. There was none for the video.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Hiding the panel (broken) vs. hiding it and pausing the media (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Listen with your eyes</h2>
+  <div class="tone-junior">
+    <p>
+      Press play, then open the notes. The clip is silent, so watch the time.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The demo is plain JavaScript that does what a hidden Activity does to the DOM. The audio element is real.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A test for this reads <code>paused</code> on the media element after switching tabs. A screenshot cannot show it.
+    </p>
+  </div>
+
+  {% demo {"title":"A hidden panel whose audio keeps playing (broken) and one that pauses it on hide (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It plays a silent clip, hides its panel and reports whether the clip is still playing.","broken":"Hide only","fixed":"Hide and pause","label":"Showing: Hide and pause"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Before you switch to Activity</h2>
+  <div class="tone-junior">
+    <p>
+      Search the hidden part for video, audio and embedded frames.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A frame has no <code>pause()</code> of its own. Use what the embedded player offers, or take the frame out while hidden.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The same property is the point of Activity: state, scroll and form input survive. Decide for each kind of side effect whether it should survive too.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What does a hidden Activity clean up?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The DOM nodes</button>
+    <button class="case-check__opt">The video buffer</button>
+    <button class="case-check__opt" data-correct>The Effects</button>
+  </div>
+  <p class="case-check__why">Effects are cleaned up and run again when it is shown.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What stops the sound?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>A pause on hide</button>
+    <button class="case-check__opt">A CSS opacity of 0</button>
+    <button class="case-check__opt">A lower priority</button>
+  </div>
+  <p class="case-check__why">Some code has to call pause.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Why a layout effect?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It runs on the server</button>
+    <button class="case-check__opt" data-correct>Its cleanup is not delayed</button>
+    <button class="case-check__opt">It skips Strict Mode</button>
+  </div>
+  <p class="case-check__why">The cleanup belongs to the moment the view is hidden.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Hiding a video does not stop it.</div>
+        <div class="tone-mid">Pause media in a layout effect cleanup.</div>
+        <div class="tone-staff">List what survives before you keep a tree alive.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

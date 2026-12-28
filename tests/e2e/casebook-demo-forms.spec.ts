@@ -472,3 +472,13 @@ test('the-names-the-spreadsheet-garbled: the mark keeps the names readable', asy
     await expect(demo.locator('[role="status"] strong')).toHaveText(word);
   }
 });
+
+test('the-video-that-kept-playing: only the fixed version pauses the clip when its panel is hidden', async ({ page }) => {
+  for (const [state, word] of [['broken', 'playing'], ['fixed', 'paused']] as const) {
+    const demo = await openDemo(page, 'the-video-that-kept-playing', state);
+    await demo.getByRole('button', { name: 'Play lesson' }).click();
+    await expect(demo.locator('[data-state]')).toHaveText('playing');
+    await demo.getByRole('button', { name: 'Open notes' }).click();
+    await expect(demo.locator('[data-state]')).toHaveText(word);
+  }
+});
