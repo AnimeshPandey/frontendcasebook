@@ -60,6 +60,7 @@ const STORY = [
   'a-field-nobody-put-on-the-form',
   'the-signature-that-never-matched',
   'the-result-without-its-call',
+  'the-lock-that-two-workers-held',
 ];
 
 test('only story cases offer story mode', async ({ page }) => {
