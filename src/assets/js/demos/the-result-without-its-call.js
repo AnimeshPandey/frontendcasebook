@@ -51,7 +51,7 @@ export function initDemo(root) {
       });
     }
     const { kept, orphan } = play({ turns, budget: BUDGETS[size] });
-    let verdict = status('The request is accepted.', 'ok');
+    let verdict = status('The history is valid.', 'ok');
     if (kept[0]?.type !== 'person') verdict = status('No pair is split, but the question is gone.', 'bad');
     if (orphan) verdict = status('Rejected: a tool result has no call.', 'bad');
     if (!kept.length) verdict = status('Nothing fits. The program has to shorten something.', 'bad');

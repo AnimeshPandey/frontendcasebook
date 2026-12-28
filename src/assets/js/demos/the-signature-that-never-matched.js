@@ -30,7 +30,7 @@ export function initDemo(root) {
     if (!vp.querySelector('[data-out]')) {
       vp.innerHTML = `
         <div><label class="dk-check"><input type="checkbox" data-flag="compact"> <span>Sender writes compact JSON</span></label></div>
-        <div><label class="dk-check dk-m-t6"><input type="checkbox" data-flag="late"> <span>Deliver it again an hour later</span></label></div>
+        <div><label class="dk-check dk-m-t6"><input type="checkbox" data-flag="late"> <span>Replay the same request an hour later</span></label></div>
         <div class="dk-mt-10 dk-fs-13 dk-lh-15" data-out></div>`;
       vp.addEventListener('change', (event) => {
         if (event.target.dataset?.flag === 'compact') compact = event.target.checked;

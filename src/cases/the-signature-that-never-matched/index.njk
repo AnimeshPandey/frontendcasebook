@@ -40,7 +40,7 @@ relatedCases:
     <p>In most frameworks a body parser runs first. The webhook route needs the raw body, so it has to opt out or keep a copy.</p>
   </div>
   <div class="tone-staff">
-    <p>Verification has three parts: the signature over the raw bytes, a timestamp inside a tolerance, and an event id you have not processed. Compare signatures in constant time.</p>
+    <p>Check the signature over the raw bytes in constant time. If the sender signs a timestamp, check its age. Skip event ids you have already processed.</p>
   </div>
 <aside class="case-pin">
   <p class="case-check__kind">Pin this</p>
@@ -114,11 +114,11 @@ relatedCases:
   if (!(Math.abs(now - Number(headers.time)) <= 300)) return null;
   return JSON.parse(rawBody);
 }</code></pre>
-    <p>Here <code>sign</code> is an HMAC with the endpoint secret, and <code>same</code> is a constant time comparison such as <code>crypto.timingSafeEqual</code> on equal length buffers. Providers differ in what they sign and how they encode it, so follow theirs.</p>
+    <p>Here <code>sign</code> is an HMAC with the endpoint secret, and <code>same</code> is a constant time comparison such as <code>crypto.timingSafeEqual</code> on equal length buffers that returns false for a missing value. <code>now</code> is in seconds, like the header. Providers differ in what they sign and how they encode it, so follow theirs.</p>
   </div>
   <div class="tone-staff">
     <ul>
-      <li><strong>Replays.</strong> Store the event id and ignore a repeat. Senders retry, so repeats are normal.</li>
+      <li><strong>Replays.</strong> Store the event id and ignore a repeat. Many senders retry, and people can redeliver, so expect repeats.</li>
       <li><strong>Rotation.</strong> Accept the old and the new secret for a short while.</li>
       <li><strong>Answer fast.</strong> Verify, store, reply with success, and do the work from a queue.</li>
       <li><strong>Encoding.</strong> Treat the body as bytes, or as UTF-8 throughout. A text decoder in the middle can change it.</li>
@@ -140,7 +140,7 @@ relatedCases:
 </div>
 <div class="case-check" data-check="recall">
   <p class="case-check__kind">Question 2 of 3</p>
-  <p class="case-check__q">A delivery with a valid signature arrives again an hour later. What stops it?</p>
+  <p class="case-check__q">Someone copies a signed request and sends it unchanged an hour later. What stops it?</p>
   <div class="case-check__options">
     <button class="case-check__opt">The signature no longer verifies</button>
     <button class="case-check__opt" data-correct>The timestamp is outside the tolerance</button>
@@ -167,7 +167,7 @@ relatedCases:
     <ul>
       <li>
         <div class="tone-junior">Verify the raw body, then parse.</div>
-        <div class="tone-mid">Check the signature, the age and the event id.</div>
+        <div class="tone-mid">Check the signature, any signed time and the event id.</div>
         <div class="tone-staff">Test with bytes captured from the real sender.</div>
       </li>
     </ul>

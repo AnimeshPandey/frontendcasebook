@@ -10,7 +10,7 @@ relatedCases:
 <section class="case-chapter" data-chapter="hook">
   <h2>It failed only in long chats</h2>
   <div class="tone-junior">
-    <p>An assistant looks up orders with a tool. Short chats work. After a long one, every new message gets an error, and starting again fixes it.</p>
+    <p>An assistant looks up orders with a tool. Short chats work. After a long one, messages start to fail, and starting a new chat fixes it.</p>
     <p>The error says that a tool result does not match any tool call.</p>
   </div>
   <div class="tone-mid">
@@ -37,10 +37,10 @@ relatedCases:
     <p>Cut where the person speaks. Keep or drop everything from one of their messages to the next.</p>
   </div>
   <div class="tone-mid">
-    <p>A tool call and its result must stay together and next to each other. A turn boundary never splits a pair.</p>
+    <p>A tool call and its result must stay together and next to each other. A turn boundary never splits a pair. Some APIs send tool results with the user role, so cut only before a message the person wrote.</p>
   </div>
   <div class="tone-staff">
-    <p>Providers add rules of their own. On current Claude models, if you drop old turns you must also remove the thinking blocks from the turns you keep, or let the API's compaction write the summary.</p>
+    <p>Providers add rules of their own. On current Claude models, cutting old turns can make kept thinking blocks fail. Remove them, ask the API to drop them with <code>drop_block</code>, or use its compaction.</p>
   </div>
 <aside class="case-pin">
   <p class="case-check__kind">Pin this</p>
@@ -53,7 +53,7 @@ relatedCases:
   <h2>A window that filled at the wrong place</h2>
   <div class="tone-junior">
     <p>The team and the chat are invented. Meera tested with a large budget and short chats, and every request was accepted.</p>
-    <p>A customer with a long order history hit the limit, and from then on their chat was stuck.</p>
+    <p>A customer with a long order history hit the limit and their messages began to fail. The failed messages were not saved, so each short retry hit the same cut.</p>
   </div>
   <div class="tone-mid">
     <p>The trimmer was this:</p>
@@ -65,7 +65,7 @@ relatedCases:
 }</code></pre>
   </div>
   <div class="tone-staff">
-    <p>It was right about the budget and wrong about the shape. The stored history was intact, but every request rebuilt the same broken cut.</p>
+    <p>It was right about the budget and wrong about the shape. The stored history was intact, and each short retry rebuilt much the same cut.</p>
   </div>
 <div class="case-check" data-check="spot">
   <p class="case-check__kind">Spot it</p>
@@ -134,13 +134,13 @@ relatedCases:
 <h2>Your turn</h2>
 <div class="case-check" data-check="recall">
   <p class="case-check__kind">Question 1 of 3</p>
-  <p class="case-check__q">Why did the chat stay broken after the first failure?</p>
+  <p class="case-check__q">Why did the retries fail too?</p>
   <div class="case-check__options">
     <button class="case-check__opt">The model remembered the failed request</button>
     <button class="case-check__opt" data-correct>Each request rebuilt the same bad cut</button>
     <button class="case-check__opt">The stored history had been deleted</button>
   </div>
-  <p class="case-check__why">The same history and the same budget give the same trim, so the same invalid request.</p>
+  <p class="case-check__why">The failed turn was not saved. A similar message led to the same bad cut.</p>
 </div>
 <div class="case-check" data-check="recall">
   <p class="case-check__kind">Question 2 of 3</p>
