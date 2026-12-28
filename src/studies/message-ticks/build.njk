@@ -1,0 +1,58 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: studies
+schemaType: TechArticle
+title: "Build the ticks: an outbox you can break"
+description: Guess what two phones show, then fix an outbox that says sent too soon, sends twice and sends out of order.
+permalink: /studies/message-ticks/build/index.html
+---
+<link rel="stylesheet" href="{{ '/assets/css/studies.css' | url }}?v=__AP_BUILD_ID__" />
+<article class="study-page" data-pagefind-body>
+  <p class="study-page__kicker"><a href="{{ '/studies/message-ticks/' | url }}">The message that showed a clock</a></p>
+  <h1>Build the ticks</h1>
+  <p class="study-page__dek">Guess first, then fix the code. This is our own sketch, not how any real app is written.</p>
+
+  <section aria-labelledby="build-guess">
+    <h2 id="build-guess">Guess first</h2>
+    {% for card in studyCards['message-ticks'] %}
+    <details class="study-card"><summary>{{ card.ask }}</summary><p>{{ card.answer }}</p></details>
+    {% endfor %}
+  </section>
+
+  <section aria-labelledby="build-fix">
+    <h2 id="build-fix">Fix the outbox</h2>
+    <p>This one has three faults. It says sent before the server has answered, it gives every try a new id, and it sends waiting messages all at once. Change it until the five checks pass. It runs in your browser, and nothing you type is saved.</p>
+    <noscript><p>Running the checks needs JavaScript.</p></noscript>
+    <div class="study-lab" data-lab>
+      <label for="lab-code">outbox.js</label>
+      <textarea id="lab-code" spellcheck="false" autocapitalize="off" autocomplete="off">{% include "study-code/outbox-broken.js" %}</textarea>
+      <p class="study-lab__buttons">
+        <button type="button" class="btn btn--primary" data-run hidden>Run checks</button>
+        <button type="button" class="btn btn--ghost" data-reset hidden>Start over</button>
+      </p>
+      <p role="status" data-summary></p>
+      <ul class="study-results" role="list" data-results></ul>
+    </div>
+    <details class="study-fix"><summary>Show one way to fix it</summary><pre tabindex="0"><code>{% include "study-code/outbox-fixed.js" %}</code></pre></details>
+  </section>
+
+  <section aria-labelledby="build-left">
+    <h2 id="build-left">What this leaves out</h2>
+    <ul>
+      <li>Saving the queue on the device, so closing the app cannot lose it.</li>
+      <li>Delivery and read receipts, which arrive later, from the server.</li>
+      <li>Giving up: a message that can never be sent needs a failed state the reader can retry or delete.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="build-more">
+    <h2 id="build-more">Go deeper</h2>
+    <ul>
+      <li><a href="{{ '/guides/system-design/chat-messaging/' | url }}">Guide: design a chat service</a></li>
+      <li><a href="{{ '/offline-queue-sync/' | url }}">Case: the offline queue</a></li>
+      <li><a href="{{ '/idempotency-retry/' | url }}">Case: a payment retried safely</a></li>
+      <li><a href="{{ '/websocket-reconnect/' | url }}">Case: reconnecting a WebSocket</a></li>
+    </ul>
+  </section>
+</article>
+<script type="module" src="{{ '/assets/js/studies/outbox-lab.mjs' | url }}?v=__AP_BUILD_ID__"></script>

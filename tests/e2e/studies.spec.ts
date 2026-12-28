@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import fs from 'fs';
 
 for (const size of [{ width: 280, height: 653 }, { width: 375, height: 812 }, { width: 1440, height: 900 }, { width: 844, height: 390 }, { width: 2560, height: 1440 }]) {
   test(`message ticks plays every beat inside the screen at ${size.width}x${size.height}`, async ({ page }) => {
@@ -108,4 +109,30 @@ test('the player still works at 200% text', async ({ page }) => {
   await expect(player.locator('[data-next]')).toBeInViewport({ ratio: 1 });
   await expect(player.getByRole('button', { name: 'Close the study' })).toBeInViewport({ ratio: 1 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});
+
+const runOutbox = async (page, code?: string) => {
+  await page.goto('/studies/message-ticks/build/');
+  if (code !== undefined) await page.getByRole('textbox', { name: 'outbox.js' }).fill(code);
+  await page.getByRole('button', { name: 'Run checks' }).click();
+  return page.locator('[data-summary]');
+};
+const outbox = (name: string) => fs.readFileSync(`src/_includes/study-code/outbox-${name}.js`, 'utf8');
+
+test('the broken outbox fails in the page, and the fix passes', async ({ page }) => {
+  await expect(await runOutbox(page)).toHaveText('0 of 5 checks pass.');
+  await expect(await runOutbox(page, outbox('fixed'))).toHaveText('5 of 5 checks pass.');
+  await page.getByRole('button', { name: 'Start over' }).click();
+  await expect(page.getByRole('textbox', { name: 'outbox.js' })).toHaveValue(outbox('broken'));
+});
+
+test('code that never ends or cannot be read says so', async ({ page }) => {
+  await expect(await runOutbox(page, 'function createOutbox() { while (true) {} }')).toContainText('Stopped after 3 seconds');
+  await expect(await runOutbox(page, 'function createOutbox( {')).toContainText('Could not read the code');
+});
+
+test('a predict card opens its answer', async ({ page }) => {
+  await page.goto('/studies/message-ticks/build/');
+  await page.getByText('She types two messages in a tunnel').click();
+  await expect(page.getByText('Both, once each, in the order she typed them.')).toBeVisible();
 });
