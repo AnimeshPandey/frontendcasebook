@@ -30,6 +30,8 @@ const DEFAULT_PAGES = [
   '/studies/push-notifications/build/',
   '/studies/resume-playback/',
   '/studies/resume-playback/build/',
+  '/studies/typing-indicator/',
+  '/studies/typing-indicator/build/',
   '/guides/ai/rag-pipeline/',
   '/guides/ai/evals/',
   '/guides/ai/tool-use/',
