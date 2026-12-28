@@ -1,0 +1,201 @@
+---
+description: "Press Back from the bank page and the Pay button is still disabled and says Sending. The browser restored the page from memory. Reset on pageshow."
+slug: back-button-shows-sending
+story: true
+relatedCases:
+  - slug: scroll-restoration-client-routing
+  - slug: button-submits-the-form
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Stuck on Sending</h2>
+  <div class="tone-junior">
+    <p>
+      Meera reaches the bank page, presses Back to change the address, and the Pay button is grey and says "Sending".
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The page was not loaded again. The browser kept it in memory with the button disabled, and no startup code ran to enable it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      It loses the order at the last step. It also depends on the browser keeping the page, so it shows up on some devices and never in a test that disables that cache.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A page disables its button, then the reader leaves and presses Back. The page comes from memory. What runs?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">All the startup code</button>
+    <button class="case-check__opt">The load event handlers</button>
+    <button class="case-check__opt" data-correct>The pageshow handlers</button>
+  </div>
+  <p class="case-check__why">A restored page is resumed, not loaded again.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Back can resume, not reload</h2>
+  <div class="tone-junior">
+    <p>
+      The back and forward cache keeps a whole page, with its variables and its buttons as they were.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Listen for <code>pageshow</code> and check <code>event.persisted</code>. It is true when the page came from that cache. Put back anything that only made sense while you were leaving.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      List the state that must not survive: pending buttons, spinners, open menus, a stale cart, a signed out user. Reset or refetch those, and leave the rest, which is the point of the cache.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">The pageshow event has a persisted property, which is true if the page was restored from bfcache and false otherwise.</p>
+  <p class="case-pin__src">Source: <a href="https://web.dev/articles/bfcache" rel="noopener noreferrer">web.dev: Back/forward cache</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Only on phones</h2>
+  <div class="tone-junior">
+    <p>
+      The people are invented. The team's browser tests ran with the back and forward cache turned off, so Back loaded the page fresh every time.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>The reset, next to the code that disables the button:</p>
+    <pre class="case-code"><code>addEventListener('pageshow', (event) =&gt; {
+  if (!event.persisted) return;
+  payButton.disabled = false;
+  payButton.textContent = 'Pay now';
+});</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Their first fix forced a reload on every restore, which threw away the speed and the half filled form. They replaced it with a short reset and a fresh fetch of the cart.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which fix keeps Back instant, still blocks a double click, and leaves the button usable after Back?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Reload on every pageshow</button>
+    <button class="case-check__opt" data-correct>Reset state if persisted</button>
+    <button class="case-check__opt">Never disable the button</button>
+  </div>
+  <p class="case-check__hint">Which one changes only what went stale?</p>
+  <p class="case-check__why">Only the stale state needs to change.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A Pay button still saying Sending after Back (broken) vs. reset on pageshow (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Leave and come back</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Pay now", then go to the bank and come back.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The demo replays what the browser does: the same page returns without loading again, and <code>pageshow</code> fires with <code>persisted</code> true.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      It stands in for the real cache so you stay on this page. Test your own site in a normal window, and with the back and forward cache panel in Chrome DevTools.
+    </p>
+  </div>
+
+  {% demo {"title":"A button stuck after Back (broken) and one that recovers (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It replays a page coming back from memory.","broken":"no pageshow handler","fixed":"reset if persisted","label":"Showing: reset if persisted"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Whether the page is kept at all</h2>
+  <div class="tone-junior">
+    <p>
+      A browser may decide not to keep a page. Then Back loads it fresh, and your code must work both ways.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      An <code>unload</code> listener can stop a page from being kept. Use <code>pagehide</code> or <code>visibilitychange</code> instead.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Count restores as page views on purpose: a tracker that only listens for load will lose every Back navigation the cache serves.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Which event fires when a cached page returns?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>load</code></button>
+    <button class="case-check__opt" data-correct><code>pageshow</code></button>
+    <button class="case-check__opt"><code>DOMContentLoaded</code></button>
+  </div>
+  <p class="case-check__why">The page is resumed, so load does not fire again.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What does <code>persisted</code> true mean?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>It came from the cache</button>
+    <button class="case-check__opt">It saved to storage</button>
+    <button class="case-check__opt">The form was sent</button>
+  </div>
+  <p class="case-check__why">It is how you tell a restore from a load.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Which listener can stop a page being kept?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>pagehide</code></button>
+    <button class="case-check__opt"><code>pageshow</code></button>
+    <button class="case-check__opt" data-correct><code>unload</code></button>
+  </div>
+  <p class="case-check__why">The unload event predates the cache.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Back may show the old page, not a new one.</div>
+        <div class="tone-mid">Reset pending state on <code>pageshow</code> when <code>persisted</code> is true.</div>
+        <div class="tone-staff">Know which state must not survive, and test with the cache on.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
