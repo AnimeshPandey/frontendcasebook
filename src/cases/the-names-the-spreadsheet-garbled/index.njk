@@ -1,0 +1,202 @@
+---
+description: "A UTF-8 export shows garbled names when opened in a spreadsheet. A byte order mark says which encoding the file uses."
+slug: the-names-the-spreadsheet-garbled
+story: true
+relatedCases:
+  - slug: emoji-counts-as-eight
+  - slug: csv-export-main-thread
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The names the spreadsheet garbled</h2>
+  <div class="tone-junior">
+    <p>
+      The export looks right in a text editor. In the spreadsheet, José shows as JosÃ©.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The file is correct UTF-8 and nothing in it says so. The program opening it has to guess.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Plain ASCII test data cannot show this fault, because those bytes are the same in both readings.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A UTF-8 file is read with an older single byte code page. Which text changes?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Only letters such as é and ö</button>
+    <button class="case-check__opt">All of it becomes unreadable</button>
+    <button class="case-check__opt">Nothing, the bytes are equal</button>
+  </div>
+  <p class="case-check__why">ASCII bytes mean the same in both. Other characters take several bytes.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Bytes do not say what they are</h2>
+  <div class="tone-junior">
+    <p>
+      A file holds numbers. A mark at the start can tell the reader that the numbers are UTF-8.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Put the character <code>U+FEFF</code> first. In UTF-8 it becomes the bytes <code>ef bb bf</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The mark helps one reader and can trouble another: an importer that keeps it sees a first column name with an invisible character in front.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">if it was saved with BOM</p>
+  <p class="case-pin__src">Source: <a href="https://support.microsoft.com/en-us/office/opening-csv-utf-8-files-correctly-in-excel-8a935af5-3416-4edd-ba7e-3dfd2bc4a032" rel="noopener noreferrer">Microsoft: opening CSV UTF-8 files</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The guest list</h2>
+  <div class="tone-junior">
+    <p>
+      The people are invented. Mateo printed name badges from an export and several guests could not find their own.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>The download after the fix:</p>
+    <pre class="case-code"><code>const file = new Blob(['\uFEFF', csv], {
+  type: 'text/csv;charset=utf-8',
+});</code></pre>
+    <p>
+      The charset in the type travels with the response or the blob. It is not written into the saved file.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They put accented, Greek and Hindi names into the export tests, and offer a separate download without the mark for the system that imports it.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Why are only some names garbled?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The database stored them wrong</button>
+    <button class="case-check__opt" data-correct>The reader guessed the encoding</button>
+    <button class="case-check__opt">The font lacks those letters</button>
+  </div>
+  <p class="case-check__hint">What do the broken names have in common?</p>
+  <p class="case-check__why">The bytes are fine. The reading of them is not.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">UTF-8 with no mark (broken) vs. UTF-8 with a byte order mark (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Open the file</h2>
+  <div class="tone-junior">
+    <p>
+      Switch and compare the names.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      This is a stand-in for an older reader, written with <code>TextDecoder</code>. It is not a spreadsheet.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Test the real programs your users have, since their guesses depend on version and system settings.
+    </p>
+  </div>
+
+  {% demo {"title":"A UTF-8 file without a byte order mark (broken) and with one (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows the same names decoded with and without a byte order mark.","broken":"no mark","fixed":"with mark","label":"Showing: with mark"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Where the mark goes missing</h2>
+  <div class="tone-junior">
+    <p>
+      A text editor often guesses well, so it is a poor test.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>TextDecoder</code> removes a leading mark by default, so reading your own file back will not show whether it was there. Check the bytes.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Microsoft also describes importing through Get Data when the file has no mark. You cannot rely on people doing that.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Which letters survive a wrong guess?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Accented ones</button>
+    <button class="case-check__opt" data-correct>Plain ASCII ones</button>
+    <button class="case-check__opt">None of them</button>
+  </div>
+  <p class="case-check__why">ASCII bytes are shared.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What is the mark in UTF-8 bytes?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">ff fe</button>
+    <button class="case-check__opt" data-correct>ef bb bf</button>
+    <button class="case-check__opt">00 00</button>
+  </div>
+  <p class="case-check__why">It is U+FEFF encoded in UTF-8.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Who might the mark upset?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Every spreadsheet</button>
+    <button class="case-check__opt">The web server</button>
+    <button class="case-check__opt" data-correct>A strict importer</button>
+  </div>
+  <p class="case-check__why">It can end up in the first field.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Test exports with names that are not English.</div>
+        <div class="tone-mid">Add the mark to CSV files meant for spreadsheets.</div>
+        <div class="tone-staff">One file cannot suit every reader. Choose.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

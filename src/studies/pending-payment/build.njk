@@ -1,0 +1,31 @@
+---
+layout: layouts/study-build-layout.njk
+navActive: studies
+schemaType: TechArticle
+title: "Build the checkout: one charge, even when the reply is lost"
+heading: Build the checkout
+description: Guess how much gets taken, then fix a checkout that says failed when it does not know and charges again on the next tap.
+permalink: /studies/pending-payment/build/index.html
+study: { href: /studies/pending-payment/, title: The payment that failed and still took the money }
+cards: payment
+lab: checkout
+file: checkout.js
+fixTitle: Fix the checkout
+left:
+  - "The server side, which has to remember each id and its answer. Stripe can remove a key after 24 hours, and says to stop retrying then and reconcile."
+  - Events from the payment provider, which can arrive twice and out of order.
+  - Checking again on a timer, and what to tell someone when the answer takes days.
+  - Refunds, for the charge that should never have happened.
+deeper:
+  - { href: /back-button-shows-sending/, title: "Case: the button still sending" }
+  - { href: /idempotency-retry/, title: "Case: idempotent retries on POST" }
+  - { href: /the-seat-that-sold-twice/, title: "Case: the seat that sold twice" }
+---
+<p>This checkout treats silence as failure, makes a new id on every tap and forgets everything on a restart. Change it until the seven checks pass. It runs in your browser, against a pretend server, and nothing you type is saved.</p>
+<p>The checks expect this much:</p>
+<ul>
+  <li>The server answers a repeated id with its first answer, for as long as it remembers the id.</li>
+  <li><code>'unknown'</code> means it has no record yet. Answer <code>'ready'</code>, but keep the id: the first request may still arrive.</li>
+  <li>Only a refusal retires an id.</li>
+  <li>A tap after a lost reply comes back <code>'paid'</code> if the money was taken.</li>
+</ul>
