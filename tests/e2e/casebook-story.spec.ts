@@ -15,6 +15,9 @@ async function play(page: Page, url = PILOT) {
 test.beforeEach(async ({ page }) => { await resetCasebookStorage(page); });
 
 const STORY = [
+  'long-article-never-counted-as-read',
+  'names-with-accents-sort-last',
+  'tax-column-does-not-add-up',
   'empty-cart-shows-a-zero',
   'capital-i-lost-its-dot',
   'amount-changes-when-scrolling',

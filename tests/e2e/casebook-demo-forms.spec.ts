@@ -136,3 +136,28 @@ test('a count on the left of && leaves a 0 in the empty cart', async ({ page }) 
     await expect(demo.locator('[data-cart]')).toHaveText(left);
   }
 });
+
+
+test('tax lines rounded for the screen disagree with a total of raw floats', async ({ page }) => {
+  for (const [state, text] of [['broken', 'The total says ₹5.54.'], ['fixed', 'Same as the total.']] as const) {
+    const demo = await openDemo(page, 'tax-column-does-not-add-up', state);
+    await demo.getByRole('button', { name: 'Make the bill' }).click();
+    await expect(demo.getByRole('status')).toContainText(text);
+  }
+});
+
+test('a default sort files accented and lower case names after Z', async ({ page }) => {
+  for (const [state, text] of [['broken', 'First is Bina, last is Émile.'], ['fixed', 'First is Álvaro, last is Zoya.']] as const) {
+    const demo = await openDemo(page, 'names-with-accents-sort-last', state);
+    await demo.getByRole('button', { name: 'Sort customers' }).click();
+    await expect(demo.getByRole('status')).toContainText(text);
+  }
+});
+
+test('a tall article never reaches a half threshold but does cross a line', async ({ page }) => {
+  for (const [state, text] of [['broken', 'Never counted.'], ['fixed', 'Counted as read.']] as const) {
+    const demo = await openDemo(page, 'long-article-never-counted-as-read', state);
+    await demo.getByRole('button', { name: 'Read to the end' }).click();
+    await expect(demo.getByRole('status')).toContainText(text);
+  }
+});

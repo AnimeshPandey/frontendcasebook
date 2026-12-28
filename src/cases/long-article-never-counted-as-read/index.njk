@@ -1,0 +1,199 @@
+---
+description: "A long article is never counted as read on a phone. Half of it can never be on screen at once, so a 0.5 threshold never fires. Watch its end instead."
+slug: long-article-never-counted-as-read
+story: true
+relatedCases:
+  - slug: intersection-observer-lazy
+  - slug: resize-observer-loop
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Popular and never read</h2>
+  <div class="tone-junior">
+    <p>
+      Short posts show thousands of reads. The longest one, which people write in about, shows almost none.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The tracker waits for <code>intersectionRatio &gt;= 0.5</code>. The ratio is how much of the article is visible, and a phone screen never holds half of a long one.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The number is wrong in a direction that flatters short content, and teams plan from it. It also differs by device: the same article counts on a tall monitor and not on a phone.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">The article is 620 px tall and the scroll box 200 px. Can half the article be visible at once?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Yes, halfway down</button>
+    <button class="case-check__opt" data-correct>No, at most about a third</button>
+    <button class="case-check__opt">Only when scrolling fast</button>
+  </div>
+  <p class="case-check__why">200 of 620 px is about 0.32, which never reaches 0.5.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>The ratio is measured against the target</h2>
+  <div class="tone-junior">
+    <p>
+      <code>threshold: 0.5</code> means half of the watched element, not half of the screen.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      For a block of any height, watch something small instead: a marker or last line after the text. It fits on any screen, and with the default threshold of 0 the callback runs as soon as any of it appears.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Define "read" before picking options. A marker after the last paragraph means got to the end. It does not prove reading, so pair it with time on screen and name the metric honestly.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Either a single number or an array of numbers which indicate at what percentage of the target's visibility the observer's callback should be executed.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API" rel="noopener noreferrer">MDN: Intersection Observer</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The article that failed</h2>
+  <div class="tone-junior">
+    <p>
+      The people are invented. Sana spent two weeks on a long guide and the dashboard said nobody read it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>A marker for "reached the end" works at any height:</p>
+    <pre class="case-code"><code>new IntersectionObserver((entries) =&gt; {
+  if (entries.some((e) =&gt; e.isIntersecting)) send('article_end');
+}).observe(document.querySelector('[data-end]'));</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The team had already cut two long formats on the strength of these figures. They renamed the metric to what it measures, added the end marker and marked the old months as not comparable.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which one still works when the article is many times taller than the screen?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>threshold: 0.5</code> on the article</button>
+    <button class="case-check__opt"><code>threshold: 1.0</code> on the article</button>
+    <button class="case-check__opt" data-correct>Default options on an end marker</button>
+  </div>
+  <p class="case-check__hint">Which one does not ask for a share of a tall block?</p>
+  <p class="case-check__why">A small marker after the text can be fully on screen however tall the article is.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A tall article never reaching a 0.5 threshold (broken) vs. counted when its end appears (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Read to the end</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Read to the end" on each side and see which one counts you.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Both are real observers on the same box. Only the options and the test differ.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Resize matters here: the failing case appears only once the block is more than twice the height of the root.
+    </p>
+  </div>
+
+  {% demo {"title":"A long article never counted (broken) and one counted at its end (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It scrolls a long article past two observers.","broken":"threshold 0.5","fixed":"end marker","label":"Showing: end marker"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Other things a visibility count misses</h2>
+  <div class="tone-junior">
+    <p>
+      An element can be inside the screen and still covered by a fixed banner. The observer says it is visible.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A tab in the background renders nothing to a person. Check <code>document.visibilityState</code> before you count time, and pause the timer when it is hidden.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Test tracking at a phone height with your longest real content. A test with a three line fixture passes with any threshold.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What is <code>intersectionRatio</code> a share of?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The viewport</button>
+    <button class="case-check__opt" data-correct>The watched element</button>
+    <button class="case-check__opt">The whole page</button>
+  </div>
+  <p class="case-check__why">It is the visible part of the target.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A block is four times the root height. What is its highest ratio?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>About 0.25</button>
+    <button class="case-check__opt">About 0.5</button>
+    <button class="case-check__opt">Exactly 1</button>
+  </div>
+  <p class="case-check__why">Only a quarter can be on screen at once.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">How do you know someone reached the end of a very long article?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Watch the block at 1.0</button>
+    <button class="case-check__opt">Count scroll events</button>
+    <button class="case-check__opt" data-correct>Watch a marker after the text</button>
+  </div>
+  <p class="case-check__why">A small marker can be fully visible on any screen.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A threshold is a share of the element, not of the screen.</div>
+        <div class="tone-mid">For tall blocks, watch a marker after the text.</div>
+        <div class="tone-staff">Name the metric for what it measures and test it on a phone.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
