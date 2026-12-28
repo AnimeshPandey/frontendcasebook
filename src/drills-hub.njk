@@ -1,0 +1,30 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: challenges
+schemaType: CollectionPage
+schemaList: drills
+title: Drills
+description: Short coding exercises in JavaScript that run in your browser, with checks, hints, one solution and what an interviewer asks next.
+permalink: /drills/index.html
+---
+<link rel="stylesheet" href="{{ '/assets/css/guides.css' | url }}?v=__AP_BUILD_ID__" />
+{% from "partials/entry.njk" import entry %}
+<div class="casebook-about guide-index entry-page">
+  <h1>Drills</h1>
+  <p class="entry-page__line">{{ collections.drills | length }} short exercises in plain JavaScript. Write the code on the page, run the checks, then talk it through. For longer builds, see <a href="{{ '/challenges/' | url }}">challenges</a>.</p>
+  <nav class="chip-bar" aria-label="Drill topics">
+    <ul role="list">
+      {% for t in drillTopics %}<li><a href="#{{ t.id | slugify }}">{{ t.title }} <span>{{ collections.drills | inTopic(t.id) | length }}</span></a></li>
+      {% endfor %}
+    </ul>
+  </nav>
+
+  {% for t in drillTopics %}
+  <h2 id="{{ t.id | slugify }}" class="entry-page__section">{{ t.title }}</h2>
+  <ol class="entry-list" role="list">
+    {% for d in collections.drills | inTopic(t.id) %}
+    {{ entry(d.url | url, d.data.title, d.data.description, d.data.level + ' · about ' + d.data.minutes + ' minutes', 3) }}
+    {% endfor %}
+  </ol>
+  {% endfor %}
+</div>

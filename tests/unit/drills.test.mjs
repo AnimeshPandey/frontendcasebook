@@ -1,0 +1,51 @@
+import { test, mock } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const { loadPractice } = require('../../lib/challenges.js');
+const root = new URL('../../src/drills/', import.meta.url);
+const slugs = fs.readdirSync(root).filter((name) => fs.existsSync(new URL(`${name}/index.md`, root)));
+
+// The same comparison the page uses (src/assets/js/challenges/tester.js).
+const plain = (v) => {
+  if (Array.isArray(v)) return `[${v.map(plain).join(', ')}]`;
+  return typeof v === 'string' ? v : JSON.stringify(v);
+};
+const t = {
+  equal: (actual, expected, what) => assert.equal(plain(actual), plain(expected), what),
+  ok: (value, what) => assert.ok(value, what),
+  // One millisecond at a time, so a timer set inside a timer is seen at the right moment.
+  async tick(ms) {
+    for (let i = 0; i < ms; i++) mock.timers.tick(1);
+  },
+};
+
+async function failures(slug, file) {
+  const checks = (await import(new URL(`${slug}/files/checks.js`, root))).default;
+  const answer = await import(new URL(`${slug}/files/${file}`, root));
+  const failed = [];
+  for (const check of checks) {
+    mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'] });
+    globalThis.window = { answer };
+    try {
+      await check.run(t);
+    } catch (error) {
+      failed.push(`${check.id}: ${error.message}`);
+    } finally {
+      mock.timers.reset();
+      delete globalThis.window;
+    }
+  }
+  return failed;
+}
+
+for (const slug of slugs) {
+  test(`drill ${slug}: the solution passes every check and the starter does not`, async () => {
+    assert.deepEqual(await failures(slug, 'answer.js'), []);
+    assert.notEqual((await failures(slug, 'solution.js')).length, 0, 'the starter passes every check');
+    const spec = loadPractice(`drills/${slug}/files`);
+    assert.deepEqual(spec.rungs.solve.checks, Object.keys(spec.names));
+  });
+}
