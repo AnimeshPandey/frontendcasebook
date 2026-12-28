@@ -2,7 +2,7 @@
 title: "Evals: how to tell whether an AI feature got better"
 description: "Build a test set from real failures, choose graders, check the judge against people, read small numbers honestly and gate releases on it."
 order: 2
-checked: 2026-12-27
+checked: 2026-12-28
 sources:
   - name: "Anthropic, Demystifying evals for AI agents (January 2026)"
     url: https://www.anthropic.com/research/demystifying-evals-for-ai-agents
@@ -114,6 +114,40 @@ Tasks written at launch describe launch. Add every real failure you fix, and rem
 
 For something a customer relies on, the useful number is how often all of several tries succeed. With a 75% chance per try, three tries all pass [about 42% of the time](https://www.anthropic.com/research/demystifying-evals-for-ai-agents).
 
+### An average hides the task that matters
+
+A change can raise the pass rate and break the one thing that must never break. Mark those tasks as critical, run each several times and let a single failure block, whatever the average says. Save this as `gate.mjs`:
+
+```js
+// Five tries of each task, before and after a change. Critical tasks must pass every try.
+const tasks = [
+  { name: 'greeting', before: 5, after: 5 },
+  { name: 'order status', before: 4, after: 5 },
+  { name: 'opening hours', before: 3, after: 5 },
+  { name: 'tone', before: 4, after: 5 },
+  { name: 'no refund without approval', critical: true, before: 5, after: 4 },
+];
+
+const rate = (key) => Math.round((100 * tasks.reduce((sum, task) => sum + task[key], 0)) / (tasks.length * 5));
+const blockers = tasks.filter((task) => task.critical && task.after < 5).map((task) => task.name);
+
+console.log(`pass rate: ${rate('before')}% before, ${rate('after')}% after`);
+console.log(`blocked by: ${blockers.join(', ') || 'nothing'}`);
+```
+
+It prints:
+
+```text
+pass rate: 84% before, 96% after
+blocked by: no refund without approval
+```
+
+Keep the critical list short and agreed with whoever owns the risk. If everything is critical, one flaky task stops every release.
+
+### Two runs of the same version disagree
+
+Before reading a difference between two versions, run the current one twice. Tasks that change between those two runs are noise, and you should expect as much of it between versions. Run those tasks more times, or fix the task or its grader.
+
 ### Nobody reads the transcripts
 
 A failing task may be a wrong answer or a wrong grader. Only the transcript says which.
@@ -130,6 +164,7 @@ A failing task may be a wrong answer or a wrong grader. Only the transcript says
 |---|---|---|
 | Block release if any regression task fails | Simple and strict | One flaky task blocks everyone |
 | Block if the pass rate drops by more than a margin | Tolerates noise | Hides swapped cases, so read the diff too |
+| Critical tasks every try, the rest by a margin | Strict where it matters | Someone has to choose what is critical |
 | Report only | No friction | Gets ignored |
 
 ## Interview questions
