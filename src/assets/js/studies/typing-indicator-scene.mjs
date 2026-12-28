@@ -5,7 +5,9 @@ export function mount(scene) {
   let state = run([]);
 
   function paint() {
-    $('[data-presence]').textContent = online(state) ? 'online' : 'last seen a while ago';
+    const group = state.crowdAt !== null;
+    $('[data-title]').textContent = group ? 'Five-a-side' : 'Sam';
+    $('[data-presence]').textContent = group ? 'Group, 31 people' : online(state) ? 'online' : 'last seen a while ago';
     $('[data-msgs]').replaceChildren(...Array.from({ length: Math.min(state.messages, 2) }, () => {
       const li = document.createElement('li');
       li.className = 'chat__msg';

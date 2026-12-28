@@ -29,7 +29,7 @@ export function line(s) {
   return `${names.slice(0, -1).join(', ')} and ${names.at(-1)} are typing…`;
 }
 
-export const online = (s) => !s.expire || s.t - s.heard < 3 * LIFE;
+export const online = (s) => !s.expire || s.alive || s.t - s.heard < 3 * LIFE;
 
 function stopped(s) {
   s.typingAt = null;

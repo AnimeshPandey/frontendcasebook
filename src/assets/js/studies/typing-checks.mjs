@@ -63,7 +63,23 @@ export const checks = [
     c.type(30, 'a');
     const at = c.yes();
     const gaps = at.slice(1).map((t, i) => t - at[i]);
-    return at.length >= 4 && gaps.every((g) => g >= 2000 && g <= 8000);
+    if (at.length < 4 || !gaps.every((g) => g >= 2000 && g <= 8000)) return false;
+
+    // Feed the signals back in: your own dots must not blink while you type.
+    const echo = make();
+    let seen = 0;
+    let text = '';
+    const pipe = () => {
+      for (; seen < echo.sent.length; seen += 1) echo.app.onSignal('Sam', echo.sent[seen].typing);
+    };
+    for (let i = 0; i < 240; i += 1) {
+      echo.wait(0.25);
+      pipe();
+      if (i > 0 && !echo.line.includes('Sam')) return false;
+      echo.app.onInput((text += 'a'));
+      pipe();
+    }
+    return true;
   }),
   check('An emptied or abandoned box says stopped, and the next letter starts again', async (make) => {
     const emptied = make();
@@ -75,7 +91,8 @@ export const checks = [
     if (emptied.sent.at(-1).typing !== true) return false;
 
     const left = make();
-    left.type(12);
+    left.type(60);
+    left.wait(1.5);
     if (left.sent.some((s) => !s.typing)) return false;
     left.wait(40);
     const stops = left.sent.filter((s) => !s.typing).length;
@@ -96,11 +113,11 @@ export const checks = [
     c.app.onSignal('Sam', true);
     if (!c.line.includes('Sam')) return false;
     for (let i = 0; i < 5; i += 1) {
-      c.wait(6);
+      c.wait(5.9);
       if (!c.line.includes('Sam')) return false;
       c.app.onSignal('Sam', true);
     }
-    c.wait(6);
+    c.wait(5.9);
     if (!c.line.includes('Sam')) return false;
     c.wait(40);
     return c.line === '';
@@ -109,10 +126,24 @@ export const checks = [
     const c = make();
     c.app.onSignal('Sam', true);
     c.app.onSignal('Priya', true);
+    c.app.onSignal('Casey', true);
     c.app.onMessage('Sam');
-    if (c.line.includes('Sam') || !c.line.includes('Priya')) return false;
+    if (c.line.includes('Sam') || !c.line.includes('Priya') || !c.line.includes('Casey')) return false;
     c.app.onSignal('Priya', false);
-    return c.line === '';
+    if (c.line.includes('Priya') || !c.line.includes('Casey')) return false;
+    c.app.onMessage('Casey');
+    if (c.line !== '') return false;
+
+    // After a message, an old clock must not take away the next round of typing.
+    c.app.onSignal('Sam', true);
+    c.wait(3);
+    c.app.onMessage('Sam');
+    for (let i = 0; i < 9; i += 1) {
+      c.app.onSignal('Sam', true);
+      c.wait(5);
+      if (!c.line.includes('Sam')) return false;
+    }
+    return true;
   }),
   check('One clock for each person', async (make) => {
     const c = make();
@@ -133,6 +164,7 @@ export const checks = [
     for (let i = 1; i <= 30; i += 1) c.app.onSignal(`Guest ${i}`, true);
     const crowded = c.line;
     c.wait(40);
-    return crowded.length > 0 && crowded.length <= 60 && c.line === '';
+    const named = crowded.match(/Sam|Priya|Guest \d+/g) ?? [];
+    return crowded.length <= 60 && named.length <= 2 && /several|others|people|more|\b\d{2}\b/i.test(crowded) && c.line === '';
   }),
 ];

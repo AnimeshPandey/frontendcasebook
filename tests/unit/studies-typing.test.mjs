@@ -57,12 +57,19 @@ test('each shortcut fails a check', async () => {
     'one signal and never another': edit('const GAP = 3000', 'const GAP = 600000'),
     'never says stopped': edit('env.send(false);', ''),
     'waits out the gap after sending': edit("idle();\n      sentAt = -Infinity;", 'idle();'),
-    'a lifetime shorter than the gap between signals': edit('const LIFE = 8000', 'const LIFE = 2000'),
+    'a lifetime shorter than the gap between signals': edit('const LIFE = 10000', 'const LIFE = 2000'),
     'never expires': edit('env.after(LIFE, () => drop(name))', '() => {}'),
     'a second signal does not renew': edit('if (!typing) return drop(name);\n      typers.get(name)?.();', 'if (!typing) return drop(name);\n      if (typers.has(name)) return;'),
     'one timer for everyone': edit('typers.set(name, env.after(LIFE, () => drop(name)));', 'this.last?.();\n      this.last = env.after(LIFE, () => { typers.clear(); draw(); });\n      typers.set(name, () => {});'),
     'ignores their message': edit('onMessage: drop,', 'onMessage() {},'),
     'clears everyone on a message': edit('onMessage: drop,', "onMessage() { typers.clear(); env.show(''); },"),
+    'a line that blinks': (() => read('fixed').replace('const GAP = 3000', 'const GAP = 7900').replace('const LIFE = 10000', 'const LIFE = 6100'))(),
+    'stopped at the smallest pause': edit('const IDLE = 5000', 'const IDLE = 300'),
+    'an idle clock that never restarts': edit('idle();\n      idle = env.after(IDLE, stop);', 'if (!this.armed) { this.armed = true; idle = env.after(15000, () => { this.armed = false; stop(); }); }'),
+    'one stop clears everyone': edit('if (!typing) return drop(name);', 'if (!typing) { typers.forEach((c) => c()); typers.clear(); return draw(); }'),
+    'a message leaves the old clock running': edit('onMessage: drop,', 'onMessage(name) { if (typers.delete(name)) draw(); },'),
+    'a crowd cut off mid name': edit("if (names.length > 2) env.show('Several people are typing…');", "if (names.length > 2) env.show(`${names.join(', ')} are typing…`.slice(0, 60));"),
+    'a crowd shown as two names': edit("if (names.length > 2) env.show('Several people are typing…');", "if (names.length > 2) env.show(`${names[0]} and ${names[1]} are typing…`);"),
     'lists the whole crowd': edit('names.length > 2', 'false'),
   };
   for (const [name, code] of Object.entries(shortcuts)) assert.notDeepEqual(await failing(code), [], name);
@@ -75,4 +82,17 @@ test('each predict card says what the simulation really does', () => {
     const s = run(card.do);
     assert.deepEqual({ typing: typers(s).length, signals: s.signals }, card.shows, card.ask);
   }
+});
+
+test('the shortest life the page allows, and other ways to sum up, are not failed', async () => {
+  assert.deepEqual(await failing(read('fixed').replace('const LIFE = 10000', 'const LIFE = 6000')), []);
+  for (const text of ['`${names[0]}, ${names[1]} and ${names.length - 2} others are typing…`', '`${names.length} are typing…`']) {
+    const code = read('fixed').replace("env.show('Several people are typing…')", `env.show(${text})`);
+    assert.deepEqual(await failing(code), [], text);
+  }
+});
+
+test('a phone that is on stays online, and one that died does not', () => {
+  assert.ok(online(run(['expire:on', 'wait'])));
+  assert.ok(!online(run(['expire:on', 'type', 'die', 'wait'])));
 });

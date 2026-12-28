@@ -5,7 +5,7 @@
 function createTyping(env) {
   const GAP = 3000;
   const IDLE = 5000;
-  const LIFE = 8000;
+  const LIFE = 10000;
   const typers = new Map();
   let sentAt = -Infinity;
   let idle = () => {};
