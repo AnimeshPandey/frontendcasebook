@@ -383,5 +383,390 @@
    "image-lazy-above-fold"
   ],
   "checked": "2026-12-28"
+ },
+ {
+  "slug": "filter-that-takes-half-a-second",
+  "title": "The filter that takes half a second",
+  "description": "A made up incident: ticking one filter freezes the orders page. Read a recording of the click and choose what to change.",
+  "lede": "People say the orders page freezes when they tick a filter. Field data puts its Interaction to Next Paint at 520 ms.",
+  "steps": [
+   {
+    "at": "Recording",
+    "evidence": [
+     "You record one tick of the \"Unpaid\" box on a mid range phone."
+    ],
+    "question": "Where does most of the time go?",
+    "trace": "Click \"Unpaid\"             512 ms\n  input delay                12 ms\n  processing                448 ms\n    filterOrders             31 ms\n    renderRows (4000)       402 ms\n    other                    15 ms\n  presentation delay         52 ms",
+    "choices": [
+     {
+      "label": "Waiting to start, because other scripts kept the main thread busy",
+      "good": false,
+      "outcome": "That wait is the input delay, and here it is 12 ms."
+     },
+     {
+      "label": "Building all four thousand table rows again inside the change handler",
+      "good": true,
+      "outcome": "Of 512 ms, 402 are spent in renderRows. That is inside processing, between the click and the next frame."
+     },
+     {
+      "label": "Filtering the array of orders before anything is drawn",
+      "good": false,
+      "outcome": "It takes 31 ms. Making it free would leave the click far too slow."
+     }
+    ]
+   },
+   {
+    "at": "Code",
+    "evidence": [
+     "The screen shows about 25 rows.",
+     "The handler builds all 4,000 every time."
+    ],
+    "question": "What do you change first?",
+    "choices": [
+     {
+      "label": "Memoise filterOrders so that it does not run again for the same filter",
+      "good": false,
+      "outcome": "It saves at most 31 ms, and only the second time."
+     },
+     {
+      "label": "Show a spinner as the first line of the handler and keep the rest",
+      "good": false,
+      "outcome": "The browser cannot paint the spinner while the same task goes on to build the rows."
+     },
+     {
+      "label": "Render only the rows that are near the screen, and none of the others",
+      "good": true,
+      "outcome": "The work then follows the size of the screen and not the size of the data. Check keyboard use, screen readers and find in page, which windowing can break."
+     }
+    ]
+   },
+   {
+    "at": "Better",
+    "evidence": [
+     "With windowing the handler takes 80 ms.",
+     "The tick in the box still appears only after the table has changed."
+    ],
+    "question": "How can the tick appear sooner?",
+    "choices": [
+     {
+      "label": "Let the browser paint first, then update the table",
+      "good": true,
+      "outcome": "Run the table work in a setTimeout inside a requestAnimationFrame callback. The frame with the tick is painted in between. Yielding alone may resume before any paint."
+     },
+     {
+      "label": "Move the whole change handler, table and all, into a web worker",
+      "good": false,
+      "outcome": "A worker cannot touch the DOM. It can filter the data, which was never the slow part."
+     },
+     {
+      "label": "Move the table update into the then of a resolved promise",
+      "good": false,
+      "outcome": "A microtask runs before the browser can paint, so the tick still waits for the table."
+     }
+    ]
+   },
+   {
+    "at": "A week later",
+    "evidence": [
+     "Field data for the page shows 160 ms at the 75th percentile."
+    ],
+    "question": "What keeps it there?",
+    "choices": [
+     {
+      "label": "Close the ticket, since the number is now in the good range",
+      "good": false,
+      "outcome": "The next feature on that page can undo it with nobody noticing."
+     },
+     {
+      "label": "Time the click on a developer laptop before each release goes out",
+      "good": false,
+      "outcome": "The laptop was never slow. It will keep passing."
+     },
+     {
+      "label": "Alert when field INP for this page passes an agreed limit, by release",
+      "good": true,
+      "outcome": "A good score is 200 ms or less at the 75th percentile. An alert on field data from that page tells you when it drifts."
+     }
+    ]
+   }
+  ],
+  "debrief": [
+   "Read which part of the interaction is long before you change code.",
+   "Nothing can be painted while one task is still running."
+  ],
+  "sources": [
+   [
+    "web.dev: Interaction to Next Paint",
+    "https://web.dev/articles/inp"
+   ],
+   [
+    "web.dev: Optimize Interaction to Next Paint",
+    "https://web.dev/articles/optimize-inp"
+   ],
+   [
+    "web.dev: Optimize long tasks",
+    "https://web.dev/articles/optimize-long-tasks"
+   ]
+  ],
+  "cases": [
+   "inp-long-tasks",
+   "virtualize-or-paginate"
+  ],
+  "checked": "2026-12-28"
+ },
+ {
+  "slug": "tab-that-grows-all-afternoon",
+  "title": "The tab that grows all afternoon",
+  "description": "A made up incident: a dashboard left open all day gets slower and then crashes. Compare two heap snapshots and find what holds the memory.",
+  "lede": "The support team keeps the ticket dashboard open all day. By four in the afternoon it crawls.",
+  "steps": [
+   {
+    "at": "16:00",
+    "evidence": [
+     "The browser task manager shows the tab at 1.4 GB.",
+     "After a reload it is 180 MB."
+    ],
+    "question": "What do you do first?",
+    "choices": [
+     {
+      "label": "Ask the team to reload the dashboard at lunch time every day",
+      "good": false,
+      "outcome": "It may get them through the day. The cause stays, and a busier day will reach it sooner."
+     },
+     {
+      "label": "Repeat one common action, then compare two heap snapshots of it",
+      "good": true,
+      "outcome": "A snapshot shows what is still reachable. Repeating one action turns a slow leak into a number you can see."
+     },
+     {
+      "label": "Cut the number of tickets that the dashboard loads at the start",
+      "good": false,
+      "outcome": "The tab starts at 180 MB, which is not the problem. It grows with use."
+     }
+    ]
+   },
+   {
+    "at": "Snapshots",
+    "evidence": [
+     "One snapshot after opening and closing a ticket once, another after twenty more times."
+    ],
+    "question": "What does the comparison show?",
+    "trace": "Compare: snapshot 2 to snapshot 1\nfilter: Detached\n\nDetached <div>   20 more than before",
+    "choices": [
+     {
+      "label": "Every ticket panel that was closed is still being held in memory",
+      "good": true,
+      "outcome": "Twenty closes left twenty detached panels. They are out of the page and something in JavaScript still reaches them."
+     },
+     {
+      "label": "The server is sending a little more data on every request",
+      "good": false,
+      "outcome": "More data would not appear as detached page elements."
+     },
+     {
+      "label": "The garbage collector has not run since the last ticket closed",
+      "good": false,
+      "outcome": "Taking a heap snapshot starts with garbage collection, so these survived one."
+     }
+    ]
+   },
+   {
+    "at": "Retainers",
+    "evidence": [
+     "You open one detached panel and follow what keeps it."
+    ],
+    "question": "What holds the panel?",
+    "trace": "Retainers of Detached <div>\n\npanel    used by onResize\nonResize listener of \"resize\"\nWindow",
+    "choices": [
+     {
+      "label": "A CSS transition on the panel that never reached its end",
+      "good": false,
+      "outcome": "A transition does not appear here. The chain ends at the window."
+     },
+     {
+      "label": "The click handlers that are attached to buttons inside the panel",
+      "good": false,
+      "outcome": "Listeners on elements inside a removed tree do not keep the tree alive."
+     },
+     {
+      "label": "A resize listener on window that is never removed",
+      "good": true,
+      "outcome": "The window lives as long as the page. It holds the listener, the listener closes over the panel, and so the panel stays."
+     }
+    ]
+   },
+   {
+    "at": "Fix",
+    "evidence": [
+     "Each panel adds the listener when it opens."
+    ],
+    "question": "What is the fix?",
+    "choices": [
+     {
+      "label": "Remove the listener each time the panel that added it gets closed",
+      "good": true,
+      "outcome": "Pass a signal to addEventListener and abort it on close, or call removeEventListener with the same function. Then open and close twenty times and compare again."
+     },
+     {
+      "label": "Call remove() on each closed panel again a few seconds later",
+      "good": false,
+      "outcome": "The panel is already out of the page. The window listener still holds it."
+     },
+     {
+      "label": "Remove all the listeners once, when the person closes the browser tab",
+      "good": false,
+      "outcome": "By then the memory has already been used all day."
+     }
+    ]
+   }
+  ],
+  "debrief": [
+   "A leak is something still reachable that you meant to let go.",
+   "Whatever adds a listener on a long lived object has to remove it."
+  ],
+  "sources": [
+   [
+    "Chrome DevTools: Fix memory problems",
+    "https://developer.chrome.com/docs/devtools/memory-problems"
+   ],
+   [
+    "Chrome DevTools: Heap snapshots",
+    "https://developer.chrome.com/docs/devtools/memory-problems/heap-snapshots"
+   ],
+   [
+    "MDN: addEventListener",
+    "https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener"
+   ]
+  ],
+  "cases": [
+   "event-delegation-one-listener",
+   "data-table-virtual-scroll"
+  ],
+  "checked": "2026-12-28"
+ },
+ {
+  "slug": "page-that-loads-in-a-queue",
+  "title": "The page that loads in a queue",
+  "description": "A made up incident: every request is quick and the account page is slow. Read the request timeline and choose what to change.",
+  "lede": "The account page takes about three seconds on a phone, and no single request is slow.",
+  "steps": [
+   {
+    "at": "Timeline",
+    "evidence": [
+     "You record a load of the page."
+    ],
+    "question": "What makes the page slow?",
+    "trace": "seconds      0    1    2    3\nme           ###\naccount         ####\nplan                ####\ninvoices                ####",
+    "choices": [
+     {
+      "label": "The server takes too long to answer each of the four requests",
+      "good": false,
+      "outcome": "Each takes under a second."
+     },
+     {
+      "label": "Each request starts only after the one before has finished",
+      "good": true,
+      "outcome": "The four bars do not overlap. The time of the page is their sum."
+     },
+     {
+      "label": "The browser can only send one request to the server at a time",
+      "good": false,
+      "outcome": "Browsers run many requests at once. These are queued by the code."
+     }
+    ]
+   },
+   {
+    "at": "Code",
+    "evidence": [
+     "Each component fetches in an effect and renders its child when the data arrives.",
+     "The last three requests need only the account id from the first."
+    ],
+    "question": "Which requests can start together?",
+    "choices": [
+     {
+      "label": "All four of them, at the moment that the page first opens",
+      "good": false,
+      "outcome": "Three of them need the account id, which is not known until the first answers."
+     },
+     {
+      "label": "None of them, because they all go to the same server",
+      "good": false,
+      "outcome": "One server can answer several requests at once."
+     },
+     {
+      "label": "Account, plan and invoices, once the account id is known",
+      "good": true,
+      "outcome": "They depend on the id and not on each other."
+     }
+    ]
+   },
+   {
+    "at": "Design",
+    "evidence": [
+     "You move the fetching out of the leaf components."
+    ],
+    "question": "Where should it go?",
+    "choices": [
+     {
+      "label": "The route or a parent component, which asks for all three at once",
+      "good": true,
+      "outcome": "The place that knows the id can start every request that needs it. A data library or a route loader can do this and cache the result."
+     },
+     {
+      "label": "Back into each component, with a loading spinner for every one",
+      "good": false,
+      "outcome": "The spinners change what waiting looks like. The order of requests stays."
+     },
+     {
+      "label": "A global store that each component fills in turn as it renders",
+      "good": false,
+      "outcome": "Filled in turn, it has the same queue with more code."
+     }
+    ]
+   },
+   {
+    "at": "Result",
+    "evidence": [
+     "The page now takes 1.4 seconds, and the first request is 0.6 of them."
+    ],
+    "question": "What could come next, if it is worth the work?",
+    "choices": [
+     {
+      "label": "Cache every billing response in the browser for a whole day",
+      "good": false,
+      "outcome": "Invoices and plans change. A day old copy can be wrong about money."
+     },
+     {
+      "label": "Put the account id into the HTML that the server sends",
+      "good": true,
+      "outcome": "The other three requests can then start without waiting for the first one to answer."
+     },
+     {
+      "label": "Add a skeleton for each panel so that the wait looks shorter",
+      "good": false,
+      "outcome": "It can help people wait. It does not remove a request."
+     }
+    ]
+   }
+  ],
+  "debrief": [
+   "Add up the bars. If the total is the page time, the requests are in a queue.",
+   "Fetch where the needs are known, not where the data is shown."
+  ],
+  "sources": [
+   [
+    "React: useEffect, on fetching and waterfalls",
+    "https://react.dev/reference/react/useEffect"
+   ],
+   [
+    "web.dev: Optimize LCP",
+    "https://web.dev/articles/optimize-lcp"
+   ]
+  ],
+  "cases": [
+   "graphql-overfetch",
+   "prefetch-vs-preload"
+  ],
+  "checked": "2026-12-28"
  }
 ]
