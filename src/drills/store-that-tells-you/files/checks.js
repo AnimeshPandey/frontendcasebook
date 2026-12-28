@@ -9,6 +9,8 @@ export default [
       store.set('n', 1); store.set('n', 1); store.set('n', NaN); store.set('n', NaN); store.delete('n'); store.delete('n');
       t.equal(seen, ['1 from undefined', 'NaN from 1', 'undefined from NaN'], 'what was heard');
       t.equal(store.get('n'), undefined, 'after delete');
+      store.set('n', undefined);
+      t.equal(seen.length, 3, 'setting undefined on a missing key');
     },
   },
   {

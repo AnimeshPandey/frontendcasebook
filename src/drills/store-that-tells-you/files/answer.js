@@ -8,8 +8,8 @@ export function createStore() {
     get: (key) => values.get(key),
     set(key, value) {
       const previous = values.get(key);
-      if (values.has(key) && Object.is(previous, value)) return;
       values.set(key, value);
+      if (Object.is(previous, value)) return;
       tell(key, value, previous);
     },
     delete(key) {

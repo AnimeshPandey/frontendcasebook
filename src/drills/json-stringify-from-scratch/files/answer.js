@@ -1,10 +1,10 @@
 export function stringify(value) {
   const path = new Set();
   const write = (item, key) => {
-    if (item !== null && (typeof item === 'object' || typeof item === 'bigint') && typeof item.toJSON === 'function') item = item.toJSON(key);
+    if (item !== null && ['object', 'function', 'bigint'].includes(typeof item) && typeof item.toJSON === 'function') item = item.toJSON(key);
     if (item instanceof Number) item = Number(item);
     else if (item instanceof String) item = String(item);
-    else if (item instanceof Boolean) item = item.valueOf();
+    else if (item instanceof Boolean || item instanceof BigInt) item = item.valueOf();
     if (item === null) return 'null';
     if (typeof item === 'string') return JSON.stringify(item);
     if (typeof item === 'number') return Number.isFinite(item) ? String(item) : 'null';

@@ -34,6 +34,6 @@ Copy the set before calling, so changes during the loop do not count.
 <details>
 <summary>Talk it through</summary>
 
-This is the core of most state libraries. Mention a listener that throws, which here stops the rest, and a listener that calls `set`, which makes a nested notification whose order surprises people. Real stores batch for that reason.
+This is the core of most state libraries. Mention a listener that throws, which here stops the rest, and a listener that calls `set`, which makes a nested notification whose order surprises people. Some stores batch updates for that reason.
 
 </details>

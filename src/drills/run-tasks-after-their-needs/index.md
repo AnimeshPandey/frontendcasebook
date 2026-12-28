@@ -9,7 +9,7 @@ order: 40
 
 ## The task
 
-Each task is `{ id, needs: [ids], run }`. `run` receives the results of its needs, in the order listed, and returns a promise or a value. Write `runAll(tasks)` resolving to a `Map` from id to result. Start a task as soon as its needs are done, so independent tasks overlap. Reject before running anything if a need is unknown or there is a cycle. Reject when a task fails.
+Each task is `{ id, needs: [ids], run }`. `run` receives the results of its needs as separate arguments, in the order listed, and returns a promise or a value. Write `runAll(tasks)` resolving to a `Map` from id to result. Start a task as soon as its needs are done, so independent tasks overlap. Reject before running anything if a need is unknown or there is a cycle. Reject when a task fails.
 
 {% practice 'drills/run-tasks-after-their-needs/files', 'solve' %}
 

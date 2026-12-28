@@ -19,6 +19,10 @@ export default [
       const { watched, calls } = listenTo(new Box());
       t.equal([watched.add('a'), watched.add('b')], [1, 2], 'results');
       t.equal(calls.length, 2, 'how many calls');
+      class Dial { #v = 0; set level(x) { this.#v = x; } get level() { return this.#v; } }
+      const dial = listenTo(new Dial()).watched;
+      dial.level = 3;
+      t.equal(dial.level, 3, 'a setter');
     },
   },
   {

@@ -9,7 +9,7 @@ order: 35
 
 ## The task
 
-Write `listenTo(target)` returning `{ watched, calls }`. `watched` behaves like `target`, and each method called through it appends `{ name, args }` to `calls`, then returns what the method returns. Reading a plain property records nothing. It must work for class instances that use private fields, and must not change `target`.
+Write `listenTo(target)` returning `{ watched, calls }`. `watched` behaves like `target`, and each method called through it appends `{ name, args }` to `calls`, then returns what the method returns. Reading a plain property records nothing, and setting one through `watched` sets it on `target`. The target is not frozen. It must work for class instances that use private fields, and must not change `target`.
 
 {% practice 'drills/record-method-calls/files', 'solve' %}
 

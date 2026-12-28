@@ -9,6 +9,7 @@ export function listenTo(target) {
         return value.apply(object, args);
       };
     },
+    set: (object, name, value) => Reflect.set(object, name, value, object),
   });
   return { watched, calls };
 }

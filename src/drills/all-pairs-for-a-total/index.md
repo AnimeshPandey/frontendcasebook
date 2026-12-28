@@ -9,7 +9,7 @@ order: 45
 
 ## The task
 
-Write `pairs(numbers, target)` returning every distinct pair of values `[a, b]` with `a <= b` and `a + b === target`, where `a` and `b` come from different positions. Sort the pairs by `a`.
+Write `pairs(numbers, target)` returning every distinct pair of values `[a, b]` with `a <= b` and `a + b === target`, where `a` and `b` come from different positions. Sort the pairs by `a`. All inputs are safe whole numbers.
 
 {% practice 'drills/all-pairs-for-a-total/files', 'solve' %}
 
