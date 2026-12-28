@@ -36,7 +36,7 @@ export function project(p) {
 }
 
 export const truth = (s) => pointAt(s.t * SPEED);
-export const clock = (t) => `0:${String(t).padStart(2, '0')}`;
+export const clock = (t) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
 export const age = (s) => s.t - s.held.at(-1).taken;
 export const stale = (s) => s.honest && s.held.length > 0 && age(s) > OLD;
 
@@ -79,7 +79,8 @@ function draw(s) {
   const here = project(next);
   if (here.away > 7 && !s.offRoad) say(s, 'The car on screen left the road', 'bad');
   if (here.away > 7) s.offRoad += 1;
-  if (was && here.d < project(was).d - 3) {
+  s.reversing = Boolean(was) && here.d < project(was).d - 3;
+  if (s.reversing) {
     if (!s.backwards) say(s, 'The car on screen moved backwards', 'bad');
     s.backwards += 1;
   }
@@ -97,7 +98,7 @@ function tick(s) {
 }
 
 export function start() {
-  const s = { t: 0, fault: 'none', slide: false, road: false, order: false, vague: false, honest: false, flight: [], held: [], car: null, trail: [], offRoad: 0, backwards: 0, log: [] };
+  const s = { t: 0, fault: 'none', slide: false, road: false, order: false, vague: false, honest: false, flight: [], held: [], car: null, trail: [], reversing: false, offRoad: 0, backwards: 0, log: [] };
   send(s, 0);
   tick(s);
   return s;
@@ -105,6 +106,11 @@ export function start() {
 
 export function apply(state, action) {
   if (action === 'reset') return start();
+  // The same choices, from the beginning of the ride.
+  if (action === 'again') {
+    const { fault, slide, road, order, vague, honest } = state;
+    return { ...start(), fault, slide, road, order, vague, honest };
+  }
   const s = structuredClone(state);
   const [verb, value] = action.split(':');
   if (verb === 'fault') s.fault = value;

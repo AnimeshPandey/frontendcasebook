@@ -12,11 +12,16 @@ export function mount(scene) {
     move($('[data-car]'), state.car);
     move($('[data-truth]'), truth(state));
     $('[data-trail]').setAttribute('points', state.trail.map((p) => `${p.x},${p.y}`).join(' '));
+    $('[data-car]').classList.toggle('is-back', state.reversing);
+    $('[data-back]').textContent = state.reversing ? 'going backwards' : '';
+    $('[data-back]').setAttribute('x', state.car.x);
+    $('[data-back]').setAttribute('y', state.car.y - 13);
     const old = stale(state);
     $('[data-car]').classList.toggle('is-stale', old);
-    // Only a change is written, so a screen reader is not told the same thing each second.
-    const text = old ? `Last seen ${age(state)} s ago` : 'Your car is on the way';
-    if ($('[data-status]').textContent !== text) $('[data-status]').textContent = text;
+    $('[data-status]').textContent = old ? `Last seen ${age(state)} s ago` : 'Your car is on the way';
+    // Announced only when it flips, not each second the age ticks up.
+    const news = old ? 'Your car has not been heard from for a while' : 'Your car is on the way';
+    if ($('[data-say]').textContent !== news) $('[data-say]').textContent = news;
     const lane = $('[data-lane]');
     lane.replaceChildren(...state.log.slice(-20).map((e) => {
       const li = document.createElement('li');
@@ -39,7 +44,7 @@ export function mount(scene) {
   }
   button.addEventListener('click', () => {
     if (live) return stop();
-    if (state.t >= 60) state = run([]);
+    if (state.t >= 60) act('again');
     button.textContent = 'Pause';
     button.setAttribute('aria-pressed', 'true');
     live = setInterval(() => {
@@ -51,7 +56,11 @@ export function mount(scene) {
     return undefined;
   });
   scene.addEventListener('change', (e) => {
-    if (e.target.name === 'study-gps') act(`fault:${e.target.value}`);
+    // A signal fault happens early in the ride, so picking one starts it over.
+    if (e.target.name === 'study-gps') {
+      act(`fault:${e.target.value}`);
+      act('again');
+    }
     const t = e.target.dataset.toggle;
     if (t) act(`${t}:${e.target.checked ? 'on' : 'off'}`);
   });

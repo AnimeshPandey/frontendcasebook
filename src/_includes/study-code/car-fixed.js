@@ -1,6 +1,7 @@
 // receive(reading) gets { taken, at, accuracy }: the second it was measured,
 // metres along the road, and how many metres it may be out by.
-// draw(now) returns { at, age } for the car on screen, or null before any reading.
+// draw(now) returns { at, age }: where to draw the car, and how old the newest
+// reading is. It returns null before any reading.
 function createTracker() {
   const BEHIND = 9; // one gap between readings, plus the usual travel time
   const readings = [];

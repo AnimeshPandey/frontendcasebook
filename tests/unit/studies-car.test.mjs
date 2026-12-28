@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { run, age, stale, project } from '../../src/assets/js/studies/car-sim.mjs';
+import { run, apply, clock, age, stale, project } from '../../src/assets/js/studies/car-sim.mjs';
 import { checks, load } from '../../src/assets/js/studies/car-checks.mjs';
 
 const ride = (...actions) => run(actions);
@@ -74,8 +74,33 @@ test('shortcuts do not pass', async () => {
     'jumps between readings': edit('const part = next.taken > prev.taken ? (when - prev.taken) / (next.taken - prev.taken) : 0;', 'const part = 0;'),
     'guesses past the last reading': edit('const part = next.taken > prev.taken ? (when - prev.taken) / (next.taken - prev.taken) : 0;\n      return { at: prev.at + (next.at - prev.at) * part,', 'const part = next.taken > prev.taken ? (when - prev.taken) / (next.taken - prev.taken) : 0;\n      const ahead = i < 0 ? (when - next.taken) * 10 : 0;\n      return { at: prev.at + (next.at - prev.at) * part + ahead,'),
     'says every reading is fresh': edit('age: now - readings.at(-1).taken', 'age: 0'),
+    'refuses any lower position instead of reading accuracy': edit('if (reading.accuracy > 50) return;', 'if (readings.some((r) => reading.at < r.at)) return;'),
+    'ignores anything over 8 metres': edit('reading.accuracy > 50', 'reading.accuracy > 8'),
+    'ignores only over 149 metres': edit('reading.accuracy > 50', 'reading.accuracy > 149'),
+    'assumes one speed': edit('return { at: prev.at + (next.at - prev.at) * part,', 'return { at: Math.min(Math.max(when * 10, readings[0].at), readings.at(-1).at),'),
   };
   for (const [name, src] of Object.entries(shortcuts)) assert.ok((await failing(src)).length, name);
+});
+
+test('a tracker that keeps only the last two readings passes too', async () => {
+  assert.deepEqual(await failing(edit('readings.sort((a, b) => a.taken - b.taken); // by when measured, not when it arrived', 'readings.sort((a, b) => a.taken - b.taken);\n      readings.splice(0, readings.length - 2);')), []);
+});
+
+test('the clock goes past a minute', () => {
+  assert.equal(clock(9), '0:09');
+  assert.equal(clock(60), '1:00');
+});
+
+test('riding again keeps the signal and the boxes the reader chose', () => {
+  const s = apply(ride(...SMOOTH, 'honest:on', 'fault:tunnel', 'wait:59'), 'again');
+  assert.equal(s.t, 1);
+  assert.deepEqual([s.fault, s.slide, s.road, s.order, s.vague, s.honest], ['tunnel', true, true, false, false, true]);
+});
+
+test('the screen is marked as reversing only while the car goes backwards', () => {
+  const at = (n) => ride(...SMOOTH, 'fault:late', `wait:${n}`);
+  assert.deepEqual([30, 31, 32].map((n) => at(n).reversing), [false, true, false]);
+  assert.deepEqual([along(at(30)), along(at(31))], [182, 170]);
 });
 
 test('every predict card answer is what the simulation does', () => {

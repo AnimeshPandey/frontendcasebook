@@ -27,10 +27,14 @@ export const checks = [
     tracker.receive(reading(0, 40));
     return near(tracker.draw(1).at, 40);
   }),
+  // Two speeds, fed in the order they would really arrive.
   check('Between two readings, the car is between them, and keeps moving', (create) => {
-    const tracker = feed(create, reading(0, 0), reading(8, 80), reading(16, 160));
-    const [a, b, c] = [13, 15, 17].map((now) => tracker.draw(now).at);
-    return a > 0 && a < 80 && b > a && c > b && c <= 160;
+    const tracker = feed(create, reading(0, 0), reading(8, 40));
+    const a = tracker.draw(13).at;
+    const b = tracker.draw(15).at;
+    tracker.receive(reading(16, 120));
+    const c = tracker.draw(17).at;
+    return a > 0 && a < 40 && b > a && c > b && c <= 120;
   }),
   check('A reading that arrives late does not send the car backwards', (create) => {
     const tracker = feed(create, reading(0, 0), reading(8, 80), reading(24, 240));
@@ -39,11 +43,14 @@ export const checks = [
     const after = tracker.draw(34);
     return after.at >= before && after.age === 10;
   }),
-  check('A vague reading does not move the car', (create) => {
+  check('A reading more than 50 metres unsure is ignored, and no other', (create) => {
     const tracker = feed(create, reading(0, 0), reading(8, 80));
     const clean = feed(create, reading(0, 0), reading(8, 80));
     tracker.receive(reading(16, 15, 150));
-    return [18, 22, 26].every((now) => near(tracker.draw(now).at, clean.draw(now).at));
+    tracker.receive(reading(20, 400, 60));
+    if (![18, 22, 26].every((now) => near(tracker.draw(now).at, clean.draw(now).at))) return false;
+    const fair = feed(create, reading(0, 0), reading(8, 80), reading(16, 160, 45));
+    return near(fair.draw(40).at, 160);
   }),
   check('With no new readings, the car stops at the last one', (create) => {
     const tracker = feed(create, reading(0, 0), reading(8, 80));

@@ -427,3 +427,21 @@ test('the broken tracker passes two checks in the page, and the fix passes all s
   await page.getByRole('button', { name: 'Run checks' }).click();
   await expect(page.locator('[data-summary]')).toHaveText('6 of 6 checks pass.');
 });
+
+test('after a ride ends, a new signal or Play starts over and keeps the ticked boxes', async ({ page }) => {
+  await page.goto('/studies/moving-car/');
+  const scene = page.locator('[data-scene]');
+  const clock = scene.locator('[data-clock]');
+  const slide = scene.getByLabel('Slide between readings');
+  await slide.check();
+  for (let i = 0; i < 12; i += 1) await scene.getByRole('button', { name: 'Skip 5 seconds' }).click();
+  await expect(clock).toHaveText('1:00');
+  await scene.getByLabel('Tunnel').check();
+  await expect(clock).toHaveText('0:01');
+  await expect(slide).toBeChecked();
+  for (let i = 0; i < 12; i += 1) await scene.getByRole('button', { name: 'Skip 5 seconds' }).click();
+  await scene.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect(clock).not.toHaveText('1:00');
+  await expect(slide).toBeChecked();
+  await expect(scene.getByLabel('Tunnel')).toBeChecked();
+});
