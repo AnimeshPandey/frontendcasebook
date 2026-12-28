@@ -20,13 +20,15 @@ related:
 
 ## In brief
 
-Both let a server send without being asked. **Server-sent events** (SSE) are one long HTTP response that carries text events, server to browser only, and the browser reconnects by itself. A **WebSocket** starts as an HTTP request and then carries messages both ways, and reconnecting is your job.
+Both let a server send without being asked. **Server-sent events** (SSE) are one long HTTP response that carries text events, server to browser only, and the browser reconnects by itself after a dropped connection. A **WebSocket** starts as an HTTP request and then carries messages both ways, and reconnecting is your job.
 
 If the client mostly listens (notifications, progress, a model's answer), start with SSE. If both sides talk often (a shared editor, a game), use a WebSocket. Either way the server now holds state per connection, which changes how you deploy and scale it.
 
 ## How it works
 
 An SSE event is a few lines of text ending with a blank line. An `id:` line sets the last event id, which the browser sends back as the `Last-Event-ID` header when it reconnects. A line that starts with `:` is a comment, useful as a heartbeat. The server stops the reconnecting with a `204`.
+
+The browser also gives up for good on any status other than 200. After a `503` during a deploy, or a `401` when a token expires, your code must open a new `EventSource`. A new one does not send the old last id, so pass it yourself.
 
 A WebSocket has ping and pong frames. A ping can keep a quiet connection open, or check that the other end still answers. The browser answers pings by itself, and its JavaScript API cannot send one, so a browser client that needs to detect a dead server sends its own message.
 
@@ -59,10 +61,11 @@ export function createChannel({ keep = 3, maxQueued = 2 } = {}) {
       for (const reader of readers) deliver(reader, event);
     },
     connect(afterId = lastId) {
-      const reader = { queue: [], dropped: false, reset: false };
+      const reader = { replay: [], queue: [], dropped: false, reset: false };
       const oldest = lastId - log.length + 1;
-      if (afterId < oldest - 1 || afterId > lastId) reader.reset = true; // send a full snapshot instead
-      else reader.queue.push(...log.filter((event) => event.id > afterId));
+      const known = Number.isInteger(afterId) && afterId >= oldest - 1 && afterId <= lastId;
+      if (!known) reader.reset = true; // send a full snapshot instead
+      else reader.replay = log.filter((event) => event.id > afterId); // sent first
       readers.add(reader);
       return reader;
     },
@@ -82,12 +85,13 @@ for (const price of [101, 102, 103]) {
 console.log("slow dropped", slow.dropped, "readers left", channel.count());
 
 const back = channel.connect(1);
-console.log("resumed with ids", back.queue.map((event) => event.id).join(","));
+console.log("resumed with ids", back.replay.map((event) => event.id).join(","));
 
 channel.publish({ price: 104 });
 channel.publish({ price: 105 });
 console.log("too old, reset", channel.connect(1).reset);
 console.log("unknown id, reset", channel.connect(99).reset);
+console.log("unreadable id, reset", channel.connect(Number("abc")).reset);
 process.stdout.write(toSse({ id: 5, data: { price: 105 } }));
 ```
 
@@ -98,12 +102,13 @@ slow dropped true readers left 1
 resumed with ids 2,3
 too old, reset true
 unknown id, reset true
+unreadable id, reset true
 id: 5
 data: {"price":105}
 
 ```
 
-The replay is allowed to be longer than the live queue limit, because it is sent once, at the reader's own pace. In a real server you would write it with the same care as any large response.
+Replayed events wait in their own list, so the live limit does not count them. Send them first, with the same care as any large response. In this model ids start again when the process restarts, so an old id can look current. Put a value that changes on each start into the event id, and reset when it differs.
 
 ## Where it breaks in production
 

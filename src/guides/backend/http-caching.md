@@ -4,6 +4,8 @@ description: "What a CDN may store, when it must ask again, and how an ETag stop
 order: 29
 checked: 2026-12-28
 sources:
+  - name: "Cloudflare: Cache-Control and Vary"
+    url: https://developers.cloudflare.com/cache/concepts/cache-control/
   - name: "RFC 9111: HTTP caching"
     url: https://www.rfc-editor.org/rfc/rfc9111.html
   - name: "RFC 9110: HTTP semantics, conditional requests"
@@ -114,7 +116,7 @@ The model is smaller than a real cache. It leaves out `Expires`, the guessing of
 ## Where it breaks in production
 
 - **A personal page is cached for everyone.** A session cookie identifies the user, the response says `max-age=300`, and a CDN rule caches the path. Send `private` or `no-store` on anything about one person.
-- **The cache key is too small.** The response depends on a header such as `Accept-Language`, but `Vary` does not name it, so one reader's version goes to the next.
+- **The cache key is too small.** The response depends on a header such as `Accept-Language`, but `Vary` does not name it, so one reader's version goes to the next. Some CDNs ignore most `Vary` values until you configure them, so test with two different header values.
 - **The cache key is too large.** `Vary: User-Agent` or `Vary: Cookie` makes nearly every request different, and the hit rate drops to almost nothing.
 - **A write leaves old copies.** A cache drops its copy of a URL when a `PUT`, `POST` or `DELETE` to that URL succeeds through it. Other caches, and other URLs such as the list page, keep theirs until they expire or you purge them.
 - **Silent overwrite.** Two people edit the same record and the second save wins. With `If-Match`, the second gets `412` and can look at what changed.
@@ -180,7 +182,7 @@ The model is smaller than a real cache. It leaves out `Expires`, the guessing of
 
 <details><summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** First split what is the same for everyone from what is not. Shared data gets its own URL and `s-maxage`. Personal data stays `private`. If answers differ by customer and are worth caching, the customer must be part of the cache key, checked at the edge after the token is verified, and I would test that one customer cannot reach another's copy.
+**Strong answer.** First split what is the same for everyone from what is not. Shared data gets its own URL and `s-maxage`. Personal data stays `private`. If answers differ by customer and are worth caching, the customer must be part of the cache key, checked at the edge after the token is verified, and I would test that one customer cannot reach another's copy. A cache hit never reaches my server, so if only signed in customers may see even the shared data, the edge must check the token on every request.
 
 **Follow-ups**
 - What is in the key?
@@ -196,4 +198,4 @@ The model is smaller than a real cache. It leaves out `Expires`, the guessing of
 
 **Exercise.** Add `stale-if-error` to `decide`: take a new input `originFailed`, and serve a stale copy during that window.
 
-**Expected result.** With `max-age=60, stale-if-error=300`, age 100 and a failed origin, the answer is `serve`. With age 400 it is `ask the origin`. With `private` it is still `do not store`, and with `no-cache` or `s-maxage` no stale copy is served.
+**Expected result.** With `max-age=60, stale-if-error=300`, age 100 and a failed origin, the answer is `serve`. With age 400 it is `ask the origin`. With `private` it is still `do not store`, and with `no-cache`, `s-maxage`, `must-revalidate` or `proxy-revalidate` no stale copy is served.

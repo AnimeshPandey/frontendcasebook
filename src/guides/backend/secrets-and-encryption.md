@@ -28,7 +28,9 @@ Secrets belong in a secret manager or the platform's encrypted settings, read at
 
 For stored data, **envelope encryption** uses two keys. A new data key encrypts each record. A key encryption key, held elsewhere, encrypts the data key. You store the encrypted data key beside the record. Rotating the key encryption key then means wrapping the small data keys again, not rewriting the data.
 
-Use an authenticated mode such as AES-GCM, which notices changes. You can also bind the ciphertext to the row it belongs to, so that a value copied onto another customer's row does not open.
+Use an authenticated mode such as AES-GCM, which notices changes. You can also bind the ciphertext to its owner, such as the tenant or the row, so that a value copied onto another customer's row does not open.
+
+Rewrapping is for planned rotation. It leaves each data key as it was. If a key has leaked, encrypt the data again with new data keys, and remember that copies already stolen stay readable.
 
 Save this as `envelope.mjs`.
 
@@ -179,6 +181,6 @@ In a real system the key encryption key never enters your process: a key service
 
 ## Practise
 
-**Exercise.** Write `rotateAll(keys, rows, newId)` that rewraps every row not yet on `newId`, and can be run again after stopping half way.
+**Exercise.** Each row holds its tenant and its record. Write `rotateAll(keys, rows, newId)` that rewraps every row not yet on `newId`, and can be run again after stopping half way.
 
 **Expected result.** With three rows, stopping after one and running again leaves all three on the new key, rewraps two on the second run, and each still decrypts with its own tenant.

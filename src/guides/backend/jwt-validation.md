@@ -22,7 +22,7 @@ related:
 
 ## In brief
 
-A JSON Web Token (JWT) is three base64url parts: a header, a set of claims and a signature. Anyone can read the first two. A frontend often decodes one to show a name, which is fine for display. A server that decides what someone may do has to verify it first.
+A signed JSON Web Token (JWT) is three base64url parts: a header, a set of claims and a signature. Anyone can read the first two. A frontend often decodes one to show a name, which is fine for display. A server that decides what someone may do has to verify it first.
 
 A good signature says who wrote the token. It does not say the token is meant for you, is still valid, or is the kind of token you expect.
 
@@ -45,6 +45,7 @@ const encode = (value) => Buffer.from(JSON.stringify(value)).toString("base64url
 const decode = (part) => JSON.parse(Buffer.from(part, "base64url"));
 
 export function check(token, { keys, issuer, audience, now }) {
+  if (!issuer || !audience) throw new Error("issuer and audience are required");
   const parts = String(token).split(".");
   if (parts.length !== 3) return "not a signed token";
   let header, claims;
@@ -55,12 +56,14 @@ export function check(token, { keys, issuer, audience, now }) {
     return "unreadable";
   }
   if (header?.alg !== "RS256") return "algorithm not allowed";
-  if (header.typ !== "at+jwt") return "not an access token";
+  if (!["at+jwt", "application/at+jwt"].includes(String(header.typ).toLowerCase())) return "not an access token";
   const key = keys.get(header.kid);
   if (!key) return "unknown key";
+  if (key.asymmetricKeyType !== "rsa") return "wrong kind of key";
   const signed = Buffer.from(`${parts[0]}.${parts[1]}`);
   if (!verify("sha256", signed, key, Buffer.from(parts[2], "base64url"))) return "bad signature";
   if (claims?.iss !== issuer) return "wrong issuer";
+  // claims is an object from here on, because it has the right issuer
   if (![claims.aud].flat().includes(audience)) return "wrong audience";
   if (!(typeof claims.exp === "number" && claims.exp > now)) return "expired";
   return "ok";
@@ -101,7 +104,7 @@ for another API        wrong audience
 no expiry              expired
 ```
 
-Use a maintained library in production. This is here so that you can see each check refuse something. It leaves out fetching and caching the key set, `nbf`, clock tolerance and encrypted tokens. The `at+jwt` type is what RFC 9068 gives OAuth access tokens. Not every issuer sets it, so check what yours sends.
+Use a maintained library in production. This is here so that you can see each check refuse something. It leaves out fetching and caching the key set, `nbf`, clock tolerance and encrypted tokens. It ignores the `crit` header and accepts a loosely encoded signature, so never use the token text as a revocation key. The `at+jwt` type is what RFC 9068 gives OAuth access tokens. Not every issuer sets it, so check what yours sends.
 
 ## Where it breaks in production
 
