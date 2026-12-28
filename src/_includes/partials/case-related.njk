@@ -17,6 +17,17 @@
   </ul>
 </section>
 {% endif %}
+{% set caseGuides = collections.guides | guidesForCase(slug) %}
+{% if caseGuides.length %}
+<section class="case-related" aria-label="Guides">
+  <h2>Guides</h2>
+  <ul class="case-related__list">
+    {% for g in caseGuides %}
+      <li class="case-related__item"><a href="{{ g.url | url }}">{{ g.data.title }}</a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
 {% set toolLinks = casesTools[slug] or [] %}
 {% for group in [{ heading: 'Find it in your own code', practice: false }, { heading: 'Practise it', practice: true }] %}
 {% set rows = (toolLinks | selectattr('practice')) if group.practice else (toolLinks | rejectattr('practice')) %}
