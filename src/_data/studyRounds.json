@@ -7,11 +7,11 @@
     "questions": [
       {
         "ask": "Someone taps Send with no signal and then closes the app. What has to be true for the message to go out later?",
-        "answer": "It was written to storage on the device, with its own id, before the screen showed it. On the next start the app reads the queue and sends it in order. A queue held in memory is gone."
+        "answer": "It was written to storage on the device, with its own id, before the first try to send it. On the next start the app reads the queue and sends it in order. A queue held in memory is gone."
       },
       {
         "ask": "Can a web page send that queue after its tab is closed?",
-        "answer": "Not everywhere. Background sync is missing from some browsers, so plan to send on the next visit, and treat background sending as a bonus.",
+        "answer": "Only through a service worker with background sync, which some browsers lack. Plan to send on the next visit, and treat background sending as a bonus.",
         "source": {
           "name": "MDN: Background Synchronization API",
           "url": "https://developer.mozilla.org/en-US/docs/Web/API/Background_Synchronization_API"
@@ -19,15 +19,15 @@
       },
       {
         "ask": "The first of two queued messages fails to send. Do you send the second?",
-        "answer": "Not yet, if they must arrive in the order typed. Retry the first, or mark it failed and let the person choose. Sending on would reorder the conversation without saying so."
+        "answer": "If there was no reply, retry the first and hold the second, so they arrive in the order typed. If the server refused it for good, mark it failed, offer retry or delete, and let later ones go. Otherwise one bad message blocks the queue."
       },
       {
         "ask": "What does each tick promise, and can one arrive before another?",
-        "answer": "Sent means the server stored it, delivered means a recipient device has it, read means it was opened. The reports travel separately and can arrive late or out of order, so a message only ever moves forward."
+        "answer": "Sent means the server stored it, delivered means a recipient device has it, read means it was opened. The reports travel separately and can arrive late or out of order, so its status only moves forward."
       },
       {
         "ask": "What changes about ticks in a group of 500?",
-        "answer": "Each state becomes a count of members. Storing how far each member has read is far smaller than a flag per message per member, and the sender can be shown \"all\" only when the lowest member passes it."
+        "answer": "Each state becomes a count of members. If people read in order, store how far each member has read, which is far smaller than a flag per message per member, and show \"all\" once the member furthest behind has reached the message. Batch the reports, since 500 members send many."
       }
     ]
   },
@@ -43,11 +43,7 @@
       },
       {
         "ask": "The network improves. Why is the picture still soft ten seconds later?",
-        "answer": "Video is fetched in short pieces, and the soft ones already downloaded play first. Throwing them away and fetching sharper copies costs data, so it is a choice to make on purpose.",
-        "source": {
-          "name": "RFC 8216: HTTP Live Streaming",
-          "url": "https://www.rfc-editor.org/rfc/rfc8216"
-        }
+        "answer": "Video is fetched in short pieces, and the soft ones already downloaded play first. Throwing them away and fetching sharper copies costs data, so it is a choice to make on purpose."
       },
       {
         "ask": "How far ahead should the player buffer?",
@@ -71,11 +67,11 @@
     "questions": [
       {
         "ask": "Where does the attempt id live on the client, and when is it created?",
-        "answer": "Created once for the purchase and saved to storage before the first request, then sent with every try. Held only in memory, a reload makes a new id and the server sees a second purchase."
+        "answer": "Created for each attempt, saved to storage before the first request and reused for every retry of it. After a definite refusal, the next try gets a new id. If the id is only in memory, a reload makes a new one and the server sees a second purchase."
       },
       {
         "ask": "The button is disabled after one tap. Why is that not enough?",
-        "answer": "A reload, a second tab, a restored session or a retry inside a library can all send again. The disabled button helps the person; the server check protects the money."
+        "answer": "A reload, a second tab, a restored session or a retry inside a library can all send again. The disabled button helps the person; the server check protects the money. The server should also allow only one successful payment per order, since another device will send a different id."
       },
       {
         "ask": "The app is opened a day later with an attempt still marked pending. What now?",
@@ -87,11 +83,11 @@
       },
       {
         "ask": "What may the screen say while the result is unknown?",
-        "answer": "That it is being confirmed, how to check again, and that paying again is not needed. \"Failed\" invites a second payment and \"Paid\" may be untrue."
+        "answer": "That it is being confirmed, how to check again, and not to pay again yet. \"Failed\" invites a second payment and \"Paid\" may be untrue."
       },
       {
         "ask": "A refusal for an old attempt arrives after the person has started a new one. What must it not do?",
-        "answer": "Clear the new attempt. Match every reply to the id it answers, and ignore one for an id you are no longer waiting on."
+        "answer": "Clear the new attempt. Match every reply to the id it answers, so an old refusal changes nothing. An old success is different: the money moved, so show it as paid and do not let another payment start."
       }
     ]
   },
@@ -103,7 +99,7 @@
     "questions": [
       {
         "ask": "How would you store a conversation that can be edited?",
-        "answer": "Each message keeps the id of the one before it. An edit adds a second child to the same parent. What is on screen is one path, found by following the chosen child at each fork."
+        "answer": "Each message keeps the id of the one before it. An edit adds another child to the same parent. What is on screen is one path, found by following the chosen child at each fork."
       },
       {
         "ask": "What do you send to the model after several edits?",
@@ -130,12 +126,12 @@
     },
     "questions": [
       {
-        "ask": "Why fetch the next page early at all, if it causes this?",
+        "ask": "Why fetch the next page early at all, if it can show a post the person just rejected?",
         "answer": "So scrolling never waits. The price is that the choice is older than the person's latest tap, so treat fetched posts as candidates and check each one as it is shown."
       },
       {
         "ask": "The request that says \"not interested\" fails. What does the person see?",
-        "answer": "The same as if it had worked: the app applies it at once, keeps the signal and retries. Until the server confirms, send the muted list with each page request."
+        "answer": "The same as if it had worked: the app applies it at once, keeps the signal and retries. Until the server confirms, send the list of unwanted topics with each page request."
       },
       {
         "ask": "Posts that were held back are wanted again after undo. Where do they come from?",
@@ -147,7 +143,7 @@
       },
       {
         "ask": "How would you tell that \"not interested\" works?",
-        "answer": "Count posts of the marked kind shown after the tap, in the same session and the next one. The first should be none; a rising second number means the signal is not reaching the ranking."
+        "answer": "Count posts of the marked kind shown after the tap, in the same session and the next one. The first should be none. If the next session shows as many as before the tap, the signal is not reaching the ranking."
       }
     ]
   }
