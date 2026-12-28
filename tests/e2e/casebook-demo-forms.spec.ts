@@ -458,3 +458,17 @@ test('the-rating-the-form-never-sent: only the form associated element is sent',
     await expect(demo.locator('[data-out] strong')).toHaveText(data);
   }
 });
+
+test('the-chart-that-downloaded-black: only the painted export is white', async ({ page }) => {
+  for (const [state, colour] of [['broken', 'black'], ['fixed', 'white']] as const) {
+    const demo = await openDemo(page, 'the-chart-that-downloaded-black', state);
+    await expect(demo.locator('[role="status"] strong')).toHaveText(colour);
+  }
+});
+
+test('the-names-the-spreadsheet-garbled: the mark keeps the names readable', async ({ page }) => {
+  for (const [state, word] of [['broken', 'garbled'], ['fixed', 'readable']] as const) {
+    const demo = await openDemo(page, 'the-names-the-spreadsheet-garbled', state);
+    await expect(demo.locator('[role="status"] strong')).toHaveText(word);
+  }
+});

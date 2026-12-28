@@ -1,0 +1,204 @@
+---
+description: "A chart drawn on a transparent canvas turns black when saved as JPEG. Paint a background before you export it."
+slug: the-chart-that-downloaded-black
+story: true
+relatedCases:
+  - slug: chart-soft-on-sharp-screens
+  - slug: csv-export-main-thread
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The chart that downloaded black</h2>
+  <div class="tone-junior">
+    <p>
+      The chart looks right on the white page. The downloaded picture is a black box with some bars barely visible.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The canvas has no background of its own, and the export asks for <code>image/jpeg</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      It passes every screen check, because the page supplies the white. The file is the only place the page is missing.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A canvas with empty, transparent areas is exported as JPEG. What colour are those areas?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Black, in the file</button>
+    <button class="case-check__opt">White, like the page</button>
+    <button class="case-check__opt">Still see-through</button>
+  </div>
+  <p class="case-check__why">JPEG has no transparency, and the specification composites onto black.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>What a format cannot store</h2>
+  <div class="tone-junior">
+    <p>
+      A canvas starts fully see-through. A JPEG cannot be see-through, so those parts get a colour. That colour is black.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Paint the background before you draw, or export a copy that has one. PNG keeps transparency.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A transparent PNG moves the problem to whoever opens it: dark text on a dark viewer is just as unreadable. Decide the background in the export.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">composited onto an opaque black background</p>
+  <p class="case-pin__src">Source: <a href="https://html.spec.whatwg.org/multipage/canvas.html" rel="noopener noreferrer">HTML: serialising a canvas</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The report for the board</h2>
+  <div class="tone-junior">
+    <p>
+      The people are invented. Farah pasted the weekly chart into a slide an hour before a meeting and got a black rectangle.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>The export after the fix, on a copy so the screen is untouched:</p>
+    <pre class="case-code"><code>const copy = document.createElement('canvas');
+copy.width = chart.width;
+copy.height = chart.height;
+const context = copy.getContext('2d');
+context.fillStyle = 'white';
+context.fillRect(0, 0, copy.width, copy.height);
+context.drawImage(chart, 0, 0);
+copy.toBlob(download, 'image/jpeg', 0.92);</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They added a test that exports each chart type and checks a corner pixel, and another that the file type matches the file name.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Why is the downloaded chart black?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The browser is in dark mode</button>
+    <button class="case-check__opt" data-correct>The empty pixels had no colour</button>
+    <button class="case-check__opt">The quality value is too low</button>
+  </div>
+  <p class="case-check__hint">What was behind the bars on the page?</p>
+  <p class="case-check__why">JPEG cannot keep transparency.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Transparent canvas to JPEG (broken) vs. a painted background (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Export the chart</h2>
+  <div class="tone-junior">
+    <p>
+      The picture below is the exported file, not the canvas.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The message reads a pixel back from the exported file in your browser.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The navy bars are still in the black file. They are only close to invisible, so a quick glance may call the file empty.
+    </p>
+  </div>
+
+  {% demo {"title":"A JPEG exported from a transparent canvas (broken) and from a painted one (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows a bar chart exported as a JPEG file, with and without a background.","broken":"no background","fixed":"painted first","label":"Showing: painted first"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Other export traps</h2>
+  <div class="tone-junior">
+    <p>
+      Name the file to match its type, so a JPEG ends in <code>.jpg</code>.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>toBlob</code> avoids building one long string in memory, which matters for large charts.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A canvas that drew an image from another origin without permission is tainted, and both export methods then throw.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Which of these keeps transparency?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">JPEG</button>
+    <button class="case-check__opt">Neither</button>
+    <button class="case-check__opt" data-correct>PNG</button>
+  </div>
+  <p class="case-check__why">PNG has an alpha channel.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What fills transparency in a JPEG?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">White</button>
+    <button class="case-check__opt" data-correct>Black</button>
+    <button class="case-check__opt">The page colour</button>
+  </div>
+  <p class="case-check__why">The specification says opaque black.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Where should the background be decided?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">By the file viewer</button>
+    <button class="case-check__opt" data-correct>In the export code</button>
+    <button class="case-check__opt">In the page CSS</button>
+  </div>
+  <p class="case-check__why">CSS behind a canvas is not part of the file.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Open the file you produce.</div>
+        <div class="tone-mid">Paint a background before exporting.</div>
+        <div class="tone-staff">Test exports as files, not as screens.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
