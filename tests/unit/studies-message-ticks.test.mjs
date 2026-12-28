@@ -48,3 +48,22 @@ test('messages held for an offline friend arrive when they return', () => {
 test('reset starts the story again', () => {
   assert.deepEqual(got(run(['send:old', 'reset', 'send:new'])), ['new']);
 });
+
+test('a first try keeps its own id even with same id off', () => {
+  assert.deepEqual(got(run(['sameid:off', 'lose', 'send:hi', 'sameid:on', 'retry'])), ['hi']);
+});
+
+test('her phone learns nothing new without signal', () => {
+  assert.deepEqual(sent(run(['send:hi', 'signal:off', 'read'])), ['delivered']);
+  assert.deepEqual(sent(run(['send:hi', 'signal:off', 'read', 'signal:on'])), ['read']);
+  assert.deepEqual(sent(run(['friend:off', 'send:hi', 'signal:off', 'friend:on'])), ['sent']);
+  assert.deepEqual(sent(run(['friend:off', 'send:hi', 'signal:off', 'friend:on', 'signal:on'])), ['delivered']);
+});
+
+test('a phone that is off reads nothing', () => {
+  assert.deepEqual(sent(run(['send:hi', 'friend:off', 'read'])), ['delivered']);
+});
+
+test('the closing instructions on the page give two copies', () => {
+  assert.deepEqual(got(run(['signal:off', 'send:hi', 'lose', 'sameid:off', 'signal:on', 'retry'])), ['hi', 'hi']);
+});

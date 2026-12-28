@@ -7,7 +7,7 @@ if (scene) init();
 
 function init() {
   const $ = (s) => scene.querySelector(s);
-  const LABEL = { clock: 'not sent yet', sent: 'sent', delivered: 'delivered', read: 'read' };
+  const LABEL = { clock: 'not confirmed yet', sent: 'sent', delivered: 'delivered', read: 'read' };
   const CLOCK = '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5V8l2.5 1.5"/></svg>';
   const MARK = { clock: CLOCK, sent: '✓', delivered: '✓✓', read: '✓✓' };
   let state = run([]);
@@ -82,6 +82,7 @@ function init() {
       do: JSON.parse(li.dataset.do),
       say: li.querySelector('[data-say]').textContent,
       pin: li.querySelector('[data-pin]')?.textContent || '',
+      basis: li.querySelector('[data-basis]')?.textContent || '',
     }));
   });
 
@@ -140,7 +141,7 @@ function init() {
       <div class="player__stage" data-stage></div>
       <div class="player__foot">
         <div class="player__who" data-face></div>
-        <div class="player__bubble" aria-live="polite"><p><strong data-name></strong> <span data-line></span></p><p class="study-pin" data-pinned hidden></p></div>
+        <div class="player__bubble" aria-live="polite"><p><strong data-name></strong> <span data-line></span></p><small class="study-basis" data-source hidden></small><p class="study-pin" data-pinned hidden></p></div>
         <div class="player__nav"><button type="button" class="btn btn--ghost" data-back>Back</button><span data-count></span><button type="button" class="btn btn--primary" data-next>Next</button></div>
       </div>`;
     document.body.append(dlg);
@@ -215,6 +216,8 @@ function init() {
     q('[data-line]').textContent = b.say;
     q('[data-pinned]').hidden = !b.pin;
     q('[data-pinned]').textContent = b.pin;
+    q('[data-source]').hidden = !b.basis;
+    q('[data-source]').textContent = b.basis;
     q('[data-face]').innerHTML = face(b.mood);
     q('[data-mood]').setAttribute('aria-valuenow', b.mood);
     q('[data-fill]').style.setProperty('--mood', `${b.mood}%`);

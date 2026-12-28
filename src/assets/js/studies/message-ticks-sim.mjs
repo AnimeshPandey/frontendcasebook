@@ -9,11 +9,17 @@ const note = (s, text, kind) => s.log.push({ text, kind });
 
 function deliver(s) {
   if (!s.friendOnline) return;
-  for (const row of s.server) {
-    if (s.friend.some((m) => m.id === row.id)) continue;
-    s.friend.push({ id: row.id, text: row.text });
-    const mine = s.outbox.find((m) => m.n === row.n && m.status === 'sent');
-    if (mine) mine.status = 'delivered';
+  for (const { id, n, text } of s.server) {
+    if (!s.friend.some((m) => m.id === id)) s.friend.push({ id, n, text, read: false });
+  }
+}
+
+// Her phone only hears about delivery and reading while it has signal.
+function sync(s) {
+  if (!s.signal) return;
+  for (const m of s.outbox) {
+    const copies = m.status === 'clock' ? [] : s.friend.filter((f) => f.n === m.n);
+    if (copies.length) m.status = copies.some((f) => f.read) ? 'read' : 'delivered';
   }
 }
 
@@ -22,17 +28,16 @@ function flush(s) {
   for (const m of s.outbox) {
     if (m.status !== 'clock') continue;
     m.tries += 1;
-    const id = s.sameId ? m.id : `${m.id}-try${m.tries}`;
+    const id = s.sameId || m.tries === 1 ? m.id : `${m.id}-try${m.tries}`;
     const known = s.server.some((r) => r.id === id);
     if (!known) s.server.push({ id, n: m.n, text: m.text });
-    deliver(s);
     if (s.loseNext) {
       s.loseNext = false;
       note(s, `send ${id}: stored, but the reply was lost`, 'bad');
       return; // nothing may overtake a message still waiting
     }
     note(s, known ? `send ${id}: server already has it` : `send ${id}: stored`, 'good');
-    m.status = s.friend.some((f) => f.id === id) ? 'delivered' : 'sent';
+    m.status = 'sent';
   }
 }
 
@@ -55,7 +60,6 @@ export function apply(s, action) {
     flush(s);
   } else if (verb === 'friend') {
     s.friendOnline = arg === 'on';
-    deliver(s);
   } else if (verb === 'sameid') {
     s.sameId = arg === 'on';
   } else if (verb === 'lose') {
@@ -63,8 +67,10 @@ export function apply(s, action) {
   } else if (verb === 'retry') {
     flush(s);
   } else if (verb === 'read') {
-    for (const m of s.outbox) if (m.status === 'delivered') m.status = 'read';
+    if (s.friendOnline) for (const f of s.friend) f.read = true;
   }
+  deliver(s);
+  sync(s);
   return s;
 }
 
