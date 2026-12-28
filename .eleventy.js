@@ -493,6 +493,8 @@ module.exports = function (eleventyConfig) {
   });
 
   eleventyConfig.addFilter('inArea', (guides, area) => (guides || []).filter((g) => g.data.area === area));
+  eleventyConfig.addFilter('guidesLinkingTo', (guides, ref, listed) =>
+    (guides || []).filter((g) => (g.data.related || []).includes(ref) && !(listed || []).includes(`${g.data.area}/${g.page.fileSlug}`)));
   // Reading time of a rendered page, at the 200 words a minute the cases use.
   eleventyConfig.addFilter('readMinutes', (html) => Math.max(1, Math.ceil(String(html || '').replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length / 200)));
 
