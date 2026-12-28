@@ -1,0 +1,228 @@
+---
+description: "An assistant answers weather questions all week. Then someone asks about two cities at once, and the whole conversation fails."
+slug: the-second-call-nobody-answered
+story: true
+relatedCases:
+  - slug: the-result-without-its-call
+  - slug: tool-schema-validation-zod
+---
+
+<section class="case-chapter" data-chapter="hook">
+  <h2>Two cities, one error</h2>
+  <div class="tone-junior">
+    <p>A travel assistant checks the weather with a tool. It has worked all week.</p>
+    <p>Then Omar asks, "What is it like in Pune and in Goa?" The request after the tool runs is rejected, and the chat stops there.</p>
+  </div>
+  <div class="tone-mid">
+    <p>A weather assistant works until one question names two places. The next request is rejected.</p>
+    <p>The error says that tool use ids were found without tool result blocks immediately after.</p>
+  </div>
+  <div class="tone-staff">
+    <p>A tool loop that has passed every test starts failing on questions that need two lookups.</p>
+    <p>The model decides how many calls a reply holds. The loop was written as if it were always one.</p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">The model replies with two tool calls, and the program returns the result of the first. What does the API do with the next request?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Answers about the first city only</button>
+    <button class="case-check__opt" data-correct>Rejects it, as one call has no result</button>
+    <button class="case-check__opt">Runs the second tool itself and goes on</button>
+  </div>
+  <p class="case-check__why">Each call must be matched by a result in the message that follows.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="concept">
+  <h2>One result for each call</h2>
+  <div class="tone-junior">
+    <p>A reply from a model is a list of blocks. More than one of them can ask for a tool.</p>
+    <p>Each call has an id. The program runs each one and sends all the results back together, in one message, each with the id of its call.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Treat the reply as a list. Take every <code>tool_use</code> block, run each, and return one <code>tool_result</code> for each id in a single user message, with nothing before them.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The contract is between ids, not counts: every <code>tool_use</code> id gets exactly one result in the next message, failures included. A tool that throws still owes a result, marked <code>is_error</code>.</p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Every tool call gets a result, all in the next message, even when the tool failed.</p>
+  <p class="case-pin__src">Source: <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls" rel="noopener noreferrer">Claude docs: handle tool calls</a></p>
+</aside>
+</section>
+
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The loop that took the first</h2>
+  <div class="tone-junior">
+    <p>The assistant and the people are invented. Meera wrote the loop while testing with one city at a time. This is it.</p>
+    <pre class="case-code"><code>export async function answerOne(reply, run) {
+  const call = reply.content.find((block) => block.type === 'tool_use');
+  const output = await run(call.name, call.input);
+  return {
+    role: 'user',
+    content: [{ type: 'tool_result', tool_use_id: call.id, content: output }],
+  };
+}</code></pre>
+    <p>With one call in the reply it is correct. With two, the second is never run and never answered.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The assistant and the people are invented. Every test asked about one place, so <code>find</code> always had the only call.</p>
+    <pre class="case-code"><code>export async function answerOne(reply, run) {
+  const call = reply.content.find((block) => block.type === 'tool_use');
+  const output = await run(call.name, call.input);
+  return {
+    role: 'user',
+    content: [{ type: 'tool_result', tool_use_id: call.id, content: output }],
+  };
+}</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>The assistant and the people are invented. <code>find</code> returns the first match, which turns a list into a single item without a word.</p>
+    <pre class="case-code"><code>export async function answerOne(reply, run) {
+  const call = reply.content.find((block) => block.type === 'tool_use');
+  const output = await run(call.name, call.input);
+  return {
+    role: 'user',
+    content: [{ type: 'tool_result', tool_use_id: call.id, content: output }],
+  };
+}</code></pre>
+    <p>Nothing in the program fails. The failure appears one request later, at the API.</p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which line drops the second call?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The <code>await</code> on the tool</button>
+    <button class="case-check__opt">The line that sets <code>role</code></button>
+    <button class="case-check__opt" data-correct>The <code>find</code> that picks one block</button>
+  </div>
+  <p class="case-check__hint">How many blocks can the reply hold?</p>
+  <p class="case-check__why"><code>find</code> stops at the first match.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Answer the first call (broken) vs. answer every call (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Ask about two places</h2>
+  <div class="tone-junior">
+    <p>The question names two cities, so the model asks for two lookups. Press Answer the first. Then untick the box to ask about one city, and the broken loop passes.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The model asks for two lookups. Press Answer the first, then untick the box to name one city: the broken loop passes, which is why the tests did.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The demo checks only the pairing rule: every call id needs a result in the next message. Press Answer the first, then untick the box to see why a test with one call cannot find this.</p>
+  </div>
+
+  {% demo {"title": "A reply with two tool calls: answer the first (broken) or answer each one (fixed)", "type": "toggle", "noscript": "<strong>Demo requires JavaScript.</strong> It shows a reply with two tool calls and whether the next request is accepted when one or both are answered.", "broken": "Answer the first", "fixed": "Answer every call", "label": "Showing: Answer every call"} %}{% enddemo %}
+</section>
+
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Answer them all</h2>
+  <div class="tone-junior">
+    <p>Take every tool block, run them, and send all the results in one message. If a tool fails, send the failure as that call's result.</p>
+    <pre class="case-code"><code>export async function answerAll(reply, run) {
+  const calls = reply.content.filter((block) => block.type === 'tool_use');
+  const results = await Promise.all(calls.map(async (call) => {
+    const result = { type: 'tool_result', tool_use_id: call.id };
+    try {
+      return { ...result, content: await run(call.name, call.input) };
+    } catch (error) {
+      return { ...result, content: error.message, is_error: true };
+    }
+  }));
+  return { role: 'user', content: results };
+}</code></pre>
+  </div>
+  <div class="tone-mid">
+    <p>The fixed loop filters for every call and returns one message. A thrown error becomes a result with <code>is_error</code>, so the model can say what failed.</p>
+    <pre class="case-code"><code>export async function answerAll(reply, run) {
+  const calls = reply.content.filter((block) => block.type === 'tool_use');
+  const results = await Promise.all(calls.map(async (call) => {
+    const result = { type: 'tool_result', tool_use_id: call.id };
+    try {
+      return { ...result, content: await run(call.name, call.input) };
+    } catch (error) {
+      return { ...result, content: error.message, is_error: true };
+    }
+  }));
+  return { role: 'user', content: results };
+}</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>The loop below answers every call when each tool returns a string or throws an Error.</p>
+    <pre class="case-code"><code>export async function answerAll(reply, run) {
+  const calls = reply.content.filter((block) => block.type === 'tool_use');
+  const results = await Promise.all(calls.map(async (call) => {
+    const result = { type: 'tool_result', tool_use_id: call.id };
+    try {
+      return { ...result, content: await run(call.name, call.input) };
+    } catch (error) {
+      return { ...result, content: error.message, is_error: true };
+    }
+  }));
+  return { role: 'user', content: results };
+}</code></pre>
+    <ul>
+      <li><strong>Order.</strong> Running calls together is fine for reads. Two writes to the same thing may need to run one after another.</li>
+      <li><strong>Turning it off.</strong> Setting <code>disable_parallel_tool_use</code> inside <code>tool_choice</code> limits a reply to one call. It costs extra round trips.</li>
+      <li><strong>Time limits.</strong> One slow tool delays the whole message. Give each call a limit and return an error result when it passes.</li>
+      <li><strong>Tests.</strong> Feed the loop a reply with two calls and one that throws. The model picks the number of calls, so test with more than one.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="your-turn">
+<h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Where do the two results go?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Each in its own user message</button>
+    <button class="case-check__opt" data-correct>Both in the next user message</button>
+    <button class="case-check__opt">Inside the assistant message</button>
+  </div>
+  <p class="case-check__why">The results of one reply travel together in one message.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The second tool throws an error. What do you send for it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Nothing, and only the first result</button>
+    <button class="case-check__opt">The whole request a second time</button>
+    <button class="case-check__opt" data-correct>A result for its id, marked as an error</button>
+  </div>
+  <p class="case-check__why">The call still needs an answer. The model can then explain or try again.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Why did every test pass?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>No test reply held more than one call</button>
+    <button class="case-check__opt">The tests did not use the tool at all</button>
+    <button class="case-check__opt">The model cannot call one tool twice</button>
+  </div>
+  <p class="case-check__why">A loop that handles one item looks right until there are two.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A reply can hold several tool calls.</div>
+        <div class="tone-mid">Return one result for each id, together.</div>
+        <div class="tone-staff">Test the loop with two calls and a failure.</div>
+      </li>
+    </ul>
+  </div>
+</section>
