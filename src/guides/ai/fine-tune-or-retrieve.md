@@ -23,7 +23,7 @@ related:
 
 ## In brief
 
-A prompt changes the instructions. Retrieval changes what the model can read. Tuning changes the model. Facts that change belong in retrieval or a tool. Tuning is for behaviour that you can show in examples and cannot get from a prompt. Read the failures before choosing.
+A prompt changes the instructions. Retrieval changes what the model can read. Tuning changes the model. Facts that change belong in retrieval or a tool. Tuning is for behaviour that you can show in examples and cannot get well or cheaply from a prompt. Read the failures before choosing.
 
 ## How it works
 
@@ -71,7 +71,7 @@ Four of the seven failures are about facts, so tuning would not be the first thi
 - **Tuning for missing facts.** The model sounds sure and is out of date the day a price changes.
 - **Blaming the model for retrieval.** If the right passage never arrived, no model could use it. Measure retrieval on its own.
 - **Examples unlike real input.** Google's page says tuning data should match the prompts, format and context seen in production.
-- **The base model is retired.** The tuned model goes with it.
+- **The base model is retired.** On a hosted service the tuned model goes with it.
 - **Personal data in examples.** It is hard to remove from weights. Leave it out of the training set.
 - **No evaluation set.** Without one you cannot tell whether tuning helped or only changed the tone.
 

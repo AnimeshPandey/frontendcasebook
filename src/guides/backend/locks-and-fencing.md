@@ -22,7 +22,7 @@ related:
 
 ## In brief
 
-A lock inside one process is held until you release it. A lock across machines has to expire, or a holder that crashes keeps it forever. So it is a **lease**: yours for a while. Your process can be paused for longer than that while, then wake up still believing it holds the lock. Anything that must not happen twice needs a second guard where the data lives.
+A lock inside one process is held until you release it. A lock across machines must be able to end without its holder, by expiry or a lost session, or a crashed holder keeps it forever. The expiring kind is a **lease**: yours for a while. Your process can be paused for longer than that while, then wake up still believing it holds the lock. Anything that must not happen twice needs a second guard where the data lives.
 
 ## How it works
 
@@ -87,7 +87,7 @@ The first run has a lock and still writes twice. The second refuses the old hold
 - **Failover.** A Redis replica is updated asynchronously. If the primary dies before the copy arrives, the new primary does not know about the lock.
 - **The check comes too early.** "Is the lock still mine?" followed by a write leaves a gap. The check has to be part of the write.
 - **The store has not seen the new number yet.** A fencing check only refuses an old holder after the newer one has written. Let a new holder register its number first.
-- **The other side is not yours.** An email or payment API will not check your token. Use an [idempotency key](/guides/backend/idempotency-keys/).
+- **The other side is not yours.** An email or payment API will not check your token. If it accepts an [idempotency key](/guides/backend/idempotency-keys/), send one that both holders would build the same way.
 
 ## Trade-offs
 
@@ -125,7 +125,7 @@ Ask what happens if two holders run at once. If the answer is some wasted work, 
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** Insert a row keyed by the job and the date into a table with a unique constraint. The server whose insert succeeds runs it. Record progress so that a crashed run can be picked up, and make the steps safe to repeat.
+**Strong answer.** Insert a row keyed by the job and the date into a table with a unique constraint. The server whose insert succeeds runs it. The row holds an owner, a heartbeat time and an attempt number. Another server takes over a stale row with a conditional update that raises the number. Record progress and make the steps safe to repeat.
 
 **Follow-ups**
 

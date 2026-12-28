@@ -6,8 +6,10 @@ checked: 2026-12-28
 sources:
   - name: "Anthropic: how we built our multi-agent research system"
     url: https://www.anthropic.com/research/multi-agent-research-system
-  - name: "Cognition: do not build multi-agents"
+  - name: "Cognition: do not build multi-agents (2025)"
     url: https://cognition.com/blog/dont-build-multi-agents
+  - name: "Cognition: multi-agents, what is working (April 2026)"
+    url: https://cognition.com/blog/multi-agents-working
 related:
   - ai/agent-design-round
   - ai/durable-agent-runs
@@ -80,11 +82,11 @@ team: skipped, budget spent
 spent 180 of a budget of 100
 ```
 
-The run ends at 180 on a budget of 100. Both workers start before anything is spent, and the check only happens before a task starts. The failed task added nothing here; in a real system a failed call can still be billed, so record it.
+The run ends at 180 on a budget of 100. The check sees only finished work. A task starts while spending is under the budget, whatever it will cost, so reviews and roadmap both start when 60 is spent. The failed task added nothing here; in a real system a failed call can still be billed, so record it.
 
 ## Where it breaks in production
 
-- **Conflicting assumptions.** Two workers each decide something the other never hears about. Cognition's advice is to share context, because actions carry decisions that were never written down.
+- **Conflicting assumptions.** Two workers each decide something the other never hears about. Cognition argued against parallel agents in 2025, because actions carry decisions that were never written down. In April 2026 it reported setups that work, where several agents contribute and only one writes. It also found that a reviewing agent does better without the writer's context.
 - **Effort that does not fit the question.** Anthropic saw early versions start 50 workers for a simple query. Say in the lead's instructions how much each kind of question deserves.
 - **One slow worker.** If the lead waits for all of them, the slowest sets the pace. Give each a time limit, and say which parts are missing from the answer.
 - **Restarting from the top.** A long run that fails late is expensive to repeat. [Record the steps and resume](/guides/ai/durable-agent-runs/).
@@ -141,7 +143,7 @@ The run ends at 180 on a budget of 100. Both workers start before anything is sp
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** A budget for the run that is checked before each worker starts, a limit on how many run at once, a limit on steps for each worker and on depth, and a time limit. Reserve an estimate before starting, or running workers will take you past the budget. Say in the answer what was skipped.
+**Strong answer.** A budget for the run that is checked before each worker starts, a limit on how many run at once, a limit on steps for each worker and on depth, and a time limit. Reserve an estimate before starting and cap each worker at that amount, or running workers will take you past the budget. Say in the answer what was skipped.
 
 **Follow-ups**
 

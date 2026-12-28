@@ -8,6 +8,10 @@ sources:
     url: https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/README.md
   - name: "OpenTelemetry: generative AI client inference"
     url: https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/client-inference.md
+  - name: "OpenTelemetry: execute tool span"
+    url: https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/registry/spans/gen_ai.execute_tool.md
+  - name: "OpenTelemetry: invoke agent span"
+    url: https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/registry/spans/gen_ai.invoke_agent.internal.md
   - name: "W3C: Trace Context"
     url: https://www.w3.org/TR/trace-context/
 related:
@@ -56,7 +60,7 @@ const run = tracer.start('invoke_agent support', undefined, {});
 const tokens = (input, output) => ({ 'gen_ai.usage.input_tokens': input, 'gen_ai.usage.output_tokens': output });
 tracer.start('chat small-model', run, { ...tokens(900, 40), content: 'Where is order 4411?' });
 const tool = tracer.start('execute_tool find_order', run, {});
-tracer.start('GET /orders/4411', tool, { status: 504 });
+const call = tracer.start('GET /orders/4411', tool, { status: 504 });
 tracer.start('execute_tool find_order', run, {});
 tracer.start('chat small-model', run, { ...tokens(1400, 80), content: 'It ships today.' });
 
@@ -69,7 +73,7 @@ for (const span of tracer.spans) {
 }
 console.log(`input tokens in the run: ${input}`);
 console.log(`message text recorded: ${tracer.spans.some((s) => s.content)}`);
-console.log(`same trace in the order service: ${traceparent(tool).split('-')[1] === run.traceId}`);
+console.log(`header carries the run's trace id: ${traceparent(call).split('-')[1] === run.traceId}`);
 ```
 
 It prints:
@@ -83,10 +87,10 @@ invoke_agent support
   chat small-model
 input tokens in the run: 2300
 message text recorded: false
-same trace in the order service: true
+header carries the run's trace id: true
 ```
 
-The last line is the reason for one id: the order service can add its spans to the same tree if it receives that header.
+The last line checks that the header sent with the order request carries the run's trace id. A service that receives it can add its spans to the same tree.
 
 ## Where it breaks in production
 
