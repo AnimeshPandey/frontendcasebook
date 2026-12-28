@@ -505,3 +505,11 @@ test('the-method-a-copy-left-behind: only the new instance keeps total()', async
     await expect(demo.locator('[data-total]')).toHaveText(total);
   }
 });
+
+test('the-filters-that-saved-as-nothing: only the saved array survives a reload', async ({ page }) => {
+  for (const [state, text] of [['broken', 'TypeError: has is not a function'], ['fixed', 'Restored: Remote, Full time']] as const) {
+    const demo = await openDemo(page, 'the-filters-that-saved-as-nothing', state);
+    await demo.getByRole('button', { name: 'Reload the page' }).click();
+    await expect(demo.locator('[data-state]')).toHaveText(text);
+  }
+});

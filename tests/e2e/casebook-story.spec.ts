@@ -15,6 +15,7 @@ async function play(page: Page, url = PILOT) {
 test.beforeEach(async ({ page }) => { await resetCasebookStorage(page); });
 
 const STORY = [
+  'the-filters-that-saved-as-nothing',
   'the-method-a-copy-left-behind',
   'the-default-that-null-skipped',
   'the-video-that-kept-playing',
