@@ -1,0 +1,198 @@
+---
+description: "Japanese and Chinese writers press Enter to pick a word, and the chat sends the unfinished message. Check isComposing before acting on Enter."
+slug: enter-sends-while-composing
+story: true
+relatedCases:
+  - slug: keyboard-covers-the-input
+  - slug: emoji-counts-as-eight
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Sent mid word</h2>
+  <div class="tone-junior">
+    <p>
+      Aiko types in Japanese and presses Enter to choose a word. The message sends, half written.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The handler is <code>if (event.key === 'Enter') send()</code>. While an input method is composing, that Enter belongs to the input method, not to the form.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Nobody on the team types with an input method, so it passed every review. For the people who do, the product is unusable and they rarely say why.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A writer presses Enter to choose a word. What does <code>if (event.key === 'Enter') send()</code> do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Waits for the word</button>
+    <button class="case-check__opt" data-correct>Sends the message now</button>
+    <button class="case-check__opt">Ignores the key</button>
+  </div>
+  <p class="case-check__why">The keydown handler runs, and nothing in it asks whether text is still being composed.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Composing is a state of its own</h2>
+  <div class="tone-junior">
+    <p>
+      An input method builds characters from several key presses. Until the writer confirms, the text is not finished.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Skip the key when <code>event.isComposing</code> is true, and also when <code>keyCode</code> is 229, which covers the cases where the flag is already false.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The same rule belongs on every shortcut that reads keydown: Enter, Escape, arrows in a suggestion list. Put it in the one helper your components share.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">compositionstart may fire after keydown when typing the first character that opens up the IME, and compositionend may fire before keydown when typing the last character that closes the IME.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/keydown_event" rel="noopener noreferrer">MDN: keydown event</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The team that could not reproduce it</h2>
+  <div class="tone-junior">
+    <p>
+      The people are invented. The bug report said "messages send by themselves", and on an English keyboard they never did.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>One check, used by every Enter handler:</p>
+    <pre class="case-code"><code>if (event.isComposing || event.keyCode === 229) return;
+if (event.key === 'Enter' &amp;&amp; !event.shiftKey) send();</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They added a Japanese input method to the release checklist, and found the same fault in the tag field and the command menu, where Enter picked the wrong item.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which handler is safe for someone using an input method?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Send on every Enter</button>
+    <button class="case-check__opt">Send on keyup of Enter</button>
+    <button class="case-check__opt" data-correct>Send on Enter unless composing</button>
+  </div>
+  <p class="case-check__hint">Which one asks whether the writer is still composing?</p>
+  <p class="case-check__why">Only the check for composition separates the two meanings of Enter.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Enter sending a half written Japanese message (broken) vs. waiting until composition ends (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Choose a word, then send</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Enter to choose the word" on each side.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The buttons send a copy of the keydown event, with <code>isComposing</code> set for the first one. The copy does not carry the 229 key code.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A button can only imitate an input method. Test the real thing: add a Japanese or Chinese keyboard to your system and type.
+    </p>
+  </div>
+
+  {% demo {"title":"A message box that sends mid word (broken) and one that waits (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It sends the two kinds of Enter to a message box.","broken":"any Enter sends","fixed":"not while composing","label":"Showing: not while composing"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Browsers still disagree</h2>
+  <div class="tone-junior">
+    <p>
+      Safari sends the events in a different order, so the flag can already be false on the last Enter.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Safari on macOS has long sent <code>compositionend</code> before the Enter <code>keydown</code>. WebKit turned on a fix in 2026 and switched it off again in June because it broke other things, so keep the 229 check.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      <code>keyCode</code> is deprecated and this is one of the places it still earns its keep. Comment the line, or the next cleanup will remove it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What does <code>isComposing</code> tell you?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The field has focus</button>
+    <button class="case-check__opt" data-correct>An input method is mid text</button>
+    <button class="case-check__opt">The key repeats</button>
+  </div>
+  <p class="case-check__why">It is true between compositionstart and compositionend.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Why also check for key code 229?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The flag can already be false</button>
+    <button class="case-check__opt">It means Enter</button>
+    <button class="case-check__opt">It blocks autofill</button>
+  </div>
+  <p class="case-check__why">Event order can put compositionend first.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Which other keys need the same check?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">None, only Enter</button>
+    <button class="case-check__opt">Only letter keys</button>
+    <button class="case-check__opt" data-correct>Escape and arrows in menus</button>
+  </div>
+  <p class="case-check__why">Input methods use them too.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Enter is not always "send".</div>
+        <div class="tone-mid">Return early while <code>isComposing</code>, and keep the 229 check.</div>
+        <div class="tone-staff">Test one input method before every release that touches typing.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
