@@ -182,5 +182,41 @@
         "answer": "Where roads run close together or on top of each other: a flyover above a street, a service lane beside a highway. Also in a car park, where there may be no mapped road. Prefer the driver's planned route, use the direction of travel and earlier positions to choose, and do not move the car onto a road when a reading is far from all of them."
       }
     ]
+  },
+  "clips": {
+    "guide": {
+      "href": "/guides/frontend/the-frontend-design-round/",
+      "title": "The frontend system design round"
+    },
+    "questions": [
+      {
+        "ask": "Why not download the whole of the next clip before the swipe?",
+        "answer": "If clips are often passed after a second or two, most of those bytes are paid for and never watched, and on a slow link they compete with the clip on screen. Fetch enough to start at once, then carry on when it is on screen."
+      },
+      {
+        "ask": "Someone swipes five times in two seconds. What should the network requests look like?",
+        "answer": "Requests for the passed clips are cancelled, and only the clip on screen and the next one or two stay open. Aborting a fetch does not stop a video element's own download; for that, remove its src and call load(). It can also pay to wait a moment before fetching more, so a fast flick does not start requests that are cancelled straight away.",
+        "source": {
+          "name": "MDN: AbortController",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/AbortController"
+        }
+      },
+      {
+        "ask": "How do you decide how far ahead to fetch?",
+        "answer": "Weigh two numbers from real use: how long the screen is black after a swipe, and how much is downloaded and never watched. A faster link or slower swiping can afford more. Where the user has asked to save data, fetch only what is on screen."
+      },
+      {
+        "ask": "For some users the next clip does not start by itself. Why, and what do you do?",
+        "answer": "A browser can refuse to autoplay. Start muted with playsinline, check the promise that play() returns, and show a play button when it is rejected.",
+        "source": {
+          "name": "Chrome: autoplay policy",
+          "url": "https://developer.chrome.com/blog/autoplay"
+        }
+      },
+      {
+        "ask": "A user has swiped through two hundred clips. What stops the app running out of memory?",
+        "answer": "Keep video players and buffers only for a few clips around the one on screen. Release the rest and keep a still image, so going back shows something at once while the video is fetched again."
+      }
+    ]
   }
 }
