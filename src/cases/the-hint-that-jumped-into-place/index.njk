@@ -1,0 +1,202 @@
+---
+description: "A hint is painted in one place and then jumps, because it was measured after the browser painted. Measure in useLayoutEffect."
+slug: the-hint-that-jumped-into-place
+story: true
+relatedCases:
+  - slug: derived-state-anti-pattern
+  - slug: theme-flashes-on-load
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The hint that flickered</h2>
+  <div class="tone-junior">
+    <p>
+      Meera opens a report. A small hint appears at the left edge, then jumps under the button.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The position comes from the hint's own width, so the code renders it, measures it in <code>useEffect</code> and renders it again.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      It never happens on the developer's fast machine in a way anyone notices. On a slow phone every late tooltip and menu starts in the corner.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">Data arrives and renders a tooltip. When will React usually run its useEffect?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Before the paint</button>
+    <button class="case-check__opt" data-correct>After the paint</button>
+    <button class="case-check__opt">Never</button>
+  </div>
+  <p class="case-check__why">No interaction caused this update, so React generally lets the browser paint first.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Measure before the reader sees it</h2>
+  <div class="tone-junior">
+    <p>
+      Some things must be measured before they can be placed. Do the measuring and moving before the browser draws the screen.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>useLayoutEffect</code> runs before the repaint. A state update inside it is processed before the reader sees anything, so only the final position is drawn.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      It blocks painting, so keep it to measuring and placing. CSS may remove the need: centring, or anchor positioning where your browsers have it.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">useLayoutEffect is a version of useEffect that fires before the browser repaints the screen.</p>
+  <p class="case-pin__src">Source: <a href="https://react.dev/reference/react/useLayoutEffect" rel="noopener noreferrer">React: useLayoutEffect</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The tooltip in the corner</h2>
+  <div class="tone-junior">
+    <p>
+      The people are invented. Support got a screen recording of a box that hopped across the page.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>The change is one hook name and its reason:</p>
+    <pre class="case-code"><code>const ref = useRef(null);
+const [width, setWidth] = useState(0);
+useLayoutEffect(() => {
+  setWidth(ref.current.getBoundingClientRect().width);
+}, []);
+const left = anchorCentre - width / 2;</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      On the server there is no layout to read. The team renders such hints only after the data arrives in the browser, so there is nothing to measure during server rendering.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which hook belongs here?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">useMemo</button>
+    <button class="case-check__opt" data-correct>useLayoutEffect</button>
+    <button class="case-check__opt">useRef alone</button>
+  </div>
+  <p class="case-check__hint">Which one is tied to the moment of painting?</p>
+  <p class="case-check__why">The work must finish before the browser paints.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Measured after the paint (broken) vs. before it (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Load the report and watch the hint</h2>
+  <div class="tone-junior">
+    <p>
+      Press Load the report on both sides.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      This is plain JavaScript that copies the order of events. The broken side holds the first frame for 600 ms so you can see it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      In your app, slow the processor in DevTools and record a performance trace to see whether a frame shows the unplaced element.
+    </p>
+  </div>
+
+  {% demo {"title":"A hint placed after the first paint (broken) and before it (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows a hint that is measured and then centred under a button.","broken":"measures after paint","fixed":"measures before paint","label":"Showing: measures before paint"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Clicks are different</h2>
+  <div class="tone-junior">
+    <p>
+      A tooltip opened by a click may not flicker with <code>useEffect</code>.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      For an update caused by an interaction, React may run the effect before the paint. It does not promise that the state update inside is drawn in the same frame.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Do not rely on the timing you observed. If the frame must never show, say so in code with <code>useLayoutEffect</code>.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">When does useLayoutEffect fire?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">After the paint</button>
+    <button class="case-check__opt" data-correct>Before the repaint</button>
+    <button class="case-check__opt">Before render</button>
+  </div>
+  <p class="case-check__why">That is what sets it apart.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What is its cost?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>It delays painting</button>
+    <button class="case-check__opt">More memory</button>
+    <button class="case-check__opt">No cleanup</button>
+  </div>
+  <p class="case-check__why">The browser waits for it.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">What should go inside it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A data request</button>
+    <button class="case-check__opt" data-correct>Measuring and placing</button>
+    <button class="case-check__opt">Analytics</button>
+  </div>
+  <p class="case-check__why">Only work the reader must not see half done.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Measure before the screen is drawn.</div>
+        <div class="tone-mid">useLayoutEffect for measuring and placing, useEffect for the rest.</div>
+        <div class="tone-staff">Prefer CSS placement, and keep blocking effects small.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

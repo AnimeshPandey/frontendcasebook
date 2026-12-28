@@ -1,0 +1,201 @@
+---
+description: "A custom validity message stays until you clear it, and a form that is invalid never fires submit. Clear it as the reader types."
+slug: the-name-that-stayed-taken
+story: true
+relatedCases:
+  - slug: button-submits-the-form
+  - slug: a-field-nobody-put-on-the-form
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Fixed, and still refused</h2>
+  <div class="tone-junior">
+    <p>
+      Tariq picks the name "admin". The form says it is taken. He types a new name and the form still says it is taken.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The check lives in the submit handler, and it does clear the message for a good name. That line never runs again.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Sign up stalls for people who make one mistake. No request is sent, so no log shows it.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A field has a custom validity message. The reader presses Submit. Does the submit event fire?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Yes</button>
+    <button class="case-check__opt" data-correct>No</button>
+    <button class="case-check__opt">Only the first time</button>
+  </div>
+  <p class="case-check__why">The browser checks the form first and stops there, firing invalid on the field.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>You set it, so you clear it</h2>
+  <div class="tone-junior">
+    <p>
+      <code>setCustomValidity</code> puts a message on a field. It stays until you set the message to an empty string.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      While it is set, the field is invalid and the browser does not submit the form, so no submit handler runs. Clear or recheck it on <code>input</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Keep validity a function of the current value and set it in one place. For a server check, clear the old message when the value changes and ignore late replies. The server must still check on submit.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">As long as the error message is not empty, the form will not pass validation and will not be submitted.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLInputElement/setCustomValidity" rel="noopener noreferrer">MDN: setCustomValidity()</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The name that stayed taken</h2>
+  <div class="tone-junior">
+    <p>
+      The people are invented. Tariq reloaded the page, and then his new name worked.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>One rule, run on each input and once at the start:</p>
+    <pre class="case-code"><code>const check = () =>
+  input.setCustomValidity(isTaken(input.value) ? 'That name is taken.' : '');
+
+input.addEventListener('input', check);
+check(); // the value it starts with</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The team added a test that enters a bad value, submits, corrects it and submits again. It had only ever tested one try.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Where should the check run?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">On page load only</button>
+    <button class="case-check__opt" data-correct>On each input</button>
+    <button class="case-check__opt">In submit only</button>
+  </div>
+  <p class="case-check__hint">Which event still fires while the form is invalid?</p>
+  <p class="case-check__why">The submit handler cannot run while the field is still marked invalid.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Checked in the submit handler (broken) vs. as the reader types (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Try a taken name, then fix it</h2>
+  <div class="tone-junior">
+    <p>
+      Press Create with "admin". Change the name and press Create again.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The demo shows the message under the form in place of the browser's bubble.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Add a temporary <code>console.log</code> in your own submit handler and confirm it stops running after the first failure.
+    </p>
+  </div>
+
+  {% demo {"title":"A message that never clears (broken) and one rechecked on input (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It validates a user name with a custom message.","broken":"checks on submit","fixed":"checks on input","label":"Showing: checks on input"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Showing the message</h2>
+  <div class="tone-junior">
+    <p>
+      <code>reportValidity()</code> shows the browser's bubble.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>checkValidity()</code> answers without showing anything. Both fire <code>invalid</code> on a bad field.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Native bubbles are brief and hard to style. Many teams add <code>novalidate</code> and show their own text tied to the field with <code>aria-describedby</code>. Submit then fires even when a field is bad, so call <code>form.checkValidity()</code> in the handler and stop if it is false.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">How do you clear a custom message?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Call reset</button>
+    <button class="case-check__opt" data-correct>Set an empty string</button>
+    <button class="case-check__opt">Remove required</button>
+  </div>
+  <p class="case-check__why">Only the empty string clears it.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What fires on a bad field at submit?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>invalid</button>
+    <button class="case-check__opt">submit</button>
+    <button class="case-check__opt">change</button>
+  </div>
+  <p class="case-check__why">submit is never fired.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Who else should check the value?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Nobody</button>
+    <button class="case-check__opt" data-correct>The server</button>
+    <button class="case-check__opt">The stylesheet</button>
+  </div>
+  <p class="case-check__why">Browser checks can be skipped.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A custom message stays until you clear it.</div>
+        <div class="tone-mid">Recheck on input, because submit will not fire.</div>
+        <div class="tone-staff">One rule, one place, and test the second try.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
