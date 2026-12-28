@@ -1,0 +1,25 @@
+---
+layout: layouts/study-build-layout.njk
+navActive: studies
+schemaType: TechArticle
+title: "Build the checkout: one charge, even when the reply is lost"
+heading: Build the checkout
+description: Guess how much gets taken, then fix a checkout that says failed when it does not know and charges again on the next tap.
+permalink: /studies/pending-payment/build/index.html
+study: { href: /studies/pending-payment/, title: The payment that failed and still took the money }
+cards: payment
+lab: checkout
+file: checkout.js
+fixTitle: Fix the checkout
+left:
+  - The server side, which has to remember each id and its answer. Stripe, for one, removes keys after at least 24 hours.
+  - Events from the payment provider, which can arrive twice and out of order.
+  - Checking again on a timer, and what to tell someone when the answer takes days.
+  - Refunds, for the charge that should never have happened.
+deeper:
+  - { href: /back-button-shows-sending/, title: "Case: the button still sending" }
+  - { href: /idempotency-retry/, title: "Case: idempotent retries on POST" }
+  - { href: /the-seat-that-sold-twice/, title: "Case: the seat that sold twice" }
+---
+<p>This checkout treats silence as failure, makes a new id on every tap and forgets everything on a restart. Change it until the six checks pass. It runs in your browser, against a pretend server, and nothing you type is saved.</p>
+<p>The checks expect this much: the server answers a repeated id with its first answer, so sending the same id again is safe, and after a refusal the next try needs a new id.</p>

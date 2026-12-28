@@ -12,5 +12,12 @@
     {"ask": "A player that always asks for 720p takes the same ride. What happens?", "do": ["net:good", "run:20", "mode:top", "net:weak", "run:48"], "shows": {"size": "720p", "frozen": true}, "answer": "It freezes on a sharp picture. Each piece takes longer to arrive than to watch."},
     {"ask": "The signal disappears completely with about twenty seconds downloaded. Is it still playing twenty-five seconds later?", "do": ["net:good", "run:20", "net:none", "run:25"], "shows": {"size": "720p", "frozen": true}, "answer": "No. It plays what it has, a little over twenty seconds here, then stops. Once nothing new arrives, a different size cannot add to what is already there."},
     {"ask": "One second into the video on a good network, how sharp is it?", "do": ["net:good", "run:1"], "shows": {"size": "432p", "frozen": false}, "answer": "Not very. With nothing measured yet, this player starts small."}
+  ],
+  "payment": [
+    {"ask": "The reply is lost after the money moves. The app says failed and Farah taps again. How much has been taken?", "do": ["fault:lost-reply", "pay", "fault:none", "pay"], "shows": {"screen": "paid", "taken": 960}, "answer": "₹960. The second tap went out with a new id, so the server saw a new payment."},
+    {"ask": "The same, but the app reuses its payment id. How much now?", "do": ["sameid:on", "fault:lost-reply", "pay", "fault:none", "pay"], "shows": {"screen": "paid", "taken": 480}, "answer": "₹480. The server had seen that id and gave the same answer without charging."},
+    {"ask": "This time the request never arrives. What does the plain app say, and was anything taken?", "do": ["fault:lost-request", "pay"], "shows": {"screen": "failed", "taken": 0}, "answer": "It says failed, and nothing was taken. To the phone, this looks exactly like the lost reply. It cannot tell them apart without asking."},
+    {"ask": "The app keeps the id but not after a restart. The reply is lost, Farah closes the app, reopens it and pays. How much?", "do": ["sameid:on", "fault:lost-reply", "pay", "close", "fault:none", "open", "pay"], "shows": {"screen": "paid", "taken": 960}, "answer": "₹960. An id held only in memory is gone after a restart. Save it on the device."},
+    {"ask": "The bank is slow, then confirms to the server. What does the phone show before it asks again?", "do": ["honest:on", "fault:slow", "pay", "settle"], "shows": {"screen": "checking", "taken": 480}, "answer": "Still checking. The server knows; the phone only finds out when it asks, or when something is pushed to it."}
   ]
 }

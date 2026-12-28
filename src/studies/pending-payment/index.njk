@@ -1,0 +1,63 @@
+---
+layout: layouts/study-layout.njk
+navActive: studies
+tags: studies
+schemaType: TechArticle
+title: The payment that failed and still took the money
+description: What a payment screen should say when the reply never arrives, and how one saved id stops a second tap becoming a second charge.
+permalink: /studies/pending-payment/index.html
+scene: pending-payment
+hero: Farah
+build: /studies/pending-payment/build/
+minutes: 6
+who: Farah is made up. Casey explains.
+checked: 28 Dec 2026
+honesty: The rules about retries, delayed payments and server events come from the HTTP specification and Stripe's documentation. The app, bank and server here are our own sketch with made-up amounts, not how any payment app or bank works inside. For your own money, ask your bank.
+chapters:
+  - title: At the station
+    beats:
+      - { who: farah, mood: 80, cam: all, do: ["reset", "pay"], say: "I need a ticket for the 6:10. Tap, pay, done." }
+      - { who: casey, mood: 80, cam: phone, basis: ours, say: "That was the easy path. The request got there, the reply came back, and the screen can honestly say paid." }
+  - title: In the underpass
+    beats:
+      - { who: casey, mood: 65, cam: lane, do: ["reset", "fault:lost-reply", "pay"], basis: ours, say: "Same ticket, worse spot. The request arrives and the money moves. Then the reply is lost on the way back." }
+      - { who: farah, mood: 30, cam: phone, say: "It says payment failed. I'll try again, the train's nearly here." }
+      - { who: casey, mood: 10, cam: bank, do: ["fault:none", "pay"], basis: ours, pin: "Silence is not no.", say: "₹960 gone for one ticket. The app turned “I did not hear back” into “it failed”, and Farah believed it." }
+  - title: One attempt, one id
+    beats:
+      - { who: casey, mood: 55, cam: phone, do: ["reset", "sameid:on", "fault:lost-reply", "pay"], basis: ours, say: "The same trip again. This time the app made up an id for the payment before sending it, and kept it." }
+      - { who: casey, mood: 75, cam: bank, do: ["fault:none", "pay"], basis: documented, pin: "One attempt, one id.", say: "She taps again and the same id goes out. A server that keys on it hands back the first answer and takes nothing more." }
+      - { who: casey, mood: 75, cam: lane, basis: documented, say: "HTTP says a client should not repeat a request like this on its own unless it knows repeating is safe. The id is how it knows." }
+  - title: An honest screen
+    beats:
+      - { who: casey, mood: 60, cam: phone, do: ["reset", "honest:on", "sameid:on", "fault:lost-reply", "pay"], basis: ours, pin: "Design the third answer.", say: "Better still, claim only what you know. Yes, no, and not known yet are three different screens." }
+      - { who: farah, mood: 60, cam: phone, do: ["close"], say: "It was checking and told me not to pay again. I put the phone away and ran." }
+      - { who: casey, mood: 90, cam: phone, do: ["fault:none", "open"], basis: ours, pin: "The phone asks, the server decides.", say: "She reopens it with signal. The app kept the id, asks the server what happened, and shows the ticket." }
+  - title: When nobody knows yet
+    beats:
+      - { who: casey, mood: 55, cam: lane, do: ["reset", "honest:on", "sameid:on", "fault:slow", "pay"], basis: documented, say: "Sometimes even the server does not know. Some ways of paying confirm later: Stripe says bank debits can take a few days." }
+      - { who: casey, mood: 55, cam: phone, basis: documented, say: "So the order waits. Nothing is handed over until the payment has succeeded." }
+      - { who: casey, mood: 80, cam: phone, do: ["settle", "check"], basis: ours, say: "The bank side tells the server directly. The phone asks again, and only then says paid." }
+  - title: What not to trust
+    beats:
+      - { who: casey, mood: 70, cam: lane, basis: documented, say: "Do not count on the buyer reaching your success page. Someone can pay and lose their connection before it loads, so the server has to hear it another way." }
+      - { who: casey, mood: 70, cam: lane, basis: documented, say: "Do not count on hearing it exactly once, either. Stripe warns that the same event can arrive more than once, and out of order." }
+      - { who: casey, mood: 85, cam: all, do: ["reset"], say: "Your turn, on the page. Pick Reply lost, press Pay, pick Nothing wrong, press Try again, and count the money. Then press Start again, tick Reuse the payment id and do it once more." }
+recap:
+  - There are three answers, yes, no and not known yet. Design the third one.
+  - Make the payment id before you send, save it, and reuse it on every retry.
+  - Never turn silence into “failed”.
+  - After a restart, ask the server what happened before offering to pay again.
+  - Hand over the goods only when the server says paid.
+sources:
+  - { name: "RFC 9110: HTTP Semantics, idempotent methods", url: "https://www.rfc-editor.org/rfc/rfc9110#section-9.2.2" }
+  - { name: "Stripe: idempotent requests", url: "https://docs.stripe.com/api/idempotent_requests" }
+  - { name: "Stripe: immediate and delayed payment notification", url: "https://docs.stripe.com/payments/payment-methods#payment-notification" }
+  - { name: "Stripe: the PaymentIntent lifecycle", url: "https://docs.stripe.com/payments/paymentintents/lifecycle" }
+  - { name: "Stripe: fulfilling orders", url: "https://docs.stripe.com/checkout/fulfillment" }
+  - { name: "Stripe: webhooks", url: "https://docs.stripe.com/webhooks" }
+related:
+  - { slug: back-button-shows-sending, title: "Case: the button still sending" }
+  - { slug: idempotency-retry, title: "Case: idempotent retries on POST" }
+  - { slug: the-seat-that-sold-twice, title: "Case: the seat that sold twice" }
+---
