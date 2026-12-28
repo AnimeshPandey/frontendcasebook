@@ -1,0 +1,174 @@
+---
+description: "A one line rename ran before the deploy. Every server still on the old code failed until it was replaced, and rolling back made it worse."
+slug: the-column-renamed-mid-deploy
+story: true
+relatedCases:
+  - slug: idempotency-retry
+  - slug: the-seat-that-sold-twice
+---
+
+<section class="case-chapter" data-chapter="hook">
+  <h2>Errors that faded on their own</h2>
+  <div class="tone-junior">
+    <p>A release renames a column from <code>name</code> to <code>full_name</code>. The migration takes under a second. Then the new servers roll out, one at a time.</p>
+    <p>For a few minutes many requests fail. The errors fade and stop, so someone starts to roll back, and they all return.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The database had one shape and the fleet had two versions of the code. The old one asked for a column that no longer existed.</p>
+  </div>
+  <div class="tone-staff">
+    <p>A rolling update replaces servers a few at a time, so old and new code run together. A rename suits only one of them.</p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">The rename has run and you roll back to the old code on every server. What happens?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The errors stop, as the old code is known good</button>
+    <button class="case-check__opt" data-correct>Every request that reads the name fails</button>
+    <button class="case-check__opt">Only rows written since the deploy fail</button>
+  </div>
+  <p class="case-check__why">The rollback restores the code and leaves the database as it is. The old code asks for a column that is gone.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="concept">
+  <h2>Change the shape in steps</h2>
+  <div class="tone-junior">
+    <p>First add <code>full_name</code> beside <code>name</code>. Old code does not notice. Then deploy code that writes both and still reads the old one.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Copy the old values into the new column. When no server writes only the old one, deploy code that reads the new one.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Last, stop writing the old column, and drop it in a later release. Every step can be rolled back one step.</p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Each release must work with the code before it and the code after it.</p>
+  <p class="case-pin__src">Source: <a href="https://martinfowler.com/bliki/ParallelChange.html" rel="noopener noreferrer">Martin Fowler: parallel change</a></p>
+</aside>
+</section>
+
+<section class="case-chapter" data-chapter="story-1">
+  <h2>A rename that passed review</h2>
+  <div class="tone-junior">
+    <p>The team and the figures are invented. Aziz renamed the column to match the rest of the schema. The pull request changed the migration and every query, and all tests passed.</p>
+    <p>The tests ran the new code against the new schema. Nothing ran the old code against it.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The migration was this:</p>
+    <pre class="case-code"><code>-- migration 7, run just before the deploy
+ALTER TABLE customers RENAME COLUMN name TO full_name;</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>A database change and a code change in one pull request look like one step. In production they happen at different moments.</p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which part of this release breaks the servers that have not been replaced yet?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The new code that reads <code>full_name</code></button>
+    <button class="case-check__opt">The rolling update replacing one at a time</button>
+    <button class="case-check__opt" data-correct>The <code>RENAME COLUMN</code> that runs first</button>
+  </div>
+  <p class="case-check__hint">Which change do old servers see at once?</p>
+  <p class="case-check__why">It takes the old name away while code that needs it is still serving.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Rename in place (broken) vs. add, write both, then move (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Roll the fleet forward</h2>
+  <div class="tone-junior">
+    <p>Four servers are replaced one at a time. After each step, every server gets one request that reads a customer name.</p>
+  </div>
+  <div class="tone-mid">
+    <p>With the rename, the old servers fail at once. Tick the rollback to see what happens when you go back halfway.</p>
+  </div>
+  <div class="tone-staff">
+    <p>With the column added instead, both versions find what they ask for, going forward and going back.</p>
+  </div>
+
+  {% demo {"title": "A rolling update: rename in place (broken) or add the column first (fixed)", "type": "toggle", "noscript": "<strong>Demo requires JavaScript.</strong> It replaces four servers one by one and counts the requests that fail.", "broken": "Rename first", "fixed": "Add first", "label": "Showing: Add first"} %}{% enddemo %}
+</section>
+
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>The steps in code</h2>
+  <div class="tone-junior">
+    <p>While old servers run, write both columns and read the old one.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The write stays for two releases. The read changes once the copy is done and no server writes the old column alone.</p>
+    <pre class="case-code"><code>export function writeBoth(row, value) {
+  return { ...row, name: value, full_name: value };
+}</code></pre>
+    <pre class="case-code"><code>export function readOld(row) {
+  return row.name;
+}</code></pre>
+    <pre class="case-code"><code>export function readNew(row) {
+  return row.full_name;
+}</code></pre>
+  </div>
+  <div class="tone-staff">
+    <ul>
+      <li><strong>Why not read the new column at once.</strong> A server on the old code still writes only <code>name</code>, so <code>full_name</code> would be out of date.</li>
+      <li><strong>The copy.</strong> Run it in small batches, so that no statement holds locks for long.</li>
+      <li><strong>Locks.</strong> PostgreSQL takes an access exclusive lock for most forms of <code>ALTER TABLE</code>. A short change can still wait behind a long query and make others wait behind it.</li>
+      <li><strong>Other readers.</strong> Reports, exports and jobs read columns too. Find them before the drop.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="your-turn">
+<h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Why did the tests pass although the release broke production?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>They never ran old code against the new schema</button>
+    <button class="case-check__opt">They ran against an empty database each time</button>
+    <button class="case-check__opt">They skipped the migration step entirely</button>
+  </div>
+  <p class="case-check__why">The failure needs two versions of the code and one database, which the test suite never had.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The column is added and all servers write both. A teammate wants to read full_name now. What is missing?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">An index on the new column for the reads</button>
+    <button class="case-check__opt" data-correct>Copying the old values into the new column</button>
+    <button class="case-check__opt">Dropping the old column so reads are clear</button>
+  </div>
+  <p class="case-check__why">Rows written before the change have nothing in full_name until the copy has run.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">When is it safe to drop the old column?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">As soon as the new code reads the new one</button>
+    <button class="case-check__opt">Right after the copy of old values finishes</button>
+    <button class="case-check__opt" data-correct>When no running version reads or writes it</button>
+  </div>
+  <p class="case-check__why">That includes the version you would roll back to, and jobs outside the web servers.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Old and new code run together.</div>
+        <div class="tone-mid">Add, move, then remove.</div>
+        <div class="tone-staff">Keep one step of rollback.</div>
+      </li>
+    </ul>
+  </div>
+</section>

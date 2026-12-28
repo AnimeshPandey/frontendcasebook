@@ -1,0 +1,179 @@
+---
+description: "Customers got the same payment reminder three times. Nothing in the job had changed. The service had been scaled from one copy to three."
+slug: the-reminder-that-came-three-times
+story: true
+relatedCases:
+  - slug: idempotency-retry
+  - slug: the-lock-that-two-workers-held
+---
+
+<section class="case-chapter" data-chapter="hook">
+  <h2>Three emails at nine</h2>
+  <div class="tone-junior">
+    <p>A service sends a payment reminder every morning at nine. It has done so without trouble for a year.</p>
+    <p>On Monday each customer gets three. The code of the job has not changed.</p>
+  </div>
+  <div class="tone-mid">
+    <p>On Friday someone raised the number of copies of the service from one to three, to handle more traffic.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The timer lived inside the service. Each copy had its own, and each one fired.</p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">The service now runs in three copies, each with the same timer. How many reminders does a customer get?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">One, as the copies share the same database</button>
+    <button class="case-check__opt" data-correct>Three, one from each copy that wakes up</button>
+    <button class="case-check__opt">One, as only the first copy takes requests</button>
+  </div>
+  <p class="case-check__why">Sharing a database does not tell a copy that another is doing the same work.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="concept">
+  <h2>Record it before you send it</h2>
+  <div class="tone-junior">
+    <p>Before sending, insert a row that says this reminder is taken. A unique key lets only one insert succeed.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The copy that inserted the row sends. The others see that nothing was inserted and move on.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Moving the schedule out of the app helps, but is not enough. Kubernetes says its CronJob can create two Jobs or none, and asks for jobs that are idempotent.</p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Make the database decide who sends, with a key that cannot be inserted twice.</p>
+  <p class="case-pin__src">Source: <a href="https://www.postgresql.org/docs/current/sql-insert.html" rel="noopener noreferrer">PostgreSQL: INSERT and ON CONFLICT</a></p>
+</aside>
+</section>
+
+<section class="case-chapter" data-chapter="story-1">
+  <h2>A job that had always worked</h2>
+  <div class="tone-junior">
+    <p>The service and the figures are invented. Malia wrote the reminder as a timer in the web service, because it was one file and needed nothing new.</p>
+    <p>It was correct for as long as there was one copy. No test ran two.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The job was this:</p>
+    <pre class="case-code"><code>export async function remindAll(orders, sendMail) {
+  for (const order of orders) {
+    await sendMail(order.email);
+  }
+}</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>Scaling is a setting, not a code change, so nothing was reviewed on the day the bug arrived.</p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">What lets every copy send the same reminder?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The <code>await</code> before each email is sent</button>
+    <button class="case-check__opt">The loop going through the orders one by one</button>
+    <button class="case-check__opt" data-correct>Nothing records that a reminder was taken</button>
+  </div>
+  <p class="case-check__hint">What would a second copy need to know?</p>
+  <p class="case-check__why">Each copy reads the same orders and has no way to learn that another has them.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Each copy sends (broken) vs. each copy claims first (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Scale the service</h2>
+  <div class="tone-junior">
+    <p>Two customers owe money. At nine o'clock every running copy starts the job.</p>
+  </div>
+  <div class="tone-mid">
+    <p>With one copy nothing is wrong. Untick the box to run one copy, then tick it to run three.</p>
+  </div>
+  <div class="tone-staff">
+    <p>With a claim first, only one copy sends each reminder, however many copies run.</p>
+  </div>
+
+  {% demo {"title": "A morning reminder: each copy sends (broken) or each copy claims first (fixed)", "type": "toggle", "noscript": "<strong>Demo requires JavaScript.</strong> It runs a daily job in one or three copies and counts the emails each customer gets.", "broken": "Just send", "fixed": "Claim first", "label": "Showing: Claim first"} %}{% enddemo %}
+</section>
+
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Claim, then send</h2>
+  <div class="tone-junior">
+    <p>A primary key on the order and the day makes the database the referee.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The job and the table:</p>
+    <pre class="case-code"><code>export async function remindOnce(claims, orders, sendMail, day) {
+  for (const order of orders) {
+    const mine = await claims.insert(`${order.id}:${day}`);
+    if (mine) await sendMail(order.email);
+  }
+}</code></pre>
+    <pre class="case-code"><code>-- one row per order per day; the primary key refuses a second one
+CREATE TABLE reminders (order_id int, day date, PRIMARY KEY (order_id, day));
+
+INSERT INTO reminders VALUES ($1, $2) ON CONFLICT DO NOTHING;
+-- 1 row inserted: this process sends. 0 rows: another one has it.</code></pre>
+  </div>
+  <div class="tone-staff">
+    <ul>
+      <li><strong>A crash after the claim.</strong> That reminder is never sent. For a reminder that may be acceptable. If not, mark the row sent only after the provider accepts it, and retry old unsent rows.</li>
+      <li><strong>A retry after a timeout.</strong> The provider may have sent it. Give the provider a key of your own if it accepts one.</li>
+      <li><strong>One scheduler.</strong> A scheduled job outside the web service stops the copies from competing, and the claim covers its repeats.</li>
+      <li><strong>Missed runs.</strong> If the service is down at nine, no timer fires. Let the job look for unsent reminders, not for the time.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="your-turn">
+<h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Why did a year of tests and use never show the bug?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>There had only ever been one copy running</button>
+    <button class="case-check__opt">The email provider removed the repeats</button>
+    <button class="case-check__opt">The job had been switched off in testing</button>
+  </div>
+  <p class="case-check__why">With one copy there is one timer. The fault needs a second.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A teammate suggests letting only the first copy run the timer. What is the weakness?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It makes the first copy slower for users</button>
+    <button class="case-check__opt" data-correct>Copies are replaced, so which is first can change</button>
+    <button class="case-check__opt">It doubles the queries sent to the database</button>
+  </div>
+  <p class="case-check__why">Copies come and go on every deploy. During one, there may be two that think they are first, or none.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">The job now runs as a Kubernetes CronJob. Is the claim still needed?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">No, a CronJob runs exactly once each time</button>
+    <button class="case-check__opt">Only when the job takes more than a minute</button>
+    <button class="case-check__opt" data-correct>Yes, a CronJob can create two Jobs or none</button>
+  </div>
+  <p class="case-check__why">The documentation says so and asks for idempotent jobs.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Every copy has its own timer.</div>
+        <div class="tone-mid">Claim before you act.</div>
+        <div class="tone-staff">Make jobs safe to repeat.</div>
+      </li>
+    </ul>
+  </div>
+</section>
