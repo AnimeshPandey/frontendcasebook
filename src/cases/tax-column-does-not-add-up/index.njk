@@ -1,0 +1,199 @@
+---
+description: "Three tax lines of ₹1.84 and a total of ₹5.54. Rounding for the screen while adding unrounded floats makes columns disagree. Count money in paise."
+slug: tax-column-does-not-add-up
+story: true
+relatedCases:
+  - slug: numbers-sorted-as-text
+  - slug: date-shows-a-day-early
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Two paise nobody could explain</h2>
+  <div class="tone-junior">
+    <p>
+      Meera in accounts adds the tax column by hand and gets <code>5.52</code>. The invoice says <code>5.54</code>.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Each line is <code>10.25 * 0.18</code>, shown with <code>toFixed(2)</code> as <code>1.84</code>. The total adds the unrounded values and only then rounds.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The amounts are tiny and the damage is not. A bill that does not add up by hand fails reconciliation, and every system that rounds in a different place disagrees with the others.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">Three lines each show <code>₹1.84</code>. The total was added before rounding. What can it show?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>A figure other than 5.52</button>
+    <button class="case-check__opt">Always exactly 5.52</button>
+    <button class="case-check__opt">An error message</button>
+  </div>
+  <p class="case-check__why">The lines were rounded and the total was not built from those rounded lines.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A float is not an amount of money</h2>
+  <div class="tone-junior">
+    <p>
+      JavaScript numbers are binary fractions. Many decimal amounts, such as <code>0.1</code>, have no exact binary form, so <code>0.1 + 0.2</code> is <code>0.30000000000000004</code>.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Keep money as a whole number of the smallest unit: paise or cents. Decide where rounding happens, do it there once, and add the rounded values. The same rule has to run on the server.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Per line or per invoice rounding is a business and tax rule, not a formatting choice. Get it written down, keep it in one function, and have the client display what the server computed.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">However, choosing a digits precision that's too high can return unexpected results, because decimal fractional numbers cannot be represented precisely in floating point.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/toFixed" rel="noopener noreferrer">MDN: toFixed</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The column in the spreadsheet</h2>
+  <div class="tone-junior">
+    <p>
+      The people are invented. The test invoice had one item at <code>100.00</code>, and one round number cannot show this.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>Rounding once per line, in whole paise:</p>
+    <pre class="case-code"><code>const price = Math.round(rupees * 100);
+const tax = Math.round((price * 18) / 100);
+const total = lines.reduce((sum, line) =&gt; sum + line.tax, 0);</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Three places computed the total: the cart, the invoice and an export. They moved the sum to the server, sent paise in the response and added a test where the column of printed lines must equal the printed total.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which total can never disagree with the lines on screen?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The sum of the raw floats, then rounded</button>
+    <button class="case-check__opt">Each float rounded again at the end</button>
+    <button class="case-check__opt" data-correct>The sum of the rounded whole paise</button>
+  </div>
+  <p class="case-check__hint">Which one is built from the same numbers the reader sees?</p>
+  <p class="case-check__why">Adding exactly what is shown leaves nothing to disagree.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Lines rounded for display while the total adds raw floats (broken) vs. whole paise rounded once per line (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Make the bill</h2>
+  <div class="tone-junior">
+    <p>
+      Make the bill on each side and add the three lines yourself.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Both sides use the same prices and the same 18%. The exact tax on one item is 184.5 paise. The left side holds it as a float a little under 1.845, so it shows ₹1.84. The right side works in paise and rounds 184.5 up to 185, so each line shows ₹1.85.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The check under the bill adds the printed lines in paise, which is what an auditor does with a calculator.
+    </p>
+  </div>
+
+  {% demo {"title":"A tax column that does not add up (broken) and one that does (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It totals three tax lines two ways.","broken":"add floats, round last","fixed":"whole paise","label":"Showing: whole paise"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Two formatters, two answers</h2>
+  <div class="tone-junior">
+    <p>
+      <code>(1.005).toFixed(2)</code> gives <code>"1.00"</code>, because the stored number is a little under 1.005.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>Intl.NumberFormat</code> can show the same <code>1.005</code> as <code>1.01</code>. Format with <code>Intl.NumberFormat</code> for people, but do not let either formatter make a money decision.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Not every currency has two decimal places. Store the amount in minor units with its currency code, and get the number of places from the currency, not from a constant <code>100</code>.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What is <code>0.1 + 0.2 === 0.3</code>?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>true</code></button>
+    <button class="case-check__opt" data-correct><code>false</code></button>
+    <button class="case-check__opt">A type error</button>
+  </div>
+  <p class="case-check__why">The sum is 0.30000000000000004.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Where should an amount be rounded?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>In one agreed place, then added</button>
+    <button class="case-check__opt">Wherever it is displayed</button>
+    <button class="case-check__opt">Only in the database</button>
+  </div>
+  <p class="case-check__why">One rule, one place, and totals built from its results.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Why store paise as whole numbers?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">They use less memory</button>
+    <button class="case-check__opt">They sort faster</button>
+    <button class="case-check__opt" data-correct>Whole numbers add exactly</button>
+  </div>
+  <p class="case-check__why">Integers are exact up to Number.MAX_SAFE_INTEGER.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Do not add money as decimals.</div>
+        <div class="tone-mid">Use whole paise, and build totals from the rounded lines.</div>
+        <div class="tone-staff">Write the rounding rule down and compute it in one place.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

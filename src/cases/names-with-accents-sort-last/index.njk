@@ -1,0 +1,198 @@
+---
+description: "Álvaro is at the bottom of the customer list, after Zoya. The default sort compares UTF-16 code units, not letters. Sort names with Intl.Collator."
+slug: names-with-accents-sort-last
+story: true
+relatedCases:
+  - slug: numbers-sorted-as-text
+  - slug: sorted-before-the-last-row
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Scrolling past Z</h2>
+  <div class="tone-junior">
+    <p>
+      Rahul looks for Álvaro under A and finds nobody. The name is at the very end, after Zoya.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>names.sort()</code> puts the capitals A to Z before the small letters a to z, and all of those before <code>Á</code>. So <code>Zoya</code> comes before <code>amit</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      English test data with capitalised names sorts correctly by accident. The first customer with an accent or a lower case name is the first bug report.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">What does <code>['Zoya', 'amit', 'Álvaro'].sort()</code> put first?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>Álvaro</code></button>
+    <button class="case-check__opt"><code>amit</code></button>
+    <button class="case-check__opt" data-correct><code>Zoya</code></button>
+  </div>
+  <p class="case-check__why">Capital Z has a smaller code than small a or capital Á.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>sort() compares codes, not letters</h2>
+  <div class="tone-junior">
+    <p>
+      Every character has a number. <code>sort()</code> with no argument orders by those numbers, and they do not follow the alphabet across cases and accents.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Use <code>a.localeCompare(b)</code> for a few items, or make one <code>Intl.Collator</code> and pass its <code>compare</code> to <code>sort</code> for long lists. Name the locale you mean.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Order depends on language. Swedish puts <code>ä</code> after <code>z</code>, German files it with <code>a</code>. Sort by the reader's locale, and make the server and database use a matching collation or one of them will page differently.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">The default sort order is ascending, built upon converting the elements into strings, then comparing their sequences of UTF-16 code unit values.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort" rel="noopener noreferrer">MDN: sort</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The duplicate account</h2>
+  <div class="tone-junior">
+    <p>
+      The people are invented. Rahul decided Álvaro was not there yet and created the account again.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>One collator, reused for every comparison:</p>
+    <pre class="case-code"><code>const byName = new Intl.Collator(userLocale, { sensitivity: 'base' });
+customers.sort((a, b) =&gt; byName.compare(a.name, b.name));</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The list was paged by the database and re-sorted in the browser, with two different orders, so names near the end of one page belonged several pages away. They made the server order the only order and matched its collation to the product's languages.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which sorts people's names as a reader expects?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt"><code>names.sort()</code></button>
+    <button class="case-check__opt" data-correct><code>names.sort(collator.compare)</code></button>
+    <button class="case-check__opt"><code>names.sort().reverse()</code></button>
+  </div>
+  <p class="case-check__hint">Which one knows about languages?</p>
+  <p class="case-check__why">A collator compares by the rules of a language.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">sort() filing amit and Álvaro after Zoya (broken) vs. Intl.Collator in alphabetical order (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Sort the customers</h2>
+  <div class="tone-junior">
+    <p>
+      Sort on each side and look for Álvaro.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The same five names. Only the compare function differs.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The demo names the locale <code>en</code> so it behaves the same on any machine. A product would pass the reader's locale.
+    </p>
+  </div>
+
+  {% demo {"title":"A default sort that files names after Z (broken) and a locale aware sort (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It sorts five names two ways.","broken":"sort()","fixed":"Intl.Collator","label":"Showing: Intl.Collator"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Numbers inside names, and search</h2>
+  <div class="tone-junior">
+    <p>
+      <code>item10</code> sorts before <code>item9</code> by default too. A collator with <code>numeric: true</code> puts 9 first.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Search has the same trap: <code>"Álvaro".includes("alva")</code> is false. For matching, call <code>normalize('NFD')</code> on both strings, remove the marks, make them lower case and then use <code>includes</code>. Keep the original name for display.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The same visible name can arrive as one character or as a letter plus a combining mark. A collator treats them as equal. <code>===</code> does not, so call <code>normalize()</code> where you compare or store keys.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What does <code>sort()</code> with no argument compare?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Letters by alphabet</button>
+    <button class="case-check__opt" data-correct>UTF-16 code units</button>
+    <button class="case-check__opt">Length of strings</button>
+  </div>
+  <p class="case-check__why">It turns items into strings and compares their codes.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What should sort a long list of names?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>One reused Intl.Collator</button>
+    <button class="case-check__opt">A new collator per comparison</button>
+    <button class="case-check__opt"><code>sort().reverse()</code></button>
+  </div>
+  <p class="case-check__why">Make it once and pass its compare function.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Why can two languages order the same names differently?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Their fonts differ</button>
+    <button class="case-check__opt">Their keyboards differ</button>
+    <button class="case-check__opt" data-correct>Their collation rules differ</button>
+  </div>
+  <p class="case-check__why">Swedish and German place ä differently.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Do not sort names with a bare <code>sort()</code>.</div>
+        <div class="tone-mid">Use <code>Intl.Collator</code> with the reader's locale.</div>
+        <div class="tone-staff">Let one side own the order, and match its collation.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
