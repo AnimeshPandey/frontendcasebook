@@ -41,6 +41,8 @@ export const checks = [
   check('What she read on another device is read here too', async (w) => {
     w.app.remote(109);
     await w.wait();
+    w.app.leave();
+    await settle();
     return w.is(109, 4) && w.got.length === 0;
   }),
   check('An old report never brings messages back', async (w) => {
@@ -52,7 +54,7 @@ export const checks = [
   }),
   check('The count stays right when messages come twice or out of order', async (w) => {
     if (!w.is(103, 7)) return false;
-    for (const id of [130, 130, 125, 125, 101]) w.app.message(id);
+    for (const id of [130, 130, 125, 125, 102]) w.app.message(id);
     if (!w.is(103, 9)) return false;
     w.app.remote(130);
     w.app.message(130);
@@ -63,7 +65,7 @@ export const checks = [
     w.app.seen(120, false);
     w.app.leave();
     await w.wait();
-    if (!w.is(103, 7) || w.got.length) return false;
+    if (!w.is(103, 7) || w.got.some((id) => id !== 103)) return false;
     w.app.seen(104, true);
     return w.is(104, 6);
   }),
@@ -74,6 +76,7 @@ export const checks = [
     w.fail = true;
     w.app.seen(115, true);
     w.app.seen(117, true);
+    await w.wait();
     await w.wait();
     w.fail = false;
     await w.wait();
@@ -88,6 +91,16 @@ export const checks = [
     w.app.seen(109, true);
     w.app.leave();
     await settle();
-    return w.got.at(-1) === 109;
+    if (w.got.at(-1) !== 109) return false;
+    w.app.seen(115, true);
+    await w.wait();
+    if (w.got.at(-1) !== 115) return false;
+    w.app.seen(117, true);
+    w.fail = true;
+    w.app.leave();
+    await settle();
+    w.fail = false;
+    await w.wait();
+    return w.got.at(-1) === 117;
   }),
 ];

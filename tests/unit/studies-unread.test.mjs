@@ -59,6 +59,11 @@ test('each shortcut fails a check', async () => {
     'believes it before the server answers': edit('env.send(at).then(() => {\n      sent = Math.max(sent, at);\n    }, schedule);', 'sent = at;\n    env.send(at).catch(schedule);'),
     'never tries again': edit('}, schedule);', '}, () => {});'),
     'does nothing on leaving': edit('leave: send,', 'leave() {},'),
+    'sends a mark it was told about': edit('      sent = Math.max(sent, id);\n    },\n    leave', '    },\n    leave'),
+    'counts an old message that turns up late': edit('[...ids].filter((id) => id > mark).length', 'count').replace('ids.add(id);', 'if (!ids.has(id)) { ids.add(id); count += 1; }').replace('mark = id;\n      schedule();', 'mark = id;\n      recount();\n      schedule();').replace('mark = Math.max(mark, id);', 'mark = Math.max(mark, id);\n      recount();').replace('let due = false;', 'let due = false;\n  let count = env.ids.filter((i) => i > env.mark).length;\n  const recount = () => { count = [...ids].filter((i) => i > mark).length; };'),
+    'tries again only once': edit('}, schedule);', '}, () => { if (!again) { again = true; schedule(); } });').replace('let due = false;', 'let due = false;\n  let again = false;'),
+    'stops timing after the first leave': edit('leave: send,', 'leave() { send(); off = true; },').replace('if (due) return;', 'if (due || off) return;').replace('let due = false;', 'let due = false;\n  let off = false;'),
+    'loses a send that fails on leaving': edit('leave: send,', 'leave() { if (mark > sent) { sent = mark; env.send(mark).catch(() => {}); } },'),
     'saves only the first time it is left': edit('leave: send,', 'leave() { if (!this.done) send(); this.done = true; },'),
   };
   for (const [name, code] of Object.entries(shortcuts)) assert.notDeepEqual(await failing(code), [], name);
@@ -71,4 +76,19 @@ test('each predict card says what the simulation really does', () => {
     const s = run(card.do);
     assert.deepEqual({ phone: unread(s, 'phone'), laptop: unread(s, 'laptop'), missed: missed(s) }, card.shows, card.ask);
   }
+});
+
+test('sharing the mark part way through starts from the furthest device', () => {
+  const s = run(['arrive', 'read', 'share:on', 'forward:on', 'wake']);
+  assert.deepEqual([unread(s, 'phone'), unread(s, 'laptop')], [0, 0]);
+});
+
+test('messages a hidden tab read count as missed even with nothing shared', () => {
+  assert.equal(missed(run(['hide', 'arrive'])), 4);
+});
+
+test('an old report is only called harmless when the mark cannot go back', () => {
+  const last = (actions) => run(actions).log.at(-1);
+  assert.equal(last(['share:on', 'arrive', 'read', 'wake', 'wake']).kind, 'note');
+  assert.equal(last(['share:on', 'forward:on', 'arrive', 'read', 'wake']).kind, 'ok');
 });

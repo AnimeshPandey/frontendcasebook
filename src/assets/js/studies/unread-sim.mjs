@@ -8,8 +8,8 @@ const fresh = (keep = {}) => ({
 });
 
 export const unread = (s, name) => (s.exact ? s.last - s[name].mark : s[name].count);
-// Messages the phone calls read that she has never had in front of her.
-export const missed = (s) => Math.max(0, s.phone.mark - s.saw);
+// Messages some device calls read that she never had in front of her.
+export const missed = (s) => Math.max(0, Math.max(s.phone.mark, s.laptop.mark) - s.saw);
 
 function say(s, text, kind = 'note') {
   s.log.push({ text, kind });
@@ -32,7 +32,11 @@ export function apply(state, action) {
     return fresh({ share, forward, exact, visible });
   }
   const s = { ...state, phone: { ...state.phone }, laptop: { ...state.laptop }, log: [...state.log] };
-  if (arg) s[verb] = arg === 'on';
+  if (arg) {
+    s[verb] = arg === 'on';
+    // Sharing starts from the furthest any device has got.
+    if (verb === 'share' && s.share) report(s, 'phone', Math.max(s.server, s.phone.mark, s.laptop.mark));
+  }
   else if (verb === 'arrive') {
     s.last += BATCH;
     s.phone.count += BATCH;
@@ -40,21 +44,22 @@ export function apply(state, action) {
     say(s, `${BATCH} messages arrived`);
     if (s.hidden && !s.visible) {
       report(s, 'laptop', s.last);
-      say(s, 'The hidden laptop tab marked them read. She has not seen them', 'bad');
-    } else if (s.hidden) say(s, 'The laptop tab is hidden, so it marked nothing read', 'ok');
+      say(s, 'The background tab marked them read. She has not seen them', 'bad');
+    } else if (s.hidden) say(s, 'The laptop tab is in the background, so it marked nothing read', 'ok');
   } else if (verb === 'read') {
     s.saw = s.last;
     report(s, 'phone', s.last);
     say(s, `She read up to message ${s.last} on the phone`);
     if (unread(s, 'laptop')) say(s, `The laptop still shows ${unread(s, 'laptop')} unread`, 'bad');
   } else if (verb === 'wake') {
-    if (!s.share) say(s, 'The laptop woke with its own place. The phone never hears of it');
+    if (!s.share) say(s, 'The old report stays on the laptop. The phone never hears of it');
     else {
       const before = unread(s, 'phone');
       report(s, 'laptop', START);
       const back = unread(s, 'phone') - before;
-      if (back > 0) say(s, `The laptop woke and reported where it was. ${back} read messages are unread again`, 'bad');
-      else say(s, 'The laptop sent an old place, and nothing moved back', 'ok');
+      if (back > 0) say(s, `An old report from the laptop arrived. ${back} read messages are unread again`, 'bad');
+      else if (s.forward) say(s, 'The old report was for an earlier place, and nothing moved back', 'ok');
+      else say(s, 'The laptop’s report from this morning arrived');
     }
   } else if (verb === 'redeliver' && s.last > START) {
     if (s.exact) say(s, `The same ${BATCH} came again. The number did not change`, 'ok');
@@ -65,7 +70,7 @@ export function apply(state, action) {
     }
   } else if (verb === 'hide' && !s.hidden) {
     s.hidden = true;
-    say(s, 'She left the chat open in a laptop tab behind another window');
+    say(s, 'She left the chat open in a background tab on the laptop');
   }
   return s;
 }

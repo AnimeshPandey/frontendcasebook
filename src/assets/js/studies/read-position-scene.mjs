@@ -9,7 +9,7 @@ export function mount(scene) {
       const n = unread(state, name);
       $(`[data-unread="${name}"]`).textContent = n ? `${n} unread` : 'No unread';
       const newest = state.last;
-      $(`[data-msgs="${name}"]`).replaceChildren(...[2, 1, 0].map((back) => {
+      $(`[data-msgs="${name}"]`).replaceChildren(...[4, 3, 2, 1, 0].map((back) => {
         const li = document.createElement('li');
         const id = newest - back;
         li.className = 'chat__msg';
