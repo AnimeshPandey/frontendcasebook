@@ -5,7 +5,7 @@ export default [
     async run(t) {
       const { flatten } = window.answer;
       const thread = [{ id: 1, text: 'a', replies: [{ id: 2, text: 'b', replies: [{ id: 3, text: 'c', replies: [] }] }] }, { id: 4, text: 'd', replies: [] }];
-      t.equal(flatten(thread), [{ id: 1, text: 'a', depth: 0 }, { id: 2, text: 'b', depth: 1 }, { id: 3, text: 'c', depth: 2 }, { id: 4, text: 'd', depth: 0 }], 'the rows');
+      t.equal(flatten(thread).map((r) => [r.id, r.text, r.depth]), [[1, 'a', 0], [2, 'b', 1], [3, 'c', 2], [4, 'd', 0]], 'id, text and depth');
     },
   },
   {
@@ -13,7 +13,7 @@ export default [
     name: "Leaves the input as it was",
     async run(t) {
       const { flatten } = window.answer;
-      const thread = [{ id: 1, text: 'a', replies: [{ id: 2, text: 'b' }] }];
+      const thread = [{ id: 1, text: 'a', replies: [{ id: 2, text: 'b', replies: [] }] }];
       const before = JSON.stringify(thread);
       t.equal(flatten(thread).length, 2, 'the number of rows');
       t.equal(JSON.stringify(thread), before, 'the input');

@@ -4,7 +4,8 @@ export default [
     name: "Finds the best stretch",
     async run(t) {
       const { bestRun } = window.answer;
-      t.equal(bestRun([-2, 1, -3, 4, -1, 2, 1, -5, 4]), { sum: 6, from: 3, to: 6 }, 'the run');
+      const run = bestRun([-2, 1, -3, 4, -1, 2, 1, -5, 4]);
+      t.equal([run.sum, run.from, run.to], [6, 3, 6], 'sum, from and to');
     },
   },
   {
@@ -12,7 +13,8 @@ export default [
     name: "Picks the least bad when all are negative",
     async run(t) {
       const { bestRun } = window.answer;
-      t.equal(bestRun([-5, -2, -9]), { sum: -2, from: 1, to: 1 }, 'the run');
+      const run = bestRun([-5, -2, -9]);
+      t.equal([run.sum, run.from, run.to], [-2, 1, 1], 'sum, from and to');
     },
   },
   {

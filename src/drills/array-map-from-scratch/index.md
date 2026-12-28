@@ -9,7 +9,7 @@ order: 5
 
 ## The task
 
-Write `map(array, fn, thisArg)` that returns a new array of `fn.call(thisArg, value, index, array)`. Like the built in, do not call `fn` for holes and keep them as holes. Do not use `array.map`.
+Write `map(array, fn, thisArg)` that returns a new array of `fn.call(thisArg, value, index, array)`. Like the built in, do not call `fn` for holes and keep them as holes, and do not visit items the callback adds. Do not use `array.map`.
 
 {% practice 'drills/array-map-from-scratch/files', 'solve' %}
 

@@ -21,6 +21,7 @@ export default [
     async run(t) {
       const { isAnagram } = window.answer;
       t.equal(isAnagram('\u00e9a', 'ae\u0301'), true, 'the answer');
+      t.equal(isAnagram('\u0391\u03a3', '\u03a3\u0391'), true, 'Greek capitals');
     },
   },
 ];

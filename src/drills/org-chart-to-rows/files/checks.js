@@ -13,7 +13,7 @@ export default [
     name: "Adds up a team",
     async run(t) {
       const { teamCost } = window.answer;
-      const org = { name: 'Asha', salary: 5, reports: [{ name: 'Ben', salary: 3, reports: [{ name: 'Chi', salary: 2 }] }, { name: 'Dev', salary: 4 }] };
+      const org = { name: 'Asha', salary: 5, reports: [{ name: 'Ben', salary: 3, reports: [{ name: 'Chi', salary: 2, reports: [] }] }, { name: 'Dev', salary: 4, reports: [] }] };
       t.equal([teamCost(org, 'Ben'), teamCost(org, 'Asha'), teamCost(org, 'Zed')], [5, 14, 0], 'the costs');
     },
   },

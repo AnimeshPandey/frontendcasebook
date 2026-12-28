@@ -9,7 +9,7 @@ order: 12
 
 ## The task
 
-Write `hasRepeat(values)` that is true if any value appears twice. `NaN` counts as equal to `NaN`. Do not change the input.
+Write `hasRepeat(values)` that is true if any value appears twice. Aim for linear time: the list can hold 200,000 items. `NaN` counts as equal to `NaN`. Do not change the input.
 
 {% practice 'drills/repeated-value/files', 'solve' %}
 

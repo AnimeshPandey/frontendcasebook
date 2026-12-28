@@ -9,7 +9,7 @@ order: 8
 
 ## The task
 
-Write `filter(array, keep, thisArg)` that returns the values for which `keep.call(thisArg, value, index, array)` is truthy. Skip holes. Do not use `array.filter`.
+Write `filter(array, keep, thisArg)` that returns the values for which `keep.call(thisArg, value, index, array)` is truthy. Skip holes, and like the built in do not visit items the callback adds. Do not use `array.filter`.
 
 {% practice 'drills/array-filter-from-scratch/files', 'solve' %}
 

@@ -9,7 +9,7 @@ order: 16
 
 ## The task
 
-Write `reduce(array, step, ...initial)` like the built in: `step(total, value, index, array)`. With no initial value, start from the first existing item. With nothing to start from, throw a `TypeError`. Skip holes.
+Write `reduce(array, step, ...initial)` like the built in: `step(total, value, index, array)`. With no initial value, start from the first existing item. With nothing to start from, throw a `TypeError`. Skip holes, and do not visit items the callback adds.
 
 {% practice 'drills/array-reduce-from-scratch/files', 'solve' %}
 
