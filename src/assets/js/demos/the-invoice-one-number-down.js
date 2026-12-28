@@ -1,20 +1,20 @@
 import { wireToggleDemo } from './_demo-utils.js';
 import { status } from './kit/kit.js';
 
-// Sam's account asks for an invoice that belongs to the other account.
+// Priya asks for an invoice that belongs to another bakery.
 export function play({ scoped, random = false, forwarded = false }) {
   const theirs = random ? '9c2f4b7e' : '1041';
   const asked = random && !forwarded ? '1041' : theirs;
   const exists = asked === theirs;
   const leaked = exists && !scoped;
-  const how = !random ? 'types the number below their own' : forwarded ? 'opens a link from a forwarded email' : 'guesses a number';
+  const how = !random ? 'types the number below her own' : forwarded ? 'opens a link from a forwarded email' : 'guesses a number';
   return {
     asked,
     leaked,
     steps: [
-      ['Sam', `${how}: GET /invoices/${asked}`],
-      ['Server', 'sees a valid session for Sam'],
-      ['Database', scoped ? `looks for invoice ${asked} owned by Sam's account` : `looks for invoice ${asked}`],
+      ['Priya', `${how}: GET /invoices/${asked}`],
+      ['Server', 'sees a valid session for Priya'],
+      ['Database', scoped ? `looks for invoice ${asked} owned by Priya's account` : `looks for invoice ${asked}`],
       ['Server', leaked ? "answers 200 with the other account's invoice" : 'answers 404'],
     ],
   };

@@ -8,7 +8,7 @@ relatedCases:
 ---
 
 <section class="case-chapter" data-chapter="hook">
-  <h2>Two inputs, five columns</h2>
+  <h2>Two inputs, four fields</h2>
   <div class="tone-junior">
     <p>The settings page has two inputs: name and time zone. One day a user called Ivo is an administrator, and nobody promoted him.</p>
     <p>Ivo sent the same request the page sends, with one extra line: <code>"role": "admin"</code>.</p>
@@ -52,7 +52,7 @@ relatedCases:
 <section class="case-chapter" data-chapter="story-1">
   <h2>A block list that fell behind</h2>
   <div class="tone-junior">
-    <p>The product and the people are invented, and the fixes are ones teams often try. Noor removed the role input from the page. It had never been on the page.</p>
+    <p>The product and the people are invented, and the fixes are ones teams often try. Noor first looked at the page. It had no role input, so changing the page could not help.</p>
     <p>Noor then deleted <code>role</code> from the body. Billing later added <code>plan</code>.</p>
   </div>
   <div class="tone-mid">
@@ -109,12 +109,13 @@ relatedCases:
     <pre class="case-code"><code>export function updateProfile(user, body) {
   const changes = {};
   for (const field of ['name', 'timezone']) {
-    if (Object.hasOwn(body, field) &amp;&amp; typeof body[field] === 'string') {
+    if (Object.hasOwn(body ?? {}, field) &amp;&amp; typeof body[field] === 'string') {
       changes[field] = body[field];
     }
   }
   return { ...user, ...changes };
 }</code></pre>
+    <p>This checks the type only. Also limit the length of the name, and accept only time zones you know.</p>
     <p>A schema library can do the same, if you choose the option that strips or rejects unknown keys. Check its default.</p>
   </div>
   <div class="tone-staff">

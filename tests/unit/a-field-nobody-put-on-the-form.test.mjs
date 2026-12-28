@@ -22,6 +22,7 @@ test('the fixed handler copies only allowed strings', async () => {
   const update = await shown('updateProfile');
   const body = JSON.parse('{"name":"Ivo K","timezone":7,"role":"admin","plan":"enterprise","__proto__":{"role":"admin"}}');
   assert.deepEqual(update(user, body), { ...user, name: 'Ivo K' });
+  assert.deepEqual(update(user, null), user);
 });
 
 test('the demo matches: a block list still lets the plan through', () => {

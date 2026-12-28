@@ -40,7 +40,7 @@ relatedCases:
     <p>Object level authorization is that second check. It belongs in every handler that takes an id from the request, for reads and writes alike.</p>
   </div>
   <div class="tone-staff">
-    <p>The route level guard cannot do it, because the answer depends on the row. Put ownership in the query, so a handler cannot fetch a record and forget to ask.</p>
+    <p>A guard that only checks the session cannot do it, because the answer depends on the row. Put ownership in the query, so a handler cannot fetch a record and forget to ask.</p>
   </div>
 <aside class="case-pin">
   <p class="case-check__kind">Pin this</p>
@@ -92,7 +92,7 @@ relatedCases:
 <section class="case-chapter" data-chapter="demo">
   <h2>Ask for the other invoice</h2>
   <div class="tone-junior">
-    <p>Sam's account asks for an invoice that belongs to another account. Try it as it is, then with random ids.</p>
+    <p>Priya asks for an invoice that belongs to another bakery. Try it as it is, then with random ids.</p>
   </div>
   <div class="tone-mid">
     <p>With random ids, tick the box for a forwarded link. Then switch to the fixed query.</p>
@@ -123,7 +123,7 @@ relatedCases:
   </div>
   <div class="tone-staff">
     <ul>
-      <li><strong>Where the rule lives.</strong> A data layer that requires the account to build any query is harder to bypass than a reminder in review. PostgreSQL row level security can enforce it in the database.</li>
+      <li><strong>Where the rule lives.</strong> A data layer that requires the account to build any query is harder to bypass than a reminder in review. PostgreSQL row level security can enforce it in the database, as long as the app does not connect as the table owner, a superuser or a role that bypasses it.</li>
       <li><strong>Nested ids.</strong> In <code>/accounts/7/invoices/1041</code>, both numbers come from the caller. Check that the account is theirs and that the invoice is in it.</li>
       <li><strong>Shared access.</strong> When ownership is not one column, ask one function "may this user read this invoice?" and call it from every path, exports and jobs included.</li>
       <li><strong>Tests.</strong> For each endpoint that takes an id, a test with a second account should be part of the definition of done.</li>
@@ -173,7 +173,7 @@ relatedCases:
       <li>
         <div class="tone-junior">Signed in does not mean allowed to see this one.</div>
         <div class="tone-mid">Put the owner in the query that uses the id, and test with a second account.</div>
-        <div class="tone-staff">Make the unscoped query impossible to write, not only discouraged.</div>
+        <div class="tone-staff">Make the unscoped query hard to write, not only discouraged.</div>
       </li>
     </ul>
   </div>
