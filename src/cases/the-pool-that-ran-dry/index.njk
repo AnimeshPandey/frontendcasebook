@@ -10,14 +10,16 @@ relatedCases:
 <section class="case-chapter" data-chapter="hook">
   <h2>The database had nothing to do</h2>
   <div class="tone-junior">
-    <p>A shop slows to a stop. Product pages time out. The health check fails.</p>
-    <p>The database shows low load and few queries.</p>
+    <p>A shop slows to a stop. Product pages time out. The health check fails. The database shows low load and few queries.</p>
+    <p>The one thing that changed is outside: the payment provider now takes eight seconds to answer, instead of a quarter of one.</p>
   </div>
   <div class="tone-mid">
+    <p>Product pages time out and the health check fails, while the database shows low load.</p>
     <p>The only change is outside: the payment provider now takes eight seconds instead of a quarter of one.</p>
   </div>
   <div class="tone-staff">
-    <p>Product pages do not call the payment provider. They need a database connection, and there are none left.</p>
+    <p>A slow third party takes down pages that never call it, and the database is nearly idle.</p>
+    <p>The payment provider's answers went from a quarter of a second to eight seconds. What the two paths share is the place to look.</p>
   </div>
 <div class="case-check" data-check="predict">
   <p class="case-check__kind">Predict</p>
@@ -34,17 +36,18 @@ relatedCases:
 <section class="case-chapter" data-chapter="concept">
   <h2>Give it back before you wait</h2>
   <div class="tone-junior">
-    <p>A pool holds a small, fixed number of connections. A request borrows one and must return it.</p>
+    <p>A pool holds a small, fixed number of database connections. A request borrows one and must return it. While none is free, everyone else waits.</p>
+    <p>So return the connection before you do anything slow that is not database work.</p>
   </div>
   <div class="tone-mid">
-    <p>While a request waits for another service, it does no database work. If it keeps the connection, nobody else can have it.</p>
+    <p>While a request waits for another service, it does no database work. If it keeps the connection, nobody else can have it. Hold one only around your queries.</p>
   </div>
   <div class="tone-staff">
-    <p>Do the write, return the connection, make the slow call, then borrow again.</p>
+    <p>Pool capacity is spent by time held, not by queries run. Do the write, return the connection, make the slow call, then borrow again.</p>
   </div>
 <aside class="case-pin">
   <p class="case-check__kind">Pin this</p>
-  <p class="case-pin__text">Borrow late, return early, and never wait on a stranger while you hold a connection.</p>
+  <p class="case-pin__text">Always return a connection to the pool, and do not hold one while you wait for another service.</p>
   <p class="case-pin__src">Source: <a href="https://node-postgres.com/features/pooling" rel="noopener noreferrer">node-postgres: pooling</a></p>
 </aside>
 </section>
@@ -56,8 +59,13 @@ relatedCases:
     <p>With a quick provider each checkout held a connection for a moment. Ten were plenty.</p>
   </div>
   <div class="tone-mid">
-    <p>The route was this:</p>
-    <pre class="case-code"><code>export async function checkout(pool, payment, order) {
+    <p>The shop and the figures are invented. Ines wrote checkout to borrow one connection, save the order, charge the card, mark the order paid and return it. With a quick provider ten connections were plenty. The route is below.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The shop and the figures are invented. Checkout held one connection across the whole route below.</p>
+    <p>When the provider slowed, ten checkouts were enough to hold all ten connections for eight seconds at a time.</p>
+  </div>
+  <pre class="case-code"><code>export async function checkout(pool, payment, order) {
   const client = await pool.connect();
   try {
     await client.query('INSERT INTO orders (id) VALUES ($1)', [order.id]);
@@ -67,10 +75,6 @@ relatedCases:
     client.release();
   }
 }</code></pre>
-  </div>
-  <div class="tone-staff">
-    <p>When the provider slowed, ten checkouts were enough to hold all ten connections for eight seconds at a time.</p>
-  </div>
 <div class="case-check" data-check="spot">
   <p class="case-check__kind">Spot it</p>
   <p class="case-check__q">Why do product pages fail when the payment provider is slow?</p>
@@ -94,13 +98,13 @@ relatedCases:
 <section class="case-chapter" data-chapter="demo">
   <h2>Slow the provider</h2>
   <div class="tone-junior">
-    <p>Ten connections serve checkouts and product pages. Requests arrive at a steady rate for one minute.</p>
+    <p>Ten connections serve checkouts and product pages for one minute. The payment provider starts slow. Untick the box to make it quick. Here a request gives up after two seconds without a connection. By default <a href="https://node-postgres.com/apis/pool" rel="noopener noreferrer">node-postgres sets no limit</a>.</p>
   </div>
   <div class="tone-mid">
-    <p>Tick the box to make the payment provider slow. Product pages start to fail although they never call it.</p>
+    <p>Ten connections serve checkouts and product pages. The payment provider starts slow, and product pages fail although they never call it. Untick the box to make the provider quick. A request here gives up after two seconds without a connection, while by default node-postgres waits without limit.</p>
   </div>
   <div class="tone-staff">
-    <p>With the connection returned before the charge, checkouts are still slow and everything else works.</p>
+    <p>Checkouts and product pages share ten connections, and a request gives up after two seconds without one (by default node-postgres sets no limit). With the connection returned before the charge, checkouts are still slow and everything else works.</p>
   </div>
 
   {% demo {"title": "A shop with ten connections: hold one through the charge (broken) or return it first (fixed)", "type": "toggle", "noscript": "<strong>Demo requires JavaScript.</strong> It runs a minute of requests against ten connections and counts which pages fail when payments are slow.", "broken": "Hold it", "fixed": "Return it", "label": "Showing: Return it"} %}{% enddemo %}
@@ -109,17 +113,13 @@ relatedCases:
 <section class="case-chapter" data-chapter="fe-depth">
   <h2>Short holds, and limits</h2>
   <div class="tone-junior">
-    <p>Keep the time between borrowing and returning as short as the queries themselves.</p>
+    <p>Keep the time between borrowing and returning as short as the queries themselves. Save the order, return the connection, charge, then borrow again to mark it paid.</p>
   </div>
   <div class="tone-mid">
-    <p>The route again, holding a connection only while it uses one:</p>
-    <pre class="case-code"><code>export async function checkoutShort(pool, payment, order) {
-  await pool.query('INSERT INTO orders (id) VALUES ($1)', [order.id]);
-  await payment.charge(order); // no connection is held here
-  await pool.query('UPDATE orders SET paid = true WHERE id = $1', [order.id]);
-}</code></pre>
+    <p>The route below holds a connection only while it uses one. The charge runs with nothing borrowed.</p>
   </div>
   <div class="tone-staff">
+    <p>Returning the connection before the slow call, as below, ends the starvation and opens other questions.</p>
     <ul>
       <li><strong>Transactions.</strong> A transaction needs one connection from start to finish. Keep slow calls outside it, and record the state so that a crash between the two writes can be resolved.</li>
       <li><strong>A wait limit.</strong> Give the pool a connection timeout, so that requests fail quickly instead of queueing for ever.</li>
@@ -127,6 +127,11 @@ relatedCases:
       <li><strong>A bigger pool.</strong> It buys seconds. The database has its own connection limit, shared by every copy of the service.</li>
     </ul>
   </div>
+  <pre class="case-code"><code>export async function checkoutShort(pool, payment, order) {
+  await pool.query('INSERT INTO orders (id) VALUES ($1)', [order.id]);
+  await payment.charge(order); // no connection is held here
+  await pool.query('UPDATE orders SET paid = true WHERE id = $1', [order.id]);
+}</code></pre>
 </section>
 
 <section class="case-chapter" data-chapter="your-turn">
@@ -157,7 +162,7 @@ relatedCases:
   <div class="case-check__options">
     <button class="case-check__opt" data-correct>A crash between the two writes</button>
     <button class="case-check__opt">A card that cannot be charged again</button>
-    <button class="case-check__opt">A rollback of the first insert</button>
+    <button class="case-check__opt">A second pool for product pages</button>
   </div>
   <p class="case-check__why">A charged order can be left marked unpaid, so something must check pending orders against the provider.</p>
 </div>

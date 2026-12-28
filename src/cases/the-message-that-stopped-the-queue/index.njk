@@ -14,10 +14,12 @@ relatedCases:
     <p>The worker is up. It uses processor time and writes to its log.</p>
   </div>
   <div class="tone-mid">
+    <p>Invoices stop going out while the worker stays busy.</p>
     <p>The log holds the same error, thousands of times, for the same invoice: its customer has no email address.</p>
   </div>
   <div class="tone-staff">
-    <p>The worker tries it, fails, leaves it at the front and tries it again. Everything behind it waits.</p>
+    <p>A queue consumer stops making progress while the process stays healthy.</p>
+    <p>The log repeats one error for one invoice, whose customer has no email address.</p>
   </div>
 <div class="case-check" data-check="predict">
   <p class="case-check__kind">Predict</p>
@@ -34,13 +36,14 @@ relatedCases:
 <section class="case-chapter" data-chapter="concept">
   <h2>Count the tries, then set it aside</h2>
   <div class="tone-junior">
-    <p>Some failures pass: a timeout, a restart. Retrying helps those.</p>
+    <p>Some failures pass, such as a timeout or a restart. Retrying helps those. Some never pass, such as a customer with no email address.</p>
+    <p>So count the tries. After a few, move the message to a separate list with the reason, and carry on with the rest.</p>
   </div>
   <div class="tone-mid">
-    <p>Some never pass: bad data, a bug. Retrying them for ever only stops the work behind them.</p>
+    <p>Split failures into ones that pass and ones that never will, such as bad data or a bug. Retrying the second kind for ever only stops the work behind it. Limit the attempts, set the message aside with its reason, and move on.</p>
   </div>
   <div class="tone-staff">
-    <p>Count the attempts. After a few, move the message to a separate list with the reason, and carry on. Then somebody must read that list.</p>
+    <p>Count the attempts, because a consumer cannot reliably tell a passing fault from a permanent one. After a few, move the message to a separate list with the reason, and carry on. Then somebody must read that list.</p>
   </div>
 <aside class="case-pin">
   <p class="case-check__kind">Pin this</p>
@@ -52,12 +55,17 @@ relatedCases:
 <section class="case-chapter" data-chapter="story-1">
   <h2>One missing address</h2>
   <div class="tone-junior">
-    <p>The product and the figures are invented. Aziz wrote the worker to keep a failed job and try again, so that no invoice could be lost.</p>
-    <p>That worked for every failure that went away by itself.</p>
+    <p>The product and the figures are invented. Aziz wrote the worker to keep a failed job and try again, so that no invoice could be lost. That worked for every failure that went away by itself. Then an import created one customer without an email address.</p>
+    <p>The loop is below.</p>
   </div>
   <div class="tone-mid">
-    <p>The loop was this:</p>
-    <pre class="case-code"><code>export function work(queue, handle) {
+    <p>The product and the figures are invented. The worker was built to keep a failed job and try again, so no invoice could be lost. That worked until an import created one customer without an email address. This is the loop.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The product and the figures are invented. Retrying until success was meant to lose nothing.</p>
+    <p>The loop below has no way out for a job that can never succeed, and an import supplied one: a customer without an email address.</p>
+  </div>
+  <pre class="case-code"><code>export function work(queue, handle) {
   while (queue.length) {
     try {
       handle(queue[0].body);
@@ -68,10 +76,6 @@ relatedCases:
   }
   return 0;
 }</code></pre>
-  </div>
-  <div class="tone-staff">
-    <p>Then an import created one customer without an email address.</p>
-  </div>
 <div class="case-check" data-check="spot">
   <p class="case-check__kind">Spot it</p>
   <p class="case-check__q">What stops the other invoices from being sent?</p>
@@ -95,13 +99,13 @@ relatedCases:
 <section class="case-chapter" data-chapter="demo">
   <h2>Run the queue</h2>
   <div class="tone-junior">
-    <p>A hundred invoices wait. The 37th has no email address.</p>
+    <p>A hundred invoices wait. The 37th has no email address. The demo stops after 1000 attempts.</p>
   </div>
   <div class="tone-mid">
-    <p>Tick the box to make the fault temporary instead, and watch both workers get through it.</p>
+    <p>A hundred invoices wait and the 37th has no email address. Tick the box to make the fault temporary instead, and watch both workers get through it. The demo stops after 1000 attempts.</p>
   </div>
   <div class="tone-staff">
-    <p>With a limit, the bad message is set aside after three tries and the other 99 go out.</p>
+    <p>A hundred invoices wait and the 37th can never be sent. With a limit, the bad message is set aside after three tries and the other 99 go out. Without one, the demo stops after 1000 attempts.</p>
   </div>
 
   {% demo {"title": "A hundred invoices: retry the front one for ever (broken) or set it aside after three tries (fixed)", "type": "toggle", "noscript": "<strong>Demo requires JavaScript.</strong> It runs a worker over a hundred invoices, one of which always fails, and counts how many are sent.", "broken": "Retry for ever", "fixed": "Limit tries", "label": "Showing: Limit tries"} %}{% enddemo %}
@@ -110,11 +114,21 @@ relatedCases:
 <section class="case-chapter" data-chapter="fe-depth">
   <h2>What a real queue gives you</h2>
   <div class="tone-junior">
-    <p>Managed queues count deliveries and can move a message to a dead letter queue after a set number.</p>
+    <p>Count the tries for each message. After a few, set it aside and go on. Managed queues can do this for you with a dead letter queue.</p>
   </div>
   <div class="tone-mid">
-    <p>The same idea in a few lines:</p>
-    <pre class="case-code"><code>export function workWithLimit(queue, handle, dead, limit = 3) {
+    <p>The code below limits the attempts and sets the message aside. Managed queues count deliveries and can move a message to a dead letter queue after a set number.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The loop below is the idea without a broker. A real queue needs these too.</p>
+    <ul>
+      <li><strong>Wait between tries.</strong> This sample retries at once. A real system waits longer each time, so that a failing dependency is not flooded.</li>
+      <li><strong>Order.</strong> Moving a message aside lets later ones pass it. Where order matters for one customer, hold back that customer only.</li>
+      <li><strong>Watch the pile.</strong> A dead letter queue that nobody reads is a place where work is lost slowly. Alert when it is not empty.</li>
+      <li><strong>Replay.</strong> After the fix, send the set aside messages through again. The handler must be safe to run twice.</li>
+    </ul>
+  </div>
+  <pre class="case-code"><code>export function workWithLimit(queue, handle, dead, limit = 3) {
   while (queue.length) {
     const job = queue.shift();
     try {
@@ -126,15 +140,6 @@ relatedCases:
     }
   }
 }</code></pre>
-  </div>
-  <div class="tone-staff">
-    <ul>
-      <li><strong>Wait between tries.</strong> This sample retries at once. A real system waits longer each time, so that a failing dependency is not flooded.</li>
-      <li><strong>Order.</strong> Moving a message aside lets later ones pass it. Where order matters for one customer, hold back that customer only.</li>
-      <li><strong>Watch the pile.</strong> A dead letter queue that nobody reads is a place where work is lost slowly. Alert when it is not empty.</li>
-      <li><strong>Replay.</strong> After the fix, send the set aside messages through again. The handler must be safe to run twice.</li>
-    </ul>
-  </div>
 </section>
 
 <section class="case-chapter" data-chapter="your-turn">
