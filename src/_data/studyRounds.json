@@ -342,5 +342,53 @@
         "answer": "The number of deliveries, which is each signal times everyone watching. Send these only to people looking at that chat, drop them under load because nothing is lost, and consider turning them off past some size. This is our design, not a published one."
       }
     ]
+  },
+  "scroll": {
+    "guide": {
+      "href": "/guides/frontend/the-frontend-design-round/",
+      "title": "The frontend system design round"
+    },
+    "questions": [
+      {
+        "ask": "A feed gets slower the longer someone scrolls. Why, and what do you do?",
+        "answer": "Every row stays in the page. Draw only the rows near the screen and hold the space of the others, or at least let the browser skip rendering what is off screen.",
+        "source": {
+          "name": "web.dev: virtualize long lists",
+          "url": "https://web.dev/articles/virtualize-long-lists-react-window"
+        }
+      },
+      {
+        "ask": "Offset or cursor pagination for a feed, and why?",
+        "answer": "A cursor. With offsets, items added or removed while someone is reading shift every position, so pages repeat or skip items. Offsets are fine for a list that does not move and needs page numbers.",
+        "source": {
+          "name": "Slack Engineering: evolving API pagination",
+          "url": "https://slack.engineering/evolving-api-pagination-at-slack/"
+        }
+      },
+      {
+        "ask": "Someone opens a post and presses back. What has to be true for them to land where they were?",
+        "answer": "The same posts have to be there before you set the position. Keep the loaded list and the top item outside the screen that is torn down. The browser's own restoring cannot help while the content is not yet there.",
+        "source": {
+          "name": "MDN: History.scrollRestoration",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/History/scrollRestoration"
+        }
+      },
+      {
+        "ask": "Does the browser stop content moving when something is added above what you are reading?",
+        "answer": "Often, through scroll anchoring, which became widely supported only recently. A list that removes and rebuilds its rows, or positions them itself, can defeat it, so test your own.",
+        "source": {
+          "name": "MDN: overflow-anchor",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/overflow-anchor"
+        }
+      },
+      {
+        "ask": "How does a screen reader user move through an endless feed?",
+        "answer": "The ARIA feed pattern gives each post an article with its position and set size, and lets Page Down and Page Up move between them. Do not rely on scrolling alone.",
+        "source": {
+          "name": "WAI-ARIA APG: feed pattern",
+          "url": "https://www.w3.org/WAI/ARIA/apg/patterns/feed/"
+        }
+      }
+    ]
   }
 }
