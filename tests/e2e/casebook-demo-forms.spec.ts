@@ -458,3 +458,10 @@ test('the-rating-the-form-never-sent: only the form associated element is sent',
     await expect(demo.locator('[data-out] strong')).toHaveText(data);
   }
 });
+
+test('the-card-that-added-a-column: only the span of declared columns keeps one column', async ({ page }) => {
+  for (const [state, columns] of [['broken', '2'], ['fixed', '1']] as const) {
+    const demo = await openDemo(page, 'the-card-that-added-a-column', state);
+    await expect(demo.locator('[data-out] strong')).toHaveText(columns);
+  }
+});

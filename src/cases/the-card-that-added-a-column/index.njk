@@ -1,0 +1,204 @@
+---
+description: "A card that spans two columns adds a second column on a narrow screen and squeezes its neighbours. Span the columns that exist."
+slug: the-card-that-added-a-column
+story: true
+relatedCases:
+  - slug: grid-auto-fr-trap
+  - slug: subgrid-alignment
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The card that added a column</h2>
+  <div class="tone-junior">
+    <p>
+      On a phone the cards should stack. One is wide, and one of the cards below it is squeezed into a narrow strip.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The grid fits one column here. The featured card still asks for <code>grid-column: span 2</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A responsive track list and a fixed span are two rules that were written apart and never tested together.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">One column fits, and a card asks to span two. What does the grid do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Shrinks the card to one</button>
+    <button class="case-check__opt" data-correct>Creates a second column</button>
+    <button class="case-check__opt">Ignores the whole rule</button>
+  </div>
+  <p class="case-check__why">An item placed past the last column makes an implicit one.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Columns you did not declare</h2>
+  <div class="tone-junior">
+    <p>
+      A grid can make new columns by itself when something does not fit in the ones you asked for.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The extra column is implicit and sized by its content, so it can be much narrower than the first.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      <code>1 / -1</code> means first line to last line of the explicit grid, so it can never add a track.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">implicitly created when items are placed outside the explicit grid</p>
+  <p class="case-pin__src">Source: <a href="https://www.w3.org/TR/css-grid-1/" rel="noopener noreferrer">CSS Grid: declaring the grid</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The offer on the small phone</h2>
+  <div class="tone-junior">
+    <p>
+      The people are invented. Nisha opened the shop on an older phone and the returns notice was squeezed into a narrow strip.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>The rule after the fix, when two columns is what the design wants:</p>
+    <pre class="case-code"><code>.shelf { container-type: inline-size; }
+
+@container (width &gt;= 320px) {
+  .featured { grid-column: span 2; }
+}</code></pre>
+    <p>
+      Here two 150px columns and an 8px gap need 308px, so 320px is safe.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They added a narrow container to the visual tests, not only a narrow window, because the same card sits in a sidebar on a desktop.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Why is the last card so narrow?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Its text is too long</button>
+    <button class="case-check__opt" data-correct>It sits in an extra column</button>
+    <button class="case-check__opt">The gap is too wide</button>
+  </div>
+  <p class="case-check__hint">How many columns did the grid end up with?</p>
+  <p class="case-check__why">The span added a column that you never declared, sized by its content.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A span of two (broken) vs. a span of all declared columns (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Count the columns</h2>
+  <div class="tone-junior">
+    <p>
+      Switch between the two and watch the last card.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The count and the width are read from your browser after layout.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The fix changes the design at wide sizes: the card takes the whole row. Use the container query if it should take two.
+    </p>
+  </div>
+
+  {% demo {"title":"A card spanning two columns in a narrow grid (broken) and one spanning the whole row (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows three cards in a narrow grid, with the number of columns.","broken":"span 2","fixed":"1 / -1","label":"Showing: 1 / -1"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Finding and preventing it</h2>
+  <div class="tone-junior">
+    <p>
+      The grid overlay in browser tools draws the columns, including the ones you did not ask for.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>getComputedStyle(grid).gridTemplateColumns</code> lists every column, so a test can count them.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Rows are implicit all the time and that is fine. An implicit column in a layout meant to reflow is nearly always a mistake.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What does 1 / -1 cover?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>All declared columns</button>
+    <button class="case-check__opt">Exactly two columns</button>
+    <button class="case-check__opt">Only the last column</button>
+  </div>
+  <p class="case-check__why">From the first line to the last explicit line.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What sizes the extra column?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The first column</button>
+    <button class="case-check__opt" data-correct>Its own content</button>
+    <button class="case-check__opt">The container query</button>
+  </div>
+  <p class="case-check__why">Implicit columns are auto sized by default.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Which test would catch this?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A wide screenshot</button>
+    <button class="case-check__opt">A check of the colours</button>
+    <button class="case-check__opt" data-correct>A narrow container</button>
+  </div>
+  <p class="case-check__why">The fault needs less than two columns of room.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Check wide items on narrow screens.</div>
+        <div class="tone-mid">Do not span more columns than might exist.</div>
+        <div class="tone-staff">Test components by container width.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
