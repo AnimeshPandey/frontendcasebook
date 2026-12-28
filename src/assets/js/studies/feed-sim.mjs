@@ -68,7 +68,10 @@ export function apply(state, action) {
     s.log.push(`Said: not interested in ${topic}`);
     if (s.clear) s.got = s.got.filter((g) => s.shown.includes(g) || post(g).topic !== topic);
   }
-  if (verb === 'undo' && s.marked.length) s.log.push(`Took back: ${post(s.marked.pop()).topic}`);
+  if (verb === 'undo' && s.marked.length) {
+    const { topic } = post(s.marked.pop());
+    s.log.push(muted(s).has(topic) ? `Took back one mark: ${topic} stays off` : `Took back: ${topic}`);
+  }
   if (upcoming(s).length < 2) request(s);
   return s;
 }

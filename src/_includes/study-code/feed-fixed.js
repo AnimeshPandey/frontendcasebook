@@ -30,7 +30,7 @@ function createFeed(server) {
     },
     undo(id) {
       const topic = marked.get(id);
-      marked.delete(id);
+      if (!marked.delete(id)) return;
       if (!unwanted(topic)) server.signal(topic, true);
     },
     screen() {
