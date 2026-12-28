@@ -28,9 +28,9 @@ Large customers want one place to manage who can use what. Single sign-on lets t
 
 - **The parts.** The customer runs the identity provider. Your product is the service provider.
 - **SAML.** The provider sends a signed XML assertion through the browser, saying who the person is, for which service and until when. OpenID Connect does a similar job with signed JSON.
-- **Checks.** Signature by the key you were given, audience, time window, a match with a request you made, and no second use.
+- **Checks.** Signature by the key you were given, audience, time window, a match with a request this browser started, used once, the right issuer and destination, and no second use.
 - **SCIM.** A REST interface for users and groups. The customer's system calls yours.
-- **Switching off.** A user has an `active` value. Setting it to false must end what that person can do, including open sessions and tokens.
+- **Switching off.** A user has an `active` value. Setting it to false must end what that person can do, including open sessions and tokens. A delete request must end access too.
 
 Save this as `assert.mjs`.
 
@@ -78,7 +78,7 @@ session check alone: true
 session and user check: false
 ```
 
-Each refusal is a separate check. The last two lines show why switching a user off has to reach their sessions.
+Each refusal is a separate check. The sample keeps one list of requests to stay short. In your product, tie each request to the browser that started it and remove it once answered. The last two lines show why switching a user off has to reach their sessions.
 
 ## Where it breaks in production
 
@@ -104,7 +104,7 @@ Each refusal is a separate check. The last two lines show why switching a user o
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** It acts when someone signs in. A person removed from the directory may still have a session or a token in your product. Provisioning or short sessions close that gap.
+**Strong answer.** It acts when someone signs in. A person removed from the directory may still have a session or a token in your product. Provisioning must end sessions and revoke tokens and keys. Short lifetimes only narrow the gap.
 
 **Follow-ups**
 

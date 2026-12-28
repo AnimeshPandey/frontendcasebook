@@ -24,7 +24,7 @@ A model that accepts images reads screenshots, photos and scanned forms without 
 ## How it works
 
 - **Patches.** Claude cuts an image into squares of 28 by 28 pixels and counts one visual token for each.
-- **Limits.** An image over the model's limit for long edge or visual tokens is scaled down first. The limits differ by model.
+- **Limits.** An image over the model's limit for long edge or visual tokens is scaled down first. The limits differ by model. Screenshots returned through the computer use tools are rejected instead, so resize those yourself.
 - **Order.** Claude works best when images come before the text that asks about them.
 - **PDFs.** Each page is read as an image and as extracted text. Anthropic puts the text at 1,500 to 3,000 tokens a page, with the image on top.
 - **Untrusted content.** Words inside an image are input like any other, and can be written to steer the model.
@@ -118,7 +118,7 @@ Halving the width and the height takes roughly a quarter of the tokens, which ma
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** Count tokens per step, lower the resolution where detail is not needed, keep only recent screenshots, use the page's text or accessibility tree where there is one, and cache the stable prefix.
+**Strong answer.** Count tokens per step, lower the resolution where detail is not needed, drop old screenshots in batches so the cache survives, use the page's text or accessibility tree where there is one, and cache the stable prefix.
 
 **Follow-ups**
 
@@ -135,7 +135,7 @@ Halving the width and the height takes roughly a quarter of the tokens, which ma
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** Injected instructions in text or images. Separate reading from acting, give the reader no tools, require approval for actions, and limit what data can leave. Filtering helps and is not enough.
+**Strong answer.** Injected instructions in text or images. Separate reading from acting, give the reader no tools, treat what the reader returns as untrusted and pass on only checked fields, require approval for actions, and limit what data can leave. Filtering helps and is not enough.
 
 **Follow-ups**
 

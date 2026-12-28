@@ -27,7 +27,7 @@ A voice agent listens, decides when the caller has finished, answers aloud and s
 
 ## How it works
 
-- **Two designs.** One model takes speech in and gives speech out. A chained pipeline turns speech to text, runs your agent, then turns text to speech, and lets you inspect the text between the stages.
+- **Designs.** This guide compares two. One model takes speech in and gives speech out. A chained pipeline turns speech to text, runs your agent, then turns text to speech, and lets you inspect the text between the stages. Some providers also offer a live voice model that hands the work to a separate backend.
 - **Turn detection.** Voice activity detection decides when a turn ends. One kind waits for a stretch of silence. Another also judges from the words whether the person has finished.
 - **Interruption.** When the caller starts speaking, stop the reply.
 - **What was heard.** The history should hold the words that were played, not all the words that were generated.
@@ -87,7 +87,7 @@ The setting that keeps this caller in one turn also makes them wait longest for 
 
 - **A pause read as the end.** The caller stops to think and the agent talks over them.
 - **A long wait after every sentence.** Raising the silence setting avoids that and makes each reply later.
-- **The model remembers what nobody heard.** After an interruption it may rely on a sentence that was never played. With WebSocket your client stops playback and truncates the history.
+- **The model remembers what nobody heard.** After an interruption it may rely on a sentence that was never played. With WebSocket your client stops playback and truncates the history. With WebRTC the server does it. The audio is cut by time, so do not expect the exact words that were heard, as the small sample here assumes.
 - **Noise.** A television or a second voice starts a turn. Tune the threshold on recordings from where the product is used.
 - **Acting on a misheard word.** Read back names, numbers and dates, and ask for approval before anything that is hard to undo.
 

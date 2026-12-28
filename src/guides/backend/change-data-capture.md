@@ -116,7 +116,7 @@ Polling kept a row that was deleted and never saw the slow one. The log has both
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** Likely late commits: the timestamp is set before the commit, and the job has already moved past it. Deletes are invisible too. Read the log, or overlap the window and make applying safe to repeat.
+**Strong answer.** Likely late commits: the timestamp is set before the commit, and the job has already moved past it. Deletes are invisible too. Read the log. An overlap only narrows the gap and does nothing for deletes.
 
 **Follow-ups**
 
@@ -133,7 +133,7 @@ Polling kept a row that was deleted and never saw the slow one. The log has both
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** The consumer stopped or fell behind, so the slot holds the log. Restart or drop the slot knowingly, add limits and alerts, and plan the fresh snapshot that dropping it requires.
+**Strong answer.** The consumer stopped or fell behind, so the slot holds the log, or it watches quiet tables while the server writes heavily elsewhere, so its position never moves. Check the slot position, use a heartbeat for quiet tables, and alert on lag. Dropping the slot, or a size limit on it, frees the disk but loses changes and needs a new snapshot.
 
 **Follow-ups**
 
