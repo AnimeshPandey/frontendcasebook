@@ -10,6 +10,7 @@ const PAGES = process.env.PAGES ? process.env.PAGES.split(",") : [
   '/errors/',
   '/incidents/',
   '/incidents/blank-screen-after-deploy/',
+  '/incidents/filter-that-takes-half-a-second/',
   '/phone/',
   '/hydration-two-trees/',
   '/ab-test-peeking/',
