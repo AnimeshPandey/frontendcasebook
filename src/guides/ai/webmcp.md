@@ -2,7 +2,7 @@
 title: "WebMCP: tools on your page for browser agents"
 description: "Offering actions to a browser agent: what Chrome ships today, what the newer spec changes and why your function must check every argument."
 order: 11
-checked: 2026-12-27
+checked: 2026-12-29
 sources:
   - name: "Chrome: WebMCP"
     url: https://developer.chrome.com/docs/ai/webmcp
@@ -34,7 +34,7 @@ You register a tool with a name, a description, a JSON Schema for its input and 
 
 Chrome's documented entry point is `document.modelContext`. The draft dated 24 December 2026 has moved to `window.toolManager`, replaces the yes or no annotations with named values, and moves the description and schemas into `naturalLanguageProperties`. A tool registered without that object is not shown to the browser's agent, so renaming the entry point is not enough. Chrome 159 has no `window.toolManager`.
 
-On 24 December Chrome also posted its intent to ship the new API in Chrome 162, and has asked to keep the old trial running until Chrome 166. An intent is a request, not a release. Keep registration in one place so you can follow the change.
+On 24 December Chrome also posted its intent to ship the new API in Chrome 162, and has approval to keep the old trial running until Chrome 166. An intent to ship is a request, not a release. Keep registration in one place so you can follow the change.
 
 Save this as `tools.mjs`:
 
