@@ -13,6 +13,7 @@
   var safe = probe('padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)');
   var zoomed = { 15: 'not tried yet', 16: 'not tried yet' };
   var vv = window.visualViewport;
+  var restored = false;
 
   function px(n) { return Math.round(n) + ' px'; }
   function yes(v) { return v ? 'yes' : 'no'; }
@@ -43,6 +44,15 @@
         ['Screen', screen.width + ' × ' + px(screen.height)],
         ['Device pixel ratio', String(Math.round(devicePixelRatio * 100) / 100)],
         ['Widest colour gamut', ['rec2020', 'p3', 'srgb'].filter(function (g) { return mq('(color-gamut: ' + g + ')'); })[0] || 'unknown'],
+      ],
+      install: [
+        ['Opened as', ['fullscreen', 'standalone', 'minimal-ui'].filter(function (m) { return mq('(display-mode: ' + m + ')'); })[0] || (navigator.standalone ? 'standalone' : 'a browser tab')],
+        ['Install prompt event', yes('onbeforeinstallprompt' in window)],
+        ['Service workers', yes('serviceWorker' in navigator)],
+        ['Push', yes('PushManager' in window)],
+        ['Notification permission', window.Notification ? Notification.permission : 'not available here'],
+        ['App icon badge', yes('setAppBadge' in navigator)],
+        ['Back and forward cache', restored ? 'this view came from it' : 'go to another page and back to test'],
       ],
       settings: [
         ['Reduce motion', yes(mq('(prefers-reduced-motion: reduce)'))],
@@ -81,6 +91,12 @@
     queued = true;
     requestAnimationFrame(function () { queued = false; draw(); });
   }
+
+  window.addEventListener('pageshow', function (event) {
+    if (!event.persisted) return;
+    restored = true;
+    draw();
+  });
 
   [window, vv].forEach(function (target) {
     if (!target) return;
