@@ -400,3 +400,11 @@ test('the-customer-name-that-calculated: the name must arrive as text', async ({
     await expect(demo.locator('[data-out]')).toContainText('-40 as number');
   }
 });
+
+test('the-release-that-waited-for-an-old-tab: only the closing tab lets the upgrade through', async ({ page }) => {
+  for (const [state, words] of [['broken', 'was blocked'], ['fixed', 'opened at once']] as const) {
+    const demo = await openDemo(page, 'the-release-that-waited-for-an-old-tab', state);
+    await demo.getByRole('button', { name: 'Open the new version' }).click();
+    await expect(demo.locator('[data-out]')).toContainText(words);
+  }
+});
