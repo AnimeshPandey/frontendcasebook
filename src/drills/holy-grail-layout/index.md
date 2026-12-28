@@ -11,7 +11,7 @@ answerFile: answer.css
 
 ## The task
 
-The page has `.page` holding `header`, `nav`, `main`, `aside` and `footer`. Write the CSS. Header and footer span the full width. In between, `nav` and `aside` are 150px wide and `main` takes the rest, with no gaps. The footer sits at the bottom even when content is short (`.page` is at least 400px tall). When `.page` is narrower than 500px, everything stacks in one column in source order. Respond to the width of `.page`, not of the window.
+The page has `.page`, inside a `.frame` you may also style, holding `header`, `nav`, `main`, `aside` and `footer`. Write the CSS. Header and footer span the full width. In between, `nav` and `aside` are 150px wide and `main` takes the rest, with no gaps. The footer sits at the bottom even when content is short (`.page` is at least 400px tall). When `.page` is narrower than 500px, everything stacks in one column in source order. Respond to the width of `.page`, not of the window.
 
 {% practice 'drills/holy-grail-layout/files', 'solve' %}
 

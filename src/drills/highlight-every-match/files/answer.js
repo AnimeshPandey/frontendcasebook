@@ -7,7 +7,7 @@ export function highlight(root, query) {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const nodes = [];
   while (walker.nextNode()) {
-    if (!walker.currentNode.parentElement.closest('script, style')) nodes.push(walker.currentNode);
+    if (!walker.currentNode.parentElement.closest('script, style, textarea, svg')) nodes.push(walker.currentNode);
   }
   let count = 0;
   for (const node of nodes) {

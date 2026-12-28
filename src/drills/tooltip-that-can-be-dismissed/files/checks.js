@@ -42,6 +42,10 @@ export default [
       move('pointerleave');
       await t.tick(200);
       t.equal(tip.hidden, true, 'after leaving');
+      save.focus();
+      move('pointerleave');
+      await t.tick(300);
+      t.equal(tip.hidden, false, 'focus keeps it open');
     },
   },
 ];

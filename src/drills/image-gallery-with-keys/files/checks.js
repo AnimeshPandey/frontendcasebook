@@ -7,7 +7,7 @@ export default [
       document.body.append(root);
       const src = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==';
       window.answer.mount(root, [{ src, alt: 'Red barn' }, { src, alt: 'Blue door' }, { src, alt: 'Green hill' }]);
-      const shown = () => [t.name(root.querySelector('img')), t.text(t.get('status', undefined, root))].join(', ');
+      const shown = () => [t.name([...root.querySelectorAll('img')].find((img) => !img.closest('button'))), t.text(t.get('status', undefined, root))].join(', ');
       t.equal(shown(), 'Red barn, 1 of 3', 'at first');
       await t.click(t.get('button', 'Previous', root));
       t.equal(shown(), 'Green hill, 3 of 3', 'wrapping back');
@@ -28,11 +28,11 @@ export default [
       window.answer.mount(root, [{ src, alt: 'A' }, { src, alt: 'B' }]);
       t.get('button', 'Next', root).focus();
       await t.press('ArrowRight');
-      t.equal(t.name(root.querySelector('img')), 'B', 'right');
+      t.equal(t.name([...root.querySelectorAll('img')].find((img) => !img.closest('button'))), 'B', 'right');
       await t.press('ArrowRight');
-      t.equal(t.name(root.querySelector('img')), 'A', 'wraps');
+      t.equal(t.name([...root.querySelectorAll('img')].find((img) => !img.closest('button'))), 'A', 'wraps');
       await t.press('ArrowLeft');
-      t.equal(t.name(root.querySelector('img')), 'B', 'left');
+      t.equal(t.name([...root.querySelectorAll('img')].find((img) => !img.closest('button'))), 'B', 'left');
     },
   },
 ];

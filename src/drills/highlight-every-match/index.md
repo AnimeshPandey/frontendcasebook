@@ -10,7 +10,7 @@ screen: true
 
 ## The task
 
-Write `highlight(root, query)`: wrap every occurrence of `query` in the text under `root` in a `mark` element, ignoring case, and return how many. Do not touch markup: elements, attributes and listeners must survive. Skip `script` and `style`. A new call first removes the old marks. An empty query only removes them. A match split across two elements need not be found.
+Write `highlight(root, query)`: wrap every occurrence of `query` in the text under `root` in a `mark` element, ignoring case, and return how many. Do not touch markup: elements, attributes and listeners must survive. Skip `script`, `style`, `textarea` and anything inside SVG. A new call first removes the old marks. An empty query only removes them. A match split across two elements need not be found.
 
 {% practice 'drills/highlight-every-match/files', 'solve' %}
 

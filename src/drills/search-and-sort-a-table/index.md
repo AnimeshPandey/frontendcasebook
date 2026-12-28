@@ -10,7 +10,7 @@ screen: true
 
 ## The task
 
-Write `mount(root, people)` for `{ name, age }` records: a search box labelled `Search by name`, and a table with column headers `Name` and `Age`, each holding a button. Typing filters rows by name, ignoring case. A header button sorts by that column, ascending first, then descending on the next press. The sorted `th` has `aria-sort`. A status says `n of m people`. Sorting and filtering work together. Do not change `people`.
+Write `mount(root, people)` for `{ name, age }` records: a search box labelled `Search by name`, and a table with column headers `Name` and `Age`, each holding a button. Typing filters rows by name, ignoring case, and names also sort ignoring case. A header button sorts by that column, ascending first, then descending on the next press. The sorted `th` has `aria-sort`. A status says `n of m people`. Sorting and filtering work together. Do not change `people`.
 
 {% practice 'drills/search-and-sort-a-table/files', 'solve' %}
 

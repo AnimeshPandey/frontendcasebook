@@ -5,8 +5,7 @@ export function mount(root, images) {
   const buttons = images.map((image, i) => {
     const button = thumbs.appendChild(document.createElement('button'));
     button.type = 'button';
-    button.textContent = i + 1;
-    button.setAttribute('aria-label', `Show ${image.alt}`);
+    button.textContent = `Show ${image.alt}`;
     button.addEventListener('click', () => show(i));
     return button;
   });

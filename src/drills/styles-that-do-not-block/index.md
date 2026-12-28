@@ -34,6 +34,6 @@ Delete the entry in the error handler so that a retry is possible.
 <details>
 <summary>Talk it through</summary>
 
-Deferring CSS risks a flash of unstyled or moving content, so inline what the first screen needs and defer the rest. The `onload` swap needs script, so give a `noscript` fallback in real pages, and check your Content Security Policy allows the handler.
+Deferring CSS risks a flash of unstyled or moving content, so inline what the first screen needs and defer the rest. The swap needs script, so give a `noscript` fallback in real pages. Written as an `onload` attribute in HTML, a strict Content Security Policy blocks it; setting the handler from a script, as here, is fine.
 
 </details>

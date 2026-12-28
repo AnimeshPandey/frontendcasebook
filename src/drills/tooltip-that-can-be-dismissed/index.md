@@ -10,7 +10,7 @@ screen: true
 
 ## The task
 
-Write `attach(button, text)`. It adds a tooltip element with role `tooltip` after the button, linked with `aria-describedby`, hidden at first. It shows on focus and on pointer enter, and hides on blur, on pointer leave after 100 ms, and on Escape. Moving the pointer onto the tooltip within that time keeps it open.
+Write `attach(button, text)`. It wraps the button in a `span` and adds a tooltip element with role `tooltip` after it inside the wrapper, listed in the button `aria-describedby` without removing what is there. Show and hide it with the `hidden` attribute; it starts hidden. It shows on focus and when the pointer enters the wrapper. It hides on blur, on Escape, and 100 ms after the pointer leaves the wrapper unless the button still has focus. Coming back within that time keeps it open.
 
 {% practice 'drills/tooltip-that-can-be-dismissed/files', 'solve' %}
 
@@ -35,6 +35,6 @@ Keep the hide timer id and clear it on enter.
 <details>
 <summary>Talk it through</summary>
 
-WCAG 1.4.13 asks that content shown on hover or focus can be dismissed, hovered and stays until then. Touch has no hover, so a tooltip must never hold the only copy of something needed. The popover attribute and anchor positioning can take over placement.
+WCAG 1.4.13 asks that content shown on hover or focus can be dismissed and hovered, and stays until hover or focus leaves, it is dismissed, or it stops being true. Touch has no hover, so a tooltip must never hold the only copy of something needed. The popover attribute and anchor positioning can take over placement.
 
 </details>

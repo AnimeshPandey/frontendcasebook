@@ -34,6 +34,6 @@ Fonts are fetched in anonymous CORS mode, so the preload must match or the file 
 <details>
 <summary>Talk it through</summary>
 
-Preconnect pays for a connection you will certainly use. Preload is for something this page needs now that the parser finds late. Prefetch is a low priority guess about the next page. Every unused preload competes with what matters, so measure before and after.
+Preconnect pays for a connection you will certainly use, and one for fonts needs `crossorigin` too. Preload is for something this page needs now that the parser finds late. Prefetch is a low priority guess about the next page. Every unused preload competes with what matters, so measure before and after.
 
 </details>

@@ -9,7 +9,7 @@ export function attach(button, text) {
   tip.textContent = text;
   tip.hidden = true;
   wrap.append(button, tip);
-  button.setAttribute('aria-describedby', tip.id);
+  button.setAttribute('aria-describedby', [button.getAttribute('aria-describedby'), tip.id].filter(Boolean).join(' '));
   let timer;
   const show = () => {
     clearTimeout(timer);
@@ -23,7 +23,7 @@ export function attach(button, text) {
   button.addEventListener('blur', hide);
   wrap.addEventListener('pointerenter', show);
   wrap.addEventListener('pointerleave', () => {
-    timer = setTimeout(hide, 100);
+    if (button.ownerDocument.activeElement !== button) timer = setTimeout(hide, 100);
   });
   button.ownerDocument.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') hide();

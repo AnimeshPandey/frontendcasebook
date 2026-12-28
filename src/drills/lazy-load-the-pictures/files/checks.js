@@ -11,7 +11,7 @@ export default [
       const seen = { watched: new Set(), stopped: false };
       let report;
       class Fake {
-        constructor(callback, options) { report = callback; seen.margin = options.rootMargin; }
+        constructor(callback, options) { report = (entries) => callback(entries, this); seen.margin = options.rootMargin; }
         observe(el) { seen.watched.add(el); }
         unobserve(el) { seen.watched.delete(el); }
         disconnect() { seen.stopped = true; }
@@ -21,7 +21,7 @@ export default [
       report([{ target: a, isIntersecting: true }, { target: b, isIntersecting: false }]);
       t.equal([a.getAttribute('src') === src, a.hasAttribute('data-src'), b.hasAttribute('src'), seen.watched.size], [true, false, false, 1], 'after a comes near');
       stop();
-      t.equal(seen.stopped, true, 'stopped');
+      t.ok(seen.stopped || seen.watched.size === 0, 'stopped watching');
     },
   },
   {
