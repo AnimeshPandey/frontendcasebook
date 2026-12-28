@@ -13,6 +13,7 @@ Each todo is `{ userId, title, done }`. Write `groupByUser(todos)` returning `[{
 
 {% practice 'drills/group-todos-by-person/files', 'solve' %}
 
+
 ## Help
 
 <details>

@@ -10,6 +10,9 @@ for (const slug of slugs) {
   test(`${slug}: the starter fails and the solution passes`, async ({ page }) => {
     test.setTimeout(120_000);
     await page.goto(`/drills/${slug}/`);
+    // The template engine can swallow the blank line Markdown needs, leaving a heading as literal text.
+    await expect(page.getByRole('heading', { name: 'Help', exact: true })).toBeVisible();
+    await expect(page.locator('.article__body')).not.toContainText('## ');
     await page.getByRole('button', { name: 'Try it here' }).click();
     const block = page.locator('[data-practice]');
     await expect(block.locator('.cm-content')).toBeVisible();

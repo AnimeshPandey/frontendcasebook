@@ -13,6 +13,7 @@ A booking is `[start, end]` with `start < end`. Write `merge(bookings)` that ret
 
 {% practice 'drills/merge-overlapping-bookings/files', 'solve' %}
 
+
 ## Help
 
 <details>

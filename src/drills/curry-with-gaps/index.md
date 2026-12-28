@@ -13,6 +13,7 @@ Write `curry(fn, count = fn.length)` as before, and export `_`, a placeholder. A
 
 {% practice 'drills/curry-with-gaps/files', 'solve' %}
 
+
 ## Help
 
 <details>

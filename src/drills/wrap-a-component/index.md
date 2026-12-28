@@ -13,6 +13,7 @@ A component here is a function from props to a string. Write `withLoading(Compon
 
 {% practice 'drills/wrap-a-component/files', 'solve' %}
 
+
 ## Help
 
 <details>

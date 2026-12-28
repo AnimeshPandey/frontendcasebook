@@ -13,6 +13,7 @@ Write `nextPalindrome(n)` for a whole number `n` from 0 up to `10 ** 14`: the sm
 
 {% practice 'drills/next-palindrome-number/files', 'solve' %}
 
+
 ## Help
 
 <details>

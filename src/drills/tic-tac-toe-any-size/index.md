@@ -14,6 +14,7 @@ Write `mount(root, size)`: a `size` by `size` board of buttons and a status with
 
 {% practice 'drills/tic-tac-toe-any-size/files', 'solve' %}
 
+
 ## Help
 
 <details>

@@ -13,6 +13,7 @@ Write `watchTimeouts(scope)`, where `scope` has `setTimeout` and `clearTimeout`.
 
 {% practice 'drills/clear-every-timeout/files', 'solve' %}
 
+
 ## Help
 
 <details>

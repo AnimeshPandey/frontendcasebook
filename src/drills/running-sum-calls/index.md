@@ -13,6 +13,7 @@ Write `sum` so that `sum(1)(2)(3)()` is 6. Each call with a number returns a new
 
 {% practice 'drills/running-sum-calls/files', 'solve' %}
 
+
 ## Help
 
 <details>

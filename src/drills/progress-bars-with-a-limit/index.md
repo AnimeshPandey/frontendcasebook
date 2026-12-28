@@ -14,6 +14,7 @@ Write `mount(root, { limit, duration })`. A button `Add download` adds a progres
 
 {% practice 'drills/progress-bars-with-a-limit/files', 'solve' %}
 
+
 ## Help
 
 <details>

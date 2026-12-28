@@ -14,6 +14,7 @@ Write `mount(root, people)` for `{ name, age }` records: a search box labelled `
 
 {% practice 'drills/search-and-sort-a-table/files', 'solve' %}
 
+
 ## Help
 
 <details>

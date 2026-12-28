@@ -13,6 +13,7 @@ Write `hint(doc, { kind, url, as, type })` that adds a `link` to `doc.head` and 
 
 {% practice 'drills/hint-the-browser-early/files', 'solve' %}
 
+
 ## Help
 
 <details>

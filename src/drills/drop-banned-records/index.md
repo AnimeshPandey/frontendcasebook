@@ -13,6 +13,7 @@ order: 36
 
 {% practice 'drills/drop-banned-records/files', 'solve' %}
 
+
 ## Help
 
 <details>

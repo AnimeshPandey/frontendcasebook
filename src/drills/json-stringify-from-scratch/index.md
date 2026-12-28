@@ -13,6 +13,7 @@ Write `stringify(value)` that matches `JSON.stringify(value)` with one argument,
 
 {% practice 'drills/json-stringify-from-scratch/files', 'solve' %}
 
+
 ## Help
 
 <details>

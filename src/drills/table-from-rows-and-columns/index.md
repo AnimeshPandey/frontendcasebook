@@ -14,6 +14,7 @@ Write `mount(root, rows, columns, zigzag)`: a `table` with a `caption` of `rows 
 
 {% practice 'drills/table-from-rows-and-columns/files', 'solve' %}
 
+
 ## Help
 
 <details>

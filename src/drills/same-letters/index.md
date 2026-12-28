@@ -13,6 +13,7 @@ Write `isAnagram(a, b)` that is true when both use the same letters the same num
 
 {% practice 'drills/same-letters/files', 'solve' %}
 
+
 ## Help
 
 <details>

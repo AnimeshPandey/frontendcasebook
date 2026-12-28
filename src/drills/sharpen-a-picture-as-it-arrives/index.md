@@ -13,6 +13,7 @@ Write `progressive(img, fullSrc, Loader = Image)`. The `img` already shows a pla
 
 {% practice 'drills/sharpen-a-picture-as-it-arrives/files', 'solve' %}
 
+
 ## Help
 
 <details>

@@ -14,6 +14,7 @@ Write `infinite({ list, sentinel, status, loadPage, Observer = window.Intersecti
 
 {% practice 'drills/load-more-as-you-scroll/files', 'solve' %}
 
+
 ## Help
 
 <details>

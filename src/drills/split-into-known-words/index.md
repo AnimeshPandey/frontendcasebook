@@ -13,6 +13,7 @@ Write `canSplit(text, words)`: true if `text` can be cut into pieces that are al
 
 {% practice 'drills/split-into-known-words/files', 'solve' %}
 
+
 ## Help
 
 <details>

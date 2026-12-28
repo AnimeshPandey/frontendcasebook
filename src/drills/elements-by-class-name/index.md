@@ -13,6 +13,7 @@ Write `byClass(root, names)` that returns an array of the descendants of `root`,
 
 {% practice 'drills/elements-by-class-name/files', 'solve' %}
 
+
 ## Help
 
 <details>

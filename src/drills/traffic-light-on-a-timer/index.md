@@ -14,6 +14,7 @@ Write `mount(root, times = { red: 3000, green: 2000, yellow: 1000 })`. Show a `s
 
 {% practice 'drills/traffic-light-on-a-timer/files', 'solve' %}
 
+
 ## Help
 
 <details>

@@ -14,6 +14,7 @@ Write `mount(root, images)` for `{ src, alt }` records: one large `img`, buttons
 
 {% practice 'drills/image-gallery-with-keys/files', 'solve' %}
 
+
 ## Help
 
 <details>

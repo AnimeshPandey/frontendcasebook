@@ -14,6 +14,7 @@ Write `mount(root, search, delay = 300)`. It renders a `combobox` labelled `Sear
 
 {% practice 'drills/typeahead-that-stays-right/files', 'solve' %}
 
+
 ## Help
 
 <details>
