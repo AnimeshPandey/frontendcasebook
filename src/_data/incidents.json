@@ -1,0 +1,387 @@
+[
+ {
+  "slug": "blank-screen-after-deploy",
+  "title": "The blank screen after the deploy",
+  "description": "A made up incident: some people see a blank page fifteen minutes after a release. Read the evidence and choose what to do.",
+  "lede": "Version 2.40 went out at 13:55. Support says some people see a blank page when they open Reports.",
+  "steps": [
+   {
+    "at": "14:10",
+    "evidence": [
+     "The error tracker shows \"Failed to fetch dynamically imported module\", from none to 300 in 15 minutes.",
+     "The failing files are chunks from version 2.39.",
+     "New visitors see no errors."
+    ],
+    "question": "What is the most likely cause?",
+    "choices": [
+     {
+      "label": "The new release shipped a broken build of the Reports component",
+      "good": false,
+      "outcome": "A broken component would fail for new visitors too, and the failing files belong to the old version."
+     },
+     {
+      "label": "Tabs opened before the deploy are asking for files that the deploy removed",
+      "good": true,
+      "outcome": "The page in memory still names the old chunks. The deploy removed them, so the request fails when the person first opens that screen."
+     },
+     {
+      "label": "The content delivery network is failing for people in one region",
+      "good": false,
+      "outcome": "Worth checking if new files failed too. Here only old file names fail."
+     }
+    ]
+   },
+   {
+    "at": "14:18",
+    "evidence": [
+     "The pipeline deletes the previous build on every deploy.",
+     "Rolling back takes 4 minutes.",
+     "The 2.39 build is still in the artifact store."
+    ],
+    "question": "What do you do first?",
+    "choices": [
+     {
+      "label": "Roll back to 2.39 until the cause is clear",
+      "good": false,
+      "outcome": "A rollback removes the 2.40 files, so everyone who has loaded 2.40 now gets the same error. The problem moves to another group."
+     },
+     {
+      "label": "Ask support to tell everyone who writes in to refresh their page",
+      "good": false,
+      "outcome": "It helps the people who write in. Everyone else still sees a blank page. Say it as well, and fix it."
+     },
+     {
+      "label": "Restore the 2.39 script files and keep the 2.40 HTML",
+      "good": true,
+      "outcome": "Hashed names do not collide, so both sets can be served. Copy the hashed files only, not the old index.html. Old tabs work again and new tabs are untouched."
+     }
+    ]
+   },
+   {
+    "at": "14:30",
+    "evidence": [
+     "The errors have stopped.",
+     "The app does nothing when an import fails: the screen stays blank."
+    ],
+    "question": "Which change stops this happening again?",
+    "choices": [
+     {
+      "label": "Keep old files for a while and handle a failed import",
+      "good": true,
+      "outcome": "Old tabs keep working, and if a file is ever missing the app can reload once. Vite emits a vite:preloadError event for this. Guard the reload so that a broken file cannot reload the page forever, and serve the HTML with Cache-Control: no-cache so a reload gets the new names."
+     },
+     {
+      "label": "Retry the same import three times, waiting a little longer each time",
+      "good": false,
+      "outcome": "A deleted file stays deleted. Some browsers also remember the failure, so the same import keeps failing until the page reloads."
+     },
+     {
+      "label": "Ship all the code as one bundle so that no lazy file can go missing",
+      "good": false,
+      "outcome": "No lazy files means no missing files, and every visitor downloads everything. It trades a rare error for a slow start."
+     }
+    ]
+   },
+   {
+    "at": "Next day",
+    "evidence": [
+     "The incident review is this afternoon.",
+     "Every release test had passed. Each one starts by loading a fresh page."
+    ],
+    "question": "Which finding is the most useful to write down?",
+    "choices": [
+     {
+      "label": "The deployer did not warn support",
+      "good": false,
+      "outcome": "It names a person for something the system allowed. The next deploy by anyone does the same."
+     },
+     {
+      "label": "Monitoring should have paged the on call engineer much sooner than it did",
+      "good": false,
+      "outcome": "Worth a ticket. Faster paging would not have prevented it."
+     },
+     {
+      "label": "The deploy removes files that open pages still need",
+      "good": true,
+      "outcome": "It names a cause you can change, and it explains why the tests missed it."
+     }
+    ]
+   }
+  ],
+  "debrief": [
+   "A release is not one moment. Old pages live on for hours or days.",
+   "Before a rollback, ask what people who already have the new version will meet."
+  ],
+  "sources": [
+   [
+    "Vite: Load error handling",
+    "https://vite.dev/guide/build"
+   ],
+   [
+    "Google SRE: Postmortem culture",
+    "https://sre.google/sre-book/postmortem-culture/"
+   ]
+  ],
+  "cases": [
+   "deploy-skew-chunk-404",
+   "service-worker-stale"
+  ],
+  "checked": "2026-12-28"
+ },
+ {
+  "slug": "errors-only-some-people-get",
+  "title": "The errors only some people get",
+  "description": "A made up incident: a flag goes from 10 to 50 percent and checkout starts failing. Turning it off does not fix everything.",
+  "lede": "A new price panel sits behind a flag. The error rate on checkout is climbing.",
+  "steps": [
+   {
+    "at": "11:05",
+    "evidence": [
+     "The error is \"Cannot read properties of undefined (reading 'currency')\".",
+     "Nothing has been released for two days.",
+     "The flag went from 10% to 50% an hour ago."
+    ],
+    "question": "What do you check first?",
+    "choices": [
+     {
+      "label": "Whether the errors have the flag on",
+      "good": true,
+      "outcome": "If nearly all of them do, you have a suspect within a minute, and a group to compare against."
+     },
+     {
+      "label": "Whether the last release should be rolled back to be safe",
+      "good": false,
+      "outcome": "Nothing was released. Putting old code back is a change with no reason behind it."
+     },
+     {
+      "label": "Where in the code to add a check for a missing currency value",
+      "good": false,
+      "outcome": "You do not yet know why it is missing, and a deploy takes longer than a flag."
+     }
+    ]
+   },
+   {
+    "at": "11:09",
+    "evidence": [
+     "Almost every error has the flag on."
+    ],
+    "question": "What now?",
+    "choices": [
+     {
+      "label": "Find the faulty line in the panel, fix it and deploy the fix",
+      "good": false,
+      "outcome": "People keep failing while you build and test a fix for a cause you have not confirmed."
+     },
+     {
+      "label": "Lower the flag back to 10% and watch whether the errors fall",
+      "good": false,
+      "outcome": "It reduces the damage, and leaves one person in ten on a path that is failing."
+     },
+     {
+      "label": "Turn the flag off now, and say in the incident channel that you did",
+      "good": true,
+      "outcome": "It takes seconds, needs no build, and puts people back on the old path. The note tells everyone what changed and when."
+     }
+    ]
+   },
+   {
+    "at": "11:20",
+    "evidence": [
+     "The flag is off. Most errors stop.",
+     "The rest have the flag off and come from people who had seen the new panel."
+    ],
+    "question": "Why do people with the flag off still fail?",
+    "choices": [
+     {
+      "label": "The flag service is slow to tell browsers",
+      "good": false,
+      "outcome": "Possible for a few minutes. Those errors would be from people who still have the flag on."
+     },
+     {
+      "label": "The new panel saved baskets in a new shape",
+      "good": true,
+      "outcome": "Data written by new code outlives the flag. The new code writes item.money where the old code reads item.price.currency. The same mismatch in the other direction caused the first errors. These people are still stuck, so ship a change that lets the old path read the new shape."
+     },
+     {
+      "label": "The browsers of those people are too old to run the old panel",
+      "good": false,
+      "outcome": "The same browsers ran the old panel an hour ago."
+     }
+    ]
+   },
+   {
+    "at": "Afternoon",
+    "evidence": [
+     "A fix that lets the old path read new baskets is out.",
+     "You want to try the new panel again."
+    ],
+    "question": "How do you turn the flag on safely?",
+    "choices": [
+     {
+      "label": "Have both the old and the new path read both shapes, then raise the flag",
+      "good": true,
+      "outcome": "Once old and new paths can both read old and new data, the flag is safe to turn on and safe to turn off."
+     },
+     {
+      "label": "Empty every saved basket just before the flag is raised again",
+      "good": false,
+      "outcome": "It does not last. The old path saves the old shape again as people shop. People also lose what they chose."
+     },
+     {
+      "label": "Raise the flag at night, when far fewer people are shopping",
+      "good": false,
+      "outcome": "The saved baskets are still there in the morning."
+     }
+    ]
+   }
+  ],
+  "debrief": [
+   "A flag turns code off. It does not turn stored data back.",
+   "Before a flag goes up, ask what the new path writes and who reads it later."
+  ],
+  "sources": [
+   [
+    "Pete Hodgson: Feature toggles",
+    "https://martinfowler.com/articles/feature-toggles.html"
+   ],
+   [
+    "MDN: localStorage",
+    "https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage"
+   ]
+  ],
+  "cases": [
+   "feature-flag-ui-flicker",
+   "local-storage-quota"
+  ],
+  "checked": "2026-12-28"
+ },
+ {
+  "slug": "slow-page-nobody-can-reproduce",
+  "title": "The slow page nobody can reproduce",
+  "description": "A made up incident: field data says the product page got slower and every laptop says it is fine. Find out why.",
+  "lede": "A release went out on Monday. The page feels instant to everyone on the team.",
+  "steps": [
+   {
+    "at": "Thursday",
+    "evidence": [
+     "Your own field data shows the 75th percentile of Largest Contentful Paint on the product page up from 2.1 to 3.4 seconds.",
+     "On your laptop it loads at once."
+    ],
+    "question": "What do you do first?",
+    "choices": [
+     {
+      "label": "Run lab audits on your laptop with throttling until one is slow",
+      "good": false,
+      "outcome": "You may get there. You are guessing at conditions that your visitors could tell you."
+     },
+     {
+      "label": "Split field data by release, device and element",
+      "good": true,
+      "outcome": "Field data can say which element was largest and which release the visit ran. Here the slow visits are on phones, and the element is the main product photo."
+     },
+     {
+      "label": "Wait for the Chrome UX Report to confirm that the change is real",
+      "good": false,
+      "outcome": "That report is a 28 day average, so a change from Monday is a small part of it this week."
+     }
+    ]
+   },
+   {
+    "at": "Thursday",
+    "evidence": [
+     "The slow element is the main photo. Most of the extra time passes before its request starts.",
+     "The release moved all images to a new component that sets loading=\"lazy\" by default."
+    ],
+    "question": "What is the fix?",
+    "choices": [
+     {
+      "label": "Compress every image on the product page much harder than before",
+      "good": false,
+      "outcome": "Smaller files help a little. The delay is in when the request starts."
+     },
+     {
+      "label": "Remove the new image component",
+      "good": false,
+      "outcome": "Lazy loading is still right for the images further down."
+     },
+     {
+      "label": "Load the main photo eagerly, at high priority",
+      "good": true,
+      "outcome": "A lazy image waits for layout to show that it is near the screen. The main photo should not wait: drop loading=\"lazy\" for it and consider fetchpriority=\"high\"."
+     }
+    ]
+   },
+   {
+    "at": "Friday",
+    "evidence": [
+     "The fix shipped at noon."
+    ],
+    "question": "How do you know it worked?",
+    "choices": [
+     {
+      "label": "Compare field data from visits on the new release with the slow release",
+      "good": true,
+      "outcome": "Same page, same kind of visitor, split by release. That is the number that went wrong."
+     },
+     {
+      "label": "Look at the Chrome UX Report on Saturday and check it fell",
+      "good": false,
+      "outcome": "Saturday's figure still covers mostly the days before the fix."
+     },
+     {
+      "label": "Run a lab test on the fixed page and close the ticket if it passes",
+      "good": false,
+      "outcome": "It can show the request now starts early. It does not show what visitors get."
+     }
+    ]
+   },
+   {
+    "at": "Next week",
+    "evidence": [
+     "The same component is used on forty pages."
+    ],
+    "question": "What stops the next one?",
+    "choices": [
+     {
+      "label": "Ask reviewers to watch for lazy images and add it to their checklist",
+      "good": false,
+      "outcome": "It depends on someone remembering, on a change that looks harmless."
+     },
+     {
+      "label": "Hold a performance week every quarter to audit all the slowest pages",
+      "good": false,
+      "outcome": "Useful, and it finds this kind of thing up to three months late."
+     },
+     {
+      "label": "Test main images and alert on field data",
+      "good": true,
+      "outcome": "The component is on forty pages, so check the other thirty nine now and remove the lazy default. A test stops this cause before release, and an alert by release finds the next one within days."
+     }
+    ]
+   }
+  ],
+  "debrief": [
+   "A fast laptop on an office network is not evidence.",
+   "Label every field measurement with the release that produced it."
+  ],
+  "sources": [
+   [
+    "web.dev: Optimize LCP",
+    "https://web.dev/articles/optimize-lcp"
+   ],
+   [
+    "Chrome UX Report API: the rolling average",
+    "https://developer.chrome.com/docs/crux/api"
+   ],
+   [
+    "web-vitals: attribution",
+    "https://github.com/GoogleChrome/web-vitals"
+   ]
+  ],
+  "cases": [
+   "lcp-not-hero-image",
+   "image-lazy-above-fold"
+  ],
+  "checked": "2026-12-28"
+ }
+]
