@@ -27,3 +27,34 @@ test('every predict card answer is what the simulation does', () => {
     assert.deepEqual({ mine: s.outbox.map(ticks), friend: s.friend.map((m) => m.text) }, card.shows, card.ask);
   }
 });
+
+// Plausible wrong fixes, each one edit away from the right one.
+const edit = (...swaps) => swaps.reduce((src, [from, to]) => {
+  assert.ok(src.includes(from), `the fixed code no longer has: ${from}`);
+  return src.replace(from, to);
+}, code('fixed'));
+const STOP = 'return; // nothing may overtake it';
+const wrong = {
+  'carries on past a failed send': edit([STOP, 'continue;']),
+  'uses the text as the id': edit(['id: newId()', 'id: text']),
+  'says sent one tick later': edit(
+    ['    for (const message of messages) {', '    await null;\n    for (const message of messages) {'],
+    ['      try {\n', "      message.status = 'sent';\n      try {\n"],
+    [STOP, "message.status = 'clock'; return;"],
+  ),
+};
+
+for (const [what, src] of Object.entries(wrong)) {
+  test(`an outbox that ${what} does not pass`, async () => {
+    const results = await Promise.all(checks.map((c) => c.passes(load(src))));
+    assert.ok(results.includes(false), 'every check passed');
+  });
+}
+
+test('a check that never finishes fails alone', { timeout: 8000 }, async () => {
+  const stuck = edit([STOP, 'await new Promise(() => {});']);
+  const results = [];
+  for (const c of checks) results.push(await c.passes(load(stuck)));
+  assert.equal(results[0], true);
+  assert.ok(results.includes(false));
+});

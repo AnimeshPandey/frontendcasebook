@@ -4,12 +4,13 @@ export const load = (code) => new Function(`${code}\nreturn createOutbox;`)();
 function server() {
   const rows = new Map();
   let flying = 0;
-  const s = { online: true, loseNext: false, texts: () => [...rows.values()] };
+  const s = { online: true, loseNext: false, dropNext: false, texts: () => [...rows.values()] };
   s.send = ({ id, text }) => {
     const delay = Math.max(1, 12 - 4 * flying++);
     return new Promise((resolve, reject) => setTimeout(() => {
       flying -= 1;
       if (!s.online) return reject(new Error('offline'));
+      if (s.dropNext) { s.dropNext = false; return reject(new Error('dropped')); }
       if (!rows.has(id)) rows.set(id, text);
       if (s.loseNext) { s.loseNext = false; return reject(new Error('reply lost')); }
       return resolve();
@@ -20,13 +21,16 @@ function server() {
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
+const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+const within = (ms, run) => Promise.race([run, new Promise((resolve) => setTimeout(resolve, ms, false))]);
+
 const check = (name, body) => ({
   name,
   async passes(createOutbox) {
     const s = server();
     let n = 0;
     try {
-      return await body(s, createOutbox(s.send, () => `m${++n}`));
+      return await within(500, body(s, createOutbox(s.send, () => `m${++n}`)));
     } catch {
       return false;
     }
@@ -36,7 +40,7 @@ const check = (name, body) => ({
 export const checks = [
   check('Shows a clock until the server answers', async (s, box) => {
     const done = box.add('hi');
-    await null;
+    await tick();
     const early = box.messages[0].status;
     await done;
     return early === 'clock' && box.messages[0].status === 'sent';
@@ -49,10 +53,12 @@ export const checks = [
   }),
   check('Messages typed offline arrive in the order typed', async (s, box) => {
     s.online = false;
-    for (const t of ['one', 'two', 'three']) await box.add(t);
+    for (const t of ['ok', 'two', 'ok']) await box.add(t);
     s.online = true;
+    s.dropNext = true;
     await box.retry();
-    return same(s.texts(), ['one', 'two', 'three']);
+    await box.retry();
+    return same(s.texts(), ['ok', 'two', 'ok']);
   }),
   check('A new message does not overtake one still waiting', async (s, box) => {
     s.online = false;
