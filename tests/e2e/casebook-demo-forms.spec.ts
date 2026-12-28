@@ -513,3 +513,11 @@ test('the-filters-that-saved-as-nothing: only the saved array survives a reload'
     await expect(demo.locator('[data-state]')).toHaveText(text);
   }
 });
+
+test('the-filter-that-kept-everything: only awaiting first hides the refused file', async ({ page }) => {
+  for (const [state, text] of [['broken', '3 of 3 files listed'], ['fixed', '2 of 3 files listed']] as const) {
+    const demo = await openDemo(page, 'the-filter-that-kept-everything', state);
+    await demo.getByRole('button', { name: 'List my files' }).click();
+    await expect(demo.locator('[data-state]')).toHaveText(text);
+  }
+});
