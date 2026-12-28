@@ -34,6 +34,8 @@ const DEFAULT_PAGES = [
   '/studies/typing-indicator/build/',
   '/studies/endless-feed/',
   '/studies/endless-feed/build/',
+  '/studies/read-position/',
+  '/studies/read-position/build/',
   '/guides/ai/rag-pipeline/',
   '/guides/ai/evals/',
   '/guides/ai/tool-use/',
