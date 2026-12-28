@@ -1,0 +1,199 @@
+---
+description: "A large id sent as a JSON number can change when the browser parses it, with no error. Send ids as strings."
+slug: the-refund-that-went-to-the-next-order
+story: true
+relatedCases:
+  - slug: point-one-plus-point-two
+  - slug: numbers-sorted-as-text
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The wrong order was refunded</h2>
+  <div class="tone-junior">
+    <p>
+      Omar refunds an order. Another customer gets the money.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The network tab shows the id ending in 993. The request that follows ends in 992. Nothing in the code changes it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The database moved to 64 bit ids. The API contract said "number", and every small id in every test still worked.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">What does JSON.parse give for the number 9007199254740993?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The same number</button>
+    <button class="case-check__opt" data-correct>9007199254740992</button>
+    <button class="case-check__opt">A syntax error</button>
+  </div>
+  <p class="case-check__why">A JavaScript number cannot hold that value exactly.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Not every whole number fits</h2>
+  <div class="tone-junior">
+    <p>
+      A JavaScript number holds whole numbers exactly only up to about nine thousand million million. Past that, neighbours round to the same value.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The limit is <code>Number.MAX_SAFE_INTEGER</code>. Parsing rounds silently. An id is a name, not a quantity, so send it as a string.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Make "ids are strings" a rule of the API contract and check it in contract tests. If you cannot change the server, parse the original text with a reviver's <code>context.source</code>, where the browser has it.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">So, for example, numbers in JSON text will have already been converted to JavaScript numbers, and may lose precision in the process.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse" rel="noopener noreferrer">MDN: JSON.parse()</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>One digit in a refund</h2>
+  <div class="tone-junior">
+    <p>
+      The people are invented. The page showed the order correctly, because the total and the date came through fine.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>Where the server cannot change yet:</p>
+    <pre class="case-code"><code>const order = JSON.parse(text, (key, value, context) =>
+  key === 'id' && typeof value === 'number' ? context.source : value);
+// context.source is newer: check support first</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The server now sends <code>"id": "9007199254740993"</code>. The type in the client changed to string. The compiler found some of the places that used it as a number. A search found the rest, because adding 1 to a string still compiles.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">What is the lasting fix?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Round the id</button>
+    <button class="case-check__opt" data-correct>Send ids as strings</button>
+    <button class="case-check__opt">Parse twice</button>
+  </div>
+  <p class="case-check__hint">Which one stops the number being made at all?</p>
+  <p class="case-check__why">Once parsed to a number the digits are gone.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">An id as a JSON number (broken) vs. as a string (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Refund the order</h2>
+  <div class="tone-junior">
+    <p>
+      Press Refund on both sides and compare the last digit.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The demo uses your browser's own <code>JSON.parse</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Search your types for numeric ids that come from outside. Those are the ones at risk.
+    </p>
+  </div>
+
+  {% demo {"title":"A numeric id that changes (broken) and a string id that does not (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It parses an order and shows the refund address it would call.","broken":"id as number","fixed":"id as string","label":"Showing: id as string"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>What JSON promises</h2>
+  <div class="tone-junior">
+    <p>
+      JSON allows very long numbers. The reader may not keep every digit.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The JSON standard lets each implementation limit the precision it accepts, so two programs can read the same text differently.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      <code>BigInt</code> keeps every digit, but <code>JSON.stringify</code> throws on it, so decide how it leaves your app too.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What is Number.MAX_SAFE_INTEGER about?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The largest number</button>
+    <button class="case-check__opt" data-correct>Exact whole numbers</button>
+    <button class="case-check__opt">The longest string</button>
+  </div>
+  <p class="case-check__why">Above it, integers lose exactness.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">How should a 64 bit id travel in JSON?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">As a number</button>
+    <button class="case-check__opt" data-correct>As a string</button>
+    <button class="case-check__opt">As a float</button>
+  </div>
+  <p class="case-check__why">A string keeps every digit.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Does parsing a too large number throw?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>No, it rounds</button>
+    <button class="case-check__opt">Yes, always</button>
+    <button class="case-check__opt">Only in strict mode</button>
+  </div>
+  <p class="case-check__why">That is why it goes unnoticed.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Very large numbers change silently.</div>
+        <div class="tone-mid">Treat ids as strings from end to end.</div>
+        <div class="tone-staff">Write it into the API contract and test it.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

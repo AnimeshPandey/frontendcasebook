@@ -1,0 +1,203 @@
+---
+description: "fetch does not reject on a 404 or a 500, so the error body is read as if it were the data. Check response.ok before you use the response."
+slug: the-error-reply-saved-as-data
+story: true
+relatedCases:
+  - slug: fetch-race-abort
+  - slug: optimistic-ui-rollback
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>A customer called undefined</h2>
+  <div class="tone-junior">
+    <p>
+      Kiran opens an order. The customer's name reads "undefined".
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The code has a <code>try</code> and a <code>catch</code> around <code>fetch</code>. The server answered 404 and the catch never ran.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      For a week, error bodies were saved as records. Monitoring counted no client errors, because none were thrown.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A server answers 404. What does the promise from fetch() do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It rejects</button>
+    <button class="case-check__opt" data-correct>It fulfils</button>
+    <button class="case-check__opt">It stays pending</button>
+  </div>
+  <p class="case-check__why">A response arrived, so as far as fetch is concerned the request worked.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A reply is not a success</h2>
+  <div class="tone-junior">
+    <p>
+      <code>fetch</code> rejects when it cannot give you a reply. A reply that says "not found" is still a reply. Look at <code>response.ok</code> first.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>ok</code> is true for statuses 200 to 299. Throw when it is false, before reading the body as data, and keep the status so the screen can say what happened.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Put the check in one client function that everything uses, with one error type that carries the status and a request id. Then validate the body's shape, since a 200 can also be wrong.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">The promise returned by fetch() will reject on some errors, such as a network error or a bad scheme. However, if the server responds with an error like 404, then fetch() fulfills with a Response, so we have to check the status before we can read the response body.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch" rel="noopener noreferrer">MDN: Using the Fetch API</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The catch that never caught</h2>
+  <div class="tone-junior">
+    <p>
+      The people are invented. The developer tested with the network switched off, saw the catch run, and moved on.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>One wrapper, used everywhere:</p>
+    <pre class="case-code"><code>async function getJson(url, options) {
+  const response = await fetch(url, options);
+  if (!response.ok) {
+    throw new Error(`${response.status} for ${url}`);
+  }
+  return response.json();
+}</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They added a test that serves a 404 and a 500 to every screen that loads data, and found two more places with the same fault.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Where is the check missing?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Around the fetch call</button>
+    <button class="case-check__opt" data-correct>On response.ok</button>
+    <button class="case-check__opt">On the Content-Type</button>
+  </div>
+  <p class="case-check__hint">Which property says whether the status was a success?</p>
+  <p class="case-check__why">A catch only sees rejections, and this promise fulfilled.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Reading any reply as data (broken) vs. checking the status first (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Open a deleted customer</h2>
+  <div class="tone-junior">
+    <p>
+      Open the deleted customer on both sides.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The demo builds real <code>Response</code> objects, one with status 200 and one with 404.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      In your own app, make the test server return an error page in HTML too. <code>response.json()</code> rejects on it with a parse error that hides the real status.
+    </p>
+  </div>
+
+  {% demo {"title":"A loader that trusts every reply (broken) and one that checks ok (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It loads a customer name from a stand-in server.","broken":"trusts the reply","fixed":"checks ok","label":"Showing: checks ok"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>What does reject</h2>
+  <div class="tone-junior">
+    <p>
+      No network, a blocked request and a bad URL scheme make <code>fetch</code> reject. A wrong path does not.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      An aborted request rejects too. Handle that case quietly, because you asked for it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A request can also hang. <code>AbortSignal.timeout()</code> gives each call a limit.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Which values make response.ok true?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Statuses 200 to 299</button>
+    <button class="case-check__opt">Any reply</button>
+    <button class="case-check__opt">Only status 200</button>
+  </div>
+  <p class="case-check__why">The whole success range.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">When does fetch reject?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">On a 500</button>
+    <button class="case-check__opt" data-correct>On a network failure</button>
+    <button class="case-check__opt">On a 404</button>
+  </div>
+  <p class="case-check__why">An error status alone does not reject.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Where should the status check live?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">In each component</button>
+    <button class="case-check__opt" data-correct>In one shared client</button>
+    <button class="case-check__opt">In the stylesheet</button>
+  </div>
+  <p class="case-check__why">One place cannot be forgotten.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A 404 does not throw.</div>
+        <div class="tone-mid">Check response.ok before reading the body as data.</div>
+        <div class="tone-staff">One client, one error shape, and tests that serve failures.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
