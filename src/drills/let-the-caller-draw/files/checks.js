@@ -33,7 +33,7 @@ export default [
     async run(t) {
       const root = document.createElement('div');
       document.body.append(root);
-      const make = ({ on, flip }) => { const b = document.createElement('button'); b.id = 'power'; b.textContent = on ? 'On' : 'Off'; b.onclick = flip; return b; };
+      const make = ({ on, flip }) => { const b = document.createElement('button'); b.id = 'lamp'; b.textContent = on ? 'On' : 'Off'; b.onclick = flip; return b; };
       window.answer.toggle(root, make);
       t.get('button', 'Off', root).focus();
       await t.press('Enter');

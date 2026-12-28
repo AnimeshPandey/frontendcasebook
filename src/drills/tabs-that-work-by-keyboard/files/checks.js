@@ -3,7 +3,10 @@ export default [
     id: 'roles',
     name: "Adds roles and links, and shows the first panel",
     async run(t) {
-      const root = document.getElementById('root');
+      const old = document.getElementById('root');
+      const root = old.cloneNode(false);
+      root.innerHTML = '<div><button data-tab="code">Code</button><button data-tab="tests">Tests</button><button data-tab="docs">Docs</button></div><section data-panel="code">Code here</section><section data-panel="tests">Tests here</section><section data-panel="docs">Docs here</section>';
+      old.replaceWith(root);
       window.answer.mount(root);
       t.get('tablist', undefined, root);
       const tab = t.get('tab', 'Code', root);
@@ -16,7 +19,10 @@ export default [
     id: 'keys',
     name: "Moves with arrows, Home and End",
     async run(t) {
-      const root = document.getElementById('root');
+      const old = document.getElementById('root');
+      const root = old.cloneNode(false);
+      root.innerHTML = '<div><button data-tab="code">Code</button><button data-tab="tests">Tests</button><button data-tab="docs">Docs</button></div><section data-panel="code">Code here</section><section data-panel="tests">Tests here</section><section data-panel="docs">Docs here</section>';
+      old.replaceWith(root);
       window.answer.mount(root);
       const chosen = () => t.all('tab', undefined, root).filter((el) => el.getAttribute('aria-selected') === 'true').map((el) => t.name(el)).join();
       t.get('tab', 'Code', root).focus();
@@ -35,7 +41,10 @@ export default [
     id: 'click',
     name: "Selects on click",
     async run(t) {
-      const root = document.getElementById('root');
+      const old = document.getElementById('root');
+      const root = old.cloneNode(false);
+      root.innerHTML = '<div><button data-tab="code">Code</button><button data-tab="tests">Tests</button><button data-tab="docs">Docs</button></div><section data-panel="code">Code here</section><section data-panel="tests">Tests here</section><section data-panel="docs">Docs here</section>';
+      old.replaceWith(root);
       window.answer.mount(root);
       await t.click(t.get('tab', 'Tests', root));
       t.get('tabpanel', 'Tests', root);

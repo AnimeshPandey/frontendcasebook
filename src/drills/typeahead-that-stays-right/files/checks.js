@@ -56,6 +56,10 @@ export default [
       await t.tick(50);
       await t.press('Escape');
       t.equal(t.all('option', undefined, root).length, 0, 'after Escape');
+      await t.type(box, 'y');
+      await t.tick(50);
+      await t.click(t.get('option', 'two', root));
+      t.equal([box.value, t.all('option', undefined, root).length], ['two', 0], 'after a click');
     },
   },
 ];

@@ -10,7 +10,7 @@ screen: true
 
 ## The task
 
-Write `mount(root, shape = [[1,1,1],[1,0,1],[1,1,1]], delay = 300)`. Each `1` is a button named `Cell n` (counting from 1, row by row) with `aria-pressed`. A `0` is a gap. Pressing a cell lights it (`aria-pressed="true"`). When all are lit, they go out one every `delay` ms in the reverse of the order they were lit. Ignore presses during playback; afterwards it starts again.
+Write `mount(root, shape = [[1,1,1],[1,0,1],[1,1,1]], delay = 300)`. Each `1` is a button named `Cell n` (counting from 1, row by row) with `aria-pressed`. A `0` is a gap. Pressing a cell lights it (`aria-pressed="true"`). When all are lit, they go out one every `delay` ms in the reverse of the order they were lit, the first one `delay` ms after the last press. Ignore presses during playback; afterwards it starts again.
 
 {% practice 'drills/grid-of-lights/files', 'solve' %}
 

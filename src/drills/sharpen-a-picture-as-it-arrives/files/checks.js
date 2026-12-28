@@ -10,7 +10,7 @@ export default [
       class Fake { constructor() { loader = this; } }
       window.answer.progressive(img, '/big.jpg', Fake);
       t.equal([img.src === small, img.className, loader.src], [true, 'loading', '/big.jpg'], 'while loading');
-      loader.onload();
+      loader.onload?.();
       t.equal([img.getAttribute('src'), img.className], ['/big.jpg', ''], 'after loading');
     },
   },
@@ -24,12 +24,12 @@ export default [
       let loader;
       class Fake { constructor() { loader = this; } }
       window.answer.progressive(img, '/big.jpg', Fake);
-      loader.onerror();
+      loader.onerror?.();
       t.equal([img.src === small, img.className], [true, 'failed'], 'after an error');
       img.className = '';
       const cancel = window.answer.progressive(img, '/other.jpg', Fake);
       cancel();
-      loader.onload();
+      loader.onload?.();
       t.equal([img.src === small, img.className], [true, ''], 'after cancel');
     },
   },

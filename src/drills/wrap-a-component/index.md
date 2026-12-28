@@ -34,6 +34,6 @@ A wrapper takes a function and returns a function.
 <details>
 <summary>Talk it through</summary>
 
-Mention what goes wrong in React: props collisions, lost refs and static members, and wrappers created during render that remount the tree every time. Hooks replaced most uses, and higher order components remain useful for cross cutting wrappers around many components.
+Mention what goes wrong in React: props collisions, static members that are not copied, refs that need forwarding before React 19, and wrappers created during render that remount the tree every time. Hooks replaced most uses, and higher order components remain useful for cross cutting wrappers around many components.
 
 </details>

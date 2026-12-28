@@ -30,7 +30,7 @@ export function mount(root, { limit = 3, duration = 1000 } = {}) {
     bar.setAttribute('aria-valuenow', '0');
     bar.style.cssText = 'border:1px solid;height:12px;margin:4px 0';
     const fill = bar.appendChild(document.createElement('div'));
-    fill.style.cssText = 'background:currentColor;height:100%;width:0';
+    fill.style.cssText = 'forced-color-adjust:none;background:CanvasText;height:100%;width:0';
     waiting.push({ bar, fill });
     start();
   });

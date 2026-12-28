@@ -21,6 +21,9 @@ export function infinite({ list, sentinel, status, loadPage, Observer = window.I
       for (const text of items) list.appendChild(document.createElement('li')).textContent = text;
       page++;
       status.textContent = '';
+      // A real observer reports changes only, so ask again in case the sentinel is still in view.
+      observer.unobserve(sentinel);
+      observer.observe(sentinel);
     } catch {
       status.textContent = 'Could not load';
       list.after(retry);
@@ -31,6 +34,10 @@ export function infinite({ list, sentinel, status, loadPage, Observer = window.I
   const observer = new Observer((entries) => {
     if (entries.some((entry) => entry.isIntersecting) && retry.isConnected === false) load();
   });
-  retry.addEventListener('click', load);
+  retry.addEventListener('click', () => {
+    status.tabIndex = -1;
+    status.focus();
+    load();
+  });
   observer.observe(sentinel);
 }

@@ -29,7 +29,7 @@ export default [
         const [b, sb] = useState(1);
         setA = sa; setB = sb;
         useEffect(() => { log.push(`run ${a}`); return () => log.push(`clean ${a}`); }, [a]);
-        useEffect(() => { log.push('once'); }, []);
+        useEffect(() => log.push('once'), []);
         log.push(`render ${a}${b}`);
       });
       t.equal(log, ['render x1', 'run x', 'once'], 'first render');

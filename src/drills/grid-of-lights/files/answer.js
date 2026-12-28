@@ -31,7 +31,7 @@ export function mount(root, shape = [[1, 1, 1], [1, 0, 1], [1, 1, 1]], delay = 3
     });
   }
   new MutationObserver((changes) => {
-    for (const { target } of changes) target.style.outline = target.getAttribute('aria-pressed') === 'true' ? '3px solid' : '';
+    for (const { target } of changes) target.style.border = target.getAttribute('aria-pressed') === 'true' ? '4px solid' : '';
   }).observe(grid, { subtree: true, attributeFilter: ['aria-pressed'] });
   root.replaceChildren(grid);
 }

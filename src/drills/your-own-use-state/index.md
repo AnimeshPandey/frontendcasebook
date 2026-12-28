@@ -9,7 +9,7 @@ order: 72
 
 ## The task
 
-Write `createRuntime()` returning `{ useState, useEffect, mount }`. `mount(component)` calls the component at once. `useState(initial)` returns `[value, set]`; `set` takes a value or a function of the old value, and if the value changes by `Object.is`, the component runs again in a microtask, once for any number of calls. `useEffect(fn, deps)` runs after a render when deps changed, or after every render without deps. Run the old cleanup first. `mount` returns `unmount`, which runs the cleanups.
+Write `createRuntime()` returning `{ useState, useEffect, mount }`. `mount(component)` calls the component at once. `useState(initial)` returns `[value, set]`; `set` takes a value or a function of the old value, and if the value changes by `Object.is`, the component runs again in a microtask, once for any number of calls. `useEffect(fn, deps)` runs after a render when deps changed, or after every render without deps. A function returned by `fn` is its cleanup; run the old one first. `mount` returns `unmount`, which runs the cleanups.
 
 {% practice 'drills/your-own-use-state/files', 'solve' %}
 

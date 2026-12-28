@@ -5,6 +5,7 @@ export function mount(root) {
   const tabs = [...root.querySelectorAll('[data-tab]')];
   const panels = tabs.map((tab) => root.querySelector(`[data-panel="${tab.dataset.tab}"]`));
   tabs[0].parentElement.setAttribute('role', 'tablist');
+  tabs[0].parentElement.setAttribute('aria-label', 'Sections');
   tabs.forEach((tab, i) => {
     tab.id ||= `tab-${set}-${i}`;
     panels[i].id ||= `panel-${set}-${i}`;
@@ -26,6 +27,8 @@ export function mount(root) {
     tabs.forEach((tab, i) => {
       tab.setAttribute('aria-selected', String(i === index));
       tab.tabIndex = i === index ? 0 : -1;
+      tab.style.textDecoration = i === index ? 'underline' : '';
+      tab.style.fontWeight = i === index ? 'bold' : '';
       panels[i].hidden = i !== index;
     });
     if (focus) tabs[index].focus();

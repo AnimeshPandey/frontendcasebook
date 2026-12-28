@@ -12,7 +12,8 @@ export function createRuntime() {
     pending = [];
     for (const slot of effects) {
       slot.cleanup?.();
-      slot.cleanup = slot.fn() || undefined;
+      const result = slot.fn();
+      slot.cleanup = typeof result === 'function' ? result : undefined;
     }
   };
 

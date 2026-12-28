@@ -10,7 +10,7 @@ screen: true
 
 ## The task
 
-Write `mount(root, search, delay = 300)`. It renders a `combobox` labelled `Search` and a `listbox`. `delay` ms after the last keystroke, call `search(text)`, which returns a promise of strings, and show them as `option`s. Never show results for text that is no longer in the box. An empty box shows none. Arrow Down and Up move `aria-selected`, wrapping. Enter puts the selected option in the box and closes the list. Escape closes it. The combobox has `aria-expanded`.
+Write `mount(root, search, delay = 300)`. It renders a `combobox` labelled `Search` and a `listbox`. `delay` ms after the last keystroke, call `search(text)`, which returns a promise of strings, and show them as `option`s. Never show results for text that is no longer in the box. An empty box shows none. Arrow Down and Up move `aria-selected`, wrapping. Enter puts the selected option in the box and closes the list. Escape closes it, and so does leaving the box. Clicking an option picks it. The combobox has `aria-expanded`.
 
 {% practice 'drills/typeahead-that-stays-right/files', 'solve' %}
 

@@ -8,7 +8,7 @@ export default [
       root.innerHTML = '<ul></ul><p role="status"></p><div></div>';
       const [list, status, sentinel] = root.children;
       let report, stopped = false;
-      class Fake { constructor(cb) { report = cb; } observe() {} unobserve() { stopped = true; } disconnect() { stopped = true; } }
+      class Fake { constructor(cb) { report = cb; } observe() { stopped = false; } unobserve() { stopped = true; } disconnect() { stopped = true; } }
       const asked = [];
       window.answer.infinite({ list, sentinel, status, Observer: Fake, loadPage: (n) => { asked.push(n); return new Promise((done) => setTimeout(() => done(n < 3 ? [`${n}a`, `${n}b`] : []), 100)); } });
       const near = () => report([{ target: sentinel, isIntersecting: true }]);

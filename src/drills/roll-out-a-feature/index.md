@@ -9,7 +9,7 @@ order: 75
 
 ## The task
 
-Write `createFlags(config)` returning `{ isOn(name, userId) }`. A flag is `{ off, allow: [ids], percent }`. Unknown flags are off. `off: true` wins over everything. A listed user is on. Otherwise the user is on for `percent` out of 100, decided by a hash of the flag name and the user id: the same pair always gets the same answer, raising the percentage never turns anyone off, and different flags pick different users.
+Write `createFlags(config)` returning `{ isOn(name, userId) }`. A flag is `{ off, allow: [ids], percent }`, and every field is optional. Unknown flags are off. `off: true` wins over everything. A listed user is on. Otherwise the user is on for `percent` out of 100, decided by a hash of the flag name and the user id: the same pair always gets the same answer, raising the percentage never turns anyone off, and different flags pick different users.
 
 {% practice 'drills/roll-out-a-feature/files', 'solve' %}
 
@@ -25,7 +25,7 @@ Map each pair to a fixed bucket from 0 to 99 and compare with the percentage.
 <details>
 <summary>Hint 2</summary>
 
-Any steady string hash will do, such as FNV-1a. `Math.random` will not.
+Use a steady string hash such as FNV-1a, then mix its bits, or similar flag names give linked buckets. `Math.random` will not do.
 
 </details>
 

@@ -34,6 +34,6 @@ Keep the pending call as a function that can be run or thrown away.
 <details>
 <summary>Talk it through</summary>
 
-In a component the debounced function must survive renders, or each render makes a new timer and nothing is delayed. Flush before the page is hidden if the call saves work. A throttle is the other tool, for when you want regular calls during the activity.
+In a component the debounced function must survive renders, or each render makes a new timer, so every call is still delayed and none are merged. Flush before the page is hidden if the call saves work. A throttle is the other tool, for when you want regular calls during the activity.
 
 </details>

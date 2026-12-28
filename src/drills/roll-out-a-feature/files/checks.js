@@ -28,6 +28,10 @@ export default [
       const ids = Array.from({ length: 1000 }, (_, i) => `user-${i}`);
       const differ = ids.filter((id) => isOn('f', id) !== isOn('g', id)).length;
       t.ok(differ > 300 && differ < 700, 'independent choices', { expected: '300 to 700 differ', actual: String(differ) });
+      const rare = window.answer.createFlags({ f: { percent: 5 }, g: { percent: 5 } });
+      let both = 0;
+      for (let i = 0; i < 20000; i++) if (rare.isOn('f', `user-${i}`) && rare.isOn('g', `user-${i}`)) both++;
+      t.ok(both > 5 && both < 200, 'some people get both rare flags', { expected: 'about 50', actual: String(both) });
     },
   },
 ];

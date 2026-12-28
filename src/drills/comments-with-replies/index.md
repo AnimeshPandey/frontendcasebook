@@ -10,7 +10,7 @@ screen: true
 
 ## The task
 
-Write `mount(root, comments)` where a comment is `{ author, text, replies }`. Show them as nested lists. At the top: a textbox `Add a comment` and a button `Comment`. Each comment has a button `Reply to <author>` that opens one form under it with a textbox `Reply to <author>` and a button `Post reply`. New entries have the author `You`. Blank text is ignored. Do not change the data passed in.
+Write `mount(root, comments)` where a comment is `{ author, text, replies }`. Show them as nested lists. At the top: a textbox `Add a comment` and a button `Comment`. Each comment has a button `Reply to <author>` that opens one form under it with a textbox `Reply to <author>` and a button `Post reply`. New entries have the author `You`, go at the end of their list, and the reply form closes after posting. Blank text is ignored. Do not change the data passed in.
 
 {% practice 'drills/comments-with-replies/files', 'solve' %}
 

@@ -10,7 +10,10 @@ export function mount(root, search, delay = 300) {
   let active = -1;
   const select = (index) => {
     active = index;
-    [...list.children].forEach((li, i) => li.setAttribute('aria-selected', String(i === index)));
+    [...list.children].forEach((li, i) => {
+      li.setAttribute('aria-selected', String(i === index));
+      li.style.outline = i === index ? '2px solid' : '';
+    });
     if (index < 0) input.removeAttribute('aria-activedescendant');
     else input.setAttribute('aria-activedescendant', list.children[index].id);
   };
@@ -25,6 +28,17 @@ export function mount(root, search, delay = 300) {
     latest++;
     show([]);
   };
+  const pick = (text) => {
+    input.value = text;
+    close();
+  };
+  // Keep focus in the input while an option is pressed, or blur would close the list first.
+  list.addEventListener('mousedown', (event) => event.preventDefault());
+  list.addEventListener('click', (event) => {
+    const option = event.target.closest('[role="option"]');
+    if (option) pick(option.textContent);
+  });
+  input.addEventListener('blur', close);
   input.addEventListener('input', () => {
     close();
     const text = input.value.trim();
@@ -42,8 +56,7 @@ export function mount(root, search, delay = 300) {
     if (event.key === 'ArrowDown') select((active + 1) % count);
     else if (event.key === 'ArrowUp') select(active <= 0 ? count - 1 : active - 1);
     else if (event.key === 'Enter' && active >= 0) {
-      input.value = list.children[active].textContent;
-      close();
+      pick(list.children[active].textContent);
     } else return;
     event.preventDefault();
   });
