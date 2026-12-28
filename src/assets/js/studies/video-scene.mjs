@@ -108,7 +108,9 @@ export function mount(scene) {
   });
   scene.addEventListener('click', (e) => {
     const a = e.target.closest('[data-act]');
-    if (a) act(a.dataset.act);
+    if (!a) return;
+    if (a.dataset.act === 'reset') stop();
+    act(a.dataset.act);
   });
 
   // The pan keeps moving while the video plays and is on screen.

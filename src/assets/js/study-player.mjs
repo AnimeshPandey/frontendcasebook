@@ -54,6 +54,7 @@ function init(demo) {
         go(j);
         playing.next.focus();
       });
+      dot.style.setProperty('--nth', target.querySelectorAll(':scope > .hotspot').length);
       target.append(dot);
     });
   }

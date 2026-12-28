@@ -182,6 +182,10 @@ test('play moves the video on and pause holds it', async ({ page }) => {
   const held = await seconds.innerText();
   await page.waitForTimeout(400);
   await expect(seconds).toHaveText(held);
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await page.getByRole('button', { name: 'Start again' }).click();
+  await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
+  await expect(seconds).toHaveText('0 s');
 });
 
 test('the broken picker passes one check in the page, and the fix passes all five', async ({ page }) => {
@@ -191,4 +195,37 @@ test('the broken picker passes one check in the page, and the fix passes all fiv
   await page.getByRole('textbox', { name: 'pickQuality.js' }).fill(fs.readFileSync('src/_includes/study-code/video-fixed.js', 'utf8'));
   await page.getByRole('button', { name: 'Run checks' }).click();
   await expect(page.locator('[data-summary]')).toHaveText('5 of 5 checks pass.');
+});
+
+test('the closing instructions freeze the video when followed as written', async ({ page }) => {
+  await page.goto('/studies/adaptive-video/');
+  const skip = page.getByRole('button', { name: 'Skip 10 seconds' });
+  const lane = page.locator('[data-lane]');
+  await page.getByLabel('Jumpy').check();
+  for (let i = 0; i < 3; i += 1) await skip.click();
+  await page.getByRole('button', { name: 'Start again' }).click();
+  await page.getByLabel('Always 720p').check();
+  await page.getByLabel('Weak signal').check();
+  for (let i = 0; i < 4; i += 1) await skip.click();
+  await expect(lane).toContainText('screen froze');
+});
+
+test('every principle dot can be clicked', async ({ page }) => {
+  const player = await open(page);
+  for (const study of ['message-ticks', 'adaptive-video']) {
+    await page.goto(`/studies/${study}/`);
+    await page.getByRole('button', { name: 'Play the study' }).click();
+    await player.locator('[data-bar] button').last().click();
+    const boxes = await player.locator('.hotspot').evaluateAll((els) => els.map((el) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width };
+    }));
+    expect(boxes.length, study).toBeGreaterThan(1);
+    boxes.forEach((a, i) => boxes.slice(i + 1).forEach((b) => expect(Math.hypot(a.x - b.x, a.y - b.y), `${study} dots`).toBeGreaterThanOrEqual(a.w - 1)));
+  }
+});
+
+test('the phone Send button is still drawn as a button', async ({ page }) => {
+  await page.goto('/studies/message-ticks/');
+  await expect(page.locator('.phone__composer button')).toHaveCSS('cursor', 'pointer');
 });

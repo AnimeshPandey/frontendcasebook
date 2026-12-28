@@ -16,8 +16,8 @@ test('the fixed picker passes every check', async () => {
   assert.deepEqual(await failing(code('fixed')), []);
 });
 
-test('the broken picker only passes on a good network', async () => {
-  assert.deepEqual(await failing(code('broken')), checks.map((c) => c.name).filter((n) => n !== 'Reaches the sharpest size on a good network'));
+test('the broken picker only manages to climb back', async () => {
+  assert.deepEqual(await failing(code('broken')), checks.map((c) => c.name).filter((n) => n !== 'Climbs back to the sharpest size when the network recovers'));
 });
 
 test('shortcuts do not pass', async () => {
@@ -25,6 +25,28 @@ test('shortcuts do not pass', async () => {
   for (const body of ['return 0;', 'return 1;', 'return ladder.length - 1;', trusting]) {
     assert.ok((await failing(code('fixed').replace(/[\s\S]*/, pickerThat(body)))).length, body);
   }
+});
+
+const KEEP = 'if (!speeds.length) return 1; if (buffer < 3) return 0; const fit = (v) => { let b = 0; ladder.forEach((r, i) => { if (r <= v * 0.8) b = i; }); return b; }; const guard = (b) => (buffer >= 9 ? b : Math.max(0, b - 1));';
+
+test('other sound methods pass', async () => {
+  const sound = {
+    'buffer only, in bands': 'if (buffer < 6) return speeds.length ? 0 : 1; return Math.min(ladder.length - 1, Math.floor((buffer - 6) / 4) + 1);',
+    'buffer only, with a speed for startup': `${KEEP} if (buffer < 9) return guard(fit(Math.min(...speeds.slice(-3)))); return Math.min(ladder.length - 1, Math.floor((buffer - 6) / 4) + 1);`,
+    'slowest of the last three': `${KEEP} return guard(fit(Math.min(...speeds.slice(-3))));`,
+    'waits for a deep buffer before the top size': `${KEEP} const b = guard(fit(Math.min(...speeds.slice(-3)))); return b === ladder.length - 1 && buffer < 19 ? b - 1 : b;`,
+  };
+  for (const [name, body] of Object.entries(sound)) assert.deepEqual(await failing(pickerThat(body)), [], name);
+});
+
+test('pickers that never recover do not pass', async () => {
+  const stuck = {
+    'slowest reading ever': `${KEEP} return guard(fit(Math.min(...speeds)));`,
+    'first reading for ever': `${KEEP} return guard(fit(speeds[0]));`,
+    'last reading, capped until the buffer is deep': `${KEEP} const b = fit(speeds[speeds.length - 1]); return buffer < 15 ? Math.min(1, b) : b;`,
+    'best reading ever, capped': `${KEEP} const b = fit(Math.max(...speeds)); return buffer < 15 ? Math.min(1, b) : b;`,
+  };
+  for (const [name, body] of Object.entries(stuck)) assert.ok((await failing(pickerThat(body))).length, name);
 });
 
 test('every predict card answer is what the simulation does', () => {
