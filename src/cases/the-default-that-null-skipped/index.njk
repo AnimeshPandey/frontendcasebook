@@ -1,0 +1,205 @@
+---
+description: "A list says nothing was found although the data is there. A destructuring default applies to undefined, not to null. Use ?? for both."
+slug: the-default-that-null-skipped
+story: true
+relatedCases:
+  - slug: optional-chaining-null-ui
+  - slug: the-error-reply-saved-as-data
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>No orders, five in the database</h2>
+  <div class="tone-junior">
+    <p>
+      A new customer opens their orders. The page says there are none. There are five.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The code gives <code>pageSize</code> a default of 3. Only some accounts see an empty list, and no error is logged.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A settings endpoint started sending <code>null</code> for unset fields instead of leaving them out. No type check on the client runs against the live reply.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">What is size after const { size = 3 } = { size: null }?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">3</button>
+    <button class="case-check__opt" data-correct>null</button>
+    <button class="case-check__opt">undefined</button>
+  </div>
+  <p class="case-check__why">The default is used only when the property is missing or undefined. null is a value.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>null is a value</h2>
+  <div class="tone-junior">
+    <p>
+      A default fills a gap. JavaScript counts <code>undefined</code> as a gap. It does not count <code>null</code>.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Destructuring defaults and default parameters apply only for <code>undefined</code>. JSON has no <code>undefined</code>, so a server that wants to say "not set" often says <code>null</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The next call hides it. <code>slice(0, null)</code> reads <code>null</code> as 0 and returns an empty array, so a bad value becomes a believable empty screen.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">It is not used if the property has value null</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring" rel="noopener noreferrer">MDN: Destructuring</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The page size nobody set</h2>
+  <p>The people are invented. Sana, the developer, could not reproduce it: her own account had a saved page size.</p>
+  <div class="tone-junior">
+    <p>
+      It worked every time she tried it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>One line changes. <code>??</code> falls back for both <code>null</code> and <code>undefined</code>:</p>
+    <pre class="case-code"><code>// before: null gets through
+const { pageSize = 3 } = settings;
+
+// after
+const pageSize = settings.pageSize ?? 3;</code></pre>
+    <p>
+      It keeps a real 0, which <code>||</code> would replace.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Fix it once where data enters the app. Decode the reply into your own shape there, so the rest of the code never has to ask which kind of empty it got.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Why did the developer never see it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Her browser was newer</button>
+    <button class="case-check__opt" data-correct>Her setting was saved</button>
+    <button class="case-check__opt">The list was cached</button>
+  </div>
+  <p class="case-check__hint">What did the reply hold for a brand new account?</p>
+  <p class="case-check__why">An account with a saved number never sends null, so the default path was never taken.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A default that null walks past (broken) vs. a fallback for both (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Read the reply</h2>
+  <div class="tone-junior">
+    <p>
+      Switch between the two. The data is the same both times.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The demo parses the JSON and runs a real destructuring default and a real <code>slice</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A test for this sends <code>null</code>, not an empty object. Fixtures written by hand tend to leave fields out, which takes the path that works.
+    </p>
+  </div>
+
+  {% demo {"title":"A destructuring default skipped by null (broken) and a ?? fallback (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It reads a saved setting of null and shows how many orders each version lists.","broken":"Default in braces","fixed":"Fallback with ??","label":"Showing: Fallback with ??"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Before you trust a default</h2>
+  <div class="tone-junior">
+    <p>
+      Ask what the value looks like when nothing was saved.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The same applies to function parameters and to React props with defaults: passing <code>null</code> skips them.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Say in the API contract whether a field may be <code>null</code>, may be left out, or both, and type it that way. <code>pageSize?: number</code> does not include <code>null</code>.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Which value makes a default apply?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">null</button>
+    <button class="case-check__opt" data-correct>undefined</button>
+    <button class="case-check__opt">0</button>
+  </div>
+  <p class="case-check__why">Only a missing or undefined value uses the default.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What does null ?? 3 give?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">null</button>
+    <button class="case-check__opt">0</button>
+    <button class="case-check__opt" data-correct>3</button>
+  </div>
+  <p class="case-check__why">?? falls back for null and undefined.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">What does 0 ?? 3 give?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>0</button>
+    <button class="case-check__opt">3</button>
+    <button class="case-check__opt">null</button>
+  </div>
+  <p class="case-check__why">0 is not null or undefined, so it is kept.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A default does not replace null.</div>
+        <div class="tone-mid">Use ?? when the value comes from a server.</div>
+        <div class="tone-staff">Turn null into your own default where data enters.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

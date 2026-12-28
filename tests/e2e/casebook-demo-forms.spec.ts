@@ -489,3 +489,19 @@ test('the-video-that-kept-playing: only the fixed version pauses the clip when i
     await expect(demo.locator('[data-state]')).toHaveText(word);
   }
 });
+
+test('the-default-that-null-skipped: a destructuring default lets null through, ?? does not', async ({ page }) => {
+  for (const [state, text] of [['broken', 'No orders found'], ['fixed', 'Showing 3 of 5 orders']] as const) {
+    const demo = await openDemo(page, 'the-default-that-null-skipped', state);
+    await expect(demo.locator('[data-state]')).toHaveText(text);
+  }
+});
+
+test('the-method-a-copy-left-behind: only the new instance keeps total()', async ({ page }) => {
+  for (const [state, total] of [['broken', 'unknown'], ['fixed', '42']] as const) {
+    const demo = await openDemo(page, 'the-method-a-copy-left-behind', state);
+    await demo.getByRole('button', { name: 'Add gift note' }).click();
+    await expect(demo.locator('[data-note]')).toHaveText('Happy birthday');
+    await expect(demo.locator('[data-total]')).toHaveText(total);
+  }
+});
