@@ -14,9 +14,11 @@ relatedCases:
     <p>For a few minutes many requests fail. The errors begin to fade. Then someone starts to roll back, and they climb again.</p>
   </div>
   <div class="tone-mid">
+    <p>A release renames <code>name</code> to <code>full_name</code>, and requests fail while the new servers roll out one at a time. Rolling back makes it worse.</p>
     <p>The database had one shape and the fleet had two versions of the code. The old one asked for a column that no longer existed.</p>
   </div>
   <div class="tone-staff">
+    <p>A migration renames a column and then a rolling update replaces the servers. Requests fail during the rollout, and the rollback fails harder.</p>
     <p>A rolling update replaces servers a few at a time, so old and new code run together. A rename suits only one of them.</p>
   </div>
 <div class="case-check" data-check="predict">
@@ -34,13 +36,14 @@ relatedCases:
 <section class="case-chapter" data-chapter="concept">
   <h2>Change the shape in steps</h2>
   <div class="tone-junior">
-    <p>First add <code>full_name</code> beside <code>name</code>. Old code does not notice. Then deploy code that writes both and still reads the old one.</p>
+    <p>A rename breaks old code at once. So change the database in steps that old code can live with.</p>
+    <p>First add <code>full_name</code> beside <code>name</code>. Old code does not notice. Then deploy code that writes both and still reads the old one. Copy the old values across. Only then read the new column, and remove the old one much later.</p>
   </div>
   <div class="tone-mid">
-    <p>Wait until every server writes both. Then copy the old values. Then deploy code that reads the new column.</p>
+    <p>This is expand and contract. Add the new column, deploy code that writes both, and wait until every server does. Then copy the old values. Then deploy code that reads the new column. Stop writing the old one and drop it in later releases.</p>
   </div>
   <div class="tone-staff">
-    <p>Last, stop writing the old column, and drop it in a later release. Before the drop, each release can be rolled back by one. The drop cannot be undone.</p>
+    <p>Expand and contract keeps each release compatible with the one before it: add, write both, copy once every server writes both, switch reads, stop writing the old column, and drop it in a later release. Before the drop, each release can be rolled back by one. The drop cannot be undone.</p>
   </div>
 <aside class="case-pin">
   <p class="case-check__kind">Pin this</p>
@@ -56,13 +59,14 @@ relatedCases:
     <p>The tests ran the new code against the new schema. Nothing ran the old code against it.</p>
   </div>
   <div class="tone-mid">
-    <p>The migration was this:</p>
-    <pre class="case-code"><code>-- migration 7, run just before the deploy
-ALTER TABLE customers RENAME COLUMN name TO full_name;</code></pre>
+    <p>The team and the figures are invented. Aziz renamed the column to match the rest of the schema. The pull request changed the migration and every query together, and all tests passed, because they ran the new code against the new schema. The migration is below.</p>
   </div>
   <div class="tone-staff">
-    <p>A database change and a code change in one pull request look like one step. In production they happen at different moments.</p>
+    <p>The team and the figures are invented. One pull request renamed the column and updated every query, and the tests passed.</p>
+    <p>A database change and a code change in one pull request look like one step. In production they happen at different moments, and no test ran the old code against the migration below.</p>
   </div>
+  <pre class="case-code"><code>-- migration 7, run just before the deploy
+ALTER TABLE customers RENAME COLUMN name TO full_name;</code></pre>
 <div class="case-check" data-check="spot">
   <p class="case-check__kind">Spot it</p>
   <p class="case-check__q">Which part of this release breaks the servers that have not been replaced yet?</p>
@@ -101,21 +105,13 @@ ALTER TABLE customers RENAME COLUMN name TO full_name;</code></pre>
 <section class="case-chapter" data-chapter="fe-depth">
   <h2>The steps in code</h2>
   <div class="tone-junior">
-    <p>While old servers run, write both columns and read the old one.</p>
+    <p>While old servers run, write both columns and read the old one. Copy the old values once every server writes both, and change the read after that.</p>
   </div>
   <div class="tone-mid">
-    <p>The write stays for two releases. The read changes once the copy is done and no server writes the old column alone.</p>
-    <pre class="case-code"><code>export function writeBoth(row, value) {
-  return { ...row, name: value, full_name: value };
-}</code></pre>
-    <pre class="case-code"><code>export function readOld(row) {
-  return row.name;
-}</code></pre>
-    <pre class="case-code"><code>export function readNew(row) {
-  return row.full_name;
-}</code></pre>
+    <p>Each block below is one step. The write to both columns stays for two releases. The read changes once the copy is done and no server writes the old column alone.</p>
   </div>
   <div class="tone-staff">
+    <p>The blocks below are the sequence in code. These are the places it still goes wrong.</p>
     <ul>
       <li><strong>Why not read the new column at once.</strong> A server on the old code still writes only <code>name</code>, so <code>full_name</code> would be out of date.</li>
       <li><strong>The copy.</strong> Start it only after every server writes both, and run it in small batches, so that no statement holds locks for long.</li>
@@ -123,6 +119,15 @@ ALTER TABLE customers RENAME COLUMN name TO full_name;</code></pre>
       <li><strong>Other readers.</strong> Reports, exports and jobs read columns too. Find them before the drop.</li>
     </ul>
   </div>
+  <pre class="case-code"><code>export function writeBoth(row, value) {
+  return { ...row, name: value, full_name: value };
+}</code></pre>
+  <pre class="case-code"><code>export function readOld(row) {
+  return row.name;
+}</code></pre>
+  <pre class="case-code"><code>export function readNew(row) {
+  return row.full_name;
+}</code></pre>
 </section>
 
 <section class="case-chapter" data-chapter="your-turn">

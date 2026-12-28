@@ -14,10 +14,12 @@ relatedCases:
     <p>One morning each customer gets three. The code of the job has not changed.</p>
   </div>
   <div class="tone-mid">
-    <p>The day before, someone raised the number of copies of the service from one to three, to handle more traffic.</p>
+    <p>A nine o'clock reminder job has run correctly for a year. One morning each customer gets three.</p>
+    <p>The code has not changed. The day before, someone raised the number of copies of the service from one to three, to handle more traffic.</p>
   </div>
   <div class="tone-staff">
-    <p>The timer lived inside the service. Each copy had its own, and each one fired.</p>
+    <p>A daily job, scheduled with a timer inside a web service, sends each customer three reminders on the morning after a scale up.</p>
+    <p>The job's code is unchanged. Ask how many schedulers there are now.</p>
   </div>
 <div class="case-check" data-check="predict">
   <p class="case-check__kind">Predict</p>
@@ -34,13 +36,14 @@ relatedCases:
 <section class="case-chapter" data-chapter="concept">
   <h2>Record it before you send it</h2>
   <div class="tone-junior">
-    <p>Before sending, insert a row that says this reminder is taken. A unique key lets only one insert succeed.</p>
+    <p>Several copies of a service need one place to agree who sends. The database can be that place.</p>
+    <p>Before sending, insert a row that says this reminder is taken. A unique key lets only one insert succeed, so only one copy sends.</p>
   </div>
   <div class="tone-mid">
-    <p>The copy that inserted the row sends. The others see that nothing was inserted and move on.</p>
+    <p>Claim the work before doing it. Each copy tries to insert a row for the order and the day. The copy that inserted the row sends. The others see that nothing was inserted and move on.</p>
   </div>
   <div class="tone-staff">
-    <p>Moving the schedule out of the app helps, but is not enough. Kubernetes says its CronJob can create two Jobs or none, and asks for jobs that are idempotent.</p>
+    <p>Make the claim an insert under a unique key, so it does not matter how many schedulers fire. Moving the schedule out of the app helps, but is not enough. Kubernetes says its CronJob can create two Jobs or none, and asks for jobs that are idempotent.</p>
   </div>
 <aside class="case-pin">
   <p class="case-check__kind">Pin this</p>
@@ -56,16 +59,17 @@ relatedCases:
     <p>It was correct for as long as there was one copy. No test ran two.</p>
   </div>
   <div class="tone-mid">
-    <p>The job was this:</p>
-    <pre class="case-code"><code>export async function remindAll(orders, sendMail) {
+    <p>The service and the figures are invented. Malia wrote the reminder as a timer in the web service, because it was one file and needed nothing new. With one copy it was correct, and no test ran two. The job is below.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The service and the figures are invented. The reminder was a timer in the web service, correct for as long as there was one copy.</p>
+    <p>Scaling is a setting, not a code change, so nothing was reviewed on the day the bug arrived. The job is below.</p>
+  </div>
+  <pre class="case-code"><code>export async function remindAll(orders, sendMail) {
   for (const order of orders) {
     await sendMail(order.email);
   }
 }</code></pre>
-  </div>
-  <div class="tone-staff">
-    <p>Scaling is a setting, not a code change, so nothing was reviewed on the day the bug arrived.</p>
-  </div>
 <div class="case-check" data-check="spot">
   <p class="case-check__kind">Spot it</p>
   <p class="case-check__q">What lets every copy send the same reminder?</p>
@@ -104,23 +108,13 @@ relatedCases:
 <section class="case-chapter" data-chapter="fe-depth">
   <h2>Claim, then send</h2>
   <div class="tone-junior">
-    <p>A primary key on the order and the day makes the database the referee.</p>
+    <p>A primary key on the order and the day makes the database the referee. Each copy claims the reminder first, and sends only if its claim went in.</p>
   </div>
   <div class="tone-mid">
-    <p>The job and the table:</p>
-    <pre class="case-code"><code>export async function remindOnce(claims, orders, sendMail, day) {
-  for (const order of orders) {
-    const mine = await claims.insert(order.id, day); // true if one row was inserted
-    if (mine) await sendMail(order.email);
-  }
-}</code></pre>
-    <pre class="case-code"><code>-- one row per order per day; the primary key refuses a second one
-CREATE TABLE reminders (order_id int, day date, PRIMARY KEY (order_id, day));
-
-INSERT INTO reminders VALUES ($1, $2) ON CONFLICT DO NOTHING;
--- 1 row inserted: this process sends. 0 rows: another one has it.</code></pre>
+    <p>The job inserts a claim first and sends only when the insert made a row. The table's primary key on the order and the day is what refuses the second claim.</p>
   </div>
   <div class="tone-staff">
+    <p>The claim below stops the duplicates. It also changes what can go wrong.</p>
     <ul>
       <li><strong>A crash or a failed send after the claim.</strong> That reminder is never sent. For a reminder that may be acceptable. If not, store a sent time and a claim time. A copy retries only after one <code>UPDATE</code> takes over an old claim. The customer may still get two.</li>
       <li><strong>A retry after a timeout.</strong> The provider may have sent it. Give the provider a key of your own if it accepts one.</li>
@@ -128,6 +122,17 @@ INSERT INTO reminders VALUES ($1, $2) ON CONFLICT DO NOTHING;
       <li><strong>Missed runs.</strong> If the service is down at nine, no timer fires. Let the job look for unsent reminders, not for the time.</li>
     </ul>
   </div>
+  <pre class="case-code"><code>export async function remindOnce(claims, orders, sendMail, day) {
+  for (const order of orders) {
+    const mine = await claims.insert(order.id, day); // true if one row was inserted
+    if (mine) await sendMail(order.email);
+  }
+}</code></pre>
+  <pre class="case-code"><code>-- one row per order per day; the primary key refuses a second one
+CREATE TABLE reminders (order_id int, day date, PRIMARY KEY (order_id, day));
+
+INSERT INTO reminders VALUES ($1, $2) ON CONFLICT DO NOTHING;
+-- 1 row inserted: this process sends. 0 rows: another one has it.</code></pre>
 </section>
 
 <section class="case-chapter" data-chapter="your-turn">
