@@ -1,0 +1,57 @@
+---
+layout: layouts/study-layout.njk
+navActive: studies
+tags: studies
+schemaType: TechArticle
+title: He swiped, and got a black screen
+description: How a short video feed has the next clip ready without paying for clips nobody watches, and what goes wrong when someone swipes fast.
+permalink: /studies/short-video/index.html
+scene: short-video
+hero: Dev
+build: /studies/short-video/build/
+minutes: 5
+who: Dev is made up. Casey explains.
+checked: 29 Dec 2026
+honesty: The app, the 15 second clips, their size, both link speeds and the way the link is shared are made up and much simpler than a real network. No real video app is described. MDN says the preload attribute is only a hint the browser need not follow, and Chrome says muted autoplay is always allowed there while other autoplay can be refused.
+chapters:
+  - title: A black screen
+    beats:
+      - { who: dev, mood: 80, cam: phone, do: ["reset", "wait:6"], say: "Bus is ten minutes out. A few clips will do." }
+      - { who: dev, mood: 35, cam: phone, do: ["reset", "wait:6", "swipe"], say: "Black. Is it stuck, or is it me?" }
+      - { who: casey, mood: 40, cam: log, do: ["reset", "wait:6", "swipe"], basis: ours, say: "The app asked for this clip when it came on screen. There was nothing to play yet." }
+  - title: Fetch the next ones
+    beats:
+      - { who: casey, mood: 70, cam: next, do: ["reset", "ahead:on", "wait:6", "swipe"], basis: ours, say: "So fetch the next two before he asks. Now the swipe plays at once." }
+      - { who: dev, mood: 30, cam: phone, do: ["reset", "ahead:on", "wait:6"], say: "Now the very first one keeps stopping." }
+      - { who: casey, mood: 50, cam: log, do: ["reset", "ahead:on", "wait:6"], basis: ours, say: "Three whole clips were sharing one slow link, so the one he was watching got a third of it." }
+  - title: Swiping fast
+    beats:
+      - { who: dev, mood: 20, cam: phone, do: ["reset", "ahead:on", "wait:4", "swipe", "swipe", "swipe", "wait:6"], say: "Skip, skip, skip. This one I want. And it's black." }
+      - { who: casey, mood: 35, cam: log, do: ["reset", "ahead:on", "wait:4", "swipe", "swipe", "swipe", "wait:6"], basis: ours, say: "Nothing told the clips he skipped to stop, so they still take their share." }
+      - { who: casey, mood: 75, cam: log, do: ["reset", "ahead:on", "cancel:on", "wait:4", "swipe", "swipe", "swipe", "wait:6"], basis: ours, pin: "Cancel what is gone.", say: "Cancel them as he passes and this one gets a bigger share. It still stutters, because the next two clips share the link." }
+  - title: Only a little
+    beats:
+      - { who: casey, mood: 60, cam: phone, do: ["reset", "fault:fast", "ahead:on", "wait:2", "swipe", "wait:2", "swipe", "wait:2", "swipe"], basis: ours, say: "On a fast link nothing stutters, and it is easy to miss the other cost. Read the last line on his phone." }
+      - { who: casey, mood: 85, cam: next, do: ["reset", "ahead:on", "short:on", "cancel:on", "wait:12", "swipe", "wait:6"], basis: ours, pin: "Nearest first, a little each.", say: "Fill the clip on screen a few seconds ahead, then give the next ones three seconds each. The swipe is still instant." }
+  - title: His data
+    beats:
+      - { who: dev, mood: 45, cam: next, do: ["reset", "fault:saver", "ahead:on", "short:on", "cancel:on", "wait:8"], say: "I turned on Data Saver. Why is it fetching things I haven't seen?" }
+      - { who: casey, mood: 80, cam: next, do: ["reset", "fault:saver", "respect:on", "ahead:on", "short:on", "cancel:on", "wait:8", "swipe"], basis: ours, pin: "Obey Data Saver.", say: "Some browsers tell the page that the user asked to save data. Then fetch only what is on screen, and accept the wait on each swipe." }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "ahead:on", "short:on", "cancel:on", "wait:6"], basis: documented, say: "Do not count on preload alone either: it is only a hint. Chrome always lets a muted clip start by itself, but may refuse one with sound." }
+  - title: Your turn
+    beats:
+      - { who: casey, mood: 80, cam: all, do: ["reset"], say: "On the page: tick Fetch early, press Start again, then watch and swipe. Add Cancel and swipe three times fast. Add Nearest first. For the last box, pick Slow, with Data Saver on." }
+recap:
+  - A clip asked for on arrival arrives late. Fetch the next one before the swipe.
+  - The clip on screen comes first. Give the ones ahead only a few seconds each.
+  - Cancel downloads for clips already swiped past.
+  - Where the browser says the user wants to save data, fetch only what is on screen.
+  - Treat preload as a hint, start muted and inline (playsinline), and handle a refused play.
+sources:
+  - { name: "MDN: the video element, preload", url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/video" }
+  - { name: "Chrome: autoplay policy", url: "https://developer.chrome.com/blog/autoplay" }
+  - { name: "MDN: NetworkInformation.saveData", url: "https://developer.mozilla.org/en-US/docs/Web/API/NetworkInformation/saveData" }
+related:
+  - { slug: video-will-not-autoplay, title: "Case: a video that will not autoplay" }
+  - { slug: fetch-race-abort, title: "Case: cancel the request you no longer want" }
+---
