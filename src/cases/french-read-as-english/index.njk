@@ -1,0 +1,199 @@
+---
+description: "A French page built from an English template keeps lang=\"en\". Screen readers, quote marks and hyphenation all follow the wrong rules."
+slug: french-read-as-english
+story: true
+relatedCases:
+  - slug: capital-i-lost-its-dot
+  - slug: i18n-rtl-regression
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>French, in an English accent</h2>
+  <div class="tone-junior">
+    <p>
+      Lucie's screen reader reads the French help page with English sounds. She cannot follow it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The words are French and the root element says <code>&lt;html lang="en"&gt;</code>. The translation replaced the text and nobody replaced the attribute.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      One template serves every locale with a hard coded language. No visual check catches it, and each new market inherits it.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A page of French text says <code>lang="en"</code>. What does the browser assume?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It detects French</button>
+    <button class="case-check__opt" data-correct>The text is English</button>
+    <button class="case-check__opt">It asks the reader</button>
+  </div>
+  <p class="case-check__why">The attribute is the statement of language. Software takes it at its word.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>The language is a property you declare</h2>
+  <div class="tone-junior">
+    <p>
+      <code>lang</code> says what language the text is in. Screen readers use it to choose pronunciation, and browsers use it for quote marks and hyphenation.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Set it on <code>&lt;html&gt;</code> from the same value that picks the translation. A passage in another language gets its own <code>lang</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Make the locale a required input of the layout, and test each locale's page for the matching code. Include emails and error pages, which often have their own templates.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Screen readers can load the correct pronunciation rules.</p>
+  <p class="case-pin__src">Source: <a href="https://www.w3.org/WAI/WCAG22/Understanding/language-of-page.html" rel="noopener noreferrer">W3C: Understanding Language of Page</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The market that launched in the wrong voice</h2>
+  <div class="tone-junior">
+    <p>
+      The people are invented. The French site looked perfect in every screenshot.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>One source for both the words and the declaration:</p>
+    <pre class="case-code"><code>&lt;html lang="{{ locale }}"&gt;
+
+&lt;p&gt;The French call it &lt;span lang="fr"&gt;la rentrée&lt;/span&gt;.&lt;/p&gt;</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A test now loads one page per locale and compares <code>document.documentElement.lang</code> with the locale in the address.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">An English article quotes one French phrase. What do you mark?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The whole page as French</button>
+    <button class="case-check__opt">Nothing, it is short</button>
+    <button class="case-check__opt" data-correct>The phrase with lang="fr"</button>
+  </div>
+  <p class="case-check__hint">Which one marks only what is French?</p>
+  <p class="case-check__why">The page stays English and the phrase says what it is.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">French text marked as English (broken) vs. marked as French (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Ask what the text is</h2>
+  <div class="tone-junior">
+    <p>
+      Compare the quote marks around "bienvenue" on each side.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Same text, one attribute. The quote marks come from the browser's rules for the marked language.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The demo cannot play a screen reader's voice. Turn yours on and listen to both.
+    </p>
+  </div>
+
+  {% demo {"title":"French text in an English template (broken) and marked French (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows which language a French paragraph is marked as.","broken":"lang says en","fixed":"lang says fr","label":"Showing: lang says fr"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>More than pronunciation</h2>
+  <div class="tone-junior">
+    <p>
+      CSS <code>hyphens: auto</code> only hyphenates when the language is declared and the browser has a dictionary for it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>lang=""</code> says the language is unknown. A tag that is not valid BCP 47 counts as invalid, so use <code>fr</code> or <code>fr-CA</code>, not "French".
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      WCAG 3.1.1 covers the page and 3.1.2 covers parts in another language. WebAIM found no document language on 13.5% of top home pages in February 2026.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Who reads the <code>lang</code> attribute?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Only search engines</button>
+    <button class="case-check__opt" data-correct>Browsers and screen readers</button>
+    <button class="case-check__opt">Nobody, it is a comment</button>
+  </div>
+  <p class="case-check__why">It changes voice, quotes and hyphenation.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Where should the value come from?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The locale that picks the text</button>
+    <button class="case-check__opt">The server's own language</button>
+    <button class="case-check__opt">The first word on the page</button>
+  </div>
+  <p class="case-check__why">One source cannot drift.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">What does <code>hyphens: auto</code> need?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A wide column</button>
+    <button class="case-check__opt">A web font</button>
+    <button class="case-check__opt" data-correct>A declared language</button>
+  </div>
+  <p class="case-check__why">Hyphenation rules differ by language.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Say what language your text is in.</div>
+        <div class="tone-mid">Set <code>lang</code> from the locale, and mark passages in other languages.</div>
+        <div class="tone-staff">Test every locale for the matching code.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

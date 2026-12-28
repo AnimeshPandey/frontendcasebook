@@ -1,0 +1,202 @@
+---
+description: "A canvas chart looks soft on phones and Retina laptops because it holds one pixel per CSS pixel. Scale it by devicePixelRatio."
+slug: chart-soft-on-sharp-screens
+story: true
+relatedCases:
+  - slug: sharp-on-the-laptop-blank-on-the-phone
+  - slug: will-change-sparingly
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Sharp text, soft chart</h2>
+  <div class="tone-junior">
+    <p>
+      Meera opens the report on her phone. The page text is crisp and the chart looks out of focus.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A canvas is a grid of pixels with its own size. Set <code>width="200"</code>, show it 200 CSS pixels wide on a 2x screen, and the browser stretches each pixel over four.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      It passes on the developer's external monitor and fails on the customers' phones. Every chart component drawn on canvas has it until someone handles the ratio once.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A canvas with <code>width="200"</code> is shown 200 CSS pixels wide on a 2x screen. How many screen pixels does one canvas pixel cover across?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">One</button>
+    <button class="case-check__opt" data-correct>Two</button>
+    <button class="case-check__opt">Half</button>
+  </div>
+  <p class="case-check__why">200 canvas pixels are spread over 400 screen pixels.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Two sizes, not one</h2>
+  <div class="tone-junior">
+    <p>
+      The <code>width</code> attribute is how many pixels the canvas holds. The CSS width is how big it looks. They can differ.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Multiply the backing size by <code>devicePixelRatio</code>, keep the CSS size, then <code>scale()</code> the context so your drawing code still speaks in CSS pixels.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The ratio changes on zoom and when a window moves between screens, so redraw when it does. Watch memory: a 2x canvas holds four times the pixels, and very large canvases fail to draw on some phones.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Use window.devicePixelRatio to determine how much extra pixel density should be added to allow for a sharper image.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/devicePixelRatio" rel="noopener noreferrer">MDN: Window.devicePixelRatio</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The chart the designer rejected</h2>
+  <div class="tone-junior">
+    <p>
+      The people are invented. The designer said the chart was blurry. On the developer's monitor it was not.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>One helper that every chart uses:</p>
+    <pre class="case-code"><code>const ratio = window.devicePixelRatio || 1;
+canvas.style.width = `${w}px`;
+canvas.style.height = `${h}px`;
+canvas.width = Math.round(w * ratio);
+canvas.height = Math.round(h * ratio);
+ctx.scale(ratio, ratio);</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They redraw on size and ratio changes, cap the pixel area for very large charts, and added a 2x viewport to the screenshot tests.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which change makes the chart sharp without changing its size on the page?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Double the CSS width</button>
+    <button class="case-check__opt">Use a thicker line</button>
+    <button class="case-check__opt" data-correct>Double width and scale</button>
+  </div>
+  <p class="case-check__hint">Which one adds pixels but not size?</p>
+  <p class="case-check__why">More pixels in the same space, with drawing coordinates unchanged.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A canvas chart stretched and soft (broken) vs. drawn at the screen's density (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Look closely at the label</h2>
+  <div class="tone-junior">
+    <p>
+      Compare the magnified label on each side.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The demo assumes a screen of at least 2x, so you can see the difference on any monitor.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Count the pixels on both sides, then check your own charts on a phone or with DevTools device emulation.
+    </p>
+  </div>
+
+  {% demo {"title":"A soft canvas chart (broken) and a sharp one (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It draws a chart at two densities and magnifies the label.","broken":"one pixel per CSS pixel","fixed":"scaled to the screen","label":"Showing: scaled to the screen"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>When the ratio changes</h2>
+  <div class="tone-junior">
+    <p>
+      Zooming the page changes <code>devicePixelRatio</code>. A canvas drawn once stays at the old density.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      MDN shows <code>matchMedia</code> with a resolution query to hear about the change, then draw again.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      SVG stays sharp at any density. Prefer it for charts with few elements, and canvas for many thousands of points.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What does the canvas <code>width</code> attribute set?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Its size on screen</button>
+    <button class="case-check__opt" data-correct>How many pixels it holds</button>
+    <button class="case-check__opt">The line width</button>
+  </div>
+  <p class="case-check__why">CSS sets the size on screen.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Why call <code>scale(ratio, ratio)</code>?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Drawing stays in CSS pixels</button>
+    <button class="case-check__opt">It smooths the lines</button>
+    <button class="case-check__opt">It saves memory</button>
+  </div>
+  <p class="case-check__why">Your coordinates do not change.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">What does a 2x canvas cost?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Nothing extra</button>
+    <button class="case-check__opt">Twice the pixels</button>
+    <button class="case-check__opt" data-correct>Four times the pixels</button>
+  </div>
+  <p class="case-check__why">Both sides double.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A canvas has its own pixels.</div>
+        <div class="tone-mid">Backing size is CSS size times <code>devicePixelRatio</code>, then scale the context.</div>
+        <div class="tone-staff">Handle it in one helper, redraw on change and cap the area.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
