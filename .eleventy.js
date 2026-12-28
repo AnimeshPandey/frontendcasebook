@@ -321,6 +321,7 @@ module.exports = function (eleventyConfig) {
   for (const dir of ['starter', 'solutions', 'stages', 'practice']) eleventyConfig.ignores.add(`src/challenges/*/${dir}/**`);
   eleventyConfig.ignores.add('src/assets/casey/**/*.md');
   eleventyConfig.ignores.add('src/cases/*/fix/**');
+  eleventyConfig.ignores.add('src/drills/*/files/**');
   if (!site.support?.checkoutUrl) eleventyConfig.ignores.add('src/support.njk'); // the page exists only once there is something to buy
 
   /* ── Global data ── */
@@ -419,6 +420,10 @@ module.exports = function (eleventyConfig) {
     api.getFilteredByGlob('./src/guides/*/*.md')
       .sort((a, b) => (a.data.order || 99) - (b.data.order || 99) || a.data.title.localeCompare(b.data.title))
   );
+  eleventyConfig.addCollection('drills', (api) =>
+    api.getFilteredByGlob('./src/drills/*/index.md').sort((x, y) => x.data.order - y.data.order)
+  );
+  eleventyConfig.addFilter('inTopic', (drills, topic) => (drills || []).filter((d) => d.data.topic === topic));
   eleventyConfig.addCollection('writing', (api) =>
     api.getFilteredByGlob('./src/writing/*/index.md').sort((a, b) => b.date - a.date)
   );

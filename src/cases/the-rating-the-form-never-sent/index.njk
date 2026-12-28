@@ -1,0 +1,205 @@
+---
+description: "A custom rating element shows the chosen value and the form sends nothing for it. Make it form associated and set its value."
+slug: the-rating-the-form-never-sent
+story: true
+relatedCases:
+  - slug: button-submits-the-form
+  - slug: input-numbers-join-as-text
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The rating the form never sent</h2>
+  <div class="tone-junior">
+    <p>
+      People pick three stars and press Send. The server receives the order number and no rating.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The rating is a custom element with a <code>value</code> property. A form does not read properties from it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A design system swapped a native input for a web component. It looks the same, and quietly left the form.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A custom element has name="rating" and a value property. Does FormData include it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Yes, the name is enough</button>
+    <button class="case-check__opt" data-correct>No, not without form association</button>
+    <button class="case-check__opt">Only if it sits in a fieldset</button>
+  </div>
+  <p class="case-check__why">Being inside a form does not make an element part of its data.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Join the form on purpose</h2>
+  <div class="tone-junior">
+    <p>
+      A custom element has to say that it takes part in forms, and then tell the form its value.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Set <code>static formAssociated = true</code>, call <code>attachInternals()</code>, and call <code>setFormValue()</code> on each change.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The same internals object carries validation, so the element can block submission like a native field. Handle reset and disabled too.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">sets the element's submission value</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/API/ElementInternals/setFormValue" rel="noopener noreferrer">MDN: setFormValue</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>A month of empty reviews</h2>
+  <div class="tone-junior">
+    <p>
+      The people are invented. Rohan noticed that the review report had no ratings since the redesign.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>The element after the fix:</p>
+    <pre class="case-code"><code>class Rating extends HTMLElement {
+  static formAssociated = true;
+  #internals = this.attachInternals();
+
+  choose(value) {
+    this.value = value;
+    this.#internals.setFormValue(value);
+  }
+}</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They added a test that submits each form and compares the field names with a list, which catches any control that drops out.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Why does the server get no rating?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The button type is wrong</button>
+    <button class="case-check__opt" data-correct>The element is not form associated</button>
+    <button class="case-check__opt">The name has a typo</button>
+  </div>
+  <p class="case-check__hint">What did a native input do for free?</p>
+  <p class="case-check__why">The form collects only elements that take part in forms.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A value property only (broken) vs. a form associated element (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Choose a number and send</h2>
+  <div class="tone-junior">
+    <p>
+      Pick a number, press Send and read what would be sent.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The message is built from <code>FormData</code> in your browser. The hidden order field is there for comparison.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Nothing is chosen at first, so nothing is sent for the rating until a button is pressed. Decide whether that should block submission.
+    </p>
+  </div>
+
+  {% demo {"title":"A rating that the form ignores (broken) and one that joins it (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows a form with a rating element and the data the form would send.","broken":"value only","fixed":"form associated","label":"Showing: form associated"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>What else a native field does</h2>
+  <div class="tone-junior">
+    <p>
+      A native radio group would have worked with no script. Reach for it first.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>formResetCallback</code> runs when the form is reset. Unpress the buttons there and call <code>setFormValue(null)</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A <code>label</code> element can point to it. Keyboard behaviour and a role still have to come from you.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Which static property is needed?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">observedAttributes</button>
+    <button class="case-check__opt" data-correct>formAssociated</button>
+    <button class="case-check__opt">shadowRoot</button>
+  </div>
+  <p class="case-check__why">It opts the class into forms.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Which call gives the form the value?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>setFormValue</button>
+    <button class="case-check__opt">setAttribute</button>
+    <button class="case-check__opt">dispatchEvent</button>
+  </div>
+  <p class="case-check__why">It is on the internals object.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">What would need no script at all?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A div with a role</button>
+    <button class="case-check__opt" data-correct>A radio group</button>
+    <button class="case-check__opt">A canvas</button>
+  </div>
+  <p class="case-check__why">Native controls join forms already.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Check what your form really sends.</div>
+        <div class="tone-mid">Form association needs a flag, internals and a value.</div>
+        <div class="tone-staff">Replacing a native control means replacing all it did.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

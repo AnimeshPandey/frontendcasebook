@@ -8,6 +8,8 @@ const SIZES = '280x653,320x568,344x882,360x640,375x812,390x844,412x915,430x932,4
 const PAGES = process.env.PAGES ? process.env.PAGES.split(",") : [
   '/',
   '/errors/',
+  '/incidents/',
+  '/incidents/blank-screen-after-deploy/',
   '/phone/',
   '/hydration-two-trees/',
   '/ab-test-peeking/',
@@ -28,6 +30,9 @@ const PAGES = process.env.PAGES ? process.env.PAGES.split(",") : [
   '/book/designs/01-typeahead/',
   '/challenges/departure-board/',
   '/guides/',
+  '/studies/',
+  '/studies/message-ticks/',
+  '/studies/message-ticks/build/',
   '/guides/ai/rag-pipeline/',
   '/guides/ai/evals/',
   '/guides/ai/tool-use/',

@@ -1,0 +1,56 @@
+---
+layout: layouts/casebook-layout.njk
+---
+<link rel="stylesheet" href="{{ '/assets/css/studies.css' | url }}?v=__AP_BUILD_ID__" />
+<article class="study-page" data-study="{{ scene }}" data-pagefind-body>
+  <header>
+    <p class="study-page__kicker"><a href="{{ '/studies/' | url }}">Studies</a></p>
+    <h1>{{ title }}</h1>
+    <p class="study-page__dek">{{ description }}</p>
+    <p class="study-page__meta">About {{ minutes }} minutes · {{ who }}</p>
+    <button type="button" class="btn btn--primary" data-study-play hidden><span aria-hidden="true">▶</span> Play the study</button>
+  </header>
+
+  <section aria-labelledby="study-try">
+    <h2 id="study-try">Try it yourself</h2>
+    <noscript><p>The live phones need JavaScript. The whole story below reads without it.</p></noscript>
+    <div data-study-home>{% include "partials/study-scene-" + scene + ".njk" %}</div>
+  </section>
+
+  <section aria-labelledby="study-read" class="study-read">
+    <h2 id="study-read">Read it</h2>
+    {% for ch in chapters %}
+    <section data-study-chapter="{{ ch.title }}">
+      <h3>{{ ch.title }}</h3>
+      <ol role="list">
+        {% for b in ch.beats %}
+        <li data-beat data-who="{{ b.who }}" data-mood="{{ b.mood }}" data-cam="{{ b.cam }}" data-do="{{ b.do | dump if b.do else '[]' }}">
+          <p><strong>{{ 'Casey' if b.who == 'casey' else 'Meera' }}:</strong> <span data-say>{{ b.say }}</span></p>
+          {% if b.basis %}<small class="study-basis" data-basis>{{ 'Documented, see Sources' if b.basis == 'documented' else 'Our reconstruction' }}</small>{% endif %}
+          {% if b.pin %}<p class="study-pin" data-pin>{{ b.pin }}</p>{% endif %}
+        </li>
+        {% endfor %}
+      </ol>
+    </section>
+    {% endfor %}
+  </section>
+
+  <section aria-labelledby="study-keep">
+    <h2 id="study-keep">Keep these</h2>
+    <p>Tick what your own app already does.</p>
+    <ul class="study-checks" role="list" data-checklist>{% for r in recap %}<li><label><input type="checkbox"> <span>{{ r }}</span></label></li>{% endfor %}</ul>
+    <p aria-live="polite" data-score></p>
+  </section>
+
+  <section aria-labelledby="study-sources">
+    <h2 id="study-sources">Sources</h2>
+    <p>{{ honesty }} Checked {{ checked }}.</p>
+    <ul>{% for s in sources %}<li><a href="{{ s.url }}" rel="noopener noreferrer">{{ s.name }}</a></li>{% endfor %}</ul>
+  </section>
+
+  <section aria-labelledby="study-next">
+    <h2 id="study-next">Go deeper</h2>
+    <ul>{% for r in related %}<li><a href="{{ ('/' + r.slug + '/') | url }}">{{ r.title }}</a></li>{% endfor %}</ul>
+  </section>
+</article>
+<script type="module" src="{{ '/assets/js/study-player.mjs' | url }}?v=__AP_BUILD_ID__"></script>

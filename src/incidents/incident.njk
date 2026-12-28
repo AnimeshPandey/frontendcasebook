@@ -1,0 +1,56 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: incidents
+pagination:
+  data: incidents
+  size: 1
+  alias: incident
+permalink: "/incidents/{{ incident.slug }}/index.html"
+eleventyComputed:
+  title: "{{ incident.title }}: an incident"
+  description: "{{ incident.description }}"
+---
+<link rel="stylesheet" href="{{ '/assets/css/incidents.css' | url }}?v=__AP_BUILD_ID__">
+<article class="casebook-about incident">
+  <p class="tool-crumb"><a href="{{ '/incidents/' | url }}">Incidents</a></p>
+  <h1>{{ incident.title }}</h1>
+  <p>{{ incident.lede }}</p>
+  <p class="incident__note">The incident and its numbers are made up. Open a choice to see where it leads.</p>
+  <ol class="incident__steps" data-incident>
+    {% for s in incident.steps %}
+    <li class="incident__step">
+      <h2>{{ s.at }} <span>step {{ loop.index }} of {{ incident.steps | length }}</span></h2>
+      <ul>
+        {% for line in s.evidence %}<li>{{ line }}</li>
+        {% endfor %}
+      </ul>
+      <p><strong>{{ s.question }}</strong></p>
+      {% for c in s.choices %}
+      <details{% if c.good %} data-good{% endif %}>
+        <summary>{{ c.label }}</summary>
+        <p><strong class="incident__verdict">{{ 'Good call.' if c.good else 'Not yet.' }}</strong> {{ c.outcome }}</p>
+      </details>
+      {% endfor %}
+    </li>
+    {% endfor %}
+  </ol>
+  <section class="incident__debrief">
+    <h2>What to keep</h2>
+    <ul>
+      {% for line in incident.debrief %}<li>{{ line }}</li>
+      {% endfor %}
+    </ul>
+    <h2>Run the bugs</h2>
+    <ul>
+      {% for slug in incident.cases %}<li><a href="{{ ('/' ~ slug ~ '/') | url }}">{{ slug | replace(r/-/g, ' ') | capitalize }}</a></li>
+      {% endfor %}
+    </ul>
+    <h2>Sources</h2>
+    <ul>
+      {% for src in incident.sources %}<li><a href="{{ src[1] }}">{{ src[0] }}</a></li>
+      {% endfor %}
+    </ul>
+    <p class="incident__note">Checked {{ incident.checked }}.</p>
+  </section>
+</article>
+<script src="{{ '/assets/js/incidents.js' | url }}?v=__AP_BUILD_ID__" defer></script>

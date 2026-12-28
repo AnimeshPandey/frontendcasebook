@@ -434,3 +434,27 @@ test('the-module-that-would-not-stream: the content type decides whether it comp
     await expect(demo.locator('[data-out] strong')).toHaveText(result);
   }
 });
+
+test('the-menu-that-opened-off-the-edge: only the flipping menu stays inside', async ({ page }) => {
+  for (const [state, words] of [['broken', /^(cut off|covering its button)$/], ['fixed', /^fully visible$/]] as const) {
+    const demo = await openDemo(page, 'the-menu-that-opened-off-the-edge', state);
+    await expect(demo.locator('[data-out] strong')).toHaveText(words);
+  }
+});
+
+test('the-warning-button-nobody-could-read: only the oklch set reaches 4.5', async ({ page }) => {
+  for (const [state, passes] of [['broken', false], ['fixed', true]] as const) {
+    const demo = await openDemo(page, 'the-warning-button-nobody-could-read', state);
+    const lowest = Number(await demo.locator('[role="status"] strong').innerText());
+    expect(lowest >= 4.5).toBe(passes);
+  }
+});
+
+test('the-rating-the-form-never-sent: only the form associated element is sent', async ({ page }) => {
+  for (const [state, data] of [['broken', 'order=81'], ['fixed', 'rating=3&order=81']] as const) {
+    const demo = await openDemo(page, 'the-rating-the-form-never-sent', state);
+    await demo.getByRole('button', { name: '3', exact: true }).click();
+    await demo.getByRole('button', { name: 'Send' }).click();
+    await expect(demo.locator('[data-out] strong')).toHaveText(data);
+  }
+});
