@@ -434,5 +434,45 @@
         }
       }
     ]
+  },
+  "lobby": {
+    "guide": {
+      "href": "/guides/frontend/the-frontend-design-round/",
+      "title": "The frontend system design round"
+    },
+    "questions": [
+      {
+        "ask": "Why would a game ask players to accept before it starts a match?",
+        "answer": "So a match is not made with someone who has walked away. If anyone rejects or does not answer in time, the proposed match fails and those who accepted can go back to the pool, as AWS FlexMatch does.",
+        "source": {
+          "name": "AWS: how FlexMatch matchmaking works",
+          "url": "https://docs.aws.amazon.com/gameliftservers/latest/flexmatchguide/match-intro.html"
+        }
+      },
+      {
+        "ask": "How do you keep a countdown the same on every player's screen?",
+        "answer": "Send the moment it ends rather than its length, let each client correct for how far its clock is from the server's, and let the server alone decide whether an answer was in time."
+      },
+      {
+        "ask": "A player accepts and then loses their connection. What happens to the seat?",
+        "answer": "Reserve it for a set time, then offer it again. A GameLift player session that is reserved and never claimed times out after 60 seconds by default, and the slot reopens.",
+        "source": {
+          "name": "AWS: GameLift player sessions",
+          "url": "https://docs.aws.amazon.com/gameliftservers/latest/developerguide/gamelift-sdk-interactions.html"
+        }
+      },
+      {
+        "ask": "Some players wait a very long time for a match. What can the matchmaker do?",
+        "answer": "Loosen its rules as a request ages, for example by allowing a wider skill range or a slower connection, and give up after a limit with a clear message.",
+        "source": {
+          "name": "PlayFab: configuring matchmaking queues",
+          "url": "https://learn.microsoft.com/en-us/gaming/playfab/multiplayer/matchmaking/config-queues"
+        }
+      },
+      {
+        "ask": "A client reconnects during the countdown. What do you send it?",
+        "answer": "The current state and the same deadline as before. Replaying the events it missed is more work and can leave it on a screen that no longer exists."
+      }
+    ]
   }
 }
