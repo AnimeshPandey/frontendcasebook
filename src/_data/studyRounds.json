@@ -1,0 +1,186 @@
+{
+  "message-ticks": {
+    "guide": {
+      "href": "/guides/system-design/chat-messaging/",
+      "title": "Design a chat service"
+    },
+    "questions": [
+      {
+        "ask": "Someone taps Send with no signal and then closes the app. What has to be true for the message to go out later?",
+        "answer": "It was written to storage on the device, with its own id, before the first try to send it. On the next start the app reads the queue and sends it in order. A queue held in memory is gone."
+      },
+      {
+        "ask": "Can a web page send that queue after its tab is closed?",
+        "answer": "Only through a service worker with background sync, which some browsers lack. Plan to send on the next visit, and treat background sending as a bonus.",
+        "source": {
+          "name": "MDN: Background Synchronization API",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/Background_Synchronization_API"
+        }
+      },
+      {
+        "ask": "The first of two queued messages fails to send. Do you send the second?",
+        "answer": "If there was no reply, retry the first and hold the second, so they arrive in the order typed. If the server refused it for good, mark it failed, offer retry or delete, and let later ones go. Otherwise one bad message blocks the queue."
+      },
+      {
+        "ask": "What does each tick promise, and can one arrive before another?",
+        "answer": "Sent means the server stored it, delivered means a recipient device has it, read means it was opened. The reports travel separately and can arrive late or out of order, so its status only moves forward."
+      },
+      {
+        "ask": "What changes about ticks in a group of 500?",
+        "answer": "Each state becomes a count of members. If people read in order, store how far each member has read, which is far smaller than a flag per message per member, and show \"all\" once the member furthest behind has reached the message. Batch the reports, since 500 members send many."
+      }
+    ]
+  },
+  "video": {
+    "guide": {
+      "href": "/guides/frontend/the-frontend-design-round/",
+      "title": "The frontend system design round"
+    },
+    "questions": [
+      {
+        "ask": "Why not choose the picture size from the measured speed alone?",
+        "answer": "A speed reading is noisy and already out of date. What is in the buffer says how long you can afford to be wrong. Use both, drop quickly and climb slowly, so the picture does not flap."
+      },
+      {
+        "ask": "The network improves. Why is the picture still soft ten seconds later?",
+        "answer": "Video is fetched in short pieces, and the soft ones already downloaded play first. Throwing them away and fetching sharper copies costs data, so it is a choice to make on purpose."
+      },
+      {
+        "ask": "How far ahead should the player buffer?",
+        "answer": "Further survives longer dips. It also spends data on parts nobody watches and delays a change of size. A live stream cannot buffer far without falling behind."
+      },
+      {
+        "ask": "How would you know a change to the switching rule made things better?",
+        "answer": "Measure what a viewer feels: time to the first frame, time spent frozen per hour watched, the sizes actually shown and how often they change. Compare on the same kinds of network, since one average hides the slow ones."
+      },
+      {
+        "ask": "The viewer picks the largest size by hand on a slow link. What should the player do?",
+        "answer": "Respect it and say what will happen, with automatic one tap away. Quietly switching down makes the control a lie."
+      }
+    ]
+  },
+  "payment": {
+    "guide": {
+      "href": "/guides/system-design/payment-system/",
+      "title": "Design a payment system"
+    },
+    "questions": [
+      {
+        "ask": "Where does the attempt id live on the client, and when is it created?",
+        "answer": "Created for each attempt, saved to storage before the first request and reused for every retry of it. After a definite refusal, the next try gets a new id. If the id is only in memory, a reload makes a new one and the server sees a second purchase."
+      },
+      {
+        "ask": "The button is disabled after one tap. Why is that not enough?",
+        "answer": "A reload, a second tab, a restored session or a retry inside a library can all send again. The disabled button helps the person; the server check protects the money. The server should also allow only one successful payment per order, since another device will send a different id."
+      },
+      {
+        "ask": "The app is opened a day later with an attempt still marked pending. What now?",
+        "answer": "Ask the server what happened to that id. Do not resend blindly: a service may have forgotten the key by then, and the same key would count as new.",
+        "source": {
+          "name": "Stripe: idempotent requests",
+          "url": "https://docs.stripe.com/api/idempotent_requests"
+        }
+      },
+      {
+        "ask": "What may the screen say while the result is unknown?",
+        "answer": "That it is being confirmed, how to check again, and not to pay again yet. \"Failed\" invites a second payment and \"Paid\" may be untrue."
+      },
+      {
+        "ask": "A refusal for an old attempt arrives after the person has started a new one. What must it not do?",
+        "answer": "Clear the new attempt. Match every reply to the id it answers, so an old refusal changes nothing. An old success is different: the money moved, so show it as paid and do not let another payment start."
+      }
+    ]
+  },
+  "chat": {
+    "guide": {
+      "href": "/guides/frontend/the-frontend-design-round/",
+      "title": "The frontend system design round"
+    },
+    "questions": [
+      {
+        "ask": "How would you store a conversation that can be edited?",
+        "answer": "Each message keeps the id of the one before it. An edit adds another child to the same parent. What is on screen is one path, found by following the chosen child at each fork."
+      },
+      {
+        "ask": "What do you send to the model after several edits?",
+        "answer": "Only the path from the first message to the new one. Other branches stay stored and unsent. A very long path still needs trimming or summarising, which is a separate decision."
+      },
+      {
+        "ask": "A reply is still streaming when the person switches branch. What happens to it?",
+        "answer": "It belongs to the message it answers, so keep adding it there, out of sight, or stop it and say so. Appending to whatever is on screen puts it under the wrong question."
+      },
+      {
+        "ask": "The conversation has thousands of messages in many branches. What do you load first?",
+        "answer": "The path on screen, its latest part first, with a count of versions at each fork. Fetch another branch when someone switches to it."
+      },
+      {
+        "ask": "What should deleting one message in the middle do?",
+        "answer": "Decide what happens to everything under it: delete the whole subtree, or leave a placeholder so the replies keep a parent. Removing one row alone leaves replies that no path reaches."
+      }
+    ]
+  },
+  "feed": {
+    "guide": {
+      "href": "/guides/system-design/news-feed/",
+      "title": "Design a news feed"
+    },
+    "questions": [
+      {
+        "ask": "Why fetch the next page early at all, if it can show a post the person just rejected?",
+        "answer": "So scrolling never waits. The price is that the choice is older than the person's latest tap, so treat fetched posts as candidates and check each one as it is shown."
+      },
+      {
+        "ask": "The request that says \"not interested\" fails. What does the person see?",
+        "answer": "The same as if it had worked: the app applies it at once, keeps the signal and retries. Until the server confirms, send the list of unwanted topics with each page request."
+      },
+      {
+        "ask": "Posts that were held back are wanted again after undo. Where do they come from?",
+        "answer": "Those already on the phone were kept. Those the server left out are behind the cursor, so ask again from an earlier point and drop the ones already shown."
+      },
+      {
+        "ask": "The person marks a post and there are three more of that kind drawn just below. What do you do?",
+        "answer": "Replace them without moving what the person is looking at: change what is below the screen freely, and leave a placeholder for anything in view."
+      },
+      {
+        "ask": "How would you tell that \"not interested\" works?",
+        "answer": "Count posts of the marked kind shown after the tap, in the same session and the next one. The first should be none. If the next session shows as many as before the tap, the signal is not reaching the ranking."
+      }
+    ]
+  },
+  "car": {
+    "guide": {
+      "href": "/guides/frontend/the-frontend-design-round/",
+      "title": "The frontend system design round"
+    },
+    "questions": [
+      {
+        "ask": "Why draw the car a few seconds behind on purpose?",
+        "answer": "To have a position on each side of the moment being drawn, so the car can move between the two instead of jumping or guessing. The delay has to be at least the gap between readings plus the travel time, or the next position is not there yet. The price is a screen that is always a little old. That suits someone waiting for a ride and would not suit the driver's own navigation.",
+        "source": {
+          "name": "Gabriel Gambetta: entity interpolation",
+          "url": "https://www.gabrielgambetta.com/entity-interpolation.html"
+        }
+      },
+      {
+        "ask": "A reading arrives after a newer one. What do you do with it?",
+        "answer": "Drop it, so the drawn car never steps back. Arrival order does not say which is newer, so order by when each was measured. A sequence number from the driver's app is safer than the phone's clock, which can be corrected mid-ride. To show age, allow for the difference between the two phones' clocks.",
+        "source": {
+          "name": "W3C: Geolocation",
+          "url": "https://www.w3.org/TR/geolocation/"
+        }
+      },
+      {
+        "ask": "How would you choose how often the driver's phone sends its position?",
+        "answer": "It trades battery and data against how far behind the car is drawn and how much can happen between two points. One answer is to send often while moving or near the pickup, less often while still but often enough that silence still means something, and to send what was missed in one go after a gap."
+      },
+      {
+        "ask": "Nothing has arrived for half a minute. What does the rider see?",
+        "answer": "The car stopped where it was last known, drawn differently, with how long ago that was. Do not count down an arrival time worked out from that old position. If the rider's own phone is offline, say that instead. If the silence continues, offer a way to call or cancel."
+      },
+      {
+        "ask": "You draw the car on the nearest road. When is that wrong?",
+        "answer": "Where roads run close together or on top of each other: a flyover above a street, a service lane beside a highway. Also in a car park, where there may be no mapped road. Prefer the driver's planned route, use the direction of travel and earlier positions to choose, and do not move the car onto a road when a reading is far from all of them."
+      }
+    ]
+  }
+}

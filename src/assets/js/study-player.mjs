@@ -5,6 +5,13 @@ const scene = root?.querySelector('[data-scene]');
 if (scene) {
   const { mount } = await import(`./studies/${root.dataset.study}-scene.mjs`);
   init(mount(scene));
+  // A demo button that hides or is redrawn must not drop keyboard focus.
+  scene.addEventListener('click', (e) => {
+    const from = e.target.closest('button[data-act]');
+    if (!from || (from.isConnected && !from.hidden && !from.disabled)) return;
+    const again = from.ariaLabel && scene.querySelector(`[aria-label="${from.ariaLabel}"]:not(:disabled)`);
+    (again || [...scene.querySelectorAll('button[data-act]')].find((b) => !b.hidden && !b.disabled))?.focus();
+  });
 }
 
 function init(demo) {
@@ -97,7 +104,7 @@ function init(demo) {
       <div class="player__top"><nav aria-label="Chapters" data-bar></nav><button type="button" data-close aria-label="Close the study">×</button></div>
       <p class="player__chapter" data-chapter></p>
       <div class="player__mood"><p aria-hidden="true">${hero}'s mood</p><div role="meter" aria-label="How ${hero} feels" aria-valuemin="0" aria-valuemax="100" data-mood><span data-fill></span></div></div>
-      <div class="player__stage" data-stage><div class="player__end" data-end hidden></div></div>
+      <div class="player__stage" data-stage tabindex="0" role="region" aria-label="The scene"><div class="player__end" data-end hidden></div></div>
       <div class="player__foot">
         <div class="player__who" data-face></div>
         <div class="player__bubble" aria-live="polite"><p><strong data-name></strong> <span data-line></span></p><small class="study-basis" data-source hidden></small><p class="study-pin" data-pinned hidden></p></div>
@@ -138,7 +145,6 @@ function init(demo) {
     });
     dlg.addEventListener('close', () => {
       leaveEnd();
-      scene.style.transform = '';
       scene.querySelectorAll('.is-spot').forEach((el) => el.classList.remove('is-spot'));
       clearSpots();
       root.querySelector('[data-study-home]').append(scene);
@@ -153,15 +159,11 @@ function init(demo) {
     const target = name === 'all' ? scene : scene.querySelector(`[data-cam="${name}"]`) || scene;
     scene.querySelectorAll('.is-spot').forEach((el) => el.classList.remove('is-spot'));
     if (target !== scene) target.classList.add('is-spot');
-    // Layout offsets, because a running transition skews getBoundingClientRect.
-    const t = target === scene
-      ? { left: 0, top: 0, width: scene.offsetWidth, height: scene.offsetHeight }
-      : { left: target.offsetLeft, top: target.offsetTop, width: target.offsetWidth, height: target.offsetHeight };
-    const pad = 16;
-    const k = Math.min((stage.clientWidth - pad) / t.width, (stage.clientHeight - pad) / t.height, 1.35);
-    const x = stage.clientWidth / 2 - (t.left + t.width / 2) * k;
-    const y = stage.clientHeight / 2 - (t.top + t.height / 2) * k;
-    scene.style.transform = `translate(${x}px, ${y}px) scale(${k})`;
+    const s = stage.getBoundingClientRect();
+    const t = target.getBoundingClientRect();
+    const top = t.top - s.top + stage.scrollTop;
+    // As low as it can sit, next to the sentence; a tall one shows from its top.
+    stage.scrollTo({ top: Math.min(top - 8, top + t.height + 8 - stage.clientHeight) });
   }
 
   function go(i) {

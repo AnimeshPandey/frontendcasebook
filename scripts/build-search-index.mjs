@@ -100,6 +100,15 @@ function buildGuideEntries() {
   });
 }
 
+function buildDrillEntries() {
+  const matter = require('gray-matter');
+  const dir = path.join(ROOT, 'src/drills');
+  return fs.readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort().map((slug) => {
+    const { data } = matter(fs.readFileSync(path.join(dir, slug, 'index.md'), 'utf8'));
+    return { type: 'drill', slug, title: data.title, principle: data.description, track: data.topic, url: `/drills/${slug}/` };
+  });
+}
+
 export function buildIndex() {
   const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
   const library = JSON.parse(fs.readFileSync(LIBRARY_PATH, 'utf8'));
@@ -108,6 +117,7 @@ export function buildIndex() {
     library: buildLibraryEntries(library),
     book: buildBookEntries(),
     guides: [...buildGuideEntries(), ...require('../src/_data/maps.js').map((m) => ({ type: 'guide', slug: m.slug, title: m.title, principle: m.description, track: 'overview', area: 'Overview', url: `/maps/${m.slug}/` }))],
+    drills: buildDrillEntries(),
     errors: require('../src/_data/toolCases.js').errors,
     synonyms: data('searchSynonyms'),
   };
@@ -118,7 +128,7 @@ function main() {
   fs.mkdirSync(path.dirname(OUT_PATH), { recursive: true });
   fs.writeFileSync(OUT_PATH, JSON.stringify(out) + '\n');
   const size = Math.round(fs.statSync(OUT_PATH).size / 1024);
-  console.log(`✓ Wrote ${OUT_PATH} (${out.cases.length} cases, ${out.library.length} library entries, ${out.book.length} book chapters, ${out.guides.length} guides, ${size} KB)`);
+  console.log(`✓ Wrote ${OUT_PATH} (${out.cases.length} cases, ${out.library.length} library entries, ${out.book.length} book chapters, ${out.guides.length} guides, ${out.drills.length} drills, ${size} KB)`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) main();

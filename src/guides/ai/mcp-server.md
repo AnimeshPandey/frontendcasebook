@@ -2,7 +2,7 @@
 title: "Writing an MCP server that you can leave running"
 description: "One tool, a test, the 2026-07-28 protocol, and the security questions an interviewer or a reviewer will ask."
 order: 4
-checked: 2026-12-27
+checked: 2026-12-29
 sources:
   - name: "MCP specification, revision 2026-07-28"
     url: https://modelcontextprotocol.io/specification/2026-07-28

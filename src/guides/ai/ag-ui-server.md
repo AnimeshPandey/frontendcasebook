@@ -2,7 +2,7 @@
 title: "AG-UI from the server: a run a screen can trust"
 description: "The events an agent backend sends, the order they must keep, how a run ends and how it pauses for a person."
 order: 16
-checked: 2026-12-28
+checked: 2026-12-29
 sources:
   - name: "AG-UI 1.0: event schema"
     url: https://docs.ag-ui.com/spec/1.0/schema
@@ -38,7 +38,7 @@ export async function* run({ threadId, runId }, steps, log = () => {}) {
     open = null;
     return end;
   };
-  yield { type: 'RUN_STARTED', threadId, runId };
+  yield { type: 'RUN_STARTED', threadId, runId, protocolVersion: '1.0' };
   try {
     for await (const step of steps) {
       if (step.type === 'text') {
@@ -103,7 +103,7 @@ RUN_ERROR agent_failed
 
 The error goes to your log and the screen gets a plain message. This server skips empty text because it adds nothing. AG-UI 1.0 allows an empty delta, so your client must accept one.
 
-To wait for a person, finish the run with an outcome of type `interrupt` that lists what is being asked. Send any state and message snapshots the client needs before that ending. The client answers by starting a new run on the same thread with a `resume` entry for every open interrupt, and it must refuse to send input that leaves one out. A server that stored the interrupts should not act on a missing answer, but the protocol does not require it to remember them. For a paused tool call, the new run does not send the call again. It sends the result with the same `toolCallId`.
+To wait for a person, finish the run with an outcome of type `interrupt` that lists what is being asked. Send any state and message snapshots the client needs before that ending. The client answers by starting a new run on the same thread with a `resume` entry for every open interrupt, and it must refuse to send input that leaves one out. A server that stored the interrupts must not act on a missing answer, but the protocol does not require it to remember them. For a paused tool call, the new run does not send the call again. It sends the result with the same `toolCallId`.
 
 ## Where it breaks in production
 

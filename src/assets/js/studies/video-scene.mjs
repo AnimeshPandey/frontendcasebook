@@ -93,12 +93,10 @@ export function mount(scene) {
     clearInterval(live);
     live = null;
     button.textContent = 'Play';
-    button.setAttribute('aria-pressed', 'false');
   }
   button.addEventListener('click', () => {
     if (live) return stop();
     button.textContent = 'Pause';
-    button.setAttribute('aria-pressed', 'true');
     live = setInterval(() => act('run:0.5'), 100);
     return undefined;
   });

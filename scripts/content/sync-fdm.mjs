@@ -6,8 +6,8 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-export const FDM_TAG = 'v3.16.0';
-export const FDM_SOLUTIONS = '4bb46361d2d1ea6beceebcf5bf8dd1c2c892d090';
+export const FDM_TAG = 'v3.17.0';
+export const FDM_SOLUTIONS = 'c567993898a38b580d1f45ccf03a50bbeaf9db07';
 const REPO = 'AnimeshPandey/frontend-design-mastery';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const OUT = path.join(ROOT, 'src/_data/fdm');

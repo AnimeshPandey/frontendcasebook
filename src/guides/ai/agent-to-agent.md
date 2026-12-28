@@ -2,7 +2,7 @@
 title: "A2A: one agent asking another"
 description: "Agent cards, tasks and their states, and what happens when a message is sent twice."
 order: 22
-checked: 2026-12-28
+checked: 2026-12-29
 sources:
   - name: "A2A protocol specification"
     url: https://a2a-protocol.org/latest/specification/

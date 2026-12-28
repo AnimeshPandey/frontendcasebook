@@ -67,6 +67,14 @@ for (const file of files) {
 }
 for (const area of areas) if (!files.some((f) => f.startsWith(area + path.sep))) errors.push(`area "${area}" has no guide yet`);
 
+// A ```text block is output or an example: the built page must show its markup, not run it.
+for (const file of files) {
+  const built = path.join(ROOT, '_site/guides', file.replace(/\.md$/, ''), 'index.html');
+  if (!fs.existsSync(built)) continue;
+  const blocks = fs.readFileSync(built, 'utf8').matchAll(/<code class="[^"]*language-text[^"]*"[^>]*>([\s\S]*?)<\/code>/g);
+  if ([...blocks].some(([, code]) => /<(?!br\b|\/?span\b)\/?[a-z]/i.test(code))) errors.push(`${file}: a text block holds live markup`);
+}
+
 if (errors.length) {
   console.error(`Guide check FAILED (${errors.length}):`);
   errors.forEach((e) => console.error('  ✗', e));
