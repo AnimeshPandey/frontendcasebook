@@ -1,0 +1,205 @@
+---
+description: "A date works before it is sent and is text when it arrives. JSON has no date type. Convert it back where the data enters your app."
+slug: the-date-that-arrived-as-text
+story: true
+relatedCases:
+  - slug: date-shows-a-day-early
+  - slug: the-filters-that-saved-as-nothing
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The date that arrived as text</h2>
+  <div class="tone-junior">
+    <p>
+      A page shows an order. It crashes on the date, which looks perfectly fine in the network tab.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The type says <code>placed: Date</code>. The mock data used real dates, so every test passed.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The type at the edge of the app was asserted, not checked. The first code to disagree with it was a method call, far from the request.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">What is typeof JSON.parse(JSON.stringify({ at: new Date() })).at?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">'object'</button>
+    <button class="case-check__opt" data-correct>'string'</button>
+    <button class="case-check__opt">'number'</button>
+  </div>
+  <p class="case-check__why">stringify writes the date as ISO text, and parse reads text back as text.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>JSON has no date</h2>
+  <div class="tone-junior">
+    <p>
+      A date is turned into text to travel. Nothing turns it back.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>Date</code> has a <code>toJSON()</code> method, so <code>stringify</code> writes it as an ISO string. <code>parse</code> cannot know that a string was once a date.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A type assertion such as <code>as Order</code> tells the compiler what you hope arrived. It does not convert or check anything when the program runs.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Date objects implement toJSON(), which returns the same as toISOString().</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify" rel="noopener noreferrer">MDN: JSON.stringify()</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The order history page</h2>
+  <p>The people are invented. Aiko built the page against mock orders that held real <code>Date</code> objects, and every test passed.</p>
+  <div class="tone-junior">
+    <p>
+      The real server sends text, so the page broke on the first real order.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>Convert once, where the reply is read:</p>
+    <pre class="case-code"><code>function toOrder(raw) {
+  return { ...raw, placed: new Date(raw.placed) };
+}
+
+const orders = (await response.json()).map(toOrder);</code></pre>
+    <p>
+      The rest of the app can trust the type.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A schema at the boundary can check and convert in one step, and fail there with the field name. A reviver that guesses from the look of a string will one day turn a note into a date.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">The tests passed. Why did they miss it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">They ran too fast</button>
+    <button class="case-check__opt" data-correct>The mocks skipped JSON</button>
+    <button class="case-check__opt">Dates were disabled</button>
+  </div>
+  <p class="case-check__hint">Did the test data ever become text?</p>
+  <p class="case-check__why">Mock objects were handed straight to the page, so they never went through stringify and parse.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A parsed date used as a Date (broken) vs. converted at the edge (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Send it and read it back</h2>
+  <div class="tone-junior">
+    <p>
+      Look at the sent text. The date is inside quotes.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The demo really serialises and parses a date. No server is involved.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Make test data take the same trip as real data. A fixture that is a JSON string cannot hold a <code>Date</code> by mistake.
+    </p>
+  </div>
+
+  {% demo {"title":"A date used straight from parsed JSON (broken) and one converted back first (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It sends an order as JSON, reads it back and asks the date for its year.","broken":"Use as parsed","fixed":"Convert first","label":"Showing: Convert first"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Before you trust a parsed object</h2>
+  <div class="tone-junior">
+    <p>
+      Ask which fields were not plain text or numbers before they were sent.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The same happens with data read from <code>localStorage</code>, which only keeps strings.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A date without a time, such as a birthday, is better kept as text like <code>2026-12-24</code>. Turning it into a <code>Date</code> invites a time zone to move it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What does stringify write for a Date?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>ISO text</button>
+    <button class="case-check__opt">A number</button>
+    <button class="case-check__opt">An empty object</button>
+  </div>
+  <p class="case-check__why">It calls toJSON.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What does parse give back for it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A Date</button>
+    <button class="case-check__opt" data-correct>A string</button>
+    <button class="case-check__opt">null</button>
+  </div>
+  <p class="case-check__why">JSON has no date type.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Where should you convert?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">In each component</button>
+    <button class="case-check__opt">Before sending</button>
+    <button class="case-check__opt" data-correct>Where data enters</button>
+  </div>
+  <p class="case-check__why">One place, so the rest can trust the type.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A date comes back from JSON as text.</div>
+        <div class="tone-mid">Convert it where you read the reply.</div>
+        <div class="tone-staff">Check the shape at the edge and do not assert it.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

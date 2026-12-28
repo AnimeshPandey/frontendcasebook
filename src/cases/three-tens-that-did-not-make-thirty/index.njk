@@ -1,0 +1,203 @@
+---
+description: "A list of the same number parses into different values. map passes the index to parseInt, which reads it as the base. Pass one argument."
+slug: three-tens-that-did-not-make-thirty
+story: true
+relatedCases:
+  - slug: input-numbers-join-as-text
+  - slug: numbers-sorted-as-text
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Three tens that did not add to thirty</h2>
+  <div class="tone-junior">
+    <p>
+      Someone types <code>10, 10, 10</code>. The total comes out wrong, and one value is not a number.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The cleanup was one tidy line: <code>parts.map(parseInt)</code>. It reads well in review.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A function passed by name received more arguments than its author pictured. Nothing throws, so the wrong numbers travel on.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">What does ['10', '10', '10'].map(parseInt) return?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">[10, 10, 10]</button>
+    <button class="case-check__opt" data-correct>[10, NaN, 2]</button>
+    <button class="case-check__opt">[10, 11, 12]</button>
+  </div>
+  <p class="case-check__why">The calls use bases 0, 1 and 2. Base 0 means decimal here, base 1 is not allowed, and 10 in base 2 is two.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>map passes three arguments</h2>
+  <div class="tone-junior">
+    <p>
+      <code>map</code> gives your function the item and also its position. <code>parseInt</code> uses that second value as the number base.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>map</code> calls back with the element, the index and the array. <code>parseInt(string, radix)</code> ignores the third and obeys the second.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Passing a function by name hands the caller’s whole argument list to it. It is safe only when the function takes one argument or expects what the caller sends, today and after its next change.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">parseInt is often used with one argument, but takes two.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map" rel="noopener noreferrer">MDN: Array.prototype.map()</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The bulk order box</h2>
+  <p>The people are invented. Kofi added a box where buyers type several quantities at once, and tested it with a single number.</p>
+  <div class="tone-junior">
+    <p>
+      One number is at position 0, and position 0 works.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>Say which arguments you mean:</p>
+    <pre class="case-code"><code>parts.map((text) =&gt; parseInt(text, 10));
+// or, when the whole string must be a number
+parts.map(Number);</code></pre>
+    <p>
+      The two differ: <code>parseInt("12px", 10)</code> is 12 and <code>Number("12px")</code> is <code>NaN</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      For typed quantities, parsing is also validation. Decide what <code>""</code>, <code>"1.5"</code> and <code>"12px"</code> should do, reject what you do not accept, and say which one was wrong.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Why did a single quantity work in testing?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It was cached</button>
+    <button class="case-check__opt" data-correct>Its index was 0</button>
+    <button class="case-check__opt">parseInt was not called</button>
+  </div>
+  <p class="case-check__hint">What is the position of the only item?</p>
+  <p class="case-check__why">A base of 0 is treated as not given, so the first item parses as decimal.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">parseInt passed by name (broken) vs. called with a base of 10 (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Read the quantities</h2>
+  <div class="tone-junior">
+    <p>
+      The typed text is the same in both. Compare what was read.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The demo runs the real <code>map</code> and the real <code>parseInt</code> from your browser.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A test with one item passes both versions. Test a list of at least three, with repeated values, so a position dependent bug cannot hide.
+    </p>
+  </div>
+
+  {% demo {"title":"map(parseInt) reading a list of tens (broken) and an explicit base (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It splits a typed list, parses it both ways and adds the numbers.","broken":"Pass by name","fixed":"Say the base","label":"Showing: Say the base"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Before you pass a function by name</h2>
+  <div class="tone-junior">
+    <p>
+      Ask how many arguments the function takes.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      TypeScript accepts this line, because an index is a number and so is a base.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Watch your own helpers too. Adding an optional second parameter to one changes every place that passed it to <code>map</code>.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What is the second argument map passes?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The array</button>
+    <button class="case-check__opt" data-correct>The index</button>
+    <button class="case-check__opt">The base</button>
+  </div>
+  <p class="case-check__why">Element, index, array.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What does parseInt do with base 1?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Reads decimal</button>
+    <button class="case-check__opt" data-correct>Returns NaN</button>
+    <button class="case-check__opt">Throws</button>
+  </div>
+  <p class="case-check__why">A nonzero base must be from 2 to 36.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Which parses "12px" as 12?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>parseInt</button>
+    <button class="case-check__opt">Number</button>
+    <button class="case-check__opt">Neither</button>
+  </div>
+  <p class="case-check__why">parseInt stops at the first character it cannot read.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">map also passes the position.</div>
+        <div class="tone-mid">Call parseInt with a base inside an arrow function.</div>
+        <div class="tone-staff">Pass by name only when you know what the function does with every argument it gets.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
