@@ -29,6 +29,7 @@
 .study-results li::before { content: '✕ '; color: var(--broken); }
 .study-results li.is-ok::before { content: '✓ '; color: var(--fixed); }
 .scene { display: grid; gap: 12px; width: 100%; min-width: 0; color: var(--casebook-ink); }
+.scene__side { display: grid; gap: 12px; align-content: start; min-width: 0; }
 .scene__window { position: relative; border: 3px solid var(--casebook-ink); border-radius: 14px; overflow: hidden; }
 .scene__window svg { display: block; width: 100%; height: 70px; }
 .scene__window span { position: absolute; left: 8px; bottom: 6px; padding: 1px 8px; border-radius: 999px; background: var(--casebook-bg); font-size: .8rem; font-weight: 700; }
@@ -130,8 +131,9 @@
 .player__mood div { position: relative; width: 10px; border-radius: 999px; background: var(--casebook-surface-2); overflow: hidden; }
 .player__mood span { position: absolute; inset: auto 0 0; height: var(--mood, 50%); background: var(--fixed); transition: height var(--casebook-dur-slow) var(--casebook-ease-out); }
 .player__mood .is-low span { background: var(--broken); }
-.player__stage { grid-column: 2; grid-row: 3; position: relative; overflow: clip; touch-action: pan-y; margin: 8px; }
-.player__stage .scene { position: absolute; top: 0; left: 0; width: 520px; transform-origin: 0 0; transition: transform var(--casebook-dur-slow) var(--casebook-ease-out); }
+.player__stage { grid-column: 2; grid-row: 3; display: flex; flex-direction: column; position: relative; margin: 4px 8px 0; overflow: hidden auto; overscroll-behavior: contain; touch-action: pan-y; scroll-behavior: smooth; }
+/* Auto top margin rests a short scene on the sentence below it. */
+.player__stage .scene { flex: none; box-sizing: border-box; max-width: 540px; margin: auto auto 0; padding: 8px; }
 .player__foot { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 10px; align-items: start; padding: 10px 12px max(10px, env(safe-area-inset-bottom)); border-top: 1px solid var(--casebook-border); }
 .player__who { width: 56px; }
 .player__who img { display: block; width: 56px; height: 56px; transform: scale(1.3); }
@@ -140,18 +142,20 @@
 .player__who .mouth { fill: none; }
 .player__end { position: absolute; inset: 0; overflow-y: auto; }
 .player__end h2 { margin-top: 0; }
-.player__build { display: inline-flex; align-items: center; min-height: 44px; margin-right: auto; }
-.player .scene__phones { grid-template-columns: 1fr 1fr; }
-.player .scene__lane { justify-self: center; width: 320px; max-width: 100%; }
+.player__build { display: inline-flex; align-items: center; min-height: 44px; margin-right: auto; white-space: nowrap; }
 .player .scene__lane ol { height: 150px; }
-.player .scene:has(.is-spot) [data-cam]:not(.is-spot) { opacity: .3; }
 .player__bubble { min-height: 5.5em; max-height: 30dvh; overflow-y: auto; padding: 8px 12px; border: 2px solid var(--casebook-ink); border-radius: 4px 16px 16px 16px; background: var(--casebook-surface); }
 .player__bubble p { margin: 0; }
-.player__nav { grid-column: 1 / -1; display: flex; justify-content: flex-end; align-items: center; gap: 10px; }
-.player__nav .btn { min-height: 44px; min-width: 96px; }
+.player__nav { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 10px; }
+.player__nav .btn { min-height: 44px; min-width: 96px; white-space: nowrap; }
 @media (min-width: 900px) {
   .player__foot { width: min(820px, 100%); margin: 0 auto; }
-  .player__stage .scene { width: 640px; }
+  .player__stage .scene { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-template-rows: auto auto 1fr; align-items: start; max-width: 980px; }
+  .player__stage .scene > * { grid-column: 1; }
+  .player__stage .scene > .scene__side { grid-column: 2; grid-row: 1 / span 3; }
+  /* A taller window gets a taller chat and map, not a blank band. */
+  .player__stage .phone { grid-template-rows: auto clamp(210px, 100dvh - 560px, 340px) auto; }
+  .player__stage .map { max-height: clamp(220px, 100dvh - 520px, 380px); }
 }
 @media (max-width: 899px) {
   .player .scene__controls { display: none; }
@@ -161,7 +165,24 @@
   .player__chapter { display: none; }
   .player__bubble { max-height: 24dvh; min-height: 0; }
 }
-.casebook--reduce-motion .player__stage .scene, .casebook--reduce-motion .player__mood span { transition: none; }
+/* A very tall screen: a centred card, so the scene is not stranded. */
+@media (min-width: 900px) and (min-height: 1000px) {
+  .player { width: min(1200px, 100%); height: 940px; margin: auto; border: 1px solid var(--casebook-border); border-radius: 14px; overflow: hidden; }
+  .player::backdrop { background: color-mix(in srgb, var(--casebook-ink) 45%, transparent); }
+}
+/* A phone on its side: the words go beside the scene, not under it. */
+@media (max-height: 520px) and (min-width: 640px) {
+  .player[open] { grid-template: auto minmax(0, 1fr) / auto minmax(0, 1fr) minmax(0, 340px); }
+  .player__mood, .player__stage { grid-row: 2; }
+  .player__foot { grid-column: 3; grid-row: 2; align-content: end; overflow-y: auto; border-top: 0; border-left: 1px solid var(--casebook-border); }
+  .player__stage .scene { grid-template-columns: minmax(0, 1fr); }
+  .player__stage .scene > .scene__side { grid-column: 1; grid-row: auto; }
+  .player__bubble { max-height: none; }
+  .player__stage .map { max-height: 190px; }
+}
+.casebook--reduce-motion .player__stage { scroll-behavior: auto; }
+.casebook--reduce-motion .player__mood span { transition: none; }
+@media (prefers-reduced-motion: reduce) { .player__stage { scroll-behavior: auto; } }
 .post { display: grid; gap: 2px; align-self: stretch; max-width: none; }
 .post__topic, .post__note { font-size: .75rem; color: var(--casebook-ink-muted); }
 .post--marked { border-style: dashed; color: var(--casebook-ink-muted); }
