@@ -19,14 +19,12 @@ relatedCases:
     </p>
   </div>
   <div class="tone-mid">
-    <p>
-      The handler returns the cached value if it is fresh and otherwise runs the slow query and stores the result. Until that query finishes, every new request also misses and starts its own.
-    </p>
+    <p>A price list takes seconds to build and is cached for ten minutes. At the moment it expires under load, the site stops answering.</p>
+    <p>The handler returns the cached value if it is fresh and otherwise runs the slow query and stores the result. Until that query finishes, every new request also misses and starts its own.</p>
   </div>
   <div class="tone-staff">
-    <p>
-      The cache did not reduce the peak load on the database. It moved it into the seconds after expiry, when the number of identical queries is the arrival rate times the time one query takes, and that time grows as they pile up.
-    </p>
+    <p>A read through cache with a ten minute lifetime fronts a slow price query. At expiry, a busy site stalls.</p>
+    <p>The cache did not reduce the peak load on the database. It moved it into the seconds after expiry, when the number of identical queries is the arrival rate times the time one query takes, and that time grows as they pile up.</p>
   </div>
 <div class="case-check" data-check="predict">
   <p class="case-check__kind">Predict</p>
@@ -44,19 +42,13 @@ relatedCases:
 <section class="case-chapter" data-chapter="concept">
   <h2>One load per key</h2>
   <div class="tone-junior">
-    <p>
-      Keep a note of work in progress. A request that misses the cache and finds someone already building that value waits for the same result.
-    </p>
+    <p>Keep a note of work in progress. A request that misses the cache and finds someone already building that value waits for the same result, so one build serves everyone.</p>
   </div>
   <div class="tone-mid">
-    <p>
-      In one Node process this is a map from key to promise. Store the promise before anything can interrupt, remove it when it settles and every request in between shares it.
-    </p>
+    <p>Share the work, not only the answer. In one Node process this is a map from key to promise. Store the promise before anything can interrupt, remove it when it settles, and every request in between shares it.</p>
   </div>
   <div class="tone-staff">
-    <p>
-      This bounds builds per process, not per fleet. Across many instances, add a short lock with an expiry and put the value in a shared store so the others can read it. Or serve the old value while one of them refreshes, which avoids the wait for as long as an old value is still allowed.
-    </p>
+    <p>Coalesce identical loads, known as single flight. It bounds builds per process, not per fleet. Across many instances, add a short lock with an expiry and put the value in a shared store so the others can read it. Or serve the old value while one of them refreshes, which avoids the wait for as long as an old value is still allowed.</p>
   </div>
 <aside class="case-pin">
   <p class="case-check__kind">Pin this</p>
@@ -69,13 +61,18 @@ relatedCases:
 <section class="case-chapter" data-chapter="story-1">
   <h2>Longer made it rarer, not safer</h2>
   <div class="tone-junior">
-    <p>
-      The wholesaler and the people are invented. Kim first raised the lifetime from ten minutes to an hour. The outage came less often and was just as bad.
-    </p>
+    <p>The wholesaler and the people are invented. Kim first raised the lifetime from ten minutes to an hour. The outage came less often and was just as bad.</p>
+    <p>The first version of the cache is below.</p>
   </div>
   <div class="tone-mid">
-    <p>The first version of the handler's cache:</p>
-    <pre class="case-code"><code>export function cacheWithoutSharing(load, ttlMs, now = Date.now) {
+    <p>The wholesaler and the people are invented. A longer lifetime made the outage rarer and no smaller. This is the cache as it was.</p>
+    <p>It stores the value only after the load returns, so for the whole length of a load it looks empty.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The wholesaler and the people are invented. Raising the lifetime only changed how often the outage came.</p>
+    <p>The cache below reads as obviously correct, and in a test with one caller it is. The fault is in what it does between the miss and the <code>set</code>, which only concurrent callers can see.</p>
+  </div>
+  <pre class="case-code"><code>export function cacheWithoutSharing(load, ttlMs, now = Date.now) {
   const saved = new Map();
   return async function get(key) {
     const hit = saved.get(key);
@@ -85,12 +82,6 @@ relatedCases:
     return value;
   };
 }</code></pre>
-  </div>
-  <div class="tone-staff">
-    <p>
-      It reads as obviously correct, and in a test with one caller it is. The fault is in what it does between the miss and the <code>set</code>, which only concurrent callers can see.
-    </p>
-  </div>
 <div class="case-check" data-check="spot">
   <p class="case-check__kind">Spot it</p>
   <p class="case-check__q">Which line lets a second request start the same work?</p>
@@ -120,14 +111,10 @@ relatedCases:
     </p>
   </div>
   <div class="tone-mid">
-    <p>
-      Tick "the load fails" on the fixed version. Everyone waiting gets the same failure, and the next request tries again.
-    </p>
+    <p>A price list has just expired. Raise the number of people waiting, then switch to the shared load. On the fixed version, tick "the load fails": everyone waiting gets the same failure, and the next request tries again.</p>
   </div>
   <div class="tone-staff">
-    <p>
-      The demo counts builds in your browser. It does not model the database slowing down as builds pile up, which in a real system makes the broken version worse.
-    </p>
+    <p>The demo counts builds of an expired price list, in your browser. It does not model the database slowing down as builds pile up, which in a real system makes the broken version worse.</p>
   </div>
 
   {% demo {"title":"A price list expires: every miss builds it (broken) or all share one build (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It counts how many builds start when many requests miss a cache at once.","broken":"Every miss loads","fixed":"Share one load","label":"Showing: Share one load"} %}{% enddemo %}
@@ -137,13 +124,22 @@ relatedCases:
 <section class="case-chapter" data-chapter="fe-depth">
   <h2>Holding the door</h2>
   <div class="tone-junior">
-    <p>
-      The same idea helps in the browser. Two components asking for the same data at once can share one request.
-    </p>
+    <p>Keep the loads in progress in a map and hand the same one to everyone who asks, as below. The same idea helps in the browser: two components asking for the same data at once can share one request.</p>
   </div>
   <div class="tone-mid">
-    <p>The cache with a map of loads in flight:</p>
-    <pre class="case-code"><code>export function cacheWithOneLoad(load, ttlMs, now = Date.now) {
+    <p>Add a map of loads in flight beside the cache. A miss checks it first, and only the first caller starts a load. <code>Promise.resolve().then</code> matters: a <code>load</code> that throws at once becomes a rejected promise, so <code>get</code> always returns a promise.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The map of loads in flight below fixes one process. These are the questions to settle before calling it done.</p>
+    <ul>
+      <li><strong>Failure.</strong> All waiters get the error together and the next request starts again. Under load, add a short pause or keep serving the old value.</li>
+      <li><strong>Stuck loads.</strong> A load that never settles holds every waiter and everyone who asks later. Give it a timeout that rejects, and cancel the work as well.</li>
+      <li><strong>Many instances.</strong> Each process still loads once. A lock in a shared store with a random value and an expiry limits it further, and is a way to cut load, not a guarantee.</li>
+      <li><strong>Keys.</strong> Include everything that changes the answer, such as the customer. A key that leaves out the user can show one user's data to another.</li>
+      <li><strong>Expiry together.</strong> Add some randomness to lifetimes so that many keys do not expire in the same second.</li>
+    </ul>
+  </div>
+  <pre class="case-code"><code>export function cacheWithOneLoad(load, ttlMs, now = Date.now) {
   const saved = new Map();
   const loading = new Map();
   return function get(key) {
@@ -162,19 +158,6 @@ relatedCases:
     return loading.get(key);
   };
 }</code></pre>
-    <p>
-      <code>Promise.resolve().then</code> matters. A <code>load</code> that throws at once becomes a rejected promise, so <code>get</code> always returns a promise.
-    </p>
-  </div>
-  <div class="tone-staff">
-    <ul>
-      <li><strong>Failure.</strong> All waiters get the error together and the next request starts again. Under load, add a short pause or keep serving the old value.</li>
-      <li><strong>Stuck loads.</strong> A load that never settles holds every waiter and everyone who asks later. Give it a timeout that rejects, and cancel the work as well.</li>
-      <li><strong>Many instances.</strong> Each process still loads once. A lock in a shared store with a random value and an expiry limits it further, and is a way to cut load, not a guarantee.</li>
-      <li><strong>Keys.</strong> Include everything that changes the answer, such as the customer. A key that leaves out the user can show one user's data to another.</li>
-      <li><strong>Expiry together.</strong> Add some randomness to lifetimes so that many keys do not expire in the same second.</li>
-    </ul>
-  </div>
 </section>
 
 {# ── Chapter: Your turn ── #}

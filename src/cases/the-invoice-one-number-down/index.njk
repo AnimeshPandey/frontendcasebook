@@ -14,9 +14,11 @@ relatedCases:
     <p>She was signed in the whole time, and the server checked that.</p>
   </div>
   <div class="tone-mid">
+    <p>A signed in user changes the number in <code>/invoices/1042</code> and reads another company's invoice.</p>
     <p>The route requires a session, then loads the invoice by the id in the path. Nothing compares the invoice with the session.</p>
   </div>
   <div class="tone-staff">
+    <p>An invoice endpoint is protected by a session check, and any signed in customer can read any invoice by changing the id.</p>
     <p>Authentication answered who is calling. No code asked whether that caller may read this record, and the id came straight from the caller.</p>
   </div>
 <div class="case-check" data-check="predict">
@@ -34,13 +36,13 @@ relatedCases:
 <section class="case-chapter" data-chapter="concept">
   <h2>Signed in is not allowed</h2>
   <div class="tone-junior">
-    <p>A login proves who you are. Permission is a second question, asked about one thing: may this person see this invoice?</p>
+    <p>A login proves who you are. Permission is a second question, asked about one thing: may this person see this invoice? The server has to ask it every time.</p>
   </div>
   <div class="tone-mid">
-    <p>Object level authorization is that second check. It belongs in every handler that takes an id from the request, for reads and writes alike.</p>
+    <p>Object level authorization is that second question. It belongs in every handler that takes an id from the request, for reads and writes alike.</p>
   </div>
   <div class="tone-staff">
-    <p>A guard that only checks the session cannot do it, because the answer depends on the row. Put ownership in the query, so a handler cannot fetch a record and forget to ask.</p>
+    <p>A guard that only checks the session cannot authorize an object, because the answer depends on the row. Put ownership in the query, so a handler cannot fetch a record and forget to ask.</p>
   </div>
 <aside class="case-pin">
   <p class="case-check__kind">Pin this</p>
@@ -52,12 +54,18 @@ relatedCases:
 <section class="case-chapter" data-chapter="story-1">
   <h2>Two fixes that left the door open</h2>
   <div class="tone-junior">
-    <p>The bakery and the people are invented, and the fixes are ones teams often try. Sam hid the invoice number from the page. The address bar and the network panel still showed it.</p>
-    <p>Sam then switched to long random ids. Guessing stopped. A forwarded email still opened the invoice for anyone signed in.</p>
+    <p>The bakery and the people are invented, and the fixes are ones teams often try. The handler is below.</p>
+    <p>Sam hid the invoice number from the page. The address bar and the network panel still showed it. Sam then switched to long random ids. Guessing stopped. A forwarded email still opened the invoice for anyone signed in.</p>
   </div>
   <div class="tone-mid">
-    <p>The handler looked like this, with the database passed in:</p>
-    <pre class="case-code"><code>export async function getInvoiceBroken(db, session, invoiceId) {
+    <p>The bakery and the people are invented. Hiding the number did not remove it from the address bar, and random ids stopped guessing but not a forwarded link.</p>
+    <p>The handler looked like this, with the database passed in.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The bakery and the people are invented. Sam hid the number and then made ids random, and the check was still missing.</p>
+    <p>In the handler below the session reaches the function and is never used. A review that only asks "is this route protected?" passes it.</p>
+  </div>
+  <pre class="case-code"><code>export async function getInvoiceBroken(db, session, invoiceId) {
   const found = await db.query(
     'SELECT id, total FROM invoice WHERE id = $1',
     [invoiceId],
@@ -65,10 +73,6 @@ relatedCases:
   if (found.rows.length === 0) return { status: 404 };
   return { status: 200, body: found.rows[0] };
 }</code></pre>
-  </div>
-  <div class="tone-staff">
-    <p>The session reaches the function and is never used. A review that only asks "is this route protected?" passes it.</p>
-  </div>
 <div class="case-check" data-check="spot">
   <p class="case-check__kind">Spot it</p>
   <p class="case-check__q">What is wrong with the handler?</p>
@@ -95,10 +99,10 @@ relatedCases:
     <p>Priya asks for an invoice that belongs to another bakery. Try it as it is, then with random ids.</p>
   </div>
   <div class="tone-mid">
-    <p>With random ids, tick the box for a forwarded link. Then switch to the fixed query.</p>
+    <p>Priya asks for an invoice that belongs to another bakery. With random ids, tick the box for a forwarded link. Then switch to the fixed query.</p>
   </div>
   <div class="tone-staff">
-    <p>Note that the fixed query answers 404, the same as for an id that does not exist, so a caller cannot use it to learn which ids are real.</p>
+    <p>The demo sends Priya's request for another bakery's invoice. Note that the fixed query answers 404, the same as for an id that does not exist, so a caller cannot use it to learn which ids are real.</p>
   </div>
 
   {% demo {"title": "Reading another account's invoice: fetch by id (broken) or by id and owner (fixed)", "type": "toggle", "noscript": "<strong>Demo requires JavaScript.</strong> It shows one account asking for another account's invoice, before and after the query checks the owner.", "broken": "Fetch by id", "fixed": "Fetch by id and owner", "label": "Showing: Fetch by id and owner"} %}{% enddemo %}
@@ -107,21 +111,13 @@ relatedCases:
 <section class="case-chapter" data-chapter="fe-depth">
   <h2>Making it hard to forget</h2>
   <div class="tone-junior">
-    <p>Add the owner to the <code>WHERE</code> clause. Test with two accounts: the second one must get nothing from the first one's ids.</p>
+    <p>Add the owner to the <code>WHERE</code> clause, with the owner taken from the session. Test with two accounts: the second one must get nothing from the first one's ids.</p>
   </div>
   <div class="tone-mid">
-    <p>The fixed handler, where the account comes from the session and never from the request:</p>
-    <pre class="case-code"><code>export async function getInvoice(db, session, invoiceId) {
-  const found = await db.query(
-    'SELECT id, total FROM invoice WHERE id = $1 AND account_id = $2',
-    [invoiceId, session.accountId],
-  );
-  if (found.rows.length === 0) return { status: 404 };
-  return { status: 200, body: found.rows[0] };
-}</code></pre>
-    <p>The same rule applies to <code>UPDATE</code> and <code>DELETE</code>: put the owner in the <code>WHERE</code> clause and treat zero changed rows as not found.</p>
+    <p>In the fixed handler the account comes from the session and never from the request. The same rule applies to <code>UPDATE</code> and <code>DELETE</code>: put the owner in the <code>WHERE</code> clause and treat zero changed rows as not found. Test each with a second account.</p>
   </div>
   <div class="tone-staff">
+    <p>Scope the query by the session's account, as below, for reads and writes. Then make it hard to leave out.</p>
     <ul>
       <li><strong>Where the rule lives.</strong> A data layer that requires the account to build any query is harder to bypass than a reminder in review. PostgreSQL row level security can enforce it in the database, as long as the app does not connect as the table owner, a superuser or a role that bypasses it.</li>
       <li><strong>Nested ids.</strong> In <code>/accounts/7/invoices/1041</code>, both numbers come from the caller. Check that the account is theirs and that the invoice is in it.</li>
@@ -129,6 +125,14 @@ relatedCases:
       <li><strong>Tests.</strong> For each endpoint that takes an id, a test with a second account should be part of the definition of done.</li>
     </ul>
   </div>
+  <pre class="case-code"><code>export async function getInvoice(db, session, invoiceId) {
+  const found = await db.query(
+    'SELECT id, total FROM invoice WHERE id = $1 AND account_id = $2',
+    [invoiceId, session.accountId],
+  );
+  if (found.rows.length === 0) return { status: 404 };
+  return { status: 200, body: found.rows[0] };
+}</code></pre>
 </section>
 
 <section class="case-chapter" data-chapter="your-turn">
