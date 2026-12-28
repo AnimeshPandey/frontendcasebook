@@ -472,3 +472,10 @@ test('the-names-the-spreadsheet-garbled: the mark keeps the names readable', asy
     await expect(demo.locator('[role="status"] strong')).toHaveText(word);
   }
 });
+
+test('the-card-that-added-a-column: only the span of declared columns keeps one column', async ({ page }) => {
+  for (const [state, columns] of [['broken', '2'], ['fixed', '1']] as const) {
+    const demo = await openDemo(page, 'the-card-that-added-a-column', state);
+    await expect(demo.locator('[data-out] strong')).toHaveText(columns);
+  }
+});
