@@ -12,6 +12,8 @@ sources:
     url: https://platform.claude.com/docs/en/build-with-claude/token-counting
   - name: "Claude API: errors"
     url: https://platform.claude.com/docs/en/api/errors
+  - name: "Claude API: a thinking block bound to a different conversation"
+    url: https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/fix-bound-to-a-different-conversation
 related:
   - ai/context-and-caching
   - ai/latency-and-cost
@@ -121,7 +123,7 @@ something_new | do not treat it as complete
 
 The naive version kept a result whose call is gone. `fit` keeps less, and keeps each call with its result. When even the newest turn does not fit, it returns nothing, and your code has to decide: shorten the input, summarise, or say that it is too long.
 
-On current Claude models there is a second reason to be careful. Thinking blocks are bound to the history before them, so editing earlier messages can get a request rejected. If you drop old turns yourself, also remove the thinking blocks from the turns you keep. Anthropic's advice is to keep the history append only and to use the API's own compaction or context editing for long conversations.
+On current Claude models there is a second reason to be careful. Thinking blocks are bound to the history before them, so editing earlier messages can get a request rejected. If you drop old turns yourself, also remove the thinking blocks from the turns you keep, or ask the API to drop the failing ones by setting `thinking.block_binding.prefix_mismatch_behavior` to `drop_block`, which needs a beta header. Dropping them can cost more output tokens and loses some cached input. Anthropic's advice is to keep the history append only and to use the API's own compaction or context editing for long conversations.
 
 ## Where it breaks in production
 

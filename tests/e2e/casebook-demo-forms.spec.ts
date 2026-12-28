@@ -181,3 +181,28 @@ test('a page restored from memory keeps its disabled button unless it is reset',
     await expect(demo.getByRole('status')).toContainText(text);
   }
 });
+
+
+test('icon only links have no name until they are labelled', async ({ page }) => {
+  for (const [state, text] of [['broken', '2 links have no name.'], ['fixed', 'Cart, 2 items · Your account · Help']] as const) {
+    const demo = await openDemo(page, 'icon-link-with-no-name', state);
+    await demo.getByRole('button', { name: 'List the links' }).click();
+    await expect(demo.getByRole('status')).toContainText(text);
+  }
+});
+
+test('French text says which language it is marked as', async ({ page }) => {
+  for (const [state, text] of [['broken', 'Marked as en.'], ['fixed', 'Marked as fr.']] as const) {
+    const demo = await openDemo(page, 'french-read-as-english', state);
+    await demo.getByRole('button', { name: 'What language is this marked as?' }).click();
+    await expect(demo.getByRole('status')).toContainText(text);
+  }
+});
+
+test('a canvas chart holds enough pixels only when scaled', async ({ page }) => {
+  for (const [state, text] of [['broken', '200 by 80 pixels'], ['fixed', '400 by 160 pixels']] as const) {
+    const demo = await openDemo(page, 'chart-soft-on-sharp-screens', state);
+    await demo.getByRole('button', { name: 'Count the pixels' }).click();
+    await expect(demo.getByRole('status')).toContainText(text);
+  }
+});
