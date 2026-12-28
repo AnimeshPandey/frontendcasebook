@@ -94,13 +94,13 @@ relatedCases:
 <section class="case-chapter" data-chapter="demo">
   <h2>Let a worker oversleep</h2>
   <div class="tone-junior">
-    <p>Worker A takes the lock and reads a total of 100. It then pauses past the 10 second limit.</p>
+    <p>Worker A takes the lock, reads a total of 100 and pauses past the 10 second limit. Worker B takes the lock, reads 120 and saves it. A wakes and saves 100. Untick the pause and the bug never shows.</p>
   </div>
   <div class="tone-mid">
-    <p>Worker B takes the lock, reads 120 and saves it. A wakes up and saves 100. Untick the pause and the bug never shows.</p>
+    <p>A takes the lock, reads 100 and pauses past the 10 second limit. B takes the lock, reads 120 and saves. Then A wakes and saves 100. Switch to the version with the rising number and the late save is refused.</p>
   </div>
   <div class="tone-staff">
-    <p>With the number checked, A is refused. If A had saved before B, both versions would still end at 120, because B saves later.</p>
+    <p>A reads 100 and outlives its 10 second lease while B reads 120 and saves. With the number checked, A is refused. If A had saved before B, both versions would still end at 120, because B saves later.</p>
   </div>
 
   {% demo {"title": "Saving a total: without a number (broken) or with the grant's number (fixed)", "type": "toggle", "noscript": "<strong>Demo requires JavaScript.</strong> It plays two workers and one lock and shows which total is left in the store.", "broken": "Just save", "fixed": "Save with number", "label": "Showing: Save with number"} %}{% enddemo %}
