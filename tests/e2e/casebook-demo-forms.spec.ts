@@ -161,3 +161,23 @@ test('a tall article never reaches a half threshold but does cross a line', asyn
     await expect(demo.getByRole('status')).toContainText(text);
   }
 });
+
+
+test('Enter during composition does not send the message once it is checked', async ({ page }) => {
+  for (const [state, text] of [['broken', 'Sent too early.'], ['fixed', 'Nothing sent.']] as const) {
+    const demo = await openDemo(page, 'enter-sends-while-composing', state);
+    await demo.getByRole('button', { name: 'Enter to choose the word' }).click();
+    await expect(demo.getByRole('status')).toContainText(text);
+    await demo.getByRole('button', { name: 'Enter to send' }).click();
+    await expect(demo.getByRole('status')).toContainText('Sent.');
+  }
+});
+
+test('a page restored from memory keeps its disabled button unless it is reset', async ({ page }) => {
+  for (const [state, text] of [['broken', 'still says Sending'], ['fixed', 'works again']] as const) {
+    const demo = await openDemo(page, 'back-button-shows-sending', state);
+    await demo.getByRole('button', { name: 'Pay now' }).click();
+    await demo.getByRole('button', { name: 'Go to bank, then press Back' }).click();
+    await expect(demo.getByRole('status')).toContainText(text);
+  }
+});
