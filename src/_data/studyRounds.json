@@ -258,5 +258,53 @@
         "answer": "One subscription for each browser on each device, all linked to the account. Sending loops over them and each can fail on its own. Signing out on one should remove that one only."
       }
     ]
+  },
+  "resume": {
+    "guide": {
+      "href": "/guides/frontend/the-frontend-design-round/",
+      "title": "The frontend system design round"
+    },
+    "questions": [
+      {
+        "ask": "When should a video player save the viewer's place?",
+        "answer": "While playing, on a timer, and again when the page is hidden. Treat hidden as the last moment you can count on, because unload often never comes.",
+        "source": {
+          "name": "MDN: visibilitychange",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/Document/visibilitychange_event"
+        }
+      },
+      {
+        "ask": "The media element reports the time several times a second. What do you do with that?",
+        "answer": "Keep the latest value locally and send on a much slower timer. The event's rate varies with load, so do not treat each one as a reason to make a request.",
+        "source": {
+          "name": "MDN: timeupdate",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/timeupdate_event"
+        }
+      },
+      {
+        "ask": "How do you send one last update as the page is going away?",
+        "answer": "Use sendBeacon, or fetch with keepalive, which are meant to outlive the page. The body has a small size limit, which a position is far below.",
+        "source": {
+          "name": "MDN: Navigator.sendBeacon",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/Navigator/sendBeacon"
+        }
+      },
+      {
+        "ask": "Can you trust the online event to tell you the server is reachable?",
+        "answer": "No. It reports that the browser has a network, not that your server answers. Try the send, and keep the value until it succeeds.",
+        "source": {
+          "name": "MDN: online event",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/online_event"
+        }
+      },
+      {
+        "ask": "Two devices report different places. Which one do you keep?",
+        "answer": "Usually the one watched most recently, judged by how long ago each device says it was and timed on the server. Not the furthest, since people rewind. If the two are far apart, asking the viewer is a fair choice.",
+        "source": {
+          "name": "Chrome: Page Lifecycle API",
+          "url": "https://developer.chrome.com/docs/web-platform/page-lifecycle-api"
+        }
+      }
+    ]
   }
 }
