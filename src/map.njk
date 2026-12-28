@@ -1,0 +1,32 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: cases
+pagination:
+  data: maps
+  size: 1
+  alias: map
+permalink: "/maps/{{ map.slug }}/index.html"
+eleventyComputed:
+  title: "{{ map.title }}"
+  description: "{{ map.description }}"
+---
+<link rel="stylesheet" href="{{ '/assets/css/reader.css' | url }}" />
+<link rel="stylesheet" href="{{ '/assets/css/maps.css' | url }}" />
+<div class="casebook-hub reader overview">
+  <p class="reader__kicker"><a href="{{ '/tracks/' | url }}">Learning paths</a></p>
+  <h1 class="casebook-hub__title">{{ map.title }}</h1>
+  <p class="reader__intro">{{ map.description }}</p>
+  <div class="overview__groups">
+    {% for g in map.groups %}
+    <section class="overview__group" aria-labelledby="group-{{ loop.index }}">
+      <h2 class="overview__name" id="group-{{ loop.index }}">{{ g.name }}</h2>
+      <ul class="overview__rows" role="list">
+        {% for r in g.rows %}
+        <li><a class="overview__row" href="{{ r.url | url }}"><span class="overview__label">{{ r.label }}</span> <span class="overview__line">{{ r.line }}</span></a></li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endfor %}
+  </div>
+  <p class="reader__rule">Go further:{% for m in map.more %} <a href="{{ m.url | url }}">{{ m.label }}</a>{% if not loop.last %},{% endif %}{% endfor %}.</p>
+</div>

@@ -107,7 +107,7 @@ export function buildIndex() {
     cases: buildCaseEntries(manifest),
     library: buildLibraryEntries(library),
     book: buildBookEntries(),
-    guides: buildGuideEntries(),
+    guides: [...buildGuideEntries(), ...require('../src/_data/maps.js').map((m) => ({ type: 'guide', slug: m.slug, title: m.title, principle: m.description, track: 'overview', area: 'Overview', url: `/maps/${m.slug}/` }))],
     errors: require('../src/_data/toolCases.js').errors,
     synonyms: data('searchSynonyms'),
   };
